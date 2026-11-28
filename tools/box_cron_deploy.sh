@@ -33,6 +33,7 @@ FAILED_SHA="$STATE_DIR/failed.sha"
 INCOMPLETE="$STATE_DIR/incomplete"    # 存在 = 上一次同步被确认不完整：每次运行先补同步，核对成功才清除
 LOCK_START="$STATE_DIR/deploy.lock.start"   # 当前持锁实例写入的拿锁时间（epoch 秒）
 LOCK_ALERT="$STATE_DIR/alert-lock"          # 锁持有超时告警的去重标记
+PHASE_FILE="$STATE_DIR/deploy.phase"        # 当前阶段：锁开始时间、阶段开始时间、阶段名
 LOCK_STUCK_SECONDS="${SAKURA_LOCK_STUCK_SECONDS:-600}"   # 超过 10 分钟视为疑似卡死
 SELF=/root/sakura-deploy.sh          # 本脚本在盒子上的安装位置（自更新的目标）
 PUBLIC_URL="${SAKURA_PUBLIC_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
@@ -44,12 +45,43 @@ EX="--exclude .git --exclude .DS_Store --exclude .github --exclude .githooks --e
 
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 
+# 阶段进度（v3.4.69）：值写成「本轮锁开始时间 阶段开始时间 阶段名」。
+# 带锁开始时间是为了让超时告警能确认这条进度属于当前持锁实例，不会误读上一轮残留的阶段。
+phase() {
+  local now lock
+  now=$(date +%s)
+  lock=$(cat "$LOCK_START" 2>/dev/null || echo 0)
+  printf '%s %s %s\n' "$lock" "$now" "$1" > "$PHASE_FILE.tmp" 2>/dev/null \
+    && mv -f "$PHASE_FILE.tmp" "$PHASE_FILE" 2>/dev/null || true
+}
+
+phase_label() {
+  case "$1" in
+    start)          echo "启动" ;;
+    fetch)          echo "拉取 GitCode" ;;
+    self-heal)      echo "站点自愈检查" ;;
+    checkout)       echo "切换到目标提交" ;;
+    sync)           echo "同步站点与账号代码" ;;
+    backup)         echo "部署前备份数据库" ;;
+    restart)        echo "重启账号容器" ;;
+    health)         echo "健康检查" ;;
+    verify)         echo "发版自检" ;;
+    rollback)       echo "回滚" ;;
+    backup-install) echo "刷新备份计划任务" ;;
+    self-update)    echo "部署脚本自更新" ;;
+    runtime)        echo "空闲运行巡检" ;;
+    done)           echo "收尾" ;;
+    *)              echo "未知阶段" ;;
+  esac
+}
+
 account_container_exists() { docker inspect sakura-account >/dev/null 2>&1; }
 
 # 把当前检出的提交同步到位：站点根 + 账号服务代码（非公开目录）。
 # --checksum：按内容比较而不是「大小 + 修改时间」。默认规则下，同一秒内先后部署的两个
 # 同大小文件（例如 3.4.55 与 3.4.58）会被判成「没变化」而不拷贝——站点只有 15MB，按内容比较代价可忽略
 sync_all() {
+  phase sync
   rsync -a --checksum --delete --delete-excluded $EX "$REPO/" "$WEB/" 2>>"$LOG"
   install -d -m 755 "$ACCOUNT_APP"
   rsync -a --delete "$REPO/server/" "$ACCOUNT_APP/server/" 2>>"$LOG"
@@ -136,6 +168,7 @@ ensure_complete() {
 }
 
 restart_account() {
+  phase restart
   if account_container_exists; then
     # docker restart 会把容器名打印到标准输出，只把错误写进日志
     docker restart sakura-account >/dev/null 2>>"$LOG" || log "账号服务重启失败"
@@ -146,6 +179,7 @@ restart_account() {
 
 # 网页与账号服务的健康检查：成功输出 ok，失败输出原因并返回非零
 health_check() {
+  phase health
   local code i out
   code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 http://127.0.0.1:8090/)
   if [ "$code" != "200" ]; then echo "网页=$code"; return 1; fi
@@ -193,10 +227,11 @@ alert_once() {
 }
 
 # 锁持有超时检查（v3.4.68）：只在「拿不到锁」的分支调用。
+# v3.4.69：读 deploy.phase 指出卡在哪个阶段，并校验阶段文件属于当前持锁实例（第一列等于锁开始时间）。
 # 正常部署实测 2–13 秒，10 分钟阈值远高于正常波动；持有者卡死（docker 挂起、磁盘 IO 卡住）时
 # 后续每 3 分钟都会拿不到锁，这里只推一次，恢复后由下一个成功拿锁的实例清标记。
 lock_stuck_check() {
-  local start now held mins
+  local start now held mins p_lock p_time p_key phase_name phase_secs detail=""
   start=$(cat "$LOCK_START" 2>/dev/null || true)
   case "$start" in ''|*[!0-9]*) return 0 ;; esac
   now=$(date +%s)
@@ -204,15 +239,33 @@ lock_stuck_check() {
   [ "$held" -ge "$LOCK_STUCK_SECONDS" ] 2>/dev/null || return 0
   [ -f "$LOCK_ALERT" ] && return 0
   mins=$((held / 60))
+  if [ -f "$PHASE_FILE" ]; then
+    read -r p_lock p_time p_key < "$PHASE_FILE" 2>/dev/null || true
+    case "${p_lock:-}" in ''|*[!0-9]*) p_lock="" ;; esac
+    if [ "$p_lock" = "$start" ]; then
+      case "${p_time:-}" in ''|*[!0-9]*) p_time="" ;; esac
+      if [ -n "$p_time" ]; then
+        phase_name=$(phase_label "${p_key:-}")
+        phase_secs=$((now - p_time))
+        [ "$phase_secs" -ge 0 ] || phase_secs=0
+        if [ "$phase_secs" -ge 60 ]; then
+          detail="，当前停在「${phase_name}」约 $((phase_secs / 60)) 分钟"
+        else
+          detail="，当前停在「${phase_name}」约 ${phase_secs} 秒"
+        fi
+      fi
+    fi
+  fi
   date '+%F %T' > "$LOCK_ALERT" 2>/dev/null || true
-  log "!! 部署锁已持有 ${mins} 分钟仍未释放，疑似卡死"
-  notify "樱时信笺·部署告警" "部署锁已持有 ${mins} 分钟仍未释放；本次跳过，请检查 /root/sakura-deploy.sh 与相关进程"
+  log "!! 部署锁已持有 ${mins} 分钟仍未释放${detail}，疑似卡死"
+  notify "樱时信笺·部署告警" "部署锁已持有 ${mins} 分钟仍未释放${detail}；本次跳过，请检查 /root/sakura-deploy.sh 与相关进程"
 }
 
 # 运行巡检（v3.4.63）：没有新提交时也给线上做一次体检。只在状态变化时推送，避免每 3 分钟刷屏。
 # 检查：8090 首页 200、账号 /api/health 的 database=ok、2096 证书剩余天数 >= 14。
 # 2096 连不上就跳过证书项（可能没开 TLS）；恢复后清掉三个标记并推一条「运行恢复」。
 runtime_check() {
+  phase runtime
   local code out end left bad=0 had=0 k last now pver
   code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 http://127.0.0.1:8090/ 2>/dev/null)
   if [ "$code" != "200" ]; then
@@ -282,6 +335,7 @@ runtime_check() {
 # 只告警、不回滚：这些项目大多不在仓库里（nginx 头、DNS、缓存），回滚代码解决不了；
 # 每次新提交只跑一次，不会每 3 分钟重复推送。
 public_verify() {
+  phase verify
   local out rc fails
   if [ "${SAKURA_SKIP_PUBLIC_VERIFY:-0}" = "1" ]; then
     log "已设置跳过发版自检（SAKURA_SKIP_PUBLIC_VERIFY=1）"
@@ -322,9 +376,11 @@ if command -v flock >/dev/null 2>&1; then
   # 成功拿锁：记录本轮开始时间，并清掉上一轮卡死告警的标记；以后真再卡死还能再推一次
   date +%s > "$LOCK_START" 2>/dev/null || true
   rm -f "$LOCK_ALERT"
+  phase start
 fi
 cd "$REPO" 2>/dev/null || { log "仓库目录缺失：$REPO"; exit 1; }
 
+phase fetch
 if ! git fetch -q origin main 2>>"$LOG"; then
   log "GitCode 拉取失败，保持现状（下次重试）"
   alert_once "fetch" "樱时信笺·部署告警" "GitCode 拉取失败，部署暂停（恢复后自动继续）"
@@ -339,6 +395,7 @@ CUR=$(git rev-parse origin/main)
 # 自愈与有没有新提交无关，放在最前面（否则「失败过的提交不再重试」会提前退出，走不到补齐那一步）。
 # 顺序：先同步站点（目录可能是空的），再补齐，最后才单独看账号开关。
 # 平时三项都只是几次文件读取，不会写任何东西
+phase self-heal
 ensure_deployed
 ensure_complete
 ensure_account_flag
@@ -351,9 +408,11 @@ fi
 # 这个提交上次部署失败过：等新提交到来，不再每 3 分钟重试一次
 [ "$(cat "$FAILED_SHA" 2>/dev/null)" = "$CUR" ] && exit 0
 
+phase checkout
 git reset -q --hard "$CUR"
 
 # v3.4.55：动线上文件之前先备份数据库（新版本可能带表结构迁移）；备份失败则本次不部署
+phase backup
 if [ -f "$REPO/tools/box_backup.sh" ]; then
   if [ -f "$STATE_DIR/skip-backup" ]; then
     log "已设置跳过部署前备份（$STATE_DIR/skip-backup），继续部署"
@@ -379,6 +438,7 @@ if RESULT=$(health_check) && [ -n "$VER" ]; then
   # 站点与账号已经可用；公网自检再核一遍（失败只告警，不影响本次部署结果）
   public_verify || true
 else
+  phase rollback
   log "健康检查失败（${RESULT:-未知}），回滚到 ${PREV:0:7}"
   alert_once "rollback-${CUR:0:7}" "樱时信笺·部署告警" \
     "v$VER（${CUR:0:7}）健康检查失败：${RESULT:-未知}；已回滚到 ${PREV:0:7}，该提交不再自动重试"
@@ -397,11 +457,13 @@ else
 fi
 
 # 刷新每日备份的计划任务（幂等；重装或换盒子后靠这一步恢复）
+phase backup-install
 if [ -f "$REPO/tools/box_backup.sh" ]; then
   bash "$REPO/tools/box_backup.sh" --install-only --quiet >>"$LOG" 2>&1 || log "备份计划任务刷新失败"
 fi
 
 # 部署脚本自更新：仓库里的版本与本文件不同时换成仓库版本。
+phase self-update
 # 先写临时文件再改名（原子替换）——正在运行的这份脚本读的是旧文件，不受影响，下次运行起用新版。
 if [ -f "$REPO/tools/box_cron_deploy.sh" ] && ! cmp -s "$REPO/tools/box_cron_deploy.sh" "$0" 2>/dev/null; then
   if cp "$REPO/tools/box_cron_deploy.sh" "$STATE_DIR/sakura-deploy.sh.new" \
@@ -414,3 +476,4 @@ if [ -f "$REPO/tools/box_cron_deploy.sh" ] && ! cmp -s "$REPO/tools/box_cron_dep
       "提交 ${CUR:0:7} 部署脚本自更新失败，盒子仍在用旧脚本；下次运行会再试"
   fi
 fi
+phase done
