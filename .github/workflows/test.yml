@@ -47,6 +47,8 @@ jobs:
         run: npm run test:account
       - name: 盒子部署脚本离线流程测试
         run: bash tools/test_box_cron_deploy.sh
+      - name: 备份脚本离线测试
+        run: bash tools/test_box_backup.sh
       - name: nginx 配置补丁工具离线测试
         run: bash tools/test_nginx_patch.sh
       - name: 发版自检脚本离线测试

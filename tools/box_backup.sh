@@ -23,7 +23,7 @@ DATA_DIR="${SAKURA_ACCOUNT_DATA:-/data/home/gayme-account/data}"
 APP_DIR="${SAKURA_ACCOUNT_APP:-/data/home/gayme-account/app}"
 IMAGE="${SAKURA_ACCOUNT_IMAGE:-node:24-bookworm-slim}"
 LOG="${SAKURA_BACKUP_LOG:-/var/log/sakura-backup.log}"
-BARK_FILE="/root/.sakura-bark"
+BARK_FILE="${SAKURA_BARK_FILE:-/root/.sakura-bark}"
 MARK="sakura-account-backup"
 
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
@@ -111,6 +111,7 @@ verify_latest() {
   latest=$(ls -1 "$DATA_DIR"/backups/game-*.db 2>/dev/null | sort | tail -1)
   if [ -z "$latest" ]; then
     log "!! 没有可用的备份文件，无法演练"
+    notify "没有可用的备份文件，恢复演练无法进行"
     return 1
   fi
   local dir port cid i health counts
@@ -124,6 +125,7 @@ verify_latest() {
     "$IMAGE" node /app/server/index.mjs 2>&1)
   if [ -z "$cid" ] || ! docker inspect "$cid" >/dev/null 2>&1; then
     log "!! 恢复演练：临时实例启动失败（${cid}）"
+    notify "恢复演练：临时实例启动失败"
     case "$dir" in /tmp/sakura-restore-*) rm -rf -- "$dir" ;; esac
     return 1
   fi
