@@ -49,6 +49,7 @@ case "$*" in
     done
     ;;
   *"127.0.0.1:8090/api/health"*)
+    [ -f "$FAKE/slow_health" ] && sleep 2
     [ -f "$FAKE/api_ok" ] && echo '{"status":"ok","database":"ok"}' || exit 22 ;;
   *"127.0.0.1:8090/"*)
     if [ -f "$FAKE/web_ok" ]; then printf 200; else printf 500; fi ;;
@@ -59,6 +60,8 @@ SH
 REAL_RSYNC=$(command -v rsync)
 cat > "$W/bin/rsync" << SH
 #!/bin/bash
+# 情形 18 用它模拟慢同步；--dry-run 是核对，不应被拖慢
+if [ -f "$FAKE/slow_rsync" ] && [[ " \$* " != *"--dry-run"* ]]; then sleep 3; fi
 if [ -f "$FAKE/partial" ] && [[ " \$* " != *"--dry-run"* ]]; then set -- "\$@" --exclude=js/a.js; fi
 exec $REAL_RSYNC "\$@"
 SH
@@ -125,7 +128,11 @@ cat > tools/box_backup.sh << 'SH'
 #!/bin/bash
 echo "backup $*" >> "$FAKE/calls"
 case "${1:-}" in
-  --backup-only) [ ! -f "$FAKE/backup_fail" ] ;;
+  --backup-only)
+    # 情形 16 用它模拟慢备份：备份进行中每 1 秒应能看到心跳时间推进
+    [ -f "$FAKE/slow_backup" ] && sleep 3
+    [ ! -f "$FAKE/backup_fail" ]
+    ;;
   --install-only) exit 0 ;;
 esac
 SH
@@ -219,7 +226,9 @@ has "日志：自更新" "部署脚本已自更新为仓库版本" "$LOG"
 check "安装副本已换成仓库版本" "$(cmp -s "$W/repo/tools/box_cron_deploy.sh" "$W/root/last.sh"; echo $?)" "0"
 check "安装副本可执行" "$([ -x "$W/root/last.sh" ]; echo $?)" "0"
 check "阶段文件最后一阶段为收尾" "$(awk '{print $3}' "$W/state/deploy.phase")" "done"
+check "阶段文件具体命令为部署完成" "$(awk '{print $4}' "$W/state/deploy.phase")" "部署完成"
 check "阶段文件属于本轮锁" "$(awk '{print $1}' "$W/state/deploy.phase")" "$(cat "$W/state/deploy.lock.start")"
+check "心跳文件属于本轮锁" "$(awk '{print $1}' "$W/state/deploy.phase.beat")" "$(cat "$W/state/deploy.lock.start")"
 
 echo "情形 2：账号服务没就绪——回滚到上一提交，并记住失败提交不再重试"
 rm -f "$FAKE/api_ok"
@@ -445,12 +454,14 @@ rm -f "$FAKE/held"
 echo "情形 14：锁持有超过 10 分钟——指出阶段、只推一次部署告警，恢复后清标记"
 python3 -c 'import time; print(int(time.time()) - 700)' > "$W/state/deploy.lock.start"
 LOCK_START_14=$(cat "$W/state/deploy.lock.start")
-printf '%s %s sync\n' "$LOCK_START_14" "$((LOCK_START_14 + 50))" > "$W/state/deploy.phase"
+printf '%s %s sync rsync 站点文件\n' "$LOCK_START_14" "$((LOCK_START_14 + 50))" > "$W/state/deploy.phase"
+# 心跳是新的（锁也在同一轮）：不应出现「心跳已停止」
+printf '%s %s\n' "$LOCK_START_14" "$(date +%s)" > "$W/state/deploy.phase.beat"
 touch "$FAKE/held"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
-has "日志：锁超时告警含阶段" "!! 部署锁已持有 11 分钟仍未释放，当前停在「同步站点与账号代码」约 10 分钟，疑似卡死" "$LOG"
+has "日志：锁超时告警含阶段与具体命令" "!! 部署锁已持有 11 分钟仍未释放，当前停在「同步站点与账号代码 › rsync 站点文件」约 10 分钟，疑似卡死" "$LOG"
 check "Bark 标题：部署告警" "$(bark_field title)" "樱时信笺·部署告警"
-has "Bark 正文：阶段" "当前停在「同步站点与账号代码」约 10 分钟" "$FAKE/bark_payload"
+has "Bark 正文：阶段与具体命令" "当前停在「同步站点与账号代码 › rsync 站点文件」约 10 分钟" "$FAKE/bark_payload"
 check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
 check "锁超时告警标记已写" "$(yesno '[ -f "$W/state/alert-lock" ]')" "有"
 echo "  —— 仍被占用：不重复推送"
@@ -464,13 +475,113 @@ check "锁超时告警标记已清除" "$(yesno '[ -f "$W/state/alert-lock" ]')"
 echo "情形 15：阶段文件残留——第一列不是当前锁开始时间，不采用阶段名"
 rm -f "$W/state/alert-lock"
 python3 -c 'import time; print(int(time.time()) - 700)' > "$W/state/deploy.lock.start"
-printf '12345 %s sync\n' "$(( $(date +%s) - 650 ))" > "$W/state/deploy.phase"
+printf '12345 %s sync rsync 站点文件\n' "$(( $(date +%s) - 650 ))" > "$W/state/deploy.phase"
+printf '12345 %s\n' "$(( $(date +%s) - 30 ))" > "$W/state/deploy.phase.beat"
 touch "$FAKE/held"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
-has "日志：无阶段也能告警" "!! 部署锁已持有 11 分钟仍未释放，疑似卡死" "$LOG"
+has "日志：无阶段也能告警（并说明没有本轮心跳）" "!! 部署锁已持有 11 分钟仍未释放，未读到本轮进度心跳，疑似卡死" "$LOG"
 hasnot "Bark 不采用残留阶段" "当前停在" "$FAKE/bark_payload"
 check "锁超时告警标记已写" "$(yesno '[ -f "$W/state/alert-lock" ]')" "有"
 rm -f "$FAKE/held"
+
+echo "情形 16：慢备份——阶段标记细分到具体命令，心跳在备份进行中持续推进"
+echo "3.4.61" > VERSION
+commit_and_push "C12 慢备份观察"
+C12=$($G rev-parse HEAD)
+touch "$FAKE/slow_backup"; : > "$FAKE/calls"
+cp "$W/reference.sh" "$W/root/sakura-deploy.sh"
+SAKURA_HEARTBEAT_SECONDS=1 bash "$W/root/sakura-deploy.sh" &
+DEPLOY_PID=$!
+# 等阶段进入 backup（最多 5 秒），然后抓一份阶段文件与心跳
+i=0
+while [ "$i" -lt 100 ]; do
+  [ "$(cut -d' ' -f4- "$W/state/deploy.phase" 2>/dev/null)" = "box_backup.sh --backup-only" ] && break
+  sleep 0.05; i=$((i + 1))
+done
+cp "$W/state/deploy.phase" "$W/state/backup.phase.snapshot" 2>/dev/null || true
+BEAT_BEFORE=$(awk '{print $2}' "$W/state/deploy.phase.beat" 2>/dev/null || echo 0)
+# 在备份仍在执行时连续采样，确认心跳确实在推进；固定 sleep 容易正好撞上备份结束
+BEAT_ADVANCED=no
+i=0
+while [ "$i" -lt 20 ]; do
+  sleep 0.2
+  NOW_DETAIL=$(cut -d' ' -f4- "$W/state/deploy.phase" 2>/dev/null)
+  NOW_BEAT=$(awk '{print $2}' "$W/state/deploy.phase.beat" 2>/dev/null || echo 0)
+  if [ "$NOW_DETAIL" = "box_backup.sh --backup-only" ] && [ "$NOW_BEAT" -gt "$BEAT_BEFORE" ]; then
+    BEAT_ADVANCED=yes; break
+  fi
+  i=$((i + 1))
+done
+check "备份中阶段键" "$(awk '{print $3}' "$W/state/backup.phase.snapshot" 2>/dev/null)" "backup"
+check "备份中具体命令" "$(cut -d' ' -f4- "$W/state/backup.phase.snapshot" 2>/dev/null)" "box_backup.sh --backup-only"
+check "备份中心跳时间已推进" "$BEAT_ADVANCED" "yes"
+wait "$DEPLOY_PID"; echo $? > "$W/exit"
+cp "$W/root/sakura-deploy.sh" "$W/root/last.sh"
+cp "$W/reference.sh" "$W/root/sakura-deploy.sh"
+check "退出码" "$(cat "$W/exit")" "0"
+has "日志：部署成功" "部署成功 ${C11:0:7}→${C12:0:7} v3.4.61" "$LOG"
+check "阶段文件最后为收尾" "$(awk '{print $3}' "$W/state/deploy.phase")" "done"
+check "心跳文件属于本轮锁" "$(awk '{print $1}' "$W/state/deploy.phase.beat")" "$(cat "$W/state/deploy.lock.start")"
+rm -f "$FAKE/slow_backup"
+
+echo "情形 17：心跳停止——锁超时告警同时指出具体命令与心跳中断"
+rm -f "$W/state/alert-lock"
+python3 -c 'import time; print(int(time.time()) - 700)' > "$W/state/deploy.lock.start"
+LOCK_START_17=$(cat "$W/state/deploy.lock.start")
+printf '%s %s health 等待账号 /api/health 就绪\n' "$LOCK_START_17" "$(( $(date +%s) - 650 ))" > "$W/state/deploy.phase"
+printf '%s %s\n' "$LOCK_START_17" "$(( $(date +%s) - 30 ))" > "$W/state/deploy.phase.beat"
+touch "$FAKE/held"; : > "$FAKE/calls"
+run; check "退出码" "$(cat "$W/exit")" "0"
+has "日志：含阶段、命令与心跳停止" "!! 部署锁已持有 11 分钟仍未释放，当前停在「健康检查 › 等待账号 /api/health 就绪」约 10 分钟，进度心跳已停止 30 秒，疑似卡死" "$LOG"
+has "Bark 正文：心跳停止" "进度心跳已停止 30 秒" "$FAKE/bark_payload"
+check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+rm -f "$FAKE/held"
+
+echo "情形 18：慢同步与慢账号健康检查——阶段能分别指出 rsync 与等待 /api/health，心跳持续"
+echo "3.4.62" > VERSION
+commit_and_push "C13 慢同步与慢健康观察"
+C13=$($G rev-parse HEAD)
+touch "$FAKE/slow_rsync" "$FAKE/slow_health"; : > "$FAKE/calls"
+cp "$W/reference.sh" "$W/root/sakura-deploy.sh"
+SAKURA_HEARTBEAT_SECONDS=1 bash "$W/root/sakura-deploy.sh" &
+DEPLOY_PID=$!
+i=0
+while [ "$i" -lt 200 ]; do
+  [ "$(cut -d' ' -f4- "$W/state/deploy.phase" 2>/dev/null)" = "rsync 站点文件" ] && break
+  sleep 0.05; i=$((i + 1))
+done
+cp "$W/state/deploy.phase" "$W/state/sync.phase.snapshot" 2>/dev/null || true
+SYNC_BEAT_BEFORE=$(awk '{print $2}' "$W/state/deploy.phase.beat" 2>/dev/null || echo 0)
+SYNC_BEAT_ADVANCED=no
+i=0
+while [ "$i" -lt 25 ]; do
+  sleep 0.2
+  NOW_DETAIL=$(cut -d' ' -f4- "$W/state/deploy.phase" 2>/dev/null)
+  NOW_BEAT=$(awk '{print $2}' "$W/state/deploy.phase.beat" 2>/dev/null || echo 0)
+  if [ "$NOW_DETAIL" = "rsync 站点文件" ] && [ "$NOW_BEAT" -gt "$SYNC_BEAT_BEFORE" ]; then
+    SYNC_BEAT_ADVANCED=yes; break
+  fi
+  i=$((i + 1))
+done
+check "同步中阶段键" "$(awk '{print $3}' "$W/state/sync.phase.snapshot" 2>/dev/null)" "sync"
+check "同步中具体命令" "$(cut -d' ' -f4- "$W/state/sync.phase.snapshot" 2>/dev/null)" "rsync 站点文件"
+check "同步中心跳时间已推进" "$SYNC_BEAT_ADVANCED" "yes"
+i=0
+while [ "$i" -lt 300 ]; do
+  [ "$(cut -d' ' -f4- "$W/state/deploy.phase" 2>/dev/null)" = "等待账号 /api/health 就绪" ] && break
+  sleep 0.05; i=$((i + 1))
+done
+cp "$W/state/deploy.phase" "$W/state/health.phase.snapshot" 2>/dev/null || true
+check "健康检查中阶段键" "$(awk '{print $3}' "$W/state/health.phase.snapshot" 2>/dev/null)" "health"
+check "健康检查中具体命令" "$(cut -d' ' -f4- "$W/state/health.phase.snapshot" 2>/dev/null)" "等待账号 /api/health 就绪"
+wait "$DEPLOY_PID"; echo $? > "$W/exit"
+cp "$W/root/sakura-deploy.sh" "$W/root/last.sh"
+cp "$W/reference.sh" "$W/root/sakura-deploy.sh"
+check "退出码" "$(cat "$W/exit")" "0"
+has "日志：部署成功" "部署成功 ${C12:0:7}→${C13:0:7} v3.4.62" "$LOG"
+check "阶段文件最后为收尾" "$(awk '{print $3}' "$W/state/deploy.phase")" "done"
+check "心跳文件属于本轮锁" "$(awk '{print $1}' "$W/state/deploy.phase.beat")" "$(cat "$W/state/deploy.lock.start")"
+rm -f "$FAKE/slow_rsync" "$FAKE/slow_health"
 
 echo
 echo "===== 部署日志全文 ====="
