@@ -20,6 +20,7 @@
 #       ② 上一次同步被确认不完整（/var/lib/sakura-deploy/incomplete 还在）→ 重新同步并核对
 #       ③ 账号开关是关的 → 补打开
 #       修不好的（磁盘满、文件缺失）一律留下 incomplete 标记：之后每次运行静默重试，补齐后才写一行日志
+# v3.4.67 起加并发锁：一次部署可能超过 cron 的 3 分钟间隔，后一次运行直接跳过，避免两个实例同时同步/重启/写失败记录。
 # 离线流程测试：bash tools/test_box_cron_deploy.sh（不碰任何线上文件）
 set -u
 LOG=/var/log/sakura-deploy.log
@@ -286,6 +287,17 @@ public_verify() {
 }
 
 mkdir -p "$STATE_DIR"
+# 并发锁：cron 每 3 分钟拉起一次，而「拉取 + 备份 + 同步 + 重启 + 自检」可能超过 3 分钟。
+# 没有锁时两个实例会同时 rsync 同一个站点目录、重复重启容器、争抢 failed.sha，
+# 轻则白跑一轮，重则一边回滚一边同步，留下新旧混杂的文件。
+# 拿不到锁就直接退出（不写日志以外的任何状态），下一轮再来。flock 不可用时退回原来的无锁行为。
+if command -v flock >/dev/null 2>&1; then
+  exec 9>"$STATE_DIR/deploy.lock"
+  if ! flock -n 9; then
+    log "上一次部署仍在运行，本次跳过"
+    exit 0
+  fi
+fi
 cd "$REPO" 2>/dev/null || { log "仓库目录缺失：$REPO"; exit 1; }
 
 if ! git fetch -q origin main 2>>"$LOG"; then

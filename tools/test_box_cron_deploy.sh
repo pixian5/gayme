@@ -62,7 +62,13 @@ cat > "$W/bin/rsync" << SH
 if [ -f "$FAKE/partial" ] && [[ " \$* " != *"--dry-run"* ]]; then set -- "\$@" --exclude=js/a.js; fi
 exec $REAL_RSYNC "\$@"
 SH
-chmod +x "$W/bin/docker" "$W/bin/curl" "$W/bin/rsync"
+cat > "$W/bin/flock" << 'SH'
+#!/bin/bash
+echo "flock $*" >> "$FAKE/calls"
+[ -f "$FAKE/held" ] && exit 1
+exit 0
+SH
+chmod +x "$W/bin/docker" "$W/bin/curl" "$W/bin/rsync" "$W/bin/flock"
 export PATH="$W/bin:$PATH"
 touch "$FAKE/container" "$FAKE/api_ok" "$FAKE/web_ok"
 # v3.4.60：发版自检的站点地址与 Bark 文件都可改写，离线测试不碰公网、不真推送
@@ -424,6 +430,14 @@ has "日志：运行巡检恢复" "运行巡检恢复正常" "$LOG"
 check "Bark 标题：运行恢复" "$(bark_field title)" "樱时信笺·运行恢复"
 check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
 check "公网告警标记已清除" "$(yesno '[ -f "$W/state/alert-status-public" ]')" "无"
+
+echo "情形 13：并发保护——上一轮部署未结束时，本轮直接跳过，不碰任何线上状态"
+touch "$FAKE/held"; : > "$FAKE/calls"
+run; check "退出码" "$(cat "$W/exit")" "0"
+has "日志：本轮跳过" "上一次部署仍在运行，本次跳过" "$LOG"
+check "没有调用 docker / curl" "$(grep -cE '^(docker|curl) ' "$FAKE/calls")" "0"
+check "没有做部署前备份" "$(grep -c '^backup ' "$FAKE/calls")" "0"
+rm -f "$FAKE/held"
 
 echo
 echo "===== 部署日志全文 ====="

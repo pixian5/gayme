@@ -48,11 +48,17 @@ case "$*" in
     [ -f "$FAKE/health_ok" ] && echo '{"database":"ok"}' || exit 22 ;;
 esac
 SH
+cat > "$BIN/df" << 'SH'
+#!/bin/bash
+echo "df $*" >> "$FAKE/calls"
+pct=$(cat "$FAKE/disk_pct" 2>/dev/null || echo 10)
+printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\nfakefs 100000 1 99999 %s%% /tmp\n' "$pct"
+SH
 cat > "$BIN/crontab" << 'SH'
 #!/bin/bash
 if [ "$1" = "-l" ]; then cat "$FAKE/crontab" 2>/dev/null || exit 1; else cp "$1" "$FAKE/crontab"; fi
 SH
-chmod +x "$BIN/docker" "$BIN/curl" "$BIN/crontab"
+chmod +x "$BIN/docker" "$BIN/curl" "$BIN/crontab" "$BIN/df"
 export PATH="$BIN:$PATH"
 touch "$FAKE/container" "$FAKE/health_ok"
 export SAKURA_ACCOUNT_DATA="$W/data"
@@ -106,6 +112,13 @@ has "每日备份条目" "# sakura-account-backup$" "$FAKE/crontab"
 has "每周演练条目" "# sakura-account-backup-verify$" "$FAKE/crontab"
 run --install-only --quiet; check "再次执行退出码" "$?" "0"
 check "条目数仍为 3（幂等）" "$(grep -c . "$FAKE/crontab")" "3"
+
+echo "情形 6：数据盘使用率超过 80%——推送告警，但不改变演练结果"
+echo 82 > "$FAKE/disk_pct"; : > "$FAKE/calls"; : > "$W/log/backup.log"
+run --verify-only --quiet; check "退出码" "$?" "0"
+has "日志：数据盘告警" "!! 数据盘使用率 82%" "$W/log/backup.log"
+check "Bark 正文" "$(bark_field body)" "数据盘使用率 82%"
+rm -f "$FAKE/disk_pct"
 
 echo
 echo "===== 备份日志全文 ====="
