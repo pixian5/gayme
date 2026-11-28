@@ -22,7 +22,7 @@
 #   SAKURA_ACCOUNT_IMAGE（默认 node:24-bookworm-slim；实际优先沿用旧容器镜像）
 #   SAKURA_ACCOUNT_UID / SAKURA_ACCOUNT_GID（默认 10001 / 10001）
 #   SAKURA_ACCOUNT_HOST_IP / SAKURA_ACCOUNT_PORT（默认 172.17.0.1 / 8096）
-#   SAKURA_ACCOUNT_HEALTH_URL（默认 http://127.0.0.1:8096/api/health）
+#   SAKURA_ACCOUNT_HEALTH_URL（默认 http://172.17.0.1:8096/api/health，容器端口发布在该网关地址）
 #   SAKURA_ACCOUNT_BACKUP_SCRIPT（默认与本脚本同目录的 box_backup.sh）
 #   SAKURA_HARDEN_LOG（默认 /var/log/sakura-account-harden.log）
 #   SAKURA_BARK_FILE（默认 /root/.sakura-bark；失败时推送）
@@ -37,7 +37,7 @@ RUN_UID="${SAKURA_ACCOUNT_UID:-10001}"
 RUN_GID="${SAKURA_ACCOUNT_GID:-10001}"
 HOST_IP="${SAKURA_ACCOUNT_HOST_IP:-172.17.0.1}"
 PORT="${SAKURA_ACCOUNT_PORT:-8096}"
-HEALTH_URL="${SAKURA_ACCOUNT_HEALTH_URL:-http://127.0.0.1:${PORT}/api/health}"
+HEALTH_URL="${SAKURA_ACCOUNT_HEALTH_URL:-http://${HOST_IP}:${PORT}/api/health}"
 BACKUP_SCRIPT="${SAKURA_ACCOUNT_BACKUP_SCRIPT:-$(cd "$(dirname "$0")" && pwd)/box_backup.sh}"
 LOG="${SAKURA_HARDEN_LOG:-/var/log/sakura-account-harden.log}"
 BARK_FILE="${SAKURA_BARK_FILE:-/root/.sakura-bark}"
