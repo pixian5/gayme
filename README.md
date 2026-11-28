@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.71**（开发测试版 · Demo）
+- 当前版本：**v3.4.72**（开发测试版 · Demo）
 - 技术形态：游戏本体纯前端、零构建，浏览器直接运行；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
@@ -73,12 +73,13 @@ npm run test:e2e:firefox    # 同上换 Firefox 内核（首次需 npx playwrigh
 npm run test:account        # 账号 API 集成测试（36 项，临时 SQLite；含老库迁移、覆盖保护、历史版本、哈希不阻塞、地址取法、文件权限、孤儿审计清扫）
 npm run test:account:e2e    # 账号 UI 浏览器 e2e（注册/上传/换设备恢复）
 npm run test:cloud          # 云存档数据安全浏览器 e2e（7 项：空存档不覆盖云端、换账号不串号、历史版本、自动同步…）
-bash tools/test_box_cron_deploy.sh   # 盒子部署脚本的离线流程测试（15 类情形；不碰线上文件；需要 git / rsync / python3）
-bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试（8 类情形；不碰线上配置）
+bash tools/test_box_cron_deploy.sh   # 盒子部署脚本的离线流程测试（19 个情形 0–18；不碰线上文件；需要 git / rsync / python3）
+bash tools/test_heartbeat_stats.sh    # 心跳写入统计工具的离线测试（3 个情形；纯日志解析）
+bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试（9 个情形；不碰线上配置）
 ```
 
 其余浏览器套件：`npm run test:settings`（界面设置与账号开关）、`test:perf`、`test:graph`、`test:defects`、
-`test:persistence`、`test:overflow`、`test:offline`、`test:play`。**发版前 16 套全跑**（见 [发版流程](docs/发版流程.md)）。
+`test:persistence`、`test:overflow`、`test:offline`、`test:play`。**发版前按清单全跑**（见 [发版流程](docs/发版流程.md)）。
 
 **持续集成（v3.4.56 起）**：推到 GitHub 后流水线自动跑同一份清单（Node 22 与 24 各跑一遍账号相关套件，另加
 Firefox 内核的引擎回归），约 8 分钟。`package.json` 里每新增一个测试脚本都必须同时加进

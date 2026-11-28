@@ -23,6 +23,8 @@ hasnot() { if grep -q -- "$2" "$3" 2>/dev/null; then echo "  失败: $1（$3 里
 yesno() { if eval "$1"; then echo 有; else echo 无; fi; }
 # 读取最近一次 Bark 载荷里的字段（title / body），用于断言告警内容
 bark_field() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))[sys.argv[2]])' "$FAKE/bark_payload" "$1" 2>/dev/null; }
+# 日志哈希忽略 v3.4.72 的每轮心跳统计行：空闲巡检没有业务日志，但会记录本轮心跳次数。
+log_hash() { grep -v '本轮心跳写入' "$LOG" 2>/dev/null | { if command -v md5 >/dev/null 2>&1; then md5 -q; else md5sum | cut -d' ' -f1; fi; }; }
 
 # ---------- 假的 docker / curl ----------
 cat > "$W/bin/docker" << 'SH'
@@ -191,10 +193,10 @@ hasnot "首次运行不报开关自愈失败" "自愈失败" "$LOG"
 hasnot "没有新提交就不跑发版自检" "verify " "$FAKE/calls"
 echo "  —— 再跑一次：无新提交且一切正常——什么都不做"
 : > "$FAKE/calls"
-before=$(md5 -q "$LOG" 2>/dev/null || md5sum < "$LOG" | cut -d' ' -f1)
+before=$(log_hash)
 run; check "退出码" "$(cat "$W/exit")" "0"
 hasnot "没有备份 / 同步 / 重启（巡检只读）" "restart\|backup" "$FAKE/calls"
-after=$(md5 -q "$LOG" 2>/dev/null || md5sum < "$LOG" | cut -d' ' -f1)
+after=$(log_hash)
 check "日志没有新增" "$after" "$before"
 
 echo "情形 1：新提交把开关改成 off 并带来补丁工具——部署后站点上开关必须打开"
@@ -283,10 +285,10 @@ run; check "退出码" "$(cat "$W/exit")" "0"
 has "站点首页开关已自愈打开" "$FLAG_ON" "$W/web/index.html"
 has "日志：自愈" "账号功能开关原本是关闭的，已自愈打开" "$LOG"
 echo "  —— 开关正常时：自愈不写日志、不动文件"
-before=$(md5 -q "$LOG" 2>/dev/null || md5sum < "$LOG" | cut -d' ' -f1)
+before=$(log_hash)
 : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
-after=$(md5 -q "$LOG" 2>/dev/null || md5sum < "$LOG" | cut -d' ' -f1)
+after=$(log_hash)
 check "日志没有新增" "$after" "$before"
 hasnot "只有容器存在性检查，没有任何写操作" "restart\|backup" "$FAKE/calls"
 
@@ -357,9 +359,9 @@ check "站点版本已回到上一提交" "$(webver)" "3.4.59"
 has "日志：回滚后仍不一致" "!! 回滚后站点文件仍与仓库不一致，需要人工检查" "$LOG"
 check "留下「不完整」标记" "$(yesno '[ -f "$W/state/incomplete" ]')" "有"
 echo "  —— 故障还在时：每次运行都静默重试，不刷日志"
-before=$(md5 -q "$LOG" 2>/dev/null || md5sum < "$LOG" | cut -d' ' -f1)
+before=$(log_hash)
 run; check "退出码" "$(cat "$W/exit")" "0"
-after=$(md5 -q "$LOG" 2>/dev/null || md5sum < "$LOG" | cut -d' ' -f1)
+after=$(log_hash)
 check "日志没有新增" "$after" "$before"
 check "标记仍在" "$(yesno '[ -f "$W/state/incomplete" ]')" "有"
 echo "  —— 故障排除后：即使没有新提交，下次运行也会把站点补齐"
@@ -383,9 +385,9 @@ has "日志：已重新同步" "站点版本与已部署提交不一致，已重
 check "账号服务目录原本是空的，所以重启了一次容器" "$(yesno '[ -f "$FAKE/restarted" ]')" "有"
 echo "  —— 再跑一次：已一致，不再同步、不写日志、不重启"
 rm -f "$FAKE/restarted"
-before=$(md5 -q "$LOG" 2>/dev/null || md5sum < "$LOG" | cut -d' ' -f1)
+before=$(log_hash)
 run; check "退出码" "$(cat "$W/exit")" "0"
-after=$(md5 -q "$LOG" 2>/dev/null || md5sum < "$LOG" | cut -d' ' -f1)
+after=$(log_hash)
 check "日志没有新增" "$after" "$before"
 check "没有重启" "$(yesno '[ -f "$FAKE/restarted" ]')" "无"
 echo "  —— 站点目录被重建但账号服务目录还在：只同步站点，不重启容器"
@@ -455,8 +457,8 @@ echo "情形 14：锁持有超过 10 分钟——指出阶段、只推一次部�
 python3 -c 'import time; print(int(time.time()) - 700)' > "$W/state/deploy.lock.start"
 LOCK_START_14=$(cat "$W/state/deploy.lock.start")
 printf '%s %s sync rsync 站点文件\n' "$LOCK_START_14" "$((LOCK_START_14 + 50))" > "$W/state/deploy.phase"
-# 心跳是新的（锁也在同一轮）：不应出现「心跳已停止」
-printf '%s %s\n' "$LOCK_START_14" "$(date +%s)" > "$W/state/deploy.phase.beat"
+# 心跳是新的（锁也在同一轮）：不应出现「心跳已停止」；写三列，覆盖 v3.4.72 新格式
+printf '%s %s 0\n' "$LOCK_START_14" "$(date +%s)" > "$W/state/deploy.phase.beat"
 touch "$FAKE/held"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：锁超时告警含阶段与具体命令" "!! 部署锁已持有 11 分钟仍未释放，当前停在「同步站点与账号代码 › rsync 站点文件」约 10 分钟，疑似卡死" "$LOG"
@@ -522,6 +524,11 @@ check "退出码" "$(cat "$W/exit")" "0"
 has "日志：部署成功" "部署成功 ${C11:0:7}→${C12:0:7} v3.4.61" "$LOG"
 check "阶段文件最后为收尾" "$(awk '{print $3}' "$W/state/deploy.phase")" "done"
 check "心跳文件属于本轮锁" "$(awk '{print $1}' "$W/state/deploy.phase.beat")" "$(cat "$W/state/deploy.lock.start")"
+HB_COUNT=$(awk '{print $3}' "$W/state/deploy.phase.beat" 2>/dev/null || echo 0)
+case "${HB_COUNT:-}" in ''|*[!0-9]*) HB_COUNT=0 ;; esac
+check "心跳次数第三列是数字" "$([ "$HB_COUNT" -ge 0 ] && echo yes)" "yes"
+check "慢备份期间至少写 1 次心跳" "$([ "$HB_COUNT" -ge 1 ] && echo yes)" "yes"
+has "日志记录本轮心跳次数" "本轮心跳写入 ${HB_COUNT} 次（间隔 1 秒）" "$LOG"
 rm -f "$FAKE/slow_backup"
 
 echo "情形 17：心跳停止——锁超时告警同时指出具体命令与心跳中断"
@@ -529,7 +536,7 @@ rm -f "$W/state/alert-lock"
 python3 -c 'import time; print(int(time.time()) - 700)' > "$W/state/deploy.lock.start"
 LOCK_START_17=$(cat "$W/state/deploy.lock.start")
 printf '%s %s health 等待账号 /api/health 就绪\n' "$LOCK_START_17" "$(( $(date +%s) - 650 ))" > "$W/state/deploy.phase"
-printf '%s %s\n' "$LOCK_START_17" "$(( $(date +%s) - 30 ))" > "$W/state/deploy.phase.beat"
+printf '%s %s 0\n' "$LOCK_START_17" "$(( $(date +%s) - 30 ))" > "$W/state/deploy.phase.beat"
 touch "$FAKE/held"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：含阶段、命令与心跳停止" "!! 部署锁已持有 11 分钟仍未释放，当前停在「健康检查 › 等待账号 /api/health 就绪」约 10 分钟，进度心跳已停止 30 秒，疑似卡死" "$LOG"

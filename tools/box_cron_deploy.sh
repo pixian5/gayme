@@ -22,6 +22,8 @@
 #       修不好的（磁盘满、文件缺失）一律留下 incomplete 标记：之后每次运行静默重试，补齐后才写一行日志
 # v3.4.67 起加并发锁：一次部署可能超过 cron 的 3 分钟间隔，后一次运行直接跳过，避免两个实例同时同步/重启/写失败记录。
 # v3.4.68 起锁持有超过 10 分钟会在「拿不到锁」的那一轮推一次告警，避免部署卡死后只留一行日志没人发现。
+# v3.4.72 起心跳文件增加第三列「本轮心跳写入次数」，部署退出时写一行统计日志；
+#             只增列不改变前两列的含义，旧读者仍按第一、二列判断。
 # 离线流程测试：bash tools/test_box_cron_deploy.sh（不碰任何线上文件）
 set -u
 LOG=/var/log/sakura-deploy.log
@@ -34,7 +36,7 @@ INCOMPLETE="$STATE_DIR/incomplete"    # 存在 = 上一次同步被确认不完�
 LOCK_START="$STATE_DIR/deploy.lock.start"   # 当前持锁实例写入的拿锁时间（epoch 秒）
 LOCK_ALERT="$STATE_DIR/alert-lock"          # 锁持有超时告警的去重标记
 PHASE_FILE="$STATE_DIR/deploy.phase"        # 当前阶段：锁开始时间、阶段开始时间、阶段名、具体命令
-PHASE_BEAT="$STATE_DIR/deploy.phase.beat"   # 阶段心跳：锁开始时间、最近一次心跳时间（证明进程还在动）
+PHASE_BEAT="$STATE_DIR/deploy.phase.beat"   # 阶段心跳：锁开始时间、最近一次心跳时间、本轮写入次数（证明进程还在动）
 HEARTBEAT_SECONDS="${SAKURA_HEARTBEAT_SECONDS:-5}"   # 心跳间隔；测试可调小
 case "$HEARTBEAT_SECONDS" in ''|*[!0-9]*|0) HEARTBEAT_SECONDS=5 ;; esac
 LOCK_STUCK_SECONDS="${SAKURA_LOCK_STUCK_SECONDS:-600}"   # 超过 10 分钟视为疑似卡死
@@ -51,36 +53,69 @@ log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 # 阶段进度（v3.4.69，v3.4.70 扩为四列）：值写成「本轮锁开始时间 阶段开始时间 阶段名 具体命令」。
 # 带锁开始时间是为了让超时告警能确认这条进度属于当前持锁实例，不会误读上一轮残留的阶段。
 # 具体命令是给人看的短描述（不是 shell 原文），卡住时能直接指出是哪一步；
-# 同时顺手刷新一次心跳，保证第一次心跳循环启动前就有可读时间。
+# 拿锁后、心跳循环启动前，这里负责写下第一份可读心跳（第三列次数 0）。
 phase() {
-  local now lock
+  local now lock beat_count="" b_lock b_time b_count
   now=$(date +%s)
   lock=$(cat "$LOCK_START" 2>/dev/null || echo 0)
+  # 保留同一轮已经累计的心跳次数；新拿锁时旧文件的锁开始时间对不上，从 0 开始。
+  if [ -f "$PHASE_BEAT" ]; then
+    read -r b_lock b_time b_count < "$PHASE_BEAT" 2>/dev/null || true
+    if [ "$b_lock" = "$lock" ]; then
+      case "${b_count:-}" in ''|*[!0-9]*) ;; *) beat_count="$b_count" ;; esac
+    fi
+  fi
   printf '%s %s %s %s\n' "$lock" "$now" "$1" "${2:-}" > "$PHASE_FILE.tmp" 2>/dev/null \
     && mv -f "$PHASE_FILE.tmp" "$PHASE_FILE" 2>/dev/null || true
-  printf '%s %s\n' "$lock" "$now" > "$PHASE_BEAT.tmp" 2>/dev/null \
-    && mv -f "$PHASE_BEAT.tmp" "$PHASE_BEAT" 2>/dev/null || true
+  # 心跳循环启动后，beat 文件由它独占；phase 不再并发写，避免把刚累加的次数覆盖回旧值。
+  # 拿锁后、心跳启动前，phase start 负责写下第一份可读心跳（次数 0）。
+  if [ -z "${HB_PID:-}" ]; then
+    printf '%s %s %s\n' "$lock" "$now" "${beat_count:-0}" > "$PHASE_BEAT.tmp" 2>/dev/null \
+      && mv -f "$PHASE_BEAT.tmp" "$PHASE_BEAT" 2>/dev/null || true
+  fi
 }
 
-# 阶段心跳（v3.4.70）：后台每隔 HEARTBEAT_SECONDS 秒刷新一次「锁开始时间 当前时间」。
+# 阶段心跳（v3.4.70，v3.4.72 增第三列）：后台每隔 HEARTBEAT_SECONDS 秒刷新一次
+# 「锁开始时间 当前时间 本轮写入次数」。
 # 阶段文件本身不改，这样「当前命令已运行多久」不会被心跳冲掉；心跳只证明部署进程还活着。
 # 若主进程被冻住/被杀，心跳停止，锁超时告警就能区分「命令执行很久」与「进程已卡死」。
 HB_PID=""
 start_heartbeat() {
-  local mainpid=$$ lock now
+  local mainpid=$$ lock now count=0
   (
     while kill -0 "$mainpid" 2>/dev/null; do
+      count=$((count + 1))
       now=$(date +%s)
       lock=$(cat "$LOCK_START" 2>/dev/null || echo 0)
-      printf '%s %s\n' "$lock" "$now" > "$PHASE_BEAT.hb.tmp" 2>/dev/null \
+      printf '%s %s %s\n' "$lock" "$now" "$count" > "$PHASE_BEAT.hb.tmp" 2>/dev/null \
         && mv -f "$PHASE_BEAT.hb.tmp" "$PHASE_BEAT" 2>/dev/null || true
       sleep "$HEARTBEAT_SECONDS"
     done
     rm -f "$PHASE_BEAT.hb.tmp" 2>/dev/null || true
   ) </dev/null >/dev/null 2>&1 &
   HB_PID=$!
-  # 正常退出时收掉心跳；被 kill -9 时由循环里的 kill -0 自行退出（最多多活一个心跳间隔）
-  trap '[ -n "${HB_PID:-}" ] && kill "$HB_PID" 2>/dev/null || true' EXIT
+  # 正常退出时收掉心跳；被 kill -9 时由循环里的 kill -0 自行退出（最多多活一个心跳间隔）。
+  trap finish_heartbeat EXIT
+}
+
+# 退出时把本轮实际写入次数与收尾阶段写进部署日志，供 tools/heartbeat_stats.sh 汇总长期开销。
+# 这次日志写入不碰心跳文件，不改变被观察的心跳写放大。
+finish_heartbeat() {
+  local hb_lock hb_count=0 hb_phase="未知" b_lock b_time b_count
+  # 先收掉心跳并等它退出，再读第三列；否则读取之后后台还可能再写一次，日志会少记一次。
+  if [ -n "${HB_PID:-}" ]; then
+    kill "$HB_PID" 2>/dev/null || true
+    wait "$HB_PID" 2>/dev/null || true
+  fi
+  hb_lock=$(cat "$LOCK_START" 2>/dev/null || echo 0)
+  if [ -f "$PHASE_BEAT" ]; then
+    read -r b_lock b_time b_count < "$PHASE_BEAT" 2>/dev/null || true
+    if [ "$b_lock" = "$hb_lock" ]; then
+      case "${b_count:-}" in ''|*[!0-9]*) ;; *) hb_count=$b_count ;; esac
+    fi
+  fi
+  hb_phase=$(awk '{print $3}' "$PHASE_FILE" 2>/dev/null || true)
+  log "本轮心跳写入 ${hb_count} 次（间隔 ${HEARTBEAT_SECONDS} 秒）；阶段 ${hb_phase:-未知}"
 }
 
 phase_label() {
@@ -299,7 +334,9 @@ lock_stuck_check() {
   fi
   # 心跳只认属于当前持锁实例的记录（第一列等于锁开始时间），避免上一轮残留误导判断。
   if [ -f "$PHASE_BEAT" ]; then
-    read -r b_lock b_time < "$PHASE_BEAT" 2>/dev/null || true
+    # 必须读第三个变量：bash 的 read 字段多于变量时，最后一个变量会吞掉剩余列，
+    # 只写两个变量会把「时间 次数」整段塞给 b_time，导致时间校验失败、误报没有心跳。
+    read -r b_lock b_time _b_count < "$PHASE_BEAT" 2>/dev/null || true
     case "${b_lock:-}" in ''|*[!0-9]*) b_lock="" ;; esac
     case "${b_time:-}" in ''|*[!0-9]*) b_time="" ;; esac
     if [ "$b_lock" = "$start" ] && [ -n "${b_time:-}" ]; then

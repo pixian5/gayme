@@ -47,6 +47,8 @@ jobs:
         run: npm run test:account
       - name: 盒子部署脚本离线流程测试
         run: bash tools/test_box_cron_deploy.sh
+      - name: 心跳写入统计工具离线测试
+        run: bash tools/test_heartbeat_stats.sh
       - name: 备份脚本离线测试
         run: bash tools/test_box_backup.sh
       - name: 账号容器降权离线测试
