@@ -191,7 +191,7 @@ alert_once() {
 # 检查：8090 首页 200、账号 /api/health 的 database=ok、2096 证书剩余天数 >= 14。
 # 2096 连不上就跳过证书项（可能没开 TLS）；恢复后清掉三个标记并推一条「运行恢复」。
 runtime_check() {
-  local code out end left bad=0 had=0 k
+  local code out end left bad=0 had=0 k last now pver
   code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 http://127.0.0.1:8090/ 2>/dev/null)
   if [ "$code" != "200" ]; then
     bad=1
@@ -227,13 +227,32 @@ runtime_check() {
       fi
     fi
   fi
-  for k in status-web status-account status-cert; do
+  # 公网探针：每 30 分钟一次，核对公网 /VERSION 与本机一致。
+  # 盒内巡检看不到 DNS、域名、边缘缓存的问题，这一项专门补那一层。
+  last=$(cat "$STATE_DIR/public-probe.last" 2>/dev/null || echo 0)
+  case "$last" in ''|*[!0-9]*) last=0 ;; esac
+  now=$(date +%s)
+  if [ $((now - last)) -ge 1800 ]; then
+    echo "$now" > "$STATE_DIR/public-probe.last"
+    pver=$(curl -fsS --max-time 8 "$PUBLIC_URL/VERSION" 2>/dev/null)
+    if [ "$pver" != "$(cat "$WEB/VERSION" 2>/dev/null)" ]; then
+      bad=1
+      if alert_once "status-public" "樱时信笺·运行告警" \
+        "公网版本异常：${pver:-无响应}（本机 $(cat "$WEB/VERSION" 2>/dev/null)）"; then
+        log "!! 运行巡检：公网版本异常（${pver:-无响应}）"
+      fi
+    fi
+  elif [ -f "$STATE_DIR/alert-status-public" ]; then
+    # 本轮没到 30 分钟、没探测：已有的公网告警不能因为「没查」就被当成恢复
+    bad=1
+  fi
+  for k in status-web status-account status-cert status-public; do
     [ -f "$STATE_DIR/alert-$k" ] && had=1
   done
   if [ "$bad" = 0 ] && [ "$had" = 1 ]; then
     rm -f "$STATE_DIR"/alert-status-* 2>/dev/null
     log "运行巡检恢复正常"
-    notify "樱时信笺·运行恢复" "站点与账号服务已恢复正常"
+    notify "樱时信笺·运行恢复" "站点、账号与公网访问已恢复正常"
   fi
 }
 

@@ -15,6 +15,7 @@ trap '[ "${KEEP:-}" = "1" ] || rm -rf "$W"; [ "${KEEP:-}" = "1" ] && echo "工�
 FAKE="$W/fake"
 mkdir -p "$W/bin" "$FAKE" "$W/web" "$W/app" "$W/state" "$W/root" "$W/logdir"
 export FAKE
+export FAKE_WEB="$W/web"
 fail=0
 check() { if [ "$2" = "$3" ]; then echo "  通过: $1"; else echo "  失败: $1（得到「$2」，预期「$3」）"; fail=1; fi; }
 has() { if grep -q -- "$2" "$3" 2>/dev/null; then echo "  通过: $1"; else echo "  失败: $1（$3 里找不到：$2）"; fail=1; fi; }
@@ -36,6 +37,8 @@ cat > "$W/bin/curl" << 'SH'
 #!/bin/bash
 echo "curl $*" >> "$FAKE/calls"
 case "$*" in
+  *"/VERSION"*)
+    if [ -f "$FAKE/public_bad" ]; then exit 22; else cat "$FAKE_WEB/VERSION" 2>/dev/null; fi ;;
   *"-X POST"*)
     echo "bark $*" >> "$FAKE/calls"
     # 记下 -d 的载荷，后面断言它是合法 JSON
@@ -404,6 +407,23 @@ has "日志：运行巡检恢复" "运行巡检恢复正常" "$LOG"
 check "Bark 标题：运行恢复" "$(bark_field title)" "樱时信笺·运行恢复"
 check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
 check "运行告警标记已清除" "$(yesno '[ -f "$W/state/alert-status-web" ]')" "无"
+
+echo "情形 12：公网探针——版本不一致告警，恢复后推恢复"
+rm -f "$W/state/public-probe.last"; touch "$FAKE/public_bad"; : > "$FAKE/calls"
+run; check "退出码" "$(cat "$W/exit")" "0"
+has "日志：公网版本异常" "!! 运行巡检：公网版本异常" "$LOG"
+check "Bark 标题：运行告警" "$(bark_field title)" "樱时信笺·运行告警"
+check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+echo "  —— 30 分钟内不重复探测"
+run; check "退出码" "$(cat "$W/exit")" "0"
+check "Bark 仍只推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+echo "  —— 公网恢复：清标记并推恢复"
+rm -f "$FAKE/public_bad" "$W/state/public-probe.last"; : > "$FAKE/calls"
+run; check "退出码" "$(cat "$W/exit")" "0"
+has "日志：运行巡检恢复" "运行巡检恢复正常" "$LOG"
+check "Bark 标题：运行恢复" "$(bark_field title)" "樱时信笺·运行恢复"
+check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+check "公网告警标记已清除" "$(yesno '[ -f "$W/state/alert-status-public" ]')" "无"
 
 echo
 echo "===== 部署日志全文 ====="
