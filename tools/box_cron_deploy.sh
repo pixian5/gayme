@@ -21,6 +21,7 @@
 #       ③ 账号开关是关的 → 补打开
 #       修不好的（磁盘满、文件缺失）一律留下 incomplete 标记：之后每次运行静默重试，补齐后才写一行日志
 # v3.4.67 起加并发锁：一次部署可能超过 cron 的 3 分钟间隔，后一次运行直接跳过，避免两个实例同时同步/重启/写失败记录。
+# v3.4.68 起锁持有超过 10 分钟会在「拿不到锁」的那一轮推一次告警，避免部署卡死后只留一行日志没人发现。
 # 离线流程测试：bash tools/test_box_cron_deploy.sh（不碰任何线上文件）
 set -u
 LOG=/var/log/sakura-deploy.log
@@ -30,6 +31,9 @@ ACCOUNT_APP=/data/home/gayme-account/app
 STATE_DIR=/var/lib/sakura-deploy
 FAILED_SHA="$STATE_DIR/failed.sha"
 INCOMPLETE="$STATE_DIR/incomplete"    # 存在 = 上一次同步被确认不完整：每次运行先补同步，核对成功才清除
+LOCK_START="$STATE_DIR/deploy.lock.start"   # 当前持锁实例写入的拿锁时间（epoch 秒）
+LOCK_ALERT="$STATE_DIR/alert-lock"          # 锁持有超时告警的去重标记
+LOCK_STUCK_SECONDS="${SAKURA_LOCK_STUCK_SECONDS:-600}"   # 超过 10 分钟视为疑似卡死
 SELF=/root/sakura-deploy.sh          # 本脚本在盒子上的安装位置（自更新的目标）
 PUBLIC_URL="${SAKURA_PUBLIC_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
 BARK_FILE="${SAKURA_BARK_FILE:-/root/.sakura-bark}"   # 一行推送地址（Bark）；没有就只写日志
@@ -188,6 +192,23 @@ alert_once() {
   return 0
 }
 
+# 锁持有超时检查（v3.4.68）：只在「拿不到锁」的分支调用。
+# 正常部署实测 2–13 秒，10 分钟阈值远高于正常波动；持有者卡死（docker 挂起、磁盘 IO 卡住）时
+# 后续每 3 分钟都会拿不到锁，这里只推一次，恢复后由下一个成功拿锁的实例清标记。
+lock_stuck_check() {
+  local start now held mins
+  start=$(cat "$LOCK_START" 2>/dev/null || true)
+  case "$start" in ''|*[!0-9]*) return 0 ;; esac
+  now=$(date +%s)
+  held=$((now - start))
+  [ "$held" -ge "$LOCK_STUCK_SECONDS" ] 2>/dev/null || return 0
+  [ -f "$LOCK_ALERT" ] && return 0
+  mins=$((held / 60))
+  date '+%F %T' > "$LOCK_ALERT" 2>/dev/null || true
+  log "!! 部署锁已持有 ${mins} 分钟仍未释放，疑似卡死"
+  notify "樱时信笺·部署告警" "部署锁已持有 ${mins} 分钟仍未释放；本次跳过，请检查 /root/sakura-deploy.sh 与相关进程"
+}
+
 # 运行巡检（v3.4.63）：没有新提交时也给线上做一次体检。只在状态变化时推送，避免每 3 分钟刷屏。
 # 检查：8090 首页 200、账号 /api/health 的 database=ok、2096 证书剩余天数 >= 14。
 # 2096 连不上就跳过证书项（可能没开 TLS）；恢复后清掉三个标记并推一条「运行恢复」。
@@ -294,9 +315,13 @@ mkdir -p "$STATE_DIR"
 if command -v flock >/dev/null 2>&1; then
   exec 9>"$STATE_DIR/deploy.lock"
   if ! flock -n 9; then
+    lock_stuck_check
     log "上一次部署仍在运行，本次跳过"
     exit 0
   fi
+  # 成功拿锁：记录本轮开始时间，并清掉上一轮卡死告警的标记；以后真再卡死还能再推一次
+  date +%s > "$LOCK_START" 2>/dev/null || true
+  rm -f "$LOCK_ALERT"
 fi
 cd "$REPO" 2>/dev/null || { log "仓库目录缺失：$REPO"; exit 1; }
 
