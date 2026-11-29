@@ -117,6 +117,21 @@ try {
     await page.waitForFunction(() => document.getElementById("overlay").classList.contains("hidden"), null, { timeout: 5000 });
   });
 
+  await check("无障碍树：选项暴露为带名称的 button，容器有 aria-live", async () => {
+    await gotoChoice(page);
+    const client = await context.newCDPSession(page);
+    const { nodes } = await client.send("Accessibility.getFullAXTree");
+    const names = nodes
+      .filter((n) => n.role?.value === "button" && n.name?.value)
+      .map((n) => n.name.value);
+    const expected = ["图书馆（林诗雨）", "操场（夏织）", "美术室（苏念）", "天台透气"];
+    for (const name of expected) {
+      assert.ok(names.some((n) => n.includes(name)), `无障碍树缺少选项「${name}」，实际：${names.slice(0, 12).join(" / ")}`);
+    }
+    const live = await page.getAttribute("#choices", "aria-live");
+    assert.equal(live, "polite", `#choices aria-live=${live}`);
+  });
+
   // B. 减少动效：设置通道
   await check("减少动效（设置）：body 挂 reduce-motion 且过渡被压到 0.001s", async () => {
     // 走真实 UI 路径：打开设置 → 选「开启」→ 触发 change（直接改 Saves 不会调 applyUiSettings）
