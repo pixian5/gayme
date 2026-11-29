@@ -798,7 +798,7 @@
     portraitBox.className = "touch-portrait";
     // 用 svg 占位（如果立绘层已渲染就不重复渲染）
     portraitBox.innerHTML = (window.__PORTRAIT_BITMAPS && window.__PORTRAIT_BITMAPS.has(touch.char))
-      ? `<img src="assets/portraits/${touch.char}.webp" alt="" style="width:100%;display:block;" draggable="false">`
+      ? `<img src="assets/portraits/${touch.char}.webp?v=3.4.73" alt="" style="width:100%;display:block;" draggable="false">`
       : (PORTRAITS[touch.char] || `<div class="touch-portrait-empty">（无立绘）</div>`);
     stage.appendChild(portraitBox);
 

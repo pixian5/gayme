@@ -40,6 +40,9 @@ htmlcov/
 .playtest-hf.mjs
 .probe*.mjs
 
+# 美术交付 zip（根目录临时交付包，不入库）
+豆包重新写-*.zip
+
 # 立绘生图源文件（中间产物；入库仅保留 assets/portraits/*.webp 成品）
 /assets/portraits/*.jpg
 

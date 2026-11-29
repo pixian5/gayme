@@ -242,6 +242,9 @@
    v3.4.72：心跳开销可观测——deploy.phase.beat 增第三列「本轮写入次数」，部署退出时把
            次数与收尾阶段写入日志；新增 heartbeat_stats.sh 汇总运行轮数、成功部署轮数、
            平均与单轮最大写入，供长期判断是否需要调大心跳间隔。心跳本身不额外写文件
+   v3.4.73：16 张美术全量重制——11 张 CG（1600×960）+ 5 张立绘（高 1536，RGBA）统一换新；
+           仅用智谱 CogView 生成、LaMa 修掉右下角「AI生成」水印、rembg 抠立绘；
+           CG/立绘 URL 增加 ?v=3.4.73 绕过 immutable 缓存，页面媒体缓存仓升到 v2
    v3.4.55：云存档数据安全——修复四条实测可复现的存档丢失 / 串号路径：空存档与收集进度变少
            不得覆盖云端（服务端 + 前端两道保护）；本机存档记归属，换账号不串号；清空本机后
            自动同步暂停；自动同步失败一律可见。新增云端历史版本（每账号保留 10 版）；
@@ -316,10 +319,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.72";
+  const GAME_VERSION = "3.4.73";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.73", note: "16 张美术全量换新：11 张 CG + 5 张立绘，尺寸沿用旧版，构图以旧版为基准" },
     { ver: "3.4.72", note: "部署心跳增加写入次数统计与汇总工具，用于观察长期开销（无玩法改动）" },
     { ver: "3.4.71", note: "账号容器改用专用 UID 运行并去掉多余权限，数据库与备份目录一并收紧（无玩法改动）" },
     { ver: "3.4.70", note: "部署阶段标记持续心跳，并细分到具体命令，卡死告警更准确（无玩法改动）" },
@@ -547,12 +551,12 @@
       if (c.dim) div.classList.add("dim");
       // v3.4.0 位图优先：assets/portraits/<id>.webp 存在则用 <img>，缺失回退内联 SVG
       if (PORTRAIT_BITMAPS.has(c.id)) {
-        div.innerHTML = `<img src="assets/portraits/${c.id}.webp" alt="" class="portrait-img" draggable="false">`;
+        div.innerHTML = `<img src="assets/portraits/${c.id}.webp?v=3.4.73" alt="" class="portrait-img" draggable="false">`;
         // 离线/素材缺失时回退内联 SVG，避免角色区域空白
         // v3.4.41：先试页面侧媒体缓存（离线已预热时立绘位图直接可用），缓存也没有才回退 SVG
         const portraitImg = div.querySelector("img");
         if (portraitImg) portraitImg.addEventListener("error", () => {
-          const path = "assets/portraits/" + c.id + ".webp";
+          const path = "assets/portraits/" + c.id + ".webp?v=3.4.73";
           const tryCache = window.MediaCache ? MediaCache.cachedUrl(path) : Promise.resolve(null);
           tryCache.then((url) => {
             if (url) portraitImg.src = url;
@@ -2856,7 +2860,7 @@
       const list = [
         ...Object.values(BGM_TRACKS),
         ...CGS.filter((cg) => cg.img).map((cg) => cg.img),
-        ...[...PORTRAIT_BITMAPS].map((id) => "assets/portraits/" + id + ".webp"),
+        ...[...PORTRAIT_BITMAPS].map((id) => "assets/portraits/" + id + ".webp?v=3.4.73"),
       ];
       MediaCache.warm(list);
     };

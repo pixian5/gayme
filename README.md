@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.72**（开发测试版 · Demo）
+- 当前版本：**v3.4.73**（开发测试版 · Demo）
 - 技术形态：游戏本体纯前端、零构建，浏览器直接运行；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
@@ -151,7 +151,20 @@ npm run test:play                   # 五画像真人试玩 ~614s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.72（2026-11-29）**：**心跳文件长期开销可观测化**（v3.4.73 轮次为观察检查点，无源码改动，版本号不升）——`deploy.phase.beat` 增第三列「本轮写入次数」，
+**v3.4.73（2026-11-29）**：**16 张美术全量重制**——11 张 CG（1600×960）+ 5 张立绘（高 1536，透明底）全部换新；
+风格沿用旧版（CG 日系水彩 / 轻小说，立绘赛璐璐 + 柔和半厚涂），构图以旧版为基准，差分 0、不新增配套素材。
+只用用户提供的智谱 Key（免费 `cogview-3-flash`；`glm-image` / `cogview-4` 余额不足不可用）；
+LaMa ONNX 修掉右下角「AI生成」底板，`rembg` 抠立绘并把水印区 alpha 归零。
+CG/立绘 URL 加 `?v=3.4.73`，页面媒体缓存仓升 v2；素材体积 CG 2.1 MB + 立绘 440 KB。
+离线媒体缓存键统一去掉 `?v=`，预热 URL 与页面 URL 一致，避免断网命中不了。
+`npm test` 71/71、语法 1/1、账号 36/36、部署流程 20 项、备份 6、降权 6、nginx 9、发版自检 6、心跳统计 3 全过；
+浏览器 14 套回归全过（引擎 Chromium/Firefox、441 节点走查、移动端、五画像试玩、溢出/缺陷/持久化/离线/设置/性能/账号/云存档）。
+已知不足：`cg_sportsmeet` 仍全身短裙、`cg_meet_sunian` 画室近景、`cg_festival` 左侧诗雨头发偏长且少了蓝丝带，`cg_meet_xiazhi` 改为广角全身；
+逐张说明见 [v3.4.73 美术重制记录](docs/20261129-1115-v3.4.73-16张美术重制-Doubao.md)。
+详见 [当前开发进度](docs/20261129-1115-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261129-1115-下一步待实现-Doubao.md)。
+
+**v3.4.72（2026-11-29）**：**心跳文件长期开销可观测化**——`deploy.phase.beat` 增第三列「本轮写入次数」，
 与心跳在同一次原子替换中写入，不新增心跳文件写；心跳启动后 `phase()` 不再并发刷新，避免覆盖计数。
 每轮退出在部署日志写「本轮心跳写入 N 次（间隔 S 秒）；阶段 X」；新增 `tools/heartbeat_stats.sh`
 汇总运行轮数、done 轮数、总写入、平均与单轮最大。默认心跳间隔仍 5 秒，未在数据不足时调整。
@@ -637,7 +650,8 @@ css/games.css       全部玩法浮层样式（94 套，v2.9.2 拆出）
 fonts/              自托管 Noto Serif SC 子集（非 Mac 平台兜底；macOS 优先用本机 Songti SC，重建见 tools/rebuild_font_subset.sh）
 audio/bgm/          5 首真实 BGM（Ogg，约 8MB；Patrick de Arteaga · CC BY 4.0，署名见游戏「关于」页）
 audio/sfx/          8 个真实音效采样（Ogg，约 187KB；Kenney · OpenGameArt，CC0，署名见「关于」页）
-assets/cg/          CG 位图 11 张（1600×960 JPEG，约 2.3MB；由 js/script.js 的 CGS.img 引用）
+assets/cg/          CG 位图 11 张（1600×960 WebP，约 2.1MB；由 js/script.js 的 CGS.img 引用）
+assets/portraits/   角色立绘 5 张（高 1536、透明底 WebP，约 440KB）
 js/saves.js         存档与图鉴数据层（localStorage，107 个键；记录型存取由 recordStore 工厂生成）
 js/script.js        剧情数据（CHARACTERS / PORTRAITS / KEYWORDS / CGS / SCRIPT 417 节点 + 学姐线 24 节点）
 js/lifecycle.js     浮层异步生命周期（读档/返回标题时安全取消）
@@ -649,7 +663,7 @@ js/engine.js        纯引擎：节点分发（GameKit.types() 通用循环）/ 
 sw.js               Service Worker：预缓存 23 项核心资源（字体/图标后台预热）（BGM / CG 走 sakura-media 运行时缓存），缓存版本 sakura-vX.Y.Z 随发版同步
 tools/              工程工具：玩法迁移转换器 / 等价性校验器 / 版本号同步 / 字体子集三件套 /
                     deploy_hf.sh（抱脸 static Space 同步）+ hf-space-readme.md（Space 首页文案）
-tests/              Node 原生测试（56 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs）
+tests/              Node 原生测试（71 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs）
 docs/               版本记录与规划文档（多模型分析文档在 docs/analysis/）
 ```
 

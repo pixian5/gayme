@@ -12,22 +12,29 @@
    blob URL 重试，缓存也没有才走原有兜底（程序化配乐 / SVG 立绘）。
    全程不经过 SW 拦截，Firefox 稳定性不受影响。
 
-   仓名 "sakura-media-page-v1"：与 SW 的 sakura-v* / sakura-media 错开，
-   且 activate 只清 sakura-v 前缀 → 本仓跨版本沿用；媒体文件本身换代时手动升 v1。
+   仓名 "sakura-media-page-v2"：与 SW 的 sakura-v* / sakura-media 错开，
+   且 activate 只清 sakura-v 前缀 → 本仓跨版本沿用；媒体文件本身换代时升下一个版本号。
    ======================================== */
 (function () {
   "use strict";
 
-  const CACHE_NAME = "sakura-media-page-v1";
+  const CACHE_NAME = "sakura-media-page-v2";
   // Cache API 需安全上下文（https / localhost）；file:// 打开时静默降级为直连
   const SUPPORTED = typeof caches !== "undefined" && window.isSecureContext && typeof fetch === "function";
+
+  /* ---------- 缓存键：去掉 ?v= 查询，避免预热 URL 与页面 URL 对不上 ----------
+     v3.4.73 给 CG/立绘加了 ?v= 绕过 immutable 缓存；Cache API 按完整 URL 匹配，
+     若预热写无查询、页面读带查询，离线就会命中不了。统一按去查询后的路径存取。 */
+  function cacheKey(path) {
+    return String(path).split("#")[0].split("?")[0];
+  }
 
   /* ---------- 读：命中返回 blob URL，未命中返回 null ---------- */
   async function cachedUrl(path) {
     if (!SUPPORTED) return null;
     try {
       const cache = await caches.open(CACHE_NAME);
-      const res = await cache.match(path);
+      const res = await cache.match(cacheKey(path));
       if (!res || !res.ok) return null;
       const blob = await res.blob();
       if (!blob || !blob.size) return null;
@@ -42,10 +49,10 @@
     if (!SUPPORTED) return false;
     try {
       const cache = await caches.open(CACHE_NAME);
-      if (await cache.match(path)) return true;
+      if (await cache.match(cacheKey(path))) return true;
       const res = await fetch(path);
       if (!res || !res.ok) return false;
-      await cache.put(path, res);
+      await cache.put(cacheKey(path), res);
       return true;
     } catch (e) {
       return false;
