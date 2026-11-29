@@ -245,6 +245,9 @@
    v3.4.73：16 张美术全量重制——11 张 CG（1600×960）+ 5 张立绘（高 1536，RGBA）统一换新；
            仅用智谱 CogView 生成、LaMa 修掉右下角「AI生成」水印、rembg 抠立绘；
            CG/立绘 URL 增加 ?v=3.4.73 绕过 immutable 缓存，页面媒体缓存仓升到 v2
+   v3.4.75：键盘选项导航修复（P1 实测缺陷）——焦点落在选项按钮上时，全局 keydown 的
+           isEditableTarget 把 <button> 当输入控件直接 return，方向键移焦与 1-9 快选全部失效；
+           改为「焦点在 #choices 内」放行，菜单按钮仍走原生激活，不抢 Space/Enter
    v3.4.74：发布前文档与许可收口——新增 LICENSE；NOTICE 更新 16 张 AI 素材来源与使用范围；
            关于页补充 AI 辅助生成说明；版本号与缓存随版本同步（无玩法改动）
    v3.4.55：云存档数据安全——修复四条实测可复现的存档丢失 / 串号路径：空存档与收集进度变少
@@ -321,10 +324,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.74";
+  const GAME_VERSION = "3.4.75";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.75", note: "键盘选项导航修复：焦点在选项按钮上时方向键与 1-9 快选被当输入框拦掉，现只在 #choices 内放行" },
     { ver: "3.4.74", note: "发布前收口：新增 LICENSE、更新 AI 素材声明、关于页补 AI 辅助生成说明（无玩法改动）" },
     { ver: "3.4.73", note: "16 张美术全量换新：11 张 CG + 5 张立绘，尺寸沿用旧版，构图以旧版为基准" },
     { ver: "3.4.72", note: "部署心跳增加写入次数统计与汇总工具，用于观察长期开销（无玩法改动）" },
@@ -2721,7 +2725,11 @@
       if (e.key === "Escape") closeOverlay();
       return;
     }
-    if (!state.inGame || e.repeat || isEditableTarget(e.target)) return;
+    // v3.4.75：焦点落在选项按钮上时不再被 isEditableTarget 拦掉——
+    //   选项按钮本身是 <button>，此前的守卫把方向键/数字键快选全部吞掉（真实键盘无法移焦）。
+    //   这里只对「焦点在 #choices 内」放行；菜单按钮等其它按钮仍保持原生激活，不抢 Space/Enter。
+    const focusInChoices = !!(el.choices && e.target instanceof Element && el.choices.contains(e.target));
+    if (!state.inGame || e.repeat || (!focusInChoices && isEditableTarget(e.target))) return;
     if (e.key === "Escape") {
       backToTitle();
       return;
