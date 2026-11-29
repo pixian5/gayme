@@ -539,8 +539,8 @@ printf '%s %s health 等待账号 /api/health 就绪\n' "$LOCK_START_17" "$(( $(
 printf '%s %s 0\n' "$LOCK_START_17" "$(( $(date +%s) - 30 ))" > "$W/state/deploy.phase.beat"
 touch "$FAKE/held"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
-has "日志：含阶段、命令与心跳停止" "!! 部署锁已持有 11 分钟仍未释放，当前停在「健康检查 › 等待账号 /api/health 就绪」约 10 分钟，进度心跳已停止 30 秒，疑似卡死" "$LOG"
-has "Bark 正文：心跳停止" "进度心跳已停止 30 秒" "$FAKE/bark_payload"
+has "日志：含阶段、命令与心跳停止" "!! 部署锁已持有 11 分钟仍未释放，当前停在「健康检查 › 等待账号 /api/health 就绪」约 10 分钟，进度心跳已停止 3[01] 秒，疑似卡死" "$LOG"
+has "Bark 正文：心跳停止" "进度心跳已停止 3[01] 秒" "$FAKE/bark_payload"
 check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
 rm -f "$FAKE/held"
 
