@@ -10,6 +10,7 @@ ZIP="$OUT/sakura-letters-v$VER-itch.zip"
 rm -f "$ZIP"
 zip -r -q "$ZIP" \
   index.html manifest.webmanifest sw.js favicon.svg \
+  LICENSE NOTICE.md PRIVACY.md \
   css js fonts icons assets audio \
   -x "*.DS_Store"
 echo "打包完成: $ZIP ($(du -h "$ZIP" | cut -f1))"

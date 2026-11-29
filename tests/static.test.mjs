@@ -165,6 +165,18 @@ test("音效采样优先，解码失败回落程序化并保留署名", () => {
   assert.match(panels, /syncopika/, "关于页缺少蝉声作者署名");
 });
 
+test("关于页披露 AI 辅助生成，仓库具备许可与素材声明", () => {
+  // v3.4.74：发布前收口——AI 生成说明必须出现在玩家可见的「关于」页，
+  // 且根目录有 LICENSE、NOTICE 里写明 16 张素材的来源与使用范围。
+  const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
+  assert.match(panels, /AI 辅助：部分 CG \/ 立绘由智谱 CogView-3-Flash 生成/, "关于页缺少 AI 辅助生成说明");
+  const license = fs.readFileSync(new URL("../LICENSE", import.meta.url), "utf8");
+  assert.match(license, /All rights reserved/, "LICENSE 缺少权利保留声明");
+  const notice = fs.readFileSync(new URL("../NOTICE.md", import.meta.url), "utf8");
+  assert.match(notice, /AI 辅助生成说明/, "NOTICE 缺少 AI 生成说明");
+  assert.match(notice, /11 张 CG 与 5 张立绘使用智谱 `cogview-3-flash` 生成/, "NOTICE 未写明 16 张素材来源");
+});
+
 test("设置面板可试听音效", () => {
   // v3.4.32：音效音量变化后玩家需要一个即时确认手段——
   // 试听按钮播放信纸采样，滑杆松手也试听一次（音量为 0 时不播）。

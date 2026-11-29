@@ -413,7 +413,8 @@ window.SakuraPanels = function (C) {
           <a href="https://opengameart.org/users/pwl" target="_blank" rel="noopener" style="color:#ffb8c8;">PWL</a> /
           <a href="https://opengameart.org/users/kresiek-the-furry" target="_blank" rel="noopener" style="color:#ffb8c8;">Kresiek The Furry</a> /
           <a href="https://opengameart.org/users/syncopika" target="_blank" rel="noopener" style="color:#ffb8c8;">syncopika</a>
-          （CC0）<br>字体：Noto Serif SC（SIL OFL 1.1）
+          （CC0）<br>字体：Noto Serif SC（SIL OFL 1.1）<br>
+          AI 辅助：部分 CG / 立绘由智谱 CogView-3-Flash 生成，经人工筛选、LaMa 去水印与 rembg 抠图处理
         </p>
       </div>
       ${renderPersonalityCard()}
