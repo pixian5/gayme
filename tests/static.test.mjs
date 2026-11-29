@@ -383,7 +383,7 @@ test("仓库根目录的每个条目都已归类：站点运行文件，或明�
 
   // 站点运行需要的根目录条目（页面、离线缓存脚本、账号服务静态白名单引用到的公开路径）
   const runtime = [
-    "VERSION", "NOTICE.md", "PRIVACY.md", "favicon.svg", "index.html", "manifest.webmanifest",
+    "VERSION", "LICENSE", "NOTICE.md", "PRIVACY.md", "favicon.svg", "index.html", "manifest.webmanifest",
     "robots.txt", "sitemap.xml", "sw.js", "assets", "audio", "css", "fonts", "icons", "js",
   ];
   for (const name of runtime) {
