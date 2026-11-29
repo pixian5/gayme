@@ -3,21 +3,17 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.74**（内部技术测试版 · 不对外发行）
-- 当前用途：仅用于技术测试、稳定性验证与内部验收；不上架、不商业分发、不做发行版宣发
+- 当前版本：**v3.4.74**（内部技术测试版）
+- 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端、零构建，浏览器直接运行；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
-- 在线试玩（唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
+- 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
   （推 GitCode 后盒子的 root 计划任务每 3 分钟自动部署；`bash tools/deploy_box.sh` 可手动直推；
   **只在此部署与测试**）
-- Hugging Face 镜像（**已停更**，停留在 v3.4.43 仅作静态展示）：
+- 历史静态镜像（已停更，仅技术存档）：
   https://xbzsb-sakura-letters.static.hf.space/index.html
-- 自有域名 oh.sbbz.tech / play.sbbz.tech：已 CNAME → HF Space（橙云），**待在 CF 面板加一条
-  Origin Rule（改写 Host 头为 xbzsb-sakura-letters.static.hf.space）即恢复**——旧 AWS 实例
-  已回收、InstaBox 盒子无公网入站，域名只能借道 HF（详见
-  [docs/20261107-0012-服务器迁移盒子与域名切换-GLM.md](docs/20261107-0012-服务器迁移盒子与域名切换-GLM.md)）
-- 旧 Pages 链接已 301 重定向到唯一正式源（gh-pages 分支只放跳转页，v3.3.18）
+- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支只放跳转页，v3.3.18）
 
 ## 运行方式
 
@@ -48,7 +44,7 @@ bash server/ctl.sh stop
 启动后访问 `http://127.0.0.1:8096/`（同一进程同时提供游戏静态页和 `/api`，Cookie 同源）。
 
 **账号功能由部署决定（v3.4.55 起）**：仓库里 `index.html` 的 `<meta name="gayme-account-api" content="off">`
-默认是**关闭**——纯静态部署（安装包、静态镜像、测试环境）不向 `/api/` 发任何请求，设置页也不显示账号区块。
+默认是**关闭**——纯静态部署（静态镜像、测试环境）不向 `/api/` 发任何请求，设置页也不显示账号区块。
 带账号服务的部署在部署期把它改成空串（同源打开）：
 
 | 部署方式 | 怎么打开 |
@@ -59,7 +55,7 @@ bash server/ctl.sh stop
 
 开关关闭时本地游玩完全不受影响。
 
-**生产部署**：建议 nginx/Cloudflare 终止 TLS 后反代到本进程，且让游戏与 `/api/` 同源；设置
+**服务部署（内部测试）**：建议 nginx/Cloudflare 终止 TLS 后反代到本进程，且让游戏与 `/api/` 同源；设置
 `GAYME_TRUST_PROXY=1` 与 `GAYME_COOKIE_SECURE=auto`（HTTPS 自动加 Secure Cookie）。账号服务只需要 Node ≥ 22
 （使用内置 `node:sqlite`），不依赖 npm 包；数据库与日志都在 `server/data/`，迁移时整目录复制即可。
 
@@ -80,7 +76,7 @@ bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试�
 ```
 
 其余浏览器套件：`npm run test:settings`（界面设置与账号开关）、`test:perf`、`test:graph`、`test:defects`、
-`test:persistence`、`test:overflow`、`test:offline`、`test:play`。**发版前按清单全跑**（见 [发版流程](docs/发版流程.md)）。
+`test:persistence`、`test:overflow`、`test:offline`、`test:play`。**完整回归前按清单全跑**（见 [技术测试计划](docs/20261129-1459-技术测试计划-Doubao.md)）。
 
 **持续集成（v3.4.56 起）**：推到 GitHub 后流水线自动跑同一份清单（Node 22 与 24 各跑一遍账号相关套件，另加
 Firefox 内核的引擎回归），约 8 分钟。`package.json` 里每新增一个测试脚本都必须同时加进
@@ -94,21 +90,21 @@ Firefox 内核的引擎回归），约 8 分钟。`package.json` 里每新增一
 | 远程名 | 地址 | 作用 |
 | --- | --- | --- |
 | `gitcode` | gitcode.com/laotongtian/gayme | **部署主源**：盒子的 root 计划任务每 3 分钟从这里拉取并自动部署（2026-11-24 在盒子上实测确认）。**AtomGit（atomgit.com）与本仓库是同一份代码的两个域名，不是第三个远程——不要重复配置/核对** |
-| `origin` | github.com/pixian5/gayme（公开） | 镜像；持续集成（GitHub Actions）在这里跑。gitee 远程已彻底移除 |
+| `origin` | github.com/pixian5/gayme（代码托管） | 镜像；持续集成（GitHub Actions）在这里跑。gitee 远程已彻底移除 |
 
 > **`origin` 永远是 GitHub，这是硬规约**（2026-11-01 定）。gitcode 不得占用 `origin` 这个名字。
 > **部署主源是 `gitcode`**：盒子上的部署克隆 `/data/home/gayme-deploy` 只配了 GitCode 一个远端。
 > 此前文档写的「GitHub 是部署主源」已过时——只推 GitHub 不会触发部署。
-> 双远程 `main` 应指向同一提交，发版后用 `git ls-remote gitcode main` 与 `git ls-remote origin main` 核对。
+> 双远程 `main` 应指向同一提交，版本同步后用 `git ls-remote gitcode main` 与 `git ls-remote origin main` 核对。
 > **atomgit.com/laotongtian/gayme 与 gitcode.com/laotongtian/gayme 是同一个仓库**（两个域名指向同一托管），
 > 无需单独添加远程、也不要在同步核对里重复计数。
 > **GitHub 推送踩坑**：`curl https://api.github.com` 能通不代表 `git push` 能过——本沙箱 git 走
 > GnuTLS，上传大包会报 `GnuTLS recv error (-110)`，需
 > `git config http.postBuffer 524288000`（必要时再加 `http.version HTTP/1.1`）。
 
-GitHub 上的分支：`main`（开发主线）+ `gh-pages`（只放跳转页，旧 Pages 链接 301 到正式源）。
+GitHub 上的分支：`main`（开发主线）+ `gh-pages`（只放跳转页，旧 Pages 链接 301 到当前测试站）。
 本地 `main` 跟踪 `origin/main`（= GitHub），所以裸 `git push` 只推 GitHub、**不会触发部署**。
-发版必须显式推部署主源：`git push gitcode main`（推完盒子计划任务 3 分钟内自动部署），再 `git push origin main` 同步镜像。
+同步部署时必须显式推部署主源：`git push gitcode main`（推完盒子计划任务 3 分钟内自动部署），再 `git push origin main` 同步镜像。
 
 云端（干净克隆）跑测试，一条链路可复现：
 
@@ -136,10 +132,11 @@ npm run test:play                   # 五画像真人试玩 ~614s（本机 2026-
 - 2026-10-29 已用 GitHub 干净克隆实测：静态 46/46、e2e / graph / play 全过
   （详见 [docs/20261029-1318-GitHub云端测试基线-Doubao.md](docs/20261029-1318-GitHub云端测试基线-Doubao.md)）
 
-## Hugging Face 演示站
+## 历史静态镜像（Hugging Face，已停更）
 
+- 状态：仅作历史技术存档，不作为测试入口
 - Space：https://huggingface.co/spaces/xbzsb/sakura-letters （static SDK）
-- 直连游玩：https://xbzsb-sakura-letters.static.hf.space/index.html
+- 直连页面：https://xbzsb-sakura-letters.static.hf.space/index.html
 - 同步：`HF_TOKEN=hf_xxx bash tools/deploy_hf.sh`（token 走环境变量，**不要写进仓库**）；
   脚本只同步运行文件（HTML / css / js / fonts / audio / assets / icons），
   Space 的 README 用 `tools/hf-space-readme.md`（带 `sdk: static` frontmatter）
@@ -154,7 +151,7 @@ npm run test:play                   # 五画像真人试玩 ~614s（本机 2026-
 
 **v3.4.74（2026-11-29）**：**文档与许可整理**——新增 `LICENSE`，自有代码/剧情/美术保留所有权利，
 第三方 BGM/音效/字体按原许可；`NOTICE.md` 更新 16 张 AI 素材来源与使用范围；「关于」页补 AI 辅助生成说明；
-`tools/pack-itch.sh` 分发包补 `LICENSE` / `NOTICE.md` / `PRIVACY.md`；新增静态契约防说明回退。
+测试打包脚本补入 `LICENSE` / `NOTICE.md` / `PRIVACY.md`；新增静态契约防说明回退。
 版本与缓存同步到 `3.4.74`，无玩法改动。`npm test` 72/72、语法 1/1、账号 36/36、浏览器 14/14 全过。
 详见 [v3.4.74 版本记录](docs/20261129-1431-v3.4.74-文档与许可整理-Doubao.md)、
 [当前开发进度](docs/20261129-1431-当前开发进度-Doubao.md)、
@@ -166,7 +163,7 @@ npm run test:play                   # 五画像真人试玩 ~614s（本机 2026-
 LaMa ONNX 修掉右下角「AI生成」底板，`rembg` 抠立绘并把水印区 alpha 归零。
 CG/立绘 URL 加 `?v=3.4.73`，页面媒体缓存仓升 v2；素材体积 CG 2.1 MB + 立绘 440 KB。
 离线媒体缓存键统一去掉 `?v=`，预热 URL 与页面 URL 一致，避免断网命中不了。
-`npm test` 71/71、语法 1/1、账号 36/36、部署流程 20 项、备份 6、降权 6、nginx 9、发版自检 6、心跳统计 3 全过；
+`npm test` 71/71、语法 1/1、账号 36/36、部署流程 20 项、备份 6、降权 6、nginx 9、版本自检 6、心跳统计 3 全过；
 浏览器 14 套均已通过：第二轮前 8 套通过，剩余 6 套补跑全过（persistence 1、offline 1、settings 6、perf 1、account:e2e 1、cloud 7）；分两段执行，不是单进程一次性跑完。
 已知不足：`cg_sportsmeet` 仍全身短裙、`cg_meet_sunian` 画室近景、`cg_festival` 左侧诗雨头发偏长且少了蓝丝带，`cg_meet_xiazhi` 改为广角全身；
 逐张说明见 [v3.4.73 美术重制记录](docs/20261129-1115-v3.4.73-16张美术重制-Doubao.md)。
@@ -177,10 +174,10 @@ CG/立绘 URL 加 `?v=3.4.73`，页面媒体缓存仓升 v2；素材体积 CG 2.
 与心跳在同一次原子替换中写入，不新增心跳文件写；心跳启动后 `phase()` 不再并发刷新，避免覆盖计数。
 每轮退出在部署日志写「本轮心跳写入 N 次（间隔 S 秒）；阶段 X」；新增 `tools/heartbeat_stats.sh`
 汇总运行轮数、done 轮数、总写入、平均与单轮最大。默认心跳间隔仍 5 秒，未在数据不足时调整。
-`npm test` 71/71、语法 1/1、账号 36/36、部署流程 19 个情形、备份 6、降权 6、nginx 9、发版自检 6、
+`npm test` 71/71、语法 1/1、账号 36/36、部署流程 19 个情形、备份 6、降权 6、nginx 9、版本自检 6、
 心跳统计 3 全过；浏览器 14 个套件第六次全过（设置 6 项、云存档 7 项、五画像 5 个全部到结局，控制台错误 0）。
 线上 `20:15:03`（盒内 UTC）`016e0e0→638ba11 v3.4.72`，`01:15:25` 文档提交 `afc7ac4` 自动部署成功；公网 `/VERSION` 与 `/api/health` 均为 3.4.72；
-账号容器仍为 `10001:10001`，`--check` 全过；发版自检 20 项全过。新脚本截至 `2026-11-29 01:21:02`（盒内 UTC）98 轮（80 空闲 + 16 成功部署）
+账号容器仍为 `10001:10001`，`--check` 全过；版本自检 20 项全过。新脚本截至 `2026-11-29 01:21:02`（盒内 UTC）98 轮（80 空闲 + 16 成功部署）
 共写 158 次（平均 1.6 次、成功部署平均 4.2 次、最大 49 次）；98 行统计日志 7793 字节，约 36KB/天（按 303 分钟 98 轮折算约 466 轮/天，480 轮上限约 38KB/天）；
 注意 `00:12–00:24` 因 `box_service_watchdog.sh` 占用 cron 缺少 3 个节拍，3 分钟是上限、不是保证；`01:03` 一次账号健康探测被客户端断开（代理 499，账号 200/3.2 秒）后恢复，未复发；
 `01:10` 一次文档部署耗时约 4 分 21 秒、写入 49 次，已确认主要是站点同步约 187 秒，慢因未复现；`01:15` 下一次部署仅 5 次/23 秒；
@@ -193,7 +190,7 @@ CG/立绘 URL 加 `?v=3.4.73`，页面媒体缓存仓升 v2；素材体积 CG 2.
 **v3.4.71（2026-11-29）**：**账号容器降权**——`sakura-account` 从 root 改为专用
 `10001:10001` 运行，数据库、WAL、备份目录一并交给该 UID；容器去掉全部 capability 并禁止提权。
 新增 `tools/box_account_harden.sh`（`--check` / `--apply`，先备份、旧容器保留、健康失败自动回滚）
-与 6 情形离线测试，已进 CI。`npm test` 71/71、语法 1/1、账号 36/36、nginx 9 情形、发版自检
+与 6 情形离线测试，已进 CI。`npm test` 71/71、语法 1/1、账号 36/36、nginx 9 情形、版本自检
 6 情形、部署流程 18 情形、备份 6 情形、降权 6 情形全过。没有玩法与剧情改动。迁移前线上
 `users=0`；详见
 [v3.4.71 版本记录](docs/20261129-0258-v3.4.71-账号容器降权-Doubao.md)、
@@ -202,7 +199,7 @@ CG/立绘 URL 加 `?v=3.4.73`，页面媒体缓存仓升 v2；素材体积 CG 2.
 线上已部署：`19:03:04 1106d22→b9e0fe6`、`19:06:04 b9e0fe6→2cae61f`、
 `19:30:04 2cae61f→4bced22`（盒内 UTC），
 迁移后容器 `10001:10001`、`CapDrop=[ALL]`、`no-new-privileges:true`；`--check` 返回 0，
-公网 `/VERSION` 与 `/api/health` 均为 3.4.71，发版自检 20 项全过；迁移后备份与恢复演练也都成功。
+公网 `/VERSION` 与 `/api/health` 均为 3.4.71，版本自检 20 项全过；迁移后备份与恢复演练也都成功。
 浏览器 E2E 25/25 通过（含 Chromium/Firefox 双内核与五画像试玩）。
 
 **v3.4.70（2026-11-29）**：**阶段心跳与命令级进度**——`deploy.phase` 扩为四列（锁开始时间、
@@ -210,7 +207,7 @@ CG/立绘 URL 加 `?v=3.4.73`，页面媒体缓存仓升 v2；素材体积 CG 2.
 `等待账号 /api/health 就绪` 等；拿锁后每 5 秒刷新 `deploy.phase.beat`。锁超时告警同时给出
 「阶段 › 命令」与心跳状态（已停止 N 秒 / 未读到本轮心跳），能区分「命令慢」与「进程卡死」。
 部署流程测试从 15 类扩到 18 类，新增慢备份、慢同步、慢健康与心跳停止断言。`npm test` 71/71、
-语法、账号 36/36、nginx 9 情形、发版自检 6 情形、部署流程 18 情形、备份脚本 6 情形全过。
+语法、账号 36/36、nginx 9 情形、版本自检 6 情形、部署流程 18 情形、备份脚本 6 情形全过。
 没有玩法与剧情改动。详见
 [v3.4.70 版本记录](docs/20261129-0154-v3.4.70-阶段心跳与命令级进度-Doubao.md)、
 [当前开发进度](docs/20261129-0154-当前开发进度-Doubao.md)、
@@ -219,7 +216,7 @@ CG/立绘 URL 加 `?v=3.4.73`，页面媒体缓存仓升 v2；素材体积 CG 2.
 **v3.4.69（2026-11-29）**：**部署阶段进度**——部署进入拉取、备份、同步、重启、健康检查、
 自检、回滚等阶段时写 `deploy.phase`；锁超时告警能直接指出停在哪个阶段、停留多久，并用锁开始
 时间排除上一轮残留。测试情形 14 覆盖有效阶段，情形 15 覆盖残留不误读。`npm test` 71/71、语法、
-账号 36/36、nginx 9 情形、发版自检 6 情形、部署流程 15 情形、备份脚本 6 情形全过。
+账号 36/36、nginx 9 情形、版本自检 6 情形、部署流程 15 情形、备份脚本 6 情形全过。
 没有玩法与剧情改动。详见
 [v3.4.69 版本记录](docs/20261129-0051-v3.4.69-部署阶段进度-Doubao.md)、
 [当前开发进度](docs/20261129-0051-当前开发进度-Doubao.md)、
@@ -228,7 +225,7 @@ CG/立绘 URL 加 `?v=3.4.73`，页面媒体缓存仓升 v2；素材体积 CG 2.
 **v3.4.68（2026-11-29）**：**锁超时告警**——部署锁持有超过 10 分钟时，下一轮拿不到锁的运行
 推一次「部署告警」，同一段持锁只推一次，恢复拿锁后清标记。阈值来自实测：17 轮部署从 cron
 启动到成功最短 2 秒、中位 3 秒、最长 11 秒，端到端最长约 13 秒，10 分钟留足余量。
-部署流程测试新增情形 14。`npm test` 71/71、语法、账号 36/36、nginx 9 情形、发版自检 6 情形、
+部署流程测试新增情形 14。`npm test` 71/71、语法、账号 36/36、nginx 9 情形、版本自检 6 情形、
 部署流程 14 情形、备份脚本 6 情形全过。没有玩法与剧情改动。详见
 [v3.4.68 版本记录](docs/20261129-0016-v3.4.68-锁超时告警-Doubao.md)、
 [当前开发进度](docs/20261129-0016-当前开发进度-Doubao.md)、
@@ -238,7 +235,7 @@ CG/立绘 URL 加 `?v=3.4.73`，页面媒体缓存仓升 v2；素材体积 CG 2.
 同步、重启、自检）可能超过 3 分钟；本版加 `flock`，同一时刻只允许一个实例，拿不到锁的那轮
 直接跳过并记一行日志，不再出现两边同时 rsync、重复重启、争抢失败记录。部署流程测试新增情形 13；
 备份测试改用假 `df`，不再受本机磁盘占用影响，并补 80% 阈值告警情形。`npm test` 71/71、语法、
-账号 36/36、nginx 9 情形、发版自检 6 情形、部署流程 13 情形、备份脚本 6 情形全过。
+账号 36/36、nginx 9 情形、版本自检 6 情形、部署流程 13 情形、备份脚本 6 情形全过。
 没有玩法与剧情改动。详见
 [v3.4.67 版本记录](docs/20261128-2351-v3.4.67-部署并发锁-Doubao.md)、
 [当前开发进度](docs/20261128-2351-当前开发进度-Doubao.md)、
@@ -301,18 +298,18 @@ nginx 9 情形、部署流程测试全过。没有玩法与剧情改动。详见
 [当前开发进度](docs/20261128-2038-当前开发进度-Doubao.md)、
 [下一步待实现](docs/20261128-2038-下一步待实现-Doubao.md)。
 
-**v3.4.59（2026-11-28）**：**发版自检脚本**——`tools/verify_release.sh` 一条命令核对站点与账号版本、
+**v3.4.59（2026-11-28）**：**版本自检脚本**——`tools/verify_release.sh` 一条命令核对站点与账号版本、
 `/api/health`、防嵌入响应头、缓存仓版本、敏感目录是否 404；任何一项不一致直接非零退出，
 不再靠手工 curl 两条地址（v3.4.57 的账号版本滞后就是手查漏看导致的）。脚本带 6 个离线情形测试，
 已接入 CI。`npm test` 71/71、语法、账号接口 36/36、nginx 9 情形、部署脚本与自检测试全过。
 没有玩法与剧情改动。详见
-[v3.4.59 版本记录](docs/20261128-1045-v3.4.59-发版自检脚本-Doubao.md)、
+[v3.4.59 版本记录](docs/20261128-1045-v3.4.59-版本自检脚本-Doubao.md)、
 [当前开发进度](docs/20261128-1045-当前开发进度-Doubao.md)、
 [下一步待实现](docs/20261128-1045-下一步待实现-Doubao.md)。
 
 **v3.4.58（2026-11-28）**：**账号健康检查版本号实时读取**——v3.4.57 部署后核对发现站点已是 3.4.57、
 `/api/health` 仍报 3.4.56：账号服务在模块加载时缓存了 `VERSION`，而部署脚本只在 `server/` 有变化时
-才重启容器，纯版本号发版不会重启。现改为每次请求读一次小文件，以后纯版本号发版也能立刻报对。
+才重启容器，纯版本号更新不会重启。现改为每次请求读一次小文件，以后纯版本号更新也能立刻报对。
 `npm test` 71/71、语法通过、账号接口 36/36、nginx 补丁 9 个情形与部署脚本流程测试全过。
 没有玩法与剧情改动。详见
 [v3.4.58 版本记录](docs/20261128-0944-v3.4.58-账号版本号实时读取-Doubao.md)、
@@ -357,8 +354,8 @@ GitHub 流水线五个任务全绿。详见
 体审查。测试 14 套里 13 套通过，引擎端到端回归失败（v3.4.53 起引入的一条 404）。**复现了 4 条
 产品缺陷**，全部集中在云存档：新设备勾选自动同步会把云端存档清空；清空本地后重新开局会覆盖
 云端；共用设备换账号会把上一个人的存档传进新账号的云端；自动同步撞到限流后界面没有任何
-提示。另有线上数据库零备份、许可证与 CG/立绘授权未决两项上线前必须解决的事项。审查当天未改游戏源码；
-四条缺陷与零备份已在 v3.4.55 解决，审查用的复现脚本也已改写为正式回归用例
+提示。另有线上数据库零备份、素材许可与 CG/立绘来源说明未决两项测试前必须解决的事项。审查当天未改游戏源码；
+四条缺陷与零备份已在 v3.4.55 解决，审查用的复现脚本也已改写为固定回归用例
 `tests/browser/cloud-guards.e2e.mjs`（`npm run test:cloud`）。审查原文见
 [当前开发进度](docs/20261124-0309-当前开发进度-GLM-5.4.md) 与
 [下一步待实现](docs/20261124-0309-下一步待实现-GLM-5.4.md)。下文「已知无产品缺陷」的旧结论已作废。
@@ -401,23 +398,23 @@ nginx 新增精确 location：`manifest.webmanifest` → `no-cache`，`robots.tx
 与 `tests/browser/perf.e2e.mjs`（computed style 硬断言 + 帧耗时 A/B 记录）。同时修正分享卡片：
 `og:url` 改为唯一真源，`og:image` / `twitter:image` 与其同源（此前三条 meta 仍指向已失效的
 `oh.sbbz.tech:8080`，实测 301→HTTPS→**525**），测试从「硬编码域名」改为同源自洽断言，
-新增 `scripts/check-meta.mjs` 发布后校验；`playtest` 点击预算 2s→8s 并统计慢点击（>1s 只告警不判失败）；
+新增 `scripts/check-meta.mjs` 部署后校验；`playtest` 点击预算 2s→8s 并统计慢点击（>1s 只告警不判失败）；
 部署补丁给 `/qa-results/` 返回 404，rsync 同步排除该目录。
 
 **v3.4.49（2026-11-18）**：**loopText 收官**——第三批 13 节点，全剧 214 处，d 链玩法
 节点 43/43 全覆盖（v3.4.11 搁置的既定缺口清零）；**CSP 首个真矩阵全绿**（round6 十套 10/10，
 五画像 0 控制台错误）——过程中抓出并修复测试基建的 iframe.eval 问题（游戏本体零 eval），
 更正了 round4 的版本标注误差。推送 gitcode 主 + GitHub 镜像。
-**v3.4.44（2026-11-17）**：**商业级全量测试通过**——12 套矩阵全绿（54 契约 + 六套 e2e +
+**v3.4.44（2026-11-17）**：**全量技术测试通过**——12 套矩阵全绿（54 契约 + 六套 e2e +
 Firefox 双内核 + 新增**持久化完整性 8 项**与**离线端到端不设跳过**两套），零产品缺陷，
-过程修的 5 处全为测试侧编写问题（逐条对照源码核实）。发版规约：只部署 InstaBox 盒子
+过程修的 5 处全为测试侧编写问题（逐条对照源码核实）。版本规约：只部署 InstaBox 盒子
 （GitHub 单源 cron），HF 停更留档。Cloudflare Tunnel 材料已备（cloudflared 已装盒 +
 一键脚本），等面板令牌接线即复活 oh/play 域名。
-**v3.4.43（2026-11-16 四连发）**：v3.4.40 发版流程固化 + GitHub Actions 纯测试 CI +
+**v3.4.43（2026-11-16 四连发）**：v3.4.40 版本更新流程固化 + GitHub Actions 纯测试 CI +
 塔罗逆位修复；v3.4.41 **媒体离线缓存**（页面侧 Cache API + blob，离线也能听 BGM/看 CG/立绘，
 不经 SW 拦截不影响 Firefox 稳定性）；v3.4.42 涂抹类玩法首次「手指划过」演示；
 v3.4.43 loopText 首批 12 玩法节点（177→189）+ 记忆/关键词音效改配采样。
-测试环境迁至 InstaBox 盒子（`/data/home/gayme-test`，每版六套全绿后发版）。
+测试环境迁至 InstaBox 盒子（`/data/home/gayme-test`，每版六套全绿后部署）。
 **v3.4.39（2026-11-16 合并）**：GitCode 并行线 4 提交并入主线——序章线索不可达修复、
 备份导入两处 XSS 转义、跨标签存档加固、SW 运行时缓存白名单、离线立绘回退、
 **新增第 6 套 e2e（11 项缺陷回归，`npm run test:defects`）**；三远程同步、HF 补部署 v3.4.39。
@@ -444,17 +441,15 @@ Trae 预览代理只转发 IDE 注册端口，不转发 Agent 起的服务。**v
 WebView 存储压力）此前只 `console.error`，玩家会误以为进度已存、刷新后回到旧位置；
 现连续 2 次失败提示一次「自动存档不可用：请在设置 → 数据备份 导出 JSON」（同会话不重复），
 新增静态契约（48 项）。
-**v3.4.29**：**立绘位图全量上线**——5 名角色（诗雨 / 夏织 / 苏念 / 沈屿 / 学姐）AI 立绘接入，
+**v3.4.29**：**立绘位图全量接入**——5 名角色（诗雨 / 夏织 / 苏念 / 沈屿 / 学姐）AI 立绘接入，
 替换 v3.4.0 的内联 SVG：纯白底生图 → 泛洪抠白 → 透明 webp（高 1536，单张 64~111KB，合计 475KB）；
 `PORTRAIT_BITMAPS` 五项启用，SW 媒体层新增 `/assets/portraits/` 路由（跨版本复用、不随 bump 重下）；
 新增「立绘清单与文件一致」「立绘走媒体缓存」两项静态契约（48→50）。游戏内 1440×900 与 390×844 实测
 五张 `naturalWidth>0`、零控制台错误；桌面截图见 `docs/preview/portrait-*.webp`。
 详见 [docs/20261030-0213-整体分析与下一步建议-DeepSeek-V4.1-Flash.md](docs/20261030-0213-整体分析与下一步建议-DeepSeek-V4.1-Flash.md)。
-**v3.4.30**：**发行物料与分享卡片**——新增 `tools/make-itch-assets.mjs`（Playwright 可复现生成）：
-itch 封面 630×500（HTML/CSS 合成，中文标题不走 AI 生图避免错字）+ 5 张 1280×720 游戏截图
-（走廊 / 田径场 / 美术室 / 旧校舍 / 樱花祭夜景），文案见 `dist/itch/copy.md`（简介 / 标签 / 操作 /
-授权 / AI disclosure）；`og:image` 改为唯一正式源绝对地址，补 `og:url` / `og:site_name` /
-`twitter:image` / 尺寸声明，社媒分享不再丢图；新增分享卡片契约（50→51）。`pack-itch.sh` 实测出包 11MB。
+**v3.4.30**：**分享卡片与页面截图**——新增 5 张 1280×720 测试截图
+（走廊 / 田径场 / 美术室 / 旧校舍 / 樱花祭夜景）；`og:image` 改为当前测试站同源绝对地址，补 `og:url` / `og:site_name` /
+`twitter:image` / 尺寸声明，社媒分享不再丢图；新增分享卡片契约（50→51）。
 **v3.4.31**：**真实音效落地**——8 个 CC0 录制采样进 `audio/sfx/`（点击 / 翻页 / 信纸 / 成功 / 失败 /
 风铃 / 雨 / 蝉，约 187KB，ffmpeg 统一转 48kHz 单声道 Ogg）；`playSfx` 改为采样优先、未就绪或解码失败
 回落程序化合成；雨 / 蝉作为短环境音随场景切换（rain / summer / field）播放，切场景时自动打断；
@@ -477,7 +472,7 @@ push 大包报 `recv error -110`，`http.postBuffer=524288000` + `HTTP/1.1` 后�
 gh-pages 分支保留未动；README 远程表按当时实际命名修正（v3.4.35 起 `origin` 已固定为 GitHub）。
 详见 [docs/20261101-0850-GitHub远程补齐与三远程同步-Auto.md](docs/20261101-0850-GitHub远程补齐与三远程同步-Auto.md)。
 **v3.4.35**：**远程命名定规（无玩法改动）**——`origin` 固定指向 GitHub（两次 `git remote rename`
-互换 + `git branch -u origin/main main` 重置 upstream），gitee 作为部署主源、发版必须显式
+互换 + `git branch -u origin/main main` 重置 upstream），gitee 作为部署主源、同步部署必须显式
 `git push gitee main`；README 远程表与提交规约按此改写，经验档把「origin 硬约束」升级为不得改回。
 详见 [docs/20261101-1015-origin固定指向GitHub-Auto.md](docs/20261101-1015-origin固定指向GitHub-Auto.md)。
 **云端测试基线（2026-10-29，不改版本号）**：GitHub 补齐到 v3.4.25（原落后 2 个提交），
@@ -517,7 +512,7 @@ GameKit 统一层 88 玩法 + 3 基础小游戏受益；**二周目重玩约 40 
 **v3.4.8**：reduce-motion 三组合验证（系统/设置双通道独立生效）。
 **v3.4.7**：引擎 UI 拆分（14 个浮层渲染器 → js/ui/panels.js，engine 2,439 行）。
 **v3.4.5~6**：loopText 批次四（女主 good 链+共通关键对话）+「她说」密度抽检制。
-**v3.4.3~4**：pack-itch 修复（含 BGM 10MB）+ CF 加速前置 **https://play.sbbz.tech:2096/** +
+**v3.4.3~4**：打包脚本修复（含 BGM 10MB）+ 测试加速前置 **https://play.sbbz.tech:2096/** +
 回响 Tab 扩展（自由回信入列）+ e2e firefox。
 （Phase 3 债务清偿 v3.3.18~v3.4.2 见文档索引；以下为 v3.3.x 历史记录）
 **v3.3.17**：CG 位图全量接入——11 张 CG 全部换成 AI 位图（1600×960 JPEG，合计约 2.3MB，
@@ -584,7 +579,7 @@ CG「看见」+ SIDE 结局，图鉴 13 张）；引擎新增 requires_ending �
 语法测试改为扫描全部 `js/**/*.js` 与 `sw.js`。**v3.2.3**：部署链路去 GitHub CI/CD——移除全部 GitHub Actions
 workflow（GitHub 仓库降级纯备份），服务器改 root cron 每 3 分钟自动拉取部署
 （gitee 主源→github 备源，rsync + 版本校验）；本地测试为唯一门槛，push 后不阻塞等 CI；
-新增根目录「经验」文件夹沉淀 4 类经验。**v3.2.2**：多周目内容纵深 + 发行体验——P1-1
+新增根目录「经验」文件夹沉淀 4 类经验。**v3.2.2**：多周目内容纵深 + 游玩体验——P1-1
 主线 39 节点新增多周目差异化文本（loopText 随循环次数变化）；P1-2 合成系统扩展
 （回忆 6→11 段、配方 7→11 条）；P1-3 学姐线形态 B（后日谈学姐视角回忆 3 节点）；
 P0-2 符号兜底（91 汉字缺字已于 v3.2.4 补齐）；P2-1 关于页反馈入口 + GAME_VERSION 常量；
@@ -600,8 +595,8 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 **当前状态（v3.4.74，2026-11-29）**：内容闭环（441 节点 / 13 结局 / 214 处多周目文本）；
 16 张美术已换新；`npm test` 72/72、浏览器 14/14、账号 36/36；InstaBox 线上 v3.4.74。
 
-**用户决定：先不发行，当前只做技术测试。** 因此暂停异地备份、生产迁出、商店上架、发行包与商业授权收口；
-`LICENSE` / `NOTICE` 保留为仓库文档，不作为发行动作。tag `v3.4.74` 只作版本快照。
+**当前阶段：内部技术测试。** 只验证稳定性、数据安全、离线/弱网、部署回滚、兼容性与异常输入；
+不提供公开下载或对外入口。`LICENSE` / `NOTICE` 仅作为仓库文档。tag `v3.4.74` 只作版本快照。
 
 下一阶段测试顺序：
 
@@ -618,7 +613,6 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 - **技术测试计划（以此为准）** → [docs/20261129-1459-技术测试计划-Doubao.md](docs/20261129-1459-技术测试计划-Doubao.md)
 - **当前进度** → [docs/20261129-1431-当前开发进度-Doubao.md](docs/20261129-1431-当前开发进度-Doubao.md)
 - **v3.4.74 技术记录** → [docs/20261129-1431-v3.4.74-文档与许可整理-Doubao.md](docs/20261129-1431-v3.4.74-文档与许可整理-Doubao.md)
-- **发行规划（已暂停，仅历史参考）** → [docs/20261129-1332-下一步规划-Doubao.md](docs/20261129-1332-下一步规划-Doubao.md)
 - **v3.4.73 美术重制记录** → [docs/20261129-1115-v3.4.73-16张美术重制-Doubao.md](docs/20261129-1115-v3.4.73-16张美术重制-Doubao.md)
 - **旧版完整计划（历史参考）** → [docs/20261024-0934-下一步开发完整计划-DeepSeek.md](docs/20261024-0934-下一步开发完整计划-DeepSeek.md)
 - 上一版分篇（v3.4.59 当天，历史快照） → [当前开发进度](docs/20261128-1045-当前开发进度-Doubao.md) ·
@@ -631,10 +625,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
   [下一步待实现](docs/20261124-1120-下一步待实现-GLM-5.4.md)
 - 更早一版（v3.4.54 整体审查当天，历史快照） → [当前开发进度](docs/20261124-0309-当前开发进度-GLM-5.4.md) ·
   [下一步待实现](docs/20261124-0309-下一步待实现-GLM-5.4.md)
-- 上一版分篇（v3.4.54 发布当天，历史快照） → [当前开发进度](docs/20261120-1354-当前开发进度-Doubao.md) ·
+- 上一版分篇（v3.4.54 版本当天，历史快照） → [当前开发进度](docs/20261120-1354-当前开发进度-Doubao.md) ·
   [下一步待实现](docs/20261120-1354-下一步待实现-Doubao.md)
 - **v3.4.44~51 补档** → [docs/20261120-0256-v3.4.44-51开发记录补档-Doubao.md](docs/20261120-0256-v3.4.44-51开发记录补档-Doubao.md)
-- **发版步骤（两线共用）** → [docs/发版流程.md](docs/发版流程.md)
 
 ## 文档索引与经验
 
@@ -667,16 +660,16 @@ js/gamekit.js       玩法框架基座：统一浮层外壳 / 结果收尾 / 生
 js/games/           全部 89 个玩法模块：afterword 5 / senses 8 / craft 13 / nature 13 /
                     perception 14 / mechanism 14 / imagery 12 / direct 10（直跳型）
 js/engine.js        纯引擎：节点分发（GameKit.types() 通用循环）/ UI 浮层 / 存读档 / 图鉴 / 粒子 / BGM
-sw.js               Service Worker：预缓存 23 项核心资源（字体/图标后台预热）（BGM / CG 走 sakura-media 运行时缓存），缓存版本 sakura-vX.Y.Z 随发版同步
+sw.js               Service Worker：预缓存 23 项核心资源（字体/图标后台预热）（BGM / CG 走 sakura-media 运行时缓存），缓存版本 sakura-vX.Y.Z 随版本更新同步
 tools/              工程工具：玩法迁移转换器 / 等价性校验器 / 版本号同步 / 字体子集三件套 /
                     deploy_hf.sh（抱脸 static Space 同步）+ hf-space-readme.md（Space 首页文案）
-tests/              Node 原生测试（71 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs）
+tests/              Node 原生测试（72 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs）
 docs/               版本记录与规划文档（多模型分析文档在 docs/analysis/）
 ```
 
 ## 约定
 
-- 版本号：每次修改 +0.0.1，满十进一（当前 v3.4.46）
+- 版本号：每次修改 +0.0.1，满十进一（当前 v3.4.74）
 - 版本同步：`python3 tools/bump_version.py <新版本>` 一键同步 `VERSION` / `package.json` /
   `package-lock.json`（v3.3.4 起）/ `index.html`（`?v=` 与标题页）/ `sw.js`（PWA 缓存版本）/
   `js/engine.js`（GAME_VERSION 常量）；
@@ -704,5 +697,5 @@ docs/               版本记录与规划文档（多模型分析文档在 docs/
 - 部署链路：本地测试（npm test + test:syntax + test:e2e）是唯一门槛，不依赖任何 CI；
   盒子自动部署脚本 /root/sakura-deploy.sh（GitHub 单源→rsync→健康检查→失败回滚）
 - 部署到 Hugging Face：`HF_TOKEN=hf_xxx bash tools/deploy_hf.sh`（static Space，只同步运行文件，
-  二进制走 Git LFS；Space README 源文件是 `tools/hf-space-readme.md`）；发版后手动跑一次即可
+  二进制走 Git LFS；Space README 源文件是 `tools/hf-space-readme.md`）；版本更新后手动跑一次即可
 - 开发测试版：允许重构，无需兼容旧数据，但重构前先备份
