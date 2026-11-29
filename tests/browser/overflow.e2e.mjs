@@ -19,7 +19,10 @@ import { readdir, readFile as readFileFs } from "node:fs/promises";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const PORT = 41794;
-const VIEWPORT = { width: 390, height: 844 };
+// 可用 VIEWPORT="844x390" 覆盖，用于横屏扫描（manifest orientation=any）
+const VIEWPORT_ENV = process.env.VIEWPORT || "390x844";
+const [vw, vh] = VIEWPORT_ENV.split("x").map(Number);
+const VIEWPORT = { width: vw || 390, height: vh || 844 };
 const TOLERANCE = 1;          // 亚像素误差容限
 const WAIT_MS = 1600;         // 玩法浮层挂载等待
 const MIME = {
@@ -60,7 +63,7 @@ test.after(async () => {
   server.closeAllConnections?.();
 });
 
-test("移动端全部玩法节点无横向溢出（390×844）", { timeout: 600_000 }, async () => {
+test(`移动端全部玩法节点无横向溢出（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: 600_000 }, async () => {
   browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
