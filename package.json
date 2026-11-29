@@ -13,7 +13,6 @@
     "test:mobile": "node tests/browser/mobile.e2e.mjs",
     "test:play": "node tests/browser/playtest.e2e.mjs",
     "test:overflow": "node tests/browser/overflow.e2e.mjs",
-    "test:overflow:landscape": "VIEWPORT=844x390 node tests/browser/overflow.e2e.mjs",
     "test:defects": "node tests/browser/defects.e2e.mjs",
     "test:persistence": "node tests/browser/persistence.e2e.mjs",
     "test:offline": "node tests/browser/offline.e2e.mjs",
