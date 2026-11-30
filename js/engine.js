@@ -245,6 +245,8 @@
    v3.4.73：16 张美术全量重制——11 张 CG（1600×960）+ 5 张立绘（高 1536，RGBA）统一换新；
            仅用智谱 CogView 生成、LaMa 修掉右下角「AI生成」水印、rembg 抠立绘；
            CG/立绘 URL 增加 ?v=3.4.73 绕过 immutable 缓存，页面媒体缓存仓升到 v2
+   v3.4.78：GPU 降级回归固化——CI 固定 SwiftShader 断言黑名单命中 + no-blur；
+           perf 增 4× CPU 帧时间采样，记录 median/p95 并校验阈值契约（无玩法改动）
    v3.4.77：弱 GPU 自适应降级——8 核但 GPU 名称命中黑名单（SwiftShader/llvmpipe/老 Mali 等），
            或 600ms 帧时间采样中位数 >22ms 时，同样自动加 no-blur；三态设置不变
    v3.4.76：低配自动关模糊——blurAuto 默认开，4 核/4GB 及以下自动给 body 加 no-blur；
@@ -328,10 +330,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.77";
+  const GAME_VERSION = "3.4.78";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.78", note: "GPU 降级回归固化：CI 用 SwiftShader 实例断言命中 WEAK_GPU_PATTERNS 并自动 no-blur；perf 增加 4× CPU 帧时间采样，记录 median/p95 并校验阈值契约" },
     { ver: "3.4.77", note: "弱 GPU 自适应降级：8 核但 WebGL 名称为 SwiftShader/llvmpipe/老 Mali 等，或帧时间中位数 >22ms 时，自动关模糊；设置仍为三态，不加新开关" },
     { ver: "3.4.76", note: "低配自动关模糊：4 核/4GB 及以下自动关界面模糊；设置改为自动/始终开启/始终关闭，手动开启可覆盖" },
     { ver: "3.4.75", note: "键盘选项导航修复：焦点在选项按钮上时方向键与 1-9 快选被当输入框拦掉，现只在 #choices 内放行" },
@@ -2876,10 +2879,17 @@
     }
   }
 
+  // 供 CI 直接断言“这个 renderer 字符串是否命中黑名单”，不必重复维护规则
+  function matchWeakGpu(renderer, vendor) {
+    const text = `${renderer || ""} ${vendor || ""}`.trim();
+    if (!text) return null;
+    return WEAK_GPU_PATTERNS.find((re) => re.test(text)) || null;
+  }
+
   function classifyGpu(renderer, vendor) {
     const text = `${renderer || ""} ${vendor || ""}`.trim();
     if (!text) return { weak: false, reason: "无 GPU 名称，跳过黑名单" };
-    const hit = WEAK_GPU_PATTERNS.find((re) => re.test(text));
+    const hit = matchWeakGpu(renderer, vendor);
     return hit
       ? { weak: true, reason: `GPU 黑名单命中 ${hit}` }
       : { weak: false, reason: "GPU 名称未命中" };
@@ -2961,7 +2971,7 @@
     applyUiSettings();   // 自动模式下让降级立即生效
     return result;
   }
-  window.__gpuProbe = { classifyGpu, classifyFrameTimes, sampleFrameHealth, probeGpuTier };
+  window.__gpuProbe = { classifyGpu, matchWeakGpu, classifyFrameTimes, sampleFrameHealth, probeGpuTier, WEAK_GPU_PATTERNS };
 
   function isLowSpec() {
     try {

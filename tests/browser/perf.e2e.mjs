@@ -109,3 +109,31 @@ test("no-blur 摘掉关键容器模糊，并记录帧耗时 A/B", { timeout: 120
   }
   await ctx.close();
 });
+
+test("4× CPU 帧时间采样回归：样本、阈值与判定一致", { timeout: 120_000 }, async () => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { configurable: true, get: () => 8 });
+    Object.defineProperty(navigator, "deviceMemory", { configurable: true, get: () => 8 });
+    window.__GPU_TIER_OVERRIDE = "high";   // 只测帧时间，不叠加自动降级
+  });
+  await page.goto(URL, { waitUntil: "load" });
+  await page.waitForFunction(() => window.__gpuProbe && window.__game, null, { timeout: 20000 });
+  const client = await ctx.newCDPSession(page);
+  await client.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.waitForTimeout(400);
+
+  const sample = await page.evaluate(() => window.__gpuProbe.sampleFrameHealth(900));
+  console.log(`4× CPU 帧采样：frames=${sample.frames} median=${sample.median}ms p95=${sample.p95}ms weak=${sample.weak} (${sample.reason})`);
+
+  // 硬断言只锁“采样链路 + 阈值契约”，不锁具体机器一定掉到多少帧，避免共享 runner 抖动
+  assert.ok(sample.frames >= 20, `4× CPU 下样本不足：${JSON.stringify(sample)}`);
+  assert.ok(Number.isFinite(sample.median) && sample.median > 0, `median 非法：${JSON.stringify(sample)}`);
+  assert.ok(Number.isFinite(sample.p95) && sample.p95 > 0, `p95 非法：${JSON.stringify(sample)}`);
+  const expectedWeak = sample.median > 22 || (sample.p95 > 50 && sample.median > 18);
+  assert.equal(sample.weak, expectedWeak, `帧时间判定与阈值不一致：${JSON.stringify(sample)}`);
+
+  await client.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+  await ctx.close();
+});
