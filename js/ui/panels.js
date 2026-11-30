@@ -101,7 +101,11 @@ window.SakuraPanels = function (C) {
         <select id="cfg-reducemotion"><option value="true" ${s.reduceMotion ? "selected" : ""}>开启</option><option value="false" ${!s.reduceMotion ? "selected" : ""}>关闭</option></select>
       </div>
       <div class="config-row"><label>界面模糊</label>
-        <select id="cfg-blur"><option value="true" ${s.blurEffects !== false ? "selected" : ""}>开启</option><option value="false" ${s.blurEffects === false ? "selected" : ""}>关闭（低配更流畅）</option></select>
+        <select id="cfg-blur">
+          <option value="auto" ${s.blurAuto !== false ? "selected" : ""}>自动（低配关闭）</option>
+          <option value="on" ${s.blurAuto === false && s.blurEffects !== false ? "selected" : ""}>始终开启</option>
+          <option value="off" ${s.blurAuto === false && s.blurEffects === false ? "selected" : ""}>始终关闭</option>
+        </select>
       </div>
       <div class="config-row">
         <label>界面字号</label>
@@ -155,8 +159,16 @@ window.SakuraPanels = function (C) {
       if (state.currentBg) updateParticles(state.currentBg);
     };
     // v3.4.50：界面模糊开关（与「减少动效」互相独立，关模糊只摘 backdrop-filter）
+    // v3.4.76：三态——自动/始终开启/始终关闭；选“自动”恢复低配自动降级
     document.getElementById("cfg-blur").onchange = (e) => {
-      Saves.updateSetting("blurEffects", e.target.value === "true");
+      const mode = e.target.value;
+      if (mode === "auto") {
+        Saves.updateSetting("blurAuto", true);
+        Saves.updateSetting("blurEffects", true);
+      } else {
+        Saves.updateSetting("blurAuto", false);
+        Saves.updateSetting("blurEffects", mode === "on");
+      }
       applyUiSettings();
     };
     document.getElementById("cfg-bgm").onchange = (e) => {

@@ -191,8 +191,10 @@ test("设置面板可试听音效", () => {
 test("低配模式：界面模糊是已知设置，导入/读档时不被丢弃", () => {
   // v3.4.50：normalizeSettings 的布尔白名单必须包含新键，否则导入 JSON 会静默丢设置。
   assert.match(saves, /blurEffects:\s*true/);
-  assert.match(saves, /"reduceMotion",\s*"blurEffects"/);
-  assert.match(engine, /classList\.toggle\("no-blur",\s*s\.blurEffects === false\)/);
+  assert.match(saves, /blurAuto:\s*true/);
+  assert.match(saves, /"reduceMotion",\s*"blurEffects",\s*"blurAuto"/);
+  assert.match(engine, /const autoOff = s\.blurAuto !== false && isLowSpec\(\)/);
+  assert.match(engine, /classList\.toggle\("no-blur", autoOff \|\| s\.blurEffects === false\)/);
   assert.match(panels, /id="cfg-blur"/);
 });
 

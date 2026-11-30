@@ -245,6 +245,8 @@
    v3.4.73：16 张美术全量重制——11 张 CG（1600×960）+ 5 张立绘（高 1536，RGBA）统一换新；
            仅用智谱 CogView 生成、LaMa 修掉右下角「AI生成」水印、rembg 抠立绘；
            CG/立绘 URL 增加 ?v=3.4.73 绕过 immutable 缓存，页面媒体缓存仓升到 v2
+   v3.4.76：低配自动关模糊——blurAuto 默认开，4 核/4GB 及以下自动给 body 加 no-blur；
+           设置改三态（自动/始终开启/始终关闭），手动选“始终开启”即覆盖自动降级
    v3.4.75：键盘选项导航修复（P1 实测缺陷）——焦点落在选项按钮上时，全局 keydown 的
            isEditableTarget 把 <button> 当输入控件直接 return，方向键移焦与 1-9 快选全部失效；
            改为「焦点在 #choices 内」放行，菜单按钮仍走原生激活，不抢 Space/Enter
@@ -324,10 +326,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.75";
+  const GAME_VERSION = "3.4.76";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.76", note: "低配自动关模糊：4 核/4GB 及以下自动关界面模糊；设置改为自动/始终开启/始终关闭，手动开启可覆盖" },
     { ver: "3.4.75", note: "键盘选项导航修复：焦点在选项按钮上时方向键与 1-9 快选被当输入框拦掉，现只在 #choices 内放行" },
     { ver: "3.4.74", note: "发布前收口：新增 LICENSE、更新 AI 素材声明、关于页补 AI 辅助生成说明（无玩法改动）" },
     { ver: "3.4.73", note: "16 张美术全量换新：11 张 CG + 5 张立绘，尺寸沿用旧版，构图以旧版为基准" },
@@ -2839,13 +2842,28 @@
   window.GameKit?.attachHost({ gotoNode, applyAdd, updateHeartBar, flashHint, escapeHtml,
     isFastReplay: (nodeId) => !!state.skipMode && (state.visitedNodes[nodeId] || 0) > 1 });
 
+  // v3.4.76：低配检测——只看保守信号，避免高档机被误降级
+  // 4 核及以下、或 deviceMemory 4GB 及以下视为低配；Safari 没有 deviceMemory，退回核数
+  function isLowSpec() {
+    try {
+      const cores = Number(navigator.hardwareConcurrency) || 8;
+      const memory = Number(navigator.deviceMemory) || 8;
+      return cores <= 4 || memory <= 4;
+    } catch (_) {
+      return false;
+    }
+  }
+  window.__isLowSpec = isLowSpec;
+
   // v3.3.12：把界面类设置应用到文档（字号缩放 --ui-scale、减少动效 class）
   function applyUiSettings() {
     const s = Saves.settings || {};
     document.documentElement.style.setProperty("--ui-scale", String(s.fontScale ?? 1));
     document.body.classList.toggle("reduce-motion", !!s.reduceMotion);
     // v3.4.50：界面模糊开关——关闭时摘掉所有 backdrop-filter（CSS 走 body.no-blur）
-    document.body.classList.toggle("no-blur", s.blurEffects === false);
+    // v3.4.76：blurAuto 为真且检测到低配时自动关；手动改过模糊（blurAuto=false）则完全听设置
+    const autoOff = s.blurAuto !== false && isLowSpec();
+    document.body.classList.toggle("no-blur", autoOff || s.blurEffects === false);
   }
 
   function init() {

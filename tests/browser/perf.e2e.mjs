@@ -74,6 +74,11 @@ const filters = (page) => page.evaluate(() => ({
 test("no-blur 摘掉关键容器模糊，并记录帧耗时 A/B", { timeout: 120_000 }, async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
+  // v3.4.76：性能 A/B 需要“默认有模糊”，把测试机伪装成高配，避免低配自动降级干扰
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { configurable: true, get: () => 8 });
+    Object.defineProperty(navigator, "deviceMemory", { configurable: true, get: () => 8 });
+  });
   await page.goto(URL, { waitUntil: "load" });
   await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 20000 });
   await page.evaluate(() => { Saves.updateSetting("bgm", false); Saves.setFlag("tutorialSeen", true);

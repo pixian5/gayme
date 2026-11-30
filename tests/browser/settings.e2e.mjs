@@ -52,7 +52,12 @@ test.before(async () => {
     "--disable-backgrounding-occluded-windows" ] });
 });
 
-async function openGame(page) {
+async function openGame(page, { lowSpec = false } = {}) {
+  // v3.4.76：默认把测试机伪装成高配，避免 CI 小机器触发“低配自动关模糊”干扰基线断言
+  await page.addInitScript((low) => {
+    Object.defineProperty(navigator, "hardwareConcurrency", { configurable: true, get: () => (low ? 2 : 8) });
+    Object.defineProperty(navigator, "deviceMemory", { configurable: true, get: () => (low ? 2 : 8) });
+  }, lowSpec);
   await page.goto(URL, { waitUntil: "load" });
   await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 20000 });
   await page.evaluate(() => { Saves.setFlag("tutorialSeen", true); window.__game.newGame(); });
@@ -68,7 +73,7 @@ test("设置面板关闭界面模糊：立即生效、CSS 计算值变 none、�
 
   await page.click('#top-bar button[data-menu="config"]', { timeout: 8000 });
   await page.waitForSelector("#cfg-blur", { state: "visible", timeout: 8000 });
-  await page.selectOption("#cfg-blur", "false");
+  await page.selectOption("#cfg-blur", "off");
   assert.equal(await hasNoBlur(page), true, "选择关闭后应立即加 no-blur");
   assert.equal(
     await page.evaluate(() => getComputedStyle(document.querySelector("#choices")).backdropFilter),
@@ -81,6 +86,27 @@ test("设置面板关闭界面模糊：立即生效、CSS 计算值变 none、�
   await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 20000 });
   assert.equal(await hasNoBlur(page), true, "刷新后应保持关闭");
   assert.equal(await page.evaluate(() => Saves.settings.blurEffects), false);
+  assert.equal(await page.evaluate(() => Saves.settings.blurAuto), false);
+  await ctx.close();
+});
+
+test("低配自动关模糊；手动“始终开启”可覆盖并保持", async () => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await openGame(page, { lowSpec: true });
+  assert.equal(await page.evaluate(() => window.__isLowSpec()), true, "低配检测未生效");
+  assert.equal(await hasNoBlur(page), true, "低配应自动加 no-blur");
+
+  await page.click('#top-bar button[data-menu="config"]', { timeout: 8000 });
+  await page.waitForSelector("#cfg-blur", { state: "visible", timeout: 8000 });
+  assert.equal(await page.inputValue("#cfg-blur"), "auto", "默认应为自动");
+  await page.selectOption("#cfg-blur", "on");
+  assert.equal(await hasNoBlur(page), false, "手动开启应覆盖自动降级");
+  assert.equal(await page.evaluate(() => Saves.settings.blurAuto), false);
+
+  await page.reload({ waitUntil: "load" });
+  await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 20000 });
+  assert.equal(await hasNoBlur(page), false, "刷新后手动覆盖应保持");
   await ctx.close();
 });
 
@@ -212,7 +238,7 @@ test("部署打开了账号开关但接口不可用：只显示友好提示，�
     assert.deepEqual(seen.errors, ["404 /api/health"], "这里的那一条 404 是预期的");
     assert.deepEqual(seen.pageErrors, [], "接口不可用不应产生未捕获异常");
     // 设置页其它功能不受影响
-    await page.selectOption("#cfg-blur", "false");
+    await page.selectOption("#cfg-blur", "off");
     assert.equal(await hasNoBlur(page), true, "账号服务不可用时界面设置仍应立即生效");
     assert.equal(await page.evaluate(() => Saves.settings.textSpeed !== undefined), true, "本地设置照常可读写");
   } finally {

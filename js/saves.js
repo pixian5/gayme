@@ -200,6 +200,8 @@ const DEFAULT_SETTINGS = Object.freeze({
   reduceMotion: false,
   // v3.4.50：界面模糊开关（关闭后取消 backdrop-filter，软件渲染 / 弱 GPU 更流畅）
   blurEffects: true,
+  // v3.4.76：低配自动降级开关——默认开启，检测到低配时自动关模糊；手动改模糊即视为覆盖
+  blurAuto: true,
 });
 
 function createDefaultSaveData() {
@@ -232,7 +234,7 @@ function normalizeSettings(value) {
     const bounded = Math.min(range.max, Math.max(range.min, raw));
     normalized[key] = range.integer ? Math.round(bounded) : bounded;
   }
-  for (const key of ["particles", "bgm", "reduceMotion", "blurEffects"]) {
+  for (const key of ["particles", "bgm", "reduceMotion", "blurEffects", "blurAuto"]) {
     if (typeof value[key] === "boolean") normalized[key] = value[key];
   }
   return normalized;

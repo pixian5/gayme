@@ -164,6 +164,16 @@ try {
 
   await page.evaluate(() => { window.__game.newGame(); window.__game.gotoNode("day2_choice"); });
   await page.waitForSelector("#choices button", { timeout: 15000 });
+  // v3.4.76：低配会自动关模糊；这里要对比“模糊开/关”，先手动覆盖并确保模糊开启
+  await page.evaluate(() => { Saves.updateSetting("blurAuto", false); Saves.updateSetting("blurEffects", true);
+    document.body.classList.remove("no-blur"); });
+  await page.waitForTimeout(200);
+  const blurState = await page.evaluate(() => ({
+    filter: getComputedStyle(document.querySelector("#choices")).backdropFilter,
+    noBlur: document.body.classList.contains("no-blur"),
+    cores: navigator.hardwareConcurrency,
+  }));
+  console.log(`[low-spec] 模糊开状态：no-blur=${blurState.noBlur} filter=${blurState.filter} cores=${blurState.cores}`);
   const choiceFrames = await frames(page, 3000);
   console.log(`[low-spec] 选项帧（模糊开）：avg=${choiceFrames.avg}ms p95=${choiceFrames.p95}ms (${choiceFrames.n} 帧)`);
   await page.evaluate(() => document.body.classList.add("no-blur"));
