@@ -245,6 +245,8 @@
    v3.4.73：16 张美术全量重制——11 张 CG（1600×960）+ 5 张立绘（高 1536，RGBA）统一换新；
            仅用智谱 CogView 生成、LaMa 修掉右下角「AI生成」水印、rembg 抠立绘；
            CG/立绘 URL 增加 ?v=3.4.73 绕过 immutable 缓存，页面媒体缓存仓升到 v2
+   v3.4.77：弱 GPU 自适应降级——8 核但 GPU 名称命中黑名单（SwiftShader/llvmpipe/老 Mali 等），
+           或 600ms 帧时间采样中位数 >22ms 时，同样自动加 no-blur；三态设置不变
    v3.4.76：低配自动关模糊——blurAuto 默认开，4 核/4GB 及以下自动给 body 加 no-blur；
            设置改三态（自动/始终开启/始终关闭），手动选“始终开启”即覆盖自动降级
    v3.4.75：键盘选项导航修复（P1 实测缺陷）——焦点落在选项按钮上时，全局 keydown 的
@@ -326,10 +328,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.76";
+  const GAME_VERSION = "3.4.77";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.77", note: "弱 GPU 自适应降级：8 核但 WebGL 名称为 SwiftShader/llvmpipe/老 Mali 等，或帧时间中位数 >22ms 时，自动关模糊；设置仍为三态，不加新开关" },
     { ver: "3.4.76", note: "低配自动关模糊：4 核/4GB 及以下自动关界面模糊；设置改为自动/始终开启/始终关闭，手动开启可覆盖" },
     { ver: "3.4.75", note: "键盘选项导航修复：焦点在选项按钮上时方向键与 1-9 快选被当输入框拦掉，现只在 #choices 内放行" },
     { ver: "3.4.74", note: "发布前收口：新增 LICENSE、更新 AI 素材声明、关于页补 AI 辅助生成说明（无玩法改动）" },
@@ -2844,8 +2847,125 @@
 
   // v3.4.76：低配检测——只看保守信号，避免高档机被误降级
   // 4 核及以下、或 deviceMemory 4GB 及以下视为低配；Safari 没有 deviceMemory，退回核数
+  // v3.4.77：8 核也可能是弱 GPU，补 GPU 名称黑名单 + 帧时间采样兜底
+  const WEAK_GPU_PATTERNS = [
+    /swiftshader/i, /llvmpipe/i, /softpipe/i, /software rasterizer/i,
+    /basic render driver/i, /microsoft basic render/i, /vmware svga/i, /virgl/i, /virtualbox/i,
+    /mali-4\d\d/i, /mali-t[0-7]\d\d/i, /adreno.*\b[23]\d\d\b/i, /powervr sgx/i, /videocore/i,
+    /intel.*hd graphics (2000|3000|4000)/i,
+  ];
+  let gpuTier = null;
+
+  function readGpuRenderer() {
+    let gl = null;
+    try {
+      const canvas = document.createElement("canvas");
+      gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+      if (!gl) return { renderer: "", vendor: "", available: false };
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
+      const renderer = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      const vendor = ext ? gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+      return { renderer: String(renderer || ""), vendor: String(vendor || ""), available: true };
+    } catch (_) {
+      return { renderer: "", vendor: "", available: false };
+    } finally {
+      try {
+        const lose = gl && gl.getExtension("WEBGL_lose_context");
+        if (lose) lose.loseContext();
+      } catch (_) {}
+    }
+  }
+
+  function classifyGpu(renderer, vendor) {
+    const text = `${renderer || ""} ${vendor || ""}`.trim();
+    if (!text) return { weak: false, reason: "无 GPU 名称，跳过黑名单" };
+    const hit = WEAK_GPU_PATTERNS.find((re) => re.test(text));
+    return hit
+      ? { weak: true, reason: `GPU 黑名单命中 ${hit}` }
+      : { weak: false, reason: "GPU 名称未命中" };
+  }
+
+  // 帧时间判定：至少 20 帧样本；中位数 >22ms（低于约 45fps）或 p95>50ms 且中位数>18ms
+  function classifyFrameTimes(deltas) {
+    const list = (deltas || []).filter((n) => Number.isFinite(n) && n > 0).sort((a, b) => a - b);
+    if (list.length < 20) return { weak: false, frames: list.length, median: 0, p95: 0, reason: "帧样本不足" };
+    const median = list[Math.floor(list.length / 2)];
+    const p95 = list[Math.min(list.length - 1, Math.floor(list.length * 0.95))];
+    const weak = median > 22 || (p95 > 50 && median > 18);
+    return {
+      weak,
+      frames: list.length,
+      median: +median.toFixed(1),
+      p95: +p95.toFixed(1),
+      reason: weak
+        ? `帧时间偏慢 median ${median.toFixed(1)}ms / p95 ${p95.toFixed(1)}ms`
+        : "帧时间正常",
+    };
+  }
+
+  function sampleFrameHealth(durationMs = 600) {
+    return new Promise((resolve) => {
+      if (document.visibilityState !== "visible") {
+        resolve({ weak: false, frames: 0, reason: "页面不可见，跳过采样" });
+        return;
+      }
+      const deltas = [];
+      let last = performance.now();
+      const start = last;
+      let done = false;
+      const timer = setTimeout(() => finish("采样超时"), durationMs + 800);
+      function finish(note) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        const stats = classifyFrameTimes(deltas);
+        if (note) stats.reason = note;
+        resolve(stats);
+      }
+      function step(t) {
+        if (done) return;
+        if (document.visibilityState !== "visible") { finish("页面转后台，样本作废"); return; }
+        deltas.push(t - last);
+        last = t;
+        if (t - start >= durationMs) { finish(); return; }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  async function probeGpuTier() {
+    if (gpuTier) return gpuTier;
+    const info = readGpuRenderer();
+    const result = Object.assign({}, info);
+    const forced = window.__GPU_TIER_OVERRIDE;
+    if (forced === "high" || forced === "low") {
+      result.weak = forced === "low";
+      result.reason = `测试覆盖 ${forced}`;
+    } else {
+      const byName = classifyGpu(info.renderer, info.vendor);
+      result.weak = byName.weak;
+      result.reason = byName.reason;
+      // 名称没命中且不是测试环境时，再用 600ms 帧时间兜底
+      if (!result.weak && !window.__GPU_SKIP_FRAME_SAMPLE && document.visibilityState === "visible") {
+        const sample = await sampleFrameHealth(600);
+        result.sample = sample;
+        if (sample.weak) {
+          result.weak = true;
+          result.reason = sample.reason;
+        }
+      }
+    }
+    gpuTier = result;
+    window.__gpuInfo = result;
+    applyUiSettings();   // 自动模式下让降级立即生效
+    return result;
+  }
+  window.__gpuProbe = { classifyGpu, classifyFrameTimes, sampleFrameHealth, probeGpuTier };
+
   function isLowSpec() {
     try {
+      if (gpuTier && gpuTier.weak) return true;
       const cores = Number(navigator.hardwareConcurrency) || 8;
       const memory = Number(navigator.deviceMemory) || 8;
       return cores <= 4 || memory <= 4;
@@ -2879,6 +2999,8 @@
       boot.classList.add("is-done");
       setTimeout(() => boot.remove(), 320);
     }
+    // v3.4.77：异步补探 GPU；不阻塞首屏，探测完在自动模式下即时降级
+    probeGpuTier();
     // v3.4.41：媒体离线缓存预热——BGM×5 + CG×11 + 立绘×5（约 15MB，并发 2 顺序拉）
     // 仅在线且未开「省流模式」时执行；网络恢复事件补一轮（warm 内部有去重）
     const warmMedia = () => {

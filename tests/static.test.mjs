@@ -195,6 +195,10 @@ test("低配模式：界面模糊是已知设置，导入/读档时不被丢弃"
   assert.match(saves, /"reduceMotion",\s*"blurEffects",\s*"blurAuto"/);
   assert.match(engine, /const autoOff = s\.blurAuto !== false && isLowSpec\(\)/);
   assert.match(engine, /classList\.toggle\("no-blur", autoOff \|\| s\.blurEffects === false\)/);
+  assert.match(engine, /const WEAK_GPU_PATTERNS = \[/);
+  assert.match(engine, /function classifyFrameTimes\(deltas\)/);
+  assert.match(engine, /window\.__gpuProbe = \{ classifyGpu, classifyFrameTimes, sampleFrameHealth, probeGpuTier \}/);
+  assert.match(engine, /probeGpuTier\(\);/);
   assert.match(panels, /id="cfg-blur"/);
 });
 

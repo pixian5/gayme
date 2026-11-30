@@ -52,12 +52,44 @@ test.before(async () => {
     "--disable-backgrounding-occluded-windows" ] });
 });
 
-async function openGame(page, { lowSpec = false } = {}) {
+async function openGame(page, { lowSpec = false, weakGpu = false, skipGpuSample = false, slowFrames = false } = {}) {
   // v3.4.76：默认把测试机伪装成高配，避免 CI 小机器触发“低配自动关模糊”干扰基线断言
-  await page.addInitScript((low) => {
+  // v3.4.77：默认同时屏蔽 GPU 探测（headless 多为 SwiftShader，会被判弱 GPU）
+  await page.addInitScript(({ low, weak, skip, slow }) => {
     Object.defineProperty(navigator, "hardwareConcurrency", { configurable: true, get: () => (low ? 2 : 8) });
     Object.defineProperty(navigator, "deviceMemory", { configurable: true, get: () => (low ? 2 : 8) });
-  }, lowSpec);
+    // slowFrames：伪造高性能 renderer，并把 rAF 压到约 25ms/帧，专门验证帧时间兜底
+    if (!weak && !slow) window.__GPU_TIER_OVERRIDE = "high";
+    if (skip || weak) window.__GPU_SKIP_FRAME_SAMPLE = true;
+    if (slow) {
+      const fakeFast = (proto) => {
+        if (!proto) return;
+        const original = proto.getParameter;
+        proto.getParameter = function (param) {
+          if (param === 37446) return "Apple M5";
+          if (param === 37445) return "Apple Inc.";
+          return original.call(this, param);
+        };
+      };
+      fakeFast(window.WebGLRenderingContext && WebGLRenderingContext.prototype);
+      fakeFast(window.WebGL2RenderingContext && WebGL2RenderingContext.prototype);
+      const originalRaf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) => window.setTimeout(() => cb(performance.now()), 25);
+    }
+    if (weak) {
+      const fake = (proto) => {
+        if (!proto) return;
+        const original = proto.getParameter;
+        proto.getParameter = function (param) {
+          if (param === 37446) return "Google SwiftShader";   // UNMASKED_RENDERER_WEBGL
+          if (param === 37445) return "Google Inc.";          // UNMASKED_VENDOR_WEBGL
+          return original.call(this, param);
+        };
+      };
+      fake(window.WebGLRenderingContext && WebGLRenderingContext.prototype);
+      fake(window.WebGL2RenderingContext && WebGL2RenderingContext.prototype);
+    }
+  }, { low: lowSpec, weak: weakGpu, skip: skipGpuSample, slow: slowFrames });
   await page.goto(URL, { waitUntil: "load" });
   await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 20000 });
   await page.evaluate(() => { Saves.setFlag("tutorialSeen", true); window.__game.newGame(); });
@@ -87,6 +119,48 @@ test("设置面板关闭界面模糊：立即生效、CSS 计算值变 none、�
   assert.equal(await hasNoBlur(page), true, "刷新后应保持关闭");
   assert.equal(await page.evaluate(() => Saves.settings.blurEffects), false);
   assert.equal(await page.evaluate(() => Saves.settings.blurAuto), false);
+  await ctx.close();
+});
+
+test("8 核 + 弱 GPU 黑名单：照样自动关模糊", async () => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await openGame(page, { weakGpu: true });
+  await page.waitForFunction(() => window.__gpuInfo, null, { timeout: 5000 });
+  const info = await page.evaluate(() => window.__gpuInfo);
+  assert.equal(info.weak, true, `弱 GPU 未被识别：${JSON.stringify(info)}`);
+  assert.match(info.reason, /黑名单/, `原因不是黑名单：${info.reason}`);
+  assert.equal(await page.evaluate(() => window.__isLowSpec()), true);
+  assert.equal(await hasNoBlur(page), true, "弱 GPU 应自动加 no-blur");
+  await ctx.close();
+});
+
+test("帧时间采样兜底：首屏持续约 25ms/帧时自动降级", async () => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await openGame(page, { slowFrames: true });
+  await page.waitForFunction(() => window.__gpuInfo && window.__gpuInfo.sample, null, { timeout: 8000 });
+  const info = await page.evaluate(() => window.__gpuInfo);
+  assert.equal(info.weak, true, `慢帧未被判弱：${JSON.stringify(info)}`);
+  assert.match(info.reason, /帧时间偏慢/, `原因不是帧时间：${info.reason}`);
+  assert.equal(await page.evaluate(() => document.body.classList.contains("no-blur")), true);
+  await ctx.close();
+});
+
+test("帧时间兜底：慢帧判弱、正常帧不误伤、样本不足不判", async () => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.addInitScript(() => { window.__GPU_TIER_OVERRIDE = "high"; });
+  await page.goto(URL, { waitUntil: "load" });
+  await page.waitForFunction(() => window.__gpuProbe, null, { timeout: 20000 });
+  const result = await page.evaluate(() => ({
+    slow: window.__gpuProbe.classifyFrameTimes(new Array(40).fill(33)),
+    normal: window.__gpuProbe.classifyFrameTimes(new Array(40).fill(16.7)),
+    short: window.__gpuProbe.classifyFrameTimes(new Array(10).fill(50)),
+  }));
+  assert.equal(result.slow.weak, true, `慢帧未判弱：${JSON.stringify(result.slow)}`);
+  assert.equal(result.normal.weak, false, `正常帧被误判：${JSON.stringify(result.normal)}`);
+  assert.equal(result.short.weak, false, `样本不足仍判弱：${JSON.stringify(result.short)}`);
   await ctx.close();
 });
 

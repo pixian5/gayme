@@ -78,6 +78,7 @@ test("no-blur 摘掉关键容器模糊，并记录帧耗时 A/B", { timeout: 120
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "hardwareConcurrency", { configurable: true, get: () => 8 });
     Object.defineProperty(navigator, "deviceMemory", { configurable: true, get: () => 8 });
+    window.__GPU_TIER_OVERRIDE = "high";   // v3.4.77：headless 的 SwiftShader 不应触发降级
   });
   await page.goto(URL, { waitUntil: "load" });
   await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 20000 });
