@@ -149,14 +149,21 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.78（2026-11-30）**：**GPU 降级回归固化**——CI 固定用 SwiftShader 启动，
+**v3.4.78（2026-11-30 上线）**：**GPU 降级回归固化**——CI 固定用 SwiftShader 启动，
 断言 renderer 命中 `WEAK_GPU_PATTERNS`、判弱并自动加 `no-blur`；perf 回归新增 4× CPU
 帧时间采样，记录 median/p95 并校验阈值契约。`npm test` 72/72、settings 11/11、perf 2/2；
 其余浏览器回归、账号 36/36、P1 15/15、安全 14/14、兼容 4/4、PWA 更新全绿。
-缓存换代 `sakura-v3.4.78`。详见
-[v3.4.78 记录](docs/20261130-1453-v3.4.78-降级回归固化-Doubao.md)、
-[当前开发进度](docs/20261130-1453-当前开发进度-Doubao.md)、
-[下一步待实现](docs/20261130-1453-下一步待实现-Doubao.md)。
+**线上确认**：`/VERSION=3.4.78`、`/api/health` version 3.4.78 / database ok、
+SW `sakura-v3.4.78`、标题页 `v3.4.78 · Demo`、headless SwiftShader 判弱且 `no-blur=true`；
+上线时间 **2026-11-30 17:46:58 CST**，自检 20/20。
+**真机验收未完成**：iPhone 18 Pro 可被 `devicectl` 识别，但 iPhone 镜像在 Mac 蓝牙关闭、
+手机锁屏状态下提示「无法连接iPhone」，重试无效；iOS 11 项 0 项执行；Android 无设备，
+8 项 0 项执行；未用模拟器冒充。
+无产品代码缺陷，未升 3.4.79。详见
+[上线确认与真机结案](docs/20261202-0045-v3.4.78-上线确认与真机结案-Doubao.md)、
+[当前开发进度](docs/20261202-0045-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261202-0045-下一步待实现-Doubao.md)、
+[真机执行记录](docs/20261130-1453-真机验收执行记录-Doubao.md)。
 
 **v3.4.77（2026-11-30）**：**8 核 + 弱 GPU 自适应降级**——低配判定新增 GPU 能力探测：
 先看 WebGL renderer / unmasked renderer 黑名单（SwiftShader、llvmpipe、老 Mali/Adreno、
