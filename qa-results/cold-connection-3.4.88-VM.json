@@ -1,0 +1,675 @@
+{
+  "generatedAt": "2026-12-02T17:34:00.524Z",
+  "version": "3.4.88",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "conditions": {
+    "runs": 5,
+    "downMbps": 1.6,
+    "upKbps": 750,
+    "rttMs": 150,
+    "cacheDisabled": true,
+    "serviceWorkers": "blocked",
+    "direct": true
+  },
+  "target": {
+    "p50Ms": 4500,
+    "p95Ms": 5200
+  },
+  "p50Ms": 4110,
+  "p95Ms": 4676,
+  "markP50Ms": {
+    "dcl": 3502,
+    "first-screen-js": 4015,
+    "first-image": null,
+    "interactive": 4028
+  },
+  "markP95Ms": {
+    "dcl": 3831,
+    "first-screen-js": 4584,
+    "first-image": null,
+    "interactive": 4595
+  },
+  "htmlTtfbMedianMs": 796.3999999999069,
+  "scriptTtfbMedianMs": 424.1999999997206,
+  "scriptDownloadMedianMs": 921.7000000001863,
+  "proxyLeak": false,
+  "cache": {
+    "firstTotal": 4,
+    "firstCached": 0,
+    "secondTotal": 4,
+    "secondCached": 4
+  },
+  "runs": [
+    {
+      "run": 1,
+      "interactiveMs": 4110,
+      "error": null,
+      "marks": {
+        "dcl": 3502.3,
+        "first-screen-js": 4014.8,
+        "first-image": null,
+        "interactive": 4027.5
+      },
+      "nav": {
+        "duration": 0,
+        "dns": 6.2000000001862645,
+        "connect": 1290.6999999997206,
+        "tls": 772.5,
+        "ttfb": 796.3999999999069,
+        "download": 82.39999999990687,
+        "protocol": "h2",
+        "transfer": 16711,
+        "encoded": 16411
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 27,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/gh/pixian5/gayme@c99266d/js/app.chunk1.js",
+        "start": 2257,
+        "duration": 1649.1999999997206,
+        "queue": 469.79999999981374,
+        "ttfb": 237.3000000002794,
+        "download": 942.0999999996275,
+        "protocol": "h2",
+        "transfer": 51470,
+        "encoded": 51170,
+        "age": "31",
+        "xCache": "MISS, MISS",
+        "cfCache": "HIT",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@c99266d/js/app.chunk1.js",
+        "start": 2257,
+        "duration": 1649.1999999997206,
+        "queue": 469.79999999981374,
+        "ttfb": 237.3000000002794,
+        "download": 942.0999999996275,
+        "protocol": "h2",
+        "transfer": 51470,
+        "encoded": 51170,
+        "age": "31",
+        "xCache": "MISS, MISS",
+        "cfCache": "HIT",
+        "via": ""
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/vendor.bundle.js",
+          "start": 2255.6999999997206,
+          "duration": 1221.5,
+          "queue": 470.8000000002794,
+          "ttfb": 254,
+          "download": 496.6999999997206,
+          "protocol": "h2",
+          "transfer": 47316,
+          "encoded": 47016,
+          "age": "3",
+          "xCache": "HIT, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+          "start": 2256.7999999998137,
+          "duration": 1449,
+          "queue": 469.8000000002794,
+          "ttfb": 256.6999999997206,
+          "download": 722.5,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "32",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk1.js",
+          "start": 2257,
+          "duration": 1649.1999999997206,
+          "queue": 469.79999999981374,
+          "ttfb": 237.3000000002794,
+          "download": 942.0999999996275,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "31",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk2.js",
+          "start": 2257.100000000093,
+          "duration": 1012.2999999998137,
+          "queue": 469.59999999962747,
+          "ttfb": 211.70000000018626,
+          "download": 331,
+          "protocol": "h2",
+          "transfer": 26971,
+          "encoded": 26671,
+          "age": "30",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 2,
+      "interactiveMs": 3705,
+      "error": null,
+      "marks": {
+        "dcl": 3381.3,
+        "first-screen-js": 3619.1,
+        "first-image": null,
+        "interactive": 3628.9
+      },
+      "nav": {
+        "duration": 0,
+        "dns": 5.2000000001862645,
+        "connect": 1045,
+        "tls": 566.6000000000931,
+        "ttfb": 483,
+        "download": 186.89999999990687,
+        "protocol": "h2",
+        "transfer": 16711,
+        "encoded": 16411
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 26,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+        "start": 1701.5,
+        "duration": 1822.8999999999069,
+        "queue": 477,
+        "ttfb": 424.1999999997206,
+        "download": 921.7000000001863,
+        "protocol": "h2",
+        "transfer": 57377,
+        "encoded": 57077,
+        "age": "36",
+        "xCache": "MISS, MISS",
+        "cfCache": "HIT",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+        "start": 1701.5,
+        "duration": 1822.8999999999069,
+        "queue": 477,
+        "ttfb": 424.1999999997206,
+        "download": 921.7000000001863,
+        "protocol": "h2",
+        "transfer": 57377,
+        "encoded": 57077,
+        "age": "36",
+        "xCache": "MISS, MISS",
+        "cfCache": "HIT",
+        "via": ""
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/vendor.bundle.js",
+          "start": 1701,
+          "duration": 1652.0999999996275,
+          "queue": 477.1999999997206,
+          "ttfb": 424.20000000018626,
+          "download": 750.6999999997206,
+          "protocol": "h2",
+          "transfer": 47316,
+          "encoded": 47016,
+          "age": "7",
+          "xCache": "HIT, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+          "start": 1701.5,
+          "duration": 1822.8999999999069,
+          "queue": 477,
+          "ttfb": 424.1999999997206,
+          "download": 921.7000000001863,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "36",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk1.js",
+          "start": 1701.5999999996275,
+          "duration": 1336.6000000000931,
+          "queue": 476.8000000002794,
+          "ttfb": 205.29999999981374,
+          "download": 654.5,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "35",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk2.js",
+          "start": 1701.7999999998137,
+          "duration": 1659.5,
+          "queue": 476.5,
+          "ttfb": 424.5,
+          "download": 758.5,
+          "protocol": "h2",
+          "transfer": 26971,
+          "encoded": 26671,
+          "age": "34",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 3,
+      "interactiveMs": 3345,
+      "error": null,
+      "marks": {
+        "dcl": 2835.6,
+        "first-screen-js": 3255.4,
+        "first-image": null,
+        "interactive": 3265.2
+      },
+      "nav": {
+        "duration": 0,
+        "dns": 6.100000000093132,
+        "connect": 779.8999999999069,
+        "tls": 562.5,
+        "ttfb": 237.89999999990687,
+        "download": 484.39999999990687,
+        "protocol": "h2",
+        "transfer": 16711,
+        "encoded": 16411
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+        "start": 1183.5,
+        "duration": 1972.6000000000931,
+        "queue": 695.4000000003725,
+        "ttfb": 237.29999999981374,
+        "download": 1039.8999999999069,
+        "protocol": "h2",
+        "transfer": 57377,
+        "encoded": 57077,
+        "age": "41",
+        "xCache": "MISS, MISS",
+        "cfCache": "HIT",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+        "start": 1183.5,
+        "duration": 1972.6000000000931,
+        "queue": 695.4000000003725,
+        "ttfb": 237.29999999981374,
+        "download": 1039.8999999999069,
+        "protocol": "h2",
+        "transfer": 57377,
+        "encoded": 57077,
+        "age": "41",
+        "xCache": "MISS, MISS",
+        "cfCache": "HIT",
+        "via": ""
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/vendor.bundle.js",
+          "start": 1183,
+          "duration": 1622.4000000003725,
+          "queue": 695.8000000002794,
+          "ttfb": 237.60000000009313,
+          "download": 689,
+          "protocol": "h2",
+          "transfer": 47316,
+          "encoded": 47016,
+          "age": "12",
+          "xCache": "HIT, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+          "start": 1183.5,
+          "duration": 1972.6000000000931,
+          "queue": 695.4000000003725,
+          "ttfb": 237.29999999981374,
+          "download": 1039.8999999999069,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "41",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk1.js",
+          "start": 1183.7000000001863,
+          "duration": 1736.2999999998137,
+          "queue": 695.3999999999069,
+          "ttfb": 211.89999999990687,
+          "download": 829,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "40",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk2.js",
+          "start": 1183.9000000003725,
+          "duration": 1185.0999999996275,
+          "queue": 695.0999999996275,
+          "ttfb": 189.5,
+          "download": 300.5,
+          "protocol": "h2",
+          "transfer": 26971,
+          "encoded": 26671,
+          "age": "39",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 4,
+      "interactiveMs": 4731,
+      "error": null,
+      "marks": {
+        "dcl": 3844.1,
+        "first-screen-js": 4643,
+        "first-image": null,
+        "interactive": 4653.9
+      },
+      "nav": {
+        "duration": 0,
+        "dns": 5.600000000093132,
+        "connect": 800,
+        "tls": 571,
+        "ttfb": 1504.8999999999069,
+        "download": 86.29999999981374,
+        "protocol": "h2",
+        "transfer": 16711,
+        "encoded": 16411
+      },
+      "remoteIps": [
+        "44.225.133.123"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "44.225.133.123"
+      },
+      "script": {
+        "path": "/gh/pixian5/gayme@c99266d/js/app.chunk1.js",
+        "start": 2497.600000000093,
+        "duration": 2043.3999999999069,
+        "queue": 795.7999999998137,
+        "ttfb": 616.8999999999069,
+        "download": 630.7000000001863,
+        "protocol": "h2",
+        "transfer": 51470,
+        "encoded": 51170,
+        "age": "46",
+        "xCache": "MISS, MISS",
+        "cfCache": "HIT",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@c99266d/js/app.chunk1.js",
+        "start": 2497.600000000093,
+        "duration": 2043.3999999999069,
+        "queue": 795.7999999998137,
+        "ttfb": 616.8999999999069,
+        "download": 630.7000000001863,
+        "protocol": "h2",
+        "transfer": 51470,
+        "encoded": 51170,
+        "age": "46",
+        "xCache": "MISS, MISS",
+        "cfCache": "HIT",
+        "via": ""
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/vendor.bundle.js",
+          "start": 2496.5,
+          "duration": 1315.7999999998137,
+          "queue": 796.6999999997206,
+          "ttfb": 204.90000000037253,
+          "download": 314.1999999997206,
+          "protocol": "h2",
+          "transfer": 47316,
+          "encoded": 47016,
+          "age": "17",
+          "xCache": "HIT, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+          "start": 2497.1999999997206,
+          "duration": 1670.2000000001863,
+          "queue": 796.2000000001863,
+          "ttfb": 251.70000000018626,
+          "download": 622.2999999998137,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "46",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk1.js",
+          "start": 2497.600000000093,
+          "duration": 2043.3999999999069,
+          "queue": 795.7999999998137,
+          "ttfb": 616.8999999999069,
+          "download": 630.7000000001863,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "46",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk2.js",
+          "start": 2497.6999999997206,
+          "duration": 1971.7000000001863,
+          "queue": 795.9000000003725,
+          "ttfb": 251.29999999981374,
+          "download": 924.5,
+          "protocol": "h2",
+          "transfer": 26971,
+          "encoded": 26671,
+          "age": "45",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 5,
+      "interactiveMs": 4455,
+      "error": null,
+      "marks": {
+        "dcl": 3778,
+        "first-screen-js": 4348.9,
+        "first-image": null,
+        "interactive": 4361.2
+      },
+      "nav": {
+        "duration": 0,
+        "dns": 90.3000000002794,
+        "connect": 1030.8999999999069,
+        "tls": 802.5,
+        "ttfb": 898.0999999996275,
+        "download": 85.40000000037253,
+        "protocol": "h2",
+        "transfer": 16711,
+        "encoded": 16411
+      },
+      "remoteIps": [
+        "44.225.133.123"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "44.225.133.123"
+      },
+      "script": {
+        "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+        "start": 2181.899999999907,
+        "duration": 2067.2000000001863,
+        "queue": 536.7000000001863,
+        "ttfb": 739.7000000001863,
+        "download": 790.7999999998137,
+        "protocol": "h2",
+        "transfer": 57377,
+        "encoded": 57077,
+        "age": "0",
+        "xCache": "MISS, MISS",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+        "start": 2181.899999999907,
+        "duration": 2067.2000000001863,
+        "queue": 536.7000000001863,
+        "ttfb": 739.7000000001863,
+        "download": 790.7999999998137,
+        "protocol": "h2",
+        "transfer": 57377,
+        "encoded": 57077,
+        "age": "0",
+        "xCache": "MISS, MISS",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/vendor.bundle.js",
+          "start": 2180.8000000002794,
+          "duration": 1569,
+          "queue": 537.5999999996275,
+          "ttfb": 740.1000000000931,
+          "download": 291.3000000002794,
+          "protocol": "h2",
+          "transfer": 47316,
+          "encoded": 47016,
+          "age": "0",
+          "xCache": "MISS, MISS",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk0.js",
+          "start": 2181.899999999907,
+          "duration": 2067.2000000001863,
+          "queue": 536.7000000001863,
+          "ttfb": 739.7000000001863,
+          "download": 790.7999999998137,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "0",
+          "xCache": "MISS, MISS",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk1.js",
+          "start": 2182.3000000002794,
+          "duration": 1702.2999999998137,
+          "queue": 536.2999999998137,
+          "ttfb": 516.3999999999069,
+          "download": 649.6000000000931,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "0",
+          "xCache": "MISS, MISS",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@c99266d/js/app.chunk2.js",
+          "start": 2182.600000000093,
+          "duration": 1880.7000000001863,
+          "queue": 536.2000000001863,
+          "ttfb": 739.6999999997206,
+          "download": 604.8000000002794,
+          "protocol": "h2",
+          "transfer": 26971,
+          "encoded": 26671,
+          "age": "0",
+          "xCache": "MISS, MISS",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    }
+  ],
+  "passed": true
+}

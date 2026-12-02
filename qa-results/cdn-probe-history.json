@@ -6,5 +6,37 @@
     "failed": 0,
     "degraded": 0,
     "medianTtfbMs": 821.2
+  },
+  {
+    "at": "2026-12-03T01:33:21+08:00",
+    "total": 18,
+    "ok": 18,
+    "failed": 0,
+    "degraded": 0,
+    "medianTtfbMs": 947.8
+  },
+  {
+    "at": "2026-12-03T01:56:10+08:00",
+    "total": 18,
+    "ok": 18,
+    "failed": 0,
+    "degraded": 0,
+    "medianTtfbMs": 815.6
+  },
+  {
+    "at": "2026-12-03T01:56:39+08:00",
+    "total": 18,
+    "ok": 17,
+    "failed": 1,
+    "degraded": 0,
+    "medianTtfbMs": 816.7
+  },
+  {
+    "at": "2026-12-03T01:56:59+08:00",
+    "total": 18,
+    "ok": 18,
+    "failed": 0,
+    "degraded": 0,
+    "medianTtfbMs": 809.1
   }
 ]

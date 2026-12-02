@@ -13,7 +13,9 @@
  * - 每次冷启动新开浏览器，清 HTTP 缓存、屏蔽 SW；固定 4G：1.6Mbps / 750kbps / RTT150；
  * - 默认拒绝私网 remoteIP；本地静态服务器需显式 `--allow-private`；
  * - 输出 qa-results/cold-connection-<VERSION>-<label>.json 与 worst-run SVG；
- * - 历史 JSON/SVG 保留 7 天，当前这一轮不清理。
+ * - 历史 JSON/SVG 保留 7 天，当前这一轮不清理；
+ * - macOS 上 Playwright 自带的 Chromium 版本不匹配时，用
+ *   CHROME_PATH="/path/to/Google Chrome for Testing" 指定浏览器可执行文件。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -32,6 +34,7 @@ const RUNS = Number(arg("--runs", process.env.RUNS || 5));
 const RESULT_LABEL = arg("--label", process.env.RESULT_LABEL || "");
 const ALLOW_PRIVATE = ARGV.includes("--allow-private");
 const RETENTION_DAYS = Number(arg("--retention-days", 7));
+const CHROME_PATH = process.env.CHROME_PATH || "";
 const DOWN = (1.6 * 1024 * 1024) / 8;
 const UP = (750 * 1024) / 8;
 const RTT = 150;
@@ -62,6 +65,7 @@ function percentile(values, p) {
 async function runCold(i) {
   const browser = await chromium.launch({
     headless: true,
+    executablePath: CHROME_PATH || undefined,
     env: directEnv(),
     args: [
       "--no-sandbox",
@@ -198,6 +202,7 @@ async function runCold(i) {
 async function warmCacheHitRate() {
   const browser = await chromium.launch({
     headless: true,
+    executablePath: CHROME_PATH || undefined,
     env: directEnv(),
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--no-proxy-server", "--proxy-server=direct://", "--proxy-bypass-list=*"],
   });
