@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-02T08:46:56.401Z",
-  "base": "http://127.0.0.1:8100/",
+  "generatedAt": "2026-12-02T09:09:50.180Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
   "network": {
     "downMbps": 1.6,
     "upKbps": 750,
@@ -16,21 +16,21 @@
     "runs": [
       {
         "run": 1,
-        "interactiveMs": 3001,
+        "interactiveMs": 4835,
         "error": null
       },
       {
         "run": 2,
-        "interactiveMs": 2721,
+        "interactiveMs": 4918,
         "error": null
       },
       {
         "run": 3,
-        "interactiveMs": 2692,
+        "interactiveMs": 4902,
         "error": null
       }
     ],
-    "medianMs": 2721,
+    "medianMs": 4902,
     "passed": true
   },
   "background": {
