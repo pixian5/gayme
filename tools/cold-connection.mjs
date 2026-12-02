@@ -1,13 +1,17 @@
-/* 首访冷启动 / 首屏分段测量（v3.4.88）
+/* 首访冷启动 / 首屏分段测量（v3.4.89）
  *
  * 目的：把“单机 P95”变成可复现分布：每次记录 remoteIP、最慢资源、
  * age/x-cache、DNS/TCP/TLS/TTFB/下载，以及 app 内 performance mark
  * （dcl、首屏 JS 加载完、首图、可交互）。
  *
  * 运行：
- *   node tools/cold-connection.mjs --url <URL> --label vm-3488 --runs 5
+ *   node tools/cold-connection.mjs --url <URL> --label vm-3489 --runs 5
+ *   node tools/cold-connection.mjs --url <URL> --flow=story --label vm-story --runs 5
  *   node tools/cold-connection.mjs --url http://127.0.0.1:8123/ --allow-private \
  *     --label local20 --runs 20
+ *
+ * story 流程：点击“开始新游戏”后推进到首张 CG/立绘，单独记 story-first-image；
+ * 标题页 first-image 仍为 null；找不到首图时本轮失败，不用假图凑数。
  *
  * 约束：
  * - 每次冷启动新开浏览器，清 HTTP 缓存、屏蔽 SW；固定 4G：1.6Mbps / 750kbps / RTT150；
@@ -26,7 +30,9 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ARGV = process.argv.slice(2);
 function arg(name, fallback) {
   const at = ARGV.indexOf(name);
-  return at >= 0 && ARGV[at + 1] ? ARGV[at + 1] : fallback;
+  if (at >= 0 && ARGV[at + 1]) return ARGV[at + 1];
+  const eq = ARGV.find((v) => v.startsWith(name + "="));
+  return eq ? eq.slice(name.length + 1) : fallback;
 }
 const BASE = arg("--url", process.env.BASE_URL || "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/");
 const VERSION = arg("--version", fs.readFileSync(path.join(ROOT, "VERSION"), "utf8").trim());
@@ -34,7 +40,12 @@ const RUNS = Number(arg("--runs", process.env.RUNS || 5));
 const RESULT_LABEL = arg("--label", process.env.RESULT_LABEL || "");
 const ALLOW_PRIVATE = ARGV.includes("--allow-private");
 const RETENTION_DAYS = Number(arg("--retention-days", 7));
+const FLOW = arg("--flow", "title");
 const CHROME_PATH = process.env.CHROME_PATH || "";
+if (!["title", "story"].includes(FLOW)) {
+  console.error(`未知 --flow=${FLOW}（只支持 title / story）`);
+  process.exit(2);
+}
 const DOWN = (1.6 * 1024 * 1024) / 8;
 const UP = (750 * 1024) / 8;
 const RTT = 150;
@@ -60,6 +71,64 @@ function percentile(values, p) {
   const lo = Math.floor(idx);
   const hi = Math.ceil(idx);
   return Math.round(sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo));
+}
+
+async function readMarks(page, names) {
+  return page.evaluate((wanted) => {
+    const out = {};
+    for (const name of wanted) {
+      const entry = performance.getEntriesByName("gayme:" + name)[0];
+      out[name] = entry ? Math.round(entry.startTime * 10) / 10 : null;
+    }
+    return out;
+  }, names).catch(() => ({}));
+}
+
+async function playToStoryFirstImage(page) {
+  // v3.4.89：点新游戏 → 过教程 → 推进剧情 → 等首张立绘真正加载。
+  // 最多 100 步/60s；找不到就抛错，绝不拿标题页或假图凑数。
+  const deadline = Date.now() + 60000;
+  for (let step = 0; step < 100 && Date.now() < deadline; step++) {
+    const state = await page.evaluate(() => {
+      const img = document.querySelector("#char-layer img");
+      return {
+        hasImage: !!img,
+        ready: !!img && img.complete && img.naturalWidth > 0,
+        marked: performance.getEntriesByName("gayme:story-first-image").length > 0,
+        tutorial: !!document.querySelector(".tutorial-ok"),
+        choices: !!document.querySelector("#choices:not(.hidden) button"),
+        dialog: !!document.querySelector("#dialog-box:not(.hidden)"),
+      };
+    });
+    if (state.ready && state.marked) return;
+    if (state.hasImage) {
+      // v3.4.89：首张立绘已挂到 DOM，哪怕还没下载完也不能继续点对话，
+      // 否则会冲过首图场景，最后误判“没有首图”。
+      await page.waitForTimeout(250);
+      continue;
+    }
+    const action = await page.evaluate(() => {
+      const tutorial = document.querySelector(".tutorial-ok");
+      if (tutorial) { tutorial.click(); return "tutorial"; }
+      const choices = document.querySelector("#choices");
+      if (choices && !choices.classList.contains("hidden")) {
+        const btn = choices.querySelector("button");
+        if (btn) { btn.click(); return "choice"; }
+      }
+      const dialog = document.querySelector("#dialog-box");
+      if (dialog && !dialog.classList.contains("hidden")) { dialog.click(); return "dialog"; }
+      return "none";
+    });
+    await page.waitForTimeout(action === "none" ? 220 : 160);
+  }
+  throw new Error("STORY_FLOW_NO_IMAGE: 60s/100 步内没有首张 CG/立绘");
+}
+
+function storyP95(runs) {
+  const values = runs.map((r) => r.story?.storyFirstImageMs ?? r.storyFirstImageMs)
+    .filter((v) => Number.isFinite(v));
+  if (!values.length) throw new Error("STORY_FLOW_NO_IMAGE");
+  return { p50: percentile(values, 0.5), p95: percentile(values, 0.95), count: values.length };
 }
 
 async function runCold(i) {
@@ -128,15 +197,36 @@ async function runCold(i) {
   const interactiveMs = Date.now() - startedAt;
 
   // v3.4.88：app 内 performance mark（由 js/sw-register.js 与 js/engine.js 写入）。
-  const marks = await page.evaluate(() => {
-    const wanted = ["gayme:dcl", "gayme:first-screen-js", "gayme:first-image", "gayme:interactive"];
-    const out = {};
-    for (const name of wanted) {
-      const entry = performance.getEntriesByName(name)[0];
-      out[name.replace("gayme:", "")] = entry ? Math.round(entry.startTime * 10) / 10 : null;
+  // 标题页 marks 必须在点“开始新游戏”前抓取，first-image 才能保持 null。
+  const marks = await readMarks(page, ["dcl", "first-screen-js", "first-image", "interactive"]);
+
+  // v3.4.89：story 流程——点新游戏，推进到首张 CG/立绘，单独记 story-first-image。
+  let story = null;
+  let storyError = null;
+  if (FLOW === "story" && !error) {
+    try {
+      await page.click('[data-action="new"]');
+      await page.waitForFunction(() => window.__gaymeStoryStarted === true, null, { timeout: 15000 });
+      await playToStoryFirstImage(page);
+      const storyMarks = await readMarks(page, ["story-start", "story-first-image", "first-image"]);
+      const startMark = storyMarks["story-start"];
+      const imageMark = storyMarks["story-first-image"];
+      story = {
+        marks: storyMarks,
+        firstImageSrc: await page.evaluate(() => document.querySelector("#char-layer img")?.src || null),
+        storyFirstImageMs: Number.isFinite(startMark) && Number.isFinite(imageMark)
+          ? Math.round((imageMark - startMark) * 10) / 10
+          : null,
+      };
+      if (story.storyFirstImageMs === null) {
+        throw new Error("STORY_FLOW_NO_IMAGE: story-first-image 未落 timeline");
+      }
+    } catch (e) {
+      storyError = String(e).slice(0, 300);
+      error = storyError;
+      story = story || { marks: {}, storyFirstImageMs: null };
     }
-    return out;
-  }).catch(() => ({}));
+  }
 
   const nav = await page.evaluate(() => {
     const e = performance.getEntriesByType("navigation")[0];
@@ -155,7 +245,7 @@ async function runCold(i) {
   }).catch(() => null);
 
   const rawResources = await page.evaluate(() => performance.getEntriesByType("resource")
-    .filter((e) => /\.(js|css)$/.test(new URL(e.name).pathname))
+    .filter((e) => /\.(js|css|webp|jpe?g|png|gif|svg|avif)$/i.test(new URL(e.name).pathname))
     .map((e) => ({
       path: new URL(e.name).pathname,
       start: e.startTime,
@@ -180,6 +270,8 @@ async function runCold(i) {
     interactiveMs,
     error,
     marks,
+    story,
+    storyError,
     nav,
     remoteIps,
     proxyLeak: !ALLOW_PRIVATE && remoteIps.some(isPrivateIp),
@@ -260,6 +352,17 @@ function waterfallSvg(run) {
     + `</svg>`;
 }
 
+// 测试夹具：无首图时必须走同一失败分支（静态门禁调用，不启动浏览器）。
+if (ARGV.includes("--story-selftest-empty")) {
+  try {
+    storyP95([{ storyFirstImageMs: null }]);
+    console.error("STORY_FLOW_NO_IMAGE 未触发");
+  } catch (e) {
+    console.error(e.message || String(e));
+  }
+  process.exit(1);
+}
+
 const runs = [];
 for (let i = 1; i <= RUNS; i++) {
   const run = await runCold(i);
@@ -268,16 +371,30 @@ for (let i = 1; i <= RUNS; i++) {
 }
 const valid = runs.filter((r) => !r.error && !r.proxyLeak);
 const interactive = valid.map((r) => r.interactiveMs);
+let storyStats = null;
+let storyError = null;
+if (FLOW === "story") {
+  try {
+    storyStats = storyP95(valid);
+  } catch (e) {
+    storyError = String(e).message || String(e);
+  }
+}
 const result = {
   generatedAt: new Date().toISOString(),
   version: VERSION,
   base: BASE,
+  flow: FLOW,
   conditions: { runs: RUNS, downMbps: 1.6, upKbps: 750, rttMs: RTT, cacheDisabled: true, serviceWorkers: "blocked", direct: true },
   target: { p50Ms: 4500, p95Ms: 5200 },
   p50Ms: percentile(interactive, 0.5),
   p95Ms: percentile(interactive, 0.95),
   markP50Ms: Object.fromEntries(["dcl", "first-screen-js", "first-image", "interactive"].map((name) => [name, percentile(valid.map((r) => r.marks?.[name]).filter((v) => Number.isFinite(v)), 0.5)])),
   markP95Ms: Object.fromEntries(["dcl", "first-screen-js", "first-image", "interactive"].map((name) => [name, percentile(valid.map((r) => r.marks?.[name]).filter((v) => Number.isFinite(v)), 0.95)])),
+  storyP50Ms: storyStats?.p50 ?? null,
+  storyP95Ms: storyStats?.p95 ?? null,
+  storyCount: storyStats?.count ?? 0,
+  storyError,
   htmlTtfbMedianMs: median(valid.map((r) => r.nav?.ttfb).filter((v) => Number.isFinite(v))),
   scriptTtfbMedianMs: median(valid.map((r) => r.script?.ttfb).filter((v) => Number.isFinite(v))),
   scriptDownloadMedianMs: median(valid.map((r) => r.script?.download).filter((v) => Number.isFinite(v))),
@@ -285,10 +402,12 @@ const result = {
   cache: null,
   runs,
 };
+const storyPassed = FLOW !== "story" || (result.storyP95Ms !== null && !result.storyError);
 result.passed = result.p50Ms !== null && result.p95Ms !== null
   && result.p50Ms <= result.target.p50Ms
   && result.p95Ms <= result.target.p95Ms
-  && !result.proxyLeak;
+  && !result.proxyLeak
+  && storyPassed;
 
 // 热缓存命中率单独跑；冷启动按定义是 0/13，热载必须 13/13 才说明 immutable 生效。
 result.cache = await warmCacheHitRate();
@@ -316,6 +435,10 @@ const removed = cleanupOld(path.join(ROOT, "qa-results"));
 console.log("SUMMARY " + JSON.stringify({
   p50Ms: result.p50Ms,
   p95Ms: result.p95Ms,
+  flow: result.flow,
+  storyP50Ms: result.storyP50Ms,
+  storyP95Ms: result.storyP95Ms,
+  storyError: result.storyError,
   markP50Ms: result.markP50Ms,
   markP95Ms: result.markP95Ms,
   retentionDays: RETENTION_DAYS,

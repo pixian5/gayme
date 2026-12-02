@@ -192,11 +192,18 @@ def parse_args():
     parser.add_argument("--trend", action="store_true", help="只输出 7 天趋势表，不发请求")
     parser.add_argument("--alert-dry-run", action="store_true", help="只评估历史告警，不发请求")
     parser.add_argument("--history", default="", help="告警干跑使用的历史 JSON 路径")
+    parser.add_argument("--qa-dir", default="", help="覆盖 qa-results 目录（仅测试夹具用，默认仓库 qa-results）")
     return parser.parse_args()
 
 
 def main():
     args = parse_args()
+    if args.qa_dir:
+        global QA_RESULTS, HISTORY, TREND
+        QA_RESULTS = pathlib.Path(args.qa_dir)
+        QA_RESULTS.mkdir(parents=True, exist_ok=True)
+        HISTORY = QA_RESULTS / "cdn-probe-history.json"
+        TREND = QA_RESULTS / "cdn-probe-trend.md"
     if args.trend:
         text = write_trend(trend_rows())
         print(text)

@@ -14,6 +14,7 @@ const script = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf
 const minigames = fs.readFileSync(new URL("../js/minigames.js", import.meta.url), "utf8");
 const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const swRegister = fs.readFileSync(new URL("../js/sw-register.js", import.meta.url), "utf8");
+const coldTool = fs.readFileSync(new URL("../tools/cold-connection.mjs", import.meta.url), "utf8");
 const saves = fs.readFileSync(new URL("../js/saves.js", import.meta.url), "utf8");
 const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
 const packageJson = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
@@ -81,8 +82,12 @@ test("版本和静态资源一致", () => {
   // v3.4.88：首屏分段 mark 必须留在 app 内（只写 performance timeline，不接第三方）
   assert.match(swRegister, /performance\.mark\("gayme:" \+ name\)/);
   assert.match(swRegister, /"first-image"/);
+  assert.match(swRegister, /"story-first-image"/);
   assert.match(engine, /__gaymeMark\?\.\("first-screen-js"\)/);
   assert.match(engine, /"interactive"/);
+  assert.match(engine, /story-first-image/);
+  assert.match(coldTool, /--flow/);
+  assert.match(coldTool, /STORY_FLOW_NO_IMAGE/);
   for (const asset of ["favicon.svg", "js/saves.js", "js/script.js", "js/minigames.js", "js/game-help.js", "js/gamekit.js", "js/games/lazy-loader.js", "js/games/afterword.js", "js/games/senses.js", "js/games/craft.js", "js/games/nature.js", "js/games/perception.js", "js/games/mechanism.js", "js/games/imagery.js", "js/games/direct.js", "js/ui/panels.js", "js/engine.js", "css/style.css", "css/games.css", "fonts/NotoSerifSC-Regular.woff2", "fonts/NotoSerifSC-Bold.woff2", "audio/bgm/daily.ogg", "audio/bgm/bright.ogg", "audio/bgm/sad.ogg", "audio/bgm/calm.ogg", "audio/bgm/active.ogg", "assets/cg/cg_meet_shiyu.webp", "assets/cg/cg_meet_xiazhi.webp", "assets/cg/cg_meet_sunian.webp", "assets/cg/cg_letter.webp", "assets/cg/cg_sportsmeet.webp", "assets/cg/cg_festival.webp", "assets/cg/cg_shiyu_good.webp", "assets/cg/cg_xiazhi_good.webp", "assets/cg/cg_sunian_good.webp", "assets/cg/cg_senior_shadow.webp", "assets/cg/cg_true.webp"]) {
     assert.equal(fs.existsSync(new URL(`../${asset}`, import.meta.url)), true, asset);
   }
@@ -509,7 +514,34 @@ test("持续集成跑的是全部测试套件（v3.4.56 契约）", () => {
   const alert2 = runProbeAlert([{ failed: 1 }, { failed: 1 }]);
   assert.equal(alert2.status, 0, alert2.stderr);
   assert.match(alert2.stdout, /CDN_ALERT none consecutive=2/);
-  console.log("CDN_GATES 9/9：4 个发布负例 + 3 个部署负例 + 2 个探测告警干跑均符合预期");
+
+  // v3.4.89：story 流程无首图必须失败（同一失败分支，不启动浏览器）。
+  const storyEmpty = spawnSync("node", ["tools/cold-connection.mjs", "--story-selftest-empty"], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+  });
+  assert.equal(storyEmpty.status, 1, "story 无首图必须失败");
+  assert.match(storyEmpty.stderr, /STORY_FLOW_NO_IMAGE/);
+
+  // v3.4.89：趋势缺日期只能写“无归档”，不能补造数字。
+  const trendRoot = fs.mkdtempSync(path.join(os.tmpdir(), "gayme-trend-"));
+  const trendDir = path.join(trendRoot, "qa-results");
+  fs.mkdirSync(trendDir);
+  const dateParts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Shanghai", year: "numeric", month: "2-digit", day: "2-digit",
+  }).formatToParts(new Date()).filter((p) => p.type !== "literal").map((p) => [p.type, p.value]));
+  const today = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+  fs.writeFileSync(path.join(trendDir, `cdn-probe-${today.replaceAll("-", "")}.json`), JSON.stringify({
+    ok: 18, total: 18, failed: 0, degraded: 0, medianTtfbMs: 800,
+  }));
+  const trendRun = spawnSync("python3", ["tools/probe_cdn.py", "--trend", "--qa-dir", trendDir], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+  });
+  assert.equal(trendRun.status, 0, trendRun.stderr);
+  assert.equal((trendRun.stdout.match(/^\| 20\d\d-\d\d-\d\d /gm) || []).length, 7, "趋势必须覆盖 7 天");
+  assert.match(trendRun.stdout, new RegExp(`\\| ${today} \\| 18/18 \\| 0 \\| 0 \\| 800ms \\|`));
+  assert.equal((trendRun.stdout.match(/无归档/g) || []).length, 6, "缺失日期只能写无归档");
+
+  console.log("CDN_GATES 11/11：4 个发布负例 + 3 个部署负例 + 2 个探测告警干跑 + story 无首图 + 趋势缺日期均符合预期");
 });
 
 test("仓库根目录的每个条目都已归类：站点运行文件，或明确不进公开目录（v3.4.56 契约）", () => {

@@ -19,7 +19,7 @@
   };
   window.__gaymePerfMarks = () => {
     const out = {};
-    for (const name of ["boot", "dcl", "first-screen-js", "first-image", "interactive"]) {
+    for (const name of ["boot", "dcl", "first-screen-js", "first-image", "interactive", "story-start", "story-first-image"]) {
       const entry = performance.getEntriesByName("gayme:" + name)[0];
       out[name] = entry ? Math.round(entry.startTime * 10) / 10 : null;
     }
@@ -34,7 +34,13 @@
   // 首图：标题页当前无 <img>，进入剧情后第一张 CG/立绘才会命中；
   // 没有首图时 mark 保持 null，不用假图凑数。
   document.addEventListener("load", (event) => {
-    if (event.target && event.target.tagName === "IMG") window.__gaymeMark("first-image");
+    if (event.target && event.target.tagName === "IMG") {
+      window.__gaymeMark("first-image");
+      // v3.4.89：剧情立绘单独一条 mark；标题页没有 <img>，first-image 仍保持 null。
+      if (window.__gaymeStoryStarted && event.target.closest && event.target.closest("#char-layer")) {
+        window.__gaymeMark("story-first-image");
+      }
+    }
   }, true);
   // PWA：注册 Service Worker（仅安全上下文：https 或 localhost）
   // v3.3.6：补 localhost / 127.0.0.1 / ::1——此前只判 https，导致 e2e（http://localhost）

@@ -250,6 +250,9 @@
    v3.4.82：首屏传输拆分——8 个 js/games/* 与 games.css 移出首屏，进入玩法节点时按需 import；
             GameKit 先注册占位 handler，engine 的通用分发与 triage/wall/proofread 分支零改动；
             SW 核心层保留全部玩法 chunk，离线仍可切任一玩法（无玩法/剧情/数值改动）
+   v3.4.89：story 首图与趋势做实——cold-connection 加 --flow=story，点新游戏后推进到
+            首张 CG/立绘并单独记 story-first-image（标题页 first-image 仍为 null，无图即失败）；
+            探测趋势只用真实归档、缺日期写“无归档”；门禁负例补到 11 项（无玩法改动）
    v3.4.88：首屏可复现分布——cold-connection 工具入库并参数化（--url/--runs/--label），
             记录 remoteIP、最慢资源、age/x-cache 与分段 TTFB；app 内加 dcl/首屏 JS/首图/可交互
             performance mark；探测按日归档并出 7 天趋势；门禁负例补到 9 项（含连续 3 次失败告警
@@ -359,10 +362,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.88";
+  const GAME_VERSION = "3.4.89";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.89", note: "story 首图与趋势做实：cold-connection 加 --flow=story，点新游戏后等首张 CG/立绘并单独记 story-first-image；标题页 first-image 仍为 null，无图即失败；探测趋势只用真实归档、缺日期写无归档；门禁负例 11 项（不改默认源、无玩法改动）" },
     { ver: "3.4.88", note: "首屏可复现分布：cold-connection 工具入库并参数化，记录 remoteIP/最慢资源/age/x-cache/分段 TTFB；app 内加 dcl/首屏 JS/首图/可交互 performance mark；探测按日归档 + 7 天趋势；门禁负例 9 项（不改默认源、无玩法改动）" },
     { ver: "3.4.87", note: "冷启回退归因：边缘缓存已 HIT 而 VM 出口 P95 4721ms、本机直连 3039ms，判定为本地出口波动而非边缘冷缓存；CDN 门禁补 7 个负例，probe 8s 且 HEAD 失败降级 GET，结果保留 7 天（不改默认源、无玩法改动）" },
     { ver: "3.4.86", note: "CDN 切换可验证/可回滚：部署后校验 chunk0 URL 与 manifest 的固定 commit 一致；chunk 变更必须换 commit 的发布门禁；jsDelivr 三 chunk 可达性探测（仅警告）；GitHub Pages 手动切换与回滚演练（不改默认，无玩法改动）" },
@@ -610,14 +614,22 @@
         // 离线/素材缺失时回退内联 SVG，避免角色区域空白
         // v3.4.41：先试页面侧媒体缓存（离线已预热时立绘位图直接可用），缓存也没有才回退 SVG
         const portraitImg = div.querySelector("img");
-        if (portraitImg) portraitImg.addEventListener("error", () => {
-          const path = "assets/portraits/" + c.id + ".webp?v=3.4.73";
-          const tryCache = window.MediaCache ? MediaCache.cachedUrl(path) : Promise.resolve(null);
-          tryCache.then((url) => {
-            if (url) portraitImg.src = url;
-            else div.innerHTML = PORTRAITS[c.id] || "";
-          });
-        }, { once: true });
+        if (portraitImg) {
+          // v3.4.89：剧情首张立绘单独计时；标题页 first-image 不受影响。
+          const markStoryFirstImage = () => {
+            if (window.__gaymeStoryStarted) window.__gaymeMark?.("story-first-image");
+          };
+          portraitImg.addEventListener("load", markStoryFirstImage, { once: true });
+          if (portraitImg.complete && portraitImg.naturalWidth > 0) markStoryFirstImage();
+          portraitImg.addEventListener("error", () => {
+            const path = "assets/portraits/" + c.id + ".webp?v=3.4.73";
+            const tryCache = window.MediaCache ? MediaCache.cachedUrl(path) : Promise.resolve(null);
+            tryCache.then((url) => {
+              if (url) portraitImg.src = url;
+              else div.innerHTML = PORTRAITS[c.id] || "";
+            });
+          }, { once: true });
+        }
       } else {
         div.innerHTML = PORTRAITS[c.id];
       }
@@ -1370,6 +1382,8 @@
   /* ============ 新游戏 ============ */
   function newGame() {
     state.sessionId += 1;
+    window.__gaymeStoryStarted = true; // v3.4.89：story-first-image 只在进入剧情后生效
+    window.__gaymeMark?.("story-start");
     removeActiveInteractionLayers();
     playTickAt = Date.now(); // v3.3.10：开始计时本次游玩
     state.variables = createDefaultVariables();
