@@ -40,6 +40,9 @@ htmlcov/
 .playtest-hf.mjs
 .probe*.mjs
 
+# 首访冷启动临时采集脚本（结果 JSON/SVG 入库，tmp 脚本不入库）
+/qa-results/tmp-*
+
 # 美术交付 zip（根目录临时交付包，不入库）
 豆包重新写-*.zip
 

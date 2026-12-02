@@ -31,15 +31,19 @@ test("Service Worker 预缓存与页面版本化资源一一对应", () => {
   const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const block = sw.split("const PRECACHE = [")[1].split("];")[0];
   const entries = [...block.matchAll(/"([^"]+)"/g)].map(match => match[1]);
-  const pageAssets = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+?)\?v=[\d.]+"/g)].map(match => match[1]);
+  const pageAssets = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+?)\?v=[\d.]+/g)].map(match => match[1]);
   assert.ok(pageAssets.length >= 16, `页面版本化资源数量异常：${pageAssets.length}`);
   for (const asset of pageAssets) {
-    assert.ok(entries.includes(`${asset}?v=${version}`), `PRECACHE 缺少与页面完全一致的地址：${asset}?v=${version}`);
+    const prefix = `${asset}?v=${version}`;
+    assert.ok(
+      entries.some(entry => entry === prefix || entry.startsWith(`${prefix}-`)),
+      `PRECACHE 缺少与页面完全一致的地址：${prefix}（或同版本内容指纹）`,
+    );
   }
   const appEntries = entries.filter(entry => /^(?:js|css)\//.test(entry));
-  const versionSuffix = new RegExp("\\?v=" + version.replaceAll(".", "\\.") + "$");
+  const versionSuffix = new RegExp("\\?v=" + version.replaceAll(".", "\\.") + "(?:-[0-9a-f]{8})?$");
   for (const entry of appEntries) assert.match(entry, versionSuffix, entry);
-  assert.equal(new Set(appEntries.map(entry => entry.replace(/\?v=[\d.]+/, ""))).size, appEntries.length, "PRECACHE 出现重复应用代码路径");
+  assert.equal(new Set(appEntries.map(entry => entry.replace(/\?v=[\d.]+(?:-[0-9a-f]{8})?/, ""))).size, appEntries.length, "PRECACHE 出现重复应用代码路径");
 });
 
 test("声明的中文字体有本地 @font-face 支撑", () => {

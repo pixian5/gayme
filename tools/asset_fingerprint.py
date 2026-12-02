@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""静态资源构建指纹（v3.4.83）。
+
+目的：把 index.html / sw.js 里的 `?v=x.y.z` 升级为 `?v=x.y.z-<8位内容hash>`。
+- 版本号仍由 VERSION 提供，方便 /VERSION、SW 更新提示和关于页展示；
+- 后缀是 js/ 与 css/ 全部文件内容的 SHA-256 前 8 位；任一应用资源变化都会换指纹，
+  避免“版本号没变、immutable 缓存却命中旧文件”的经典事故；
+- 只改 js/ 与 css/ 条目，字体条目 `?v=3.4.51` 等保持不动（@font-face URL 不变）。
+
+用法：
+    python3 tools/asset_fingerprint.py
+    python3 tools/bump_version.py 3.4.84   # bump 结尾会自动调用本工具
+"""
+
+import hashlib
+import pathlib
+import re
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+APP_DIRS = ("js", "css")
+
+
+def collect_app_files():
+    files = []
+    for dirname in APP_DIRS:
+        base = ROOT / dirname
+        if not base.exists():
+            continue
+        for path in sorted(base.rglob("*")):
+            if path.is_file() and path.suffix in (".js", ".css"):
+                files.append(path)
+    return files
+
+
+def build_hash(files):
+    digest = hashlib.sha256()
+    for path in files:
+        rel = path.relative_to(ROOT).as_posix()
+        digest.update(rel.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(path.read_bytes())
+        digest.update(b"\0")
+    return digest.hexdigest()[:8]
+
+
+def main():
+    if not re.match(r"^\d+\.\d+\.\d+$", VERSION):
+        raise SystemExit(f"VERSION 不是 x.y.z：{VERSION}")
+    files = collect_app_files()
+    if not files:
+        raise SystemExit("没有找到 js/ 或 css/ 文件")
+    fingerprint = build_hash(files)
+    suffix = f"{VERSION}-{fingerprint}"
+
+    html_path = ROOT / "index.html"
+    html = html_path.read_text(encoding="utf-8")
+    html, n_html = re.subn(r"\?v=\d+\.\d+\.\d+(?:-[0-9a-f]{8})?", f"?v={suffix}", html)
+    html_path.write_text(html, encoding="utf-8")
+
+    sw_path = ROOT / "sw.js"
+    sw = sw_path.read_text(encoding="utf-8")
+    sw, n_sw = re.subn(
+        r'"(js/[^"]+|css/[^"]+)\?v=\d+\.\d+\.\d+(?:-[0-9a-f]{8})?"',
+        lambda m: f'"{m.group(1)}?v={suffix}"',
+        sw,
+    )
+    sw_path.write_text(sw, encoding="utf-8")
+
+    print(
+        f"构建指纹 {suffix}（{len(files)} 个 js/css 文件；"
+        f"index.html {n_html} 处、sw.js {n_sw} 处已同步）"
+    )
+
+
+if __name__ == "__main__":
+    main()

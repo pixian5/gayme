@@ -119,7 +119,10 @@
     showUpdateBanner(version);
   }
 
-  addEventListener("load", async () => {
+  // v3.4.83：注册动作只在 load 之后、浏览器空闲时执行。
+  // 脚本标签仍在 engine.js 之前（保持 engine 最后加载的既有契约），但 register 不再抢首屏连接，
+  // SW 的 fetch/install 也不会和关键 JS/CSS 竞争，不影响 PWA 离线接管。
+  async function startServiceWorker() {
     try {
       const reg = await navigator.serviceWorker.register("sw.js");
       // v3.4.10：每 5 分钟探新版本；有更新时提示玩家刷新（PWA 获取更新的唯一通道）
@@ -151,5 +154,18 @@
         notifyUpdate();
       });
     } catch (e) {}
-  });
+  }
+
+  // 页面 load 后再排一次 idle 回调；没有 requestIdleCallback 的浏览器退回 setTimeout。
+  function scheduleServiceWorker() {
+    const run = () => { startServiceWorker(); };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout: 2000 });
+    } else {
+      window.setTimeout(run, 0);
+    }
+  }
+
+  if (document.readyState === "complete") scheduleServiceWorker();
+  else addEventListener("load", scheduleServiceWorker, { once: true });
 })();

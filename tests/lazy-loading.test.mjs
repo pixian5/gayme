@@ -43,6 +43,10 @@ test("玩法按需加载清单与首屏资源契约", () => {
   const block = sw.split("const PRECACHE = [")[1].split("];")[0];
   const entries = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
   for (const asset of ["js/games/lazy-loader.js", "css/games.css", ...gameFiles.map((n) => `js/games/${n}.js`)]) {
-    assert.ok(entries.includes(`${asset}?v=${version}`), `PRECACHE 缺少按需资源: ${asset}?v=${version}`);
+    const prefix = `${asset}?v=${version}`;
+    assert.ok(
+      entries.some((entry) => entry === prefix || entry.startsWith(`${prefix}-`)),
+      `PRECACHE 缺少按需资源: ${prefix}（或同版本内容指纹）`,
+    );
   }
 });

@@ -1,0 +1,268 @@
+/* 首访冷启动五段测量（v3.4.83）
+ *
+ * 目的：把“script.js 7461ms”拆成 DNS / TCP / TLS / TTFB / 下载五段，并确认
+ * 是 CDN 回源、首连接排队，还是 HTTP/2 复用缺失。
+ *
+ * 运行：
+ *   PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright \
+ *     node qa-results/cold-connection.mjs
+ *
+ * 约束：
+ * - 每次冷启动新开浏览器，清 HTTP 缓存、屏蔽 SW；固定 4G：1.6Mbps / 750kbps / RTT150；
+ * - 必须直连边缘，不允许走 VM 出口代理；remoteIP 命中 10/172.16-31/192.168 即失败；
+ * - 输出 qa-results/cold-connection-<VERSION>.json 与 worst-run SVG 瀑布图。
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { chromium } from "playwright";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const BASE = process.env.BASE_URL || "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/";
+const VERSION = fs.readFileSync(path.join(ROOT, "VERSION"), "utf8").trim();
+const RUNS = Number(process.env.RUNS || 5);
+const DOWN = (1.6 * 1024 * 1024) / 8;
+const UP = (750 * 1024) / 8;
+const RTT = 150;
+const PROXY_KEYS = ["http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "all_proxy"];
+
+function directEnv() {
+  const env = { ...process.env };
+  for (const key of PROXY_KEYS) delete env[key];
+  return env;
+}
+function isPrivateIp(ip) {
+  return !!ip && /^(?:10\.|127\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(ip);
+}
+function median(values) {
+  const sorted = [...values].filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  return sorted.length % 2 ? sorted[(sorted.length - 1) / 2] : (sorted[sorted.length / 2 - 1] + sorted[sorted.length / 2]) / 2;
+}
+function percentile(values, p) {
+  const sorted = [...values].filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
+  if (!sorted.length) return null;
+  const idx = (sorted.length - 1) * p;
+  const lo = Math.floor(idx);
+  const hi = Math.ceil(idx);
+  return Math.round(sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo));
+}
+
+async function runCold(i) {
+  const browser = await chromium.launch({
+    headless: true,
+    env: directEnv(),
+    args: [
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--disable-background-networking",
+      "--no-proxy-server",
+      "--proxy-server=direct://",
+      "--proxy-bypass-list=*",
+    ],
+  });
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 2,
+    isMobile: true,
+    hasTouch: true,
+    serviceWorkers: "block",
+  });
+  const page = await context.newPage();
+  const cdp = await context.newCDPSession(page);
+  await cdp.send("Network.enable");
+  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+  await cdp.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: RTT,
+    downloadThroughput: DOWN,
+    uploadThroughput: UP,
+    connectionType: "cellular4g",
+  });
+  const responses = new Map();
+  cdp.on("Network.responseReceived", (event) => {
+    const url = new URL(event.response.url);
+    if (url.origin === new URL(BASE).origin) responses.set(event.requestId, event.response);
+  });
+
+  const startedAt = Date.now();
+  let error = null;
+  try {
+    await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => {
+      const title = document.querySelector("#title-screen");
+      const start = document.querySelector('[data-action="new"]');
+      return !!window.__game
+        && !!title
+        && getComputedStyle(title).display !== "none"
+        && !!start
+        && start.getBoundingClientRect().width > 0;
+    }, null, { timeout: 60000 });
+  } catch (e) {
+    error = String(e).slice(0, 300);
+  }
+  const interactiveMs = Date.now() - startedAt;
+
+  const nav = await page.evaluate(() => {
+    const e = performance.getEntriesByType("navigation")[0];
+    if (!e) return null;
+    return {
+      duration: e.duration,
+      dns: e.domainLookupEnd - e.domainLookupStart,
+      connect: e.connectEnd - e.connectStart,
+      tls: e.secureConnectionStart ? e.connectEnd - e.secureConnectionStart : 0,
+      ttfb: e.responseStart - e.requestStart,
+      download: e.responseEnd - e.responseStart,
+      protocol: e.nextHopProtocol,
+      transfer: e.transferSize,
+      encoded: e.encodedBodySize,
+    };
+  }).catch(() => null);
+
+  const resources = await page.evaluate(() => performance.getEntriesByType("resource")
+    .filter((e) => /\.(js|css)$/.test(new URL(e.name).pathname))
+    .map((e) => ({
+      path: new URL(e.name).pathname,
+      start: e.startTime,
+      duration: e.duration,
+      queue: e.requestStart - e.startTime,
+      ttfb: e.responseStart - e.requestStart,
+      download: e.responseEnd - e.responseStart,
+      protocol: e.nextHopProtocol,
+      transfer: e.transferSize,
+      encoded: e.encodedBodySize,
+    }))).catch(() => []);
+
+  const remoteIps = [...new Set([...responses.values()]
+    .map((r) => r.remoteIPAddress)
+    .filter(Boolean))];
+  const script = resources.find((r) => r.path === "/js/script.js") || null;
+  const connOwner = [...responses.values()].find((r) => new URL(r.url).pathname === "/") || null;
+  const out = {
+    run: i,
+    interactiveMs,
+    error,
+    nav,
+    remoteIps,
+    proxyLeak: remoteIps.some(isPrivateIp),
+    connectionOwner: connOwner ? {
+      protocol: connOwner.protocol,
+      reused: connOwner.connectionReused,
+      connectionId: connOwner.connectionId,
+      remote: connOwner.remoteIPAddress,
+    } : null,
+    script,
+    resources,
+    edgeCacheHeaders: [...responses.values()].filter((r) => r.headers.age || r.headers["x-cache"] || r.headers.via).length,
+  };
+  await browser.close();
+  return out;
+}
+
+async function warmCacheHitRate() {
+  const browser = await chromium.launch({
+    headless: true,
+    env: directEnv(),
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--no-proxy-server", "--proxy-server=direct://", "--proxy-bypass-list=*"],
+  });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const page = await context.newPage();
+  async function load() {
+    await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => {
+      const title = document.querySelector("#title-screen");
+      return !!window.__game && title && getComputedStyle(title).display !== "none";
+    }, null, { timeout: 60000 });
+    return page.evaluate(() => performance.getEntriesByType("resource")
+      .filter((e) => /\.(js|css)$/.test(new URL(e.name).pathname))
+      .map((e) => ({ path: new URL(e.name).pathname, transfer: e.transferSize })));
+  }
+  const first = await load();
+  const second = await load();
+  await browser.close();
+  return {
+    firstTotal: first.length,
+    firstCached: first.filter((x) => x.transfer === 0).length,
+    secondTotal: second.length,
+    secondCached: second.filter((x) => x.transfer === 0).length,
+  };
+}
+
+function waterfallSvg(run) {
+  const width = 980;
+  const left = 230;
+  const rowH = 26;
+  const top = 54;
+  const rows = [
+    { label: "HTML 首连接", start: 0, duration: run.nav ? run.nav.dns + (run.nav.connect - run.nav.tls) + run.nav.tls + run.nav.ttfb + run.nav.download : 0, color: "#7c6cff" },
+    ...(run.script ? [{ label: "script.js", start: run.script.start, duration: run.script.duration, color: "#ff6b9a" }] : []),
+    ...run.resources.filter((r) => r.path !== "/js/script.js").map((r) => ({ label: r.path, start: r.start, duration: r.duration, color: "#42b6a2" })),
+  ];
+  const max = Math.max(1, ...rows.map((r) => r.start + r.duration));
+  const scale = (width - left - 30) / max;
+  const height = top + rows.length * rowH + 30;
+  const bars = rows.map((r, idx) => {
+    const x = left + r.start * scale;
+    const w = Math.max(2, r.duration * scale);
+    const y = top + idx * rowH;
+    const label = r.label.length > 30 ? r.label.slice(0, 28) + "…" : r.label;
+    return `<text x="${left - 8}" y="${y + 17}" text-anchor="end" font-size="12" fill="#ddd">${label}</text>`
+      + `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="17" rx="3" fill="${r.color}"><title>${r.label} start=${Math.round(r.start)}ms duration=${Math.round(r.duration)}ms</title></rect>`
+      + `<text x="${(x + w + 5).toFixed(1)}" y="${y + 13}" font-size="11" fill="#aaa">${Math.round(r.duration)}ms</text>`;
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`
+    + `<rect width="100%" height="100%" fill="#14121f"/>`
+    + `<text x="24" y="30" font-size="18" fill="#fff" font-family="sans-serif">首访冷启动瀑布 · run ${run.run} · 可交互 ${run.interactiveMs}ms</text>`
+    + `<text x="24" y="46" font-size="11" fill="#999" font-family="sans-serif">4G 1.6Mbps / RTT150 / 禁缓存 / 禁 SW；remote=${run.remoteIps.join(",")}</text>`
+    + `<line x1="${left}" y1="${top - 8}" x2="${left}" y2="${height - 18}" stroke="#444"/>`
+    + bars
+    + `</svg>`;
+}
+
+const runs = [];
+for (let i = 1; i <= RUNS; i++) {
+  const run = await runCold(i);
+  runs.push(run);
+  console.log(`COLD ${i}/${RUNS} ${run.interactiveMs}ms remote=${run.remoteIps.join(",") || "?"}${run.proxyLeak ? " PROXY_LEAK" : ""}${run.error ? " ERROR " + run.error : ""}`);
+}
+const valid = runs.filter((r) => !r.error && !r.proxyLeak);
+const interactive = valid.map((r) => r.interactiveMs);
+const result = {
+  generatedAt: new Date().toISOString(),
+  version: VERSION,
+  base: BASE,
+  conditions: { runs: RUNS, downMbps: 1.6, upKbps: 750, rttMs: RTT, cacheDisabled: true, serviceWorkers: "blocked", direct: true },
+  target: { p50Ms: 4500, p95Ms: 5200 },
+  p50Ms: percentile(interactive, 0.5),
+  p95Ms: percentile(interactive, 0.95),
+  htmlTtfbMedianMs: median(valid.map((r) => r.nav?.ttfb).filter((v) => Number.isFinite(v))),
+  scriptTtfbMedianMs: median(valid.map((r) => r.script?.ttfb).filter((v) => Number.isFinite(v))),
+  scriptDownloadMedianMs: median(valid.map((r) => r.script?.download).filter((v) => Number.isFinite(v))),
+  proxyLeak: runs.some((r) => r.proxyLeak),
+  cache: null,
+  runs,
+};
+result.passed = result.p50Ms !== null && result.p95Ms !== null
+  && result.p50Ms <= result.target.p50Ms
+  && result.p95Ms <= result.target.p95Ms
+  && !result.proxyLeak;
+
+// 热缓存命中率单独跑；冷启动按定义是 0/13，热载必须 13/13 才说明 immutable 生效。
+result.cache = await warmCacheHitRate();
+
+const outputPath = path.join(ROOT, "qa-results", `cold-connection-${VERSION}.json`);
+fs.writeFileSync(outputPath, JSON.stringify(result, null, 2) + "\n");
+const worst = valid.reduce((a, b) => (a && a.interactiveMs >= b.interactiveMs ? a : b), null);
+if (worst) {
+  fs.writeFileSync(path.join(ROOT, "qa-results", `cold-waterfall-${VERSION}.svg`), waterfallSvg(worst));
+}
+console.log("SUMMARY " + JSON.stringify({
+  p50Ms: result.p50Ms,
+  p95Ms: result.p95Ms,
+  htmlTtfbMedianMs: result.htmlTtfbMedianMs,
+  scriptTtfbMedianMs: result.scriptTtfbMedianMs,
+  scriptDownloadMedianMs: result.scriptDownloadMedianMs,
+  cache: result.cache,
+  proxyLeak: result.proxyLeak,
+  passed: result.passed,
+}));
+process.exit(result.passed ? 0 : 1);

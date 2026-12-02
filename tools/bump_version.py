@@ -4,10 +4,14 @@
 
 用法：python3 tools/bump_version.py 2.8.6
 说明：js/engine.js 头部注释的版本行由各版本提交时手工补充（含变更说明），本工具不做处理。
+v3.4.83 起，结尾自动调用 tools/asset_fingerprint.py，把 js/css 的 ?v= 写成
+`<版本>-<8位内容指纹>`，避免 immutable 缓存命中旧文件。
 """
 
 import json
+import pathlib
 import re
+import subprocess
 import sys
 
 
@@ -41,10 +45,10 @@ def main():
         json.dump(lock, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    # index.html：所有 ?v=x.y.z 与标题页 vX.Y.Z · Demo
+    # index.html：所有 ?v=x.y.z（含内容指纹后缀）与标题页 vX.Y.Z · Demo
     with open("index.html", encoding="utf-8") as f:
         html = f.read()
-    html, n1 = re.subn(r"\?v=[\d.]+", f"?v={ver}", html)
+    html, n1 = re.subn(r"\?v=[\d.]+(?:-[0-9a-f]{8})?", f"?v={ver}", html)
     html, n2 = re.subn(r"v[\d.]+ · Demo", f"v{ver} · Demo", html)
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
@@ -57,7 +61,7 @@ def main():
     def _bump_app_entry(match):
         return f'"{match.group(1)}?v={ver}"'
 
-    sw, n3b = re.subn(r'"(js/[^"]+|css/[^"]+)\?v=[\d.]+"', _bump_app_entry, sw)
+    sw, n3b = re.subn(r'"(js/[^"]+|css/[^"]+)\?v=[\d.]+(?:-[0-9a-f]{8})?"', _bump_app_entry, sw)
     with open("sw.js", "w", encoding="utf-8") as f:
         f.write(sw)
 
@@ -71,6 +75,10 @@ def main():
     eng = open("js/engine.js", encoding="utf-8").read()
     if f"v{ver}" not in eng.split("*/")[0]:
         print(f"⚠️ js/engine.js 头注释缺少 v{ver} 行——请手工补一行变更说明")
+
+    # v3.4.83：版本号落地后重算 js/css 内容指纹，写入 index.html 与 sw.js。
+    root = pathlib.Path(__file__).resolve().parent.parent
+    subprocess.run([sys.executable, str(root / "tools" / "asset_fingerprint.py")], check=True)
 
     print(f"版本号已同步为 v{ver}（index.html: {n1} 处 ?v=，{n2} 处标题页；sw.js 缓存 {n3} 处、预缓存条目 {n3b} 处；engine.js 常量 {n4} 处；package-lock.json 已同步）")
 

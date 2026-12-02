@@ -24,6 +24,18 @@ const BG_THRESHOLD_MS = 2000;
 const DOWN = (1.6 * 1024 * 1024) / 8;
 const UP = (750 * 1024) / 8;
 const RTT = 150;
+// v3.4.83：冷启动必须测真实边缘，不能测 VM 出口代理。代理会把 3–4s 放大到 8–27s，
+// 上一轮 8519ms 的“CDN 抖动”就是代理污染，不是站点结论。
+const PROXY_KEYS = ["http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "all_proxy"];
+function directEnv() {
+  const env = { ...process.env };
+  for (const key of PROXY_KEYS) delete env[key];
+  return env;
+}
+function isPrivateIp(ip) {
+  if (!ip) return false;
+  return /^(?:10\.|127\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)/.test(ip);
+}
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const now = new Date();
@@ -144,6 +156,11 @@ async function coldStartRuns(browser) {
     });
     const page = await context.newPage();
     const cdp = await context.newCDPSession(page);
+    const remoteIps = new Set();
+    cdp.on("Network.responseReceived", (event) => {
+      const ip = event.response?.remoteIPAddress;
+      if (ip) remoteIps.add(ip);
+    });
     await set4G(cdp);
     const startedAt = Date.now();
     let error = null;
@@ -155,8 +172,9 @@ async function coldStartRuns(browser) {
     }
     const interactiveMs = Date.now() - startedAt;
     const resources = await collectResources(page).catch(() => []);
-    runs.push({ run: i, interactiveMs, resources, error });
-    console.log(`COLD ${i}/${COLD_RUNS} ${interactiveMs}ms${error ? " ERROR " + error : ""}`);
+    const proxyLeak = [...remoteIps].some(isPrivateIp);
+    runs.push({ run: i, interactiveMs, resources, error, remoteIps: [...remoteIps], proxyLeak });
+    console.log(`COLD ${i}/${COLD_RUNS} ${interactiveMs}ms remote=${[...remoteIps].join(",") || "?"}${proxyLeak ? " PROXY_LEAK" : ""}${error ? " ERROR " + error : ""}`);
     await context.close();
   }
   const values = runs.filter((r) => !r.error).map((r) => r.interactiveMs).sort((a, b) => a - b);
@@ -169,7 +187,8 @@ async function coldStartRuns(browser) {
   };
   const p50Ms = percentile(0.5);
   const p95Ms = percentile(0.95);
-  const passed = p50Ms !== null && p50Ms <= COLD_P50_MS && p95Ms <= COLD_P95_MS;
+  const proxyLeak = runs.some((r) => r.proxyLeak);
+  const passed = p50Ms !== null && p50Ms <= COLD_P50_MS && p95Ms <= COLD_P95_MS && !proxyLeak;
   // P95 超限时给出最慢的 3 个不同请求（按 path 取各轮最大耗时），定位到底慢在哪。
   const byPath = new Map();
   for (const run of runs) {
@@ -179,7 +198,7 @@ async function coldStartRuns(browser) {
     }
   }
   const slowest = [...byPath.values()].sort((a, b) => b.durationMs - a.durationMs).slice(0, 3);
-  return { runs, p50Ms, p95Ms, slowest, passed };
+  return { runs, p50Ms, p95Ms, slowest, proxyLeak, passed };
 }
 
 async function backgroundRecovery(browser) {
@@ -253,6 +272,7 @@ async function backgroundRecovery(browser) {
 
 const browser = await chromium.launch({
   headless: true,
+  env: directEnv(),
   args: [
     "--no-sandbox",
     "--disable-dev-shm-usage",
@@ -260,6 +280,9 @@ const browser = await chromium.launch({
     "--disable-background-timer-throttling",
     "--disable-renderer-backgrounding",
     "--disable-backgrounding-occluded-windows",
+    "--no-proxy-server",
+    "--proxy-server=direct://",
+    "--proxy-bypass-list=*",
   ],
 });
 
@@ -283,6 +306,7 @@ console.log("SUMMARY " + JSON.stringify({
   coldP50Ms: coldStart.p50Ms,
   coldP95Ms: coldStart.p95Ms,
   coldPassed: coldStart.passed,
+  proxyLeak: coldStart.proxyLeak,
   backgroundRecoveryMs: background.recoveryMs,
   backgroundPassed: background.passed,
   passed,
