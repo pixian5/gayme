@@ -1,0 +1,68 @@
+{
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "label": "online-after-2",
+  "network": {
+    "downMbps": 1.6,
+    "upKbps": 750,
+    "rttMs": 150,
+    "cache": "disabled",
+    "serviceWorkers": "blocked"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "wallMs": 4725,
+      "interactiveMs": 4710,
+      "domContentLoaded": 4620,
+      "load": 0,
+      "firstPaint": 3552,
+      "firstContentfulPaint": 3552,
+      "error": null
+    },
+    {
+      "run": 2,
+      "wallMs": 4448,
+      "interactiveMs": 4435,
+      "domContentLoaded": 4350,
+      "load": 0,
+      "firstPaint": 3280,
+      "firstContentfulPaint": 3280,
+      "error": null
+    },
+    {
+      "run": 3,
+      "wallMs": 4641,
+      "interactiveMs": 4630,
+      "domContentLoaded": 4546,
+      "load": 0,
+      "firstPaint": 3332,
+      "firstContentfulPaint": 3332,
+      "error": null
+    },
+    {
+      "run": 4,
+      "wallMs": 4464,
+      "interactiveMs": 4455,
+      "domContentLoaded": 4370,
+      "load": 0,
+      "firstPaint": 3068,
+      "firstContentfulPaint": 3068,
+      "error": null
+    },
+    {
+      "run": 5,
+      "wallMs": 4472,
+      "interactiveMs": 4459,
+      "domContentLoaded": 4380,
+      "load": 0,
+      "firstPaint": 3196,
+      "firstContentfulPaint": 3196,
+      "error": null
+    }
+  ],
+  "passed": 5,
+  "total": 5,
+  "medianInteractiveMs": 4459,
+  "medianInteractiveSec": 4.46,
+  "maxInteractiveMs": 4710
+}

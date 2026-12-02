@@ -1,6 +1,6 @@
 {
   "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
-  "expectVersion": "3.4.79",
+  "expectVersion": "3.4.80",
   "total": 6,
   "passed": 6,
   "failed": 0,
@@ -13,7 +13,7 @@
     {
       "id": "version",
       "pass": true,
-      "detail": "v3.4.79 · Demo"
+      "detail": "v3.4.80 · Demo"
     },
     {
       "id": "new-game",
