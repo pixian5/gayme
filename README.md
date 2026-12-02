@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.92**（内部技术测试版）
+- 当前版本：**v3.4.93**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor + 3 个 app chunk，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.92 起首屏 JS 走 jsDelivr（`@4f54eac`）并全部带 sha384 SRI，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.93 起首屏 JS 走 jsDelivr（`@0acb3f1`）并全部带 sha384 SRI，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -77,7 +77,9 @@ bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试�
 ```
 
 其余浏览器套件：`npm run test:settings`（界面设置与账号开关）、`test:perf`、`test:graph`、`test:defects`、
-`test:persistence`、`test:overflow`、`test:offline`、`test:play`。**完整回归前按清单全跑**（见 [技术测试计划](docs/20261129-1459-技术测试计划-Doubao.md)）。
+`test:persistence`、`test:overflow`、`test:offline`、`test:offline:sw`（4 条离线 + 3 条 SW 更新）、
+`test:lazy:csp`（17 路由 + 2 条 CSP 负例）、`test:play`。19 组一键：`bash tools/run_regression_19.sh`。
+**完整回归前按清单全跑**（见 [技术测试计划](docs/20261129-1459-技术测试计划-Doubao.md)）。
 
 **持续集成（v3.4.56 起）**：推到 GitHub 后流水线自动跑同一份清单（Node 22 与 24 各跑一遍账号相关套件，另加
 Firefox 内核的引擎回归），约 8 分钟。`package.json` 里每新增一个测试脚本都必须同时加进
@@ -150,7 +152,16 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.92（2026-12-03 04:56 上线）**：**页面内 CSP 与 SRI 收口**——
+**v3.4.93（2026-12-03 05:15 上线）**：**离线与 SW 更新收口**——
+新 SW 安装后停在 `waiting`，页面提示目标版本；点「刷新」先发 `SKIP_WAITING`，收到 `controllerchange` 才刷新，5 秒兜底；首次安装不误报。`activate` 删除旧 `sakura-v*` 核心仓、保留 `sakura-media`；静态资源 404/410/5xx 按路径 `ignoreSearch` 回退，导航 5xx/断网回退 index，连 index 都没有时返回可见离线页（不再白屏）；CDN 构建的 4 个跨源 bundle 由 SW 从 Cache Storage 回放（只放行 `PRECACHE` 里真实路径）；`/api/` 与媒体仍不拦截。
+17 条玩法路由覆盖 8 个动态 chunk，SRI 4/4（8 标签）不变；动态 `import()` 按规范不受 SRI 保护，靠 CSP `script-src 'self'` 同源约束。懒加载器新增 `securitypolicyviolation` 记录，被 CSP 拦的 chunk 必须 reject 并提示具体指令（实测 `script-src-elem`）。
+**离线 4/4、SW 更新 3/3、17 路由 17/17、SRI 4/4、CSP 负例 2/2**；`npm test` **77/77**、19 组回归 **19/19**、`verify_release` **20/20**、CDS 4/4、部署 3/3；`/VERSION=3.4.93`、health 3.4.93/database ok、`sw.js=sakura-v3.4.93`。
+发布：源码 `0acb3f1`、构建 `13e0a56`、指纹 `3.4.93-8db33b71`；默认源仍 jsDelivr，不做自动 fallback。
+专项报告：[v3.4.93 离线与 SW 更新](docs/20261203-0515-v3.4.93-离线与SW更新-Doubao.md)、
+[当前开发进度](docs/20261203-0515-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-0515-下一步待实现-Doubao.md)。
+
+**v3.4.92（2026-12-03 04:56 上线，历史）**：**页面内 CSP 与 SRI 收口**——
 meta CSP 固定 12 条指令，`default-src` / `script-src` / `style-src` / `img-src` / `connect-src` / `font-src` 六条核心指令齐全，`script-src` 只放行本站与 jsDelivr；`frame-ancestors` 不能写进 meta，继续由 nginx 响应头承担，`verify_release` 单独核对。
 4 个唯一外链 JS（vendor + 3 chunk）全部注入 sha384 SRI 与 `crossorigin="anonymous"`，8 个标签（4 preload + 4 script）；没有外链 CSS，所以 CSS 覆盖为 0，不是漏配。`tools/gen_sri.mjs` 落盘 `integrity.json`，构建和指纹流程都会重算；资源改了不重算，`check_headers` 以 `hash-mismatch` / `integrity-json-stale` 失败。
 门禁负例 15 → **18**：SRI 缺失、SRI 篡改、CSP 缺指令都必须 `exit 1`；`--warn-only` 仍不阻断正常发布。
@@ -810,10 +821,10 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.4.88，2026-12-03 01:57）**：**已上线**；`verify_release.sh` 核心 **20/20**、CDS **4/4**、
-`/VERSION=3.4.88`、health 3.4.88/database ok、`sw.js=sakura-v3.4.88`。
-部署后引用检查 **3/3**；jsDelivr 三 chunk 探测 **18/18、失败 0、HEAD 降级 0**、TTFB 中位 **809.1ms**；Pages 手动切换 P95 **21,542ms** 已回滚。
-17 组回归全绿、`npm test` **77/77**、门禁负例 **9/9**；冷启出口对照 **2 组环境、2 个独立出口 IP**：VM 冷边缘 P95 **4676ms**、VM 复测 **6112ms**、Mac **2427ms**，同一 35.80.114.145 边缘下 Mac 明显快于 VM，判定 VM 出口链路，不是 CDN。下一轮扩第三出口、补首图 mark；详见 [下一步待实现](docs/20261203-0157-下一步待实现-Doubao.md)。
+**当前状态（v3.4.93，2026-12-03 05:15）**：**已上线**；`verify_release.sh` 核心 **20/20**、CDS **4/4**、
+`/VERSION=3.4.93`、health 3.4.93/database ok、`sw.js=sakura-v3.4.93`。
+离线 **4/4**、SW 更新 **3/3**、17 路由 **17/17**（8 chunk）、CSP 负例 **2/2**；19 组回归全绿、`npm test` **77/77**。
+下一轮优先：回退事件可观测、多标签更新策略、离线媒体边界；详见 [下一步待实现](docs/20261203-0515-下一步待实现-Doubao.md)。
 iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），不冒充真机。
 
 **当前阶段：内部技术测试。** 只验证稳定性、数据安全、离线/弱网、部署回滚、兼容性与异常输入；
