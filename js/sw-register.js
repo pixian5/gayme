@@ -31,15 +31,17 @@
   } else {
     window.__gaymeMark("dcl");
   }
-  // 首图：标题页当前无 <img>，进入剧情后第一张 CG/立绘才会命中；
-  // 没有首图时 mark 保持 null，不用假图凑数。
+  // 首图：标题页当前无 <img>，没有首图时 mark 保持 null，不用假图凑数。
+  // v3.4.89：进入剧情后的立绘只记 story-first-image，绝不回填标题页的 first-image。
   document.addEventListener("load", (event) => {
     if (event.target && event.target.tagName === "IMG") {
-      window.__gaymeMark("first-image");
-      // v3.4.89：剧情立绘单独一条 mark；标题页没有 <img>，first-image 仍保持 null。
-      if (window.__gaymeStoryStarted && event.target.closest && event.target.closest("#char-layer")) {
-        window.__gaymeMark("story-first-image");
+      if (window.__gaymeStoryStarted) {
+        if (event.target.closest && event.target.closest("#char-layer")) {
+          window.__gaymeMark("story-first-image");
+        }
+        return;
       }
+      window.__gaymeMark("first-image");
     }
   }, true);
   // PWA：注册 Service Worker（仅安全上下文：https 或 localhost）

@@ -1,0 +1,805 @@
+{
+  "generatedAt": "2026-12-02T18:13:10.098Z",
+  "version": "3.4.89",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "flow": "story",
+  "conditions": {
+    "runs": 5,
+    "downMbps": 1.6,
+    "upKbps": 750,
+    "rttMs": 150,
+    "cacheDisabled": true,
+    "serviceWorkers": "blocked",
+    "direct": true
+  },
+  "target": {
+    "p50Ms": 4500,
+    "p95Ms": 5200
+  },
+  "p50Ms": 3625,
+  "p95Ms": 3908,
+  "markP50Ms": {
+    "dcl": 2906,
+    "first-screen-js": 3528,
+    "first-image": null,
+    "interactive": 3539
+  },
+  "markP95Ms": {
+    "dcl": 3540,
+    "first-screen-js": 3818,
+    "first-image": null,
+    "interactive": 3828
+  },
+  "storyP50Ms": 2525,
+  "storyP95Ms": 6254,
+  "storyCount": 5,
+  "storyError": null,
+  "htmlTtfbMedianMs": 414,
+  "scriptTtfbMedianMs": 822.2000000001863,
+  "scriptDownloadMedianMs": 1237.7000000001863,
+  "proxyLeak": false,
+  "cache": {
+    "firstTotal": 4,
+    "firstCached": 0,
+    "secondTotal": 4,
+    "secondCached": 4
+  },
+  "runs": [
+    {
+      "run": 1,
+      "interactiveMs": 3938,
+      "error": null,
+      "marks": {
+        "dcl": 3691.2,
+        "first-screen-js": 3849.6,
+        "first-image": null,
+        "interactive": 3859.1
+      },
+      "story": {
+        "marks": {
+          "story-start": 4187.6,
+          "story-first-image": 6588.6,
+          "first-image": 6588.5
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 2401
+      },
+      "storyError": null,
+      "nav": {
+        "duration": 0,
+        "dns": 7.6000000005587935,
+        "connect": 723.5999999996275,
+        "tls": 521.9000000003725,
+        "ttfb": 401.70000000018626,
+        "download": 83.79999999981374,
+        "protocol": "h2",
+        "transfer": 16711,
+        "encoded": 16411
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/gh/pixian5/gayme@896edc7/js/app.chunk0.js",
+        "start": 1311.0999999996275,
+        "duration": 2436.7000000001863,
+        "queue": 510.20000000018626,
+        "ttfb": 822.2000000001863,
+        "download": 1104.2999999998137,
+        "protocol": "h2",
+        "transfer": 57377,
+        "encoded": 57077,
+        "age": "0",
+        "xCache": "MISS, MISS",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@896edc7/js/app.chunk0.js",
+        "start": 1311.0999999996275,
+        "duration": 2436.7000000001863,
+        "queue": 510.20000000018626,
+        "ttfb": 822.2000000001863,
+        "download": 1104.2999999998137,
+        "protocol": "h2",
+        "transfer": 57377,
+        "encoded": 57077,
+        "age": "0",
+        "xCache": "MISS, MISS",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 6,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/vendor.bundle.js",
+          "start": 1310.2999999998137,
+          "duration": 2352.2000000001863,
+          "queue": 510.79999999981374,
+          "ttfb": 1144.5,
+          "download": 696.9000000003725,
+          "protocol": "h2",
+          "transfer": 47362,
+          "encoded": 47062,
+          "age": "0",
+          "xCache": "MISS, MISS",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk0.js",
+          "start": 1311.0999999996275,
+          "duration": 2436.7000000001863,
+          "queue": 510.20000000018626,
+          "ttfb": 822.2000000001863,
+          "download": 1104.2999999998137,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "0",
+          "xCache": "MISS, MISS",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk1.js",
+          "start": 1311.199999999255,
+          "duration": 1692.4000000003725,
+          "queue": 510.1000000005588,
+          "ttfb": 561.5,
+          "download": 620.7999999998137,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "0",
+          "xCache": "MISS, MISS",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk2.js",
+          "start": 1311.2999999998137,
+          "duration": 1371.2000000001863,
+          "queue": 510.09999999962747,
+          "ttfb": 489.79999999981374,
+          "download": 371.30000000074506,
+          "protocol": "h2",
+          "transfer": 27198,
+          "encoded": 26898,
+          "age": "0",
+          "xCache": "MISS, MISS",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 5285.799999999814,
+          "duration": 1301.3999999994412,
+          "queue": 19.5,
+          "ttfb": 203.29999999981374,
+          "download": 1078.5999999996275,
+          "protocol": "h2",
+          "transfer": 66300,
+          "encoded": 66000,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 2,
+      "interactiveMs": 3625,
+      "error": null,
+      "marks": {
+        "dcl": 2755.8,
+        "first-screen-js": 3528.2,
+        "first-image": null,
+        "interactive": 3539.1
+      },
+      "story": {
+        "marks": {
+          "story-start": 3827.5,
+          "story-first-image": 10724.4,
+          "first-image": 10724.3
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 6896.9
+      },
+      "storyError": null,
+      "nav": {
+        "duration": 0,
+        "dns": 5.599999999627471,
+        "connect": 764.8000000007451,
+        "tls": 554.8000000007451,
+        "ttfb": 446.29999999981374,
+        "download": 81.59999999962747,
+        "protocol": "h2",
+        "transfer": 16711,
+        "encoded": 16411
+      },
+      "remoteIps": [
+        "44.225.133.123"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "44.225.133.123"
+      },
+      "script": {
+        "path": "/assets/portraits/shiyu.webp",
+        "start": 4936.200000000186,
+        "duration": 5786.9000000003725,
+        "queue": 1.2999999998137355,
+        "ttfb": 946.8000000007451,
+        "download": 4838.799999999814,
+        "protocol": "h2",
+        "transfer": 66300,
+        "encoded": 66000,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/assets/portraits/shiyu.webp",
+        "start": 4936.200000000186,
+        "duration": 5786.9000000003725,
+        "queue": 1.2999999998137355,
+        "ttfb": 946.8000000007451,
+        "download": 4838.799999999814,
+        "protocol": "h2",
+        "transfer": 66300,
+        "encoded": 66000,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 6,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/vendor.bundle.js",
+          "start": 1376.7000000001863,
+          "duration": 1349.5,
+          "queue": 514.7000000001863,
+          "ttfb": 214.79999999981374,
+          "download": 620,
+          "protocol": "h2",
+          "transfer": 47362,
+          "encoded": 47062,
+          "age": "7",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk0.js",
+          "start": 1377.4000000003725,
+          "duration": 1963.5,
+          "queue": 514.2999999998137,
+          "ttfb": 448.5,
+          "download": 1000.7000000001863,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "7",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk1.js",
+          "start": 1377.5,
+          "duration": 2049.2000000001863,
+          "queue": 514.4000000003725,
+          "ttfb": 448.29999999981374,
+          "download": 1086.5,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "8",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk2.js",
+          "start": 1377.7000000001863,
+          "duration": 1755.7999999998137,
+          "queue": 514.5,
+          "ttfb": 447.90000000037253,
+          "download": 793.3999999994412,
+          "protocol": "h2",
+          "transfer": 27198,
+          "encoded": 26898,
+          "age": "8",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4936.200000000186,
+          "duration": 5786.9000000003725,
+          "queue": 1.2999999998137355,
+          "ttfb": 946.8000000007451,
+          "download": 4838.799999999814,
+          "protocol": "h2",
+          "transfer": 66300,
+          "encoded": 66000,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 3,
+      "interactiveMs": 3411,
+      "error": null,
+      "marks": {
+        "dcl": 2730.2,
+        "first-screen-js": 3312.3,
+        "first-image": null,
+        "interactive": 3322.9
+      },
+      "story": {
+        "marks": {
+          "story-start": 3633.3,
+          "story-first-image": 7313.5,
+          "first-image": 7313.5
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 3680.2
+      },
+      "storyError": null,
+      "nav": {
+        "duration": 0,
+        "dns": 6.7999999998137355,
+        "connect": 738.3999999994412,
+        "tls": 537.8999999994412,
+        "ttfb": 403.29999999981374,
+        "download": 86.30000000074506,
+        "protocol": "h2",
+        "transfer": 16711,
+        "encoded": 16411
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/assets/portraits/shiyu.webp",
+        "start": 4746.299999999814,
+        "duration": 2566.399999999441,
+        "queue": 1.5,
+        "ttfb": 1088.5999999996275,
+        "download": 1476.2999999998137,
+        "protocol": "h2",
+        "transfer": 66300,
+        "encoded": 66000,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/assets/portraits/shiyu.webp",
+        "start": 4746.299999999814,
+        "duration": 2566.399999999441,
+        "queue": 1.5,
+        "ttfb": 1088.5999999996275,
+        "download": 1476.2999999998137,
+        "protocol": "h2",
+        "transfer": 66300,
+        "encoded": 66000,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 6,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/vendor.bundle.js",
+          "start": 1328.3999999994412,
+          "duration": 1371.4000000003725,
+          "queue": 444.6000000005588,
+          "ttfb": 189.19999999925494,
+          "download": 737.6000000005588,
+          "protocol": "h2",
+          "transfer": 47362,
+          "encoded": 47062,
+          "age": "33",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk0.js",
+          "start": 1329.3999999994412,
+          "duration": 1741.2999999998137,
+          "queue": 443.79999999981374,
+          "ttfb": 232.90000000037253,
+          "download": 1064.5999999996275,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "43",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk1.js",
+          "start": 1329.5999999996275,
+          "duration": 1877.5999999996275,
+          "queue": 443.59999999962747,
+          "ttfb": 233,
+          "download": 1201,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "42",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk2.js",
+          "start": 1330.0999999996275,
+          "duration": 1633.5999999996275,
+          "queue": 443.20000000018626,
+          "ttfb": 232.59999999962747,
+          "download": 957.7999999998137,
+          "protocol": "h2",
+          "transfer": 27198,
+          "encoded": 26898,
+          "age": "42",
+          "xCache": "MISS, MISS",
+          "cfCache": "HIT",
+          "via": ""
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4746.299999999814,
+          "duration": 2566.399999999441,
+          "queue": 1.5,
+          "ttfb": 1088.5999999996275,
+          "download": 1476.2999999998137,
+          "protocol": "h2",
+          "transfer": 66300,
+          "encoded": 66000,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 4,
+      "interactiveMs": 3490,
+      "error": null,
+      "marks": {
+        "dcl": 2906.1,
+        "first-screen-js": 3396.8,
+        "first-image": null,
+        "interactive": 3406.2
+      },
+      "story": {
+        "marks": {
+          "story-start": 3715,
+          "story-first-image": 6239.5,
+          "first-image": 6238.8
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 2524.5
+      },
+      "storyError": null,
+      "nav": {
+        "duration": 0,
+        "dns": 4.7999999998137355,
+        "connect": 735.5,
+        "tls": 535.5,
+        "ttfb": 420.59999999962747,
+        "download": 83,
+        "protocol": "h2",
+        "transfer": 16711,
+        "encoded": 16411
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/gh/pixian5/gayme@896edc7/js/app.chunk1.js",
+        "start": 1325,
+        "duration": 1972.7999999998137,
+        "queue": 518.2999999998137,
+        "ttfb": 216.79999999981374,
+        "download": 1237.7000000001863,
+        "protocol": "h2",
+        "transfer": 51470,
+        "encoded": 51170,
+        "age": "28",
+        "xCache": "MISS, HIT",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@896edc7/js/app.chunk1.js",
+        "start": 1325,
+        "duration": 1972.7999999998137,
+        "queue": 518.2999999998137,
+        "ttfb": 216.79999999981374,
+        "download": 1237.7000000001863,
+        "protocol": "h2",
+        "transfer": 51470,
+        "encoded": 51170,
+        "age": "28",
+        "xCache": "MISS, HIT",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 6,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/vendor.bundle.js",
+          "start": 1324,
+          "duration": 1552.5999999996275,
+          "queue": 519.0999999996275,
+          "ttfb": 216.70000000018626,
+          "download": 816.7999999998137,
+          "protocol": "h2",
+          "transfer": 47362,
+          "encoded": 47062,
+          "age": "27",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk0.js",
+          "start": 1324.7999999998137,
+          "duration": 1902.5,
+          "queue": 518.4000000003725,
+          "ttfb": 216.8999999994412,
+          "download": 1167.2000000001863,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "28",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk1.js",
+          "start": 1325,
+          "duration": 1972.7999999998137,
+          "queue": 518.2999999998137,
+          "ttfb": 216.79999999981374,
+          "download": 1237.7000000001863,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "28",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk2.js",
+          "start": 1325.4000000003725,
+          "duration": 1765.2999999998137,
+          "queue": 517.8999999994412,
+          "ttfb": 216.70000000018626,
+          "download": 1030.7000000001863,
+          "protocol": "h2",
+          "transfer": 27198,
+          "encoded": 26898,
+          "age": "28",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4783.5999999996275,
+          "duration": 1454.4000000003725,
+          "queue": 18.5,
+          "ttfb": 216,
+          "download": 1219.9000000003725,
+          "protocol": "h2",
+          "transfer": 66300,
+          "encoded": 66000,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 5,
+      "interactiveMs": 3788,
+      "error": null,
+      "marks": {
+        "dcl": 2935.9,
+        "first-screen-js": 3691.2,
+        "first-image": null,
+        "interactive": 3703.1
+      },
+      "story": {
+        "marks": {
+          "story-start": 4007.6,
+          "story-first-image": 6405.8,
+          "first-image": 6405.8
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 2398.2
+      },
+      "storyError": null,
+      "nav": {
+        "duration": 0,
+        "dns": 5.7000000001862645,
+        "connect": 717.7999999998137,
+        "tls": 514.5,
+        "ttfb": 414,
+        "download": 85.79999999981374,
+        "protocol": "h2",
+        "transfer": 16711,
+        "encoded": 16411
+      },
+      "remoteIps": [
+        "44.225.133.123"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "44.225.133.123"
+      },
+      "script": {
+        "path": "/gh/pixian5/gayme@896edc7/js/app.chunk1.js",
+        "start": 1312.2000000001863,
+        "duration": 2273.7000000001863,
+        "queue": 522.9000000003725,
+        "ttfb": 653.6999999992549,
+        "download": 1097.1000000005588,
+        "protocol": "h2",
+        "transfer": 51470,
+        "encoded": 51170,
+        "age": "36",
+        "xCache": "MISS, HIT",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@896edc7/js/app.chunk1.js",
+        "start": 1312.2000000001863,
+        "duration": 2273.7000000001863,
+        "queue": 522.9000000003725,
+        "ttfb": 653.6999999992549,
+        "download": 1097.1000000005588,
+        "protocol": "h2",
+        "transfer": 51470,
+        "encoded": 51170,
+        "age": "36",
+        "xCache": "MISS, HIT",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 6,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/vendor.bundle.js",
+          "start": 1310.9000000003725,
+          "duration": 1595.8999999994412,
+          "queue": 523.7999999998137,
+          "ttfb": 432.90000000037253,
+          "download": 639.1999999992549,
+          "protocol": "h2",
+          "transfer": 47362,
+          "encoded": 47062,
+          "age": "35",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk0.js",
+          "start": 1311.7999999998137,
+          "duration": 2181.600000000559,
+          "queue": 523,
+          "ttfb": 654,
+          "download": 1004.6000000005588,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "35",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk1.js",
+          "start": 1312.2000000001863,
+          "duration": 2273.7000000001863,
+          "queue": 522.9000000003725,
+          "ttfb": 653.6999999992549,
+          "download": 1097.1000000005588,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "36",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@896edc7/js/app.chunk2.js",
+          "start": 1312.4000000003725,
+          "duration": 1988.0999999996275,
+          "queue": 522.7000000001863,
+          "ttfb": 653.5,
+          "download": 811.8999999994412,
+          "protocol": "h2",
+          "transfer": 27198,
+          "encoded": 26898,
+          "age": "36",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 5102.100000000559,
+          "duration": 1302.2999999998137,
+          "queue": 17.5,
+          "ttfb": 219.29999999981374,
+          "download": 1065.5,
+          "protocol": "h2",
+          "transfer": 66300,
+          "encoded": 66000,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    }
+  ],
+  "passed": true
+}
