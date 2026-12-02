@@ -62,6 +62,10 @@ if (!["4g", "none"].includes(THROTTLE)) {
   console.error(`未知 --throttle=${THROTTLE}（只支持 4g / none）`);
   process.exit(2);
 }
+if (THROTTLE === "4g" && BROWSER !== "chromium") {
+  console.error("--throttle=4g 只有 Chromium 的 CDP 能实现；Firefox/WebKit 请显式用 --throttle=none");
+  process.exit(2);
+}
 const DOWN = (1.6 * 1024 * 1024) / 8;
 const UP = (750 * 1024) / 8;
 const RTT = 150;

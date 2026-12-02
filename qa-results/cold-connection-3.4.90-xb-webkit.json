@@ -1,0 +1,738 @@
+{
+  "generatedAt": "2026-12-02T19:08:18.634Z",
+  "version": "3.4.90",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "flow": "story",
+  "browser": "webkit",
+  "throttle": "none",
+  "conditions": {
+    "runs": 5,
+    "browser": "webkit",
+    "throttle": "none",
+    "downMbps": null,
+    "upKbps": null,
+    "rttMs": null,
+    "cacheDisabled": false,
+    "serviceWorkers": "blocked",
+    "direct": true
+  },
+  "target": {
+    "p50Ms": 4500,
+    "p95Ms": 5200
+  },
+  "p50Ms": 2987,
+  "p95Ms": 3147,
+  "markP50Ms": {
+    "dcl": 1963,
+    "first-screen-js": 2779,
+    "first-image": null,
+    "interactive": 2793
+  },
+  "markP95Ms": {
+    "dcl": 2360,
+    "first-screen-js": 2906,
+    "first-image": null,
+    "interactive": 2919
+  },
+  "storyP50Ms": 1723,
+  "storyP95Ms": 1787,
+  "storyCount": 5,
+  "storyError": null,
+  "htmlTtfbMedianMs": 362,
+  "scriptTtfbMedianMs": 232,
+  "scriptDownloadMedianMs": 504,
+  "proxyLeak": false,
+  "pageErrors": [],
+  "failedResources": [],
+  "cancelledResources": [
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+      "method": "GET",
+      "failure": "Load request cancelled",
+      "cancelled": true
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "method": "GET",
+      "failure": "Load request cancelled",
+      "cancelled": true
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+      "method": "GET",
+      "failure": "Load request cancelled",
+      "cancelled": true
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+      "method": "GET",
+      "failure": "Load request cancelled",
+      "cancelled": true
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "method": "GET",
+      "failure": "Load request cancelled",
+      "cancelled": true
+    }
+  ],
+  "cache": null,
+  "runs": [
+    {
+      "run": 1,
+      "interactiveMs": 3164,
+      "error": null,
+      "marks": {
+        "dcl": 2316,
+        "first-screen-js": 2911,
+        "first-image": null,
+        "interactive": 2924
+      },
+      "story": {
+        "marks": {
+          "story-start": 3490,
+          "story-first-image": 5213,
+          "first-image": null
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 1723
+      },
+      "storyError": null,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "Load request cancelled",
+          "cancelled": true
+        }
+      ],
+      "browser": "webkit",
+      "throttle": "none",
+      "nav": {
+        "duration": 4591,
+        "dns": 53,
+        "connect": 432,
+        "tls": 194,
+        "ttfb": 379,
+        "download": 470,
+        "protocol": "h2",
+        "transfer": 16749,
+        "encoded": 16449
+      },
+      "remoteIps": [],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+        "start": 1352,
+        "duration": 1198,
+        "queue": 466,
+        "ttfb": 227,
+        "download": 505,
+        "protocol": "h2",
+        "transfer": 0,
+        "encoded": 0
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+        "start": 1352,
+        "duration": 1198,
+        "queue": 466,
+        "ttfb": 227,
+        "download": 505,
+        "protocol": "h2",
+        "transfer": 0,
+        "encoded": 0
+      },
+      "requestCount": 6,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/vendor.bundle.js",
+          "start": 1352,
+          "duration": 947,
+          "queue": 482,
+          "ttfb": 225,
+          "download": 240,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+          "start": 1352,
+          "duration": 1198,
+          "queue": 466,
+          "ttfb": 227,
+          "download": 505,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+          "start": 1354,
+          "duration": 1135,
+          "queue": 464,
+          "ttfb": 227,
+          "download": 444,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+          "start": 1354,
+          "duration": 1149,
+          "queue": 464,
+          "ttfb": 227,
+          "download": 458,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4990,
+          "duration": 217,
+          "queue": 0,
+          "ttfb": 216,
+          "download": 1,
+          "protocol": "h2",
+          "transfer": 66399,
+          "encoded": 66099,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 2,
+      "interactiveMs": 2985,
+      "error": null,
+      "marks": {
+        "dcl": 2371,
+        "first-screen-js": 2779,
+        "first-image": null,
+        "interactive": 2793
+      },
+      "story": {
+        "marks": {
+          "story-start": 3284,
+          "story-first-image": 4993,
+          "first-image": null
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 1709
+      },
+      "storyError": null,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "Load request cancelled",
+          "cancelled": true
+        }
+      ],
+      "browser": "webkit",
+      "throttle": "none",
+      "nav": {
+        "duration": 4389,
+        "dns": 84,
+        "connect": 437,
+        "tls": 196,
+        "ttfb": 385,
+        "download": 464,
+        "protocol": "h2",
+        "transfer": 16749,
+        "encoded": 16449
+      },
+      "remoteIps": [],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+        "start": 1387,
+        "duration": 991,
+        "queue": 387,
+        "ttfb": 234,
+        "download": 370,
+        "protocol": "h2",
+        "transfer": 0,
+        "encoded": 0
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+        "start": 1387,
+        "duration": 991,
+        "queue": 387,
+        "ttfb": 234,
+        "download": 370,
+        "protocol": "h2",
+        "transfer": 0,
+        "encoded": 0
+      },
+      "requestCount": 6,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/vendor.bundle.js",
+          "start": 1387,
+          "duration": 954,
+          "queue": 485,
+          "ttfb": 225,
+          "download": 244,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+          "start": 1387,
+          "duration": 987,
+          "queue": 387,
+          "ttfb": 189,
+          "download": 411,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+          "start": 1387,
+          "duration": 991,
+          "queue": 387,
+          "ttfb": 234,
+          "download": 370,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+          "start": 1390,
+          "duration": 987,
+          "queue": 384,
+          "ttfb": 234,
+          "download": 369,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4782,
+          "duration": 206,
+          "queue": 0,
+          "ttfb": 205,
+          "download": 1,
+          "protocol": "h2",
+          "transfer": 66390,
+          "encoded": 66090,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 3,
+      "interactiveMs": 2987,
+      "error": null,
+      "marks": {
+        "dcl": 1883,
+        "first-screen-js": 2730,
+        "first-image": null,
+        "interactive": 2744
+      },
+      "story": {
+        "marks": {
+          "story-start": 3255,
+          "story-first-image": 5032,
+          "first-image": null
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 1777
+      },
+      "storyError": null,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "Load request cancelled",
+          "cancelled": true
+        }
+      ],
+      "browser": "webkit",
+      "throttle": "none",
+      "nav": {
+        "duration": 4395,
+        "dns": 83,
+        "connect": 433,
+        "tls": 194,
+        "ttfb": 202,
+        "download": 460,
+        "protocol": "h2",
+        "transfer": 16749,
+        "encoded": 16449
+      },
+      "remoteIps": [],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+        "start": 1195,
+        "duration": 1197,
+        "queue": 471,
+        "ttfb": 222,
+        "download": 504,
+        "protocol": "h2",
+        "transfer": 0,
+        "encoded": 0
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+        "start": 1195,
+        "duration": 1197,
+        "queue": 471,
+        "ttfb": 222,
+        "download": 504,
+        "protocol": "h2",
+        "transfer": 0,
+        "encoded": 0
+      },
+      "requestCount": 6,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/vendor.bundle.js",
+          "start": 1195,
+          "duration": 672,
+          "queue": 419,
+          "ttfb": 205,
+          "download": 48,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+          "start": 1195,
+          "duration": 1197,
+          "queue": 471,
+          "ttfb": 222,
+          "download": 504,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+          "start": 1198,
+          "duration": 1155,
+          "queue": 468,
+          "ttfb": 447,
+          "download": 240,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+          "start": 1198,
+          "duration": 1194,
+          "queue": 468,
+          "ttfb": 447,
+          "download": 279,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4823,
+          "duration": 204,
+          "queue": 0,
+          "ttfb": 202,
+          "download": 2,
+          "protocol": "h2",
+          "transfer": 66390,
+          "encoded": 66090,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 4,
+      "interactiveMs": 3078,
+      "error": null,
+      "marks": {
+        "dcl": 1963,
+        "first-screen-js": 2886,
+        "first-image": null,
+        "interactive": 2901
+      },
+      "story": {
+        "marks": {
+          "story-start": 3314,
+          "story-first-image": 5103,
+          "first-image": null
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 1789
+      },
+      "storyError": null,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "Load request cancelled",
+          "cancelled": true
+        }
+      ],
+      "browser": "webkit",
+      "throttle": "none",
+      "nav": {
+        "duration": 4477,
+        "dns": 1,
+        "connect": 412,
+        "tls": 186,
+        "ttfb": 362,
+        "download": 467,
+        "protocol": "h2",
+        "transfer": 16749,
+        "encoded": 16449
+      },
+      "remoteIps": [],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+        "start": 1263,
+        "duration": 1260,
+        "queue": 495,
+        "ttfb": 232,
+        "download": 533,
+        "protocol": "h2",
+        "transfer": 0,
+        "encoded": 0
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+        "start": 1263,
+        "duration": 1260,
+        "queue": 495,
+        "ttfb": 232,
+        "download": 533,
+        "protocol": "h2",
+        "transfer": 0,
+        "encoded": 0
+      },
+      "requestCount": 6,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/vendor.bundle.js",
+          "start": 1263,
+          "duration": 683,
+          "queue": 427,
+          "ttfb": 211,
+          "download": 45,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+          "start": 1263,
+          "duration": 1232,
+          "queue": 495,
+          "ttfb": 471,
+          "download": 266,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+          "start": 1263,
+          "duration": 1259,
+          "queue": 495,
+          "ttfb": 232,
+          "download": 532,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+          "start": 1263,
+          "duration": 1260,
+          "queue": 495,
+          "ttfb": 232,
+          "download": 533,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4905,
+          "duration": 192,
+          "queue": 0,
+          "ttfb": 192,
+          "download": 0,
+          "protocol": "h2",
+          "transfer": 66399,
+          "encoded": 66099,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 5,
+      "interactiveMs": 2854,
+      "error": null,
+      "marks": {
+        "dcl": 1948,
+        "first-screen-js": 2627,
+        "first-image": null,
+        "interactive": 2638
+      },
+      "story": {
+        "marks": {
+          "story-start": 3139,
+          "story-first-image": 4812,
+          "first-image": null
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 1673
+      },
+      "storyError": null,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "Load request cancelled",
+          "cancelled": true
+        }
+      ],
+      "browser": "webkit",
+      "throttle": "none",
+      "nav": {
+        "duration": 4199,
+        "dns": 2,
+        "connect": 415,
+        "tls": 186,
+        "ttfb": 362,
+        "download": 473,
+        "protocol": "h2",
+        "transfer": 16749,
+        "encoded": 16449
+      },
+      "remoteIps": [],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+        "start": 1270,
+        "duration": 982,
+        "queue": 388,
+        "ttfb": 232,
+        "download": 362,
+        "protocol": "h2",
+        "transfer": 0,
+        "encoded": 0
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+        "start": 1270,
+        "duration": 982,
+        "queue": 388,
+        "ttfb": 232,
+        "download": 362,
+        "protocol": "h2",
+        "transfer": 0,
+        "encoded": 0
+      },
+      "requestCount": 6,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/vendor.bundle.js",
+          "start": 1270,
+          "duration": 652,
+          "queue": 406,
+          "ttfb": 202,
+          "download": 44,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+          "start": 1270,
+          "duration": 979,
+          "queue": 388,
+          "ttfb": 188,
+          "download": 403,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+          "start": 1270,
+          "duration": 982,
+          "queue": 388,
+          "ttfb": 232,
+          "download": 362,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+          "start": 1270,
+          "duration": 982,
+          "queue": 388,
+          "ttfb": 230,
+          "download": 364,
+          "protocol": "h2",
+          "transfer": 0,
+          "encoded": 0
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4608,
+          "duration": 195,
+          "queue": 0,
+          "ttfb": 194,
+          "download": 1,
+          "protocol": "h2",
+          "transfer": 66390,
+          "encoded": 66090,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    }
+  ],
+  "passed": true
+}

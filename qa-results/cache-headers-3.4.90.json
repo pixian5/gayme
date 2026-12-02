@@ -1,0 +1,273 @@
+{
+  "generatedAt": "2026-12-02T19:08:36.815Z",
+  "version": "3.4.90",
+  "commit": "7ad3d5d",
+  "policy": "missing headers warn only; do not block release",
+  "summary": {
+    "missingCount": 7,
+    "unavailableCount": 2,
+    "warningCount": 4,
+    "strict": false
+  },
+  "warnings": [
+    {
+      "side": "jsDelivr",
+      "label": "index.html",
+      "missing": [
+        "HTML no-cache",
+        "CSP"
+      ]
+    },
+    {
+      "side": "jsDelivr",
+      "label": "app.chunk0.js",
+      "missing": [
+        "JS/CSS immutable"
+      ]
+    },
+    {
+      "side": "jsDelivr",
+      "label": "style.css",
+      "missing": [
+        "JS/CSS immutable"
+      ]
+    },
+    {
+      "side": "Pages",
+      "label": "index.html",
+      "missing": [
+        "HTML no-cache",
+        "CSP",
+        "X-Content-Type-Options"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "side": "jsDelivr",
+      "kind": "html",
+      "label": "index.html",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/index.html",
+      "status": 200,
+      "error": null,
+      "unavailable": false,
+      "checks": [
+        "html-no-cache",
+        "br/gzip",
+        "vary",
+        "csp",
+        "hsts",
+        "xcto"
+      ],
+      "missing": [
+        "html-no-cache",
+        "csp"
+      ],
+      "missingLabels": [
+        "HTML no-cache",
+        "CSP"
+      ],
+      "headers": {
+        "cache-control": "public, max-age=604800, s-maxage=43200",
+        "content-encoding": "br",
+        "vary": "Accept-Encoding",
+        "content-security-policy": "",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "age": "9",
+        "cf-cache-status": "HIT"
+      },
+      "details": {
+        "cacheControl": "public, max-age=604800, s-maxage=43200",
+        "contentEncoding": "br",
+        "vary": "Accept-Encoding",
+        "csp": false,
+        "hsts": "max-age=31536000; includeSubDomains; preload",
+        "xcto": "nosniff"
+      }
+    },
+    {
+      "side": "jsDelivr",
+      "kind": "js",
+      "label": "app.chunk0.js",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+      "status": 200,
+      "error": null,
+      "unavailable": false,
+      "checks": [
+        "immutable",
+        "br/gzip",
+        "vary",
+        "hsts",
+        "xcto"
+      ],
+      "missing": [
+        "immutable"
+      ],
+      "missingLabels": [
+        "JS/CSS immutable"
+      ],
+      "headers": {
+        "cache-control": "public, max-age=604800, s-maxage=43200",
+        "content-encoding": "br",
+        "vary": "Accept-Encoding",
+        "content-security-policy": "",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "age": "111",
+        "cf-cache-status": "HIT"
+      },
+      "details": {
+        "cacheControl": "public, max-age=604800, s-maxage=43200",
+        "contentEncoding": "br",
+        "vary": "Accept-Encoding",
+        "csp": false,
+        "hsts": "max-age=31536000; includeSubDomains; preload",
+        "xcto": "nosniff"
+      }
+    },
+    {
+      "side": "jsDelivr",
+      "kind": "css",
+      "label": "style.css",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/css/style.css",
+      "status": 200,
+      "error": null,
+      "unavailable": false,
+      "checks": [
+        "immutable",
+        "br/gzip",
+        "vary",
+        "hsts",
+        "xcto"
+      ],
+      "missing": [
+        "immutable"
+      ],
+      "missingLabels": [
+        "JS/CSS immutable"
+      ],
+      "headers": {
+        "cache-control": "public, max-age=604800, s-maxage=43200",
+        "content-encoding": "br",
+        "vary": "Accept-Encoding",
+        "content-security-policy": "",
+        "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+        "x-content-type-options": "nosniff",
+        "age": "8",
+        "cf-cache-status": "HIT"
+      },
+      "details": {
+        "cacheControl": "public, max-age=604800, s-maxage=43200",
+        "contentEncoding": "br",
+        "vary": "Accept-Encoding",
+        "csp": false,
+        "hsts": "max-age=31536000; includeSubDomains; preload",
+        "xcto": "nosniff"
+      }
+    },
+    {
+      "side": "Pages",
+      "kind": "html",
+      "label": "index.html",
+      "url": "https://pixian5.github.io/gayme/",
+      "status": 200,
+      "error": null,
+      "unavailable": false,
+      "checks": [
+        "html-no-cache",
+        "br/gzip",
+        "vary",
+        "csp",
+        "hsts",
+        "xcto"
+      ],
+      "missing": [
+        "html-no-cache",
+        "csp",
+        "xcto"
+      ],
+      "missingLabels": [
+        "HTML no-cache",
+        "CSP",
+        "X-Content-Type-Options"
+      ],
+      "headers": {
+        "cache-control": "max-age=600",
+        "content-encoding": "gzip",
+        "vary": "Accept-Encoding",
+        "content-security-policy": "",
+        "strict-transport-security": "max-age=31556952",
+        "x-content-type-options": "",
+        "age": "8",
+        "cf-cache-status": ""
+      },
+      "details": {
+        "cacheControl": "max-age=600",
+        "contentEncoding": "gzip",
+        "vary": "Accept-Encoding",
+        "csp": false,
+        "hsts": "max-age=31556952",
+        "xcto": ""
+      }
+    },
+    {
+      "side": "Pages",
+      "kind": "js",
+      "label": "app.chunk0.js",
+      "url": "https://pixian5.github.io/gayme/js/app.chunk0.js",
+      "status": 404,
+      "error": null,
+      "unavailable": true,
+      "checks": [
+        "immutable",
+        "br/gzip",
+        "vary",
+        "hsts",
+        "xcto"
+      ],
+      "missing": [],
+      "missingLabels": [],
+      "headers": {
+        "cache-control": "",
+        "content-encoding": "gzip",
+        "vary": "Accept-Encoding",
+        "content-security-policy": "(present)",
+        "strict-transport-security": "max-age=31556952",
+        "x-content-type-options": "",
+        "age": "8",
+        "cf-cache-status": ""
+      },
+      "details": {}
+    },
+    {
+      "side": "Pages",
+      "kind": "css",
+      "label": "style.css",
+      "url": "https://pixian5.github.io/gayme/css/style.css",
+      "status": 404,
+      "error": null,
+      "unavailable": true,
+      "checks": [
+        "immutable",
+        "br/gzip",
+        "vary",
+        "hsts",
+        "xcto"
+      ],
+      "missing": [],
+      "missingLabels": [],
+      "headers": {
+        "cache-control": "",
+        "content-encoding": "gzip",
+        "vary": "Accept-Encoding",
+        "content-security-policy": "(present)",
+        "strict-transport-security": "max-age=31556952",
+        "x-content-type-options": "",
+        "age": "8",
+        "cf-cache-status": ""
+      },
+      "details": {}
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T02:36:32+08:00",
+  "generatedAt": "2026-12-03T03:09:44+08:00",
   "archiveDate": "2026-12-03",
   "total": 18,
   "ok": 18,
@@ -7,156 +7,156 @@
   "degraded": 0,
   "timeoutSeconds": 8,
   "retentionDays": 7,
-  "medianTtfbMs": 807.5,
+  "medianTtfbMs": 805.0,
   "byFileMedianTtfbMs": {
-    "js/app.chunk0.js": 813.8,
-    "js/app.chunk1.js": 794.5,
-    "js/app.chunk2.js": 814.4
+    "js/app.chunk0.js": 808.9,
+    "js/app.chunk1.js": 799.6,
+    "js/app.chunk2.js": 803.5
   },
   "results": [
     {
       "status": 200,
-      "ttfbMs": 837.6,
+      "ttfbMs": 824.0,
       "file": "js/app.chunk0.js",
       "round": 1,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk0.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 813.4,
+      "ttfbMs": 806.7,
       "file": "js/app.chunk0.js",
       "round": 1,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk0.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 787.3,
+      "ttfbMs": 811.1,
       "file": "js/app.chunk0.js",
       "round": 2,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk0.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 750.6,
+      "ttfbMs": 805.5,
       "file": "js/app.chunk0.js",
       "round": 2,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk0.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 814.1,
+      "ttfbMs": 811.3,
       "file": "js/app.chunk0.js",
       "round": 3,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk0.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 832.9,
+      "ttfbMs": 804.4,
       "file": "js/app.chunk0.js",
       "round": 3,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk0.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 789.2,
+      "ttfbMs": 804.1,
       "file": "js/app.chunk1.js",
       "round": 1,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk1.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 796.2,
+      "ttfbMs": 795.1,
       "file": "js/app.chunk1.js",
       "round": 1,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk1.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 792.4,
+      "ttfbMs": 791.4,
       "file": "js/app.chunk1.js",
       "round": 2,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk1.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 802.5,
+      "ttfbMs": 804.1,
       "file": "js/app.chunk1.js",
       "round": 2,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk1.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 792.8,
+      "ttfbMs": 808.9,
       "file": "js/app.chunk1.js",
       "round": 3,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk1.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 804.8,
+      "ttfbMs": 782.7,
       "file": "js/app.chunk1.js",
       "round": 3,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk1.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 919.8,
+      "ttfbMs": 810.1,
       "file": "js/app.chunk2.js",
       "round": 1,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk2.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 810.3,
+      "ttfbMs": 790.8,
       "file": "js/app.chunk2.js",
       "round": 1,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk2.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 812.7,
+      "ttfbMs": 808.5,
       "file": "js/app.chunk2.js",
       "round": 2,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk2.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 816.1,
+      "ttfbMs": 798.4,
       "file": "js/app.chunk2.js",
       "round": 2,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk2.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 871.6,
+      "ttfbMs": 817.9,
       "file": "js/app.chunk2.js",
       "round": 3,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk2.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js?v=3.4.90"
     },
     {
       "status": 200,
-      "ttfbMs": 803.2,
+      "ttfbMs": 797.9,
       "file": "js/app.chunk2.js",
       "round": 3,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c6c697b/js/app.chunk2.js?v=3.4.89"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js?v=3.4.90"
     }
   ]
 }

@@ -1,0 +1,265 @@
+{
+  "generatedAt": "2026-12-02T19:08:18.728Z",
+  "version": "3.4.90",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "label": "VM",
+  "runsPerBrowser": 5,
+  "flow": "story",
+  "throttle": "none",
+  "browsers": {
+    "chromium": {
+      "browser": "chromium",
+      "missing": false,
+      "file": "qa-results/cold-connection-3.4.90-xb-chromium.json",
+      "storyP50Ms": 1476,
+      "storyP95Ms": 1639,
+      "storyCount": 5,
+      "interactiveP50Ms": 2594,
+      "interactiveP95Ms": 3032,
+      "pageErrors": [],
+      "failedResources": [],
+      "cancelledResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "net::ERR_ABORTED",
+          "cancelled": true
+        }
+      ],
+      "conditions": {
+        "runs": 5,
+        "browser": "chromium",
+        "throttle": "none",
+        "downMbps": null,
+        "upKbps": null,
+        "rttMs": null,
+        "cacheDisabled": true,
+        "serviceWorkers": "blocked",
+        "direct": true
+      },
+      "generatedAt": "2026-12-02T19:07:06.841Z"
+    },
+    "firefox": {
+      "browser": "firefox",
+      "missing": false,
+      "file": "qa-results/cold-connection-3.4.90-xb-firefox.json",
+      "storyP50Ms": 1372,
+      "storyP95Ms": 1389,
+      "storyCount": 5,
+      "interactiveP50Ms": 2649,
+      "interactiveP95Ms": 2789,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "NS_ERROR_PARSED_DATA_CACHED",
+          "cancelled": false
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "NS_ERROR_PARSED_DATA_CACHED",
+          "cancelled": false
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "NS_ERROR_PARSED_DATA_CACHED",
+          "cancelled": false
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "NS_ERROR_PARSED_DATA_CACHED",
+          "cancelled": false
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "NS_ERROR_PARSED_DATA_CACHED",
+          "cancelled": false
+        }
+      ],
+      "cancelledResources": [],
+      "conditions": {
+        "runs": 5,
+        "browser": "firefox",
+        "throttle": "none",
+        "downMbps": null,
+        "upKbps": null,
+        "rttMs": null,
+        "cacheDisabled": false,
+        "serviceWorkers": "blocked",
+        "direct": true
+      },
+      "generatedAt": "2026-12-02T19:07:44.079Z"
+    },
+    "webkit": {
+      "browser": "webkit",
+      "missing": false,
+      "file": "qa-results/cold-connection-3.4.90-xb-webkit.json",
+      "storyP50Ms": 1723,
+      "storyP95Ms": 1787,
+      "storyCount": 5,
+      "interactiveP50Ms": 2987,
+      "interactiveP95Ms": 3147,
+      "pageErrors": [],
+      "failedResources": [],
+      "cancelledResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "Load request cancelled",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "Load request cancelled",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "Load request cancelled",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "method": "GET",
+          "failure": "Load request cancelled",
+          "cancelled": true
+        },
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "Load request cancelled",
+          "cancelled": true
+        }
+      ],
+      "conditions": {
+        "runs": 5,
+        "browser": "webkit",
+        "throttle": "none",
+        "downMbps": null,
+        "upKbps": null,
+        "rttMs": null,
+        "cacheDisabled": false,
+        "serviceWorkers": "blocked",
+        "direct": true
+      },
+      "generatedAt": "2026-12-02T19:08:18.634Z"
+    }
+  },
+  "missing": [],
+  "passed": true,
+  "note": "三家统一 --throttle=none；Firefox/WebKit 无 CDP 4G，不能用 Chromium 4G 代替。缺一家即失败。",
+  "runLog": [
+    {
+      "browser": "chromium",
+      "ok": true,
+      "elapsedMs": 27676
+    },
+    {
+      "browser": "firefox",
+      "ok": true,
+      "elapsedMs": 37236
+    },
+    {
+      "browser": "webkit",
+      "ok": true,
+      "elapsedMs": 34558
+    }
+  ]
+}

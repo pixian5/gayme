@@ -1,0 +1,928 @@
+{
+  "generatedAt": "2026-12-02T19:07:44.079Z",
+  "version": "3.4.90",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "flow": "story",
+  "browser": "firefox",
+  "throttle": "none",
+  "conditions": {
+    "runs": 5,
+    "browser": "firefox",
+    "throttle": "none",
+    "downMbps": null,
+    "upKbps": null,
+    "rttMs": null,
+    "cacheDisabled": false,
+    "serviceWorkers": "blocked",
+    "direct": true
+  },
+  "target": {
+    "p50Ms": 4500,
+    "p95Ms": 5200
+  },
+  "p50Ms": 2649,
+  "p95Ms": 2789,
+  "markP50Ms": {
+    "dcl": 2198,
+    "first-screen-js": 2445,
+    "first-image": null,
+    "interactive": 2477
+  },
+  "markP95Ms": {
+    "dcl": 2281,
+    "first-screen-js": 2588,
+    "first-image": null,
+    "interactive": 2594
+  },
+  "storyP50Ms": 1372,
+  "storyP95Ms": 1389,
+  "storyCount": 5,
+  "storyError": null,
+  "htmlTtfbMedianMs": 371,
+  "scriptTtfbMedianMs": 299,
+  "scriptDownloadMedianMs": 1,
+  "proxyLeak": false,
+  "pageErrors": [],
+  "failedResources": [
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "method": "GET",
+      "failure": "NS_ERROR_PARSED_DATA_CACHED",
+      "cancelled": false
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "method": "GET",
+      "failure": "NS_ERROR_PARSED_DATA_CACHED",
+      "cancelled": false
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "method": "GET",
+      "failure": "NS_ERROR_PARSED_DATA_CACHED",
+      "cancelled": false
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "method": "GET",
+      "failure": "NS_ERROR_PARSED_DATA_CACHED",
+      "cancelled": false
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "method": "GET",
+      "failure": "NS_ERROR_PARSED_DATA_CACHED",
+      "cancelled": false
+    }
+  ],
+  "cancelledResources": [],
+  "cache": null,
+  "runs": [
+    {
+      "run": 1,
+      "interactiveMs": 2805,
+      "error": null,
+      "marks": {
+        "dcl": 2250,
+        "first-screen-js": 2605,
+        "first-image": null,
+        "interactive": 2610
+      },
+      "story": {
+        "marks": {
+          "story-start": 2989,
+          "story-first-image": 4361,
+          "first-image": null
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 1372
+      },
+      "storyError": null,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "NS_ERROR_PARSED_DATA_CACHED",
+          "cancelled": false
+        }
+      ],
+      "browser": "firefox",
+      "throttle": "none",
+      "nav": {
+        "duration": 3402,
+        "dns": 50,
+        "connect": 386,
+        "tls": 201,
+        "ttfb": 394,
+        "download": 0,
+        "protocol": "h2",
+        "transfer": 16713,
+        "encoded": 16413
+      },
+      "remoteIps": [],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/favicon.svg",
+        "start": 1046,
+        "duration": 1968,
+        "queue": 1591,
+        "ttfb": 376,
+        "download": 1,
+        "protocol": "h2",
+        "transfer": 694,
+        "encoded": 394,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/favicon.svg",
+        "start": 1046,
+        "duration": 1968,
+        "queue": 1591,
+        "ttfb": 376,
+        "download": 1,
+        "protocol": "h2",
+        "transfer": 694,
+        "encoded": 394,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 8,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/vendor.bundle.js",
+          "start": 942,
+          "duration": 1255,
+          "queue": 543,
+          "ttfb": 229,
+          "download": 483,
+          "protocol": "h2",
+          "transfer": 47362,
+          "encoded": 47062
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+          "start": 944,
+          "duration": 1452,
+          "queue": 858,
+          "ttfb": 440,
+          "download": 154,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+          "start": 945,
+          "duration": 1297,
+          "queue": 560,
+          "ttfb": 444,
+          "download": 293,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+          "start": 947,
+          "duration": 1271,
+          "queue": 543,
+          "ttfb": 459,
+          "download": 269,
+          "protocol": "h2",
+          "transfer": 27244,
+          "encoded": 26944
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "start": 1045,
+          "duration": 1784,
+          "queue": 1586,
+          "ttfb": 198,
+          "download": 0,
+          "protocol": "h2",
+          "transfer": 10386,
+          "encoded": 10086,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/favicon.svg",
+          "start": 1046,
+          "duration": 1968,
+          "queue": 1591,
+          "ttfb": 376,
+          "download": 1,
+          "protocol": "h2",
+          "transfer": 694,
+          "encoded": 394,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4141,
+          "duration": 217,
+          "queue": 3,
+          "ttfb": 213,
+          "download": 1,
+          "protocol": "h2",
+          "transfer": 66300,
+          "encoded": 66000,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 2,
+      "interactiveMs": 2611,
+      "error": null,
+      "marks": {
+        "dcl": 2188,
+        "first-screen-js": 2385,
+        "first-image": null,
+        "interactive": 2411
+      },
+      "story": {
+        "marks": {
+          "story-start": 2861,
+          "story-first-image": 4240,
+          "first-image": null
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 1379
+      },
+      "storyError": null,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "NS_ERROR_PARSED_DATA_CACHED",
+          "cancelled": false
+        }
+      ],
+      "browser": "firefox",
+      "throttle": "none",
+      "nav": {
+        "duration": 3197,
+        "dns": 0,
+        "connect": 378,
+        "tls": 195,
+        "ttfb": 218,
+        "download": 0,
+        "protocol": "h2",
+        "transfer": 16713,
+        "encoded": 16413
+      },
+      "remoteIps": [],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/icons/icon-192.png",
+        "start": 906,
+        "duration": 1697,
+        "queue": 1491,
+        "ttfb": 206,
+        "download": 0,
+        "protocol": "h2",
+        "transfer": 10386,
+        "encoded": 10086,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/icons/icon-192.png",
+        "start": 906,
+        "duration": 1697,
+        "queue": 1491,
+        "ttfb": 206,
+        "download": 0,
+        "protocol": "h2",
+        "transfer": 10386,
+        "encoded": 10086,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 8,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+          "start": 709,
+          "duration": 1027,
+          "queue": 524,
+          "ttfb": 226,
+          "download": 277,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/vendor.bundle.js",
+          "start": 709,
+          "duration": 1446,
+          "queue": 527,
+          "ttfb": 798,
+          "download": 121,
+          "protocol": "h2",
+          "transfer": 47362,
+          "encoded": 47062
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+          "start": 710,
+          "duration": 1323,
+          "queue": 528,
+          "ttfb": 755,
+          "download": 40,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+          "start": 712,
+          "duration": 1206,
+          "queue": 529,
+          "ttfb": 529,
+          "download": 148,
+          "protocol": "h2",
+          "transfer": 27244,
+          "encoded": 26944
+        },
+        {
+          "path": "/favicon.svg",
+          "start": 906,
+          "duration": 1694,
+          "queue": 1495,
+          "ttfb": 199,
+          "download": 0,
+          "protocol": "h2",
+          "transfer": 694,
+          "encoded": 394,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "start": 906,
+          "duration": 1697,
+          "queue": 1491,
+          "ttfb": 206,
+          "download": 0,
+          "protocol": "h2",
+          "transfer": 10386,
+          "encoded": 10086,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4009,
+          "duration": 226,
+          "queue": 4,
+          "ttfb": 221,
+          "download": 1,
+          "protocol": "h2",
+          "transfer": 66300,
+          "encoded": 66000,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 3,
+      "interactiveMs": 2724,
+      "error": null,
+      "marks": {
+        "dcl": 2289,
+        "first-screen-js": 2522,
+        "first-image": null,
+        "interactive": 2528
+      },
+      "story": {
+        "marks": {
+          "story-start": 2987,
+          "story-first-image": 4350,
+          "first-image": null
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 1363
+      },
+      "storyError": null,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "NS_ERROR_PARSED_DATA_CACHED",
+          "cancelled": false
+        }
+      ],
+      "browser": "firefox",
+      "throttle": "none",
+      "nav": {
+        "duration": 3334,
+        "dns": 0,
+        "connect": 373,
+        "tls": 189,
+        "ttfb": 367,
+        "download": 0,
+        "protocol": "h2",
+        "transfer": 16713,
+        "encoded": 16413
+      },
+      "remoteIps": [],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/icons/icon-192.png",
+        "start": 1104,
+        "duration": 1661,
+        "queue": 1450,
+        "ttfb": 211,
+        "download": 0,
+        "protocol": "h2",
+        "transfer": 10386,
+        "encoded": 10086,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/icons/icon-192.png",
+        "start": 1104,
+        "duration": 1661,
+        "queue": 1450,
+        "ttfb": 211,
+        "download": 0,
+        "protocol": "h2",
+        "transfer": 10386,
+        "encoded": 10086,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 8,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+          "start": 995,
+          "duration": 1028,
+          "queue": 526,
+          "ttfb": 227,
+          "download": 275,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/vendor.bundle.js",
+          "start": 995,
+          "duration": 1257,
+          "queue": 533,
+          "ttfb": 469,
+          "download": 255,
+          "protocol": "h2",
+          "transfer": 47362,
+          "encoded": 47062
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+          "start": 996,
+          "duration": 1217,
+          "queue": 526,
+          "ttfb": 475,
+          "download": 216,
+          "protocol": "h2",
+          "transfer": 27244,
+          "encoded": 26944
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+          "start": 996,
+          "duration": 1308,
+          "queue": 881,
+          "ttfb": 375,
+          "download": 52,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170
+        },
+        {
+          "path": "/favicon.svg",
+          "start": 1104,
+          "duration": 1648,
+          "queue": 1452,
+          "ttfb": 196,
+          "download": 0,
+          "protocol": "h2",
+          "transfer": 694,
+          "encoded": 394,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "start": 1104,
+          "duration": 1661,
+          "queue": 1450,
+          "ttfb": 211,
+          "download": 0,
+          "protocol": "h2",
+          "transfer": 10386,
+          "encoded": 10086,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4142,
+          "duration": 202,
+          "queue": 6,
+          "ttfb": 195,
+          "download": 1,
+          "protocol": "h2",
+          "transfer": 66300,
+          "encoded": 66000,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 4,
+      "interactiveMs": 2649,
+      "error": null,
+      "marks": {
+        "dcl": 2163,
+        "first-screen-js": 2445,
+        "first-image": null,
+        "interactive": 2477
+      },
+      "story": {
+        "marks": {
+          "story-start": 2911,
+          "story-first-image": 4302,
+          "first-image": null
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 1391
+      },
+      "storyError": null,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "NS_ERROR_PARSED_DATA_CACHED",
+          "cancelled": false
+        }
+      ],
+      "browser": "firefox",
+      "throttle": "none",
+      "nav": {
+        "duration": 3278,
+        "dns": 0,
+        "connect": 377,
+        "tls": 192,
+        "ttfb": 371,
+        "download": 0,
+        "protocol": "h2",
+        "transfer": 16713,
+        "encoded": 16413
+      },
+      "remoteIps": [],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/icons/icon-192.png",
+        "start": 1034,
+        "duration": 1837,
+        "queue": 1536,
+        "ttfb": 299,
+        "download": 2,
+        "protocol": "h2",
+        "transfer": 10386,
+        "encoded": 10086,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/icons/icon-192.png",
+        "start": 1034,
+        "duration": 1837,
+        "queue": 1536,
+        "ttfb": 299,
+        "download": 2,
+        "protocol": "h2",
+        "transfer": 10386,
+        "encoded": 10086,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 8,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/vendor.bundle.js",
+          "start": 938,
+          "duration": 1189,
+          "queue": 517,
+          "ttfb": 221,
+          "download": 451,
+          "protocol": "h2",
+          "transfer": 47362,
+          "encoded": 47062
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+          "start": 939,
+          "duration": 1242,
+          "queue": 538,
+          "ttfb": 429,
+          "download": 275,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+          "start": 939,
+          "duration": 1241,
+          "queue": 545,
+          "ttfb": 423,
+          "download": 273,
+          "protocol": "h2",
+          "transfer": 27244,
+          "encoded": 26944
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+          "start": 939,
+          "duration": 1296,
+          "queue": 840,
+          "ttfb": 402,
+          "download": 54,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "start": 1034,
+          "duration": 1837,
+          "queue": 1536,
+          "ttfb": 299,
+          "download": 2,
+          "protocol": "h2",
+          "transfer": 10386,
+          "encoded": 10086,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/favicon.svg",
+          "start": 1035,
+          "duration": 1836,
+          "queue": 1537,
+          "ttfb": 297,
+          "download": 2,
+          "protocol": "h2",
+          "transfer": 694,
+          "encoded": 394,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 4085,
+          "duration": 210,
+          "queue": 3,
+          "ttfb": 207,
+          "download": 0,
+          "protocol": "h2",
+          "transfer": 66300,
+          "encoded": 66000,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 5,
+      "interactiveMs": 2581,
+      "error": null,
+      "marks": {
+        "dcl": 2198,
+        "first-screen-js": 2420,
+        "first-image": null,
+        "interactive": 2447
+      },
+      "story": {
+        "marks": {
+          "story-start": 2825,
+          "story-first-image": 4147,
+          "first-image": null
+        },
+        "firstImageSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/portraits/shiyu.webp?v=3.4.73",
+        "storyFirstImageMs": 1322
+      },
+      "storyError": null,
+      "pageErrors": [],
+      "failedResources": [
+        {
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "method": "GET",
+          "failure": "NS_ERROR_PARSED_DATA_CACHED",
+          "cancelled": false
+        }
+      ],
+      "browser": "firefox",
+      "throttle": "none",
+      "nav": {
+        "duration": 3343,
+        "dns": 0,
+        "connect": 374,
+        "tls": 191,
+        "ttfb": 389,
+        "download": 1,
+        "protocol": "h2",
+        "transfer": 16713,
+        "encoded": 16413
+      },
+      "remoteIps": [],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/favicon.svg",
+        "start": 1041,
+        "duration": 1787,
+        "queue": 1400,
+        "ttfb": 385,
+        "download": 2,
+        "protocol": "h2",
+        "transfer": 694,
+        "encoded": 394,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/favicon.svg",
+        "start": 1041,
+        "duration": 1787,
+        "queue": 1400,
+        "ttfb": 385,
+        "download": 2,
+        "protocol": "h2",
+        "transfer": 694,
+        "encoded": 394,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 8,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/vendor.bundle.js",
+          "start": 931,
+          "duration": 1231,
+          "queue": 506,
+          "ttfb": 462,
+          "download": 263,
+          "protocol": "h2",
+          "transfer": 47362,
+          "encoded": 47062
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+          "start": 931,
+          "duration": 1262,
+          "queue": 515,
+          "ttfb": 454,
+          "download": 293,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk1.js",
+          "start": 932,
+          "duration": 962,
+          "queue": 504,
+          "ttfb": 220,
+          "download": 238,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170
+        },
+        {
+          "path": "/gh/pixian5/gayme@7ad3d5d/js/app.chunk2.js",
+          "start": 933,
+          "duration": 1195,
+          "queue": 508,
+          "ttfb": 459,
+          "download": 228,
+          "protocol": "h2",
+          "transfer": 27244,
+          "encoded": 26944
+        },
+        {
+          "path": "/icons/icon-192.png",
+          "start": 1040,
+          "duration": 1603,
+          "queue": 1401,
+          "ttfb": 200,
+          "download": 2,
+          "protocol": "h2",
+          "transfer": 10386,
+          "encoded": 10086,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/favicon.svg",
+          "start": 1041,
+          "duration": 1787,
+          "queue": 1400,
+          "ttfb": 385,
+          "download": 2,
+          "protocol": "h2",
+          "transfer": 694,
+          "encoded": 394,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/assets/portraits/shiyu.webp",
+          "start": 3942,
+          "duration": 198,
+          "queue": 4,
+          "ttfb": 194,
+          "download": 0,
+          "protocol": "h2",
+          "transfer": 66300,
+          "encoded": 66000,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    }
+  ],
+  "passed": true
+}

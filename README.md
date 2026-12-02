@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.89**（内部技术测试版）
+- 当前版本：**v3.4.90**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor + 3 个 app chunk，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.89 起首屏 JS 走 jsDelivr（`@c6c697b`），HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.90 起首屏 JS 走 jsDelivr（`@7ad3d5d`），HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -149,6 +149,17 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.4.90（2026-12-03 03:09 上线）**：**跨浏览器同条件对照 + 缓存头审计**——
+`cold-connection.mjs` 接 Chromium/Firefox/WebKit，记录 `pageerror` 与失败资源，主动取消单独归类；新增 `cross-browser-cold.mjs`，三家各 5 次 story，缺一家直接失败，不允许 Chromium 代替。
+VM 实测（`--throttle=none`，与 3.4.89 的 4G 不可直接比较）：Chromium P95 **1639ms**、Firefox **1389ms**、WebKit **1787ms**；三家 `pageerror=0`，Firefox 5 条 BGM `NS_ERROR_PARSED_DATA_CACHED` 原样记录。
+新增 `audit_cache_headers.mjs`：jsDelivr 与 Pages 六项资源审计，只报告差异、不改默认源；本轮缺失 **7** 项（jsDelivr HTML no-cache/CSP、JS/CSS immutable、Pages HTML no-cache/CSP/XCTO），Pages JS/CSS 404 单列 2 项；缺头只告警、不阻断发布。
+探测 **18/18、失败 0、降级 0、TTFB 中位 806.9ms**；7 天趋势 11-27～12-03，6 天“无归档”。
+门禁负例补到 **13 项**（跨浏览器缺一家必须失败；缓存头缺失必须告警）；静态 24/24、`npm test` **77/77**、17 组回归 **17/17**、`verify_release` **20/20**、CDS 发布 4/4、部署 3/3；`/VERSION=3.4.90`、health 3.4.90/database ok、`sw.js=sakura-v3.4.90`。
+发布：资产 `7ad3d5d`、构建 `3cd7849`、指纹 `3.4.90-1fdaa672`；默认源仍 jsDelivr，不做自动 fallback。中间 `703f76a` 因更新日志缺 v3.4.90 被弃用，最终只取 `7ad3d5d`。
+专项报告：[v3.4.90 跨浏览器与缓存头审计](docs/20261203-0309-v3.4.90-跨浏览器与缓存头审计-Doubao.md)、
+[当前开发进度](docs/20261203-0309-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-0309-下一步待实现-Doubao.md)。
 
 **v3.4.89（2026-12-03 02:34 上线）**：**story 首图与趋势门禁做实**——
 `cold-connection.mjs` 新增 `--flow=story`：点新游戏后推进到首张 CG/立绘，单独记 `story-first-image`；首图挂到 DOM 即停止点对话、等真正加载，找不到图直接 `STORY_FLOW_NO_IMAGE`，不用假图。
