@@ -1,0 +1,181 @@
+{
+  "base": "http://127.0.0.1:8100/",
+  "versions": 4,
+  "versionPassed": 4,
+  "checksPassed": 28,
+  "checksTotal": 28,
+  "results": [
+    {
+      "version": "3.4.70",
+      "file": "v3.4.70.json",
+      "passed": 7,
+      "total": 7,
+      "checks": [
+        {
+          "id": "slot",
+          "pass": true,
+          "detail": "slot=prologue_30"
+        },
+        {
+          "id": "auto",
+          "pass": true,
+          "detail": "auto=prologue_30"
+        },
+        {
+          "id": "vars",
+          "pass": true,
+          "detail": "shiyu=3 loop=2"
+        },
+        {
+          "id": "flags",
+          "pass": true,
+          "detail": "marker=old-3.4.70"
+        },
+        {
+          "id": "settings-default",
+          "pass": true,
+          "detail": "blurAuto=true textSpeed=30"
+        },
+        {
+          "id": "continue-resume",
+          "pass": true,
+          "detail": "node=prologue_30 shiyu=3"
+        },
+        {
+          "id": "slot-resume",
+          "pass": true,
+          "detail": "node=prologue_30 shiyu=3 loop=2"
+        }
+      ]
+    },
+    {
+      "version": "3.4.73",
+      "file": "v3.4.73.json",
+      "passed": 7,
+      "total": 7,
+      "checks": [
+        {
+          "id": "slot",
+          "pass": true,
+          "detail": "slot=prologue_30"
+        },
+        {
+          "id": "auto",
+          "pass": true,
+          "detail": "auto=prologue_30"
+        },
+        {
+          "id": "vars",
+          "pass": true,
+          "detail": "shiyu=3 loop=2"
+        },
+        {
+          "id": "flags",
+          "pass": true,
+          "detail": "marker=old-3.4.73"
+        },
+        {
+          "id": "settings-default",
+          "pass": true,
+          "detail": "blurAuto=true textSpeed=30"
+        },
+        {
+          "id": "continue-resume",
+          "pass": true,
+          "detail": "node=prologue_30 shiyu=3"
+        },
+        {
+          "id": "slot-resume",
+          "pass": true,
+          "detail": "node=prologue_30 shiyu=3 loop=2"
+        }
+      ]
+    },
+    {
+      "version": "3.4.76",
+      "file": "v3.4.76.json",
+      "passed": 7,
+      "total": 7,
+      "checks": [
+        {
+          "id": "slot",
+          "pass": true,
+          "detail": "slot=prologue_30"
+        },
+        {
+          "id": "auto",
+          "pass": true,
+          "detail": "auto=prologue_30"
+        },
+        {
+          "id": "vars",
+          "pass": true,
+          "detail": "shiyu=3 loop=2"
+        },
+        {
+          "id": "flags",
+          "pass": true,
+          "detail": "marker=old-3.4.76"
+        },
+        {
+          "id": "settings-default",
+          "pass": true,
+          "detail": "blurAuto=true textSpeed=30"
+        },
+        {
+          "id": "continue-resume",
+          "pass": true,
+          "detail": "node=prologue_30 shiyu=3"
+        },
+        {
+          "id": "slot-resume",
+          "pass": true,
+          "detail": "node=prologue_30 shiyu=3 loop=2"
+        }
+      ]
+    },
+    {
+      "version": "3.4.78",
+      "file": "v3.4.78.json",
+      "passed": 7,
+      "total": 7,
+      "checks": [
+        {
+          "id": "slot",
+          "pass": true,
+          "detail": "slot=prologue_30"
+        },
+        {
+          "id": "auto",
+          "pass": true,
+          "detail": "auto=prologue_30"
+        },
+        {
+          "id": "vars",
+          "pass": true,
+          "detail": "shiyu=3 loop=2"
+        },
+        {
+          "id": "flags",
+          "pass": true,
+          "detail": "marker=old-3.4.78"
+        },
+        {
+          "id": "settings-default",
+          "pass": true,
+          "detail": "blurAuto=true textSpeed=30"
+        },
+        {
+          "id": "continue-resume",
+          "pass": true,
+          "detail": "node=prologue_30 shiyu=3"
+        },
+        {
+          "id": "slot-resume",
+          "pass": true,
+          "detail": "node=prologue_30 shiyu=3 loop=2"
+        }
+      ]
+    }
+  ]
+}

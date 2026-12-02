@@ -1,0 +1,119 @@
+{
+  "version": "3.4.78",
+  "generatedAt": "2026-12-02T07:39:07.906Z",
+  "sourcePort": 8114,
+  "slotOk": true,
+  "autoOk": true,
+  "expected": {
+    "nodeId": "prologue_30",
+    "shiyu": 3,
+    "loopCount": 2,
+    "flags": {
+      "tutorialSeen": true,
+      "compatMarker": "old-3.4.78"
+    }
+  },
+  "records": {
+    "sakura_letters_saves_v2": {
+      "slots": [
+        null,
+        {
+          "slot": 1,
+          "timestamp": 1796197147891,
+          "name": "",
+          "nodeId": "prologue_30",
+          "variables": {
+            "affection": {
+              "shiyu": 3,
+              "xiazhi": 0,
+              "sunian": 0
+            }
+          },
+          "sceneLabel": "美术室",
+          "dialogPreview": "（旁白）她连头都没回。画布上是一片未干的紫，像是把整个黄昏都压了进去",
+          "day": 1,
+          "time": "evening",
+          "currentBg": "art_room",
+          "history": [
+            {
+              "speaker": "旁白",
+              "text": "四月，樱海学园。连风都染着粉白，从校门口一路铺到教学楼，像有人提前替我铺好了红毯。",
+              "nodeId": "prologue_1",
+              "ts": 1796197147889
+            },
+            {
+              "speaker": "旁白",
+              "text": "她连头都没回。画布上是一片未干的紫，像是把整个黄昏都压了进去。",
+              "nodeId": "prologue_30",
+              "ts": 1796197147891
+            }
+          ],
+          "visitedNodes": {
+            "prologue_1": 1,
+            "prologue_30": 1
+          },
+          "loopCount": 2,
+          "playCount": 0
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "lastSlot": 1
+    },
+    "sakura_letters_flags_v2": {
+      "tutorialSeen": true,
+      "compatMarker": "old-3.4.78"
+    },
+    "sakura_letters_meta_v3": {
+      "schemaVersion": 3,
+      "migratedAt": 1796197147654,
+      "previousVersion": 0
+    },
+    "sakura_letters_autosave_v2": {
+      "savedAt": 1796197147891,
+      "snapshot": {
+        "nodeId": "prologue_30",
+        "variables": {
+          "affection": {
+            "shiyu": 3,
+            "xiazhi": 0,
+            "sunian": 0
+          }
+        },
+        "sceneLabel": "美术室",
+        "dialogPreview": "（旁白）她连头都没回。画布上是一片未干的紫，像是把整个黄昏都压了进去",
+        "day": 1,
+        "time": "evening",
+        "currentBg": "art_room",
+        "history": [
+          {
+            "speaker": "旁白",
+            "text": "四月，樱海学园。连风都染着粉白，从校门口一路铺到教学楼，像有人提前替我铺好了红毯。",
+            "nodeId": "prologue_1",
+            "ts": 1796197147889
+          },
+          {
+            "speaker": "旁白",
+            "text": "她连头都没回。画布上是一片未干的紫，像是把整个黄昏都压了进去。",
+            "nodeId": "prologue_30",
+            "ts": 1796197147891
+          }
+        ],
+        "visitedNodes": {
+          "prologue_1": 1,
+          "prologue_30": 1
+        },
+        "loopCount": 2,
+        "playCount": 0
+      }
+    },
+    "sakura_letters_stats_v2": {
+      "playMs": 1
+    }
+  }
+}

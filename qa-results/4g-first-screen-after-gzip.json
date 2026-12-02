@@ -1,0 +1,38 @@
+{
+  "base": "http://127.0.0.1:8100/",
+  "label": "after-gzip",
+  "network": {
+    "downMbps": 1.6,
+    "upKbps": 750,
+    "rttMs": 150,
+    "cache": "disabled",
+    "serviceWorkers": "blocked"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "wallMs": 2886,
+      "interactiveMs": 2872,
+      "domContentLoaded": 2775,
+      "load": 0,
+      "firstPaint": 1372,
+      "firstContentfulPaint": 1372,
+      "error": null
+    },
+    {
+      "run": 2,
+      "wallMs": 2872,
+      "interactiveMs": 2857,
+      "domContentLoaded": 2761,
+      "load": 0,
+      "firstPaint": 1360,
+      "firstContentfulPaint": 1360,
+      "error": null
+    }
+  ],
+  "passed": 2,
+  "total": 2,
+  "medianInteractiveMs": 2872,
+  "medianInteractiveSec": 2.87,
+  "maxInteractiveMs": 2872
+}

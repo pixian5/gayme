@@ -1,0 +1,65 @@
+{
+  "base": "http://127.0.0.1:8120/",
+  "versions": [
+    "3.4.80",
+    "3.4.81",
+    "3.4.82"
+  ],
+  "measurements": [
+    {
+      "from": "3.4.80",
+      "to": "3.4.81",
+      "detectMs": 362
+    },
+    {
+      "from": "3.4.81",
+      "to": "3.4.82",
+      "detectMs": 366
+    }
+  ],
+  "checks": [
+    {
+      "id": "initial-version",
+      "pass": true,
+      "detail": "v3.4.80 · Demo"
+    },
+    {
+      "id": "initial-no-banner",
+      "pass": true,
+      "detail": "首装无更新提示"
+    },
+    {
+      "id": "detect-3.4.81",
+      "pass": true,
+      "detail": "362ms 有新版本，刷新后生效 刷新"
+    },
+    {
+      "id": "reload-3.4.81",
+      "pass": true,
+      "detail": "v3.4.81 · Demo"
+    },
+    {
+      "id": "cache-3.4.81",
+      "pass": true,
+      "detail": "sakura-v3.4.81"
+    },
+    {
+      "id": "detect-3.4.82",
+      "pass": true,
+      "detail": "366ms 有新版本，刷新后生效 刷新"
+    },
+    {
+      "id": "reload-3.4.82",
+      "pass": true,
+      "detail": "v3.4.82 · Demo"
+    },
+    {
+      "id": "cache-3.4.82",
+      "pass": true,
+      "detail": "sakura-v3.4.82"
+    }
+  ],
+  "passed": 8,
+  "total": 8,
+  "failed": 0
+}

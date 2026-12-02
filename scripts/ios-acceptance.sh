@@ -48,7 +48,7 @@ iPhone 一键真机验收
 
 选项：
   --device <UDID>    目标设备，默认 00008160-00100C5136E80036
-  --url <URL>        测试站点，默认线上最新测试版（当前 v3.4.79）
+  --url <URL>        测试站点，默认线上最新测试版（当前 v3.4.80）
   --out <DIR>        输出目录，默认 qa-results/ios-acceptance-时间戳
   --no-interactive   不等待人工解锁/确认；锁屏直接判 BLOCKED
   --dry-run          只做预检，不启动 Safari、不跑自动项

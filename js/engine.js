@@ -245,6 +245,9 @@
    v3.4.73：16 张美术全量重制——11 张 CG（1600×960）+ 5 张立绘（高 1536，RGBA）统一换新；
            仅用智谱 CogView 生成、LaMa 修掉右下角「AI生成」水印、rembg 抠立绘；
            CG/立绘 URL 增加 ?v=3.4.73 绕过 immutable 缓存，页面媒体缓存仓升到 v2
+   v3.4.80：存档兼容与更新提示——v3.4.70/73/76/78 四份旧档在 3.4.80 继续游戏与槽位读档
+           均不丢进度（4/4、28 项断言）；SW 更新改为常驻「有新版本，刷新后生效」刷新条，
+           回前台也探一次；4G 1.6Mbps/RTT150 线上首屏 4.69s，未触发 8s 内联阈值
    v3.4.79：弱网/后台近似验收收口——切回前台时恢复被挂起的 AudioContext 与 BGM
            媒体元素（仅生命周期恢复，不改玩法）；补 Android --dry-run 与参数校验
    v3.4.78：GPU 降级回归固化——CI 固定 SwiftShader 断言黑名单命中 + no-blur；
@@ -332,10 +335,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.79";
+  const GAME_VERSION = "3.4.80";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.80", note: "存档兼容与更新提示：v3.4.70/73/76/78 四份旧档均可继续游戏与槽位读档，不丢进度；SW 更新改为常驻「有新版本」刷新条，回前台也探一次；4G 1.6Mbps/RTT150 线上首屏 4.69s，未触发 8s 内联阈值（无玩法改动）" },
     { ver: "3.4.79", note: "弱网/后台验收收口：从后台回前台自动恢复被挂起的 BGM 与 AudioContext；新增 CDP 弱网/后台近似测试与 Android --dry-run 模板（无玩法改动）" },
     { ver: "3.4.78", note: "GPU 降级回归固化：CI 用 SwiftShader 实例断言命中 WEAK_GPU_PATTERNS 并自动 no-blur；perf 增加 4× CPU 帧时间采样，记录 median/p95 并校验阈值契约" },
     { ver: "3.4.77", note: "弱 GPU 自适应降级：8 核但 WebGL 名称为 SwiftShader/llvmpipe/老 Mali 等，或帧时间中位数 >22ms 时，自动关模糊；设置仍为三态，不加新开关" },

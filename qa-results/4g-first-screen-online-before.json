@@ -1,0 +1,38 @@
+{
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "label": "online-before",
+  "network": {
+    "downMbps": 1.6,
+    "upKbps": 750,
+    "rttMs": 150,
+    "cache": "disabled",
+    "serviceWorkers": "blocked"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "wallMs": 4571,
+      "interactiveMs": 4558,
+      "domContentLoaded": 4462,
+      "load": 0,
+      "firstPaint": 3496,
+      "firstContentfulPaint": 3496,
+      "error": null
+    },
+    {
+      "run": 2,
+      "wallMs": 4698,
+      "interactiveMs": 4689,
+      "domContentLoaded": 4595,
+      "load": 0,
+      "firstPaint": 3560,
+      "firstContentfulPaint": 3560,
+      "error": null
+    }
+  ],
+  "passed": 2,
+  "total": 2,
+  "medianInteractiveMs": 4689,
+  "medianInteractiveSec": 4.69,
+  "maxInteractiveMs": 4689
+}
