@@ -1,6 +1,6 @@
 {
   "version": "3.4.90",
-  "commit": "703f76a",
-  "bundleHash": "ff1715da06a44250b64db4977b88ff0a4c083b46658b4ead733a11984245651d",
-  "note": "v3.4.90 发布：jsDelivr @703f76a；跨浏览器 story 对照、缓存头审计、门禁 13 项"
+  "commit": "7ad3d5d",
+  "bundleHash": "cf5f8ef05d788e8ad6986f05ffe1a7a342f0eb1d0c2e4925d06fd9a45f62b839",
+  "note": "v3.4.90 发布：jsDelivr @7ad3d5d；跨浏览器 story 对照、缓存头审计、门禁 13 项"
 }
