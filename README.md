@@ -3,9 +3,9 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.83**（内部技术测试版）
+- 当前版本：**v3.4.84**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
-- 技术形态：游戏本体纯前端、零构建，浏览器直接运行；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+- 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor/app 两包），仓库内保留构建后的 `index.html` 与包，运行时无需构建；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -62,7 +62,7 @@ bash server/ctl.sh stop
 ## 测试
 
 ```bash
-npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（72 项）
+npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（77 项）
 npm run test:syntax         # 全部 JS 语法检查
 npm run test:e2e            # 真实浏览器运行时回归（chromium；首次需 npx playwright install chromium）
 npm run test:mobile         # 移动端触控回归（390×844 / hasTouch / isMobile，~5s）
@@ -124,7 +124,7 @@ npm run test:graph                  # 441 节点全图走查 ~28s
 npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-11-29 实测；careful/explore 各约 855s）
 ```
 
-- 环境要求：Node ≥ 22（本机基线 v24.21）、npm ≥ 10；纯前端零构建，不需要 Python / 虚拟环境
+- 环境要求：Node ≥ 22（本机基线 v24.21）、npm ≥ 10；运行时无需构建，不需要 Python / 虚拟环境；只改首屏资源时跑 `python3 tools/build_bundles.py`（或 `tools/bump_version.py` 自动触发）
 - pre-push 钩子（`.githooks/pre-push`，已装到 `.git/hooks`）只跑 `npm test` + `test:syntax` +
   `git diff --check`，**不下载浏览器**，云端可直接 push；需要 e2e 时设 `PREPUSH_E2E=1`
 - 本地资源（5 首 Ogg、11 张 CG、字体子集）全部入库（226 个跟踪文件、仓库约 15MB），
@@ -146,6 +146,24 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 直连域名是 `<user>-<space>.static.hf.space`（注意多一层 `.static`，
   `author-name.hf.space` 会 404）
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
+
+## 【当前开发进度】
+
+**v3.4.84（2026-12-02 19:45 上线）**：**首屏降并发 + 4/6/8 A/B**——
+CSS 全量内联，JS 合成 `vendor.bundle.js` + `app.bundle.js`，首屏关键请求 **13 → 3**
+（HTML + vendor + app；另有 1 个延后字体，总网络 **4**，≤5），`maxParallel=4` 已写进
+`js/build-manifest.json` 与 `<meta name="gayme-max-parallel">`。
+4/6/8 各 5 轮 A/B：4 的单请求 P95 **17708.6ms**、Max **23257.1ms**，为三种里最低；
+6/8 的尾延迟更差，因此按单请求尾延迟锁 4。冷启 5 次（4G 1.6Mbps/RTT150）
+`18174 / 32531 / 23431 / 23950 / 30380ms`，**P50 23950ms、P95 32101ms，未达到 4.5s/5.2s**。
+同 URL 串行 5 次也出现 12.6–30.9s 单请求，并行 39–47s，说明并发不是唯一根因，
+平台边缘/测试机出口的单响应体速率是主因；把多个大文件合并成 app 607KB（gzip 169KB）
+反而把“大响应体”做成新尾延迟。
+17 组回归 exit 0、`npm test` **77/77**、`verify_release.sh` **20/20**、live-check **6/6**；
+`/VERSION=3.4.84`、`/api/health` 3.4.84/database ok、`sw.js=sakura-v3.4.84`。详见
+[v3.4.84 专项](docs/20261202-2021-v3.4.84-首屏降并发AB-Doubao.md)、
+[当前开发进度](docs/20261202-2021-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261202-2021-下一步待实现-Doubao.md)。
 
 ## 【当前开发进度】
 

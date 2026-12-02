@@ -1,0 +1,403 @@
+{
+  "generatedAt": "2026-12-02T12:18:40.708Z",
+  "version": "3.4.84",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "conditions": {
+    "runs": 5,
+    "downMbps": 1.6,
+    "upKbps": 750,
+    "rttMs": 150,
+    "cacheDisabled": true,
+    "serviceWorkers": "blocked",
+    "direct": true
+  },
+  "target": {
+    "p50Ms": 4500,
+    "p95Ms": 5200
+  },
+  "p50Ms": 23950,
+  "p95Ms": 32101,
+  "htmlTtfbMedianMs": 441.09999999962747,
+  "scriptTtfbMedianMs": 542.5,
+  "scriptDownloadMedianMs": 21600.299999999814,
+  "proxyLeak": false,
+  "cache": {
+    "firstTotal": 2,
+    "firstCached": 0,
+    "secondTotal": 2,
+    "secondCached": 2
+  },
+  "runs": [
+    {
+      "run": 1,
+      "interactiveMs": 18174,
+      "error": null,
+      "nav": {
+        "duration": 0,
+        "dns": 7.599999999627471,
+        "connect": 796.9000000003725,
+        "tls": 585.4000000003725,
+        "ttfb": 230.29999999981374,
+        "download": 727.2000000001863,
+        "protocol": "h2",
+        "transfer": 16572,
+        "encoded": 16272
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/js/app.bundle.js",
+        "start": 1249.8999999994412,
+        "duration": 16664.5,
+        "queue": 2.1000000005587935,
+        "ttfb": 430.8999999994412,
+        "download": 16231.5,
+        "protocol": "h2",
+        "transfer": 172679,
+        "encoded": 172379
+      },
+      "slowResource": {
+        "path": "/js/app.bundle.js",
+        "start": 1249.8999999994412,
+        "duration": 16664.5,
+        "queue": 2.1000000005587935,
+        "ttfb": 430.8999999994412,
+        "download": 16231.5,
+        "protocol": "h2",
+        "transfer": 172679,
+        "encoded": 172379
+      },
+      "requestCount": 3,
+      "resources": [
+        {
+          "path": "/js/vendor.bundle.js",
+          "start": 1248.5,
+          "duration": 14017.599999999627,
+          "queue": 3.2999999998137355,
+          "ttfb": 1056.0999999996275,
+          "download": 12958.200000000186,
+          "protocol": "h2",
+          "transfer": 71688,
+          "encoded": 71388
+        },
+        {
+          "path": "/js/app.bundle.js",
+          "start": 1249.8999999994412,
+          "duration": 16664.5,
+          "queue": 2.1000000005587935,
+          "ttfb": 430.8999999994412,
+          "download": 16231.5,
+          "protocol": "h2",
+          "transfer": 172679,
+          "encoded": 172379
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 2,
+      "interactiveMs": 32531,
+      "error": null,
+      "nav": {
+        "duration": 0,
+        "dns": 92.3999999994412,
+        "connect": 796.7999999998137,
+        "tls": 581.3999999994412,
+        "ttfb": 646.3999999994412,
+        "download": 90.90000000037253,
+        "protocol": "h2",
+        "transfer": 16572,
+        "encoded": 16272
+      },
+      "remoteIps": [
+        "44.225.133.123"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "44.225.133.123"
+      },
+      "script": {
+        "path": "/js/app.bundle.js",
+        "start": 1796.199999999255,
+        "duration": 30489.10000000056,
+        "queue": 6.5,
+        "ttfb": 3095.5,
+        "download": 27387.10000000056,
+        "protocol": "h2",
+        "transfer": 172679,
+        "encoded": 172379
+      },
+      "slowResource": {
+        "path": "/js/app.bundle.js",
+        "start": 1796.199999999255,
+        "duration": 30489.10000000056,
+        "queue": 6.5,
+        "ttfb": 3095.5,
+        "download": 27387.10000000056,
+        "protocol": "h2",
+        "transfer": 172679,
+        "encoded": 172379
+      },
+      "requestCount": 3,
+      "resources": [
+        {
+          "path": "/js/vendor.bundle.js",
+          "start": 1795.699999999255,
+          "duration": 2051.300000000745,
+          "queue": 4.1000000005587935,
+          "ttfb": 438.8999999994412,
+          "download": 1608.300000000745,
+          "protocol": "h2",
+          "transfer": 71688,
+          "encoded": 71388
+        },
+        {
+          "path": "/js/app.bundle.js",
+          "start": 1796.199999999255,
+          "duration": 30489.10000000056,
+          "queue": 6.5,
+          "ttfb": 3095.5,
+          "download": 27387.10000000056,
+          "protocol": "h2",
+          "transfer": 172679,
+          "encoded": 172379
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 3,
+      "interactiveMs": 23431,
+      "error": null,
+      "nav": {
+        "duration": 0,
+        "dns": 7.099999999627471,
+        "connect": 802.1000000005588,
+        "tls": 589.6000000005588,
+        "ttfb": 441.09999999962747,
+        "download": 82,
+        "protocol": "h2",
+        "transfer": 16572,
+        "encoded": 16272
+      },
+      "remoteIps": [
+        "44.225.133.123"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "44.225.133.123"
+      },
+      "script": {
+        "path": "/js/app.bundle.js",
+        "start": 1449,
+        "duration": 21716.299999999814,
+        "queue": 1.7000000001862645,
+        "ttfb": 429.79999999981374,
+        "download": 21284.799999999814,
+        "protocol": "h2",
+        "transfer": 172679,
+        "encoded": 172379
+      },
+      "slowResource": {
+        "path": "/js/app.bundle.js",
+        "start": 1449,
+        "duration": 21716.299999999814,
+        "queue": 1.7000000001862645,
+        "ttfb": 429.79999999981374,
+        "download": 21284.799999999814,
+        "protocol": "h2",
+        "transfer": 172679,
+        "encoded": 172379
+      },
+      "requestCount": 3,
+      "resources": [
+        {
+          "path": "/js/vendor.bundle.js",
+          "start": 1448,
+          "duration": 20470,
+          "queue": 2.599999999627471,
+          "ttfb": 1675.1000000005588,
+          "download": 18792.299999999814,
+          "protocol": "h2",
+          "transfer": 71688,
+          "encoded": 71388
+        },
+        {
+          "path": "/js/app.bundle.js",
+          "start": 1449,
+          "duration": 21716.299999999814,
+          "queue": 1.7000000001862645,
+          "ttfb": 429.79999999981374,
+          "download": 21284.799999999814,
+          "protocol": "h2",
+          "transfer": 172679,
+          "encoded": 172379
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 4,
+      "interactiveMs": 23950,
+      "error": null,
+      "nav": {
+        "duration": 0,
+        "dns": 8.099999999627471,
+        "connect": 867.9000000003725,
+        "tls": 632.3000000007451,
+        "ttfb": 481.8999999994412,
+        "download": 85.80000000074506,
+        "protocol": "h2",
+        "transfer": 16572,
+        "encoded": 16272
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/js/app.bundle.js",
+        "start": 1552.699999999255,
+        "duration": 22145.10000000056,
+        "queue": 2.300000000745058,
+        "ttfb": 542.5,
+        "download": 21600.299999999814,
+        "protocol": "h2",
+        "transfer": 172679,
+        "encoded": 172379
+      },
+      "slowResource": {
+        "path": "/js/app.bundle.js",
+        "start": 1552.699999999255,
+        "duration": 22145.10000000056,
+        "queue": 2.300000000745058,
+        "ttfb": 542.5,
+        "download": 21600.299999999814,
+        "protocol": "h2",
+        "transfer": 172679,
+        "encoded": 172379
+      },
+      "requestCount": 3,
+      "resources": [
+        {
+          "path": "/js/vendor.bundle.js",
+          "start": 1551.3999999994412,
+          "duration": 21240.900000000373,
+          "queue": 2.2000000001862645,
+          "ttfb": 1811.7999999998137,
+          "download": 19426.900000000373,
+          "protocol": "h2",
+          "transfer": 71688,
+          "encoded": 71388
+        },
+        {
+          "path": "/js/app.bundle.js",
+          "start": 1552.699999999255,
+          "duration": 22145.10000000056,
+          "queue": 2.300000000745058,
+          "ttfb": 542.5,
+          "download": 21600.299999999814,
+          "protocol": "h2",
+          "transfer": 172679,
+          "encoded": 172379
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 5,
+      "interactiveMs": 30380,
+      "error": null,
+      "nav": {
+        "duration": 0,
+        "dns": 5.7999999998137355,
+        "connect": 1024.6000000005588,
+        "tls": 812.1000000005588,
+        "ttfb": 436,
+        "download": 473.5,
+        "protocol": "h2",
+        "transfer": 16572,
+        "encoded": 16272
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/js/app.bundle.js",
+        "start": 1658.5,
+        "duration": 28465.200000000186,
+        "queue": 3.7000000001862645,
+        "ttfb": 667.7000000001863,
+        "download": 27793.799999999814,
+        "protocol": "h2",
+        "transfer": 172679,
+        "encoded": 172379
+      },
+      "slowResource": {
+        "path": "/js/app.bundle.js",
+        "start": 1658.5,
+        "duration": 28465.200000000186,
+        "queue": 3.7000000001862645,
+        "ttfb": 667.7000000001863,
+        "download": 27793.799999999814,
+        "protocol": "h2",
+        "transfer": 172679,
+        "encoded": 172379
+      },
+      "requestCount": 3,
+      "resources": [
+        {
+          "path": "/js/vendor.bundle.js",
+          "start": 1658,
+          "duration": 27631.300000000745,
+          "queue": 4.1000000005587935,
+          "ttfb": 4731.5,
+          "download": 22895.700000000186,
+          "protocol": "h2",
+          "transfer": 71688,
+          "encoded": 71388
+        },
+        {
+          "path": "/js/app.bundle.js",
+          "start": 1658.5,
+          "duration": 28465.200000000186,
+          "queue": 3.7000000001862645,
+          "ttfb": 667.7000000001863,
+          "download": 27793.799999999814,
+          "protocol": "h2",
+          "transfer": 172679,
+          "encoded": 172379
+        }
+      ],
+      "edgeCacheHeaders": 0
+    }
+  ],
+  "passed": false
+}

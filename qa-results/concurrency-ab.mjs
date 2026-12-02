@@ -34,8 +34,14 @@ const percentile = (values, p) => {
   return +sorted[idx].toFixed(1);
 };
 
+const directEnv = { ...process.env };
+for (const key of ["http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "all_proxy"]) delete directEnv[key];
 const browser = await chromium.launch({
-  args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-background-timer-throttling"],
+  env: directEnv,
+  args: [
+    "--no-sandbox", "--disable-dev-shm-usage", "--disable-background-timer-throttling",
+    "--no-proxy-server", "--proxy-server=direct://", "--proxy-bypass-list=*",
+  ],
 });
 
 async function pageRun(tag, limit) {

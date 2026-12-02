@@ -1,0 +1,1503 @@
+{
+  "version": "3.4.84",
+  "baseUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "ranAt": "2026-12-02T12:16:14.705Z",
+  "paths": [
+    "css/style.css",
+    "js/saves.js",
+    "js/script.js",
+    "js/lifecycle.js",
+    "js/minigames.js",
+    "js/game-help.js",
+    "js/media-cache.js",
+    "js/gamekit.js",
+    "js/games/lazy-loader.js",
+    "js/engine.js",
+    "js/ui/panels.js",
+    "js/account.js",
+    "js/sw-register.js"
+  ],
+  "groups": {
+    "4": {
+      "runs": 5,
+      "totalP50": 34844.7,
+      "totalP95": 37074.2,
+      "totalMax": 37074.2,
+      "requestP50": 8554.2,
+      "requestP95": 17708.6,
+      "requestMax": 23257.1,
+      "navP50": 19709.9,
+      "navP95": 26246.5,
+      "slowest": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 23257.1
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 22920.5
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 19110.6
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 17708.6
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 3848
+        }
+      ]
+    },
+    "6": {
+      "runs": 5,
+      "totalP50": 29738.7,
+      "totalP95": 40800.1,
+      "totalMax": 40800.1,
+      "requestP50": 12390,
+      "requestP95": 22740.3,
+      "requestMax": 28309.7,
+      "navP50": 26989.5,
+      "navP95": 34251.3,
+      "slowest": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 28309.7
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 26767.2
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 26039.3
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 22740.3
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 21533.7
+        }
+      ]
+    },
+    "8": {
+      "runs": 5,
+      "totalP50": 28205.7,
+      "totalP95": 32161.1,
+      "totalMax": 32161.1,
+      "requestP50": 12829.5,
+      "requestP95": 21421.3,
+      "requestMax": 31247.4,
+      "navP50": 28881.1,
+      "navP95": 33578.8,
+      "slowest": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 31247.4
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 28194.2
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 27640.6
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 21421.3
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 17967.5
+        }
+      ]
+    }
+  },
+  "spike": true,
+  "serialParallel": [
+    {
+      "mode": "serial",
+      "total": 101074.7,
+      "list": [
+        30939.3,
+        16008.3,
+        20226.9,
+        21331,
+        12568.7
+      ],
+      "max": 30939.3
+    },
+    {
+      "mode": "parallel",
+      "total": 47604.7,
+      "list": [
+        47604.6,
+        47604,
+        47603.6,
+        47603.5,
+        47603.4
+      ],
+      "max": 47604.6
+    },
+    {
+      "mode": "serial",
+      "total": 124906.1,
+      "list": [
+        25848.8,
+        25763,
+        25730.2,
+        24609.2,
+        22954.6
+      ],
+      "max": 25848.8
+    },
+    {
+      "mode": "parallel",
+      "total": 39517.6,
+      "list": [
+        39308.3,
+        39306.1,
+        39516.5,
+        39305.5,
+        39516.1
+      ],
+      "max": 39516.5
+    },
+    {
+      "mode": "serial",
+      "total": 97683.1,
+      "list": [
+        5981.4,
+        22002.4,
+        23421,
+        23696.1,
+        22581.9
+      ],
+      "max": 23696.1
+    },
+    {
+      "mode": "parallel",
+      "total": 42101.9,
+      "list": [
+        42101.8,
+        42099.5,
+        42101.2,
+        42099.3,
+        42099.2
+      ],
+      "max": 42101.8
+    }
+  ],
+  "raw": [
+    {
+      "limit": 4,
+      "tag": "v3484-4-1-1796211926782",
+      "wallMs": 84101,
+      "nav": {
+        "duration": 17807.299999999814,
+        "ttfb": 1214,
+        "domContentLoaded": 9694
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 36203.9,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 17708.6
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 15774.2
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 14954
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 13666.1
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 10230.1
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 10078.8
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 10075.7
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 10071.9
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 6818.5
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 6816.6
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 6815.7
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 6695.1
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 5647.6
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 17708.6
+      },
+      "failed": 0
+    },
+    {
+      "limit": 4,
+      "tag": "v3484-4-2-1796212011065",
+      "wallMs": 93388,
+      "nav": {
+        "duration": 26246.5,
+        "ttfb": 1643.7000000001863,
+        "domContentLoaded": 22833.799999999814
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 37074.2,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 22920.5
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 13058.6
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 12130
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 10529.3
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 10527.5
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 10527.2
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 9996.2
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 9995.3
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 9994.3
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 8321.9
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 8320
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 8229.4
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 8225.8
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 22920.5
+      },
+      "failed": 0
+    },
+    {
+      "limit": 4,
+      "tag": "v3484-4-3-1796212104605",
+      "wallMs": 84764,
+      "nav": {
+        "duration": 19868.400000000373,
+        "ttfb": 1385.800000000745,
+        "domContentLoaded": 15822.300000000745
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 34844.7,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 19110.6
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 12464.9
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 9779.7
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 9731.2
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 9730.2
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 9367.8
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 9367.4
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 9065.1
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 8948.2
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 8527.6
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 8071.2
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 6797.4
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 5900.8
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 19110.6
+      },
+      "failed": 0
+    },
+    {
+      "limit": 4,
+      "tag": "v3484-4-4-1796212189497",
+      "wallMs": 16149,
+      "nav": {
+        "duration": 8497.700000000186,
+        "ttfb": 1122.7999999998137,
+        "domContentLoaded": 8444.100000000559
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 7522.3,
+      "requests": [
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 3848
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 3554.1
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 3333.7
+        },
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 3105.4
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 2760.1
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 2639.3
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 2637.6
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 2424.8
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 1058.3
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 878.4
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 639.4
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 489.9
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 424.5
+        }
+      ],
+      "slowest": {
+        "path": "js/account.js",
+        "status": 200,
+        "ms": 3848
+      },
+      "failed": 0
+    },
+    {
+      "limit": 4,
+      "tag": "v3484-4-5-1796212205777",
+      "wallMs": 84126,
+      "nav": {
+        "duration": 19709.900000000373,
+        "ttfb": 1230.4000000003725,
+        "domContentLoaded": 16567.10000000056
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 34363.6,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 23257.1
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 13317.9
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 13314.1
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 11572.7
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 10008.9
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 9228
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 8554.2
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 8551.6
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 8014.3
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 7516.4
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 7372.8
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 4977.4
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 4936.6
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 23257.1
+      },
+      "failed": 0
+    },
+    {
+      "limit": 6,
+      "tag": "v3484-6-1-1796212290026",
+      "wallMs": 84707,
+      "nav": {
+        "duration": 26989.5,
+        "ttfb": 1667,
+        "domContentLoaded": 26527.599999999627
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 27672,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 22740.3
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 13487.4
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 13486.3
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 13485.7
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 12858.6
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 12854.3
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 11652.6
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 9259.2
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 9257.7
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 9245.7
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 9240.6
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 5572.5
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 5566.9
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 22740.3
+      },
+      "failed": 0
+    },
+    {
+      "limit": 6,
+      "tag": "v3484-6-2-1796212374876",
+      "wallMs": 79912,
+      "nav": {
+        "duration": 18294.300000000745,
+        "ttfb": 1361.6000000005588,
+        "domContentLoaded": 12009.100000000559
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 31558.1,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 26767.2
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 15331.3
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 15330
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 15329.9
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 15323
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 13559.6
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 12390
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 10664.7
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 10301.1
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 10300.4
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 9730.5
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 6503
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 6084
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 26767.2
+      },
+      "failed": 0
+    },
+    {
+      "limit": 6,
+      "tag": "v3484-6-3-1796212454913",
+      "wallMs": 105099,
+      "nav": {
+        "duration": 34251.300000000745,
+        "ttfb": 1793.5,
+        "domContentLoaded": 29298.700000000186
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 40800.1,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 28309.7
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 16818.5
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 13839.2
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 13836.5
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 13832.4
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 13704.1
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 13264
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 13263.1
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 13262.4
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 13258.4
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 13255.8
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 13143
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 12187.6
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 28309.7
+      },
+      "failed": 0
+    },
+    {
+      "limit": 6,
+      "tag": "v3484-6-4-1796212560133",
+      "wallMs": 92798,
+      "nav": {
+        "duration": 32998.199999999255,
+        "ttfb": 1102.5999999996275,
+        "domContentLoaded": 19940.699999999255
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 29738.7,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 26039.3
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 15573
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 14032
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 13065.5
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 13062.9
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 13059.3
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 11375.5
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 11375.4
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 11373.8
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 11373.4
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 9345
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 5734.8
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 5302.9
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 26039.3
+      },
+      "failed": 0
+    },
+    {
+      "limit": 6,
+      "tag": "v3484-6-5-1796212653068",
+      "wallMs": 72440,
+      "nav": {
+        "duration": 13883.699999999255,
+        "ttfb": 979.8999999994412,
+        "domContentLoaded": 8026.199999999255
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 28493.8,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 21533.7
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 13108
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 10122.4
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 10120.3
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 10119.8
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 10118.1
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 10112.1
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 10045.6
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 10045.3
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 8873.1
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 8871.1
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 8333.9
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 8327.9
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 21533.7
+      },
+      "failed": 0
+    },
+    {
+      "limit": 8,
+      "tag": "v3484-8-1-1796212725627",
+      "wallMs": 51689,
+      "nav": {
+        "duration": 33578.800000000745,
+        "ttfb": 1061.800000000745,
+        "domContentLoaded": 33512.700000000186
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 17969.9,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 17967.5
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 13435.9
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 12975.7
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 12903.7
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 12706.4
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 5493.8
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 2666.8
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 1252.8
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 1245
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 1049.1
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 969.7
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 517.7
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 279.8
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 17967.5
+      },
+      "failed": 0
+    },
+    {
+      "limit": 8,
+      "tag": "v3484-8-2-1796212777476",
+      "wallMs": 90238,
+      "nav": {
+        "duration": 31974.300000000745,
+        "ttfb": 1397,
+        "domContentLoaded": 17149.60000000056
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 28205.7,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 28194.2
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 19680.3
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 16771
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 16766.1
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 15376.1
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 15374
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 12831.3
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 12829.5
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 12828.9
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 12828
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 8526.5
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 8524.4
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 8520.3
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 28194.2
+      },
+      "failed": 0
+    },
+    {
+      "limit": 8,
+      "tag": "v3484-8-3-1796212867835",
+      "wallMs": 73624,
+      "nav": {
+        "duration": 20971.10000000056,
+        "ttfb": 996.7999999998137,
+        "domContentLoaded": 17153.10000000056
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 22607.3,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 21421.3
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 13184.1
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 9551.5
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 9550.3
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 9550.1
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 9546.1
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 9423.2
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 9422.8
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 9422.7
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 9422.1
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 9422
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 9421.9
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 9421.7
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 21421.3
+      },
+      "failed": 0
+    },
+    {
+      "limit": 8,
+      "tag": "v3484-8-4-1796212941596",
+      "wallMs": 88554,
+      "nav": {
+        "duration": 28881.099999999627,
+        "ttfb": 2579.2999999998137,
+        "domContentLoaded": 26983.199999999255
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 29639.2,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 27640.6
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 18349.5
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 14617.2
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 13089.2
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 13089
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 13088.2
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 12322.5
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 12321.2
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 11291.9
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 11291.4
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 11290.3
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 11287.6
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 11285.5
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 27640.6
+      },
+      "failed": 0
+    },
+    {
+      "limit": 8,
+      "tag": "v3484-8-5-1796213030292",
+      "wallMs": 85542,
+      "nav": {
+        "duration": 23332.099999999627,
+        "ttfb": 1267.699999999255,
+        "domContentLoaded": 20050.699999999255
+      },
+      "edgeIp": null,
+      "errors": [],
+      "total": 32161.1,
+      "requests": [
+        {
+          "path": "js/script.js",
+          "status": 200,
+          "ms": 31247.4
+        },
+        {
+          "path": "js/engine.js",
+          "status": 200,
+          "ms": 19308.7
+        },
+        {
+          "path": "js/games/lazy-loader.js",
+          "status": 200,
+          "ms": 15871.7
+        },
+        {
+          "path": "js/ui/panels.js",
+          "status": 200,
+          "ms": 15863.3
+        },
+        {
+          "path": "js/saves.js",
+          "status": 200,
+          "ms": 15853.8
+        },
+        {
+          "path": "js/lifecycle.js",
+          "status": 200,
+          "ms": 15850
+        },
+        {
+          "path": "js/gamekit.js",
+          "status": 200,
+          "ms": 15849.4
+        },
+        {
+          "path": "js/game-help.js",
+          "status": 200,
+          "ms": 15847.1
+        },
+        {
+          "path": "js/account.js",
+          "status": 200,
+          "ms": 15387.2
+        },
+        {
+          "path": "js/sw-register.js",
+          "status": 200,
+          "ms": 15385.1
+        },
+        {
+          "path": "css/style.css",
+          "status": 200,
+          "ms": 12852.7
+        },
+        {
+          "path": "js/media-cache.js",
+          "status": 200,
+          "ms": 12850.3
+        },
+        {
+          "path": "js/minigames.js",
+          "status": 200,
+          "ms": 12842.8
+        }
+      ],
+      "slowest": {
+        "path": "js/script.js",
+        "status": 200,
+        "ms": 31247.4
+      },
+      "failed": 0
+    }
+  ]
+}
