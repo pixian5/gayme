@@ -42,6 +42,7 @@ WARNING | QEMU main loop exits abnormally with code 1
 | `-no-direct-adb` + 先起 adb server | 仍 offline |
 | 重建 AVD 到 `/tmp` | 解决镜像锁，未解决 adb offline |
 | `-prop persist.sys.usb.config=adb -prop sys.usb.config=adb -prop ro.adb.secure=0` | `Boot completed in 217103 ms`，仍 offline |
+| `-wipe-data` 清数据冷启动，等 10 分钟 | `Boot completed in 367558 ms`，`adbd` 仍不可达，`adb` 仍 offline |
 | Mac ARM64 备选（Hypervisor.Framework） | `HV_DENIED`：`failed to initialize HVF: Invalid argument`，本机也跑不了；未改用桌面 UA 冒充 |
 
 结论：无 KVM 的 TCG 环境可以 boot，但当前 emulator 37.3.10 / platform-tools 37.0.3 组合下 adb 直连未建立；Mac ARM64 模拟器又被沙箱拒绝 HVF。Android 模拟器冒烟 **0 项执行**，不再用 Playwright Android UA 或桌面 Chromium 冒充。
