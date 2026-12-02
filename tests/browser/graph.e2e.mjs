@@ -63,26 +63,33 @@ test(`全图运行时走查（${engineName}，441 节点）`, { timeout: 300_000
   assert.ok(ids.length > 400, `剧本节点数异常（${ids.length}）`);
   console.log(`[graph] ${engineName} 走查 ${ids.length} 节点…`);
 
-  // 节点间清理：取消全部生命周期（GameKit 浮层）+ 移除漏网层/选项/视角按钮
-  const CLEANUP = `(() => {
-    window.GameLifecycle?.cancelAll();
-    document.querySelectorAll("#game > div, #game > button").forEach((el) => {
-      const id = el.id || "";
-      if (id.endsWith("-layer") && !["bg-layer", "char-layer", "clue-layer"].includes(id)) el.remove();
-      else if (id === "perspective-btn" || id === "loop-hint") el.remove();
-    });
-    const ch = document.getElementById("choices");
-    if (ch && !ch.classList.contains("hidden")) { ch.classList.add("hidden"); ch.innerHTML = ""; }
-  })()`;
+  // 节点间清理：取消全部生命周期（GameKit 浮层）+ 移除漏网层/选项/视角按钮。
+  // v3.4.82：用函数而不是字符串传给 page.evaluate。CSP 为 script-src 'self'，
+  // Playwright 的字符串求值在部分浏览器路径会走 eval，曾被误报成玩法 pageerror；
+  // 函数形式仍是在页面内执行同一段清理，但不触发 CSP 的 eval 分支。
+  const cleanupAndGoto = async (id) => {
+    await page.evaluate((nodeId) => {
+      window.GameLifecycle?.cancelAll();
+      document.querySelectorAll("#game > div, #game > button").forEach((el) => {
+        const layerId = el.id || "";
+        if (layerId.endsWith("-layer") && !["bg-layer", "char-layer", "clue-layer"].includes(layerId)) el.remove();
+        else if (layerId === "perspective-btn" || layerId === "loop-hint") el.remove();
+      });
+      const ch = document.getElementById("choices");
+      if (ch && !ch.classList.contains("hidden")) { ch.classList.add("hidden"); ch.innerHTML = ""; }
+      window.__game.gotoNode(nodeId);
+    }, id);
+  };
 
   const bad = [];
   const t0 = Date.now();
   for (let i = 0; i < ids.length; i++) {
     const id = ids[i];
     const errs0 = errors.length;
-    await page.evaluate(`${CLEANUP}; window.__game.gotoNode(${JSON.stringify(id)});`);
-    // v3.4.52：浮层挂载可能晚于 60ms（负载高时 rAF/定时器排队），改为等「出现视觉反馈」而不是死等固定时长
-    await page.waitForFunction(`(() => {
+    await cleanupAndGoto(id);
+    // v3.4.52：浮层挂载可能晚于 60ms（负载高时 rAF/定时器排队），改为等「出现视觉反馈」而不是死等固定时长。
+    // v3.4.82：同样改为函数形式，避免 Playwright 字符串求值在 CSP 下产生假 pageerror。
+    await page.waitForFunction(() => {
       // id 或 class 以 -layer 结尾（dream/部分早期玩法只有 class）+ 基础迷你游戏 .mg-overlay
       const hasLayer = [...document.querySelectorAll("#game [id$='-layer'], #game [class$='-layer'], #game .mg-overlay")]
         .some((e) => !["bg-layer", "char-layer", "clue-layer"].includes(e.id || e.className));
@@ -90,15 +97,15 @@ test(`全图运行时走查（${engineName}，441 节点）`, { timeout: 300_000
       const choices = !document.getElementById("choices").classList.contains("hidden");
       const ending = !document.getElementById("ending-screen").classList.contains("hidden");
       return hasLayer || dialog || choices || ending;
-    })()`, null, { timeout: 1200 }).catch(() => {});
-    const visual = await page.evaluate(`(() => {
+    }, null, { timeout: 1200 }).catch(() => {});
+    const visual = await page.evaluate(() => {
       const hasLayer = [...document.querySelectorAll("#game [id$='-layer'], #game [class$='-layer'], #game .mg-overlay")]
         .some((e) => !["bg-layer", "char-layer", "clue-layer"].includes(e.id || e.className));
       const dialog = !document.getElementById("dialog-box").classList.contains("hidden");
       const choices = !document.getElementById("choices").classList.contains("hidden");
       const ending = !document.getElementById("ending-screen").classList.contains("hidden");
       return hasLayer || dialog || choices || ending;
-    })()`);
+    });
     const newErrs = errors.length - errs0;
     if (newErrs > 0) bad.push({ id, kind: "console", detail: errors.slice(errs0).join(" | ").slice(0, 300) });
     else if (!visual) bad.push({ id, kind: "no-visual", detail: "无浮层/对话框/选项/结局任何视觉反馈" });

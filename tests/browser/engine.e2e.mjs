@@ -133,10 +133,16 @@ test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () 
   for (const [file, list] of Object.entries(samples)) {
     for (const [type, nodeId] of list) {
       await page.evaluate((n) => { window.__game.newGame(); window.__game.gotoNode(n); }, nodeId);
-      await page.waitForTimeout(120);
-      const mounted = await page.evaluate(() =>
-        [...document.querySelectorAll("#game [id$='-layer']")]
-          .some((e) => !["bg-layer", "char-layer", "clue-layer"].includes(e.id)));
+      // v3.4.82：玩法模块改为动态 import，首帧不再是同步挂载；等待到浮层出现，避免把
+      // “模块还在传输”误判为玩法损坏。仍然是真实浏览器内的运行时断言，不是放宽玩法正确性。
+      let mounted = false;
+      try {
+        await page.waitForFunction(() =>
+          [...document.querySelectorAll("#game [id$='-layer']")]
+            .some((e) => !["bg-layer", "char-layer", "clue-layer"].includes(e.id)),
+        null, { timeout: 5000 });
+        mounted = true;
+      } catch (_) { mounted = false; }
       assert.ok(mounted, `${file} 玩法 ${type}（${nodeId}）浮层未挂载`);
     }
   }

@@ -247,6 +247,9 @@
            CG/立绘 URL 增加 ?v=3.4.73 绕过 immutable 缓存，页面媒体缓存仓升到 v2
    v3.4.81：旧档兼容进常规门禁——四份历史旧档接入 npm test，断档即红；
            SW 更新条显示目标版本并加「稍后」；4G/后台 30s 联合复跑脚本（无玩法改动）
+   v3.4.82：首屏传输拆分——8 个 js/games/* 与 games.css 移出首屏，进入玩法节点时按需 import；
+            GameKit 先注册占位 handler，engine 的通用分发与 triage/wall/proofread 分支零改动；
+            SW 核心层保留全部玩法 chunk，离线仍可切任一玩法（无玩法/剧情/数值改动）
    v3.4.80：存档兼容与更新提示——v3.4.70/73/76/78 四份旧档在 3.4.80 继续游戏与槽位读档
            均不丢进度（4/4、28 项断言）；SW 更新改为常驻「有新版本，刷新后生效」刷新条，
            回前台也探一次；4G 1.6Mbps/RTT150 线上首屏 4.69s，未触发 8s 内联阈值
@@ -337,10 +340,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.81";
+  const GAME_VERSION = "3.4.82";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.82", note: "首屏传输拆分：8 个 games/* 与 games.css 改为进入玩法时按需 import；GameKit 占位 handler 零改引擎分发；SW 保留全部玩法 chunk，离线可切任一玩法（无玩法改动）" },
     { ver: "3.4.81", note: "旧档兼容接入 npm test 常规门禁；SW 更新条显示目标版本并增加「稍后」；新增 4G 首屏与后台 30s 恢复的联合复跑脚本（无玩法改动）" },
     { ver: "3.4.80", note: "存档兼容与更新提示：v3.4.70/73/76/78 四份旧档均可继续游戏与槽位读档，不丢进度；SW 更新改为常驻「有新版本」刷新条，回前台也探一次；4G 1.6Mbps/RTT150 线上首屏 4.69s，未触发 8s 内联阈值（无玩法改动）" },
     { ver: "3.4.79", note: "弱网/后台验收收口：从后台回前台自动恢复被挂起的 BGM 与 AudioContext；新增 CDP 弱网/后台近似测试与 Android --dry-run 模板（无玩法改动）" },

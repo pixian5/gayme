@@ -1,0 +1,139 @@
+{
+  "generatedAt": "2026-12-02T09:32:56.764Z",
+  "base": "http://127.0.0.1:8101/",
+  "interactiveMs": 501,
+  "scope": "同源 JS/CSS，导航到标题屏可交互，SW 屏蔽 + HTTP 缓存禁用，按 pathname 去重",
+  "files": [
+    {
+      "path": "/css/games.css",
+      "transferSize": 30874,
+      "encodedBodySize": 30574,
+      "initiatorType": "link"
+    },
+    {
+      "path": "/css/style.css",
+      "transferSize": 12348,
+      "encodedBodySize": 12048,
+      "initiatorType": "link"
+    },
+    {
+      "path": "/js/account.js",
+      "transferSize": 18596,
+      "encodedBodySize": 18296,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/engine.js",
+      "transferSize": 58236,
+      "encodedBodySize": 57936,
+      "initiatorType": "link"
+    },
+    {
+      "path": "/js/game-help.js",
+      "transferSize": 7173,
+      "encodedBodySize": 6873,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/gamekit.js",
+      "transferSize": 6755,
+      "encodedBodySize": 6455,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/games/afterword.js",
+      "transferSize": 5184,
+      "encodedBodySize": 4884,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/games/craft.js",
+      "transferSize": 10179,
+      "encodedBodySize": 9879,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/games/direct.js",
+      "transferSize": 12235,
+      "encodedBodySize": 11935,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/games/imagery.js",
+      "transferSize": 14982,
+      "encodedBodySize": 14682,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/games/mechanism.js",
+      "transferSize": 18194,
+      "encodedBodySize": 17894,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/games/nature.js",
+      "transferSize": 18414,
+      "encodedBodySize": 18114,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/games/perception.js",
+      "transferSize": 16808,
+      "encodedBodySize": 16508,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/games/senses.js",
+      "transferSize": 9876,
+      "encodedBodySize": 9576,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/lifecycle.js",
+      "transferSize": 785,
+      "encodedBodySize": 485,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/media-cache.js",
+      "transferSize": 2752,
+      "encodedBodySize": 2452,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/minigames.js",
+      "transferSize": 5937,
+      "encodedBodySize": 5637,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/saves.js",
+      "transferSize": 16492,
+      "encodedBodySize": 16192,
+      "initiatorType": "link"
+    },
+    {
+      "path": "/js/script.js",
+      "transferSize": 110836,
+      "encodedBodySize": 110536,
+      "initiatorType": "link"
+    },
+    {
+      "path": "/js/sw-register.js",
+      "transferSize": 3179,
+      "encodedBodySize": 2879,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/ui/panels.js",
+      "transferSize": 15836,
+      "encodedBodySize": 15536,
+      "initiatorType": "script"
+    }
+  ],
+  "jsCssRequests": 21,
+  "jsCssTransferBytes": 395671,
+  "jsCssEncodedBytes": 389371,
+  "jsCssTransferKB": 386.4,
+  "jsCssEncodedKB": 380.2
+}

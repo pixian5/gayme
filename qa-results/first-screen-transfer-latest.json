@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-02T09:32:59.506Z",
+  "base": "http://127.0.0.1:8100/",
+  "interactiveMs": 607,
+  "scope": "同源 JS/CSS，导航到标题屏可交互，SW 屏蔽 + HTTP 缓存禁用，按 pathname 去重",
+  "files": [
+    {
+      "path": "/css/style.css",
+      "transferSize": 12348,
+      "encodedBodySize": 12048,
+      "initiatorType": "link"
+    },
+    {
+      "path": "/js/account.js",
+      "transferSize": 18596,
+      "encodedBodySize": 18296,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/engine.js",
+      "transferSize": 58413,
+      "encodedBodySize": 58113,
+      "initiatorType": "link"
+    },
+    {
+      "path": "/js/game-help.js",
+      "transferSize": 7173,
+      "encodedBodySize": 6873,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/gamekit.js",
+      "transferSize": 6755,
+      "encodedBodySize": 6455,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/games/lazy-loader.js",
+      "transferSize": 2802,
+      "encodedBodySize": 2502,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/lifecycle.js",
+      "transferSize": 785,
+      "encodedBodySize": 485,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/media-cache.js",
+      "transferSize": 2752,
+      "encodedBodySize": 2452,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/minigames.js",
+      "transferSize": 5937,
+      "encodedBodySize": 5637,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/saves.js",
+      "transferSize": 16492,
+      "encodedBodySize": 16192,
+      "initiatorType": "link"
+    },
+    {
+      "path": "/js/script.js",
+      "transferSize": 110836,
+      "encodedBodySize": 110536,
+      "initiatorType": "link"
+    },
+    {
+      "path": "/js/sw-register.js",
+      "transferSize": 3179,
+      "encodedBodySize": 2879,
+      "initiatorType": "script"
+    },
+    {
+      "path": "/js/ui/panels.js",
+      "transferSize": 15836,
+      "encodedBodySize": 15536,
+      "initiatorType": "script"
+    }
+  ],
+  "jsCssRequests": 13,
+  "jsCssTransferBytes": 261904,
+  "jsCssEncodedBytes": 258004,
+  "jsCssTransferKB": 255.8,
+  "jsCssEncodedKB": 252
+}

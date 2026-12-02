@@ -33,7 +33,7 @@ test("版本号在 VERSION / index.html / package.json 三处一致", () => {
   assert.equal(changelogHead[1], version, `更新日志首条 v${changelogHead[1]} 与 VERSION(${version}) 不一致——bump 后请在 GAME_CHANGELOG 追加`);
 });
 
-test("js 目录下所有脚本都在 index.html 中加载，且 engine.js 最后加载", () => {
+test("js 目录下所有脚本要么首屏加载、要么由 lazy-loader 按需加载，且 engine.js 最后加载", () => {
   // v3.3.0：支持 <script src> 与 <script defer src>（defer 化后属性顺序变化）
   const loaded = [...html.matchAll(/<script[^>]*src="([^"?]+)/g)].map(match => match[1]);
   const rootFiles = fs.readdirSync(new URL("../js", import.meta.url))
@@ -43,9 +43,15 @@ test("js 目录下所有脚本都在 index.html 中加载，且 engine.js 最后
     .filter(name => name.endsWith(".js"))
     .map(name => `js/games/${name}`);
 
-  for (const file of [...rootFiles, ...gameFiles]) {
+  const lazyLoader = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  for (const file of rootFiles) {
     assert.ok(loaded.includes(file), `${file} 未在 index.html 中加载`);
   }
+  for (const file of gameFiles) {
+    // v3.4.82：玩法模块可以不在首屏 <script> 里，但必须由 lazy-loader 明确引用
+    assert.ok(loaded.includes(file) || lazyLoader.includes(`"${file}"`), `${file} 既未首屏加载，也不在 lazy-loader 清单`);
+  }
+  assert.ok(loaded.includes("js/games/lazy-loader.js"), "lazy-loader 未在 index.html 中加载");
   assert.equal(loaded[loaded.length - 1], "js/engine.js", "engine.js 必须最后加载");
 });
 

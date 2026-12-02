@@ -125,10 +125,46 @@ test("离线端到端（SW + 媒体缓存）", async () => {
       blob: await MediaCache.cachedUrl("assets/cg/cg_meet_shiyu.webp"),
     }));
 
+    /* ---------- 阶段四：离线连切三个按需玩法（v3.4.82） ---------- */
+    // 这三个模块首屏未加载；断网后由 SW 预缓存提供，验证 import() 与 games.css 都能离线落地。
+    const lazyCases = [
+      { type: "origami", module: "craft" },
+      { type: "astronomy", module: "nature" },
+      { type: "tarot", module: "perception" },
+    ];
+    const lazyResults = [];
+    for (const item of lazyCases) {
+      const nodeId = await page.evaluate((type) =>
+        Object.keys(SCRIPT).find((id) => SCRIPT[id] && SCRIPT[id][type] !== undefined), item.type);
+      assert.ok(nodeId, `${item.type} 没有剧情节点入口`);
+      await page.evaluate((id) => window.__game.gotoNode(id), nodeId);
+      let mounted = true;
+      try {
+        await page.waitForFunction((type) => {
+          const layer = document.getElementById(`${type}-layer`);
+          return !!layer && layer.getBoundingClientRect().width > 0;
+        }, item.type, { timeout: 10000 });
+      } catch (_) { mounted = false; }
+      const state = await page.evaluate(({ type, module }) => ({
+        mounted: (() => {
+          const layer = document.getElementById(`${type}-layer`);
+          return !!layer && layer.getBoundingClientRect().width > 0;
+        })(),
+        moduleLoaded: window.__GAME_LAZY__?.loaded?.has(module) || false,
+        gamesCss: !!document.querySelector('link[data-games-css="1"]'),
+      }), item);
+      lazyResults.push({ ...item, nodeId, ...state });
+      await page.evaluate(() => window.GameLifecycle?.cancelAll());
+      await page.waitForTimeout(120);
+    }
+    const lazyPassed = lazyResults.filter((r) => r.mounted && r.moduleLoaded && r.gamesCss).length;
+    console.log("LAZY_OFFLINE " + JSON.stringify({ passed: lazyPassed, total: lazyCases.length, lazyResults }));
+
     await ctx.setOffline(false);
     const pass = boot.controlled && portrait.imgOk + portrait.svgCount > 0
-      && (!cg.has || (cg.complete && cg.w > 0)) && mc.size >= 3 && !!mc.blob;
-    console.log(JSON.stringify({ boot, portrait, cg, mc, pageErrors }, null, 1));
+      && (!cg.has || (cg.complete && cg.w > 0)) && mc.size >= 3 && !!mc.blob
+      && lazyPassed === lazyCases.length;
+    console.log(JSON.stringify({ boot, portrait, cg, mc, lazyPassed, pageErrors }, null, 1));
     assert.ok(pass, "离线链路验证失败（见上方明细）");
     console.log("离线端到端：通过（SW 启动 / 立绘 / CG blob / 缓存可读）");
   } finally {

@@ -6,7 +6,8 @@
  *
  * 固定网络：下行 1.6Mbps / 上行 750kbps / RTT 150ms，禁用 HTTP 缓存；
  * 冷启动阶段 block Service Worker，保证不是旧缓存假快。
- * 阈值：4G 可交互中位数 > 5500ms，或后台 30s 回前台恢复 > 2000ms，退出码 1。
+ * 阈值（v3.4.82 收紧）：4G 可交互 5 次 P50 > 4500ms 或 P95 > 5200ms，
+ * 或后台 30s 回前台恢复 > 2000ms，退出码 1；P95 超限时列出最慢 3 个请求。
  * 输出：qa-results/4g-background-latest.json + 4g-background-<时间>.json
  */
 import fs from "node:fs";
@@ -15,9 +16,10 @@ import { chromium } from "playwright";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const BASE = process.env.BASE_URL || "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/";
-const COLD_RUNS = Number(process.env.RUNS || 3);
+const COLD_RUNS = Number(process.env.RUNS || 5);
 const BG_WAIT_MS = Number(process.env.BG_WAIT_MS || 30000);
-const COLD_THRESHOLD_MS = 5500;
+const COLD_P50_MS = 4500;
+const COLD_P95_MS = 5200;
 const BG_THRESHOLD_MS = 2000;
 const DOWN = (1.6 * 1024 * 1024) / 8;
 const UP = (750 * 1024) / 8;
@@ -38,6 +40,20 @@ async function set4G(cdp) {
     uploadThroughput: UP,
     connectionType: "cellular4g",
   });
+}
+
+async function collectResources(page) {
+  return page.evaluate(() => performance.getEntriesByType("resource")
+    .filter((entry) => entry.duration > 0)
+    .map((entry) => {
+      const url = new URL(entry.name);
+      return {
+        path: url.pathname,
+        durationMs: Math.round(entry.duration),
+        transferBytes: entry.transferSize || 0,
+        initiatorType: entry.initiatorType,
+      };
+    }));
 }
 
 async function waitInteractive(page) {
@@ -138,13 +154,32 @@ async function coldStartRuns(browser) {
       error = String(e).slice(0, 300);
     }
     const interactiveMs = Date.now() - startedAt;
-    runs.push({ run: i, interactiveMs, error });
+    const resources = await collectResources(page).catch(() => []);
+    runs.push({ run: i, interactiveMs, resources, error });
     console.log(`COLD ${i}/${COLD_RUNS} ${interactiveMs}ms${error ? " ERROR " + error : ""}`);
     await context.close();
   }
   const values = runs.filter((r) => !r.error).map((r) => r.interactiveMs).sort((a, b) => a - b);
-  const medianMs = values.length ? values[Math.floor(values.length / 2)] : null;
-  return { runs, medianMs, passed: medianMs !== null && medianMs <= COLD_THRESHOLD_MS };
+  const percentile = (p) => {
+    if (!values.length) return null;
+    const idx = (values.length - 1) * p;
+    const lo = Math.floor(idx);
+    const hi = Math.ceil(idx);
+    return Math.round(values[lo] + (values[hi] - values[lo]) * (idx - lo));
+  };
+  const p50Ms = percentile(0.5);
+  const p95Ms = percentile(0.95);
+  const passed = p50Ms !== null && p50Ms <= COLD_P50_MS && p95Ms <= COLD_P95_MS;
+  // P95 超限时给出最慢的 3 个不同请求（按 path 取各轮最大耗时），定位到底慢在哪。
+  const byPath = new Map();
+  for (const run of runs) {
+    for (const res of run.resources || []) {
+      const old = byPath.get(res.path);
+      if (!old || res.durationMs > old.durationMs) byPath.set(res.path, { ...res, run: run.run });
+    }
+  }
+  const slowest = [...byPath.values()].sort((a, b) => b.durationMs - a.durationMs).slice(0, 3);
+  return { runs, p50Ms, p95Ms, slowest, passed };
 }
 
 async function backgroundRecovery(browser) {
@@ -237,7 +272,7 @@ const summary = {
   generatedAt: new Date().toISOString(),
   base: BASE,
   network: { downMbps: 1.6, upKbps: 750, rttMs: RTT, cache: "disabled", coldStartServiceWorkers: "blocked" },
-  thresholds: { coldStartInteractiveMs: COLD_THRESHOLD_MS, backgroundRecoveryMs: BG_THRESHOLD_MS },
+  thresholds: { coldStartP50Ms: COLD_P50_MS, coldStartP95Ms: COLD_P95_MS, backgroundRecoveryMs: BG_THRESHOLD_MS },
   coldStart,
   background,
   passed,
@@ -245,10 +280,12 @@ const summary = {
 fs.writeFileSync(path.join(ROOT, "qa-results", "4g-background-latest.json"), JSON.stringify(summary, null, 2) + "\n");
 fs.writeFileSync(path.join(ROOT, "qa-results", `4g-background-${STAMP}.json`), JSON.stringify(summary, null, 2) + "\n");
 console.log("SUMMARY " + JSON.stringify({
-  coldMedianMs: coldStart.medianMs,
+  coldP50Ms: coldStart.p50Ms,
+  coldP95Ms: coldStart.p95Ms,
   coldPassed: coldStart.passed,
   backgroundRecoveryMs: background.recoveryMs,
   backgroundPassed: background.passed,
   passed,
 }));
+if (!coldStart.passed) console.log("SLOWEST " + JSON.stringify(coldStart.slowest));
 process.exit(passed ? 0 : 1);
