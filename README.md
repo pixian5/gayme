@@ -155,7 +155,7 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 **v3.4.93（2026-12-03 05:15 上线）**：**离线与 SW 更新收口**——
 新 SW 安装后停在 `waiting`，页面提示目标版本；点「刷新」先发 `SKIP_WAITING`，收到 `controllerchange` 才刷新，5 秒兜底；首次安装不误报。`activate` 删除旧 `sakura-v*` 核心仓、保留 `sakura-media`；静态资源 404/410/5xx 按路径 `ignoreSearch` 回退，导航 5xx/断网回退 index，连 index 都没有时返回可见离线页（不再白屏）；CDN 构建的 4 个跨源 bundle 由 SW 从 Cache Storage 回放（只放行 `PRECACHE` 里真实路径）；`/api/` 与媒体仍不拦截。
 17 条玩法路由覆盖 8 个动态 chunk，SRI 4/4（8 标签）不变；动态 `import()` 按规范不受 SRI 保护，靠 CSP `script-src 'self'` 同源约束。懒加载器新增 `securitypolicyviolation` 记录，被 CSP 拦的 chunk 必须 reject 并提示具体指令（实测 `script-src-elem`）。
-**离线 4/4、SW 更新 3/3、17 路由 17/17、SRI 4/4、CSP 负例 2/2**；`npm test` **77/77**、19 组回归 **19/19**、`verify_release` **20/20**、CDS 4/4、部署 3/3；`/VERSION=3.4.93`、health 3.4.93/database ok、`sw.js=sakura-v3.4.93`。
+**离线 4/4、SW 更新 3/3、17 路由 17/17、SRI 4/4、CSP 负例 2/2**；`npm test` **77/77**、19 组回归 **19/19**、`verify_release` **20/20**、CDS 4/4、jsDelivr 探测 **18/18**（TTFB 中位 807.2ms）；线上真实断网 8 个 CDN 响应来自 SW、console error 0；`/VERSION=3.4.93`、health 3.4.93/database ok、`sw.js=sakura-v3.4.93`。
 发布：源码 `0acb3f1`、构建 `13e0a56`、指纹 `3.4.93-8db33b71`；默认源仍 jsDelivr，不做自动 fallback。
 专项报告：[v3.4.93 离线与 SW 更新](docs/20261203-0515-v3.4.93-离线与SW更新-Doubao.md)、
 [当前开发进度](docs/20261203-0515-当前开发进度-Doubao.md)、

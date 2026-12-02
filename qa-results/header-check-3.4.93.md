@@ -1,7 +1,7 @@
 # 缓存头与安全头检查 3.4.93
 
 - 主站：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech
-- jsDelivr commit：`4f54eac`
+- jsDelivr commit：`0acb3f1`
 - 可控头：6/6 通过；平台限制：7 项（缺失 7）
 - 结论：pass
 

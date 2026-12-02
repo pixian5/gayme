@@ -1,8 +1,8 @@
 {
   "version": "3.4.93",
-  "generatedAt": "2026-12-02T22:08:18.674Z",
+  "generatedAt": "2026-12-02T22:13:04.549Z",
   "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
-  "commit": "4f54eac",
+  "commit": "0acb3f1",
   "policy": "controllable headers + SRI + CSP missing => fail; platform missing => warn only; --warn-only never blocks release",
   "result": "pass",
   "controllable": {
@@ -116,14 +116,14 @@
         "side": "jsDelivr",
         "kind": "html",
         "label": "index.html",
-        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/index.html",
+        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/index.html",
         "header": "cache-control",
         "check": "no-cache",
         "owner": "platform",
         "status": 301,
         "actual": "public, max-age=604800",
         "state": "missing",
-        "finalUrl": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/index.html",
+        "finalUrl": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/index.html",
         "error": null
       },
       {
@@ -131,14 +131,14 @@
         "side": "jsDelivr",
         "kind": "html",
         "label": "index.html",
-        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/index.html",
+        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/index.html",
         "header": "content-security-policy",
         "check": "present",
         "owner": "platform",
         "status": 301,
         "actual": "",
         "state": "missing",
-        "finalUrl": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/index.html",
+        "finalUrl": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/index.html",
         "error": null
       },
       {
@@ -146,14 +146,14 @@
         "side": "jsDelivr",
         "kind": "js",
         "label": "app.chunk0.js",
-        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/app.chunk0.js",
+        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/js/app.chunk0.js",
         "header": "cache-control",
         "check": "immutable",
         "owner": "platform",
         "status": 200,
         "actual": "public, max-age=604800, s-maxage=43200",
         "state": "missing",
-        "finalUrl": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/app.chunk0.js",
+        "finalUrl": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/js/app.chunk0.js",
         "error": null
       },
       {
@@ -161,14 +161,14 @@
         "side": "jsDelivr",
         "kind": "css",
         "label": "style.css",
-        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/css/style.css",
+        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/css/style.css",
         "header": "cache-control",
         "check": "immutable",
         "owner": "platform",
         "status": 200,
         "actual": "public, max-age=604800, s-maxage=43200",
         "state": "missing",
-        "finalUrl": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/css/style.css",
+        "finalUrl": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/css/style.css",
         "error": null
       },
       {
