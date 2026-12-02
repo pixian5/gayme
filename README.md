@@ -3,9 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.84**（内部技术测试版）
+- 当前版本：**v3.4.85**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
-- 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor/app 两包），仓库内保留构建后的 `index.html` 与包，运行时无需构建；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+- 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor + 3 个 app chunk，全部 minify），
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.85 起首屏 JS 走 jsDelivr（`@550927e`），HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -146,6 +147,23 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 直连域名是 `<user>-<space>.static.hf.space`（注意多一层 `.static`，
   `author-name.hf.space` 会 404）
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
+
+## 【当前开发进度】
+
+**v3.4.85（2026-12-02 23:00 上线）**：**静态源 A/B + app 拆 3 chunk**——
+同一份 v3.4.84 app 包从 Instabox / GitHub Pages / jsDelivr 各拉 5 次（4G 1.6Mbps/RTT150、
+新连接、不缓存）：下载速率中位 **14.2 / 29.8 / 69.4KB/s**，jsDelivr 是 Instabox 的 **4.89 倍**，
+超过 3 倍门槛，**静态 JS 切 jsDelivr**（HTML 与 `/api` 仍留 Instabox）。
+app 拆成 3 个 chunk（br 本地 45,650 / 41,548 / 21,435B；jsDelivr 实测 57,077 / 51,170 / 25,922B），
+全部 ≤60KB；vendor 独立（实测 46,809B）；首屏关键请求 **5**（HTML + vendor + 3 chunk），`maxParallel=4`。
+构建改用 esbuild minify，`build-manifest.json` 记录 raw/br 体积；CSP 放行 jsDelivr，SW 预缓存跨域 chunk。
+冷启 5 次 `4953 / 4107 / 3737 / 4931 / 3199ms`，**P50 4107ms、P95 4949ms**，达到 4.5s/5.2s；
+较 v3.4.84 的 P95 32101ms 下降 **84.6%**。17 组回归 exit 0、`npm test` **77/77**、
+`verify_release.sh` **20/20**、live-check **6/6**；`/VERSION=3.4.85`、health 3.4.85/database ok、
+`sw.js=sakura-v3.4.85`。
+专项报告：[v3.4.85 静态源 A/B 与 chunk 拆分](docs/20261202-2305-v3.4.85-静态源AB与chunk拆分-Doubao.md)、
+[当前开发进度](docs/20261202-2305-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261202-2305-下一步待实现-Doubao.md)。
 
 ## 【当前开发进度】
 
@@ -716,12 +734,11 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.4.82，2026-12-02 18:06）**：**已上线**；线上 `verify_release.sh` 20/20、live-check 6/6。
-首屏玩法按需加载：同口径 JS **344.2KB → 243.7KB**、请求 **21 → 13**，线上 JS 245.1KB；
-SW 保留全部玩法 chunk，断网连切三玩法 **3/3**。4G 稳定组 5 次 P50 **3840ms** / P95 **4442ms**，
-后台 **5ms**；部署后首组冷启动 P95 8519ms 已保留，最慢 script/game-help/gamekit，不写成首访全稳。
-15 组核心回归全绿、`npm test` **77/77**、441 节点 0 坏节点。iPhone 仍锁屏 **0/11**，
-Android 真机 **0/8**（无 KVM、adb offline），不冒充真机。
+**当前状态（v3.4.85，2026-12-02 23:00）**：**已上线并完成线上验收**；`verify_release.sh` **20/20**、
+live-check **6/6**、`/VERSION=3.4.85`、health 3.4.85/database ok、`sw.js=sakura-v3.4.85`。
+首屏静态 JS 切 jsDelivr，app 拆 3 chunk，首屏关键请求 **5**；冷启 5 次 P50 **4107ms** / P95 **4949ms**，
+较 v3.4.84 的 P95 32101ms 下降 **84.6%**，达到 4.5s/5.2s。17 组回归全绿、`npm test` **77/77**。
+iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），不冒充真机。
 
 **当前阶段：内部技术测试。** 只验证稳定性、数据安全、离线/弱网、部署回滚、兼容性与异常输入；
 不提供公开下载或对外入口。`LICENSE` / `NOTICE` 仅作为仓库文档。tag `v3.4.74` 只作版本快照，不代表发行。
