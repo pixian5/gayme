@@ -256,6 +256,8 @@ def main():
         json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    # v3.4.92：构建产物换文件后必须重算 SRI；放在最后，保证 hash 覆盖的是刚写出的 bundle。
+    subprocess.run(["node", str(ROOT / "tools/gen_sri.mjs")], cwd=ROOT, check=True)
     # 旧 v3.4.84 单包不再发布，避免被指纹和部署带回去
     (ROOT / "js/app.bundle.js").unlink(missing_ok=True)
 

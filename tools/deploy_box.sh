@@ -38,7 +38,7 @@ if [ -f "$SRC/tools/box_backup.sh" ]; then
   sudo -n bash "$SRC/tools/box_backup.sh" --backup-only --quiet
 fi
 # 站点根只放运行文件（与 tools/box_cron_deploy.sh 的 EX 保持一致；--delete-excluded 会清掉线上已有的非运行文件）
-sudo -n rsync -a --checksum --delete --delete-excluded --exclude .git --exclude .DS_Store --exclude .github --exclude .githooks --exclude .gitignore --exclude .nojekyll --exclude docs --exclude tests --exclude tools --exclude 经验 --exclude 会话备份 --exclude .workbuddy --exclude qa-results --exclude server --exclude scripts --exclude dist --exclude package.json --exclude package-lock.json --exclude README.md --exclude 文档索引.md "$SRC/" "$WEB/"
+sudo -n rsync -a --checksum --delete --delete-excluded --exclude .git --exclude .DS_Store --exclude .github --exclude .githooks --exclude .gitignore --exclude .nojekyll --exclude docs --exclude tests --exclude tools --exclude 经验 --exclude 会话备份 --exclude .workbuddy --exclude qa-results --exclude server --exclude scripts --exclude dist --exclude package.json --exclude package-lock.json --exclude README.md --exclude 文档索引.md --exclude integrity.json "$SRC/" "$WEB/"
 echo "SYNCED_FROM=$SRC"
 # 账号服务代码同步到非公开目录，并重启容器；站点根不能出现 server/ 源码
 ACCOUNT_APP=/data/home/gayme-account/app

@@ -593,7 +593,26 @@ test("持续集成跑的是全部测试套件（v3.4.56 契约）", () => {
   assert.equal(headerWarn.status, 0, "平台限制只能告警");
   assert.match(headerWarn.stdout, /platform_missing=1 exit=0/);
 
-  console.log("CDN_GATES 15/15：4 个发布负例 + 3 个部署负例 + 2 个探测告警干跑 + story 无首图 + 趋势缺日期 + 跨浏览器缺一家 + 缓存头缺失告警 + 可控头缺失失败 + 平台限制告警均符合预期");
+  // v3.4.92：SRI / CSP 三条负例。缺 integrity、哈希篡改、CSP 缺指令都必须 exit 1。
+  const sriMissing = spawnSync("node", ["tools/check_headers.mjs", "--selftest-sri-missing"], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+  });
+  assert.equal(sriMissing.status, 1, "外链缺 integrity 必须失败");
+  assert.match(sriMissing.stdout, /sri_missing=1/);
+
+  const sriTampered = spawnSync("node", ["tools/check_headers.mjs", "--selftest-sri-tampered"], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+  });
+  assert.equal(sriTampered.status, 1, "SRI 哈希篡改必须失败");
+  assert.match(sriTampered.stdout, /sri_tampered=1/);
+
+  const cspMissing = spawnSync("node", ["tools/check_headers.mjs", "--selftest-csp-missing"], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+  });
+  assert.equal(cspMissing.status, 1, "CSP 缺指令必须失败");
+  assert.match(cspMissing.stdout, /csp_missing=1/);
+
+  console.log("CDN_GATES 18/18：4 个发布负例 + 3 个部署负例 + 2 个探测告警干跑 + story 无首图 + 趋势缺日期 + 跨浏览器缺一家 + 缓存头缺失告警 + 可控头缺失失败 + 平台限制告警 + SRI 缺失 + SRI 篡改 + CSP 缺指令均符合预期");
 });
 
 test("仓库根目录的每个条目都已归类：站点运行文件，或明确不进公开目录（v3.4.56 契约）", () => {

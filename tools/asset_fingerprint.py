@@ -79,6 +79,11 @@ def main():
     )
     sw_path.write_text(sw, encoding="utf-8")
 
+    # v3.4.92：指纹改完 ?v= 后再跑一次 SRI。build_bundles 里已跑过一次，
+    # 这里再跑是因为指纹会重写 HTML/SW 的查询串；哈希值本身不变，但必须让
+    # integrity.json 与最终的 index.html 标签逐字对得上。
+    subprocess.run(["node", str(ROOT / "tools/gen_sri.mjs")], cwd=ROOT, check=True)
+
     print(
         f"构建指纹 {suffix}（{len(files)} 个 js/css 文件；"
         f"index.html {n_html} 处、sw.js {n_sw} 处已同步）"

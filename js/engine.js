@@ -254,6 +254,9 @@
             但响应头不变）；jsDelivr 查询参数/端点逐项测试均不能改 cache-control/CSP；
             新增 check_headers 门禁（可控头缺失 fail、平台限制只 warn，verify_release 只告警）；
             7 项缺失全部归平台限制，不假装修复（无玩法改动）
+   v3.4.92：页面内安全兜底——meta CSP 补注释并固定六条核心指令；外链 JS 全部加 sha384
+            SRI 与 crossorigin，integrity.json 由 gen_sri 落盘；check_headers 增 SRI/CSP
+            校验，负例补到 18 项（不改默认源、无玩法改动）
    v3.4.90：跨浏览器同条件对照——cold-connection 接 Chromium/Firefox/WebKit，记录 pageerror
             与失败资源；新增 cross-browser 汇总（缺一家即失败）与缓存头审计（缺头只告警）。
    v3.4.89：story 首图与趋势做实——cold-connection 加 --flow=story，点新游戏后推进到
@@ -368,10 +371,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.91";
+  const GAME_VERSION = "3.4.92";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.92", note: "页面内安全兜底：meta CSP 固定六条核心指令并注明 frame-ancestors 只能走响应头；4 个外链 JS 全部加 sha384 SRI 与 crossorigin，integrity.json 由 gen_sri 落盘；check_headers 增 SRI/CSP 校验，负例 18 项（不改默认源、无玩法改动）" },
     { ver: "3.4.91", note: "缓存头可控性收口：Pages 加 _headers 实测 GitHub Pages 不读取（声明文件 200、响应头不变）；jsDelivr 查询参数/端点逐项实测均不能改 cache-control/CSP；新增 check_headers 门禁（可控头缺失 fail、平台限制只 warn，verify_release 只告警）；7 项缺失全部归平台限制，不假装修复（无玩法改动）" },
     { ver: "3.4.90", note: "跨浏览器同条件对照：cold-connection 接 Chromium/Firefox/WebKit，记录 pageerror 与失败资源；新增跨浏览器汇总（缺一家即失败）与缓存头审计（缺头只告警，不阻断发布）；门禁负例 13 项（不改默认源、无玩法改动）" },
     { ver: "3.4.89", note: "story 首图与趋势做实：cold-connection 加 --flow=story，点新游戏后等首张 CG/立绘并单独记 story-first-image；标题页 first-image 仍为 null，无图即失败；探测趋势只用真实归档、缺日期写无归档；门禁负例 11 项（不改默认源、无玩法改动）" },

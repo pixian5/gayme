@@ -5,9 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>樱时信笺 · Sakura Letters</title>
 <!-- v3.4.48 CSP：内联脚本已全部外置（sw-register.js）；v3.4.85 静态 JS 切 jsDelivr，script/connect 放行该源。
+     v3.4.92：meta CSP 固定列 default-src/script-src/style-src/img-src/connect-src/font-src，
+     外加 media/worker/manifest/object/base/form 六条本站必需约束；不放行任意第三方域。
      style-src 保留 'unsafe-inline'：首屏关键 CSS 与玩法浮层的内联样式依赖它；
      blob: 供页面侧媒体缓存（CG/立绘/BGM 的 blob URL 直供）与导出下载使用；
-     frame-ancestors 无法经 meta 生效，改由 nginx 头承担（COOP/CORP 已就位）。 -->
+     frame-ancestors 无法经 meta 生效（规范不支持），由 nginx 的 Content-Security-Policy
+     响应头承担；verify_release 会单独核对该响应头，不能写成已由 meta 修复。 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
@@ -40,10 +43,10 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="dns-prefetch" href="/">
 <!-- build:preload:start -->
-<link rel="preload" href="https://cdn.jsdelivr.net/gh/pixian5/gayme@e061199/js/vendor.bundle.js?v=3.4.91-df1a92b6" as="script" crossorigin="anonymous" fetchpriority="high">
-<link rel="preload" href="https://cdn.jsdelivr.net/gh/pixian5/gayme@e061199/js/app.chunk0.js?v=3.4.91-df1a92b6" as="script" crossorigin="anonymous" fetchpriority="high">
-<link rel="preload" href="https://cdn.jsdelivr.net/gh/pixian5/gayme@e061199/js/app.chunk1.js?v=3.4.91-df1a92b6" as="script" crossorigin="anonymous" fetchpriority="high">
-<link rel="preload" href="https://cdn.jsdelivr.net/gh/pixian5/gayme@e061199/js/app.chunk2.js?v=3.4.91-df1a92b6" as="script" crossorigin="anonymous" fetchpriority="high">
+<link rel="preload" href="js/vendor.bundle.js?v=3.4.92-841ef24e" as="script" crossorigin="anonymous" fetchpriority="high">
+<link rel="preload" href="js/app.chunk0.js?v=3.4.92-841ef24e" as="script" crossorigin="anonymous" fetchpriority="high">
+<link rel="preload" href="js/app.chunk1.js?v=3.4.92-841ef24e" as="script" crossorigin="anonymous" fetchpriority="high">
+<link rel="preload" href="js/app.chunk2.js?v=3.4.92-841ef24e" as="script" crossorigin="anonymous" fetchpriority="high">
 <!-- build:preload:end -->
 <meta name="gayme-max-parallel" content="4">
 <meta name="theme-color" content="#241e38">
@@ -71,7 +74,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <meta name="twitter:image" content="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/og-cover.jpg">
 <!-- build:css:start -->
 <style id="app-css">
-/* 由 tools/build_bundles.py 从 css/style.css 内联；v3.4.91 */
+/* 由 tools/build_bundles.py 从 css/style.css 内联；v3.4.92 */
 /* ============ 字体 ============
    自托管 Noto Serif SC 子集（按项目实际字符集裁剪，约 340KB/字重）。
    重新生成：bash tools/rebuild_font_subset.sh；未覆盖的 emoji/符号由系统字体回退。 */
@@ -1619,7 +1622,7 @@ body.no-blur #dialog-box {
       <button data-action="afterword" class="hidden">樱海后日谈</button>
       <button data-action="about">关于</button>
     </div>
-    <div class="title-version">v3.4.91 · Demo</div>
+    <div class="title-version">v3.4.92 · Demo</div>
   </div>
 
   <!-- 通用菜单浮层（存档/读档/设置/历史/图鉴/CG/关键词/流程图） -->
@@ -1649,10 +1652,10 @@ body.no-blur #dialog-box {
 </div>
 
 <!-- build:scripts:start -->
-<script defer src="https://cdn.jsdelivr.net/gh/pixian5/gayme@e061199/js/vendor.bundle.js?v=3.4.91-df1a92b6" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/gh/pixian5/gayme@e061199/js/app.chunk0.js?v=3.4.91-df1a92b6" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/gh/pixian5/gayme@e061199/js/app.chunk1.js?v=3.4.91-df1a92b6" crossorigin="anonymous"></script>
-<script defer src="https://cdn.jsdelivr.net/gh/pixian5/gayme@e061199/js/app.chunk2.js?v=3.4.91-df1a92b6" crossorigin="anonymous"></script>
+<script defer src="js/vendor.bundle.js?v=3.4.92-841ef24e" crossorigin="anonymous"></script>
+<script defer src="js/app.chunk0.js?v=3.4.92-841ef24e" crossorigin="anonymous"></script>
+<script defer src="js/app.chunk1.js?v=3.4.92-841ef24e" crossorigin="anonymous"></script>
+<script defer src="js/app.chunk2.js?v=3.4.92-841ef24e" crossorigin="anonymous"></script>
 <!-- build:scripts:end -->
 </body>
 </html>
