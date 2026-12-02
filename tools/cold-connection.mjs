@@ -1,26 +1,37 @@
-/* 首访冷启动五段测量（v3.4.83）
+/* 首访冷启动 / 首屏分段测量（v3.4.88）
  *
- * 目的：把“script.js 7461ms”拆成 DNS / TCP / TLS / TTFB / 下载五段，并确认
- * 是 CDN 回源、首连接排队，还是 HTTP/2 复用缺失。
+ * 目的：把“单机 P95”变成可复现分布：每次记录 remoteIP、最慢资源、
+ * age/x-cache、DNS/TCP/TLS/TTFB/下载，以及 app 内 performance mark
+ * （dcl、首屏 JS 加载完、首图、可交互）。
  *
  * 运行：
- *   PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright \
- *     node qa-results/cold-connection.mjs
+ *   node tools/cold-connection.mjs --url <URL> --label vm-3488 --runs 5
+ *   node tools/cold-connection.mjs --url http://127.0.0.1:8123/ --allow-private \
+ *     --label local20 --runs 20
  *
  * 约束：
  * - 每次冷启动新开浏览器，清 HTTP 缓存、屏蔽 SW；固定 4G：1.6Mbps / 750kbps / RTT150；
- * - 必须直连边缘，不允许走 VM 出口代理；remoteIP 命中 10/172.16-31/192.168 即失败；
- * - 输出 qa-results/cold-connection-<VERSION>.json 与 worst-run SVG 瀑布图。
+ * - 默认拒绝私网 remoteIP；本地静态服务器需显式 `--allow-private`；
+ * - 输出 qa-results/cold-connection-<VERSION>-<label>.json 与 worst-run SVG；
+ * - 历史 JSON/SVG 保留 7 天，当前这一轮不清理。
  */
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
-const BASE = process.env.BASE_URL || "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/";
-const VERSION = fs.readFileSync(path.join(ROOT, "VERSION"), "utf8").trim();
-const RUNS = Number(process.env.RUNS || 5);
-const RESULT_LABEL = process.env.RESULT_LABEL || "";
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const ARGV = process.argv.slice(2);
+function arg(name, fallback) {
+  const at = ARGV.indexOf(name);
+  return at >= 0 && ARGV[at + 1] ? ARGV[at + 1] : fallback;
+}
+const BASE = arg("--url", process.env.BASE_URL || "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/");
+const VERSION = arg("--version", fs.readFileSync(path.join(ROOT, "VERSION"), "utf8").trim());
+const RUNS = Number(arg("--runs", process.env.RUNS || 5));
+const RESULT_LABEL = arg("--label", process.env.RESULT_LABEL || "");
+const ALLOW_PRIVATE = ARGV.includes("--allow-private");
+const RETENTION_DAYS = Number(arg("--retention-days", 7));
 const DOWN = (1.6 * 1024 * 1024) / 8;
 const UP = (750 * 1024) / 8;
 const RTT = 150;
@@ -112,6 +123,17 @@ async function runCold(i) {
   }
   const interactiveMs = Date.now() - startedAt;
 
+  // v3.4.88：app 内 performance mark（由 js/sw-register.js 与 js/engine.js 写入）。
+  const marks = await page.evaluate(() => {
+    const wanted = ["gayme:dcl", "gayme:first-screen-js", "gayme:first-image", "gayme:interactive"];
+    const out = {};
+    for (const name of wanted) {
+      const entry = performance.getEntriesByName(name)[0];
+      out[name.replace("gayme:", "")] = entry ? Math.round(entry.startTime * 10) / 10 : null;
+    }
+    return out;
+  }).catch(() => ({}));
+
   const nav = await page.evaluate(() => {
     const e = performance.getEntriesByType("navigation")[0];
     if (!e) return null;
@@ -153,9 +175,10 @@ async function runCold(i) {
     run: i,
     interactiveMs,
     error,
+    marks,
     nav,
     remoteIps,
-    proxyLeak: remoteIps.some(isPrivateIp),
+    proxyLeak: !ALLOW_PRIVATE && remoteIps.some(isPrivateIp),
     connectionOwner: connOwner ? {
       protocol: connOwner.protocol,
       reused: connOwner.connectionReused,
@@ -248,6 +271,8 @@ const result = {
   target: { p50Ms: 4500, p95Ms: 5200 },
   p50Ms: percentile(interactive, 0.5),
   p95Ms: percentile(interactive, 0.95),
+  markP50Ms: Object.fromEntries(["dcl", "first-screen-js", "first-image", "interactive"].map((name) => [name, percentile(valid.map((r) => r.marks?.[name]).filter((v) => Number.isFinite(v)), 0.5)])),
+  markP95Ms: Object.fromEntries(["dcl", "first-screen-js", "first-image", "interactive"].map((name) => [name, percentile(valid.map((r) => r.marks?.[name]).filter((v) => Number.isFinite(v)), 0.95)])),
   htmlTtfbMedianMs: median(valid.map((r) => r.nav?.ttfb).filter((v) => Number.isFinite(v))),
   scriptTtfbMedianMs: median(valid.map((r) => r.script?.ttfb).filter((v) => Number.isFinite(v))),
   scriptDownloadMedianMs: median(valid.map((r) => r.script?.download).filter((v) => Number.isFinite(v))),
@@ -263,15 +288,33 @@ result.passed = result.p50Ms !== null && result.p95Ms !== null
 // 热缓存命中率单独跑；冷启动按定义是 0/13，热载必须 13/13 才说明 immutable 生效。
 result.cache = await warmCacheHitRate();
 
-const outputPath = path.join(ROOT, "qa-results", `cold-connection-${VERSION}${RESULT_LABEL}.json`);
+function cleanupOld(dir) {
+  const cutoff = Date.now() - RETENTION_DAYS * 86400 * 1000;
+  let removed = 0;
+  for (const name of fs.readdirSync(dir)) {
+    if (!/^cold-(connection|waterfall)-/.test(name)) continue;
+    const full = path.join(dir, name);
+    try {
+      if (fs.statSync(full).mtimeMs < cutoff) { fs.unlinkSync(full); removed += 1; }
+    } catch {}
+  }
+  return removed;
+}
+const suffix = RESULT_LABEL ? `-${RESULT_LABEL.replace(/[^\w.-]+/g, "_")}` : "";
+const outputPath = path.join(ROOT, "qa-results", `cold-connection-${VERSION}${suffix}.json`);
 fs.writeFileSync(outputPath, JSON.stringify(result, null, 2) + "\n");
 const worst = valid.reduce((a, b) => (a && a.interactiveMs >= b.interactiveMs ? a : b), null);
 if (worst) {
-  fs.writeFileSync(path.join(ROOT, "qa-results", `cold-waterfall-${VERSION}${RESULT_LABEL}.svg`), waterfallSvg(worst));
+  fs.writeFileSync(path.join(ROOT, "qa-results", `cold-waterfall-${VERSION}${suffix}.svg`), waterfallSvg(worst));
 }
+const removed = cleanupOld(path.join(ROOT, "qa-results"));
 console.log("SUMMARY " + JSON.stringify({
   p50Ms: result.p50Ms,
   p95Ms: result.p95Ms,
+  markP50Ms: result.markP50Ms,
+  markP95Ms: result.markP95Ms,
+  retentionDays: RETENTION_DAYS,
+  removedOld: removed,
   htmlTtfbMedianMs: result.htmlTtfbMedianMs,
   scriptTtfbMedianMs: result.scriptTtfbMedianMs,
   scriptDownloadMedianMs: result.scriptDownloadMedianMs,

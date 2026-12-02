@@ -1,20 +1,22 @@
 {
+  "generatedAt": "2026-12-03T01:30:08+08:00",
+  "archiveDate": "2026-12-03",
   "total": 18,
   "ok": 18,
   "failed": 0,
   "degraded": 0,
   "timeoutSeconds": 8,
   "retentionDays": 7,
-  "medianTtfbMs": 964.8,
+  "medianTtfbMs": 821.2,
   "byFileMedianTtfbMs": {
-    "js/app.chunk0.js": 992.5,
-    "js/app.chunk1.js": 1086.5,
-    "js/app.chunk2.js": 824.7
+    "js/app.chunk0.js": 886.5,
+    "js/app.chunk1.js": 803.2,
+    "js/app.chunk2.js": 821.5
   },
   "results": [
     {
       "status": 200,
-      "ttfbMs": 960.6,
+      "ttfbMs": 929.4,
       "file": "js/app.chunk0.js",
       "round": 1,
       "method": "HEAD",
@@ -22,7 +24,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 968.9,
+      "ttfbMs": 907.1,
       "file": "js/app.chunk0.js",
       "round": 1,
       "method": "GET",
@@ -30,7 +32,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 981.9,
+      "ttfbMs": 825.5,
       "file": "js/app.chunk0.js",
       "round": 2,
       "method": "HEAD",
@@ -38,7 +40,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 1854.3,
+      "ttfbMs": 813.9,
       "file": "js/app.chunk0.js",
       "round": 2,
       "method": "GET",
@@ -46,7 +48,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 1013.8,
+      "ttfbMs": 865.8,
       "file": "js/app.chunk0.js",
       "round": 3,
       "method": "HEAD",
@@ -54,7 +56,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 1003.0,
+      "ttfbMs": 2131.6,
       "file": "js/app.chunk0.js",
       "round": 3,
       "method": "GET",
@@ -62,7 +64,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 974.8,
+      "ttfbMs": 755.1,
       "file": "js/app.chunk1.js",
       "round": 1,
       "method": "HEAD",
@@ -70,7 +72,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 1768.9,
+      "ttfbMs": 681.2,
       "file": "js/app.chunk1.js",
       "round": 1,
       "method": "GET",
@@ -78,7 +80,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 1218.7,
+      "ttfbMs": 1027.1,
       "file": "js/app.chunk1.js",
       "round": 2,
       "method": "HEAD",
@@ -86,7 +88,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 811.4,
+      "ttfbMs": 807.7,
       "file": "js/app.chunk1.js",
       "round": 2,
       "method": "GET",
@@ -94,7 +96,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 1198.3,
+      "ttfbMs": 798.6,
       "file": "js/app.chunk1.js",
       "round": 3,
       "method": "HEAD",
@@ -102,7 +104,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 804.3,
+      "ttfbMs": 811.5,
       "file": "js/app.chunk1.js",
       "round": 3,
       "method": "GET",
@@ -110,7 +112,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 822.6,
+      "ttfbMs": 817.0,
       "file": "js/app.chunk2.js",
       "round": 1,
       "method": "HEAD",
@@ -118,7 +120,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 802.2,
+      "ttfbMs": 826.0,
       "file": "js/app.chunk2.js",
       "round": 1,
       "method": "GET",
@@ -126,7 +128,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 833.0,
+      "ttfbMs": 829.4,
       "file": "js/app.chunk2.js",
       "round": 2,
       "method": "HEAD",
@@ -134,7 +136,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 818.4,
+      "ttfbMs": 796.0,
       "file": "js/app.chunk2.js",
       "round": 2,
       "method": "GET",
@@ -142,7 +144,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 960.1,
+      "ttfbMs": 812.6,
       "file": "js/app.chunk2.js",
       "round": 3,
       "method": "HEAD",
@@ -150,7 +152,7 @@
     },
     {
       "status": 200,
-      "ttfbMs": 826.7,
+      "ttfbMs": 1010.5,
       "file": "js/app.chunk2.js",
       "round": 3,
       "method": "GET",

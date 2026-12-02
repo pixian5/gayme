@@ -1,0 +1,171 @@
+{
+  "generatedAt": "2026-12-02T17:30:34.410Z",
+  "version": "3.4.88",
+  "base": "http://127.0.0.1:8123/",
+  "conditions": {
+    "runs": 1,
+    "downMbps": 1.6,
+    "upKbps": 750,
+    "rttMs": 150,
+    "cacheDisabled": true,
+    "serviceWorkers": "blocked",
+    "direct": true
+  },
+  "target": {
+    "p50Ms": 4500,
+    "p95Ms": 5200
+  },
+  "p50Ms": 4446,
+  "p95Ms": 4446,
+  "markP50Ms": {
+    "dcl": 3641,
+    "first-screen-js": 4344,
+    "first-image": null,
+    "interactive": 4358
+  },
+  "markP95Ms": {
+    "dcl": 3641,
+    "first-screen-js": 4344,
+    "first-image": null,
+    "interactive": 4358
+  },
+  "htmlTtfbMedianMs": 2.5,
+  "scriptTtfbMedianMs": 4.7000000001862645,
+  "scriptDownloadMedianMs": 3951.5,
+  "proxyLeak": false,
+  "cache": {
+    "firstTotal": 4,
+    "firstCached": 0,
+    "secondTotal": 4,
+    "secondCached": 4
+  },
+  "runs": [
+    {
+      "run": 1,
+      "interactiveMs": 4446,
+      "error": null,
+      "marks": {
+        "dcl": 3640.6,
+        "first-screen-js": 4344.2,
+        "first-image": null,
+        "interactive": 4357.5
+      },
+      "nav": {
+        "duration": 0,
+        "dns": 0.10000000009313226,
+        "connect": 1.7000000001862645,
+        "tls": 0,
+        "ttfb": 2.5,
+        "download": 590,
+        "protocol": "http/1.0",
+        "transfer": 60607,
+        "encoded": 60307
+      },
+      "remoteIps": [
+        "127.0.0.1"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "http/1.0",
+        "reused": false,
+        "connectionId": 21,
+        "remote": "127.0.0.1"
+      },
+      "script": {
+        "path": "/js/app.chunk0.js",
+        "start": 259,
+        "duration": 3966.7000000001863,
+        "queue": 10.5,
+        "ttfb": 4.7000000001862645,
+        "download": 3951.5,
+        "protocol": "http/1.0",
+        "transfer": 197193,
+        "encoded": 196893,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/js/app.chunk0.js",
+        "start": 259,
+        "duration": 3966.7000000001863,
+        "queue": 10.5,
+        "ttfb": 4.7000000001862645,
+        "download": 3951.5,
+        "protocol": "http/1.0",
+        "transfer": 197193,
+        "encoded": 196893,
+        "age": "",
+        "xCache": "",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/js/vendor.bundle.js",
+          "start": 258.39999999990687,
+          "duration": 3352.399999999907,
+          "queue": 10.800000000279397,
+          "ttfb": 4.599999999627471,
+          "download": 3337,
+          "protocol": "http/1.0",
+          "transfer": 148958,
+          "encoded": 148658,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/js/app.chunk0.js",
+          "start": 259,
+          "duration": 3966.7000000001863,
+          "queue": 10.5,
+          "ttfb": 4.7000000001862645,
+          "download": 3951.5,
+          "protocol": "http/1.0",
+          "transfer": 197193,
+          "encoded": 196893,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/js/app.chunk1.js",
+          "start": 259.20000000018626,
+          "duration": 3795.7999999998137,
+          "queue": 13.099999999627471,
+          "ttfb": 3.400000000372529,
+          "download": 3779.2999999998137,
+          "protocol": "http/1.0",
+          "transfer": 180084,
+          "encoded": 179784,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/js/app.chunk2.js",
+          "start": 259.39999999990687,
+          "duration": 1971.5,
+          "queue": 13.5,
+          "ttfb": 2.3999999999068677,
+          "download": 1955.6000000000931,
+          "protocol": "http/1.0",
+          "transfer": 75629,
+          "encoded": 75329,
+          "age": "",
+          "xCache": "",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    }
+  ],
+  "passed": true
+}

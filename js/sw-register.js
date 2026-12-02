@@ -8,6 +8,34 @@
    ======================================== */
 (function () {
   "use strict";
+
+  // v3.4.88：首屏分段计时（只写入 performance timeline，不发第三方请求）。
+  // 放在 SW 注册之前，确保即使不注册 SW（http 非 localhost）也能采集。
+  const __marks = new Set();
+  window.__gaymeMark = (name) => {
+    if (!name || __marks.has(name)) return;
+    __marks.add(name);
+    try { performance.mark("gayme:" + name); } catch (e) { /* 忽略性能 API 限制 */ }
+  };
+  window.__gaymePerfMarks = () => {
+    const out = {};
+    for (const name of ["boot", "dcl", "first-screen-js", "first-image", "interactive"]) {
+      const entry = performance.getEntriesByName("gayme:" + name)[0];
+      out[name] = entry ? Math.round(entry.startTime * 10) / 10 : null;
+    }
+    return out;
+  };
+  window.__gaymeMark("boot");
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => window.__gaymeMark("dcl"), { once: true });
+  } else {
+    window.__gaymeMark("dcl");
+  }
+  // 首图：标题页当前无 <img>，进入剧情后第一张 CG/立绘才会命中；
+  // 没有首图时 mark 保持 null，不用假图凑数。
+  document.addEventListener("load", (event) => {
+    if (event.target && event.target.tagName === "IMG") window.__gaymeMark("first-image");
+  }, true);
   // PWA：注册 Service Worker（仅安全上下文：https 或 localhost）
   // v3.3.6：补 localhost / 127.0.0.1 / ::1——此前只判 https，导致 e2e（http://localhost）
   // 从未覆盖 SW，注释与实际也不一致
