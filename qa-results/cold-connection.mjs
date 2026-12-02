@@ -80,9 +80,18 @@ async function runCold(i) {
     connectionType: "cellular4g",
   });
   const responses = new Map();
+  const headersByPath = new Map();
   cdp.on("Network.responseReceived", (event) => {
     const url = new URL(event.response.url);
     if (url.origin === new URL(BASE).origin) responses.set(event.requestId, event.response);
+    // v3.4.87：记录边缘缓存头，区分“边缘冷缓存”与“本地出口慢”
+    const h = event.response.headers || {};
+    headersByPath.set(url.pathname, {
+      age: h.age ?? h.Age ?? "",
+      xCache: h["x-cache"] ?? h["X-Cache"] ?? "",
+      cfCache: h["cf-cache-status"] ?? h["CF-Cache-Status"] ?? "",
+      via: h.via ?? h.Via ?? "",
+    });
   });
 
   const startedAt = Date.now();
@@ -119,7 +128,7 @@ async function runCold(i) {
     };
   }).catch(() => null);
 
-  const resources = await page.evaluate(() => performance.getEntriesByType("resource")
+  const rawResources = await page.evaluate(() => performance.getEntriesByType("resource")
     .filter((e) => /\.(js|css)$/.test(new URL(e.name).pathname))
     .map((e) => ({
       path: new URL(e.name).pathname,
@@ -132,6 +141,7 @@ async function runCold(i) {
       transfer: e.transferSize,
       encoded: e.encodedBodySize,
     }))).catch(() => []);
+  const resources = rawResources.map((e) => ({ ...e, ...(headersByPath.get(e.path) || {}) }));
 
   const remoteIps = [...new Set([...responses.values()]
     .map((r) => r.remoteIPAddress)

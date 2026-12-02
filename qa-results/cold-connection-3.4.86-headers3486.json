@@ -1,0 +1,153 @@
+{
+  "generatedAt": "2026-12-02T16:28:31.351Z",
+  "version": "3.4.86",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "conditions": {
+    "runs": 1,
+    "downMbps": 1.6,
+    "upKbps": 750,
+    "rttMs": 150,
+    "cacheDisabled": true,
+    "serviceWorkers": "blocked",
+    "direct": true
+  },
+  "target": {
+    "p50Ms": 4500,
+    "p95Ms": 5200
+  },
+  "p50Ms": 4136,
+  "p95Ms": 4136,
+  "htmlTtfbMedianMs": 635.9000000000233,
+  "scriptTtfbMedianMs": 707.3000000000466,
+  "scriptDownloadMedianMs": 1293.9000000000233,
+  "proxyLeak": false,
+  "cache": {
+    "firstTotal": 4,
+    "firstCached": 0,
+    "secondTotal": 4,
+    "secondCached": 4
+  },
+  "runs": [
+    {
+      "run": 1,
+      "interactiveMs": 4136,
+      "error": null,
+      "nav": {
+        "duration": 0,
+        "dns": 5.800000000046566,
+        "connect": 756.5,
+        "tls": 544,
+        "ttfb": 635.9000000000233,
+        "download": 83,
+        "protocol": "h2",
+        "transfer": 16710,
+        "encoded": 16410
+      },
+      "remoteIps": [
+        "44.225.133.123"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "44.225.133.123"
+      },
+      "script": {
+        "path": "/gh/pixian5/gayme@4374a7a/js/app.chunk0.js",
+        "start": 1478.8000000000466,
+        "duration": 2541.5999999999767,
+        "queue": 540.3999999999069,
+        "ttfb": 707.3000000000466,
+        "download": 1293.9000000000233,
+        "protocol": "h2",
+        "transfer": 57377,
+        "encoded": 57077,
+        "age": "3209",
+        "xCache": "MISS, HIT",
+        "cfCache": "",
+        "via": ""
+      },
+      "slowResource": {
+        "path": "/gh/pixian5/gayme@4374a7a/js/app.chunk0.js",
+        "start": 1478.8000000000466,
+        "duration": 2541.5999999999767,
+        "queue": 540.3999999999069,
+        "ttfb": 707.3000000000466,
+        "download": 1293.9000000000233,
+        "protocol": "h2",
+        "transfer": 57377,
+        "encoded": 57077,
+        "age": "3209",
+        "xCache": "MISS, HIT",
+        "cfCache": "",
+        "via": ""
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gh/pixian5/gayme@4374a7a/js/vendor.bundle.js",
+          "start": 1478.5,
+          "duration": 1405.5,
+          "queue": 540.5999999999767,
+          "ttfb": 233.90000000002328,
+          "download": 631,
+          "protocol": "h2",
+          "transfer": 47109,
+          "encoded": 46809,
+          "age": "3209",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@4374a7a/js/app.chunk0.js",
+          "start": 1478.8000000000466,
+          "duration": 2541.5999999999767,
+          "queue": 540.3999999999069,
+          "ttfb": 707.3000000000466,
+          "download": 1293.9000000000233,
+          "protocol": "h2",
+          "transfer": 57377,
+          "encoded": 57077,
+          "age": "3209",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@4374a7a/js/app.chunk1.js",
+          "start": 1478.9000000000233,
+          "duration": 2041.5999999999767,
+          "queue": 540.2999999999302,
+          "ttfb": 707.3000000000466,
+          "download": 794,
+          "protocol": "h2",
+          "transfer": 51470,
+          "encoded": 51170,
+          "age": "3209",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        },
+        {
+          "path": "/gh/pixian5/gayme@4374a7a/js/app.chunk2.js",
+          "start": 1479,
+          "duration": 1497.0999999999767,
+          "queue": 540.0999999999767,
+          "ttfb": 707.3000000000466,
+          "download": 249.69999999995343,
+          "protocol": "h2",
+          "transfer": 26395,
+          "encoded": 26095,
+          "age": "3209",
+          "xCache": "MISS, HIT",
+          "cfCache": "",
+          "via": ""
+        }
+      ],
+      "edgeCacheHeaders": 0
+    }
+  ],
+  "passed": true
+}

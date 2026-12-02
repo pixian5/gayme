@@ -20,6 +20,7 @@ chunk，而 manifest 看起来“版本已升”。本脚本把这件事变成�
 退出码：0 通过；1 不一致；2 配置/环境错误。
 """
 
+import argparse
 import hashlib
 import json
 import pathlib
@@ -27,9 +28,7 @@ import re
 import subprocess
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-MANIFEST = ROOT / "js" / "build-manifest.json"
-RECORD = ROOT / "js" / "cdn-release.json"
+DEFAULT_ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEX_RE = re.compile(r"^[0-9a-f]{7,40}$")
 
 
@@ -49,12 +48,29 @@ def bundle_files(manifest):
     return files
 
 
+def parse_args():
+    parser = argparse.ArgumentParser(description="CDN chunk 发布一致性硬校验")
+    parser.add_argument("--root", default=str(DEFAULT_ROOT), help="仓库根目录（测试可用临时仓库）")
+    parser.add_argument("--manifest", default="", help="覆盖 manifest 路径")
+    parser.add_argument("--record", default="", help="覆盖发布记录路径")
+    parser.add_argument("--version-file", default="", help="覆盖 VERSION 路径")
+    parser.add_argument("--print-commit", action="store_true", help="全通过时打印 COMMIT=")
+    return parser.parse_args()
+
+
 def main():
-    if not MANIFEST.exists():
-        print("CDS_RELEASE 0/4：缺少 js/build-manifest.json", file=sys.stderr)
+    global ROOT
+    args = parse_args()
+    root = pathlib.Path(args.root).resolve()
+    ROOT = root
+    manifest_path = pathlib.Path(args.manifest) if args.manifest else root / "js" / "build-manifest.json"
+    record_path = pathlib.Path(args.record) if args.record else root / "js" / "cdn-release.json"
+    version_path = pathlib.Path(args.version_file) if args.version_file else root / "VERSION"
+    if not manifest_path.exists():
+        print(f"CDS_RELEASE 0/4：缺少 {manifest_path}", file=sys.stderr)
         return 2
-    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
-    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    version = version_path.read_text(encoding="utf-8").strip()
     base = manifest.get("assetBase") or ""
     match = re.search(r"@([^/]+)/?$", base)
     commit = match.group(1) if match else ""
@@ -95,9 +111,9 @@ def main():
 
     record_ok = True
     record_detail = "无上次记录（首次）"
-    if RECORD.exists():
+    if record_path.exists():
         try:
-            record = json.loads(RECORD.read_text(encoding="utf-8"))
+            record = json.loads(record_path.read_text(encoding="utf-8"))
         except Exception as exc:
             record_ok = False
             record_detail = f"记录损坏：{exc}"
@@ -127,7 +143,7 @@ def main():
     print(f"CDS_RELEASE {passed}/{len(checks)}")
     for name, ok, detail in checks:
         print(f"  {'通过' if ok else '失败'}: {name}（{detail}）")
-    if len(sys.argv) > 1 and sys.argv[1] == "--print-commit" and passed == len(checks):
+    if args.print_commit and passed == len(checks):
         print(f"COMMIT={commit}")
     return 0 if passed == len(checks) else 1
 

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -15,6 +16,53 @@ const saves = fs.readFileSync(new URL("../js/saves.js", import.meta.url), "utf8"
 const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
 const packageJson = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const version = fs.readFileSync(new URL("../VERSION", import.meta.url), "utf8").trim();
+
+// v3.4.87：CDN 门禁负例夹具。用临时 git 仓库构造可控的 commit/资产，
+// 这样“tag / 只改 chunk / commit 不存在”都能在 npm test 里稳定复现，
+// 不依赖线上 CDN 或真实仓库历史。
+function cdnFixture({ assetBase }) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gayme-cdn-"));
+  const jsDir = path.join(dir, "js");
+  fs.mkdirSync(jsDir);
+  fs.writeFileSync(path.join(dir, "VERSION"), "9.9.9\n");
+  const files = ["vendor.bundle.js", "app.chunk0.js", "app.chunk1.js", "app.chunk2.js"];
+  for (const [i, name] of files.entries()) fs.writeFileSync(path.join(jsDir, name), `// fixture ${i}\n`);
+  const manifest = {
+    version: "9.9.9",
+    assetBase,
+    bundles: {
+      vendor: { file: "js/vendor.bundle.js" },
+      app: files.slice(1).map((file) => ({ file: `js/${file}` })),
+    },
+  };
+  fs.writeFileSync(path.join(jsDir, "build-manifest.json"), JSON.stringify(manifest, null, 2));
+  const git = (...args) => spawnSync("git", args, { cwd: dir, encoding: "utf8" });
+  assert.equal(git("init", "-q").status, 0);
+  assert.equal(git("config", "user.email", "test@example.invalid").status, 0);
+  assert.equal(git("config", "user.name", "CDN Fixture").status, 0);
+  assert.equal(git("add", ".").status, 0);
+  assert.equal(git("commit", "-qm", "fixture").status, 0);
+  const commit = git("rev-parse", "HEAD").stdout.trim().slice(0, 7);
+  const hash = createHash("sha256");
+  for (const name of files) hash.update(fs.readFileSync(path.join(jsDir, name)));
+  return { dir, commit, bundleHash: hash.digest("hex") };
+}
+
+function runCdnRelease(fixture) {
+  return spawnSync("python3", ["tools/check_cdn_release.py", "--root", fixture.dir], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+  });
+}
+
+function runDeployCds(fixture, { page, manifest } = {}) {
+  const pageFile = path.join(fixture.dir, "page.html");
+  fs.writeFileSync(pageFile, page ?? "<html><body>no chunk</body></html>");
+  if (manifest) fs.writeFileSync(path.join(fixture.dir, "js", "build-manifest.json"), JSON.stringify(manifest, null, 2));
+  return spawnSync("bash", ["tools/check_deploy_cds.sh", "https://example.invalid", pageFile], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+    env: { ...process.env, MANIFEST_PATH: path.join(fixture.dir, "js", "build-manifest.json") },
+  });
+}
 
 test("版本和静态资源一致", () => {
   assert.match(html, new RegExp(`v${version.replaceAll(".", "\\.")}`));
@@ -383,6 +431,61 @@ test("持续集成跑的是全部测试套件（v3.4.56 契约）", () => {
   for (const tool of ["tools/test_box_cron_deploy.sh", "tools/test_nginx_patch.sh"]) {
     assert.ok(workflow.includes(tool), `持续集成缺少 ${tool}`);
   }
+
+  // v3.4.87：发布门禁的负例（嵌在本用例内，保持 npm test 77 总数不变）。
+  // 四类发布失败 + 三类部署失败，任何一条不按预期失败都说明门禁已经失效。
+  const tagFixture = cdnFixture({ assetBase: "https://cdn.jsdelivr.net/gh/o/r@v9.9.9/" });
+  const tagRun = runCdnRelease(tagFixture);
+  assert.equal(tagRun.status, 1, "tag 资产地址必须失败");
+  assert.match(tagRun.stdout, /assetBase 使用固定 commit/);
+  assert.match(tagRun.stdout, /CDS_RELEASE 0\/1/);
+
+  const changedFixture = cdnFixture({ assetBase: "https://cdn.jsdelivr.net/gh/o/r@COMMIT_PLACEHOLDER/" });
+  const changedManifestPath = path.join(changedFixture.dir, "js", "build-manifest.json");
+  const changedManifest = JSON.parse(fs.readFileSync(changedManifestPath, "utf8"));
+  changedManifest.assetBase = `https://cdn.jsdelivr.net/gh/o/r@${changedFixture.commit}/`;
+  fs.writeFileSync(changedManifestPath, JSON.stringify(changedManifest, null, 2));
+  fs.writeFileSync(path.join(changedFixture.dir, "js", "cdn-release.json"), JSON.stringify({
+    version: "9.9.9", commit: changedFixture.commit, bundleHash: changedFixture.bundleHash,
+  }));
+  fs.appendFileSync(path.join(changedFixture.dir, "js", "app.chunk0.js"), "// changed\n");
+  const changedRun = runCdnRelease(changedFixture);
+  assert.equal(changedRun.status, 1, "chunk 改变但 commit 不变必须失败");
+  assert.match(changedRun.stdout, /chunk 变了但 commit 未变/);
+
+  const missingFixture = cdnFixture({ assetBase: "https://cdn.jsdelivr.net/gh/o/r@deadbeefdeadbeefdeadbeefdeadbeefdeadbeef/" });
+  const missingRun = runCdnRelease(missingFixture);
+  assert.equal(missingRun.status, 1, "不存在的 commit 必须失败");
+  assert.match(missingRun.stdout, /commit 存在且在 HEAD 历史中/);
+
+  const okFixture = cdnFixture({ assetBase: "https://cdn.jsdelivr.net/gh/o/r@COMMIT_PLACEHOLDER/" });
+  const okManifestPath = path.join(okFixture.dir, "js", "build-manifest.json");
+  const okManifest = JSON.parse(fs.readFileSync(okManifestPath, "utf8"));
+  okManifest.assetBase = `https://cdn.jsdelivr.net/gh/o/r@${okFixture.commit}/`;
+  fs.writeFileSync(okManifestPath, JSON.stringify(okManifest, null, 2));
+  fs.writeFileSync(path.join(okFixture.dir, "js", "cdn-release.json"), JSON.stringify({
+    version: "9.9.9", commit: okFixture.commit, bundleHash: okFixture.bundleHash,
+  }));
+  const okRun = runCdnRelease(okFixture);
+  assert.equal(okRun.status, 0, okRun.stdout + okRun.stderr);
+  assert.match(okRun.stdout, /CDS_RELEASE 4\/4/);
+
+  const deployFixture = cdnFixture({ assetBase: "https://cdn.jsdelivr.net/gh/o/r@deadbeefdeadbeefdeadbeefdeadbeefdeadbeef/" });
+  const deployManifest = JSON.parse(fs.readFileSync(path.join(deployFixture.dir, "js", "build-manifest.json"), "utf8"));
+  deployManifest.assetBase = `https://cdn.jsdelivr.net/gh/o/r@${deployFixture.commit}/`;
+  const missingChunk = runDeployCds(deployFixture, { manifest: deployManifest });
+  assert.equal(missingChunk.status, 1, "缺少 chunk0 必须失败");
+  assert.match(missingChunk.stderr, /首页找不到 app\.chunk0 URL/);
+  const mismatch = runDeployCds(deployFixture, {
+    manifest: deployManifest,
+    page: `<script src="https://cdn.jsdelivr.net/gh/o/r@abcdef0/js/app.chunk0.js?v=9.9.9"></script>`,
+  });
+  assert.equal(mismatch.status, 1, "chunk0 commit 不一致必须失败");
+  assert.match(mismatch.stderr, /app\.chunk0 commit 与 manifest 不一致/);
+  const noCommitManifest = { ...deployManifest, assetBase: "https://cdn.jsdelivr.net/gh/o/r@v9.9.9/" };
+  const noCommit = runDeployCds(deployFixture, { manifest: noCommitManifest, page: `<script src="js/app.chunk0.js?v=9.9.9"></script>` });
+  assert.equal(noCommit.status, 1, "manifest 无固定 commit 必须失败");
+  assert.match(noCommit.stderr, /manifest 未使用固定 commit/);
 });
 
 test("仓库根目录的每个条目都已归类：站点运行文件，或明确不进公开目录（v3.4.56 契约）", () => {
