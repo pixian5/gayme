@@ -2,12 +2,12 @@
   "version": "3.4.85",
   "maxParallel": 4,
   "firstScreenRequests": 5,
-  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@v3.4.85/",
+  "assetBase": null,
   "note": "HTML + vendor + 3 个 app chunk；CSS 内联；字体/图标由 SW activate 后预热",
   "bundles": {
     "vendor": {
       "file": "js/vendor.bundle.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@v3.4.85/js/vendor.bundle.js?v=3.4.85",
+      "url": "js/vendor.bundle.js?v=3.4.85",
       "sources": [
         "js/saves.js",
         "js/lifecycle.js",
@@ -26,13 +26,13 @@
       {
         "file": "js/app.chunk0.js",
         "sources": [
-          "js/script.js（前 180 个 SCRIPT 节点）"
+          "js/script.js（前 220 个 SCRIPT 节点）"
         ],
         "sourceFiles": [
           "js/script.js"
         ],
-        "bytes": 158187,
-        "brBytes": 35987
+        "bytes": 211445,
+        "brBytes": 49011
       },
       {
         "file": "js/app.chunk1.js",
@@ -44,8 +44,8 @@
           "js/script.js",
           "js/games/lazy-loader.js"
         ],
-        "bytes": 218490,
-        "brBytes": 50788
+        "bytes": 165232,
+        "brBytes": 38174
       },
       {
         "file": "js/app.chunk2.js",
