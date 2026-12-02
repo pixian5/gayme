@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-12-02T03:59:48.116Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "disclaimer": "桌面引擎结果，不等于 iOS 真机；Playwright WebKit 不是 Safari.app。",
+  "profiles": [
+    {
+      "name": "WebKit 桌面引擎",
+      "note": "Safari 内核近似；不是 Safari.app，不是 iOS 真机",
+      "readyMs": 5555,
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "overflow": 0,
+      "startInViewport": true,
+      "dialogInViewport": true,
+      "reloadRestore": {
+        "before": null,
+        "after": "prologue_1"
+      },
+      "account": {
+        "hasAccount": true,
+        "healthDown": false,
+        "overflow": 0
+      },
+      "audio": {
+        "support": "maybe",
+        "played": true,
+        "error": null
+      },
+      "errors": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "Firefox 桌面引擎",
+      "note": "Firefox 桌面版；不是 iOS 真机",
+      "readyMs": 3119,
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "overflow": 0,
+      "startInViewport": true,
+      "dialogInViewport": true,
+      "reloadRestore": {
+        "before": null,
+        "after": "prologue_1"
+      },
+      "account": {
+        "hasAccount": true,
+        "healthDown": false,
+        "overflow": 0
+      },
+      "audio": {
+        "support": "maybe",
+        "played": true,
+        "error": null
+      },
+      "errors": 0,
+      "result": "PASS"
+    },
+    {
+      "name": "Firefox 桌面引擎 · 125% 等效",
+      "note": "1024×640 CSS 视口等效 1280×800 的 125% 缩放；不是物理浏览器缩放，也不是 iOS 真机",
+      "readyMs": 3256,
+      "viewport": {
+        "width": 1024,
+        "height": 640
+      },
+      "overflow": 0,
+      "startInViewport": true,
+      "dialogInViewport": true,
+      "reloadRestore": {
+        "before": null,
+        "after": "prologue_1"
+      },
+      "account": {
+        "hasAccount": true,
+        "healthDown": false,
+        "overflow": 0
+      },
+      "audio": {
+        "support": "maybe",
+        "played": true,
+        "error": null
+      },
+      "errors": 0,
+      "result": "PASS"
+    }
+  ],
+  "passed": 3,
+  "total": 3
+}
