@@ -649,8 +649,10 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.4.79，2026-12-02 15:04）**：本地 v3.4.79 已就绪，部署后以线上
-`/VERSION` 为准。弱网/后台 CDP 近似 **6/6 PASS**：4G 冷启动到 `prologue_1`、
+**当前状态（v3.4.79，2026-12-02 15:21）**：线上已部署 **v3.4.79**（15:21 CST 确认）：
+`/VERSION=3.4.79`、`/api/health` version 3.4.79 / database ok、SW `sakura-v3.4.79`、
+首页 `v3.4.79 · Demo`；`tools/verify_release.sh` **20/20 通过、失败 0**，线上浏览器
+live-check **6/6、失败 0**。弱网/后台 CDP 近似 **6/6 PASS**：4G 冷启动到 `prologue_1`、
 自动存档落盘、后台 5 分钟存档不丢、回前台音频恢复、4G reload 续玩、离线冷启动到
 `prologue_1`；Android dry-run 退出 **0**，8 项 `NOT_RUN`。v3.4.78 已完成的屏幕矩阵
 **5/5**、Lighthouse 13 mobile 性能 **0.79** / 可访问性 **1.00**、PWA（11.7.1 补测）

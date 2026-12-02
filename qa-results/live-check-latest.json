@@ -1,0 +1,39 @@
+{
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "expectVersion": "3.4.79",
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "checks": [
+    {
+      "id": "title",
+      "pass": true,
+      "detail": "标题屏可见"
+    },
+    {
+      "id": "version",
+      "pass": true,
+      "detail": "v3.4.79 · Demo"
+    },
+    {
+      "id": "new-game",
+      "pass": true,
+      "detail": "节点=prologue_1 文本=四月，樱海学园。连风都染着粉白，从校门口一路铺到教学楼，像有人提前替我铺好了红毯"
+    },
+    {
+      "id": "autosave",
+      "pass": true,
+      "detail": "auto=prologue_1"
+    },
+    {
+      "id": "sw",
+      "pass": true,
+      "detail": "注册=1 接管=true scope=https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/"
+    },
+    {
+      "id": "console-errors",
+      "pass": true,
+      "detail": "0"
+    }
+  ]
+}
