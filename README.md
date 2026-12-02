@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.88**（内部技术测试版）
+- 当前版本：**v3.4.89**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor + 3 个 app chunk，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.88 起首屏 JS 走 jsDelivr（`@c99266d`），HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.89 起首屏 JS 走 jsDelivr（`@c6c697b`），HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -149,6 +149,17 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.4.89（2026-12-03 02:34 上线）**：**story 首图与趋势门禁做实**——
+`cold-connection.mjs` 新增 `--flow=story`：点新游戏后推进到首张 CG/立绘，单独记 `story-first-image`；首图挂到 DOM 即停止点对话、等真正加载，找不到图直接 `STORY_FLOW_NO_IMAGE`，不用假图。
+标题页 `first-image` 与剧情 `first-image` 均为 `null`，剧情图只写 `story-first-image`。
+同版本固定 commit `c6c697b`：VM 5 次 story **P50 2710 / P95 3377ms**，Mac 5 次 **P50 2190 / P95 2223ms**，10 次合并 **P50 2340.4 / P95 3234.6ms**；**2 组出口、2 个 IP**，单点不判 CDN。
+探测 `cdn-probe-20261203.json` **18/18、失败 0、降级 0、TTFB 中位 900.1ms**；7 天趋势覆盖 11-27～12-03，缺 6 天写“无归档”，不补造。
+门禁负例补到 **11 项**（发布 4 + 部署 3 + 告警干跑 2 + story 无首图 + 趋势缺日期）；17 组回归 **17/17**、`npm test` **77/77**、`verify_release` **20/20**、CDS 发布 4/4、部署 3/3；`/VERSION=3.4.89`、health 3.4.89/database ok、`sw.js=sakura-v3.4.89`。
+不改默认源、不做自动 fallback。
+专项报告：[v3.4.89 story 首图与趋势门禁](docs/20261203-0234-v3.4.89-story首图与趋势门禁-Doubao.md)、
+[当前开发进度](docs/20261203-0234-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-0234-下一步待实现-Doubao.md)。
 
 **v3.4.88（2026-12-03 01:57 上线）**：**冷启分布化 + 首屏分段**——
 把临时 macOS 脚本入库为 `tools/cold-connection.mjs`（`--url/--runs/--label`，记录 remoteIP、最慢资源、age/x-cache、分段 TTFB 与 P50/P95）；app 内加 `boot/dcl/first-screen-js/first-image/interactive` mark。
