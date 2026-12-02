@@ -1,27 +1,27 @@
 {
   "base": "http://127.0.0.1:8120/",
   "versions": [
-    "3.4.80",
     "3.4.81",
-    "3.4.82"
+    "3.4.82",
+    "3.4.83"
   ],
   "measurements": [
     {
-      "from": "3.4.80",
-      "to": "3.4.81",
-      "detectMs": 362
-    },
-    {
       "from": "3.4.81",
       "to": "3.4.82",
-      "detectMs": 366
+      "detectMs": 878
+    },
+    {
+      "from": "3.4.82",
+      "to": "3.4.83",
+      "detectMs": 865
     }
   ],
   "checks": [
     {
       "id": "initial-version",
       "pass": true,
-      "detail": "v3.4.80 · Demo"
+      "detail": "v3.4.81 · Demo"
     },
     {
       "id": "initial-no-banner",
@@ -29,27 +29,27 @@
       "detail": "首装无更新提示"
     },
     {
-      "id": "detect-3.4.81",
+      "id": "detect-3.4.82",
       "pass": true,
-      "detail": "362ms 有新版本，刷新后生效 刷新"
+      "detail": "878ms 有新版本 v3.4.82，刷新后生效 稍后 刷新"
     },
     {
-      "id": "reload-3.4.81",
+      "id": "later-button",
+      "pass": true,
+      "detail": "有「稍后」按钮"
+    },
+    {
+      "id": "later-hides",
+      "pass": true,
+      "detail": "提示条已隐藏"
+    },
+    {
+      "id": "later-keeps-old-page",
       "pass": true,
       "detail": "v3.4.81 · Demo"
     },
     {
-      "id": "cache-3.4.81",
-      "pass": true,
-      "detail": "sakura-v3.4.81"
-    },
-    {
-      "id": "detect-3.4.82",
-      "pass": true,
-      "detail": "366ms 有新版本，刷新后生效 刷新"
-    },
-    {
-      "id": "reload-3.4.82",
+      "id": "later-resume",
       "pass": true,
       "detail": "v3.4.82 · Demo"
     },
@@ -57,9 +57,29 @@
       "id": "cache-3.4.82",
       "pass": true,
       "detail": "sakura-v3.4.82"
+    },
+    {
+      "id": "detect-3.4.83",
+      "pass": true,
+      "detail": "865ms 有新版本 v3.4.83，刷新后生效 稍后 刷新"
+    },
+    {
+      "id": "refresh-button",
+      "pass": true,
+      "detail": "有「刷新」按钮"
+    },
+    {
+      "id": "reload-3.4.83",
+      "pass": true,
+      "detail": "v3.4.83 · Demo"
+    },
+    {
+      "id": "cache-3.4.83",
+      "pass": true,
+      "detail": "sakura-v3.4.83"
     }
   ],
-  "passed": 8,
-  "total": 8,
+  "passed": 12,
+  "total": 12,
   "failed": 0
 }

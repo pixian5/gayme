@@ -3,6 +3,8 @@
    —— v3.4.48 从 index.html 末尾的 inline <script> 外置而来：
    为启用 CSP script-src 'self'（禁止一切内联脚本）铺路，逻辑与原 inline 版一字未改。
    —— v3.4.80：更新提示改成可点击的常驻条，不再只闪 1.2 秒。
+   —— v3.4.81：提示条显示目标版本号，并加「稍后」；稍后只隐藏当前提示，
+      更新仍保留在 reg.waiting，下次刷新/重开页面会再次提示。
    ======================================== */
 (function () {
   "use strict";
@@ -18,7 +20,20 @@
   let hadController = !!navigator.serviceWorker.controller;
   let hinted = false;
 
-  function showUpdateBanner() {
+  // v3.4.81：提示条要显示“新到哪个版本”。SW 脚本地址不带版本号，
+  // 所以从同源 /VERSION 取；禁用缓存并加时间戳，避免读到旧值。
+  async function readLatestVersion() {
+    try {
+      const res = await fetch("VERSION?ts=" + Date.now(), { cache: "no-store" });
+      if (!res.ok) return "";
+      const version = (await res.text()).trim();
+      return /^\d+\.\d+\.\d+$/.test(version) ? version : "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function showUpdateBanner(version) {
     let bar = document.getElementById("sw-update-banner");
     if (!bar) {
       bar = document.createElement("div");
@@ -31,8 +46,10 @@
         "bottom:calc(18px + env(safe-area-inset-bottom, 0px))",
         "transform:translateX(-50%)",
         "display:flex",
+        "flex-wrap:wrap",
         "align-items:center",
-        "gap:14px",
+        "justify-content:center",
+        "gap:10px 14px",
         "max-width:min(560px, calc(100vw - 32px))",
         "padding:12px 16px",
         "background:rgba(20,18,32,0.96)",
@@ -45,10 +62,31 @@
         "letter-spacing:1px",
         "z-index:10000",
       ].join(";");
+
       const text = document.createElement("span");
-      text.textContent = "有新版本，刷新后生效";
+      text.className = "sw-update-text";
+
+      const later = document.createElement("button");
+      later.type = "button";
+      later.dataset.action = "later";
+      later.textContent = "稍后";
+      later.setAttribute("aria-label", "稍后处理更新");
+      later.style.cssText = [
+        "flex:0 0 auto",
+        "padding:8px 12px",
+        "border:1px solid rgba(255,255,255,0.28)",
+        "border-radius:8px",
+        "background:transparent",
+        "color:#e8dce6",
+        "font:inherit",
+        "cursor:pointer",
+      ].join(";");
+      // 只隐藏当前提示，不清缓存、不取消等待中的 SW；下次刷新/重开仍会提示。
+      later.addEventListener("click", () => { bar.hidden = true; bar.style.display = "none"; });
+
       const button = document.createElement("button");
       button.type = "button";
+      button.dataset.action = "refresh";
       button.textContent = "刷新";
       button.style.cssText = [
         "flex:0 0 auto",
@@ -61,16 +99,24 @@
         "cursor:pointer",
       ].join(";");
       button.addEventListener("click", () => location.reload());
-      bar.append(text, button);
+      bar.append(text, later, button);
       document.body.appendChild(bar);
     }
+    const text = bar.querySelector(".sw-update-text");
+    if (text) {
+      text.textContent = version
+        ? `有新版本 v${version}，刷新后生效`
+        : "有新版本，刷新后生效";
+    }
     bar.hidden = false;
+    bar.style.display = "flex";
   }
 
-  function notifyUpdate() {
+  async function notifyUpdate() {
     if (hinted) return;
     hinted = true;
-    showUpdateBanner();
+    const version = await readLatestVersion();
+    showUpdateBanner(version);
   }
 
   addEventListener("load", async () => {
