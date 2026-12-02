@@ -1,6 +1,6 @@
 {
-  "version": "3.4.91",
-  "commit": "e061199",
-  "bundleHash": "499fa030862bbfbbf18dca9aee1eba7b54c8d1fdf675e87b45c0188048ca400b",
-  "note": "v3.4.91 发布：jsDelivr @e061199；Pages _headers 实测、jsDelivr 头控制矩阵、check_headers 门禁 15 项"
+  "version": "3.4.92",
+  "commit": "4f54eac",
+  "bundleHash": "29f7f62f49d67145099354caeb62f0e39f387999911bb3dc9fa4b8f384909773",
+  "note": "v3.4.92 发布：jsDelivr @4f54eac；meta CSP 六条核心指令、4 个外链 JS sha384 SRI、check_headers SRI/CSP 门禁 18 项"
 }
