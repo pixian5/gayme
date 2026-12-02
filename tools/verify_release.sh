@@ -163,6 +163,12 @@ fi
 echo "[CDN] jsDelivr 可达性（警告，不阻断）"
 python3 "$ROOT/tools/probe_cdn.py" --json "$ROOT/qa-results/cdn-probe-latest.json" || true
 
+# ---------- 缓存与安全头（核心 20 项之外；可控头缺失也只告警，不阻断发布） ----------
+echo "[HEADERS] 缓存与安全头（可控项缺失告警，不阻断发布）"
+if ! node "$ROOT/tools/check_headers.mjs" --warn-only; then
+  echo "  警告: check_headers 运行失败（已忽略，不阻断发布）"
+fi
+
 # ---------- 汇总 ----------
 echo "-----"
 echo "通过 $pass 项，失败 $fail 项（核心 20 项）"

@@ -579,7 +579,21 @@ test("持续集成跑的是全部测试套件（v3.4.56 契约）", () => {
   assert.match(cacheWarn.stdout, /CACHE_HEADERS selftest missing=6/);
   assert.match(cacheWarn.stdout, /exit=0/);
 
-  console.log("CDN_GATES 13/13：4 个发布负例 + 3 个部署负例 + 2 个探测告警干跑 + story 无首图 + 趋势缺日期 + 跨浏览器缺一家 + 缓存头缺失告警均符合预期");
+  // v3.4.91：可控头缺失必须 fail；平台限制缺失只 warn、退出码 0。
+  // 两条都走无网络自检，避免门禁测试依赖 GitHub Pages / jsDelivr 的实时状态。
+  const headerFail = spawnSync("node", ["tools/check_headers.mjs", "--selftest-controllable-missing"], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+  });
+  assert.equal(headerFail.status, 1, "可控头缺失必须失败");
+  assert.match(headerFail.stdout, /controllable_missing=1/);
+
+  const headerWarn = spawnSync("node", ["tools/check_headers.mjs", "--selftest-platform-warning"], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+  });
+  assert.equal(headerWarn.status, 0, "平台限制只能告警");
+  assert.match(headerWarn.stdout, /platform_missing=1 exit=0/);
+
+  console.log("CDN_GATES 15/15：4 个发布负例 + 3 个部署负例 + 2 个探测告警干跑 + story 无首图 + 趋势缺日期 + 跨浏览器缺一家 + 缓存头缺失告警 + 可控头缺失失败 + 平台限制告警均符合预期");
 });
 
 test("仓库根目录的每个条目都已归类：站点运行文件，或明确不进公开目录（v3.4.56 契约）", () => {
