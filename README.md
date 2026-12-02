@@ -154,7 +154,7 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 `cold-connection.mjs` 接 Chromium/Firefox/WebKit，记录 `pageerror` 与失败资源，主动取消单独归类；新增 `cross-browser-cold.mjs`，三家各 5 次 story，缺一家直接失败，不允许 Chromium 代替。
 VM 实测（`--throttle=none`，与 3.4.89 的 4G 不可直接比较）：Chromium P95 **1639ms**、Firefox **1389ms**、WebKit **1787ms**；三家 `pageerror=0`，Firefox 5 条 BGM `NS_ERROR_PARSED_DATA_CACHED` 原样记录。
 新增 `audit_cache_headers.mjs`：jsDelivr 与 Pages 六项资源审计，只报告差异、不改默认源；本轮缺失 **7** 项（jsDelivr HTML no-cache/CSP、JS/CSS immutable、Pages HTML no-cache/CSP/XCTO），Pages JS/CSS 404 单列 2 项；缺头只告警、不阻断发布。
-探测 **18/18、失败 0、降级 0、TTFB 中位 806.9ms**；7 天趋势 11-27～12-03，6 天“无归档”。
+探测 **18/18、失败 0、降级 0、TTFB 中位 809.0ms**；7 天趋势 11-27～12-03，6 天“无归档”。
 门禁负例补到 **13 项**（跨浏览器缺一家必须失败；缓存头缺失必须告警）；静态 24/24、`npm test` **77/77**、17 组回归 **17/17**、`verify_release` **20/20**、CDS 发布 4/4、部署 3/3；`/VERSION=3.4.90`、health 3.4.90/database ok、`sw.js=sakura-v3.4.90`。
 发布：资产 `7ad3d5d`、构建 `3cd7849`、指纹 `3.4.90-1fdaa672`；默认源仍 jsDelivr，不做自动 fallback。中间 `703f76a` 因更新日志缺 v3.4.90 被弃用，最终只取 `7ad3d5d`。
 专项报告：[v3.4.90 跨浏览器与缓存头审计](docs/20261203-0309-v3.4.90-跨浏览器与缓存头审计-Doubao.md)、
