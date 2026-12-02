@@ -16,6 +16,7 @@
 import hashlib
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -49,6 +50,8 @@ def build_hash(files):
 def main():
     if not re.match(r"^\d+\.\d+\.\d+$", VERSION):
         raise SystemExit(f"VERSION 不是 x.y.z：{VERSION}")
+    # v3.4.84：指纹前先生成 vendor/app 两包与内联 CSS；保证哈希覆盖真正发布的文件。
+    subprocess.run([sys.executable, str(ROOT / "tools" / "build_bundles.py")], check=True)
     files = collect_app_files()
     if not files:
         raise SystemExit("没有找到 js/ 或 css/ 文件")
@@ -57,7 +60,12 @@ def main():
 
     html_path = ROOT / "index.html"
     html = html_path.read_text(encoding="utf-8")
-    html, n_html = re.subn(r"\?v=\d+\.\d+\.\d+(?:-[0-9a-f]{8})?", f"?v={suffix}", html)
+    # 只改 js/css 资源；内联 CSS 里的字体 URL 保持原版本（字体由 SW DEFERRED_PRECACHE 预热）。
+    html, n_html = re.subn(
+        r'((?:src|href)="(?:js|css)/[^"]*?\?v=)\d+\.\d+\.\d+(?:-[0-9a-f]{8})?',
+        rf"\g<1>{suffix}",
+        html,
+    )
     html_path.write_text(html, encoding="utf-8")
 
     sw_path = ROOT / "sw.js"

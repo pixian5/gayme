@@ -13,8 +13,10 @@ test("版本号在 VERSION / index.html / package.json 三处一致", () => {
   assert.equal(packageJson.version, version, "package.json 版本与 VERSION 不一致");
 
   // 资源版本参数（css 与全部脚本）：?v=x.y.z
-  const assetVersions = [...html.matchAll(/\?v=(\d+\.\d+\.\d+)/g)].map(match => match[1]);
-  assert.ok(assetVersions.length >= 7, `index.html 的 ?v= 版本参数过少（${assetVersions.length}）`);
+  // 只校验 js/css 资源；内联 CSS 的字体 URL 保持 3.4.51（字体由 SW 预热，不参与应用版本）。
+  const assetVersions = [...html.matchAll(/(?:src|href)="(?:js|css)\/[^"]*?\?v=(\d+\.\d+\.\d+)/g)].map(match => match[1]);
+  // v3.4.84：首屏已压到 2 个 JS 包（preload + script 共 4 处 ?v=）；不再要求 16 个独立资源。
+  assert.ok(assetVersions.length >= 2, `index.html 的 ?v= 版本参数过少（${assetVersions.length}）`);
   for (const found of new Set(assetVersions)) {
     assert.equal(found, version, `index.html 中 ?v=${found} 与 VERSION(${version}) 不一致`);
   }
@@ -33,26 +35,35 @@ test("版本号在 VERSION / index.html / package.json 三处一致", () => {
   assert.equal(changelogHead[1], version, `更新日志首条 v${changelogHead[1]} 与 VERSION(${version}) 不一致——bump 后请在 GAME_CHANGELOG 追加`);
 });
 
-test("js 目录下所有脚本要么首屏加载、要么由 lazy-loader 按需加载，且 engine.js 最后加载", () => {
-  // v3.3.0：支持 <script src> 与 <script defer src>（defer 化后属性顺序变化）
+test("js 目录下所有源脚本都打进 vendor/app，engine.js 最后加载", () => {
+  // v3.4.84：首屏只发 vendor + app 两包；源文件不再逐个出现在 index 的 <script src>。
   const loaded = [...html.matchAll(/<script[^>]*src="([^"?]+)/g)].map(match => match[1]);
   const rootFiles = fs.readdirSync(new URL("../js", import.meta.url))
-    .filter(name => name.endsWith(".js"))
+    .filter(name => name.endsWith(".js") && !name.endsWith(".bundle.js"))
     .map(name => `js/${name}`);
   const gameFiles = fs.readdirSync(new URL("../js/games", import.meta.url))
-    .filter(name => name.endsWith(".js"))
+    .filter(name => name.endsWith(".js") && name !== "lazy-loader.js")
     .map(name => `js/games/${name}`);
 
   const lazyLoader = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  const vendor = fs.readFileSync(new URL("../js/vendor.bundle.js", import.meta.url), "utf8");
+  const app = fs.readFileSync(new URL("../js/app.bundle.js", import.meta.url), "utf8");
+  const packaged = `${vendor}\n${app}`;
   for (const file of rootFiles) {
-    assert.ok(loaded.includes(file), `${file} 未在 index.html 中加载`);
+    assert.ok(packaged.includes(file), `${file} 未打进 vendor/app 包`);
   }
   for (const file of gameFiles) {
-    // v3.4.82：玩法模块可以不在首屏 <script> 里，但必须由 lazy-loader 明确引用
-    assert.ok(loaded.includes(file) || lazyLoader.includes(`"${file}"`), `${file} 既未首屏加载，也不在 lazy-loader 清单`);
+    assert.ok(!loaded.includes(file), `${file} 不应首屏直接加载`);
+    assert.ok(lazyLoader.includes(`"${file}"`), `${file} 不在 lazy-loader 清单`);
   }
-  assert.ok(loaded.includes("js/games/lazy-loader.js"), "lazy-loader 未在 index.html 中加载");
-  assert.equal(loaded[loaded.length - 1], "js/engine.js", "engine.js 必须最后加载");
+  assert.ok(loaded.includes("js/vendor.bundle.js"), "vendor bundle 未在 index 加载");
+  assert.ok(loaded.includes("js/app.bundle.js"), "app bundle 未在 index 加载");
+  assert.equal(loaded[loaded.length - 1], "js/app.bundle.js", "engine.js 所在 app bundle 必须最后加载");
+  assert.ok(
+    app.indexOf("/* ===== js/engine.js ===== */") > app.indexOf("/* ===== js/script.js ===== */"),
+    "app bundle 中 engine.js 必须在 script.js 之后",
+  );
+  assert.ok(app.includes("js/games/lazy-loader.js"), "app bundle 缺少 lazy-loader");
 });
 
 test("free letter 回信分支的 memory 必须为字符串 id（v3.3.0 契约）", () => {

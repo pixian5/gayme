@@ -37,12 +37,15 @@ test("玩法按需加载清单与首屏资源契约", () => {
     assert.ok(!index.includes(`js/games/${name}.js?v=`), `index 仍在首屏加载 ${name}.js`);
   }
   assert.ok(!index.includes("css/games.css"), "index 仍在首屏加载 games.css");
-  assert.ok(index.includes(`js/games/lazy-loader.js?v=${version}`), "index 缺少 lazy-loader");
+  // v3.4.84：lazy-loader 已打进 app bundle，不再作为独立首屏 script；要求 app bundle 含 loader。
+  const appBundle = read("js/app.bundle.js");
+  assert.ok(index.includes(`js/app.bundle.js?v=${version}`), "index 缺少 app bundle");
+  assert.ok(appBundle.includes("js/games/lazy-loader.js"), "app bundle 缺少 lazy-loader");
 
-  // 3) 按需 chunk 必须仍可离线：loader、8 个模块与 games.css 全部在 SW 预缓存
+  // 3) 按需 chunk 必须仍可离线：app bundle、8 个模块与 games.css 全部在 SW 预缓存
   const block = sw.split("const PRECACHE = [")[1].split("];")[0];
   const entries = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  for (const asset of ["js/games/lazy-loader.js", "css/games.css", ...gameFiles.map((n) => `js/games/${n}.js`)]) {
+  for (const asset of ["js/app.bundle.js", "css/games.css", ...gameFiles.map((n) => `js/games/${n}.js`)]) {
     const prefix = `${asset}?v=${version}`;
     assert.ok(
       entries.some((entry) => entry === prefix || entry.startsWith(`${prefix}-`)),

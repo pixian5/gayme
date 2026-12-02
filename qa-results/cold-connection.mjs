@@ -135,7 +135,8 @@ async function runCold(i) {
   const remoteIps = [...new Set([...responses.values()]
     .map((r) => r.remoteIPAddress)
     .filter(Boolean))];
-  const script = resources.find((r) => r.path === "/js/script.js") || null;
+  // v3.4.84：script.js 已并入 app.bundle.js；取最慢的 js/css 资源作为“最慢段”。
+  const slowResource = [...resources].sort((a, b) => b.duration - a.duration)[0] || null;
   const connOwner = [...responses.values()].find((r) => new URL(r.url).pathname === "/") || null;
   const out = {
     run: i,
@@ -150,7 +151,9 @@ async function runCold(i) {
       connectionId: connOwner.connectionId,
       remote: connOwner.remoteIPAddress,
     } : null,
-    script,
+    script: slowResource,
+    slowResource,
+    requestCount: resources.length + 1, // + HTML
     resources,
     edgeCacheHeaders: [...responses.values()].filter((r) => r.headers.age || r.headers["x-cache"] || r.headers.via).length,
   };
@@ -194,8 +197,8 @@ function waterfallSvg(run) {
   const top = 54;
   const rows = [
     { label: "HTML 首连接", start: 0, duration: run.nav ? run.nav.dns + (run.nav.connect - run.nav.tls) + run.nav.tls + run.nav.ttfb + run.nav.download : 0, color: "#7c6cff" },
-    ...(run.script ? [{ label: "script.js", start: run.script.start, duration: run.script.duration, color: "#ff6b9a" }] : []),
-    ...run.resources.filter((r) => r.path !== "/js/script.js").map((r) => ({ label: r.path, start: r.start, duration: r.duration, color: "#42b6a2" })),
+    ...(run.slowResource ? [{ label: run.slowResource.path, start: run.slowResource.start, duration: run.slowResource.duration, color: "#ff6b9a" }] : []),
+    ...run.resources.filter((r) => r.path !== run.slowResource?.path).map((r) => ({ label: r.path, start: r.start, duration: r.duration, color: "#42b6a2" })),
   ];
   const max = Math.max(1, ...rows.map((r) => r.start + r.duration));
   const scale = (width - left - 30) / max;

@@ -32,7 +32,10 @@ test("Service Worker 预缓存与页面版本化资源一一对应", () => {
   const block = sw.split("const PRECACHE = [")[1].split("];")[0];
   const entries = [...block.matchAll(/"([^"]+)"/g)].map(match => match[1]);
   const pageAssets = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+?)\?v=[\d.]+/g)].map(match => match[1]);
-  assert.ok(pageAssets.length >= 16, `页面版本化资源数量异常：${pageAssets.length}`);
+  // v3.4.84：CSS 内联，首屏只剩 vendor/app 两个 JS（preload 与 script 各一次，共 4 处 ?v=）。
+  assert.ok(pageAssets.length >= 2, `页面版本化资源数量异常：${pageAssets.length}`);
+  assert.match(html, /id="app-css"/, "缺少内联 CSS");
+  assert.ok(!/<link[^>]+href="css\/style\.css/.test(html), "CSS 仍外链，未内联");
   for (const asset of pageAssets) {
     const prefix = `${asset}?v=${version}`;
     assert.ok(

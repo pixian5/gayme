@@ -4,7 +4,7 @@
    应用代码（js/、css/）条目必须带与 index.html 相同的 `?v=<VERSION>-<内容指纹>`，
    否则 SW 安装会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。
    指纹由 tools/asset_fingerprint.py 计算（v3.4.83 起）。 */
-const CACHE_VERSION = "sakura-v3.4.83";   // 核心层缓存（bump 工具自动同步）
+const CACHE_VERSION = "sakura-v3.4.84";   // 核心层缓存（bump 工具自动同步）
 const MEDIA_CACHE = "sakura-media";        // 媒体层缓存：跨版本沿用，不随发版清空
 // 首装只预缓存启动必需的 HTML/CSS/JS；字体与图标体积大且不阻塞离线启动，
 // 放到 activate 之后后台预热，避免首访 SW 接管被 700KB+ 资源拖慢。
@@ -21,31 +21,19 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "favicon.svg",
-  "css/style.css?v=3.4.83-68a86434",
-  "css/games.css?v=3.4.83-68a86434",
-  "js/saves.js?v=3.4.83-68a86434",
-  "js/script.js?v=3.4.83-68a86434",
-  "js/lifecycle.js?v=3.4.83-68a86434",
-  "js/minigames.js?v=3.4.83-68a86434",
-  "js/game-help.js?v=3.4.83-68a86434",
-  "js/media-cache.js?v=3.4.83-68a86434",
-  "js/gamekit.js?v=3.4.83-68a86434",
-  // v3.4.82：按需加载器本身必须进核心层；8 个玩法 chunk 仍全部预缓存，
-  // 保证首装后断网也能切任一玩法（按需加载只推迟执行/解析，不牺牲离线）。
-  "js/games/lazy-loader.js?v=3.4.83-68a86434",
-  "js/games/afterword.js?v=3.4.83-68a86434",
-  "js/games/senses.js?v=3.4.83-68a86434",
-  "js/games/craft.js?v=3.4.83-68a86434",
-  "js/games/nature.js?v=3.4.83-68a86434",
-  "js/games/perception.js?v=3.4.83-68a86434",
-  "js/games/mechanism.js?v=3.4.83-68a86434",
-  "js/games/imagery.js?v=3.4.83-68a86434",
-  "js/games/direct.js?v=3.4.83-68a86434",
-  "js/ui/panels.js?v=3.4.83-68a86434",
-  "js/account.js?v=3.4.83-68a86434",
-  "js/engine.js?v=3.4.83-68a86434",
-  "js/sw-register.js?v=3.4.83-68a86434",
-  // v3.4.0：立绘位图走媒体层运行时缓存（/assets/portraits/），跨版本沿用
+  // v3.4.84：首屏只发 vendor/app 两包；CSS 已内联进 index.html，不再单独缓存 style.css。
+  "css/games.css?v=3.4.84-5cb25475",
+  "js/vendor.bundle.js?v=3.4.84-5cb25475",
+  "js/app.bundle.js?v=3.4.84-5cb25475",
+  // 8 个玩法 chunk 仍全部预缓存，保证首装后断网也能切任一玩法。
+  "js/games/afterword.js?v=3.4.84-5cb25475",
+  "js/games/senses.js?v=3.4.84-5cb25475",
+  "js/games/craft.js?v=3.4.84-5cb25475",
+  "js/games/nature.js?v=3.4.84-5cb25475",
+  "js/games/perception.js?v=3.4.84-5cb25475",
+  "js/games/mechanism.js?v=3.4.84-5cb25475",
+  "js/games/imagery.js?v=3.4.84-5cb25475",
+  "js/games/direct.js?v=3.4.84-5cb25475",
 ];
 
 self.addEventListener("install", (event) => {

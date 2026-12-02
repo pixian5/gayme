@@ -1,0 +1,30 @@
+{
+  "version": "3.4.84",
+  "maxParallel": 4,
+  "firstScreenRequests": 3,
+  "note": "HTML + vendor + app；CSS 内联；字体/图标由 SW activate 后预热",
+  "bundles": {
+    "vendor": {
+      "file": "js/vendor.bundle.js",
+      "sources": [
+        "js/saves.js",
+        "js/lifecycle.js",
+        "js/minigames.js",
+        "js/game-help.js",
+        "js/media-cache.js",
+        "js/gamekit.js",
+        "js/ui/panels.js",
+        "js/account.js",
+        "js/sw-register.js"
+      ]
+    },
+    "app": {
+      "file": "js/app.bundle.js",
+      "sources": [
+        "js/script.js",
+        "js/games/lazy-loader.js",
+        "js/engine.js"
+      ]
+    }
+  }
+}
