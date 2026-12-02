@@ -160,6 +160,10 @@
     // 渲染牌堆（叠成一摞）
     const deckWrap = document.createElement("div");
     deckWrap.className = "tarot-deck-stack";
+    // v3.4.94：牌堆原本是纯 div，键盘用户没有可聚焦入口；补 button 语义与 Enter/Space。
+    deckWrap.setAttribute("role", "button");
+    deckWrap.setAttribute("tabindex", "0");
+    deckWrap.setAttribute("aria-label", "抽一张塔罗牌");
     if (deck.length) {
       // 渲染最多 6 张可见层
       const stackVisible = Math.min(6, deck.length);
@@ -199,6 +203,12 @@
         deckEl.style.pointerEvents = "none";
       }
     };
+
+    deckWrap.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      deckWrap.click();
+    });
 
     confirmBtn.onclick = () => {
       if (confirmBtn.disabled) return;

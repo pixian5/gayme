@@ -4,14 +4,16 @@
    应用代码（js/、css/）条目必须带与 index.html 相同的 `?v=<VERSION>-<内容指纹>`，
    否则 SW 安装会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。
    指纹由 tools/asset_fingerprint.py 计算（v3.4.83 起）。 */
-const CACHE_VERSION = "sakura-v3.4.93";   // 核心层缓存（bump 工具自动同步）
+const CACHE_VERSION = "sakura-v3.4.94";   // 核心层缓存（bump 工具自动同步）
 const MEDIA_CACHE = "sakura-media";        // 媒体层缓存：跨版本沿用，不随发版清空
 // 首装只预缓存启动必需的 HTML/CSS/JS；字体与图标体积大且不阻塞离线启动，
 // 放到 activate 之后后台预热，避免首访 SW 接管被 700KB+ 资源拖慢。
 const DEFERRED_PRECACHE = [
   "icons/icon-192.png",
   "icons/icon-512.png",
+  "icons/icon-maskable-192.png",
   "icons/icon-maskable-512.png",
+  "icons/apple-touch-icon-180.png",
   "fonts/NotoSerifSC-Regular.woff2?v=3.4.51",
   "fonts/NotoSerifSC-Bold.woff2?v=3.4.51",
 ];
@@ -21,19 +23,19 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "favicon.svg",
-  "css/games.css?v=3.4.93-8db33b71",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/js/vendor.bundle.js?v=3.4.93-8db33b71",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/js/app.chunk0.js?v=3.4.93-8db33b71",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/js/app.chunk1.js?v=3.4.93-8db33b71",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@0acb3f1/js/app.chunk2.js?v=3.4.93-8db33b71",
-  "js/games/afterword.js?v=3.4.93-8db33b71",
-  "js/games/senses.js?v=3.4.93-8db33b71",
-  "js/games/craft.js?v=3.4.93-8db33b71",
-  "js/games/nature.js?v=3.4.93-8db33b71",
-  "js/games/perception.js?v=3.4.93-8db33b71",
-  "js/games/mechanism.js?v=3.4.93-8db33b71",
-  "js/games/imagery.js?v=3.4.93-8db33b71",
-  "js/games/direct.js?v=3.4.93-8db33b71",
+  "css/games.css?v=3.4.94-ac17d8f1",
+  "js/vendor.bundle.js?v=3.4.94-ac17d8f1",
+  "js/app.chunk0.js?v=3.4.94-ac17d8f1",
+  "js/app.chunk1.js?v=3.4.94-ac17d8f1",
+  "js/app.chunk2.js?v=3.4.94-ac17d8f1",
+  "js/games/afterword.js?v=3.4.94-ac17d8f1",
+  "js/games/senses.js?v=3.4.94-ac17d8f1",
+  "js/games/craft.js?v=3.4.94-ac17d8f1",
+  "js/games/nature.js?v=3.4.94-ac17d8f1",
+  "js/games/perception.js?v=3.4.94-ac17d8f1",
+  "js/games/mechanism.js?v=3.4.94-ac17d8f1",
+  "js/games/imagery.js?v=3.4.94-ac17d8f1",
+  "js/games/direct.js?v=3.4.94-ac17d8f1",
 ];
 
 // v3.4.93：CDN 构建下 4 个 app bundle 的 PRECACHE 是绝对 jsDelivr URL。
@@ -109,8 +111,10 @@ function offlineDocument() {
 
 async function cachedIndex() {
   try {
-    return (await caches.match(new URL("index.html", self.registration.scope).href))
-      || (await caches.match("index.html"));
+    // v3.4.94：PWA shortcuts 会带 ?action= 打开 index.html；缓存命中必须忽略查询串，
+    // 否则安装后从桌面快捷方式离线启动会落到 503 离线页。
+    return (await caches.match(new URL("index.html", self.registration.scope).href, { ignoreSearch: true }))
+      || (await caches.match("index.html", { ignoreSearch: true }));
   } catch {
     return null;
   }

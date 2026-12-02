@@ -19,6 +19,7 @@
   };
 
   let styleInjected = false;
+  let overlaySerial = 0;
   const activeCancels = new Set();
 
   /* ---------- 注入内联样式（仅一次） ---------- */
@@ -94,6 +95,10 @@
   border-color: ${THEME.primary};
   box-shadow: 0 0 16px rgba(255,184,200,0.35);
 }
+.mg-input:focus-visible, .mg-skip:focus-visible {
+  outline: 3px solid ${THEME.primary};
+  outline-offset: 3px;
+}
 
 /* —— 跑步 —— */
 .mg-arrow {
@@ -145,11 +150,17 @@
     injectStyles();
     const overlay = document.createElement("div");
     overlay.className = "mg-overlay";
+    // v3.4.94：迷你游戏是模态交互，补 dialog 语义、标题关联和 Esc 退出。
+    const titleId = `mg-title-${++overlaySerial}`;
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-labelledby", titleId);
 
     const skip = document.createElement("button");
     skip.className = "mg-skip";
-    skip.textContent = "跳过这个玩法 ⏎";
     skip.type = "button";
+    skip.textContent = "跳过这个玩法 ⏎";
+    skip.setAttribute("aria-label", "跳过这个玩法并继续剧情");
     overlay.appendChild(skip);
 
     const stage = document.createElement("div");
@@ -158,6 +169,7 @@
 
     const title = document.createElement("div");
     title.className = "mg-title";
+    title.id = titleId;
     title.textContent = titleText;
     stage.appendChild(title);
 
@@ -199,6 +211,15 @@
       cleanup();
       onSkip();
     });
+    // Esc 与「跳过」同路径：任何内部控件获得焦点时都能退出，不改变游戏判定。
+    overlay.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopPropagation();
+      skip.click();
+    });
+    // 打开即把焦点交给可退出控件；writing 会在 50ms 后把焦点移到输入框。
+    setTimeout(() => { if (!cleaned && skip.isConnected) skip.focus(); }, 0);
 
     return { overlay, stage, body, timer, scoreLine, cleanup };
   }

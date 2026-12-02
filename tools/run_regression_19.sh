@@ -1,11 +1,17 @@
 #!/usr/bin/env bash
-# v3.4.93 发版前 19 组回归（本地/盒子通用）
+# v3.4.94 发版前 19 组回归（本地/盒子通用）
 # 运行前提：当前工作区是「相对构建」（ASSET_BASE='' 构建），否则 17 组旧浏览器用例会直接请求线上 CDN。
 # 浏览器内核：默认用 /home/user/.cache/ms-playwright；盒子或其它机器可先导出 PLAYWRIGHT_BROWSERS_PATH。
 set -u
-export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/home/user/.cache/ms-playwright}"
+# 本机全局 env 指向 /opt/vm/preinstall，但 1.64 需要的 chromium_headless_shell-1248 在用户缓存里；
+# 只要用户缓存存在就优先使用，避免继承错路径导致 17 组浏览器用例全部 hookFailed。
+if [ -d /home/user/.cache/ms-playwright ]; then
+  export PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright
+else
+  export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/home/user/.cache/ms-playwright}"
+fi
 
-OUT_DIR="${TMPDIR:-/tmp}/gayme-regression-3.4.93"
+OUT_DIR="${TMPDIR:-/tmp}/gayme-regression-3.4.94"
 mkdir -p "$OUT_DIR"
 
 run() {

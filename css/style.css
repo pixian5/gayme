@@ -26,11 +26,15 @@
 .char-sprite img.portrait-img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; user-select: none; -webkit-user-drag: none; }
 /* 移动端触控（v3.0.0）：manipulation 禁双击缩放，快速点击不误触放大 */
 #game, #game button, .choice-btn { touch-action: manipulation; }
-/* 减动效（v3.2.0）：系统开启「减弱动态效果」时关闭动画与过渡 */
+/* 减动效（v3.2.0 / v3.4.94）：系统开启「减弱动态效果」时，全页面关闭动画与过渡。
+   之前仅覆盖 #game，启动遮罩的 opacity 过渡与动态注入的玩法层仍会动；
+   现在用 !important 覆盖后注入的 minigames/games.css，且本项目不依赖
+   transitionend/animationend 推进流程（已 grep 确认）。 */
 @media (prefers-reduced-motion: reduce) {
-  #game, #game *, #game *::before, #game *::after {
+  *, *::before, *::after {
     animation: none !important;
     transition: none !important;
+    scroll-behavior: auto !important;
   }
 }
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -499,7 +503,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .save-slot .slot-info { flex: 1; }
 .save-slot .slot-info .slot-title { font-size: 16px; color: #fff; margin-bottom: 4px; }
 .save-slot .slot-info .slot-meta { font-size: 12px; color: rgba(255,255,255,0.5); }
-.save-slot .slot-empty { color: rgba(255,255,255,0.4); font-style: italic; }
+.save-slot .slot-empty { color: rgba(255,255,255,0.62); font-style: italic; }
 .save-slot .slot-actions { display: flex; gap: 6px; }
 .save-slot .slot-actions button {
   padding: 6px 12px;
@@ -590,7 +594,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .gallery-card.unlocked {
   background: linear-gradient(135deg, rgba(180,80,120,0.25), rgba(140,60,160,0.25));
-  border-color: rgba(255,200,220,0.5);
+  border-color: rgba(255,200,220,0.66);
 }
 .gallery-card.locked { filter: grayscale(1) brightness(0.5); }
 .gallery-card .g-type {
@@ -624,7 +628,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .title-en {
   font-size: 13px;
   letter-spacing: 6px;
-  color: rgba(255,200,220,0.6);
+  color: rgba(255,225,238,0.75);
   margin-bottom: 16px;
 }
 .title-sub {
@@ -849,7 +853,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .cg-card.unlocked {
   background: linear-gradient(135deg, rgba(180,80,120,0.18), rgba(140,60,160,0.18));
-  border-color: rgba(255,200,220,0.5);
+  border-color: rgba(255,200,220,0.66);
   box-shadow: 0 4px 16px rgba(180,80,120,0.2);
 }
 .cg-card.locked { filter: grayscale(1) brightness(0.6); }
@@ -871,7 +875,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .cg-info { padding: 10px 12px 12px; }
 .cg-title { font-size: 14px; color: #ffd8e4; letter-spacing: 2px; margin-bottom: 4px; }
-.cg-heroine { font-size: 11px; color: rgba(255,200,220,0.5); letter-spacing: 1px; }
+.cg-heroine { font-size: 11px; color: rgba(255,200,220,0.66); letter-spacing: 1px; }
 
 /* ============ 流程图 ============ */
 .flow-group { margin-bottom: 22px; }
@@ -1037,7 +1041,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .inbox-body { flex: 1; min-width: 0; }
 .inbox-from { font-size: 14px; color: #ffd8e4; letter-spacing: 2px; margin-bottom: 4px; }
 .inbox-preview { font-size: 12px; color: rgba(255,255,255,0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.inbox-meta { font-size: 11px; color: rgba(255,200,220,0.5); margin-top: 4px; }
+.inbox-meta { font-size: 11px; color: rgba(255,200,220,0.66); margin-top: 4px; }
 .inbox-tag {
   display: inline-block; padding: 1px 8px; border-radius: 4px;
   font-size: 10px; letter-spacing: 2px; margin-right: 6px;
@@ -1090,7 +1094,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   font-size: 18px; font-weight: 600;
 }
 .moment-name { font-size: 14px; letter-spacing: 2px; }
-.moment-time { font-size: 11px; color: rgba(255,200,220,0.5); margin-left: auto; }
+.moment-time { font-size: 11px; color: rgba(255,200,220,0.66); margin-left: auto; }
 .moment-text {
   font-size: 14px; line-height: 1.9; color: #ffe8f0; letter-spacing: 1px;
   margin-bottom: 10px; white-space: pre-wrap;
@@ -1155,7 +1159,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 .dream-hint {
   position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-  color: rgba(255,200,220,0.5); font-size: 13px; letter-spacing: 3px; z-index: 36;
+  color: rgba(255,200,220,0.66); font-size: 13px; letter-spacing: 3px; z-index: 36;
 }
 
 /* —— 涂鸦画布 —— */
@@ -1277,6 +1281,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   outline: 2px solid #ffd8e4;
   outline-offset: 2px;
 }
+.game-layer:focus,
+.game-layer:focus-visible { outline: none; }
 .choice-btn:focus-visible,
 button:focus-visible,
 [role="button"]:focus-visible {
@@ -1309,9 +1315,8 @@ button:focus-visible,
 
 /* v3.3.12：减少动效（设置项 / 系统偏好）——关闭动画与过渡，减轻动态刺激 */
 .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
-  animation-duration: 0.001s !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 0.001s !important;
+  animation: none !important;
+  transition: none !important;
 }
 
 /* v3.3.13：新手引导浮层 */

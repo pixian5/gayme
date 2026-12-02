@@ -83,12 +83,19 @@
     const prefix = options.prefix || kind;
     const nodeId = options.nodeId;
     const layer = document.createElement("div");
-    layer.className = `${kind}-layer`;
+    layer.className = `${kind}-layer game-layer`;
     layer.id = `${kind}-layer`;
+    // v3.4.94：统一玩法层语义；说明栏是同层兄弟节点，因此不声明 aria-modal，
+    // 避免屏幕阅读器把仍然可操作的「怎么玩 / 跳过」排除在可访问树之外。
+    layer.setAttribute("role", "dialog");
+    layer.setAttribute("aria-label", `玩法浮层：${kind}`);
+    layer.tabIndex = -1;
 
     // 直跳型玩法（collage/photo/rhythm 等）原本不隐藏对话框，用 keepDialog 保持原行为
     if (!options.keepDialog) document.getElementById("dialog-box")?.classList.add("hidden");
     document.getElementById("game").appendChild(layer);
+    // 焦点进入浮层；这里只把容器作为起点，Tab 会落到内部第一个可操作控件。
+    requestAnimationFrame(() => { if (!cleaned) { try { layer.focus({ preventScroll: true }); } catch (_) {} } });
 
     let cleaned = false;
     let lifecycle = null;
@@ -166,6 +173,16 @@
       }
       lifecycle?.finish();
     }
+
+    // v3.4.94：Esc 与「跳过这个玩法」同路径退出；内部玩法若自行消费 Esc（defaultPrevented）则不重复处理。
+    layer.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (cleaned) return;
+      cleanup();
+      jumpNext(nodeId, undefined);
+    });
 
     /* 统一收尾：写入记录 → 应用数值/性格/记忆 → 展示结果面板 → 关闭并跳转
        result: { label, text, add?, personality?, memory?, next?, record? } */
@@ -279,6 +296,7 @@
      help = { how: "怎么操作", goal: "目标是什么", tip: "可选补充" }
      说明栏默认展开「首次遇到该玩法」，之后折叠（localStorage 记 kind 集合） */
   const HELP_SEEN_KEY = "sakura_help_seen_v1";
+  let helpBarSerial = 0;
   function helpSeenSet() {
     try { return new Set(JSON.parse(localStorage.getItem(HELP_SEEN_KEY) || "[]")); }
     catch { return new Set(); }
@@ -297,13 +315,16 @@
 
     const bar = document.createElement("div");
     bar.className = "game-help-bar" + (seen ? " collapsed" : "");
+    bar.setAttribute("role", "region");
+    bar.setAttribute("aria-label", "玩法说明");
+    const bodyId = `gh-body-${++helpBarSerial}`;
     bar.innerHTML = `
       <div class="gh-head">
-        <span class="gh-icon">?</span>
+        <span class="gh-icon" aria-hidden="true">?</span>
         <span class="gh-title">怎么玩</span>
-        <button class="gh-toggle" type="button">${seen ? "展开" : "收起"}</button>
+        <button class="gh-toggle" type="button" aria-expanded="${seen ? "false" : "true"}" aria-controls="${bodyId}">${seen ? "展开" : "收起"}</button>
       </div>
-      <div class="gh-body">
+      <div class="gh-body" id="${bodyId}">
         ${help.how ? `<div class="gh-row"><b>操作</b>${escapeHtml(help.how)}</div>` : ""}
         ${help.goal ? `<div class="gh-row"><b>目标</b>${escapeHtml(help.goal)}</div>` : ""}
         ${help.tip ? `<div class="gh-row gh-tip"><b>提示</b>${escapeHtml(help.tip)}</div>` : ""}
@@ -318,6 +339,7 @@
     toggle.addEventListener("click", () => {
       const collapsed = bar.classList.toggle("collapsed");
       toggle.textContent = collapsed ? "展开" : "收起";
+      toggle.setAttribute("aria-expanded", String(!collapsed));
       syncBody();
       if (collapsed) markHelpSeen(kindName);
     });

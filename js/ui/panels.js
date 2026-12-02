@@ -296,7 +296,7 @@ window.SakuraPanels = function (C) {
 
     if (historyTab === "echo") {
       if (!echoes.length) {
-        el.overlayBody.innerHTML = tabs + '<div style="text-align:center;color:rgba(255,255,255,0.4);padding:40px;">还没有留下选择——你的每一次回答，都会在这里留下回响</div>';
+        el.overlayBody.innerHTML = tabs + '<div style="text-align:center;color:rgba(255,255,255,0.62);padding:40px;">还没有留下选择——你的每一次回答，都会在这里留下回响</div>';
       } else {
         el.overlayBody.innerHTML = tabs + echoes.slice().sort((a, b) => b.ts - a.ts).map((l) => {
           const nodeId = String(l.id).slice(5);
@@ -317,7 +317,7 @@ window.SakuraPanels = function (C) {
     }
 
     if (!state.history.length) {
-      el.overlayBody.innerHTML = tabs + '<div style="text-align:center;color:rgba(255,255,255,0.4);padding:40px;">暂无历史记录</div>';
+      el.overlayBody.innerHTML = tabs + '<div style="text-align:center;color:rgba(255,255,255,0.62);padding:40px;">暂无历史记录</div>';
     } else {
       el.overlayBody.innerHTML = tabs + state.history.slice().reverse().map((h) =>
         `<div class="history-entry">
@@ -405,7 +405,7 @@ window.SakuraPanels = function (C) {
           </div>
         </details>
         <p style="color:rgba(255,255,255,0.6);margin-top:20px;">在樱花开落的季节，写下属于你的回信。</p>
-        <p style="color:rgba(255,255,255,0.4);margin-top:30px;font-size:13px;">视觉小说 / 校园青春<br>3 位女主 + 学姐线 · 12 个结局 + 1 篇后日谈<br>多种互动玩法 · CG 图鉴 · 关键词收集<br>★ 时间循环 · 关键词合成 · 真实书写信件 · 视角切换<br>★ 环境线索探索 · 收件箱 · 朋友圈动态 · 梦境碎片 · 涂鸦系统 · 性格画像<br>多周目彩蛋 · 流程图 · BGM<br>建议在桌面浏览器全屏体验</p>
+        <p style="color:rgba(255,255,255,0.62);margin-top:30px;font-size:13px;">视觉小说 / 校园青春<br>3 位女主 + 学姐线 · 12 个结局 + 1 篇后日谈<br>多种互动玩法 · CG 图鉴 · 关键词收集<br>★ 时间循环 · 关键词合成 · 真实书写信件 · 视角切换<br>★ 环境线索探索 · 收件箱 · 朋友圈动态 · 梦境碎片 · 涂鸦系统 · 性格画像<br>多周目彩蛋 · 流程图 · BGM<br>建议在桌面浏览器全屏体验</p>
         <p style="margin-top:26px;">
           <a href="mailto:hqlak47@gmail.com?subject=%E3%80%8A%E6%A8%B1%E6%97%B6%E4%BF%A1%E7%AE%80%E3%80%8B%E5%8F%8D%E9%A6%88"
              style="display:inline-block;padding:8px 22px;border:1px solid rgba(255,200,220,0.4);border-radius:20px;
@@ -466,11 +466,11 @@ window.SakuraPanels = function (C) {
         const isComposed = composed.includes(r.result);
         html += `<div class="compose-item" style="display:flex;align-items:center;gap:14px;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,200,220,0.15);border-radius:10px;">
           <span style="padding:4px 12px;background:rgba(168,197,232,0.2);border-radius:6px;color:#a8c5e8;font-size:13px;">${r.a}</span>
-          <span style="color:rgba(255,200,220,0.5);">＋</span>
+          <span style="color:rgba(255,200,220,0.66);">＋</span>
           <span style="padding:4px 12px;background:rgba(240,184,120,0.2);border-radius:6px;color:#f0b878;font-size:13px;">${r.b}</span>
-          <span style="color:rgba(255,200,220,0.5);">→</span>
+          <span style="color:rgba(255,200,220,0.66);">→</span>
           <span style="padding:4px 12px;background:${isComposed ? 'rgba(255,216,138,0.25)' : 'rgba(255,255,255,0.06)'};border-radius:6px;color:${isComposed ? '#ffd88a' : 'rgba(255,255,255,0.5)'};font-size:13px;font-weight:600;">${isComposed ? r.resultName : '？？？？'}</span>
-          ${isComposed ? '<span style="font-size:11px;color:rgba(255,200,220,0.4);letter-spacing:2px;">已合成</span>' : `<button class="compose-btn" data-a="${r.a}" data-b="${r.b}" data-result="${r.result}" data-result-name="${r.resultName}" style="padding:6px 14px;background:rgba(180,80,120,0.4);border:1px solid rgba(255,200,220,0.5);border-radius:6px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:12px;letter-spacing:2px;">合成</button>`}
+          ${isComposed ? '<span style="font-size:11px;color:rgba(255,200,220,0.66);letter-spacing:2px;">已合成</span>' : `<button class="compose-btn" data-a="${r.a}" data-b="${r.b}" data-result="${r.result}" data-result-name="${r.resultName}" style="padding:6px 14px;background:rgba(180,80,120,0.4);border:1px solid rgba(255,200,220,0.5);border-radius:6px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:12px;letter-spacing:2px;">合成</button>`}
         </div>`;
       });
       html += `</div></div>`;
@@ -564,7 +564,7 @@ window.SakuraPanels = function (C) {
     el.overlayBody.innerHTML = progressBar + `<div class="cg-grid">` + CGS.map((cg) => {
       const unlocked = Saves.isCGUnlocked(cg.id);
       return `<div class="cg-card ${unlocked ? "unlocked" : "locked"}"${unlocked ? ` data-cg="${cg.id}"` : ""}>
-        ${unlocked ? cgArt(cg) : `<div class="cg-locked-placeholder"><div>？？？</div><div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:8px;">${cg.heroine}</div></div>`}
+        ${unlocked ? cgArt(cg) : `<div class="cg-locked-placeholder"><div>？？？</div><div style="font-size:11px;color:rgba(255,255,255,0.62);margin-top:8px;">${cg.heroine}</div></div>`}
         <div class="cg-info">
           <div class="cg-title">${unlocked ? cg.title : "未解锁"}</div>
           <div class="cg-heroine">${cg.heroine}</div>
@@ -603,7 +603,7 @@ window.SakuraPanels = function (C) {
           </div>`;
         }).join("")}</div>
       </div>`;
-    }).join("") + `<div style="text-align:center;color:rgba(255,255,255,0.4);padding:20px;font-size:12px;">已访问节点：${Object.keys(state.visitedNodes).length}</div>`;
+    }).join("") + `<div style="text-align:center;color:rgba(255,255,255,0.62);padding:20px;font-size:12px;">已访问节点：${Object.keys(state.visitedNodes).length}</div>`;
   }
 
   function renderPersonalityCard() {
@@ -634,7 +634,7 @@ window.SakuraPanels = function (C) {
   function renderInbox() {
     const list = Saves.getInbox().slice().reverse();
     if (!list.length) {
-      el.overlayBody.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.4);padding:60px 10px;letter-spacing:3px;">收件箱是空的</div>';
+      el.overlayBody.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.62);padding:60px 10px;letter-spacing:3px;">收件箱是空的</div>';
       return;
     }
     const html = '<div class="inbox-list">' + list.map(m => {
@@ -684,7 +684,7 @@ window.SakuraPanels = function (C) {
         <div class="inbox-avatar" style="background:${ch.color};color:#1a1020;width:42px;height:42px;">${escapeHtml(ch.name.slice(0,1))}</div>
         <div>
           <div style="font-size:15px;letter-spacing:3px;color:#ffd8e4;">${escapeHtml(ch.name)}</div>
-          ${msg.title ? `<div style="font-size:12px;color:rgba(255,200,220,0.5);letter-spacing:2px;">${escapeHtml(msg.title)}</div>` : ""}
+          ${msg.title ? `<div style="font-size:12px;color:rgba(255,200,220,0.66);letter-spacing:2px;">${escapeHtml(msg.title)}</div>` : ""}
         </div>
       </div>
       <div style="font-size:14px;line-height:2;color:rgba(255,240,248,0.9);letter-spacing:1px;margin-bottom:18px;white-space:pre-wrap;">${escapeHtml(msg.body || "")}</div>
@@ -809,7 +809,7 @@ window.SakuraPanels = function (C) {
       // 稍后回复按钮
       const later = document.createElement("button");
       later.textContent = "稍后回复（保留倒计时）";
-      later.style.cssText = "margin-top:4px;padding:6px 14px;background:transparent;border:none;color:rgba(255,200,220,0.5);font-size:12px;cursor:pointer;letter-spacing:2px;";
+      later.style.cssText = "margin-top:4px;padding:6px 14px;background:transparent;border:none;color:rgba(255,200,220,0.66);font-size:12px;cursor:pointer;letter-spacing:2px;";
       later.onclick = () => { clearInterval(timer); layer.remove(); };
       card.appendChild(later);
     }
@@ -819,7 +819,7 @@ window.SakuraPanels = function (C) {
     const moments = (window.MOMENTS || []);
     const published = Saves.getMoments().slice().reverse();
     if (!published.length) {
-      el.overlayBody.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.4);padding:60px 10px;letter-spacing:3px;">还没有动态</div>';
+      el.overlayBody.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.62);padding:60px 10px;letter-spacing:3px;">还没有动态</div>';
       return;
     }
     const liked = Saves.getLikedMoments();
@@ -850,7 +850,7 @@ window.SakuraPanels = function (C) {
         ${m.image ? `<img class="moment-image" src="${m.image}" alt="">` : ""}
         <div class="moment-actions">
           <span class="moment-action like-btn ${isLiked ? 'liked' : ''}" data-id="${m.id}">${isLiked ? '❤️' : '🤍'} ${isLiked ? '已赞' : '点赞'}</span>
-          <span class="moment-action" style="color:rgba(255,200,220,0.5);">${(m.likes || 0) + (isLiked ? 1 : 0)} 人赞</span>
+          <span class="moment-action" style="color:rgba(255,200,220,0.66);">${(m.likes || 0) + (isLiked ? 1 : 0)} 人赞</span>
         </div>
         ${commentHtml}
         ${commentBtns}

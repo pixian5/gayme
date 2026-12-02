@@ -257,6 +257,10 @@
    v3.4.93：离线与 SW 更新链路——新 SW 安装后停在 waiting，页面提示后再 skipWaiting，
            控制器切换完成才刷新；旧核心缓存与旧 chunk 随 activate 清理；静态资源 404/5xx
            按路径回退缓存，导航断网无缓存时返回可见离线页；懒加载器记录 CSP 拦截的具体指令
+   v3.4.94：PWA 安装与可访问性——manifest 补 192/512 maskable 与三条启动快捷方式；
+            iOS 180 图标 + 24 张启动图；安装性 CDP 0 错误、离线快捷方式可开首屏；
+            17 条玩法路由补可聚焦顺序/角色标签，Esc 关闭浮层，正文对比度提升，
+            系统减动效全页关闭动画；4G 首屏预算与 Lighthouse PWA/a11y 门禁（无剧情改动）
    v3.4.92：页面内安全兜底——meta CSP 补注释并固定六条核心指令；外链 JS 全部加 sha384
             SRI 与 crossorigin，integrity.json 由 gen_sri 落盘；check_headers 增 SRI/CSP
             校验，负例补到 18 项（不改默认源、无玩法改动）
@@ -374,10 +378,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.93";
+  const GAME_VERSION = "3.4.94";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.94", note: "PWA 安装与可访问性：manifest 补 192/512 maskable 与 new/continue/load 三条快捷方式；iOS 180 图标 + 24 张启动图；17 条玩法路由补焦点顺序与角色标签，Esc 关闭玩法/小游戏/CG/通用浮层，正文小字对比度提升，系统减动效全页关闭动画；4G 首屏 ≤5s、JS heap ≤120MB、Lighthouse PWA/a11y ≥90（不改默认源、无剧情改动）" },
     { ver: "3.4.93", note: "离线与 SW 更新收口：新 SW 停在 waiting，由页面提示后发 SKIP_WAITING，控制器接管后再刷新；旧核心缓存与旧 chunk 清理；静态资源 404/5xx 按路径回退缓存，导航断网无缓存返回可见离线页；懒加载记录 CSP 拦截的具体指令（不改默认源、无玩法改动）" },
     { ver: "3.4.92", note: "页面内安全兜底：meta CSP 固定六条核心指令并注明 frame-ancestors 只能走响应头；4 个外链 JS 全部加 sha384 SRI 与 crossorigin，integrity.json 由 gen_sri 落盘；check_headers 增 SRI/CSP 校验，负例 18 项（不改默认源、无玩法改动）" },
     { ver: "3.4.91", note: "缓存头可控性收口：Pages 加 _headers 实测 GitHub Pages 不读取（声明文件 200、响应头不变）；jsDelivr 查询参数/端点逐项实测均不能改 cache-control/CSP；新增 check_headers 门禁（可控头缺失 fail、平台限制只 warn，verify_release 只告警）；7 项缺失全部归平台限制，不假装修复（无玩法改动）" },
@@ -1615,9 +1620,14 @@
 
   /* ============ 浮层 ============ */
   let overlayMode = null;
+  let overlayReturnFocus = null;
   function openOverlay(type) {
     overlayMode = type;
     playSfx("page");
+    // v3.4.94：记录打开前的焦点，关闭时原路返回；标题页/游戏内都能回到触发按钮。
+    if (el.overlay.classList.contains("hidden")) {
+      overlayReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
     const titles = {
       save: "存档", load: "读档", config: "设置", history: "历史文本",
       gallery: "结局图鉴", about: "关于", keywords: "关键词", cg: "CG 图鉴",
@@ -1642,7 +1652,13 @@
     el.overlay.classList.add("hidden");
     overlayMode = null;
     const active = document.activeElement;
-    if (active && active.closest?.("#overlay")) el.topBar.querySelector("button")?.focus();
+    if (active && active.closest?.("#overlay")) {
+      const target = overlayReturnFocus && overlayReturnFocus.isConnected
+        ? overlayReturnFocus
+        : (state.inGame ? el.topBar.querySelector("button") : document.querySelector('#title-screen [data-action="new"]'));
+      overlayReturnFocus = null;
+      target?.focus?.();
+    }
   }
   // v3.3.6：浮层焦点陷阱——Tab / Shift+Tab 在浮层内循环，焦点不再逃逸到背后的顶栏与标题按钮
   el.overlay.addEventListener("keydown", (e) => {
@@ -1714,12 +1730,16 @@
     layer.id = "cg-viewer-layer";
     layer.className = "cg-viewer-layer"; // 以 -layer 结尾：纳入交互锁与返回标题清理
     layer.tabIndex = -1;
+    // v3.4.94：大图查看器同样是模态层，补 dialog 语义与标题关联。
+    layer.setAttribute("role", "dialog");
+    layer.setAttribute("aria-modal", "true");
+    layer.setAttribute("aria-labelledby", "cg-viewer-title");
     layer.innerHTML = `
       <div class="cg-viewer-inner">
         <div class="cg-viewer-art"></div>
         <div class="cg-viewer-bar">
           <button class="cg-view-btn" data-nav="-1" aria-label="上一张">‹ 上一张</button>
-          <span class="cg-viewer-title"></span>
+          <span class="cg-viewer-title" id="cg-viewer-title"></span>
           <button class="cg-view-btn" data-nav="1" aria-label="下一张">下一张 ›</button>
         </div>
         <button class="cg-viewer-close" aria-label="关闭大图">✕</button>
@@ -3076,6 +3096,26 @@
     document.body.classList.toggle("no-blur", autoOff || s.blurEffects === false);
   }
 
+  // v3.4.94：PWA 桌面快捷方式入口（manifest.shortcuts 的 ?action=new/continue/load）。
+  // 只认这三个白名单动作；点击标题页现有按钮复用原有逻辑，避免出现第二套启动分支。
+  function applyLaunchAction() {
+    let action = "";
+    try { action = new URLSearchParams(location.search).get("action") || ""; } catch (_) {}
+    if (!["new", "continue", "load"].includes(action)) return;
+    // 动作只应执行一次：清掉 query，避免安装态刷新时又在标题页重开一局。
+    try { history.replaceState(null, "", location.pathname + location.hash); } catch (_) {}
+    const button = document.querySelector(`#title-screen button[data-action="${action}"]`);
+    if (!button) return;
+    // 等标题页完成一次布局，确保 newGame/openOverlay 拿到的尺寸与正常点击一致。
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (button.classList.contains("hidden") || button.disabled) {
+        flashHint("这个快捷方式当前不可用");
+        return;
+      }
+      button.click();
+    }));
+  }
+
   function init() {
     applyUiSettings();
     setScene("cherry_full");
@@ -3089,6 +3129,8 @@
       boot.classList.add("is-done");
       setTimeout(() => boot.remove(), 320);
     }
+    // v3.4.94：处理桌面快捷方式带来的启动动作（在标题页按钮绑定之后、init 末尾执行）
+    applyLaunchAction();
     // v3.4.77：异步补探 GPU；不阻塞首屏，探测完在自动模式下即时降级
     probeGpuTier();
     // v3.4.41：媒体离线缓存预热——BGM×5 + CG×11 + 立绘×5（约 15MB，并发 2 顺序拉）

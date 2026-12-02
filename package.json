@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.4.93",
+  "version": "3.4.94",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -22,10 +22,14 @@
     "test:account:e2e": "node tests/browser/account.e2e.mjs",
     "test:cloud": "node tests/browser/cloud-guards.e2e.mjs",
     "test:offline:sw": "node tests/browser/offline-sw.e2e.mjs",
-    "test:lazy:csp": "node tests/browser/lazy-csp.e2e.mjs"
+    "test:lazy:csp": "node tests/browser/lazy-csp.e2e.mjs",
+    "test:pwa-install": "node tests/browser/pwa-install.e2e.mjs",
+    "test:a11y": "node tests/browser/pwa-a11y.e2e.mjs",
+    "test:perf-budget": "node tests/browser/performance-budget.e2e.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
+    "lighthouse": "^11.7.1",
     "playwright": "^1.64.1"
   }
 }

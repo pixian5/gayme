@@ -22,7 +22,7 @@ import test from "node:test";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const VERSION = (await readFile(join(ROOT, "VERSION"), "utf8")).trim();
-const OLD_VERSION = "3.4.92";
+const OLD_VERSION = "3.4.93";
 const SW_SOURCE_RAW = await readFile(join(ROOT, "sw.js"), "utf8");
 const INDEX_SOURCE = await readFile(join(ROOT, "index.html"), "utf8");
 // 最终发布构建的 index/sw 指向 jsDelivr。离线 2–4 与 SW 更新用例只测同源逻辑，
