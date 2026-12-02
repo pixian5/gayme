@@ -1,0 +1,948 @@
+{
+  "generatedAt": "2026-12-02T11:07:15.394Z",
+  "version": "3.4.83",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "conditions": {
+    "runs": 5,
+    "downMbps": 1.6,
+    "upKbps": 750,
+    "rttMs": 150,
+    "cacheDisabled": true,
+    "serviceWorkers": "blocked",
+    "direct": true
+  },
+  "target": {
+    "p50Ms": 4500,
+    "p95Ms": 5200
+  },
+  "p50Ms": 4712,
+  "p95Ms": 9349,
+  "htmlTtfbMedianMs": 220.70000000018626,
+  "scriptTtfbMedianMs": 800,
+  "scriptDownloadMedianMs": 1545.4000000003725,
+  "proxyLeak": false,
+  "cache": {
+    "firstTotal": 13,
+    "firstCached": 0,
+    "secondTotal": 13,
+    "secondCached": 13
+  },
+  "runs": [
+    {
+      "run": 1,
+      "interactiveMs": 3603,
+      "error": null,
+      "nav": {
+        "duration": 0,
+        "dns": 6.2000000001862645,
+        "connect": 781.0999999996275,
+        "tls": 582.2999999998137,
+        "ttfb": 220.70000000018626,
+        "download": 27,
+        "protocol": "h2",
+        "transfer": 5027,
+        "encoded": 4727
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/js/script.js",
+        "start": 1206.1000000000931,
+        "duration": 2146.7000000001863,
+        "queue": 4.600000000093132,
+        "ttfb": 596.6999999997206,
+        "download": 1545.4000000003725,
+        "protocol": "h2",
+        "transfer": 112711,
+        "encoded": 112411
+      },
+      "resources": [
+        {
+          "path": "/css/style.css",
+          "start": 1205,
+          "duration": 280.89999999990687,
+          "queue": 2.3999999999068677,
+          "ttfb": 215.8000000002794,
+          "download": 62.6999999997206,
+          "protocol": "h2",
+          "transfer": 12505,
+          "encoded": 12205
+        },
+        {
+          "path": "/js/script.js",
+          "start": 1206.1000000000931,
+          "duration": 2146.7000000001863,
+          "queue": 4.600000000093132,
+          "ttfb": 596.6999999997206,
+          "download": 1545.4000000003725,
+          "protocol": "h2",
+          "transfer": 112711,
+          "encoded": 112411
+        },
+        {
+          "path": "/js/engine.js",
+          "start": 1206.2000000001863,
+          "duration": 1188.6999999997206,
+          "queue": 4.699999999720603,
+          "ttfb": 404.10000000009313,
+          "download": 779.8999999999069,
+          "protocol": "h2",
+          "transfer": 58280,
+          "encoded": 57980
+        },
+        {
+          "path": "/js/saves.js",
+          "start": 1206.5,
+          "duration": 1116.3999999999069,
+          "queue": 4.5,
+          "ttfb": 596.3999999999069,
+          "download": 515.5,
+          "protocol": "h2",
+          "transfer": 16430,
+          "encoded": 16130
+        },
+        {
+          "path": "/js/lifecycle.js",
+          "start": 1219.1000000000931,
+          "duration": 902.7000000001863,
+          "queue": 3.6000000000931323,
+          "ttfb": 584.1999999997206,
+          "download": 314.90000000037253,
+          "protocol": "h2",
+          "transfer": 1150,
+          "encoded": 850
+        },
+        {
+          "path": "/js/minigames.js",
+          "start": 1219.3000000002794,
+          "duration": 1181.0999999996275,
+          "queue": 3.5,
+          "ttfb": 584.5999999996275,
+          "download": 593,
+          "protocol": "h2",
+          "transfer": 5873,
+          "encoded": 5573
+        },
+        {
+          "path": "/js/game-help.js",
+          "start": 1219.3999999999069,
+          "duration": 1017.6000000000931,
+          "queue": 3.5,
+          "ttfb": 584.2000000001863,
+          "download": 429.89999999990687,
+          "protocol": "h2",
+          "transfer": 7094,
+          "encoded": 6794
+        },
+        {
+          "path": "/js/media-cache.js",
+          "start": 1219.7000000001863,
+          "duration": 1181.1000000000931,
+          "queue": 6.7999999998137355,
+          "ttfb": 581,
+          "download": 593.3000000002794,
+          "protocol": "h2",
+          "transfer": 2691,
+          "encoded": 2391
+        },
+        {
+          "path": "/js/gamekit.js",
+          "start": 1219.8000000002794,
+          "duration": 1176.2999999998137,
+          "queue": 6.7999999998137355,
+          "ttfb": 580.6000000000931,
+          "download": 588.8999999999069,
+          "protocol": "h2",
+          "transfer": 6605,
+          "encoded": 6305
+        },
+        {
+          "path": "/js/games/lazy-loader.js",
+          "start": 1220,
+          "duration": 1182.7000000001863,
+          "queue": 6.800000000279397,
+          "ttfb": 580.7999999998137,
+          "download": 595.1000000000931,
+          "protocol": "h2",
+          "transfer": 2767,
+          "encoded": 2467
+        },
+        {
+          "path": "/js/ui/panels.js",
+          "start": 1220.1000000000931,
+          "duration": 1245.8999999999069,
+          "queue": 8.799999999813735,
+          "ttfb": 578.2000000001863,
+          "download": 658.8999999999069,
+          "protocol": "h2",
+          "transfer": 15782,
+          "encoded": 15482
+        },
+        {
+          "path": "/js/account.js",
+          "start": 1222.1000000000931,
+          "duration": 1336.8999999999069,
+          "queue": 7.2000000001862645,
+          "ttfb": 578.3999999999069,
+          "download": 751.2999999998137,
+          "protocol": "h2",
+          "transfer": 18595,
+          "encoded": 18295
+        },
+        {
+          "path": "/js/sw-register.js",
+          "start": 1222.3000000002794,
+          "duration": 1174.6999999997206,
+          "queue": 7.099999999627471,
+          "ttfb": 577.9000000003725,
+          "download": 589.6999999997206,
+          "protocol": "h2",
+          "transfer": 3471,
+          "encoded": 3171
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 2,
+      "interactiveMs": 9898,
+      "error": null,
+      "nav": {
+        "duration": 0,
+        "dns": 1720.2999999998137,
+        "connect": 893.6000000000931,
+        "tls": 708.3999999999069,
+        "ttfb": 223.09999999962747,
+        "download": 143.60000000009313,
+        "protocol": "h2",
+        "transfer": 5027,
+        "encoded": 4727
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 26,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/js/script.js",
+        "start": 3044.2999999998137,
+        "duration": 6569.299999999814,
+        "queue": 1.1000000000931323,
+        "ttfb": 1646.8999999999069,
+        "download": 4921.299999999814,
+        "protocol": "h2",
+        "transfer": 112711,
+        "encoded": 112411
+      },
+      "resources": [
+        {
+          "path": "/css/style.css",
+          "start": 3041.5999999996275,
+          "duration": 438.60000000009313,
+          "queue": 2.6000000000931323,
+          "ttfb": 376.8000000002794,
+          "download": 59.1999999997206,
+          "protocol": "h2",
+          "transfer": 12505,
+          "encoded": 12205
+        },
+        {
+          "path": "/js/script.js",
+          "start": 3044.2999999998137,
+          "duration": 6569.299999999814,
+          "queue": 1.1000000000931323,
+          "ttfb": 1646.8999999999069,
+          "download": 4921.299999999814,
+          "protocol": "h2",
+          "transfer": 112711,
+          "encoded": 112411
+        },
+        {
+          "path": "/js/engine.js",
+          "start": 3045.5999999996275,
+          "duration": 1135.1000000000931,
+          "queue": 4.5,
+          "ttfb": 553.1000000000931,
+          "download": 577.5,
+          "protocol": "h2",
+          "transfer": 58280,
+          "encoded": 57980
+        },
+        {
+          "path": "/js/saves.js",
+          "start": 3045.7999999998137,
+          "duration": 3103.600000000093,
+          "queue": 4.899999999906868,
+          "ttfb": 1407.5,
+          "download": 1691.2000000001863,
+          "protocol": "h2",
+          "transfer": 16430,
+          "encoded": 16130
+        },
+        {
+          "path": "/js/lifecycle.js",
+          "start": 3057.5999999996275,
+          "duration": 6105.5,
+          "queue": 6.5,
+          "ttfb": 1628.5,
+          "download": 4470.5,
+          "protocol": "h2",
+          "transfer": 1150,
+          "encoded": 850
+        },
+        {
+          "path": "/js/minigames.js",
+          "start": 3057.6999999997206,
+          "duration": 6556.899999999907,
+          "queue": 6.7000000001862645,
+          "ttfb": 1628.5,
+          "download": 4921.699999999721,
+          "protocol": "h2",
+          "transfer": 5873,
+          "encoded": 5573
+        },
+        {
+          "path": "/js/game-help.js",
+          "start": 3057.899999999907,
+          "duration": 6104.199999999721,
+          "queue": 6.600000000093132,
+          "ttfb": 1628,
+          "download": 4469.5999999996275,
+          "protocol": "h2",
+          "transfer": 7094,
+          "encoded": 6794
+        },
+        {
+          "path": "/js/media-cache.js",
+          "start": 3057.899999999907,
+          "duration": 6562.899999999907,
+          "queue": 9.199999999720603,
+          "ttfb": 1625.8000000002794,
+          "download": 4927.899999999907,
+          "protocol": "h2",
+          "transfer": 2691,
+          "encoded": 2391
+        },
+        {
+          "path": "/js/gamekit.js",
+          "start": 3058.0999999996275,
+          "duration": 6107.100000000093,
+          "queue": 9,
+          "ttfb": 1625.7000000001863,
+          "download": 4472.399999999907,
+          "protocol": "h2",
+          "transfer": 6605,
+          "encoded": 6305
+        },
+        {
+          "path": "/js/ui/panels.js",
+          "start": 3058.1999999997206,
+          "duration": 6105.600000000093,
+          "queue": 10,
+          "ttfb": 1624.5,
+          "download": 4471.100000000093,
+          "protocol": "h2",
+          "transfer": 15782,
+          "encoded": 15482
+        },
+        {
+          "path": "/js/games/lazy-loader.js",
+          "start": 3058.1999999997206,
+          "duration": 6565.200000000186,
+          "queue": 9.100000000093132,
+          "ttfb": 1625.7000000001863,
+          "download": 4930.399999999907,
+          "protocol": "h2",
+          "transfer": 2767,
+          "encoded": 2467
+        },
+        {
+          "path": "/js/account.js",
+          "start": 3059.2999999998137,
+          "duration": 6565.700000000186,
+          "queue": 10.299999999813735,
+          "ttfb": 1623.5,
+          "download": 4931.9000000003725,
+          "protocol": "h2",
+          "transfer": 18595,
+          "encoded": 18295
+        },
+        {
+          "path": "/js/sw-register.js",
+          "start": 3059.5,
+          "duration": 6554.699999999721,
+          "queue": 10.399999999906868,
+          "ttfb": 1623,
+          "download": 4921.299999999814,
+          "protocol": "h2",
+          "transfer": 3471,
+          "encoded": 3171
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 3,
+      "interactiveMs": 3586,
+      "error": null,
+      "nav": {
+        "duration": 0,
+        "dns": 4.199999999720603,
+        "connect": 1013.6000000000931,
+        "tls": 529.6000000000931,
+        "ttfb": 211.70000000018626,
+        "download": 25.299999999813735,
+        "protocol": "h2",
+        "transfer": 5027,
+        "encoded": 4727
+      },
+      "remoteIps": [
+        "35.80.114.145"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 27,
+        "remote": "35.80.114.145"
+      },
+      "script": {
+        "path": "/js/script.js",
+        "start": 1353.3000000002794,
+        "duration": 2091.1999999997206,
+        "queue": 12.899999999906868,
+        "ttfb": 572.7000000001863,
+        "download": 1505.5999999996275,
+        "protocol": "h2",
+        "transfer": 112711,
+        "encoded": 112411
+      },
+      "resources": [
+        {
+          "path": "/css/style.css",
+          "start": 1352.4000000003725,
+          "duration": 303.39999999990687,
+          "queue": 4.699999999720603,
+          "ttfb": 210.5,
+          "download": 88.20000000018626,
+          "protocol": "h2",
+          "transfer": 12505,
+          "encoded": 12205
+        },
+        {
+          "path": "/js/script.js",
+          "start": 1353.3000000002794,
+          "duration": 2091.1999999997206,
+          "queue": 12.899999999906868,
+          "ttfb": 572.7000000001863,
+          "download": 1505.5999999996275,
+          "protocol": "h2",
+          "transfer": 112711,
+          "encoded": 112411
+        },
+        {
+          "path": "/js/engine.js",
+          "start": 1353.5,
+          "duration": 896.6000000000931,
+          "queue": 13,
+          "ttfb": 205.90000000037253,
+          "download": 677.6999999997206,
+          "protocol": "h2",
+          "transfer": 58280,
+          "encoded": 57980
+        },
+        {
+          "path": "/js/saves.js",
+          "start": 1353.6000000000931,
+          "duration": 960.6000000000931,
+          "queue": 12.899999999906868,
+          "ttfb": 572.2000000001863,
+          "download": 375.5,
+          "protocol": "h2",
+          "transfer": 16430,
+          "encoded": 16130
+        },
+        {
+          "path": "/js/lifecycle.js",
+          "start": 1359.7000000001863,
+          "duration": 951.2000000001863,
+          "queue": 9.200000000186265,
+          "ttfb": 569.5,
+          "download": 372.5,
+          "protocol": "h2",
+          "transfer": 1150,
+          "encoded": 850
+        },
+        {
+          "path": "/js/minigames.js",
+          "start": 1361,
+          "duration": 1118.2000000001863,
+          "queue": 8,
+          "ttfb": 569.7000000001863,
+          "download": 540.5,
+          "protocol": "h2",
+          "transfer": 5873,
+          "encoded": 5573
+        },
+        {
+          "path": "/js/game-help.js",
+          "start": 1361.4000000003725,
+          "duration": 1110,
+          "queue": 7.7999999998137355,
+          "ttfb": 569.3999999999069,
+          "download": 532.8000000002794,
+          "protocol": "h2",
+          "transfer": 7094,
+          "encoded": 6794
+        },
+        {
+          "path": "/js/media-cache.js",
+          "start": 1361.5,
+          "duration": 996.1000000000931,
+          "queue": 7.800000000279397,
+          "ttfb": 569.3999999999069,
+          "download": 418.89999999990687,
+          "protocol": "h2",
+          "transfer": 2691,
+          "encoded": 2391
+        },
+        {
+          "path": "/js/gamekit.js",
+          "start": 1361.7000000001863,
+          "duration": 773.7999999998137,
+          "queue": 8.799999999813735,
+          "ttfb": 565.1000000000931,
+          "download": 199.89999999990687,
+          "protocol": "h2",
+          "transfer": 6605,
+          "encoded": 6305
+        },
+        {
+          "path": "/js/games/lazy-loader.js",
+          "start": 1361.8000000002794,
+          "duration": 1002.6000000000931,
+          "queue": 8.799999999813735,
+          "ttfb": 568.2000000001863,
+          "download": 425.60000000009313,
+          "protocol": "h2",
+          "transfer": 2767,
+          "encoded": 2467
+        },
+        {
+          "path": "/js/ui/panels.js",
+          "start": 1362.2000000001863,
+          "duration": 946.1000000000931,
+          "queue": 8.399999999906868,
+          "ttfb": 567.7000000001863,
+          "download": 370,
+          "protocol": "h2",
+          "transfer": 15782,
+          "encoded": 15482
+        },
+        {
+          "path": "/js/account.js",
+          "start": 1362.9000000003725,
+          "duration": 1294.6999999997206,
+          "queue": 8.599999999627471,
+          "ttfb": 567.4000000003725,
+          "download": 718.6999999997206,
+          "protocol": "h2",
+          "transfer": 18595,
+          "encoded": 18295
+        },
+        {
+          "path": "/js/sw-register.js",
+          "start": 1363.2000000001863,
+          "duration": 1029.3999999999069,
+          "queue": 8.399999999906868,
+          "ttfb": 567,
+          "download": 454,
+          "protocol": "h2",
+          "transfer": 3471,
+          "encoded": 3171
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 4,
+      "interactiveMs": 4712,
+      "error": null,
+      "nav": {
+        "duration": 0,
+        "dns": 8.5,
+        "connect": 760.3999999999069,
+        "tls": 566.8999999999069,
+        "ttfb": 322.39999999990687,
+        "download": 27.800000000279397,
+        "protocol": "h2",
+        "transfer": 5027,
+        "encoded": 4727
+      },
+      "remoteIps": [
+        "44.225.133.123"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "44.225.133.123"
+      },
+      "script": {
+        "path": "/js/script.js",
+        "start": 1285,
+        "duration": 2554.3000000002794,
+        "queue": 4.600000000093132,
+        "ttfb": 1070.3999999999069,
+        "download": 1479.3000000002794,
+        "protocol": "h2",
+        "transfer": 112711,
+        "encoded": 112411
+      },
+      "resources": [
+        {
+          "path": "/css/style.css",
+          "start": 1284.3000000002794,
+          "duration": 294.39999999990687,
+          "queue": 5.100000000093132,
+          "ttfb": 211.59999999962747,
+          "download": 77.70000000018626,
+          "protocol": "h2",
+          "transfer": 12505,
+          "encoded": 12205
+        },
+        {
+          "path": "/js/script.js",
+          "start": 1285,
+          "duration": 2554.3000000002794,
+          "queue": 4.600000000093132,
+          "ttfb": 1070.3999999999069,
+          "download": 1479.3000000002794,
+          "protocol": "h2",
+          "transfer": 112711,
+          "encoded": 112411
+        },
+        {
+          "path": "/js/engine.js",
+          "start": 1285.1000000000931,
+          "duration": 1295.3999999999069,
+          "queue": 4.7000000001862645,
+          "ttfb": 213.79999999981374,
+          "download": 1076.8999999999069,
+          "protocol": "h2",
+          "transfer": 58280,
+          "encoded": 57980
+        },
+        {
+          "path": "/js/saves.js",
+          "start": 1285.3000000002794,
+          "duration": 1373.6999999997206,
+          "queue": 4.600000000093132,
+          "ttfb": 1070,
+          "download": 299.09999999962747,
+          "protocol": "h2",
+          "transfer": 16430,
+          "encoded": 16130
+        },
+        {
+          "path": "/js/lifecycle.js",
+          "start": 1298.6000000000931,
+          "duration": 3167.5,
+          "queue": 404.8000000002794,
+          "ttfb": 1579.2999999998137,
+          "download": 1183.3999999999069,
+          "protocol": "h2",
+          "transfer": 1150,
+          "encoded": 850
+        },
+        {
+          "path": "/js/minigames.js",
+          "start": 1299.1000000000931,
+          "duration": 3168.8000000002794,
+          "queue": 404.5,
+          "ttfb": 1579.2000000001863,
+          "download": 1185.1000000000931,
+          "protocol": "h2",
+          "transfer": 5873,
+          "encoded": 5573
+        },
+        {
+          "path": "/js/game-help.js",
+          "start": 1299.8000000002794,
+          "duration": 3165.5,
+          "queue": 403.89999999990687,
+          "ttfb": 1578.8999999999069,
+          "download": 1182.7000000001863,
+          "protocol": "h2",
+          "transfer": 7094,
+          "encoded": 6794
+        },
+        {
+          "path": "/js/media-cache.js",
+          "start": 1299.9000000003725,
+          "duration": 3169.5,
+          "queue": 403.79999999981374,
+          "ttfb": 1579.2000000001863,
+          "download": 1186.5,
+          "protocol": "h2",
+          "transfer": 2691,
+          "encoded": 2391
+        },
+        {
+          "path": "/js/gamekit.js",
+          "start": 1300,
+          "duration": 3164.8000000002794,
+          "queue": 404.90000000037253,
+          "ttfb": 1577.6999999997206,
+          "download": 1182.2000000001863,
+          "protocol": "h2",
+          "transfer": 6605,
+          "encoded": 6305
+        },
+        {
+          "path": "/js/games/lazy-loader.js",
+          "start": 1300.2000000001863,
+          "duration": 3170,
+          "queue": 404.79999999981374,
+          "ttfb": 1578,
+          "download": 1187.2000000001863,
+          "protocol": "h2",
+          "transfer": 2767,
+          "encoded": 2467
+        },
+        {
+          "path": "/js/ui/panels.js",
+          "start": 1300.9000000003725,
+          "duration": 3166.1999999997206,
+          "queue": 404.1999999997206,
+          "ttfb": 1577.7000000001863,
+          "download": 1184.2999999998137,
+          "protocol": "h2",
+          "transfer": 15782,
+          "encoded": 15482
+        },
+        {
+          "path": "/js/account.js",
+          "start": 1301.3000000002794,
+          "duration": 3168.399999999907,
+          "queue": 403.79999999981374,
+          "ttfb": 1577.8000000002794,
+          "download": 1186.7999999998137,
+          "protocol": "h2",
+          "transfer": 18595,
+          "encoded": 18295
+        },
+        {
+          "path": "/js/sw-register.js",
+          "start": 1301.8000000002794,
+          "duration": 3165.899999999907,
+          "queue": 403.60000000009313,
+          "ttfb": 1577.3999999999069,
+          "download": 1184.8999999999069,
+          "protocol": "h2",
+          "transfer": 3471,
+          "encoded": 3171
+        }
+      ],
+      "edgeCacheHeaders": 0
+    },
+    {
+      "run": 5,
+      "interactiveMs": 7152,
+      "error": null,
+      "nav": {
+        "duration": 7121.100000000093,
+        "dns": 7.2999999998137355,
+        "connect": 759,
+        "tls": 563,
+        "ttfb": 207.70000000018626,
+        "download": 28.399999999906868,
+        "protocol": "h2",
+        "transfer": 5027,
+        "encoded": 4727
+      },
+      "remoteIps": [
+        "44.225.133.123"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": {
+        "protocol": "h2",
+        "reused": false,
+        "connectionId": 24,
+        "remote": "44.225.133.123"
+      },
+      "script": {
+        "path": "/js/script.js",
+        "start": 1163.3000000002794,
+        "duration": 5693.299999999814,
+        "queue": 1.8999999999068677,
+        "ttfb": 800,
+        "download": 4891.399999999907,
+        "protocol": "h2",
+        "transfer": 112711,
+        "encoded": 112411
+      },
+      "resources": [
+        {
+          "path": "/css/style.css",
+          "start": 1162.3000000002794,
+          "duration": 518.1000000000931,
+          "queue": 2.2999999998137355,
+          "ttfb": 218.8000000002794,
+          "download": 297,
+          "protocol": "h2",
+          "transfer": 12505,
+          "encoded": 12205
+        },
+        {
+          "path": "/js/script.js",
+          "start": 1163.3000000002794,
+          "duration": 5693.299999999814,
+          "queue": 1.8999999999068677,
+          "ttfb": 800,
+          "download": 4891.399999999907,
+          "protocol": "h2",
+          "transfer": 112711,
+          "encoded": 112411
+        },
+        {
+          "path": "/js/engine.js",
+          "start": 1163.6000000000931,
+          "duration": 2971.399999999907,
+          "queue": 6.100000000093132,
+          "ttfb": 795.3999999999069,
+          "download": 2169.899999999907,
+          "protocol": "h2",
+          "transfer": 58280,
+          "encoded": 57980
+        },
+        {
+          "path": "/js/saves.js",
+          "start": 1163.8000000002794,
+          "duration": 595.1999999997206,
+          "queue": 7.100000000093132,
+          "ttfb": 413.5,
+          "download": 174.59999999962747,
+          "protocol": "h2",
+          "transfer": 16430,
+          "encoded": 16130
+        },
+        {
+          "path": "/js/minigames.js",
+          "start": 1172.1000000000931,
+          "duration": 536.3999999999069,
+          "queue": 6.300000000279397,
+          "ttfb": 406.29999999981374,
+          "download": 123.79999999981374,
+          "protocol": "h2",
+          "transfer": 5873,
+          "encoded": 5573
+        },
+        {
+          "path": "/js/lifecycle.js",
+          "start": 1172.1000000000931,
+          "duration": 2963.8000000002794,
+          "queue": 6.2000000001862645,
+          "ttfb": 787,
+          "download": 2170.600000000093,
+          "protocol": "h2",
+          "transfer": 1150,
+          "encoded": 850
+        },
+        {
+          "path": "/js/game-help.js",
+          "start": 1172.3000000002794,
+          "duration": 2965,
+          "queue": 6.100000000093132,
+          "ttfb": 787,
+          "download": 2171.899999999907,
+          "protocol": "h2",
+          "transfer": 7094,
+          "encoded": 6794
+        },
+        {
+          "path": "/js/media-cache.js",
+          "start": 1172.4000000003725,
+          "duration": 464.6999999997206,
+          "queue": 6.2999999998137355,
+          "ttfb": 406,
+          "download": 52.39999999990687,
+          "protocol": "h2",
+          "transfer": 2691,
+          "encoded": 2391
+        },
+        {
+          "path": "/js/gamekit.js",
+          "start": 1172.5,
+          "duration": 2963.600000000093,
+          "queue": 6.300000000279397,
+          "ttfb": 786.3999999999069,
+          "download": 2170.899999999907,
+          "protocol": "h2",
+          "transfer": 6605,
+          "encoded": 6305
+        },
+        {
+          "path": "/js/games/lazy-loader.js",
+          "start": 1172.6000000000931,
+          "duration": 479.3000000002794,
+          "queue": 7.5,
+          "ttfb": 404.70000000018626,
+          "download": 67.10000000009313,
+          "protocol": "h2",
+          "transfer": 2767,
+          "encoded": 2467
+        },
+        {
+          "path": "/js/ui/panels.js",
+          "start": 1172.6000000000931,
+          "duration": 4174.100000000093,
+          "queue": 7.600000000093132,
+          "ttfb": 785.2000000001863,
+          "download": 3381.2999999998137,
+          "protocol": "h2",
+          "transfer": 15782,
+          "encoded": 15482
+        },
+        {
+          "path": "/js/account.js",
+          "start": 1173.4000000003725,
+          "duration": 2962.1999999997206,
+          "queue": 6.899999999906868,
+          "ttfb": 596.6999999997206,
+          "download": 2358.600000000093,
+          "protocol": "h2",
+          "transfer": 18595,
+          "encoded": 18295
+        },
+        {
+          "path": "/js/sw-register.js",
+          "start": 1173.6000000000931,
+          "duration": 4173.600000000093,
+          "queue": 7.100000000093132,
+          "ttfb": 784.7000000001863,
+          "download": 3381.7999999998137,
+          "protocol": "h2",
+          "transfer": 3471,
+          "encoded": 3171
+        }
+      ],
+      "edgeCacheHeaders": 0
+    }
+  ],
+  "passed": false
+}
