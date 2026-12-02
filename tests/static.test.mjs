@@ -486,6 +486,7 @@ test("持续集成跑的是全部测试套件（v3.4.56 契约）", () => {
   const noCommit = runDeployCds(deployFixture, { manifest: noCommitManifest, page: `<script src="js/app.chunk0.js?v=9.9.9"></script>` });
   assert.equal(noCommit.status, 1, "manifest 无固定 commit 必须失败");
   assert.match(noCommit.stderr, /manifest 未使用固定 commit/);
+  console.log("CDN_GATES 7/7：4 个发布负例 + 3 个部署负例均按预期失败");
 });
 
 test("仓库根目录的每个条目都已归类：站点运行文件，或明确不进公开目录（v3.4.56 契约）", () => {

@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.86**（内部技术测试版）
+- 当前版本：**v3.4.87**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor + 3 个 app chunk，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.86 起首屏 JS 走 jsDelivr（`@4374a7a`），HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.87 起首屏 JS 走 jsDelivr（`@8c6ba79`），HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -149,6 +149,17 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.4.87（2026-12-03 01:00 上线）**：**冷启回退归因 + CDN 门禁负例**——
+v3.4.86 默认源 P95 回退（8554 / 11332 / 12685ms）已定位为 **VM 本地出口/链路抖动**：边缘 `age=3209s`、`x-cache=MISS, HIT`，本机直连 P95 **3039ms**，VM 复测 P95 **4721 / 7018ms**，不是 jsDelivr 边缘冷缓存。
+`check_cdn_release.py` 补 tag / chunk 改但 commit 不变 / commit 不存在 / 正常通过 4 类；`check_deploy_cds.sh` 补缺 chunk0 / commit 不一致 / manifest 无 commit 3 类，共 **7/7 负例**嵌入 `npm test`，总数仍 **77**。
+`probe_cdn.py` 改 8s 超时，HEAD 失败降级 GET，结果保留 7 天；最终一轮 **18/18 可达、失败 0、降级 0**（前一轮降级 1 次），TTFB 中位 964.8ms。
+17 组回归 **17/17**、`npm test` **77/77**、`verify_release` 核心 **20/20**、线上 CDS **3/3**；
+`/VERSION=3.4.87`、health 3.4.87/database ok、`sw.js=sakura-v3.4.87`。
+冷启 P50 **5074ms** / P95 **7018ms**，仍未达 5.2s；不改默认源、不做自动 fallback。
+专项报告：[v3.4.87 冷启归因与 CDN 负例](docs/20261203-0105-v3.4.87-冷启归因与CDN负例-Doubao.md)、
+[当前开发进度](docs/20261203-0105-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-0105-下一步待实现-Doubao.md)。
 
 **v3.4.86（2026-12-02 23:30 上线）**：**CDN 切换可验证、可回滚**——
 `tools/check_deploy_cds.sh` 部署后抓首页，校验 `app.chunk0.js` 的 URL commit 与 `build-manifest.json` 一致，失败直接终止，线上 **3/3**；
@@ -746,10 +757,10 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.4.86，2026-12-02 23:30）**：**已上线**；`verify_release.sh` 核心 **20/20**、CDS **4/4**、
-live-check **6/6**、`/VERSION=3.4.86`、health 3.4.86/database ok、`sw.js=sakura-v3.4.86`。
-部署后引用检查 **3/3**；jsDelivr 三 chunk 探测 **18/18**、TTFB 中位 **1004.7ms**；Pages 手动切换 P95 **21,542ms** 已回滚。
-17 组回归全绿、`npm test` **77/77**；默认源 P95 本轮 **8554–12685ms**，未达 5.2s，下一轮先查网络/冷缓存。
+**当前状态（v3.4.87，2026-12-03 01:00）**：**已上线**；`verify_release.sh` 核心 **20/20**、CDS **4/4**、
+`/VERSION=3.4.87`、health 3.4.87/database ok、`sw.js=sakura-v3.4.87`。
+部署后引用检查 **3/3**；jsDelivr 三 chunk 探测 **18/18、失败 0、HEAD 降级 0**、TTFB 中位 **964.8ms**；Pages 手动切换 P95 **21,542ms** 已回滚。
+17 组回归全绿、`npm test` **77/77**、门禁负例 **7/7**；默认源 P95 本轮 **7018ms**（边缘已 HIT，判定 VM 出口抖动），未达 5.2s，下一轮换稳定出口/RUM。
 iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），不冒充真机。
 
 **当前阶段：内部技术测试。** 只验证稳定性、数据安全、离线/弱网、部署回滚、兼容性与异常输入；
