@@ -1,0 +1,488 @@
+{
+  "generatedAt": "2026-12-02T15:33:17.357Z",
+  "version": "3.4.86",
+  "base": "https://pixian5.github.io/gayme/ab-3.4.86/",
+  "conditions": {
+    "runs": 5,
+    "downMbps": 1.6,
+    "upKbps": 750,
+    "rttMs": 150,
+    "cacheDisabled": true,
+    "serviceWorkers": "blocked",
+    "direct": true
+  },
+  "target": {
+    "p50Ms": 4500,
+    "p95Ms": 5200
+  },
+  "p50Ms": 11608,
+  "p95Ms": 21542,
+  "htmlTtfbMedianMs": 270.89999999990687,
+  "scriptTtfbMedianMs": 850.5,
+  "scriptDownloadMedianMs": 8757.299999999814,
+  "proxyLeak": false,
+  "cache": {
+    "firstTotal": 4,
+    "firstCached": 0,
+    "secondTotal": 4,
+    "secondCached": 4
+  },
+  "runs": [
+    {
+      "run": 1,
+      "interactiveMs": 11608,
+      "error": null,
+      "nav": {
+        "duration": 11571,
+        "dns": 5.099999999627471,
+        "connect": 898.7000000001863,
+        "tls": 670.3999999999069,
+        "ttfb": 779,
+        "download": 92.5,
+        "protocol": "h2",
+        "transfer": 16704,
+        "encoded": 16404
+      },
+      "remoteIps": [
+        "185.199.110.153"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+        "start": 1777.5,
+        "duration": 9658,
+        "queue": 4.399999999906868,
+        "ttfb": 896.3000000002794,
+        "download": 8757.299999999814,
+        "protocol": "h2",
+        "transfer": 25887,
+        "encoded": 25587
+      },
+      "slowResource": {
+        "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+        "start": 1777.5,
+        "duration": 9658,
+        "queue": 4.399999999906868,
+        "ttfb": 896.3000000002794,
+        "download": 8757.299999999814,
+        "protocol": "h2",
+        "transfer": 25887,
+        "encoded": 25587
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gayme/ab-3.4.86/js/vendor.bundle.js",
+          "start": 1776.8000000002794,
+          "duration": 2123.2999999998137,
+          "queue": 4.7999999998137355,
+          "ttfb": 896.6000000000931,
+          "download": 1221.8999999999069,
+          "protocol": "h2",
+          "transfer": 46904,
+          "encoded": 46604
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk0.js",
+          "start": 1777.3999999999069,
+          "duration": 4981.300000000279,
+          "queue": 4.400000000372529,
+          "ttfb": 896.1999999997206,
+          "download": 4080.7000000001863,
+          "protocol": "h2",
+          "transfer": 57371,
+          "encoded": 57071
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk1.js",
+          "start": 1777.3999999999069,
+          "duration": 7129.100000000093,
+          "queue": 4.400000000372529,
+          "ttfb": 416.1999999997206,
+          "download": 6708.5,
+          "protocol": "h2",
+          "transfer": 50949,
+          "encoded": 50649
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+          "start": 1777.5,
+          "duration": 9658,
+          "queue": 4.399999999906868,
+          "ttfb": 896.3000000002794,
+          "download": 8757.299999999814,
+          "protocol": "h2",
+          "transfer": 25887,
+          "encoded": 25587
+        }
+      ],
+      "edgeCacheHeaders": 6
+    },
+    {
+      "run": 2,
+      "interactiveMs": 19787,
+      "error": null,
+      "nav": {
+        "duration": 19736.899999999907,
+        "dns": 4.899999999906868,
+        "connect": 870.2000000001863,
+        "tls": 646.6000000000931,
+        "ttfb": 229.20000000018626,
+        "download": 740.7999999998137,
+        "protocol": "h2",
+        "transfer": 16704,
+        "encoded": 16404
+      },
+      "remoteIps": [
+        "185.199.110.153"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+        "start": 1410,
+        "duration": 18209.30000000028,
+        "queue": 3.7000000001862645,
+        "ttfb": 763.8999999999069,
+        "download": 17441.700000000186,
+        "protocol": "h2",
+        "transfer": 25887,
+        "encoded": 25587
+      },
+      "slowResource": {
+        "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+        "start": 1410,
+        "duration": 18209.30000000028,
+        "queue": 3.7000000001862645,
+        "ttfb": 763.8999999999069,
+        "download": 17441.700000000186,
+        "protocol": "h2",
+        "transfer": 25887,
+        "encoded": 25587
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gayme/ab-3.4.86/js/vendor.bundle.js",
+          "start": 1409.1000000000931,
+          "duration": 1982.2000000001863,
+          "queue": 3.7999999998137355,
+          "ttfb": 444.8000000002794,
+          "download": 1533.6000000000931,
+          "protocol": "h2",
+          "transfer": 46904,
+          "encoded": 46604
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk0.js",
+          "start": 1409.3999999999069,
+          "duration": 6601.700000000186,
+          "queue": 3.6000000000931323,
+          "ttfb": 764.7000000001863,
+          "download": 5833.399999999907,
+          "protocol": "h2",
+          "transfer": 57371,
+          "encoded": 57071
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk1.js",
+          "start": 1409.3999999999069,
+          "duration": 15072.30000000028,
+          "queue": 4.2000000001862645,
+          "ttfb": 764.1000000000931,
+          "download": 14304,
+          "protocol": "h2",
+          "transfer": 50949,
+          "encoded": 50649
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+          "start": 1410,
+          "duration": 18209.30000000028,
+          "queue": 3.7000000001862645,
+          "ttfb": 763.8999999999069,
+          "download": 17441.700000000186,
+          "protocol": "h2",
+          "transfer": 25887,
+          "encoded": 25587
+        }
+      ],
+      "edgeCacheHeaders": 6
+    },
+    {
+      "run": 3,
+      "interactiveMs": 21981,
+      "error": null,
+      "nav": {
+        "duration": 21948.900000000373,
+        "dns": 4.600000000093132,
+        "connect": 2102.2999999998137,
+        "tls": 1869.1999999997206,
+        "ttfb": 684.2999999998137,
+        "download": 1029.5,
+        "protocol": "h2",
+        "transfer": 16704,
+        "encoded": 16404
+      },
+      "remoteIps": [
+        "185.199.110.153"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+        "start": 2884.7000000001863,
+        "duration": 18929,
+        "queue": 4,
+        "ttfb": 850.5,
+        "download": 18074.5,
+        "protocol": "h2",
+        "transfer": 25887,
+        "encoded": 25587
+      },
+      "slowResource": {
+        "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+        "start": 2884.7000000001863,
+        "duration": 18929,
+        "queue": 4,
+        "ttfb": 850.5,
+        "download": 18074.5,
+        "protocol": "h2",
+        "transfer": 25887,
+        "encoded": 25587
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gayme/ab-3.4.86/js/vendor.bundle.js",
+          "start": 2884,
+          "duration": 2981.100000000093,
+          "queue": 4.300000000279397,
+          "ttfb": 850.7999999998137,
+          "download": 2126,
+          "protocol": "h2",
+          "transfer": 46904,
+          "encoded": 46604
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk0.js",
+          "start": 2884.5,
+          "duration": 12679.200000000186,
+          "queue": 4,
+          "ttfb": 850.6000000000931,
+          "download": 11824.600000000093,
+          "protocol": "h2",
+          "transfer": 57371,
+          "encoded": 57071
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk1.js",
+          "start": 2884.600000000093,
+          "duration": 17352.30000000028,
+          "queue": 4,
+          "ttfb": 850.3000000002794,
+          "download": 16498,
+          "protocol": "h2",
+          "transfer": 50949,
+          "encoded": 50649
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+          "start": 2884.7000000001863,
+          "duration": 18929,
+          "queue": 4,
+          "ttfb": 850.5,
+          "download": 18074.5,
+          "protocol": "h2",
+          "transfer": 25887,
+          "encoded": 25587
+        }
+      ],
+      "edgeCacheHeaders": 6
+    },
+    {
+      "run": 4,
+      "interactiveMs": 4490,
+      "error": null,
+      "nav": {
+        "duration": 4462.5,
+        "dns": 4.5,
+        "connect": 1099.5,
+        "tls": 576.3999999999069,
+        "ttfb": 270.89999999990687,
+        "download": 94.40000000037253,
+        "protocol": "h2",
+        "transfer": 16704,
+        "encoded": 16404
+      },
+      "remoteIps": [
+        "185.199.108.153"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+        "start": 1470.3999999999069,
+        "duration": 2851.2999999998137,
+        "queue": 3.6999999997206032,
+        "ttfb": 674.8000000002794,
+        "download": 2172.7999999998137,
+        "protocol": "h2",
+        "transfer": 25887,
+        "encoded": 25587
+      },
+      "slowResource": {
+        "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+        "start": 1470.3999999999069,
+        "duration": 2851.2999999998137,
+        "queue": 3.6999999997206032,
+        "ttfb": 674.8000000002794,
+        "download": 2172.7999999998137,
+        "protocol": "h2",
+        "transfer": 25887,
+        "encoded": 25587
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gayme/ab-3.4.86/js/vendor.bundle.js",
+          "start": 1469.5,
+          "duration": 1195.8999999999069,
+          "queue": 3.5,
+          "ttfb": 676.0999999996275,
+          "download": 516.3000000002794,
+          "protocol": "h2",
+          "transfer": 46904,
+          "encoded": 46604
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk0.js",
+          "start": 1469.8999999999069,
+          "duration": 1434.6000000000931,
+          "queue": 4.100000000093132,
+          "ttfb": 224.29999999981374,
+          "download": 1206.2000000001863,
+          "protocol": "h2",
+          "transfer": 57371,
+          "encoded": 57071
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk1.js",
+          "start": 1470,
+          "duration": 2628.899999999907,
+          "queue": 4,
+          "ttfb": 675.0999999996275,
+          "download": 1949.8000000002794,
+          "protocol": "h2",
+          "transfer": 50949,
+          "encoded": 50649
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+          "start": 1470.3999999999069,
+          "duration": 2851.2999999998137,
+          "queue": 3.6999999997206032,
+          "ttfb": 674.8000000002794,
+          "download": 2172.7999999998137,
+          "protocol": "h2",
+          "transfer": 25887,
+          "encoded": 25587
+        }
+      ],
+      "edgeCacheHeaders": 6
+    },
+    {
+      "run": 5,
+      "interactiveMs": 7967,
+      "error": null,
+      "nav": {
+        "duration": 7940.100000000093,
+        "dns": 5.100000000093132,
+        "connect": 586.1999999997206,
+        "tls": 356.89999999990687,
+        "ttfb": 231.8000000002794,
+        "download": 797.6999999997206,
+        "protocol": "h2",
+        "transfer": 16704,
+        "encoded": 16404
+      },
+      "remoteIps": [
+        "185.199.109.153"
+      ],
+      "proxyLeak": false,
+      "connectionOwner": null,
+      "script": {
+        "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+        "start": 914.3999999999069,
+        "duration": 6895.899999999907,
+        "queue": 3.5,
+        "ttfb": 2142.2000000001863,
+        "download": 4750.199999999721,
+        "protocol": "h2",
+        "transfer": 25887,
+        "encoded": 25587
+      },
+      "slowResource": {
+        "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+        "start": 914.3999999999069,
+        "duration": 6895.899999999907,
+        "queue": 3.5,
+        "ttfb": 2142.2000000001863,
+        "download": 4750.199999999721,
+        "protocol": "h2",
+        "transfer": 25887,
+        "encoded": 25587
+      },
+      "requestCount": 5,
+      "resources": [
+        {
+          "path": "/gayme/ab-3.4.86/js/vendor.bundle.js",
+          "start": 912.1000000000931,
+          "duration": 2077.7999999998137,
+          "queue": 4.199999999720603,
+          "ttfb": 714.4000000003725,
+          "download": 1359.1999999997206,
+          "protocol": "h2",
+          "transfer": 46904,
+          "encoded": 46604
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk0.js",
+          "start": 913.2999999998137,
+          "duration": 4393.800000000279,
+          "queue": 3.1000000000931323,
+          "ttfb": 724,
+          "download": 3666.7000000001863,
+          "protocol": "h2",
+          "transfer": 57371,
+          "encoded": 57071
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk1.js",
+          "start": 914.1000000000931,
+          "duration": 6030.399999999907,
+          "queue": 3.6999999997206032,
+          "ttfb": 722.6000000000931,
+          "download": 5304.100000000093,
+          "protocol": "h2",
+          "transfer": 50949,
+          "encoded": 50649
+        },
+        {
+          "path": "/gayme/ab-3.4.86/js/app.chunk2.js",
+          "start": 914.3999999999069,
+          "duration": 6895.899999999907,
+          "queue": 3.5,
+          "ttfb": 2142.2000000001863,
+          "download": 4750.199999999721,
+          "protocol": "h2",
+          "transfer": 25887,
+          "encoded": 25587
+        }
+      ],
+      "edgeCacheHeaders": 6
+    }
+  ],
+  "passed": false
+}

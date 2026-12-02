@@ -1,6 +1,6 @@
 {
-  "version": "3.4.85",
-  "commit": "550927e",
-  "bundleHash": "1f0afb8a9d3058510a10f67ed332b4259814d910cc38a0b0db1cc69b7ce94bea",
-  "note": "v3.4.85 最后发布：jsDelivr @550927e；v3.4.86 起 check_cdn_release.py 以此为上次记录"
+  "version": "3.4.86",
+  "commit": "4374a7a",
+  "bundleHash": "f6426e6bcc73a307db414531f1e14c97d472268160871b69a795e365d5ee59de",
+  "note": "v3.4.86 发布：jsDelivr @4374a7a；3 app chunk + vendor；CDS 发布记录基线"
 }
