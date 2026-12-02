@@ -90,6 +90,10 @@ jobs:
         run: npm run test:graph
       - name: 离线可玩
         run: npm run test:offline
+      - name: 离线与 SW 更新（4 条离线 + 3 条更新）
+        run: npm run test:offline:sw
+      - name: 17 路由 SRI/CSP 懒加载
+        run: npm run test:lazy:csp
       - name: 低配模式性能
         run: npm run test:perf
 

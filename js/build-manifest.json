@@ -1,13 +1,13 @@
 {
-  "version": "3.4.92",
+  "version": "3.4.93",
   "maxParallel": 4,
   "firstScreenRequests": 5,
-  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/",
+  "assetBase": null,
   "note": "HTML + vendor + 3 个 app chunk；CSS 内联；字体/图标由 SW activate 后预热",
   "bundles": {
     "vendor": {
       "file": "js/vendor.bundle.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/vendor.bundle.js?v=3.4.92",
+      "url": "js/vendor.bundle.js?v=3.4.93",
       "sources": [
         "js/saves.js",
         "js/lifecycle.js",
@@ -19,8 +19,8 @@
         "js/account.js",
         "js/sw-register.js"
       ],
-      "bytes": 148825,
-      "brBytes": 39333
+      "bytes": 149550,
+      "brBytes": 39525
     },
     "app": [
       {
@@ -44,8 +44,8 @@
           "js/script.js",
           "js/games/lazy-loader.js"
         ],
-        "bytes": 179784,
-        "brBytes": 41548
+        "bytes": 180287,
+        "brBytes": 41756
       },
       {
         "file": "js/app.chunk2.js",
@@ -55,8 +55,8 @@
         "sourceFiles": [
           "js/engine.js"
         ],
-        "bytes": 76900,
-        "brBytes": 22430
+        "bytes": 77249,
+        "brBytes": 22636
       }
     ]
   }

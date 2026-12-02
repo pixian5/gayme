@@ -254,6 +254,9 @@
             但响应头不变）；jsDelivr 查询参数/端点逐项测试均不能改 cache-control/CSP；
             新增 check_headers 门禁（可控头缺失 fail、平台限制只 warn，verify_release 只告警）；
             7 项缺失全部归平台限制，不假装修复（无玩法改动）
+   v3.4.93：离线与 SW 更新链路——新 SW 安装后停在 waiting，页面提示后再 skipWaiting，
+           控制器切换完成才刷新；旧核心缓存与旧 chunk 随 activate 清理；静态资源 404/5xx
+           按路径回退缓存，导航断网无缓存时返回可见离线页；懒加载器记录 CSP 拦截的具体指令
    v3.4.92：页面内安全兜底——meta CSP 补注释并固定六条核心指令；外链 JS 全部加 sha384
             SRI 与 crossorigin，integrity.json 由 gen_sri 落盘；check_headers 增 SRI/CSP
             校验，负例补到 18 项（不改默认源、无玩法改动）
@@ -371,10 +374,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.92";
+  const GAME_VERSION = "3.4.93";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.93", note: "离线与 SW 更新收口：新 SW 停在 waiting，由页面提示后发 SKIP_WAITING，控制器接管后再刷新；旧核心缓存与旧 chunk 清理；静态资源 404/5xx 按路径回退缓存，导航断网无缓存返回可见离线页；懒加载记录 CSP 拦截的具体指令（不改默认源、无玩法改动）" },
     { ver: "3.4.92", note: "页面内安全兜底：meta CSP 固定六条核心指令并注明 frame-ancestors 只能走响应头；4 个外链 JS 全部加 sha384 SRI 与 crossorigin，integrity.json 由 gen_sri 落盘；check_headers 增 SRI/CSP 校验，负例 18 项（不改默认源、无玩法改动）" },
     { ver: "3.4.91", note: "缓存头可控性收口：Pages 加 _headers 实测 GitHub Pages 不读取（声明文件 200、响应头不变）；jsDelivr 查询参数/端点逐项实测均不能改 cache-control/CSP；新增 check_headers 门禁（可控头缺失 fail、平台限制只 warn，verify_release 只告警）；7 项缺失全部归平台限制，不假装修复（无玩法改动）" },
     { ver: "3.4.90", note: "跨浏览器同条件对照：cold-connection 接 Chromium/Firefox/WebKit，记录 pageerror 与失败资源；新增跨浏览器汇总（缺一家即失败）与缓存头审计（缺头只告警，不阻断发布）；门禁负例 13 项（不改默认源、无玩法改动）" },

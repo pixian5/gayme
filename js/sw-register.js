@@ -5,6 +5,9 @@
    —— v3.4.80：更新提示改成可点击的常驻条，不再只闪 1.2 秒。
    —— v3.4.81：提示条显示目标版本号，并加「稍后」；稍后只隐藏当前提示，
       更新仍保留在 reg.waiting，下次刷新/重开页面会再次提示。
+   —— v3.4.93：新 SW 不再自动 skipWaiting；提示条出现前只等待。
+      点「刷新」后先向 waiting worker 发 SKIP_WAITING，收到 controllerchange 再刷新，
+      避免“旧页面被新控制器接管”的中间态。
    ======================================== */
 (function () {
   "use strict";
@@ -55,6 +58,8 @@
   // 避免第一次访问就误报“有新版本”。
   let hadController = !!navigator.serviceWorker.controller;
   let hinted = false;
+  let waitingWorker = null;
+  let reloadRequested = false;
 
   // v3.4.81：提示条要显示“新到哪个版本”。SW 脚本地址不带版本号，
   // 所以从同源 /VERSION 取；禁用缓存并加时间戳，避免读到旧值。
@@ -134,18 +139,63 @@
         "font:inherit",
         "cursor:pointer",
       ].join(";");
-      button.addEventListener("click", () => location.reload());
+      button.addEventListener("click", () => applyUpdate());
       bar.append(text, later, button);
       document.body.appendChild(bar);
     }
     const text = bar.querySelector(".sw-update-text");
     if (text) {
       text.textContent = version
-        ? `有新版本 v${version}，刷新后生效`
-        : "有新版本，刷新后生效";
+        ? `有新版本 v${version}，点击刷新完成更新`
+        : "有新版本，点击刷新完成更新";
+    }
+    const refresh = bar.querySelector('button[data-action="refresh"]');
+    if (refresh) {
+      refresh.disabled = false;
+      refresh.textContent = "刷新";
     }
     bar.hidden = false;
     bar.style.display = "flex";
+  }
+
+  // v3.4.93：显式更新握手。
+  // 1) 先把 reloadRequested 置位，避免 controllerchange 在消息发出后抢先触发时漏掉刷新；
+  // 2) 只向 waiting worker 发 SKIP_WAITING，不直接 reload；
+  // 3) controllerchange 到达后刷新；若浏览器没有派发（极少数策略），5 秒兜底。
+  async function applyUpdate() {
+    if (reloadRequested) return;
+    const button = document.querySelector('#sw-update-banner button[data-action="refresh"]');
+    let worker = waitingWorker;
+    try {
+      const reg = await navigator.serviceWorker.getRegistration();
+      worker = (reg && reg.waiting) || worker;
+    } catch (e) { /* 取不到 registration 时仍尝试已有 waitingWorker */ }
+    if (!worker) {
+      // 没有等待中的 worker：可能已经被其它标签页激活，直接刷新即可。
+      location.reload();
+      return;
+    }
+    reloadRequested = true;
+    if (button) {
+      button.disabled = true;
+      button.textContent = "更新中…";
+    }
+    try {
+      worker.postMessage({ type: "SKIP_WAITING" });
+    } catch (e) {
+      // waiting worker 可能在点击前已被浏览器终止/被其它标签页接管；
+      // 这时不能把用户卡在“更新中”，直接刷新到当前控制器（通常是新版本）。
+      reloadRequested = false;
+      location.reload();
+      return;
+    }
+    // 兜底：controllerchange 通常几十毫秒内到达；5 秒仍未到就主动刷新一次。
+    setTimeout(() => {
+      if (reloadRequested) {
+        reloadRequested = false;
+        location.reload();
+      }
+    }, 5000);
   }
 
   async function notifyUpdate() {
@@ -172,21 +222,33 @@
         if (!document.hidden && reg && typeof reg.update === "function") reg.update().catch(() => {});
       });
       // 已有一个等待中的版本（上次没刷新）时，直接给提示。
-      if (hadController && reg && reg.waiting) notifyUpdate();
+      if (hadController && reg && reg.waiting) {
+        waitingWorker = reg.waiting;
+        notifyUpdate();
+      }
 
-      // 新版本安装完成即可提示；skipWaiting 下 controllerchange 也会到，
-      // notifyUpdate 的 hinted 保证只弹一次。
+      // 新版本安装完成即停在 waiting；此时才提示，不自动接管。
       reg.addEventListener("updatefound", () => {
         const worker = reg.installing;
         if (!worker) return;
         worker.addEventListener("statechange", () => {
-          if (worker.state === "installed" && hadController) notifyUpdate();
+          if (worker.state === "installed") {
+            waitingWorker = worker;
+            if (hadController) notifyUpdate();
+          }
         });
       });
 
       navigator.serviceWorker.addEventListener("controllerchange", () => {
         // 首次安装接管不算“新版本”；接管完成后后续更新才需要提示。
         if (!hadController) { hadController = true; return; }
+        // 本页点过「刷新」：新 SW 已接管，立刻刷新到新缓存。
+        if (reloadRequested) {
+          reloadRequested = false;
+          location.reload();
+          return;
+        }
+        // 其它标签页触发更新时，本页只提示，不擅自刷新。
         notifyUpdate();
       });
     } catch (e) {}
@@ -201,6 +263,14 @@
       window.setTimeout(run, 0);
     }
   }
+
+  // 测试/诊断入口：不改变正常路径，只读状态并复用同一个 applyUpdate。
+  window.__GAME_SW__ = {
+    applyUpdate,
+    get waiting() { return waitingWorker; },
+    get reloadRequested() { return reloadRequested; },
+    get hinted() { return hinted; },
+  };
 
   if (document.readyState === "complete") scheduleServiceWorker();
   else addEventListener("load", scheduleServiceWorker, { once: true });

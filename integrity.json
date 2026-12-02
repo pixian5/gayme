@@ -1,31 +1,6 @@
 {
-  "version": "3.4.92",
+  "version": "3.4.93",
   "algorithm": "sha384",
   "generatedBy": "tools/gen_sri.mjs",
-  "assets": [
-    {
-      "file": "js/app.chunk0.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/app.chunk0.js?v=3.4.92-841ef24e",
-      "integrity": "sha384-lEdzzqtTxz7VJqlPxLXH0lxkhik8iogK9uyB1j/d3R2wGI7O+bz1x3Op5VgFvhhf",
-      "bytes": 196893
-    },
-    {
-      "file": "js/app.chunk1.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/app.chunk1.js?v=3.4.92-841ef24e",
-      "integrity": "sha384-kJj8+q3dVwxJexm38siz4utduueF6PD+AKijMpQIAau52DiQ+h6nZWeizpLpmqqI",
-      "bytes": 179784
-    },
-    {
-      "file": "js/app.chunk2.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/app.chunk2.js?v=3.4.92-841ef24e",
-      "integrity": "sha384-O5zCPxWHF1Sb1xIl+575y4XYRZdU2aglsiLF1urudmZ/+hCBn/G3ef35tX/6/WsZ",
-      "bytes": 76900
-    },
-    {
-      "file": "js/vendor.bundle.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/vendor.bundle.js?v=3.4.92-841ef24e",
-      "integrity": "sha384-XQu/WIy8R+3UEk4kv0kGF6ccrljhg1dQ1Ax1/WhJQTNc/Jis3+Q63ohbQw2WxnZ7",
-      "bytes": 148825
-    }
-  ]
+  "assets": []
 }

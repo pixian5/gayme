@@ -1,5 +1,5 @@
 /* ========================================
-   樱时信笺 · 玩法按需加载器 (games/lazy-loader.js) v3.4.82
+   樱时信笺 · 玩法按需加载器 (games/lazy-loader.js) v3.4.93
    —— 首屏只加载菜单与引擎；玩法模块在进入对应玩法节点时才 import。
    机制：先为每个玩法注册一个占位 handler，engine 的通用分发与 triage/wall/proofread
         分支无需改动；占位 handler 加载模块后，模块内的 register() 会覆盖占位，
@@ -43,6 +43,25 @@
       types: ["doodle", "collage", "photo", "rhythm", "scent", "silenceChoice", "touch", "temperature", "handwriting", "spectrum"],
     },
   };
+
+  // v3.4.93：记录 CSP 拦截的具体指令。
+  // 动态 import 被 CSP 拦截时，浏览器只在控制台报 “Failed to fetch dynamically imported module”；
+  // 这里把 securitypolicyviolation 的 effectiveDirective 留给错误提示与自动化测试，
+  // 避免只看到“加载失败”却不知道是哪条指令拦的。
+  const cspViolations = [];
+  window.__CSP_VIOLATIONS__ = cspViolations;
+  document.addEventListener("securitypolicyviolation", (event) => {
+    const item = {
+      directive: event.effectiveDirective || event.violatedDirective || "unknown",
+      blockedURI: event.blockedURI || "",
+      sourceFile: event.sourceFile || "",
+      lineNumber: Number(event.lineNumber || 0),
+      disposition: event.disposition || "",
+      at: Date.now(),
+    };
+    cspViolations.push(item);
+    console.error(`[csp] 已拦截 ${item.blockedURI || "资源"}（${item.directive}）`);
+  });
 
   // 版本号从自身 script 的 ?v= 读取，保证动态 import 与当前页面同批；不另写死版本。
   const selfScript = document.currentScript
@@ -122,8 +141,12 @@
         // 此时真实 handler 已覆盖占位；再走一次 run 执行玩法。
         window.GameKit.run(type, config, nodeId);
       }).catch((err) => {
-        console.error(`[games] ${moduleName} 加载失败（${type}）:`, err);
-        window.GameKit.host?.flashHint?.("玩法资源加载失败，请检查网络后重试");
+        const lastCsp = cspViolations[cspViolations.length - 1];
+        const reason = lastCsp
+          ? `玩法资源加载失败：CSP 拦截（${lastCsp.directive}）`
+          : "玩法资源加载失败，请检查网络后重试";
+        console.error(`[games] ${moduleName} 加载失败（${type}）: ${reason}`, err);
+        window.GameKit.host?.flashHint?.(reason);
       });
       return true;
     });
@@ -134,6 +157,7 @@
   window.__GAME_LAZY__ = {
     version: VERSION,
     modules: MODULES,
+    cspViolations,
     loaded,
     loadModule,
     moduleOf: (type) => typeToModule.get(type) || null,

@@ -1,10 +1,10 @@
-/* 樱时信笺 · Service Worker（v3.2.0）
+/* 樱时信笺 · Service Worker（v3.4.93）
    —— 预缓存全部静态资源：离线可玩 / 添加到主屏幕。
    缓存版本由 tools/bump_version.py 随版本号自动同步（SW_CACHE_VERSION）；
    应用代码（js/、css/）条目必须带与 index.html 相同的 `?v=<VERSION>-<内容指纹>`，
    否则 SW 安装会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。
    指纹由 tools/asset_fingerprint.py 计算（v3.4.83 起）。 */
-const CACHE_VERSION = "sakura-v3.4.92";   // 核心层缓存（bump 工具自动同步）
+const CACHE_VERSION = "sakura-v3.4.93";   // 核心层缓存（bump 工具自动同步）
 const MEDIA_CACHE = "sakura-media";        // 媒体层缓存：跨版本沿用，不随发版清空
 // 首装只预缓存启动必需的 HTML/CSS/JS；字体与图标体积大且不阻塞离线启动，
 // 放到 activate 之后后台预热，避免首访 SW 接管被 700KB+ 资源拖慢。
@@ -21,25 +21,53 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "favicon.svg",
-  "css/games.css?v=3.4.92-841ef24e",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/vendor.bundle.js?v=3.4.92-841ef24e",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/app.chunk0.js?v=3.4.92-841ef24e",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/app.chunk1.js?v=3.4.92-841ef24e",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@4f54eac/js/app.chunk2.js?v=3.4.92-841ef24e",
-  "js/games/afterword.js?v=3.4.92-841ef24e",
-  "js/games/senses.js?v=3.4.92-841ef24e",
-  "js/games/craft.js?v=3.4.92-841ef24e",
-  "js/games/nature.js?v=3.4.92-841ef24e",
-  "js/games/perception.js?v=3.4.92-841ef24e",
-  "js/games/mechanism.js?v=3.4.92-841ef24e",
-  "js/games/imagery.js?v=3.4.92-841ef24e",
-  "js/games/direct.js?v=3.4.92-841ef24e",
+  "css/games.css?v=3.4.93-8db33b71",
+  "js/vendor.bundle.js?v=3.4.93-8db33b71",
+  "js/app.chunk0.js?v=3.4.93-8db33b71",
+  "js/app.chunk1.js?v=3.4.93-8db33b71",
+  "js/app.chunk2.js?v=3.4.93-8db33b71",
+  "js/games/afterword.js?v=3.4.93-8db33b71",
+  "js/games/senses.js?v=3.4.93-8db33b71",
+  "js/games/craft.js?v=3.4.93-8db33b71",
+  "js/games/nature.js?v=3.4.93-8db33b71",
+  "js/games/perception.js?v=3.4.93-8db33b71",
+  "js/games/mechanism.js?v=3.4.93-8db33b71",
+  "js/games/imagery.js?v=3.4.93-8db33b71",
+  "js/games/direct.js?v=3.4.93-8db33b71",
 ];
 
+// v3.4.93：CDN 构建下 4 个 app bundle 的 PRECACHE 是绝对 jsDelivr URL。
+// 这类请求是跨源的，默认不会进入下面的同源 fetch 分支；但 PRECACHE 已经把它们
+// 存进 Cache Storage，必须显式拦截并回放，否则离线启动只能碰运气命中浏览器 HTTP 缓存。
+// 只放行 PRECACHE 里真实出现过的 origin+pathname，不扩大拦截范围。
+const PRECACHE_ABSOLUTE = PRECACHE.map((u) => new URL(u, self.location.href));
+const EXTERNAL_ASSET_PATHS = new Set(
+  PRECACHE_ABSOLUTE
+    .filter((u) => u.origin !== self.location.origin)
+    .map((u) => u.origin + u.pathname)
+);
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting())
-  );
+  // v3.4.93：安装完成后不再自动 skipWaiting。
+  // 新 SW 先停在 waiting，由页面提示玩家确认；玩家点「刷新」后再发 SKIP_WAITING。
+  // 这样不会出现「页面还在旧代码上，控制器已经被新 SW 换掉」的中间态。
+  event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(PRECACHE)));
+});
+
+// v3.4.93：页面显式确认更新后，才允许新 SW 接管。
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type === "SKIP_WAITING") {
+    event.waitUntil(self.skipWaiting());
+    return;
+  }
+  // 测试/诊断用：返回当前 SW 的缓存仓版本，不依赖页面读取 sw.js 文本。
+  if (data.type === "GET_VERSION" && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({
+      cache: CACHE_VERSION,
+      version: CACHE_VERSION.replace(/^sakura-v/, ""),
+    });
+  }
 });
 
 self.addEventListener("activate", (event) => {
@@ -66,11 +94,68 @@ function offlineResponse() {
   return new Response("", { status: 504, statusText: "Offline" });
 }
 
+// v3.4.93：导航断网且没有缓存时给一个可见的离线页，避免用户只看到白屏。
+// 正常离线启动仍优先返回预缓存的 index.html，这个兜底只在缓存损坏/首装未完成时出现。
+function offlineDocument() {
+  return new Response(
+    '<!doctype html><html lang="zh-CN"><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>樱时信笺 · 离线</title>' +
+    '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#141220;color:#ffd8e4;font:16px/1.8 system-ui,sans-serif}main{max-width:32rem;padding:2rem;text-align:center}a{color:#ffd88a}</style>' +
+    '<main><h1>暂时离线</h1><p>这台设备还没有完成离线缓存。恢复网络后刷新一次，之后就能断网启动。</p><p><a href="./">重新加载</a></p></main></html>',
+    { status: 503, statusText: "Offline", headers: { "content-type": "text/html; charset=utf-8" } }
+  );
+}
+
+async function cachedIndex() {
+  try {
+    return (await caches.match(new URL("index.html", self.registration.scope).href))
+      || (await caches.match("index.html"));
+  } catch {
+    return null;
+  }
+}
+
+// 按路径回退：新版 HTML 可能请求带新查询串的 chunk，而旧 SW 缓存里只有旧查询串。
+// 404/网络失败时忽略 search 再找同路径缓存，避免因为一次版本错位就白屏。
+async function cachedByPath(url) {
+  try {
+    const absolute = new URL(url.pathname, url.origin).href;
+    return (await caches.match(absolute, { ignoreSearch: true })) || null;
+  } catch {
+    return null;
+  }
+}
+
+// v3.4.93：跨源 CDN bundle 的缓存回放。只处理 PRECACHE 里声明过的资源路径。
+async function respondExternalAsset(req, url) {
+  try {
+    const hit = await caches.match(req);
+    if (hit) return hit;
+  } catch { /* 缓存环境异常按未命中处理 */ }
+
+  try {
+    const res = await fetch(req);
+    if (res && (res.status === 404 || res.status === 410 || res.status >= 500)) {
+      const fallback = await cachedByPath(url);
+      if (fallback) return fallback;
+    }
+    return res;
+  } catch {
+    return (await cachedByPath(url)) || offlineResponse();
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  // 跨源只放行 PRECACHE 里真实存在的 CDN 资源；其它跨源请求不拦截（API/统计/媒体等）。
+  if (url.origin !== self.location.origin) {
+    if (!EXTERNAL_ASSET_PATHS.has(url.origin + url.pathname)) return;
+    event.respondWith(respondExternalAsset(req, url).catch(() => offlineResponse()));
+    return;
+  }
   // 账号 API 必须永远走网络：登录态、云存档冲突检测都不能吃缓存。
   if (url.pathname.startsWith("/api/")) return;
 
@@ -84,13 +169,20 @@ self.addEventListener("fetch", (event) => {
           const res = await fetch(req);
           // 不在导航路径写运行时缓存：HTML 只来自安装成功的预缓存，
           // 避免出现「新版 HTML + 旧版 JS」的离线组合；也不缓存 4xx/5xx 页面。
+          // v3.4.93：服务端 5xx 时若本地有旧 index，先让用户回到可用的离线页。
+          if (res && res.status >= 500) {
+            const cached = await cachedIndex();
+            if (cached) return cached;
+          }
           return res;
         } catch {
-          // 断网：回退缓存；缓存也拿不到就 504，绝不 resolve 成 undefined
+          // 断网：回退缓存；缓存也拿不到就返回可见离线页，绝不 resolve 成 undefined
+          const cached = await cachedIndex();
+          if (cached) return cached;
           try {
-            return (await caches.match("index.html")) || (await caches.match(req)) || offlineResponse();
+            return (await caches.match(req)) || offlineDocument();
           } catch {
-            return offlineResponse();
+            return offlineDocument();
           }
         }
       })()
@@ -142,9 +234,16 @@ self.addEventListener("fetch", (event) => {
           if (put && typeof put.catch === "function") put.catch(() => {});
         } catch { /* 写缓存失败不影响响应 */ }
       }
+      // v3.4.93：404/410/5xx 先回退同路径缓存。典型场景是发版瞬间
+      // 「新 HTML 的 ?v= 已到，旧 SW 还没来得及换仓」，此时不能把 404 直接交给页面。
+      if (res && (res.status === 404 || res.status === 410 || res.status >= 500)) {
+        const fallback = await cachedByPath(url);
+        if (fallback) return fallback;
+      }
       return res;
     } catch {
-      return offlineResponse();
+      // 网络失败也按路径找一次：离线时动态 import 的 URL 可能带与缓存不同的查询串。
+      return (await cachedByPath(url)) || offlineResponse();
     }
   };
 
