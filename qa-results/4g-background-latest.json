@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-02T09:45:54.826Z",
-  "base": "http://127.0.0.1:8100/",
+  "generatedAt": "2026-12-02T10:09:19.641Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
   "network": {
     "downMbps": 1.6,
     "upKbps": 750,
@@ -17,84 +17,84 @@
     "runs": [
       {
         "run": 1,
-        "interactiveMs": 2325,
+        "interactiveMs": 3839,
         "resources": [
           {
             "path": "/js/saves.js",
-            "durationMs": 511,
-            "transferBytes": 16492,
+            "durationMs": 842,
+            "transferBytes": 16430,
             "initiatorType": "link"
           },
           {
             "path": "/js/script.js",
-            "durationMs": 1818,
-            "transferBytes": 110836,
+            "durationMs": 2056,
+            "transferBytes": 112711,
             "initiatorType": "link"
           },
           {
             "path": "/js/engine.js",
-            "durationMs": 1318,
-            "transferBytes": 58413,
+            "durationMs": 1405,
+            "transferBytes": 58117,
             "initiatorType": "link"
           },
           {
             "path": "/css/style.css",
-            "durationMs": 455,
-            "transferBytes": 12348,
+            "durationMs": 881,
+            "transferBytes": 12505,
             "initiatorType": "link"
           },
           {
             "path": "/js/lifecycle.js",
-            "durationMs": 181,
-            "transferBytes": 785,
+            "durationMs": 637,
+            "transferBytes": 1150,
             "initiatorType": "script"
           },
           {
             "path": "/js/minigames.js",
-            "durationMs": 302,
-            "transferBytes": 5937,
+            "durationMs": 1226,
+            "transferBytes": 5873,
             "initiatorType": "script"
           },
           {
             "path": "/js/game-help.js",
-            "durationMs": 509,
-            "transferBytes": 7173,
+            "durationMs": 485,
+            "transferBytes": 7094,
             "initiatorType": "script"
           },
           {
             "path": "/js/media-cache.js",
-            "durationMs": 524,
-            "transferBytes": 2752,
+            "durationMs": 1225,
+            "transferBytes": 2691,
             "initiatorType": "script"
           },
           {
             "path": "/js/gamekit.js",
-            "durationMs": 745,
-            "transferBytes": 6755,
+            "durationMs": 306,
+            "transferBytes": 6605,
             "initiatorType": "script"
           },
           {
             "path": "/js/games/lazy-loader.js",
-            "durationMs": 738,
-            "transferBytes": 2802,
+            "durationMs": 1225,
+            "transferBytes": 2767,
             "initiatorType": "script"
           },
           {
             "path": "/js/ui/panels.js",
-            "durationMs": 1066,
-            "transferBytes": 15836,
+            "durationMs": 577,
+            "transferBytes": 15782,
             "initiatorType": "script"
           },
           {
             "path": "/js/account.js",
-            "durationMs": 1317,
-            "transferBytes": 18596,
+            "durationMs": 1328,
+            "transferBytes": 18595,
             "initiatorType": "script"
           },
           {
             "path": "/js/sw-register.js",
-            "durationMs": 1023,
-            "transferBytes": 3179,
+            "durationMs": 438,
+            "transferBytes": 3124,
             "initiatorType": "script"
           }
         ],
@@ -102,84 +102,84 @@
       },
       {
         "run": 2,
-        "interactiveMs": 2138,
+        "interactiveMs": 4368,
         "resources": [
           {
             "path": "/js/saves.js",
-            "durationMs": 497,
-            "transferBytes": 16492,
+            "durationMs": 487,
+            "transferBytes": 16430,
             "initiatorType": "link"
           },
           {
             "path": "/js/script.js",
-            "durationMs": 1833,
-            "transferBytes": 110836,
+            "durationMs": 1638,
+            "transferBytes": 112711,
             "initiatorType": "link"
           },
           {
             "path": "/js/engine.js",
-            "durationMs": 1333,
-            "transferBytes": 58413,
+            "durationMs": 1202,
+            "transferBytes": 58117,
             "initiatorType": "link"
           },
           {
             "path": "/css/style.css",
-            "durationMs": 431,
-            "transferBytes": 12348,
+            "durationMs": 1058,
+            "transferBytes": 12505,
             "initiatorType": "link"
           },
           {
             "path": "/js/lifecycle.js",
-            "durationMs": 187,
-            "transferBytes": 785,
+            "durationMs": 1401,
+            "transferBytes": 1150,
             "initiatorType": "script"
           },
           {
             "path": "/js/minigames.js",
-            "durationMs": 301,
-            "transferBytes": 5937,
+            "durationMs": 1686,
+            "transferBytes": 5873,
             "initiatorType": "script"
           },
           {
             "path": "/js/game-help.js",
-            "durationMs": 493,
-            "transferBytes": 7173,
+            "durationMs": 2187,
+            "transferBytes": 7094,
             "initiatorType": "script"
           },
           {
             "path": "/js/media-cache.js",
-            "durationMs": 515,
-            "transferBytes": 2752,
+            "durationMs": 2200,
+            "transferBytes": 2691,
             "initiatorType": "script"
           },
           {
             "path": "/js/gamekit.js",
-            "durationMs": 665,
-            "transferBytes": 6755,
+            "durationMs": 2278,
+            "transferBytes": 6605,
             "initiatorType": "script"
           },
           {
             "path": "/js/games/lazy-loader.js",
-            "durationMs": 714,
-            "transferBytes": 2802,
+            "durationMs": 2207,
+            "transferBytes": 2767,
             "initiatorType": "script"
           },
           {
             "path": "/js/ui/panels.js",
-            "durationMs": 1057,
-            "transferBytes": 15836,
+            "durationMs": 2371,
+            "transferBytes": 15782,
             "initiatorType": "script"
           },
           {
             "path": "/js/account.js",
-            "durationMs": 1257,
-            "transferBytes": 18596,
+            "durationMs": 2643,
+            "transferBytes": 18595,
             "initiatorType": "script"
           },
           {
             "path": "/js/sw-register.js",
-            "durationMs": 992,
-            "transferBytes": 3179,
+            "durationMs": 2750,
+            "transferBytes": 3124,
             "initiatorType": "script"
           }
         ],
@@ -187,84 +187,84 @@
       },
       {
         "run": 3,
-        "interactiveMs": 2131,
+        "interactiveMs": 3840,
         "resources": [
           {
             "path": "/js/saves.js",
-            "durationMs": 511,
-            "transferBytes": 16492,
+            "durationMs": 407,
+            "transferBytes": 16430,
             "initiatorType": "link"
           },
           {
             "path": "/js/script.js",
-            "durationMs": 1819,
-            "transferBytes": 110836,
+            "durationMs": 1509,
+            "transferBytes": 112711,
             "initiatorType": "link"
           },
           {
             "path": "/js/engine.js",
-            "durationMs": 1317,
-            "transferBytes": 58413,
+            "durationMs": 1495,
+            "transferBytes": 58117,
             "initiatorType": "link"
           },
           {
             "path": "/css/style.css",
-            "durationMs": 459,
-            "transferBytes": 12348,
+            "durationMs": 898,
+            "transferBytes": 12505,
             "initiatorType": "link"
           },
           {
             "path": "/js/lifecycle.js",
-            "durationMs": 190,
-            "transferBytes": 785,
+            "durationMs": 1141,
+            "transferBytes": 1150,
             "initiatorType": "script"
           },
           {
             "path": "/js/minigames.js",
-            "durationMs": 304,
-            "transferBytes": 5937,
+            "durationMs": 1598,
+            "transferBytes": 5873,
             "initiatorType": "script"
           },
           {
             "path": "/js/game-help.js",
-            "durationMs": 518,
-            "transferBytes": 7173,
+            "durationMs": 1819,
+            "transferBytes": 7094,
             "initiatorType": "script"
           },
           {
             "path": "/js/media-cache.js",
-            "durationMs": 525,
-            "transferBytes": 2752,
+            "durationMs": 1941,
+            "transferBytes": 2691,
             "initiatorType": "script"
           },
           {
             "path": "/js/gamekit.js",
-            "durationMs": 739,
-            "transferBytes": 6755,
+            "durationMs": 2119,
+            "transferBytes": 6605,
             "initiatorType": "script"
           },
           {
             "path": "/js/games/lazy-loader.js",
-            "durationMs": 745,
-            "transferBytes": 2802,
+            "durationMs": 1969,
+            "transferBytes": 2767,
             "initiatorType": "script"
           },
           {
             "path": "/js/ui/panels.js",
-            "durationMs": 1067,
-            "transferBytes": 15836,
+            "durationMs": 2205,
+            "transferBytes": 15782,
             "initiatorType": "script"
           },
           {
             "path": "/js/account.js",
-            "durationMs": 1319,
-            "transferBytes": 18596,
+            "durationMs": 2383,
+            "transferBytes": 18595,
             "initiatorType": "script"
           },
           {
             "path": "/js/sw-register.js",
-            "durationMs": 1024,
-            "transferBytes": 3179,
+            "durationMs": 2411,
+            "transferBytes": 3124,
             "initiatorType": "script"
           }
         ],
@@ -272,84 +272,84 @@
       },
       {
         "run": 4,
-        "interactiveMs": 2108,
+        "interactiveMs": 4460,
         "resources": [
           {
             "path": "/js/saves.js",
-            "durationMs": 508,
-            "transferBytes": 16492,
+            "durationMs": 1460,
+            "transferBytes": 16430,
             "initiatorType": "link"
           },
           {
             "path": "/js/script.js",
-            "durationMs": 1825,
-            "transferBytes": 110836,
+            "durationMs": 2424,
+            "transferBytes": 112711,
             "initiatorType": "link"
           },
           {
             "path": "/js/engine.js",
-            "durationMs": 1324,
-            "transferBytes": 58413,
+            "durationMs": 1737,
+            "transferBytes": 58117,
             "initiatorType": "link"
           },
           {
             "path": "/css/style.css",
-            "durationMs": 450,
-            "transferBytes": 12348,
+            "durationMs": 1759,
+            "transferBytes": 12505,
             "initiatorType": "link"
           },
           {
             "path": "/js/lifecycle.js",
-            "durationMs": 181,
-            "transferBytes": 785,
+            "durationMs": 2076,
+            "transferBytes": 1150,
             "initiatorType": "script"
           },
           {
             "path": "/js/minigames.js",
-            "durationMs": 296,
-            "transferBytes": 5937,
+            "durationMs": 2290,
+            "transferBytes": 5873,
             "initiatorType": "script"
           },
           {
             "path": "/js/game-help.js",
-            "durationMs": 510,
-            "transferBytes": 7173,
+            "durationMs": 2774,
+            "transferBytes": 7094,
             "initiatorType": "script"
           },
           {
             "path": "/js/media-cache.js",
-            "durationMs": 517,
-            "transferBytes": 2752,
+            "durationMs": 2217,
+            "transferBytes": 2691,
             "initiatorType": "script"
           },
           {
             "path": "/js/gamekit.js",
-            "durationMs": 731,
-            "transferBytes": 6755,
+            "durationMs": 2773,
+            "transferBytes": 6605,
             "initiatorType": "script"
           },
           {
             "path": "/js/games/lazy-loader.js",
-            "durationMs": 738,
-            "transferBytes": 2802,
+            "durationMs": 2807,
+            "transferBytes": 2767,
             "initiatorType": "script"
           },
           {
             "path": "/js/ui/panels.js",
-            "durationMs": 1060,
-            "transferBytes": 15836,
+            "durationMs": 2987,
+            "transferBytes": 15782,
             "initiatorType": "script"
           },
           {
             "path": "/js/account.js",
-            "durationMs": 1309,
-            "transferBytes": 18596,
+            "durationMs": 3030,
+            "transferBytes": 18595,
             "initiatorType": "script"
           },
           {
             "path": "/js/sw-register.js",
-            "durationMs": 1016,
-            "transferBytes": 3179,
+            "durationMs": 3044,
+            "transferBytes": 3124,
             "initiatorType": "script"
           }
         ],
@@ -357,113 +357,113 @@
       },
       {
         "run": 5,
-        "interactiveMs": 2129,
+        "interactiveMs": 3775,
         "resources": [
           {
             "path": "/js/saves.js",
-            "durationMs": 511,
-            "transferBytes": 16492,
+            "durationMs": 976,
+            "transferBytes": 16430,
             "initiatorType": "link"
           },
           {
             "path": "/js/script.js",
-            "durationMs": 1826,
-            "transferBytes": 110836,
+            "durationMs": 1505,
+            "transferBytes": 112711,
             "initiatorType": "link"
           },
           {
             "path": "/js/engine.js",
-            "durationMs": 1326,
-            "transferBytes": 58413,
+            "durationMs": 875,
+            "transferBytes": 58117,
             "initiatorType": "link"
           },
           {
             "path": "/css/style.css",
-            "durationMs": 446,
-            "transferBytes": 12348,
+            "durationMs": 967,
+            "transferBytes": 12505,
             "initiatorType": "link"
           },
           {
             "path": "/js/lifecycle.js",
-            "durationMs": 194,
-            "transferBytes": 785,
+            "durationMs": 1208,
+            "transferBytes": 1150,
             "initiatorType": "script"
           },
           {
             "path": "/js/minigames.js",
-            "durationMs": 308,
-            "transferBytes": 5937,
+            "durationMs": 1509,
+            "transferBytes": 5873,
             "initiatorType": "script"
           },
           {
             "path": "/js/game-help.js",
-            "durationMs": 514,
-            "transferBytes": 7173,
+            "durationMs": 1736,
+            "transferBytes": 7094,
             "initiatorType": "script"
           },
           {
             "path": "/js/media-cache.js",
-            "durationMs": 528,
-            "transferBytes": 2752,
+            "durationMs": 1659,
+            "transferBytes": 2691,
             "initiatorType": "script"
           },
           {
             "path": "/js/gamekit.js",
-            "durationMs": 714,
-            "transferBytes": 6755,
+            "durationMs": 1729,
+            "transferBytes": 6605,
             "initiatorType": "script"
           },
           {
             "path": "/js/games/lazy-loader.js",
-            "durationMs": 743,
-            "transferBytes": 2802,
+            "durationMs": 1764,
+            "transferBytes": 2767,
             "initiatorType": "script"
           },
           {
             "path": "/js/ui/panels.js",
-            "durationMs": 1072,
-            "transferBytes": 15836,
+            "durationMs": 2236,
+            "transferBytes": 15782,
             "initiatorType": "script"
           },
           {
             "path": "/js/account.js",
-            "durationMs": 1300,
-            "transferBytes": 18596,
+            "durationMs": 2180,
+            "transferBytes": 18595,
             "initiatorType": "script"
           },
           {
             "path": "/js/sw-register.js",
-            "durationMs": 1014,
-            "transferBytes": 3179,
+            "durationMs": 2222,
+            "transferBytes": 3124,
             "initiatorType": "script"
           }
         ],
         "error": null
       }
     ],
-    "p50Ms": 2131,
-    "p95Ms": 2288,
+    "p50Ms": 3840,
+    "p95Ms": 4442,
     "slowest": [
       {
-        "path": "/js/script.js",
-        "durationMs": 1833,
-        "transferBytes": 110836,
-        "initiatorType": "link",
-        "run": 2
-      },
-      {
-        "path": "/js/engine.js",
-        "durationMs": 1333,
-        "transferBytes": 58413,
-        "initiatorType": "link",
-        "run": 2
+        "path": "/js/sw-register.js",
+        "durationMs": 3044,
+        "transferBytes": 3124,
+        "initiatorType": "script",
+        "run": 4
       },
       {
         "path": "/js/account.js",
-        "durationMs": 1319,
-        "transferBytes": 18596,
+        "durationMs": 3030,
+        "transferBytes": 18595,
         "initiatorType": "script",
-        "run": 3
+        "run": 4
+      },
+      {
+        "path": "/js/ui/panels.js",
+        "durationMs": 2987,
+        "transferBytes": 15782,
+        "initiatorType": "script",
+        "run": 4
       }
     ],
     "passed": true
@@ -499,7 +499,7 @@
       "pauses": 1
     },
     "forcedPause": 1,
-    "recoveryMs": 4,
+    "recoveryMs": 5,
     "audioResumed": true,
     "saveKept": true,
     "passed": true

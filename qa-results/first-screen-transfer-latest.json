@@ -1,91 +1,91 @@
 {
-  "generatedAt": "2026-12-02T09:32:59.506Z",
-  "base": "http://127.0.0.1:8100/",
-  "interactiveMs": 607,
+  "generatedAt": "2026-12-02T10:09:34.981Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "interactiveMs": 3455,
   "scope": "同源 JS/CSS，导航到标题屏可交互，SW 屏蔽 + HTTP 缓存禁用，按 pathname 去重",
   "files": [
     {
       "path": "/css/style.css",
-      "transferSize": 12348,
-      "encodedBodySize": 12048,
+      "transferSize": 12505,
+      "encodedBodySize": 12205,
       "initiatorType": "link"
     },
     {
       "path": "/js/account.js",
-      "transferSize": 18596,
-      "encodedBodySize": 18296,
+      "transferSize": 18595,
+      "encodedBodySize": 18295,
       "initiatorType": "script"
     },
     {
       "path": "/js/engine.js",
-      "transferSize": 58413,
-      "encodedBodySize": 58113,
+      "transferSize": 58117,
+      "encodedBodySize": 57817,
       "initiatorType": "link"
     },
     {
       "path": "/js/game-help.js",
-      "transferSize": 7173,
-      "encodedBodySize": 6873,
+      "transferSize": 7094,
+      "encodedBodySize": 6794,
       "initiatorType": "script"
     },
     {
       "path": "/js/gamekit.js",
-      "transferSize": 6755,
-      "encodedBodySize": 6455,
+      "transferSize": 6605,
+      "encodedBodySize": 6305,
       "initiatorType": "script"
     },
     {
       "path": "/js/games/lazy-loader.js",
-      "transferSize": 2802,
-      "encodedBodySize": 2502,
+      "transferSize": 2767,
+      "encodedBodySize": 2467,
       "initiatorType": "script"
     },
     {
       "path": "/js/lifecycle.js",
-      "transferSize": 785,
-      "encodedBodySize": 485,
+      "transferSize": 1150,
+      "encodedBodySize": 850,
       "initiatorType": "script"
     },
     {
       "path": "/js/media-cache.js",
-      "transferSize": 2752,
-      "encodedBodySize": 2452,
+      "transferSize": 2691,
+      "encodedBodySize": 2391,
       "initiatorType": "script"
     },
     {
       "path": "/js/minigames.js",
-      "transferSize": 5937,
-      "encodedBodySize": 5637,
+      "transferSize": 5873,
+      "encodedBodySize": 5573,
       "initiatorType": "script"
     },
     {
       "path": "/js/saves.js",
-      "transferSize": 16492,
-      "encodedBodySize": 16192,
+      "transferSize": 16430,
+      "encodedBodySize": 16130,
       "initiatorType": "link"
     },
     {
       "path": "/js/script.js",
-      "transferSize": 110836,
-      "encodedBodySize": 110536,
+      "transferSize": 112711,
+      "encodedBodySize": 112411,
       "initiatorType": "link"
     },
     {
       "path": "/js/sw-register.js",
-      "transferSize": 3179,
-      "encodedBodySize": 2879,
+      "transferSize": 3124,
+      "encodedBodySize": 2824,
       "initiatorType": "script"
     },
     {
       "path": "/js/ui/panels.js",
-      "transferSize": 15836,
-      "encodedBodySize": 15536,
+      "transferSize": 15782,
+      "encodedBodySize": 15482,
       "initiatorType": "script"
     }
   ],
   "jsCssRequests": 13,
-  "jsCssTransferBytes": 261904,
-  "jsCssEncodedBytes": 258004,
-  "jsCssTransferKB": 255.8,
-  "jsCssEncodedKB": 252
+  "jsCssTransferBytes": 263444,
+  "jsCssEncodedBytes": 259544,
+  "jsCssTransferKB": 257.3,
+  "jsCssEncodedKB": 253.5
 }
