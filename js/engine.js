@@ -368,6 +368,7 @@
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.90", note: "跨浏览器同条件对照：cold-connection 接 Chromium/Firefox/WebKit，记录 pageerror 与失败资源；新增跨浏览器汇总（缺一家即失败）与缓存头审计（缺头只告警，不阻断发布）；门禁负例 13 项（不改默认源、无玩法改动）" },
     { ver: "3.4.89", note: "story 首图与趋势做实：cold-connection 加 --flow=story，点新游戏后等首张 CG/立绘并单独记 story-first-image；标题页 first-image 仍为 null，无图即失败；探测趋势只用真实归档、缺日期写无归档；门禁负例 11 项（不改默认源、无玩法改动）" },
     { ver: "3.4.88", note: "首屏可复现分布：cold-connection 工具入库并参数化，记录 remoteIP/最慢资源/age/x-cache/分段 TTFB；app 内加 dcl/首屏 JS/首图/可交互 performance mark；探测按日归档 + 7 天趋势；门禁负例 9 项（不改默认源、无玩法改动）" },
     { ver: "3.4.87", note: "冷启回退归因：边缘缓存已 HIT 而 VM 出口 P95 4721ms、本机直连 3039ms，判定为本地出口波动而非边缘冷缓存；CDN 门禁补 7 个负例，probe 8s 且 HEAD 失败降级 GET，结果保留 7 天（不改默认源、无玩法改动）" },
