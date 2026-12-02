@@ -1,6 +1,6 @@
 {
-  "version": "3.4.88",
-  "commit": "c99266d",
-  "bundleHash": "cfcb5c15222c975f7e8e69203f9d64edee6d830ba5e9e00eb1c07d74a86cf231",
-  "note": "v3.4.88 发布：jsDelivr @c99266d；首屏 mark、冷启工具入库、probe 7 天归档/告警干跑"
+  "version": "3.4.89",
+  "commit": "c6c697b",
+  "bundleHash": "1213ef7869acc73aff2128152bd378eb6f4afb428a88b01dd309f1a47aaf8b8d",
+  "note": "v3.4.89 发布：jsDelivr @c6c697b；story 首图单独标记、7 天趋势、门禁 11 项"
 }

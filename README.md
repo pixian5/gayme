@@ -154,7 +154,7 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 `cold-connection.mjs` 新增 `--flow=story`：点新游戏后推进到首张 CG/立绘，单独记 `story-first-image`；首图挂到 DOM 即停止点对话、等真正加载，找不到图直接 `STORY_FLOW_NO_IMAGE`，不用假图。
 标题页 `first-image` 与剧情 `first-image` 均为 `null`，剧情图只写 `story-first-image`。
 同版本固定 commit `c6c697b`：VM 5 次 story **P50 2710 / P95 3377ms**，Mac 5 次 **P50 2190 / P95 2223ms**，10 次合并 **P50 2340.4 / P95 3234.6ms**；**2 组出口、2 个 IP**，单点不判 CDN。
-探测 `cdn-probe-20261203.json` **18/18、失败 0、降级 0、TTFB 中位 900.1ms**；7 天趋势覆盖 11-27～12-03，缺 6 天写“无归档”，不补造。
+探测 `cdn-probe-20261203.json` **18/18、失败 0、降级 0、TTFB 中位 807.5ms**；7 天趋势覆盖 11-27～12-03，缺 6 天写“无归档”，不补造。
 门禁负例补到 **11 项**（发布 4 + 部署 3 + 告警干跑 2 + story 无首图 + 趋势缺日期）；17 组回归 **17/17**、`npm test` **77/77**、`verify_release` **20/20**、CDS 发布 4/4、部署 3/3；`/VERSION=3.4.89`、health 3.4.89/database ok、`sw.js=sakura-v3.4.89`。
 不改默认源、不做自动 fallback。
 专项报告：[v3.4.89 story 首图与趋势门禁](docs/20261203-0234-v3.4.89-story首图与趋势门禁-Doubao.md)、
