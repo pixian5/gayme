@@ -1,6 +1,5 @@
 {
-  "version": "3.4.86",
-  "commit": "4374a7a",
-  "bundleHash": "f6426e6bcc73a307db414531f1e14c97d472268160871b69a795e365d5ee59de",
-  "note": "v3.4.86 发布：jsDelivr @4374a7a；3 app chunk + vendor；CDS 发布记录基线"
+  "version": "3.4.87",
+  "commit": "8c6ba79",
+  "bundleHash": "580dc3b9f0fc26fdfc79fe52d50932d2d4a3ac3d7679d6aad03141e289a0e5e9"
 }
