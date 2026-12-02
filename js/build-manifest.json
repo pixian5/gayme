@@ -26,13 +26,13 @@
       {
         "file": "js/app.chunk0.js",
         "sources": [
-          "js/script.js（前 220 个 SCRIPT 节点）"
+          "js/script.js（前 210 个 SCRIPT 节点）"
         ],
         "sourceFiles": [
           "js/script.js"
         ],
-        "bytes": 211445,
-        "brBytes": 49011
+        "bytes": 196893,
+        "brBytes": 45650
       },
       {
         "file": "js/app.chunk1.js",
@@ -44,8 +44,8 @@
           "js/script.js",
           "js/games/lazy-loader.js"
         ],
-        "bytes": 165232,
-        "brBytes": 38174
+        "bytes": 179784,
+        "brBytes": 41548
       },
       {
         "file": "js/app.chunk2.js",

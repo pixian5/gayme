@@ -32,7 +32,7 @@ import brotli  # Python brotli；仅构建期使用
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 MAX_PARALLEL = 4
-SCRIPT_SPLIT_NODES = 220
+SCRIPT_SPLIT_NODES = 210
 BR_LIMIT = 60 * 1024
 
 ESBUILD = ROOT / "node_modules" / ".bin" / "esbuild"
