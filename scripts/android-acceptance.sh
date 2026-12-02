@@ -18,6 +18,8 @@
 #   bash scripts/android-acceptance.sh --dry-run
 #   bash scripts/android-acceptance.sh --allow-emulator --skip-long   # 仅模拟器冒烟
 #
+# 退出码：0 自动项通过（人工项仍须做）；1 自动项失败；2 预检阻塞；4 参数错误。
+# --dry-run 不要求 adb/设备在线，只生成 8 项验收模板并以 0 退出，方便真机一接就照着跑。
 # 输出：qa-results/android-acceptance-YYYYmmdd-HHMMSS/
 set -u
 set -o pipefail
@@ -45,34 +47,56 @@ Android 一键验收（默认只认真机）
 
 选项：
   --serial <序列号>   指定 adb 设备；不传则自动选第一台 online 设备
-  --url <URL>         测试站点，默认线上 v3.4.78
+  --url <URL>         测试站点，默认线上最新测试版（必须 http:// 或 https://）
   --out <DIR>         输出目录，默认 qa-results/android-acceptance-时间戳
   --allow-emulator    允许 Android 模拟器；报告会明确标「Android 模拟器，非真机」
   --skip-long         跳过多任务/省电模式的等待（仅冒烟，不作为验收通过）
-  --dry-run           只做 adb/设备预检，不启动浏览器、不截图
+  --dry-run           不要求 adb/设备，生成 8 项报告模板后退出 0
   --help              显示帮助
 
 退出码：0 自动项通过（人工项仍须做）；1 自动项失败；2 预检阻塞；4 参数错误。
 EOF
 }
 
+die_arg() {
+  echo "参数错误：$1" >&2
+  usage >&2
+  exit 4
+}
+
+# 参数校验：缺值、值被下一个选项占用、空串、非法 URL 都直接 4，避免静默跑错站。
+need_value() {
+  [ $# -ge 2 ] || die_arg "$1 缺少参数值"
+  case "$2" in
+    ""|--*) die_arg "$1 的参数值不能为空或以 -- 开头（得到：$2）" ;;
+  esac
+}
+
 while [ $# -gt 0 ]; do
   case "$1" in
-    --serial) [ $# -ge 2 ] || { echo "--serial 需要参数" >&2; exit 4; }; SERIAL="$2"; shift 2 ;;
-    --url) [ $# -ge 2 ] || { echo "--url 需要参数" >&2; exit 4; }; SITE_URL="$2"; shift 2 ;;
-    --out) [ $# -ge 2 ] || { echo "--out 需要参数" >&2; exit 4; }; OUT_DIR="$2"; shift 2 ;;
+    --serial) need_value "$@"; SERIAL="$2"; shift 2 ;;
+    --url) need_value "$@"; SITE_URL="$2"; shift 2 ;;
+    --out) need_value "$@"; OUT_DIR="$2"; shift 2 ;;
     --allow-emulator) ALLOW_EMULATOR=1; shift ;;
     --skip-long) SKIP_LONG=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     --help|-h) usage; exit 0 ;;
-    *) echo "未知参数：$1" >&2; usage >&2; exit 4 ;;
+    *) die_arg "未知参数：$1" ;;
   esac
 done
+
+case "${SITE_URL}" in
+  http://*|https://*) ;;
+  *) die_arg "--url 必须以 http:// 或 https:// 开头（得到：${SITE_URL}）" ;;
+esac
+if [ -n "${SERIAL}" ] && ! printf '%s' "${SERIAL}" | grep -Eq '^[A-Za-z0-9._:-]+$'; then
+  die_arg "--serial 含非法字符（只允许字母、数字、点、下划线、冒号、短横线）"
+fi
 
 if [ -z "${OUT_DIR}" ]; then
   OUT_DIR="${ROOT}/qa-results/android-acceptance-$(date +%Y%m%d-%H%M%S)"
 fi
-mkdir -p "${OUT_DIR}/screenshots" "${OUT_DIR}/failures"
+mkdir -p "${OUT_DIR}/screenshots" "${OUT_DIR}/failures" || die_arg "无法创建输出目录：${OUT_DIR}"
 ITEMS="${OUT_DIR}/items.tsv"
 REPORT="${OUT_DIR}/report.md"
 MANUAL="${OUT_DIR}/manual-checklist.md"
@@ -152,8 +176,16 @@ blocked() {
 
 write_report() {
   {
-    echo "# Android 验收报告"
+    if [ "${DRY_RUN}" -eq 1 ]; then
+      echo "# Android 验收报告（dry-run 模板）"
+    else
+      echo "# Android 验收报告"
+    fi
     echo
+    if [ "${DRY_RUN}" -eq 1 ]; then
+      echo "> **模板：dry-run 未连接设备、未启动浏览器；所有项目均为 NOT_RUN，不能当验收通过。**"
+      echo
+    fi
     if [ "${EMULATOR}" -eq 1 ]; then
       echo "> **设备类型：Android 模拟器，非真机。本报告不能替代 Android 真机验收。**"
       echo
@@ -183,9 +215,13 @@ write_report() {
         echo "| - | 未执行 | - | **NOT_RUN** | 预检未通过，未启动浏览器 |"
       fi
       echo
+      if [ "${DRY_RUN}" -eq 1 ]; then
+        echo "**DRY_RUN 模板**：以上 8 项全部 NOT_RUN；真机接入后去掉 \`--dry-run\`，按同一批项目执行。"
+        echo
+      fi
       echo "## 边界"
       echo
-      echo "- `PASS` 只代表脚本执行的自动检查通过；`SEMI` 仍需肉眼/人工补判；`MANUAL` 未执行，不能算通过。"
+      echo "- \`PASS\` 只代表脚本执行的自动检查通过；\`SEMI\` 仍需肉眼/人工补判；\`MANUAL\` 未执行，不能算通过。"
       echo "- PWA 安装、离线冷启动、省电模式、多任务恢复必须人工在设备上完成。"
       if [ "${EMULATOR}" -eq 1 ]; then
         echo "- 本次为 Android 模拟器，非真机；模拟器通过不等于真机通过。"
@@ -240,6 +276,34 @@ write_manual_checklist() {
 机型 / Android 版本 / 浏览器版本 / 网络 → 最短复现步骤 → 现象 → 截图路径。
 EOF
 }
+
+# ---------- dry-run：不碰 adb/设备，直接生成 8 项模板 ----------
+if [ "${DRY_RUN}" -eq 1 ]; then
+  DEVICE_LABEL="dry-run（未连接设备）"
+  log "dry-run：跳过 adb/设备预检，生成 8 项验收模板。"
+  {
+    echo "# Android 验收预检（dry-run 模板）"
+    echo
+    echo "- 时间：$(date '+%Y-%m-%d %H:%M:%S %Z')"
+    echo "- 模式：dry-run（未连接设备、未启动浏览器）"
+    echo "- 站点：${SITE_URL}"
+    echo "- adb：未检查（dry-run）"
+    echo "- 设备：未连接（dry-run）"
+    echo "- 用途：真机接入后去掉 --dry-run，用同一批 8 项跑自动/半自动检查。"
+    echo
+  } > "${PRE}"
+  record 1 "首次打开" "AUTO+肉眼" "NOT_RUN" "dry-run 模板：真机接入后执行冷启动与首屏截图"
+  record 2 "返回键" "AUTO+肉眼" "NOT_RUN" "dry-run 模板：真机接入后注入 BACK 并截图"
+  record 3 "多任务 10 分钟" "SEMI" "NOT_RUN" "dry-run 模板：Home 10 分钟后回前台；可用 --skip-long 冒烟"
+  record 4 "PWA 安装" "SEMI" "NOT_RUN" "dry-run 模板：真机 Chrome 菜单安装并全屏启动"
+  record 5 "离线冷启动" "MANUAL" "NOT_RUN" "dry-run 模板：飞行模式冷启动已安装 PWA"
+  record 6 "存储紧张" "SEMI" "NOT_RUN" "dry-run 模板：/data <500MB 场景需人工构造"
+  record 7 "横屏" "AUTO+肉眼" "NOT_RUN" "dry-run 模板：真机接入后旋转并截图"
+  record 8 "省电模式 10 分钟" "MANUAL" "NOT_RUN" "dry-run 模板：人工开省电模式玩 10 分钟"
+  write_manual_checklist
+  write_report
+  exit 0
+fi
 
 # ---------- 预检 ----------
 if ! find_adb; then

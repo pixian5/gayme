@@ -245,6 +245,8 @@
    v3.4.73：16 张美术全量重制——11 张 CG（1600×960）+ 5 张立绘（高 1536，RGBA）统一换新；
            仅用智谱 CogView 生成、LaMa 修掉右下角「AI生成」水印、rembg 抠立绘；
            CG/立绘 URL 增加 ?v=3.4.73 绕过 immutable 缓存，页面媒体缓存仓升到 v2
+   v3.4.79：弱网/后台近似验收收口——切回前台时恢复被挂起的 AudioContext 与 BGM
+           媒体元素（仅生命周期恢复，不改玩法）；补 Android --dry-run 与参数校验
    v3.4.78：GPU 降级回归固化——CI 固定 SwiftShader 断言黑名单命中 + no-blur；
            perf 增 4× CPU 帧时间采样，记录 median/p95 并校验阈值契约（无玩法改动）
    v3.4.77：弱 GPU 自适应降级——8 核但 GPU 名称命中黑名单（SwiftShader/llvmpipe/老 Mali 等），
@@ -330,10 +332,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.78";
+  const GAME_VERSION = "3.4.79";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.79", note: "弱网/后台验收收口：从后台回前台自动恢复被挂起的 BGM 与 AudioContext；新增 CDP 弱网/后台近似测试与 Android --dry-run 模板（无玩法改动）" },
     { ver: "3.4.78", note: "GPU 降级回归固化：CI 用 SwiftShader 实例断言命中 WEAK_GPU_PATTERNS 并自动 no-blur；perf 增加 4× CPU 帧时间采样，记录 median/p95 并校验阈值契约" },
     { ver: "3.4.77", note: "弱 GPU 自适应降级：8 核但 WebGL 名称为 SwiftShader/llvmpipe/老 Mali 等，或帧时间中位数 >22ms 时，自动关模糊；设置仍为三态，不加新开关" },
     { ver: "3.4.76", note: "低配自动关模糊：4 核/4GB 及以下自动关界面模糊；设置改为自动/始终开启/始终关闭，手动开启可覆盖" },
@@ -2784,7 +2787,18 @@
   // 自动存档兜底：关页 / 切后台时把未落盘的进度强制写入（绕过节流）
   window.addEventListener("pagehide", () => autoSave(true));
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") autoSave(true);
+    if (document.visibilityState === "hidden") {
+      autoSave(true);
+      return;
+    }
+    // v3.4.79：从后台回前台恢复音频。移动端 WebKit/Chromium 会在后台挂起
+    // AudioContext 或暂停媒体元素，仅靠下一次用户手势恢复会让 BGM 静音到点击为止。
+    if (document.visibilityState === "visible") {
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (Saves.settings.bgm && bgmAudioEl && bgmAudioEl.paused) {
+        bgmAudioEl.play().catch(() => {});
+      }
+    }
   });
 
   /* v3.4.7：浮层渲染器迁至 js/ui/panels.js（工厂 + ctx 注入） */

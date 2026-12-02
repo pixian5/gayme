@@ -73,8 +73,21 @@ async function openGame(page, { lowSpec = false, weakGpu = false, skipGpuSample 
       };
       fakeFast(window.WebGLRenderingContext && WebGLRenderingContext.prototype);
       fakeFast(window.WebGL2RenderingContext && WebGL2RenderingContext.prototype);
-      const originalRaf = window.requestAnimationFrame.bind(window);
-      window.requestAnimationFrame = (cb) => window.setTimeout(() => cb(performance.now()), 25);
+      // v3.4.79：慢帧测试夹具改为「采样 step 专用虚拟时钟」，避免容器计时器
+      // 实际 33ms/帧时 600ms 只采到 18 帧，触发「帧样本不足」假红。
+      // 只影响测试页，不改产品侧 20 帧门槛。
+      let stepStart = null;
+      let stepCount = 0;
+      window.requestAnimationFrame = (cb) => {
+        // 只给采样 step 提供 25ms/帧的虚拟时间轴；其他 rAF 仍走真实时间，
+        // 避免容器调度抖动导致 600ms 窗口只采到 12~18 帧。
+        if (cb.name === "step") {
+          if (stepStart === null) stepStart = performance.now();
+          const t = stepStart + 25 * (++stepCount);
+          return window.setTimeout(() => cb(t), 0);
+        }
+        return window.setTimeout(() => cb(performance.now()), 0);
+      };
     }
     if (weak) {
       const fake = (proto) => {
