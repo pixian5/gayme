@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.91**（内部技术测试版）
+- 当前版本：**v3.4.92**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor + 3 个 app chunk，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.91 起首屏 JS 走 jsDelivr（`@e061199`），HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.92 起首屏 JS 走 jsDelivr（`@4f54eac`）并全部带 sha384 SRI，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -150,7 +150,17 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.91（2026-12-03 04:06 上线）**：**缓存头可控性收口，7 项全归平台限制**——
+**v3.4.92（2026-12-03 04:56 上线）**：**页面内 CSP 与 SRI 收口**——
+meta CSP 固定 12 条指令，`default-src` / `script-src` / `style-src` / `img-src` / `connect-src` / `font-src` 六条核心指令齐全，`script-src` 只放行本站与 jsDelivr；`frame-ancestors` 不能写进 meta，继续由 nginx 响应头承担，`verify_release` 单独核对。
+4 个唯一外链 JS（vendor + 3 chunk）全部注入 sha384 SRI 与 `crossorigin="anonymous"`，8 个标签（4 preload + 4 script）；没有外链 CSS，所以 CSS 覆盖为 0，不是漏配。`tools/gen_sri.mjs` 落盘 `integrity.json`，构建和指纹流程都会重算；资源改了不重算，`check_headers` 以 `hash-mismatch` / `integrity-json-stale` 失败。
+门禁负例 15 → **18**：SRI 缺失、SRI 篡改、CSP 缺指令都必须 `exit 1`；`--warn-only` 仍不阻断正常发布。
+**SRI 覆盖 4、CSP 指令 12、负例 18**；`npm test` **77/77**、17 组回归 **17/17**、`verify_release` **20/20**、CDS 发布 4/4、部署 3/3、jsDelivr 探测 18/18（TTFB 中位 805.9ms）；`/VERSION=3.4.92`、health 3.4.92/database ok、`sw.js=sakura-v3.4.92`。
+发布：资产 `4f54eac`、构建 `3e4ba81`、指纹 `3.4.92-841ef24e`；默认源仍 jsDelivr，不做自动 fallback。线上 Chromium 4 个 script 均有 integrity+crossorigin，console error 0。
+专项报告：[v3.4.92 页面内 CSP 与 SRI 收口](docs/20261203-0456-v3.4.92-页面内CSP与SRI收口-Doubao.md)、
+[当前开发进度](docs/20261203-0456-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-0456-下一步待实现-Doubao.md)。
+
+**v3.4.91（2026-12-03 04:06 上线，历史）**：**缓存头可控性收口，7 项全归平台限制**——
 Pages 加 `_headers`（`gh-pages` `b7dcd3e`）并实测：GitHub Pages 不读取，`/` 仍 `max-age=600`、无 CSP/XCTO/Referrer-Policy，JS/CSS 404；`_headers` 文件加 `.nojekyll` 后才 200，只是静态文件可取。
 jsDelivr 17 个查询参数/端点变体逐项实测，`cache-control`/CSP/immutable 均不变；HTML 301→raw 的 CSP 是 raw 的，不算 jsDelivr 修复。
 新增 `check_headers.mjs`：可控 6/6（主站 5 + Pages 声明文件 1），平台 7 项缺失只 warn，`--warn-only` 接 `verify_release`，不阻断发布；门禁负例 **15/15**。
