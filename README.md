@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.90**（内部技术测试版）
+- 当前版本：**v3.4.91**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor + 3 个 app chunk，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.90 起首屏 JS 走 jsDelivr（`@7ad3d5d`），HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.91 起首屏 JS 走 jsDelivr（`@e061199`），HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -149,6 +149,16 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.4.91（2026-12-03 04:06 上线）**：**缓存头可控性收口，7 项全归平台限制**——
+Pages 加 `_headers`（`gh-pages` `b7dcd3e`）并实测：GitHub Pages 不读取，`/` 仍 `max-age=600`、无 CSP/XCTO/Referrer-Policy，JS/CSS 404；`_headers` 文件加 `.nojekyll` 后才 200，只是静态文件可取。
+jsDelivr 17 个查询参数/端点变体逐项实测，`cache-control`/CSP/immutable 均不变；HTML 301→raw 的 CSP 是 raw 的，不算 jsDelivr 修复。
+新增 `check_headers.mjs`：可控 6/6（主站 5 + Pages 声明文件 1），平台 7 项缺失只 warn，`--warn-only` 接 `verify_release`，不阻断发布；门禁负例 **15/15**。
+**可控头新增修复 0、平台限制 7、负例 15**；`npm test` **77/77**、17 组回归 **17/17**、`verify_release` **20/20**、CDS 发布 4/4、部署 3/3；`/VERSION=3.4.91`、health 3.4.91/database ok、`sw.js=sakura-v3.4.91`。
+发布：资产 `e061199`、构建 `5685e22`、指纹 `3.4.91-df1a92b6`；默认源仍 jsDelivr，不做自动 fallback。中间首次冷 CDN 下 3.4.70 旧档超时 1 次，预热后复跑 77/77。
+专项报告：[v3.4.91 缓存头可控性收口](docs/20261203-0406-v3.4.91-缓存头可控性收口-Doubao.md)、
+[当前开发进度](docs/20261203-0406-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-0406-下一步待实现-Doubao.md)。
 
 **v3.4.90（2026-12-03 03:09 上线）**：**跨浏览器同条件对照 + 缓存头审计**——
 `cold-connection.mjs` 接 Chromium/Firefox/WebKit，记录 `pageerror` 与失败资源，主动取消单独归类；新增 `cross-browser-cold.mjs`，三家各 5 次 story，缺一家直接失败，不允许 Chromium 代替。

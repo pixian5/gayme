@@ -1,0 +1,408 @@
+{
+  "generatedAt": "2026-12-02T19:54:35.589268+00:00",
+  "version": "3.4.91",
+  "assetCommit": "7ad3d5d",
+  "rows": [
+    {
+      "id": "jsd-html-base",
+      "group": "jsDelivr HTML",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/index.html",
+      "statuses": [
+        200,
+        301,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "max-age=300",
+      "csp": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Authorization,Accept-Encoding",
+      "location": "https://raw.githubusercontent.com/pixian5/gayme/7ad3d5d/index.html"
+    },
+    {
+      "id": "jsd-html-v=3.4.91",
+      "group": "jsDelivr HTML",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/index.html?v=3.4.91",
+      "statuses": [
+        200,
+        301,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "max-age=300",
+      "csp": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Authorization,Accept-Encoding",
+      "location": "https://raw.githubusercontent.com/pixian5/gayme/7ad3d5d/index.html"
+    },
+    {
+      "id": "jsd-html-immutable 裸参数",
+      "group": "jsDelivr HTML",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/index.html?immutable",
+      "statuses": [
+        200,
+        301,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "max-age=300",
+      "csp": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Authorization,Accept-Encoding",
+      "location": "https://raw.githubusercontent.com/pixian5/gayme/7ad3d5d/index.html"
+    },
+    {
+      "id": "jsd-html-immutable=1",
+      "group": "jsDelivr HTML",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/index.html?immutable=1",
+      "statuses": [
+        200,
+        301,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "max-age=300",
+      "csp": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Authorization,Accept-Encoding",
+      "location": "https://raw.githubusercontent.com/pixian5/gayme/7ad3d5d/index.html"
+    },
+    {
+      "id": "jsd-html-cache-control=no-cache",
+      "group": "jsDelivr HTML",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/index.html?cache-control=no-cache",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-html-headers=csp",
+      "group": "jsDelivr HTML",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/index.html?headers=csp",
+      "statuses": [
+        200,
+        301,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "max-age=300",
+      "csp": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Authorization,Accept-Encoding",
+      "location": "https://raw.githubusercontent.com/pixian5/gayme/7ad3d5d/index.html"
+    },
+    {
+      "id": "jsd-js-base",
+      "group": "jsDelivr JS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-js-v=3.4.91",
+      "group": "jsDelivr JS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?v=3.4.91",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-js-immutable 裸参数",
+      "group": "jsDelivr JS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?immutable",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-js-immutable=1",
+      "group": "jsDelivr JS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?immutable=1",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-js-cache-control=immutable",
+      "group": "jsDelivr JS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?cache-control=immutable",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-js-headers=immutable",
+      "group": "jsDelivr JS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?headers=immutable",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-js-no-cache=1",
+      "group": "jsDelivr JS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js?no-cache=1",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-css-base",
+      "group": "jsDelivr CSS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/css/style.css",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-css-v=3.4.91",
+      "group": "jsDelivr CSS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/css/style.css?v=3.4.91",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-css-immutable 裸参数",
+      "group": "jsDelivr CSS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/css/style.css?immutable",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-css-cache-control=immutable",
+      "group": "jsDelivr CSS",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@7ad3d5d/css/style.css?cache-control=immutable",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "jsd-combine-js",
+      "group": "jsDelivr 端点",
+      "url": "https://cdn.jsdelivr.net/combine/gh/pixian5/gayme@7ad3d5d/js/app.chunk0.js",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "public, max-age=604800, s-maxage=43200",
+      "csp": "",
+      "xcto": "nosniff",
+      "hsts": "max-age=31536000; includeSubDomains; preload",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "pages-html",
+      "group": "Pages HTML",
+      "url": "https://pixian5.github.io/gayme/",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "max-age=600",
+      "csp": "",
+      "xcto": "",
+      "hsts": "max-age=31556952",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "pages-headers-file",
+      "group": "Pages _headers 文件",
+      "url": "https://pixian5.github.io/gayme/_headers",
+      "statuses": [
+        200,
+        200
+      ],
+      "finalStatus": 200,
+      "cacheControl": "max-age=600",
+      "csp": "",
+      "xcto": "",
+      "hsts": "max-age=31556952",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "pages-js",
+      "group": "Pages JS",
+      "url": "https://pixian5.github.io/gayme/js/app.chunk0.js",
+      "statuses": [
+        200,
+        404
+      ],
+      "finalStatus": 404,
+      "cacheControl": "",
+      "csp": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'",
+      "xcto": "",
+      "hsts": "max-age=31556952",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    },
+    {
+      "id": "pages-css",
+      "group": "Pages CSS",
+      "url": "https://pixian5.github.io/gayme/css/style.css",
+      "statuses": [
+        200,
+        404
+      ],
+      "finalStatus": 404,
+      "cacheControl": "",
+      "csp": "default-src 'none'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'",
+      "xcto": "",
+      "hsts": "max-age=31556952",
+      "referrer": "",
+      "contentEncoding": "",
+      "vary": "Accept-Encoding",
+      "location": ""
+    }
+  ]
+}
