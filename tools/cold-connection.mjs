@@ -1,4 +1,4 @@
-/* 首访冷启动 / 首屏分段测量（v3.4.89）
+/* 首访冷启动 / 首屏分段测量（v3.4.90）
  *
  * 目的：把“单机 P95”变成可复现分布：每次记录 remoteIP、最慢资源、
  * age/x-cache、DNS/TCP/TLS/TTFB/下载，以及 app 内 performance mark
@@ -7,6 +7,7 @@
  * 运行：
  *   node tools/cold-connection.mjs --url <URL> --label vm-3489 --runs 5
  *   node tools/cold-connection.mjs --url <URL> --flow=story --label vm-story --runs 5
+ *   node tools/cold-connection.mjs --url <URL> --flow=story --browser=firefox --throttle=none --label xb-firefox --runs 5
  *   node tools/cold-connection.mjs --url http://127.0.0.1:8123/ --allow-private \
  *     --label local20 --runs 20
  *
@@ -18,13 +19,16 @@
  * - 默认拒绝私网 remoteIP；本地静态服务器需显式 `--allow-private`；
  * - 输出 qa-results/cold-connection-<VERSION>-<label>.json 与 worst-run SVG；
  * - 历史 JSON/SVG 保留 7 天，当前这一轮不清理；
+ * - 浏览器：chromium / firefox / webkit；Chromium 默认 4G 节流，
+ *   Firefox/WebKit 无 CDP 节流，跨浏览器对照显式传 --throttle=none；
  * - macOS 上 Playwright 自带的 Chromium 版本不匹配时，用
- *   CHROME_PATH="/path/to/Google Chrome for Testing" 指定浏览器可执行文件。
+ *   CHROME_PATH="/path/to/Google Chrome for Testing" 指定浏览器可执行文件；
+ *   Firefox/WebKit 可分别用 FIREFOX_PATH / WEBKIT_PATH 覆盖。
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { chromium } from "playwright";
+import { chromium, firefox, webkit } from "playwright";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ARGV = process.argv.slice(2);
@@ -41,9 +45,21 @@ const RESULT_LABEL = arg("--label", process.env.RESULT_LABEL || "");
 const ALLOW_PRIVATE = ARGV.includes("--allow-private");
 const RETENTION_DAYS = Number(arg("--retention-days", 7));
 const FLOW = arg("--flow", "title");
+const BROWSER = arg("--browser", "chromium");
+const THROTTLE = arg("--throttle", BROWSER === "chromium" ? "4g" : "none");
 const CHROME_PATH = process.env.CHROME_PATH || "";
+const FIREFOX_PATH = process.env.FIREFOX_PATH || "";
+const WEBKIT_PATH = process.env.WEBKIT_PATH || "";
 if (!["title", "story"].includes(FLOW)) {
   console.error(`未知 --flow=${FLOW}（只支持 title / story）`);
+  process.exit(2);
+}
+if (!["chromium", "firefox", "webkit"].includes(BROWSER)) {
+  console.error(`未知 --browser=${BROWSER}（只支持 chromium / firefox / webkit）`);
+  process.exit(2);
+}
+if (!["4g", "none"].includes(THROTTLE)) {
+  console.error(`未知 --throttle=${THROTTLE}（只支持 4g / none）`);
   process.exit(2);
 }
 const DOWN = (1.6 * 1024 * 1024) / 8;
@@ -132,19 +148,24 @@ function storyP95(runs) {
 }
 
 async function runCold(i) {
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: CHROME_PATH || undefined,
-    env: directEnv(),
-    args: [
+  const types = { chromium, firefox, webkit };
+  const launchOpts = { headless: true, env: directEnv() };
+  if (BROWSER === "chromium") {
+    launchOpts.executablePath = CHROME_PATH || undefined;
+    launchOpts.args = [
       "--no-sandbox",
       "--disable-dev-shm-usage",
       "--disable-background-networking",
       "--no-proxy-server",
       "--proxy-server=direct://",
       "--proxy-bypass-list=*",
-    ],
-  });
+    ];
+  } else if (BROWSER === "firefox") {
+    launchOpts.executablePath = FIREFOX_PATH || undefined;
+  } else {
+    launchOpts.executablePath = WEBKIT_PATH || undefined;
+  }
+  const browser = await types[BROWSER].launch(launchOpts);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
@@ -153,30 +174,64 @@ async function runCold(i) {
     serviceWorkers: "block",
   });
   const page = await context.newPage();
-  const cdp = await context.newCDPSession(page);
-  await cdp.send("Network.enable");
-  await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-  await cdp.send("Network.emulateNetworkConditions", {
-    offline: false,
-    latency: RTT,
-    downloadThroughput: DOWN,
-    uploadThroughput: UP,
-    connectionType: "cellular4g",
-  });
-  const responses = new Map();
-  const headersByPath = new Map();
-  cdp.on("Network.responseReceived", (event) => {
-    const url = new URL(event.response.url);
-    if (url.origin === new URL(BASE).origin) responses.set(event.requestId, event.response);
-    // v3.4.87：记录边缘缓存头，区分“边缘冷缓存”与“本地出口慢”
-    const h = event.response.headers || {};
-    headersByPath.set(url.pathname, {
-      age: h.age ?? h.Age ?? "",
-      xCache: h["x-cache"] ?? h["X-Cache"] ?? "",
-      cfCache: h["cf-cache-status"] ?? h["CF-Cache-Status"] ?? "",
-      via: h.via ?? h.Via ?? "",
+  const pageErrors = [];
+  const failedResources = [];
+  page.on("pageerror", (err) => pageErrors.push(String(err).slice(0, 300)));
+  page.on("requestfailed", (req) => {
+    const failure = req.failure()?.errorText || "";
+    failedResources.push({
+      url: req.url(),
+      method: req.method(),
+      failure,
+      // v3.4.90：切换 BGM 等主动取消不算失败资源，单独归类。
+      cancelled: /cancelled|canceled|ERR_ABORTED/i.test(failure),
     });
   });
+
+  let cdp = null;
+  const responses = new Map();
+  const headersByPath = new Map();
+  if (BROWSER === "chromium") {
+    cdp = await context.newCDPSession(page);
+    await cdp.send("Network.enable");
+    await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+    if (THROTTLE === "4g") {
+      await cdp.send("Network.emulateNetworkConditions", {
+        offline: false,
+        latency: RTT,
+        downloadThroughput: DOWN,
+        uploadThroughput: UP,
+        connectionType: "cellular4g",
+      });
+    }
+    cdp.on("Network.responseReceived", (event) => {
+      const url = new URL(event.response.url);
+      if (url.origin === new URL(BASE).origin) responses.set(event.requestId, event.response);
+      // v3.4.87：记录边缘缓存头，区分“边缘冷缓存”与“本地出口慢”
+      const h = event.response.headers || {};
+      headersByPath.set(url.pathname, {
+        age: h.age ?? h.Age ?? "",
+        xCache: h["x-cache"] ?? h["X-Cache"] ?? "",
+        cfCache: h["cf-cache-status"] ?? h["CF-Cache-Status"] ?? "",
+        via: h.via ?? h.Via ?? "",
+      });
+    });
+  } else {
+    // Firefox/WebKit 无 CDP：用 Playwright 的 response headers 补缓存头；remoteIP 可能为空。
+    page.on("response", (resp) => {
+      try {
+        const url = new URL(resp.url());
+        if (url.origin !== new URL(BASE).origin) return;
+        const h = resp.headers();
+        headersByPath.set(url.pathname, {
+          age: h.age ?? "",
+          xCache: h["x-cache"] ?? "",
+          cfCache: h["cf-cache-status"] ?? "",
+          via: h.via ?? "",
+        });
+      } catch (e) { /* 忽略个别响应头读取失败 */ }
+    });
+  }
 
   const startedAt = Date.now();
   let error = null;
@@ -272,6 +327,10 @@ async function runCold(i) {
     marks,
     story,
     storyError,
+    pageErrors,
+    failedResources,
+    browser: BROWSER,
+    throttle: THROTTLE,
     nav,
     remoteIps,
     proxyLeak: !ALLOW_PRIVATE && remoteIps.some(isPrivateIp),
@@ -285,19 +344,24 @@ async function runCold(i) {
     slowResource,
     requestCount: resources.length + 1, // + HTML
     resources,
-    edgeCacheHeaders: [...responses.values()].filter((r) => r.headers.age || r.headers["x-cache"] || r.headers.via).length,
+    edgeCacheHeaders: [...headersByPath.values()].filter((h) => h.age || h.xCache || h.via).length,
   };
   await browser.close();
   return out;
 }
 
 async function warmCacheHitRate() {
-  const browser = await chromium.launch({
-    headless: true,
-    executablePath: CHROME_PATH || undefined,
-    env: directEnv(),
-    args: ["--no-sandbox", "--disable-dev-shm-usage", "--no-proxy-server", "--proxy-server=direct://", "--proxy-bypass-list=*"],
-  });
+  const types = { chromium, firefox, webkit };
+  const launchOpts = { headless: true, env: directEnv() };
+  if (BROWSER === "chromium") {
+    launchOpts.executablePath = CHROME_PATH || undefined;
+    launchOpts.args = ["--no-sandbox", "--disable-dev-shm-usage", "--no-proxy-server", "--proxy-server=direct://", "--proxy-bypass-list=*"];
+  } else if (BROWSER === "firefox") {
+    launchOpts.executablePath = FIREFOX_PATH || undefined;
+  } else {
+    launchOpts.executablePath = WEBKIT_PATH || undefined;
+  }
+  const browser = await types[BROWSER].launch(launchOpts);
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   const page = await context.newPage();
   async function load() {
@@ -385,7 +449,19 @@ const result = {
   version: VERSION,
   base: BASE,
   flow: FLOW,
-  conditions: { runs: RUNS, downMbps: 1.6, upKbps: 750, rttMs: RTT, cacheDisabled: true, serviceWorkers: "blocked", direct: true },
+  browser: BROWSER,
+  throttle: THROTTLE,
+  conditions: {
+    runs: RUNS,
+    browser: BROWSER,
+    throttle: THROTTLE,
+    downMbps: THROTTLE === "4g" ? 1.6 : null,
+    upKbps: THROTTLE === "4g" ? 750 : null,
+    rttMs: THROTTLE === "4g" ? RTT : null,
+    cacheDisabled: BROWSER === "chromium",
+    serviceWorkers: "blocked",
+    direct: true,
+  },
   target: { p50Ms: 4500, p95Ms: 5200 },
   p50Ms: percentile(interactive, 0.5),
   p95Ms: percentile(interactive, 0.95),
@@ -399,6 +475,9 @@ const result = {
   scriptTtfbMedianMs: median(valid.map((r) => r.script?.ttfb).filter((v) => Number.isFinite(v))),
   scriptDownloadMedianMs: median(valid.map((r) => r.script?.download).filter((v) => Number.isFinite(v))),
   proxyLeak: runs.some((r) => r.proxyLeak),
+  pageErrors: runs.flatMap((r) => r.pageErrors || []),
+  failedResources: runs.flatMap((r) => (r.failedResources || []).filter((x) => !x.cancelled)),
+  cancelledResources: runs.flatMap((r) => (r.failedResources || []).filter((x) => x.cancelled)),
   cache: null,
   runs,
 };
@@ -410,7 +489,8 @@ result.passed = result.p50Ms !== null && result.p95Ms !== null
   && storyPassed;
 
 // 热缓存命中率单独跑；冷启动按定义是 0/13，热载必须 13/13 才说明 immutable 生效。
-result.cache = await warmCacheHitRate();
+// v3.4.90：热缓存命中率只在 Chromium + 4G 基线跑；跨浏览器对照不混入额外浏览器。
+result.cache = BROWSER === "chromium" && THROTTLE === "4g" ? await warmCacheHitRate() : null;
 
 function cleanupOld(dir) {
   const cutoff = Date.now() - RETENTION_DAYS * 86400 * 1000;
@@ -435,6 +515,8 @@ const removed = cleanupOld(path.join(ROOT, "qa-results"));
 console.log("SUMMARY " + JSON.stringify({
   p50Ms: result.p50Ms,
   p95Ms: result.p95Ms,
+  browser: result.browser,
+  throttle: result.throttle,
   flow: result.flow,
   storyP50Ms: result.storyP50Ms,
   storyP95Ms: result.storyP95Ms,
@@ -447,6 +529,9 @@ console.log("SUMMARY " + JSON.stringify({
   scriptTtfbMedianMs: result.scriptTtfbMedianMs,
   scriptDownloadMedianMs: result.scriptDownloadMedianMs,
   cache: result.cache,
+  pageErrors: result.pageErrors.length,
+  failedResources: result.failedResources.length,
+  cancelledResources: result.cancelledResources.length,
   proxyLeak: result.proxyLeak,
   passed: result.passed,
 }));

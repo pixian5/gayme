@@ -541,7 +541,45 @@ test("持续集成跑的是全部测试套件（v3.4.56 契约）", () => {
   assert.match(trendRun.stdout, new RegExp(`\\| ${today} \\| 18/18 \\| 0 \\| 0 \\| 800ms \\|`));
   assert.equal((trendRun.stdout.match(/无归档/g) || []).length, 6, "缺失日期只能写无归档");
 
-  console.log("CDN_GATES 11/11：4 个发布负例 + 3 个部署负例 + 2 个探测告警干跑 + story 无首图 + 趋势缺日期均符合预期");
+  // v3.4.90：跨浏览器缺一家必须失败（aggregate-only，不启动浏览器）。
+  const xbRoot = fs.mkdtempSync(path.join(os.tmpdir(), "gayme-xb-"));
+  const xbDir = path.join(xbRoot, "qa-results");
+  fs.mkdirSync(xbDir);
+  const xbRun = (browser) => ({
+    generatedAt: new Date().toISOString(),
+    version,
+    base: "https://example.invalid/",
+    flow: "story",
+    conditions: { runs: 5, browser, throttle: "none" },
+    storyP50Ms: 1000,
+    storyP95Ms: 1200,
+    storyCount: 5,
+    p50Ms: 1500,
+    p95Ms: 1800,
+    pageErrors: [],
+    failedResources: [],
+    cancelledResources: [],
+  });
+  for (const browser of ["chromium", "firefox"]) {
+    fs.writeFileSync(path.join(xbDir, `cold-connection-${version}-xb-${browser}.json`), JSON.stringify(xbRun(browser)));
+  }
+  const xbMissing = spawnSync("node", ["tools/cross-browser-cold.mjs", "--aggregate-only", `--dir=${xbDir}`, "--label=fixture"], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+  });
+  assert.equal(xbMissing.status, 1, "跨浏览器缺一家必须失败");
+  assert.match(xbMissing.stdout, /"browser":"webkit"/);
+  assert.match(xbMissing.stdout, /"missing":\[.*webkit/);
+  assert.match(xbMissing.stdout, /"passed":false/);
+
+  // v3.4.90：缓存头缺失必须告警、但不阻断发布（退出码 0）。
+  const cacheWarn = spawnSync("node", ["tools/audit_cache_headers.mjs", "--selftest-warning"], {
+    cwd: path.dirname(fileURLToPath(import.meta.url)) + "/..", encoding: "utf8",
+  });
+  assert.equal(cacheWarn.status, 0, "缓存头缺失不得阻断发布");
+  assert.match(cacheWarn.stdout, /CACHE_HEADERS selftest missing=6/);
+  assert.match(cacheWarn.stdout, /exit=0/);
+
+  console.log("CDN_GATES 13/13：4 个发布负例 + 3 个部署负例 + 2 个探测告警干跑 + story 无首图 + 趋势缺日期 + 跨浏览器缺一家 + 缓存头缺失告警均符合预期");
 });
 
 test("仓库根目录的每个条目都已归类：站点运行文件，或明确不进公开目录（v3.4.56 契约）", () => {

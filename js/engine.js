@@ -250,6 +250,8 @@
    v3.4.82：首屏传输拆分——8 个 js/games/* 与 games.css 移出首屏，进入玩法节点时按需 import；
             GameKit 先注册占位 handler，engine 的通用分发与 triage/wall/proofread 分支零改动；
             SW 核心层保留全部玩法 chunk，离线仍可切任一玩法（无玩法/剧情/数值改动）
+   v3.4.90：跨浏览器同条件对照——cold-connection 接 Chromium/Firefox/WebKit，记录 pageerror
+            与失败资源；新增 cross-browser 汇总（缺一家即失败）与缓存头审计（缺头只告警）。
    v3.4.89：story 首图与趋势做实——cold-connection 加 --flow=story，点新游戏后推进到
             首张 CG/立绘并单独记 story-first-image（标题页 first-image 仍为 null，无图即失败）；
             探测趋势只用真实归档、缺日期写“无归档”；门禁负例补到 11 项（无玩法改动）
@@ -362,7 +364,7 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.89";
+  const GAME_VERSION = "3.4.90";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
