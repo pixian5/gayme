@@ -1,6 +1,6 @@
 {
-  "version": "3.4.92",
-  "commit": "4f54eac",
-  "bundleHash": "29f7f62f49d67145099354caeb62f0e39f387999911bb3dc9fa4b8f384909773",
-  "note": "v3.4.92 发布：jsDelivr @4f54eac；meta CSP 六条核心指令、4 个外链 JS sha384 SRI、check_headers SRI/CSP 门禁 18 项"
+  "version": "3.4.93",
+  "commit": "0acb3f1",
+  "bundleHash": "8142676792ce86cd233fb780d9501526a19522bbfc859e1714e437a55c7f28fe",
+  "note": "v3.4.93 发布：jsDelivr @0acb3f1；SW waiting 握手、旧缓存清理、404/断网回退、CDN 跨源回放；17 路由 CSP/SRI 与离线回归"
 }
