@@ -4,7 +4,7 @@
    应用代码（js/、css/）条目必须带与 index.html 相同的 `?v=<VERSION>-<内容指纹>`，
    否则 SW 安装会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。
    指纹由 tools/asset_fingerprint.py 计算（v3.4.83 起）。 */
-const CACHE_VERSION = "sakura-v3.4.84";   // 核心层缓存（bump 工具自动同步）
+const CACHE_VERSION = "sakura-v3.4.85";   // 核心层缓存（bump 工具自动同步）
 const MEDIA_CACHE = "sakura-media";        // 媒体层缓存：跨版本沿用，不随发版清空
 // 首装只预缓存启动必需的 HTML/CSS/JS；字体与图标体积大且不阻塞离线启动，
 // 放到 activate 之后后台预热，避免首访 SW 接管被 700KB+ 资源拖慢。
@@ -21,19 +21,19 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "favicon.svg",
-  // v3.4.84：首屏只发 vendor/app 两包；CSS 已内联进 index.html，不再单独缓存 style.css。
-  "css/games.css?v=3.4.84-5cb25475",
-  "js/vendor.bundle.js?v=3.4.84-5cb25475",
-  "js/app.bundle.js?v=3.4.84-5cb25475",
-  // 8 个玩法 chunk 仍全部预缓存，保证首装后断网也能切任一玩法。
-  "js/games/afterword.js?v=3.4.84-5cb25475",
-  "js/games/senses.js?v=3.4.84-5cb25475",
-  "js/games/craft.js?v=3.4.84-5cb25475",
-  "js/games/nature.js?v=3.4.84-5cb25475",
-  "js/games/perception.js?v=3.4.84-5cb25475",
-  "js/games/mechanism.js?v=3.4.84-5cb25475",
-  "js/games/imagery.js?v=3.4.84-5cb25475",
-  "js/games/direct.js?v=3.4.84-5cb25475",
+  "css/games.css?v=3.4.85-774cd39e",
+  "js/vendor.bundle.js?v=3.4.85-774cd39e",
+  "js/app.chunk0.js?v=3.4.85-774cd39e",
+  "js/app.chunk1.js?v=3.4.85-774cd39e",
+  "js/app.chunk2.js?v=3.4.85-774cd39e",
+  "js/games/afterword.js?v=3.4.85-774cd39e",
+  "js/games/senses.js?v=3.4.85-774cd39e",
+  "js/games/craft.js?v=3.4.85-774cd39e",
+  "js/games/nature.js?v=3.4.85-774cd39e",
+  "js/games/perception.js?v=3.4.85-774cd39e",
+  "js/games/mechanism.js?v=3.4.85-774cd39e",
+  "js/games/imagery.js?v=3.4.85-774cd39e",
+  "js/games/direct.js?v=3.4.85-774cd39e",
 ];
 
 self.addEventListener("install", (event) => {

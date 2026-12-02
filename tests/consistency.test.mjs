@@ -14,7 +14,7 @@ test("版本号在 VERSION / index.html / package.json 三处一致", () => {
 
   // 资源版本参数（css 与全部脚本）：?v=x.y.z
   // 只校验 js/css 资源；内联 CSS 的字体 URL 保持 3.4.51（字体由 SW 预热，不参与应用版本）。
-  const assetVersions = [...html.matchAll(/(?:src|href)="(?:js|css)\/[^"]*?\?v=(\d+\.\d+\.\d+)/g)].map(match => match[1]);
+  const assetVersions = [...html.matchAll(/(?:src|href)="(?:https?:\/\/[^"]+\/)?(?:js|css)\/[^"]*?\?v=(\d+\.\d+\.\d+)/g)].map(match => match[1]);
   // v3.4.84：首屏已压到 2 个 JS 包（preload + script 共 4 处 ?v=）；不再要求 16 个独立资源。
   assert.ok(assetVersions.length >= 2, `index.html 的 ?v= 版本参数过少（${assetVersions.length}）`);
   for (const found of new Set(assetVersions)) {
@@ -36,34 +36,47 @@ test("版本号在 VERSION / index.html / package.json 三处一致", () => {
 });
 
 test("js 目录下所有源脚本都打进 vendor/app，engine.js 最后加载", () => {
-  // v3.4.84：首屏只发 vendor + app 两包；源文件不再逐个出现在 index 的 <script src>。
-  const loaded = [...html.matchAll(/<script[^>]*src="([^"?]+)/g)].map(match => match[1]);
+  // v3.4.85：首屏发 vendor + 3 个 app chunk；源文件不再逐个出现在 index 的 <script src>。
+  // 本地相对路径与 jsDelivr 绝对路径都归一化成 js/... 再比对。
+  const normalize = (src) => {
+    if (!src.startsWith("http")) return src;
+    const marker = src.indexOf("/js/");
+    return marker >= 0 ? src.slice(marker + 1) : src;
+  };
+  const loaded = [...html.matchAll(/<script[^>]*src="([^"?]+)/g)].map(match => normalize(match[1]));
   const rootFiles = fs.readdirSync(new URL("../js", import.meta.url))
-    .filter(name => name.endsWith(".js") && !name.endsWith(".bundle.js"))
+    .filter(name => name.endsWith(".js") && !name.endsWith(".bundle.js") && !/^app\.chunk\d+\.js$/.test(name))
     .map(name => `js/${name}`);
   const gameFiles = fs.readdirSync(new URL("../js/games", import.meta.url))
     .filter(name => name.endsWith(".js") && name !== "lazy-loader.js")
     .map(name => `js/games/${name}`);
 
   const lazyLoader = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
-  const vendor = fs.readFileSync(new URL("../js/vendor.bundle.js", import.meta.url), "utf8");
-  const app = fs.readFileSync(new URL("../js/app.bundle.js", import.meta.url), "utf8");
-  const packaged = `${vendor}\n${app}`;
+  const manifest = JSON.parse(fs.readFileSync(new URL("../js/build-manifest.json", import.meta.url), "utf8"));
+  const packagedSources = new Set([
+    ...manifest.bundles.vendor.sources,
+    ...manifest.bundles.app.flatMap(chunk => chunk.sourceFiles || []),
+  ]);
   for (const file of rootFiles) {
-    assert.ok(packaged.includes(file), `${file} 未打进 vendor/app 包`);
+    assert.ok(packagedSources.has(file), `${file} 未打进 vendor/app chunk`);
   }
   for (const file of gameFiles) {
     assert.ok(!loaded.includes(file), `${file} 不应首屏直接加载`);
     assert.ok(lazyLoader.includes(`"${file}"`), `${file} 不在 lazy-loader 清单`);
   }
   assert.ok(loaded.includes("js/vendor.bundle.js"), "vendor bundle 未在 index 加载");
-  assert.ok(loaded.includes("js/app.bundle.js"), "app bundle 未在 index 加载");
-  assert.equal(loaded[loaded.length - 1], "js/app.bundle.js", "engine.js 所在 app bundle 必须最后加载");
-  assert.ok(
-    app.indexOf("/* ===== js/engine.js ===== */") > app.indexOf("/* ===== js/script.js ===== */"),
-    "app bundle 中 engine.js 必须在 script.js 之后",
-  );
-  assert.ok(app.includes("js/games/lazy-loader.js"), "app bundle 缺少 lazy-loader");
+  assert.ok(loaded.includes("js/app.chunk0.js"), "app.chunk0 未在 index 加载");
+  assert.ok(loaded.includes("js/app.chunk1.js"), "app.chunk1 未在 index 加载");
+  assert.equal(loaded[loaded.length - 1], "js/app.chunk2.js", "engine.js 所在 app.chunk2 必须最后加载");
+  const appChunks = manifest.bundles.app;
+  assert.deepEqual(appChunks.map(chunk => chunk.file), [
+    "js/app.chunk0.js", "js/app.chunk1.js", "js/app.chunk2.js",
+  ], "app chunk 顺序必须是 0 → 1 → 2");
+  assert.ok(appChunks[1].sourceFiles.includes("js/games/lazy-loader.js"), "app chunk 缺少 lazy-loader");
+  assert.ok(appChunks[2].sourceFiles.includes("js/engine.js"), "最后一个 app chunk 必须是 engine.js");
+  for (const chunk of appChunks) {
+    assert.ok(chunk.brBytes <= 60 * 1024, `${chunk.file} br 超过 60KB`);
+  }
 });
 
 test("free letter 回信分支的 memory 必须为字符串 id（v3.3.0 契约）", () => {

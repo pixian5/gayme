@@ -31,9 +31,10 @@ test("Service Worker 预缓存与页面版本化资源一一对应", () => {
   const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const block = sw.split("const PRECACHE = [")[1].split("];")[0];
   const entries = [...block.matchAll(/"([^"]+)"/g)].map(match => match[1]);
-  const pageAssets = [...html.matchAll(/(?:src|href)="((?:js|css)\/[^"]+?)\?v=[\d.]+/g)].map(match => match[1]);
-  // v3.4.84：CSS 内联，首屏只剩 vendor/app 两个 JS（preload 与 script 各一次，共 4 处 ?v=）。
-  assert.ok(pageAssets.length >= 2, `页面版本化资源数量异常：${pageAssets.length}`);
+  // 相对路径与 jsDelivr 绝对路径都要能对上；保留完整 URL 与 PRECACHE 逐条比对。
+  const pageAssets = [...html.matchAll(/(?:src|href)="([^"]*?(?:js|css)\/[^"]+?)\?v=[\d.]+/g)].map(match => match[1]);
+  // v3.4.85：CSS 内联，首屏 vendor + 3 个 app chunk（preload 与 script 各一次，共 8 处 ?v=）。
+  assert.ok(pageAssets.length >= 6, `页面版本化资源数量异常：${pageAssets.length}`);
   assert.match(html, /id="app-css"/, "缺少内联 CSS");
   assert.ok(!/<link[^>]+href="css\/style\.css/.test(html), "CSS 仍外链，未内联");
   for (const asset of pageAssets) {
@@ -43,7 +44,7 @@ test("Service Worker 预缓存与页面版本化资源一一对应", () => {
       `PRECACHE 缺少与页面完全一致的地址：${prefix}（或同版本内容指纹）`,
     );
   }
-  const appEntries = entries.filter(entry => /^(?:js|css)\//.test(entry));
+  const appEntries = entries.filter(entry => /(?:^|\/)(?:js|css)\//.test(entry));
   const versionSuffix = new RegExp("\\?v=" + version.replaceAll(".", "\\.") + "(?:-[0-9a-f]{8})?$");
   for (const entry of appEntries) assert.match(entry, versionSuffix, entry);
   assert.equal(new Set(appEntries.map(entry => entry.replace(/\?v=[\d.]+(?:-[0-9a-f]{8})?/, ""))).size, appEntries.length, "PRECACHE 出现重复应用代码路径");

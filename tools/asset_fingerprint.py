@@ -61,8 +61,10 @@ def main():
     html_path = ROOT / "index.html"
     html = html_path.read_text(encoding="utf-8")
     # 只改 js/css 资源；内联 CSS 里的字体 URL 保持原版本（字体由 SW DEFERRED_PRECACHE 预热）。
+    # 支持相对路径与 jsDelivr 绝对路径（v3.4.85 静态源切换后）：
+    #   js/app.chunk0.js?v=... / https://cdn.jsdelivr.net/.../js/app.chunk0.js?v=...
     html, n_html = re.subn(
-        r'((?:src|href)="(?:js|css)/[^"]*?\?v=)\d+\.\d+\.\d+(?:-[0-9a-f]{8})?',
+        r'((?:src|href)="(?:https?://[^"]+/)?(?:js|css)/[^"]*?\?v=)\d+\.\d+\.\d+(?:-[0-9a-f]{8})?',
         rf"\g<1>{suffix}",
         html,
     )
@@ -71,7 +73,7 @@ def main():
     sw_path = ROOT / "sw.js"
     sw = sw_path.read_text(encoding="utf-8")
     sw, n_sw = re.subn(
-        r'"(js/[^"]+|css/[^"]+)\?v=\d+\.\d+\.\d+(?:-[0-9a-f]{8})?"',
+        r'"((?:https?://[^"]+/)?(?:js|css)/[^"]+)\?v=\d+\.\d+\.\d+(?:-[0-9a-f]{8})?"',
         lambda m: f'"{m.group(1)}?v={suffix}"',
         sw,
     )

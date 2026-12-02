@@ -1,11 +1,13 @@
 {
-  "version": "3.4.84",
+  "version": "3.4.85",
   "maxParallel": 4,
-  "firstScreenRequests": 3,
-  "note": "HTML + vendor + app；CSS 内联；字体/图标由 SW activate 后预热",
+  "firstScreenRequests": 5,
+  "assetBase": null,
+  "note": "HTML + vendor + 3 个 app chunk；CSS 内联；字体/图标由 SW activate 后预热",
   "bundles": {
     "vendor": {
       "file": "js/vendor.bundle.js",
+      "url": "js/vendor.bundle.js?v=3.4.85",
       "sources": [
         "js/saves.js",
         "js/lifecycle.js",
@@ -16,15 +18,46 @@
         "js/ui/panels.js",
         "js/account.js",
         "js/sw-register.js"
-      ]
+      ],
+      "bytes": 148042,
+      "brBytes": 39177
     },
-    "app": {
-      "file": "js/app.bundle.js",
-      "sources": [
-        "js/script.js",
-        "js/games/lazy-loader.js",
-        "js/engine.js"
-      ]
-    }
+    "app": [
+      {
+        "file": "js/app.chunk0.js",
+        "sources": [
+          "js/script.js（前 180 个 SCRIPT 节点）"
+        ],
+        "sourceFiles": [
+          "js/script.js"
+        ],
+        "bytes": 158187,
+        "brBytes": 35987
+      },
+      {
+        "file": "js/app.chunk1.js",
+        "sources": [
+          "js/script.js（其余 SCRIPT 节点 + 入口函数）",
+          "js/games/lazy-loader.js"
+        ],
+        "sourceFiles": [
+          "js/script.js",
+          "js/games/lazy-loader.js"
+        ],
+        "bytes": 218490,
+        "brBytes": 50788
+      },
+      {
+        "file": "js/app.chunk2.js",
+        "sources": [
+          "js/engine.js"
+        ],
+        "sourceFiles": [
+          "js/engine.js"
+        ],
+        "bytes": 74077,
+        "brBytes": 21435
+      }
+    ]
   }
 }
