@@ -1,0 +1,182 @@
+{
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "generatedAt": "2026-12-02T04:29:10.209Z",
+  "errors": [
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: the server responded with a status of 504 (Offline)",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  ],
+  "manifest": {
+    "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/manifest.webmanifest",
+    "parseErrors": [],
+    "name": "樱时信笺 · Sakura Letters",
+    "short_name": "樱时信笺",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "icons": [
+      {
+        "src": "icons/icon-192.png",
+        "sizes": "192x192",
+        "type": "image/png",
+        "purpose": "any"
+      },
+      {
+        "src": "icons/icon-512.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "any"
+      },
+      {
+        "src": "icons/icon-maskable-512.png",
+        "sizes": "512x512",
+        "type": "image/png",
+        "purpose": "maskable"
+      }
+    ],
+    "cdpDisplay": "kStandalone",
+    "cdpStartUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/index.html"
+  },
+  "installability": {
+    "installabilityErrors": []
+  },
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "purpose": "any",
+      "status": 200,
+      "bytes": 10086
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "purpose": "any",
+      "status": 200,
+      "bytes": 28301
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "purpose": "maskable",
+      "status": 200,
+      "bytes": 22727
+    }
+  ],
+  "serviceWorker": {
+    "controlled": true,
+    "ready": true,
+    "cacheKeys": [
+      "sakura-media-page-v2",
+      "sakura-v3.4.78"
+    ]
+  },
+  "swVersion": {
+    "status": 200,
+    "version": "sakura-v3.4.78"
+  },
+  "onlineErrors": [],
+  "onlineFailedRequests": [
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "error": "net::ERR_ABORTED"
+    }
+  ],
+  "offline": {
+    "title": {
+      "version": "v3.4.78 · Demo",
+      "controlled": true
+    },
+    "flow": {
+      "node": "prologue_1",
+      "titleHidden": true
+    }
+  },
+  "offlineConsoleErrors": [
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "console: Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  ],
+  "offlineFailedRequests": [
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/fonts/NotoSerifSC-Bold.woff2?v=3.4.51",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/click.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/page.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/letter.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/success.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/fail.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/windchime.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/rain.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/cicada.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "pass": true
+}

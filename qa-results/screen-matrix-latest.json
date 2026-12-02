@@ -1,0 +1,209 @@
+{
+  "generatedAt": "2026-12-02T04:31:31.881Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "disclaimer": "桌面 Chromium 视口矩阵，不是 iPhone/Android 真机；Android 模拟器结果另表，不混算。",
+  "profiles": [
+    {
+      "name": "375x667",
+      "label": "iPhone SE 竖屏",
+      "requested": {
+        "width": 375,
+        "height": 667
+      },
+      "mobile": true,
+      "result": "PASS",
+      "readyMs": 4201,
+      "title": {
+        "viewport": {
+          "width": 375,
+          "height": 667
+        },
+        "docOverflow": 0,
+        "maxOverhang": 0,
+        "overflowSamples": [],
+        "dialogVisible": false,
+        "dialogInViewport": true,
+        "currentNode": null
+      },
+      "flow": {
+        "viewport": {
+          "width": 375,
+          "height": 667
+        },
+        "docOverflow": 0,
+        "maxOverhang": 0,
+        "overflowSamples": [],
+        "dialogVisible": true,
+        "dialogInViewport": true,
+        "currentNode": "prologue_1"
+      },
+      "errors": [],
+      "shots": [
+        "screenshots/375x667-title.png",
+        "screenshots/375x667-prologue_1.png"
+      ]
+    },
+    {
+      "name": "390x844",
+      "label": "iPhone 14 竖屏",
+      "requested": {
+        "width": 390,
+        "height": 844
+      },
+      "mobile": true,
+      "result": "PASS",
+      "readyMs": 4070,
+      "title": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "docOverflow": 0,
+        "maxOverhang": 0,
+        "overflowSamples": [],
+        "dialogVisible": false,
+        "dialogInViewport": true,
+        "currentNode": null
+      },
+      "flow": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "docOverflow": 0,
+        "maxOverhang": 0,
+        "overflowSamples": [],
+        "dialogVisible": true,
+        "dialogInViewport": true,
+        "currentNode": "prologue_1"
+      },
+      "errors": [],
+      "shots": [
+        "screenshots/390x844-title.png",
+        "screenshots/390x844-prologue_1.png"
+      ]
+    },
+    {
+      "name": "430x932",
+      "label": "iPhone Pro Max 竖屏",
+      "requested": {
+        "width": 430,
+        "height": 932
+      },
+      "mobile": true,
+      "result": "PASS",
+      "readyMs": 4056,
+      "title": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "docOverflow": 0,
+        "maxOverhang": 0,
+        "overflowSamples": [],
+        "dialogVisible": false,
+        "dialogInViewport": true,
+        "currentNode": null
+      },
+      "flow": {
+        "viewport": {
+          "width": 430,
+          "height": 932
+        },
+        "docOverflow": 0,
+        "maxOverhang": 0,
+        "overflowSamples": [],
+        "dialogVisible": true,
+        "dialogInViewport": true,
+        "currentNode": "prologue_1"
+      },
+      "errors": [],
+      "shots": [
+        "screenshots/430x932-title.png",
+        "screenshots/430x932-prologue_1.png"
+      ]
+    },
+    {
+      "name": "768x1024",
+      "label": "iPad 竖屏",
+      "requested": {
+        "width": 768,
+        "height": 1024
+      },
+      "mobile": true,
+      "result": "PASS",
+      "readyMs": 5386,
+      "title": {
+        "viewport": {
+          "width": 768,
+          "height": 1024
+        },
+        "docOverflow": 0,
+        "maxOverhang": 0,
+        "overflowSamples": [],
+        "dialogVisible": false,
+        "dialogInViewport": true,
+        "currentNode": null
+      },
+      "flow": {
+        "viewport": {
+          "width": 768,
+          "height": 1024
+        },
+        "docOverflow": 0,
+        "maxOverhang": 0,
+        "overflowSamples": [],
+        "dialogVisible": true,
+        "dialogInViewport": true,
+        "currentNode": "prologue_1"
+      },
+      "errors": [],
+      "shots": [
+        "screenshots/768x1024-title.png",
+        "screenshots/768x1024-prologue_1.png"
+      ]
+    },
+    {
+      "name": "844x390",
+      "label": "iPhone 横屏",
+      "requested": {
+        "width": 844,
+        "height": 390
+      },
+      "mobile": true,
+      "result": "PASS",
+      "readyMs": 3929,
+      "title": {
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "docOverflow": 0,
+        "maxOverhang": 0,
+        "overflowSamples": [],
+        "dialogVisible": false,
+        "dialogInViewport": true,
+        "currentNode": null
+      },
+      "flow": {
+        "viewport": {
+          "width": 844,
+          "height": 390
+        },
+        "docOverflow": 0,
+        "maxOverhang": 0,
+        "overflowSamples": [],
+        "dialogVisible": true,
+        "dialogInViewport": true,
+        "currentNode": "prologue_1"
+      },
+      "errors": [],
+      "shots": [
+        "screenshots/844x390-title.png",
+        "screenshots/844x390-prologue_1.png"
+      ]
+    }
+  ],
+  "passed": 5,
+  "total": 5
+}

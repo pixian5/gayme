@@ -149,21 +149,24 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.78（2026-11-30 上线）**：**GPU 降级回归固化**——CI 固定用 SwiftShader 启动，
-断言 renderer 命中 `WEAK_GPU_PATTERNS`、判弱并自动加 `no-blur`；perf 回归新增 4× CPU
-帧时间采样，记录 median/p95 并校验阈值契约。`npm test` 72/72、settings 11/11、perf 2/2；
-其余浏览器回归、账号 36/36、P1 15/15、安全 14/14、兼容 4/4、PWA 更新全绿。
+**v3.4.78（2026-11-30 上线；12-02 12:50 复核，不升版本）**：**GPU 降级回归固化**——
+CI 固定用 SwiftShader 启动，断言 renderer 命中 `WEAK_GPU_PATTERNS`、判弱并自动加
+`no-blur`；perf 回归新增 4× CPU 帧时间采样，记录 median/p95 并校验阈值契约。
 **线上确认**：`/VERSION=3.4.78`、`/api/health` version 3.4.78 / database ok、
 SW `sakura-v3.4.78`、标题页 `v3.4.78 · Demo`、headless SwiftShader 判弱且 `no-blur=true`；
 上线时间 **2026-11-30 17:46:58 CST**，自检 20/20。
-**真机验收未完成**：iPhone 18 Pro 可被 `devicectl` 识别，但 iPhone 镜像在 Mac 蓝牙关闭、
-手机锁屏状态下提示「无法连接iPhone」，重试无效；iOS 11 项 0 项执行；Android 无设备，
-8 项 0 项执行；未用模拟器冒充。
-无产品代码缺陷，未升 3.4.79。详见
-[上线确认与真机结案](docs/20261202-0045-v3.4.78-上线确认与真机结案-Doubao.md)、
-[当前开发进度](docs/20261202-0045-当前开发进度-Doubao.md)、
-[下一步待实现](docs/20261202-0045-下一步待实现-Doubao.md)、
-[真机执行记录](docs/20261130-1453-真机验收执行记录-Doubao.md)。
+**12-02 不依赖解锁的收尾**：屏幕矩阵 **5/5 PASS**（375×667、390×844、430×932、
+768×1024 竖屏 + 844×390 横屏，全部到 `prologue_1`，横向溢出 0px、控制台错误 0）；
+Lighthouse 13.6.0 mobile **性能 0.79 / 可访问性 1.00 / 最佳实践 1.00**，PWA 分类用
+11.7.1 补测 **1.00**（13 已移除 PWA，不混写）；PWA **可安装、离线可开局到
+`prologue_1`**（离线音频/字体有 12 条 `ERR_INTERNET_DISCONNECTED` 噪声，不宣称音频全可用）。
+iPhone 仍锁屏，iOS 11 项 **0/11**；`scripts/ios-acceptance.sh` 就绪但实测 BLOCKED。
+Android SDK/AVD 已装，模拟器在无 KVM 的云主机上启动与 adb 状态见专项文档；报告会标
+「Android 模拟器，非真机」，不冒充真机。无产品代码缺陷，未升 3.4.79。详见
+[四项收尾](docs/20261202-1250-不依赖解锁的四项收尾-Doubao.md)、
+[当前开发进度](docs/20261202-1250-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261202-1250-下一步待实现-Doubao.md)、
+[3 分钟必做](docs/20261202-1247-解锁后3分钟必做-Doubao.md)。
 
 **v3.4.77（2026-11-30）**：**8 核 + 弱 GPU 自适应降级**——低配判定新增 GPU 能力探测：
 先看 WebGL renderer / unmasked renderer 黑名单（SwiftShader、llvmpipe、老 Mali/Adreno、
@@ -631,8 +634,12 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.4.78，2026-12-02 12:05）**：线上 v3.4.78 保持不升；桌面 WebKit/Firefox 3/3 PASS（仅桌面引擎，不等于 iOS）；
-iPhone 真机脚本 `scripts/ios-acceptance.sh` 已就绪，但设备锁屏，实测 BLOCKED；iOS 11 项仍是 0/11，Android 8 项未执行。
+**当前状态（v3.4.78，2026-12-02 12:50）**：线上 v3.4.78 保持不升；屏幕矩阵 **5/5 PASS**、
+Lighthouse 13 mobile 性能 **0.79** / 可访问性 **1.00**、PWA（11.7.1 补测）**1.00**，
+PWA 可安装且离线可开局到 `prologue_1`。iPhone 真机脚本 `scripts/ios-acceptance.sh` 已就绪，
+但设备仍锁屏，实测 BLOCKED，iOS 11 项 **0/11**；Android SDK/AVD 已装、模拟器在无 KVM
+云主机上的 adb/冒烟状态见专项文档，Android 真机 8 项仍未执行；所有模拟器结果均标
+「非真机」。
 
 **当前阶段：内部技术测试。** 只验证稳定性、数据安全、离线/弱网、部署回滚、兼容性与异常输入；
 不提供公开下载或对外入口。`LICENSE` / `NOTICE` 仅作为仓库文档。tag `v3.4.74` 只作版本快照，不代表发行。
@@ -662,10 +669,13 @@ iPhone 真机脚本 `scripts/ios-acceptance.sh` 已就绪，但设备锁屏，�
 | 长时游玩 | 已结案：五画像 + 2205 节点 + 60 分钟完整挂机通过；119/108/91 分钟旁证堆恒定，不宣称 2 小时通过 |
 
 - **技术测试计划（以此为准）** → [docs/20261129-1459-技术测试计划-Doubao.md](docs/20261129-1459-技术测试计划-Doubao.md)
-- **当前进度（首选）** → [docs/20261202-1205-当前开发进度-Doubao.md](docs/20261202-1205-当前开发进度-Doubao.md)
-- **下一步待实现（首选）** → [docs/20261202-1205-下一步待实现-Doubao.md](docs/20261202-1205-下一步待实现-Doubao.md)
-- **桌面引擎复核** → [docs/20261202-1205-桌面引擎兼容复核-Doubao.md](docs/20261202-1205-桌面引擎兼容复核-Doubao.md)
+- **当前进度（首选）** → [docs/20261202-1250-当前开发进度-Doubao.md](docs/20261202-1250-当前开发进度-Doubao.md)
+- **下一步待实现（首选）** → [docs/20261202-1250-下一步待实现-Doubao.md](docs/20261202-1250-下一步待实现-Doubao.md)
+- **四项收尾（矩阵/Lighthouse/PWA/Android）** → [docs/20261202-1250-不依赖解锁的四项收尾-Doubao.md](docs/20261202-1250-不依赖解锁的四项收尾-Doubao.md)
+- **解锁后 3 分钟必做（一页）** → [docs/20261202-1247-解锁后3分钟必做-Doubao.md](docs/20261202-1247-解锁后3分钟必做-Doubao.md)
+- **Android 验收脚本与模拟器（阻塞记录）** → [docs/20261202-1255-Android验收脚本与模拟器-Doubao.md](docs/20261202-1255-Android验收脚本与模拟器-Doubao.md)
 - **iOS 自动化分类与脚本** → [docs/20261202-1205-iOS真机验收自动化分类-Doubao.md](docs/20261202-1205-iOS真机验收自动化分类-Doubao.md)
+- **桌面引擎复核（历史）** → [docs/20261202-1205-桌面引擎兼容复核-Doubao.md](docs/20261202-1205-桌面引擎兼容复核-Doubao.md)
 - **v3.4.78 GPU 降级回归固化** → [docs/20261130-1453-v3.4.78-降级回归固化-Doubao.md](docs/20261130-1453-v3.4.78-降级回归固化-Doubao.md)
 - **v3.4.77 弱 GPU 自适应降级** → [docs/20261130-1156-v3.4.77-弱GPU自适应降级-Doubao.md](docs/20261130-1156-v3.4.77-弱GPU自适应降级-Doubao.md)
 - **v3.4.76 低配自动关模糊** → [docs/20261130-0926-v3.4.76-低配自动关模糊-Doubao.md](docs/20261130-0926-v3.4.76-低配自动关模糊-Doubao.md)

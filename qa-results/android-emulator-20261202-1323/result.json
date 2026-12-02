@@ -1,0 +1,9 @@
+{
+  "generatedAt": "2026-12-02T05:23:30.783Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "device": {},
+  "result": "FAIL",
+  "errors": [],
+  "shots": [],
+  "error": "没有 online 的 Android 设备；先启动模拟器并等 boot_completed=1。\nList of devices attached\nemulator-5554          offline transport_id:5"
+}
