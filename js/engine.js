@@ -250,6 +250,9 @@
    v3.4.82：首屏传输拆分——8 个 js/games/* 与 games.css 移出首屏，进入玩法节点时按需 import；
             GameKit 先注册占位 handler，engine 的通用分发与 triage/wall/proofread 分支零改动；
             SW 核心层保留全部玩法 chunk，离线仍可切任一玩法（无玩法/剧情/数值改动）
+   v3.4.86：CDN 切换可验证/可回滚——部署后校验 app.chunk0 的 URL commit 与 manifest 一致；
+            新增 chunk 变更必须换 commit 的发布门禁、jsDelivr 三 chunk 可达性探测（警告不阻断）；
+            完成 GitHub Pages 手动切换与回滚演练（不改默认，无玩法/剧情/数值改动）
    v3.4.85：静态源 A/B 与包体拆分——同一份 v3.4.84 app 包在 Instabox / GitHub Pages /
             jsDelivr 各拉 5 次，jsDelivr 中位 69.4KB/s（Instabox 14.2KB/s 的 4.9 倍），
             静态 JS 切 jsDelivr；app 拆成 3 个 ≤60KB（br）chunk，vendor 独立，首屏 5 个关键请求
@@ -348,10 +351,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.85";
+  const GAME_VERSION = "3.4.86";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.86", note: "CDN 切换可验证/可回滚：部署后校验 chunk0 URL 与 manifest 的固定 commit 一致；chunk 变更必须换 commit 的发布门禁；jsDelivr 三 chunk 可达性探测（仅警告）；GitHub Pages 手动切换与回滚演练（不改默认，无玩法改动）" },
     { ver: "3.4.85", note: "静态源 A/B 后切 jsDelivr（中位 69.4KB/s，Instabox 14.2KB/s 的 4.9 倍）；app 拆 3 个 ≤60KB（br）chunk + vendor，首屏 5 个关键请求（无玩法改动）" },
     { ver: "3.4.84", note: "首访降并发：CSS 内联、JS 合成 vendor + app 两包、字体/图标延后；首屏关键请求 13→3（无玩法改动）" },
     { ver: "3.4.83", note: "首访冷启动定位：script.js 7461ms 不是体积或 h2 复用问题，而是首连接/平台边缘 TTFB 抖动；静态资源加构建内容指纹、关键三件预加载、SW 注册延后（无玩法改动）" },

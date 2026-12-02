@@ -20,6 +20,7 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const BASE = process.env.BASE_URL || "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/";
 const VERSION = fs.readFileSync(path.join(ROOT, "VERSION"), "utf8").trim();
 const RUNS = Number(process.env.RUNS || 5);
+const RESULT_LABEL = process.env.RESULT_LABEL || "";
 const DOWN = (1.6 * 1024 * 1024) / 8;
 const UP = (750 * 1024) / 8;
 const RTT = 150;
@@ -252,11 +253,11 @@ result.passed = result.p50Ms !== null && result.p95Ms !== null
 // 热缓存命中率单独跑；冷启动按定义是 0/13，热载必须 13/13 才说明 immutable 生效。
 result.cache = await warmCacheHitRate();
 
-const outputPath = path.join(ROOT, "qa-results", `cold-connection-${VERSION}.json`);
+const outputPath = path.join(ROOT, "qa-results", `cold-connection-${VERSION}${RESULT_LABEL}.json`);
 fs.writeFileSync(outputPath, JSON.stringify(result, null, 2) + "\n");
 const worst = valid.reduce((a, b) => (a && a.interactiveMs >= b.interactiveMs ? a : b), null);
 if (worst) {
-  fs.writeFileSync(path.join(ROOT, "qa-results", `cold-waterfall-${VERSION}.svg`), waterfallSvg(worst));
+  fs.writeFileSync(path.join(ROOT, "qa-results", `cold-waterfall-${VERSION}${RESULT_LABEL}.svg`), waterfallSvg(worst));
 }
 console.log("SUMMARY " + JSON.stringify({
   p50Ms: result.p50Ms,

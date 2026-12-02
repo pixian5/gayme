@@ -77,9 +77,54 @@ echo "==> 健康检查 $URL"
 sleep 1
 REMOTE_V=$(curl -s --max-time 15 "$URL/VERSION" | tr -d '\r\n')
 echo "    线上 v${REMOTE_V:-未知} / 本地 v${LOCAL_V}"
-if [ "${REMOTE_V:-}" = "$LOCAL_V" ]; then
-  echo "==> 部署成功 ✓  $URL"
-else
+if [ "${REMOTE_V:-}" != "$LOCAL_V" ]; then
   echo "!! 版本不一致：若刚推的是新版本，CDN 可能仍在刷新，稍后再查" >&2
   exit 1
 fi
+
+# ---------- CDS 引用检查（v3.4.86） ----------
+# 部署后抓首页，确认 app.chunk0 的 URL commit 与 build-manifest.json 一致。
+# 防止“manifest 已换 commit、首页仍指旧 commit”或“只移动 tag”的静默错配。
+echo "==> CDS 引用检查"
+CDS_TOTAL=0
+CDS_PASS=0
+cds_ok() { CDS_TOTAL=$((CDS_TOTAL + 1)); CDS_PASS=$((CDS_PASS + 1)); echo "    通过: $1"; }
+cds_bad() { CDS_TOTAL=$((CDS_TOTAL + 1)); echo "!! 失败: $1${2:+（$2）}" >&2; }
+MANIFEST_COMMIT=$(python3 - <<'PYM'
+import json, re
+try:
+    m = json.load(open("js/build-manifest.json", encoding="utf-8"))
+    base = m.get("assetBase") or ""
+    hit = re.search(r"@([0-9a-f]{7,40})/?$", base)
+    print(hit.group(1) if hit else "")
+except Exception:
+    print("")
+PYM
+)
+if [ -n "$MANIFEST_COMMIT" ]; then
+  cds_ok "manifest 固定 commit ${MANIFEST_COMMIT:0:7}"
+else
+  cds_bad "manifest 未使用固定 commit（禁止 @tag/相对路径）"
+fi
+
+CDS_TMP=$(mktemp /tmp/gayme-cds.XXXXXX)
+trap 'rm -f "$CDS_TMP"' EXIT
+curl -sS --max-time 20 "$URL/?cds=$(date +%s)" -o "$CDS_TMP" || true
+CHUNK0_URL=$(grep -oE '(https://[^" ]+/js/app\.chunk0\.js|js/app\.chunk0\.js)\?v=[^" ]+' "$CDS_TMP" | head -1 || true)
+if [ -n "$CHUNK0_URL" ]; then
+  cds_ok "首页存在 app.chunk0 URL"
+else
+  cds_bad "首页找不到 app.chunk0 URL"
+fi
+PAGE_COMMIT=$(printf '%s' "$CHUNK0_URL" | sed -n 's/.*@\([0-9a-f]\{7,40\}\)\/js\/app\.chunk0\.js.*/\1/p')
+if [ -n "$MANIFEST_COMMIT" ] && [ "$PAGE_COMMIT" = "$MANIFEST_COMMIT" ]; then
+  cds_ok "app.chunk0 commit 与 manifest 一致"
+else
+  cds_bad "app.chunk0 commit 与 manifest 不一致" "页面=${PAGE_COMMIT:-无} manifest=${MANIFEST_COMMIT:-无}"
+fi
+echo "    CDS_CHECK ${CDS_PASS}/${CDS_TOTAL}"
+if [ "$CDS_PASS" -ne "$CDS_TOTAL" ]; then
+  echo "!! CDS 引用检查失败，停止发版成功标记" >&2
+  exit 1
+fi
+echo "==> 部署成功 ✓  $URL"

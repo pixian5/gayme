@@ -154,11 +154,20 @@ else
   echo "  跳过: 默认不查盒内 2096（需要时加 --with-box）"
 fi
 
+# ---------- CDN 扩展检查（核心 20 项之外；不计入 20/20） ----------
+cdn_ok=1
+echo "[CDN] chunk 发布一致性（硬校验，不计入核心 20 项）"
+if ! python3 "$ROOT/tools/check_cdn_release.py"; then
+  cdn_ok=0
+fi
+echo "[CDN] jsDelivr 可达性（警告，不阻断）"
+python3 "$ROOT/tools/probe_cdn.py" --json "$ROOT/qa-results/cdn-probe-latest.json" || true
+
 # ---------- 汇总 ----------
 echo "-----"
-echo "通过 $pass 项，失败 $fail 项"
-if [ "$fail" -ne 0 ]; then
+echo "通过 $pass 项，失败 $fail 项（核心 20 项）"
+if [ "$fail" -ne 0 ] || [ "$cdn_ok" -ne 1 ]; then
   echo "发版自检未通过：请核对上面的失败项（部署日志见盒内 /var/log/sakura-deploy.log）" >&2
   exit 1
 fi
-echo "发版自检全部通过"
+echo "发版自检全部通过（CDN 一致性通过）"
