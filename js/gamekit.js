@@ -349,6 +349,14 @@
       e.stopPropagation();
       onSkip();
     });
+    // v3.4.94：说明栏是 layer 的兄弟节点，焦点可能在「怎么玩」开关或跳过上；
+    // 这里也接 Esc，保证从说明栏按 Esc 与层内按 Esc 一样能退出。
+    bar.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape" || e.defaultPrevented) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onSkip();
+    });
     (document.getElementById("game") || document.body).appendChild(bar);
     return bar;
   }

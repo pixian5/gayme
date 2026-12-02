@@ -2,12 +2,12 @@
   "version": "3.4.94",
   "maxParallel": 4,
   "firstScreenRequests": 5,
-  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@fe4daaf/",
+  "assetBase": null,
   "note": "HTML + vendor + 3 个 app chunk；CSS 内联；字体/图标由 SW activate 后预热",
   "bundles": {
     "vendor": {
       "file": "js/vendor.bundle.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@fe4daaf/js/vendor.bundle.js?v=3.4.94",
+      "url": "js/vendor.bundle.js?v=3.4.94",
       "sources": [
         "js/saves.js",
         "js/lifecycle.js",
@@ -19,8 +19,8 @@
         "js/account.js",
         "js/sw-register.js"
       ],
-      "bytes": 150609,
-      "brBytes": 39907
+      "bytes": 150727,
+      "brBytes": 39865
     },
     "app": [
       {

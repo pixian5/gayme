@@ -97,7 +97,7 @@ async function openFresh(options = {}) {
     ...options,
   });
   const page = await context.newPage();
-  await page.goto(site.base + "/", { waitUntil: "domcontentloaded" });
+  await page.goto(site.base + "/", { waitUntil: "domcontentloaded", timeout: 60_000 });
   await page.waitForFunction(() => !!window.__game, null, { timeout: 30_000 });
   await page.evaluate(() => {
     Saves.updateSetting("bgm", false);
@@ -280,7 +280,13 @@ test("A11Y-05 Esc：GameKit 玩法浮层关闭", async () => {
     await bootRoute(page, { type: "postcard", node: "afterword_postcard" });
     await page.keyboard.press("Escape");
     await page.waitForFunction(() => !document.getElementById("postcard-layer"), null, { timeout: 5000 });
-    console.log("A11Y_ESC gamekit ok：postcard-layer 已移除");
+
+    // 说明栏是 layer 的兄弟节点，焦点在说明栏时 Esc 也必须退出。
+    await bootRoute(page, { type: "postcard", node: "afterword_postcard" });
+    await page.locator(".game-help-bar .gh-toggle").focus();
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => !document.getElementById("postcard-layer"), null, { timeout: 5000 });
+    console.log("A11Y_ESC gamekit ok：layer 内与说明栏 Esc 都移除 postcard-layer");
   } finally {
     await context.close();
   }
