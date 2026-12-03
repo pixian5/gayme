@@ -1,6 +1,6 @@
 {
   "version": "3.5.2",
-  "commit": "f50fef6",
+  "commit": "4f742db",
   "bundleHash": "0eb7964159934feb88435ffa834f1d405175628b2bb79361f1fb2af9ed36c4d2",
   "note": "v3.5.2：修复账号模块按需加载 dirty 漏标（cloud-guards 根因）；INP 全量计数；可观测 2MB 泄漏负例"
 }
