@@ -2,12 +2,12 @@
   "version": "3.4.95",
   "maxParallel": 2,
   "firstScreenRequests": 4,
-  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@a362566/",
+  "assetBase": null,
   "note": "HTML + vendor + 1 个 app bundle；CSS 内联；首屏字体为 Regular 核心片，其余切片/ Bold 非首屏加载",
   "bundles": {
     "vendor": {
       "file": "js/vendor.bundle.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@a362566/js/vendor.bundle.js?v=3.4.95",
+      "url": "js/vendor.bundle.js?v=3.4.95",
       "sources": [
         "js/saves.js",
         "js/lifecycle.js",
