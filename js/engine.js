@@ -2,6 +2,7 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.4：教程层首绘再让一帧，等 gotoNode 首屏布局落地后再挂层；避免布局欠账计入教程交互。
    v3.5.3：教程层 INP 修复——移除全屏浮层 focus（4× CPU 单次 100~200ms 主热点），
             改 document 捕获键盘，Esc/Enter/空格/点击关闭不变；其余逻辑未动。
    v3.5.2：云端守卫修复 + 长稳可观测负例；INP 全量计数（不再只统计 >16ms），
@@ -402,7 +403,7 @@
   window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.3";
+  const GAME_VERSION = "3.5.4";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
@@ -1547,9 +1548,19 @@
       startNewGameState();
       gotoNode(START_NODE);
       // v3.3.13：新档首次进入时弹出可跳过的操作引导（只出现一次）
+      // v3.5.4：再让出一帧，等 gotoNode 的首屏布局先落地，再挂教程层。
+      // 否则教程层的首次绘制/focus 会把主渲染的布局欠账算进同一次交互，4× CPU 可达 136ms。
       if (!Saves.getFlag("tutorialSeen", false)) {
-        Saves.setFlag("tutorialSeen", true);
-        showTutorial();
+        const showTutorialAfterFrame = () => {
+          if (!state.inGame) return;
+          Saves.setFlag("tutorialSeen", true);
+          showTutorial();
+        };
+        if (typeof window.requestAnimationFrame === "function") {
+          window.requestAnimationFrame(() => window.setTimeout(showTutorialAfterFrame, 0));
+        } else {
+          window.setTimeout(showTutorialAfterFrame, 0);
+        }
       }
     };
     pendingNewGame = begin;
