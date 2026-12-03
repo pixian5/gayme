@@ -152,7 +152,16 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.93（2026-12-03 05:15 上线）**：**离线与 SW 更新收口**——
+**v3.4.94（2026-12-03，部署中）**：**PWA 安装能力 + 可访问性 + 4G/堆预算**——
+manifest 补 `id`、`display_override`、192 maskable 与 3 条 shortcuts（`start_url` / `standalone` / `scope` 为审计保留项）；新增 180 iOS 图标与 24 张启动图（竖/横各 12），shortcut 启动只接受 `new/continue/load` 并清 query；SW 对带 `?action=` 的导航用 `ignoreSearch` 命中缓存 index。
+17 条玩法路由补齐 Tab 入口与顺序，塔罗牌堆补键盘入口；通用浮层、GameKit 层、旧小游戏、CG 查看器全部支持 Esc，关闭后焦点回触发元素；8 个交互组件补 role/aria；正文最低对比度 **5.01:1**；`prefers-reduced-motion` 全页关闭动画且不阻断流程。
+**安装 6/6、a11y 30/30（17 路由 + 13 通用）、Lighthouse a11y 100（桌面+移动）、Lighthouse PWA 100（桌面+移动）**；4G 首屏 **2587ms**、JS heap **5.0MB**（CDN 构建）；离线 **4/4**、SW 更新 **3/3**、17 路由 **17/17**、SRI **4/4**、CSP 负例 **2/2**；`npm test` **77/77**、19 组回归 **19/19**、`verify_release` 见线上回填。
+发布：源码 `8e8e2e1`、构建 `8a7e1be`、指纹 `3.4.94-a4bf7ec5`；默认源仍 jsDelivr，不做自动 fallback。Instabox 免费机冷却到 09:01，解除后部署并回填 `/VERSION`。
+专项报告：[v3.4.94 PWA 安装与可访问性](docs/20261203-0730-v3.4.94-PWA安装与可访问性-Doubao.md)、
+[当前开发进度](docs/20261203-0730-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-0730-下一步待实现-Doubao.md)。
+
+**v3.4.93（2026-12-03 05:15 上线，历史）**：**离线与 SW 更新收口**——
 新 SW 安装后停在 `waiting`，页面提示目标版本；点「刷新」先发 `SKIP_WAITING`，收到 `controllerchange` 才刷新，5 秒兜底；首次安装不误报。`activate` 删除旧 `sakura-v*` 核心仓、保留 `sakura-media`；静态资源 404/410/5xx 按路径 `ignoreSearch` 回退，导航 5xx/断网回退 index，连 index 都没有时返回可见离线页（不再白屏）；CDN 构建的 4 个跨源 bundle 由 SW 从 Cache Storage 回放（只放行 `PRECACHE` 里真实路径）；`/api/` 与媒体仍不拦截。
 17 条玩法路由覆盖 8 个动态 chunk，SRI 4/4（8 标签）不变；动态 `import()` 按规范不受 SRI 保护，靠 CSP `script-src 'self'` 同源约束。懒加载器新增 `securitypolicyviolation` 记录，被 CSP 拦的 chunk 必须 reject 并提示具体指令（实测 `script-src-elem`）。
 **离线 4/4、SW 更新 3/3、17 路由 17/17、SRI 4/4、CSP 负例 2/2**；`npm test` **77/77**、19 组回归 **19/19**、`verify_release` **20/20**、CDS 4/4、jsDelivr 探测 **18/18**（TTFB 中位 807.2ms）；线上真实断网 8 个 CDN 响应来自 SW、console error 0；`/VERSION=3.4.93`、health 3.4.93/database ok、`sw.js=sakura-v3.4.93`。
@@ -821,10 +830,11 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.4.93，2026-12-03 05:15）**：**已上线**；`verify_release.sh` 核心 **20/20**、CDS **4/4**、
-`/VERSION=3.4.93`、health 3.4.93/database ok、`sw.js=sakura-v3.4.93`。
-离线 **4/4**、SW 更新 **3/3**、17 路由 **17/17**（8 chunk）、CSP 负例 **2/2**；19 组回归全绿、`npm test` **77/77**。
-下一轮优先：回退事件可观测、多标签更新策略、离线媒体边界；详见 [下一步待实现](docs/20261203-0515-下一步待实现-Doubao.md)。
+**当前状态（v3.4.94，2026-12-03）**：代码/构建/本地验收已完成；安装 **6/6**、a11y **30/30**、
+Lighthouse a11y **100**、4G **2587ms**、heap **5.0MB**、19 组回归 **19/19**、`npm test` **77/77**。
+线上受 Instabox 冷却影响，`/VERSION` 与 `verify_release` 在解除后回填；不拿本地数字冒充线上。
+下一轮优先：Android/iPhone 真机安装与主屏、画布玩法键盘等价、Lighthouse 接入 CI、安装态多标签更新；
+详见 [下一步待实现](docs/20261203-0730-下一步待实现-Doubao.md)。
 iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），不冒充真机。
 
 **当前阶段：内部技术测试。** 只验证稳定性、数据安全、离线/弱网、部署回滚、兼容性与异常输入；
@@ -855,8 +865,8 @@ iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），
 | 长时游玩 | 已结案：五画像 + 2205 节点 + 60 分钟完整挂机通过；119/108/91 分钟旁证堆恒定，不宣称 2 小时通过 |
 
 - **技术测试计划（以此为准）** → [docs/20261129-1459-技术测试计划-Doubao.md](docs/20261129-1459-技术测试计划-Doubao.md)
-- **当前进度（首选）** → [docs/20261202-1809-当前开发进度-Doubao.md](docs/20261202-1809-当前开发进度-Doubao.md)
-- **下一步待实现（首选）** → [docs/20261202-1809-下一步待实现-Doubao.md](docs/20261202-1809-下一步待实现-Doubao.md)
+- **当前进度（首选）** → [docs/20261203-0730-当前开发进度-Doubao.md](docs/20261203-0730-当前开发进度-Doubao.md)
+- **下一步待实现（首选）** → [docs/20261203-0730-下一步待实现-Doubao.md](docs/20261203-0730-下一步待实现-Doubao.md)
 - **v3.4.82 首屏按需加载/4G P95** → [docs/20261202-1809-v3.4.82-首屏按需加载与4G-P95-Doubao.md](docs/20261202-1809-v3.4.82-首屏按需加载与4G-P95-Doubao.md)
 - **v3.4.81 旧档门禁/SW 稍后/4G 后台** → [docs/20261202-1647-v3.4.81-旧档门禁与SW稍后-4G后台-Doubao.md](docs/20261202-1647-v3.4.81-旧档门禁与SW稍后-4G后台-Doubao.md)
 - **v3.4.80 旧档兼容/SW 更新/4G 首屏** → [docs/20261202-1544-v3.4.80-存档兼容与SW更新-Doubao.md](docs/20261202-1544-v3.4.80-存档兼容与SW更新-Doubao.md)
