@@ -35,6 +35,18 @@ const INIT = () => {
   window.__soakEvents = [];
   window.__soakLong = [];
   window.__soakClicks = [];
+  // v3.5.2：全量交互计时（pointerdown/click/keydown，durationThreshold:0），
+  // 不再只统计 >16ms 的 INP 入样，避免“0ms”被误读成没有交互。
+  window.__soakInteractions = [];
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) {
+        if (["pointerdown", "click", "keydown"].includes(e.name)) {
+          window.__soakInteractions.push({ name: e.name, duration: e.duration, start: e.startTime });
+        }
+      }
+    }).observe({ type: "event", durationThreshold: 0, buffered: true });
+  } catch {}
   window.addEventListener("pointerdown", (e) => {
     const node = e.target && e.target.closest
       ? (e.target.closest("[data-action],[data-menu]") || e.target)
@@ -97,6 +109,7 @@ async function warmupCycles() {
     window.__soakEvents = [];
     window.__soakLong = [];
     window.__soakClicks = [];
+    window.__soakInteractions = [];
   }).catch(() => {});
 }
 await warmupCycles();
@@ -201,7 +214,16 @@ await checkpoint(0);
 if (LEAK_MB > 0) {
   await page.evaluate((mb) => {
     // 每个元素约 1KB 的字符串，保留在 window 上，GC 不会回收；用于验证门禁不是摆设。
-    window.__soakLeak = "x".repeat(mb * 1024 * 1024); // 单个大字符串，避免小字符串被引擎合并/优化
+    // v3.5.2：对象数组 + 每轮标记。V8 对纯字符串会做单字节/常量优化，JSHeapUsedSize 看不见；
+    // 对象属性会真实占 heap，2MB 约 800 个对象 × 128 个数字属性。
+    window.__soakLeakRound = (window.__soakLeakRound || 0) + 1;
+    window.__soakLeakMarker = `leak-${window.__soakLeakRound}-${mb}MB`;
+    window.__soakLeak = [];
+    for (let i = 0; i < mb * 400; i += 1) {
+      const o = { marker: window.__soakLeakMarker, index: i };
+      for (let j = 0; j < 128; j += 1) o["k" + j] = j + i;
+      window.__soakLeak.push(o);
+    }
   }, LEAK_MB);
   await page.waitForTimeout(300);
 }
@@ -217,6 +239,14 @@ if (!checkpoints.some((c) => c.atMin >= MINUTES)) await checkpoint(MINUTES);
 
 // 泄漏基线取 0min：若注入发生在启动阶段（负例），从 5min 起算会漏掉已计入的 2MB。
 // 正常运行的冷启动峰值也在 0min 采样里，增长门更容易暴露真实泄漏。
+const interactions = await page.evaluate(() => window.__soakInteractions || []);
+const sortedInteractions = interactions.map((e) => e.duration).sort((a, b) => a - b);
+const pct = (p) => sortedInteractions.length ? sortedInteractions[Math.min(sortedInteractions.length - 1, Math.floor(sortedInteractions.length * p))] : 0;
+const inpInteractionCount = interactions.length;
+const inpAllP50Ms = Math.round(pct(0.5));
+const inpAllP95Ms = Math.round(pct(0.95));
+const inpAllMaxMs = sortedInteractions.length ? Math.round(sortedInteractions[sortedInteractions.length - 1]) : 0;
+const leakMarkerSeen = LEAK_MB === 0 || await page.evaluate(() => Boolean(window.__soakLeakMarker));
 const heapBaseline = checkpoints[0].heapMB;
 const heapFinal = checkpoints.at(-1).heapMB;
 const heapGrowth = +(heapFinal - heapBaseline).toFixed(1);
@@ -225,7 +255,8 @@ const maxCumulativeInp = Math.max(...checkpoints.map((c) => c.cumulativeInpMs));
 const inpPass = maxIntervalInp <= MAX_INP_MS && maxCumulativeInp <= MAX_INP_MS;
 const leakPass = heapGrowth <= MAX_GROWTH_MB;
 // 负例必须让注入量在 heap 上可观察；观察不到也判失败，不能把“没测到”当通过。
-const leakObserved = LEAK_MB === 0 || heapGrowth >= LEAK_MB * 0.5;
+// 负例有效：标记仍在，且增长至少 1.5MB；观察不到就不算测到泄漏。
+const leakObserved = LEAK_MB === 0 || (leakMarkerSeen && heapGrowth >= 1.5);
 const peakPass = mb(peakHeap) <= MAX_HEAP_MB;
 const payload = {
   version: VERSION, base: BASE, minutes: MINUTES, cpuThrottle: CPU, cycles,
@@ -234,6 +265,7 @@ const payload = {
   heapAt0MinMB: heapBaseline, heapFinalMB: heapFinal, heapGrowthMB: heapGrowth,
   maxIntervalInpMs: Math.round(maxIntervalInp),
   maxCumulativeInpMs: Math.round(maxCumulativeInp),
+  inpInteractionCount, inpAllP50Ms, inpAllP95Ms, inpAllMaxMs,
   thresholds: { peakHeapMB: MAX_HEAP_MB, heapGrowthMB: MAX_GROWTH_MB, inpMs: MAX_INP_MS },
   leakSimulatedMB: LEAK_MB,
   inpPass100: inpPass, leakPass1MB: leakPass, peakPass6MB: peakPass,

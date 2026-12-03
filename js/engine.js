@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.2：云端守卫修复 + 长稳可观测负例；INP 全量计数（不再只统计 >16ms），
+             3.5.2 部署后 4× CPU 复测；运行时玩法与 3.5.1 一致。
    v3.5.1：门禁收口——CI checkout 全历史（CDN commit 祖先校验）、缺陷回归教程竞态修复、
              30 分钟长稳硬阈值（heap≤6MB/增长≤1MB/INP≤100ms）+2MB 泄漏负例；
              workflow_dispatch/nightly 运行，不进每次 push；运行时与 3.5.0 一致。
@@ -398,10 +400,11 @@
   window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.1";
+  const GAME_VERSION = "3.5.2";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.2", note: "云端守卫修复与长稳可观测负例；INP 全量计数；运行时与 3.5.1 一致" },
     { ver: "3.5.1", note: "门禁收口：CI checkout 全历史、缺陷回归教程竞态修复、30 分钟长稳硬阈值（heap≤6MB/增长≤1MB/INP≤100ms）+2MB 泄漏负例；运行时与 3.5.0 一致" },
     { ver: "3.5.0", note: "CI 首样本硬门（runner 220ms）、30 分钟长稳脚本、verify 离线测试跳过性能门；运行时与 3.4.99 一致" },
     { ver: "3.4.99", note: "首样本编译：浮层 UI/SW/小游戏拆到 post.bundle.js，首屏后加载；main 只留标题页/引擎；新增全新 profile 首样本 ≤180ms 门禁" },
