@@ -1,6 +1,6 @@
 {
-  "version": "3.4.93",
-  "commit": "0acb3f1",
-  "bundleHash": "8142676792ce86cd233fb780d9501526a19522bbfc859e1714e437a55c7f28fe",
-  "note": "v3.4.93 发布：jsDelivr @0acb3f1；SW waiting 握手、旧缓存清理、404/断网回退、CDN 跨源回放；17 路由 CSP/SRI 与离线回归"
+  "version": "3.4.95",
+  "commit": "a362566",
+  "bundleHash": "8d40af7e8b3b3670cfe69468fe41013c840a2517a0fb3c90f514d1dac9cbe54a",
+  "note": "v3.4.95 发布：Regular 110KB 核心片 + 6 个正文分片（单片≤120KB）；Bold 移出预热；app 单包，首屏 4 请求；CDN 固定 @a362566"
 }
