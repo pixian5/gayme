@@ -1,6 +1,6 @@
 {
-  "version": "3.4.96",
-  "commit": "e2128a3",
-  "bundleHash": "e4e08908817c92323016717c5ef5f4e054b36fca5b2c58d8ecb153221051decf",
-  "note": "v3.4.96 发布：critical CSS 2.6KB 内联，完整 CSS 异步；单 main bundle；字体移出首屏；首屏 3 请求 / 196,934B；CG/立绘 AVIF 响应式"
+  "version": "3.4.97",
+  "commit": "fd9fd6a",
+  "bundleHash": "f146b5c5584a98e202918d1fc7d12f02972fa50524df9060f58055ea1f97b423",
+  "note": "v3.4.97 发布：SCRIPT 拆 story 懒加载；关于页路由模块 + idle 预取/两帧渲染；CG 图鉴首批 6 张；去整屏 backdrop-filter；首屏 3 请求，main 76.6KB br + story 69.7KB br"
 }
