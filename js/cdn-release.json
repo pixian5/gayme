@@ -1,6 +1,6 @@
 {
   "version": "3.5.1",
-  "commit": "4800db7",
-  "bundleHash": "114abccde77e1041c5f5bd16ba9a081e73070c8ebfabe6f0e8ced779eef3da72",
+  "commit": "0924489",
+  "bundleHash": "0c6be03405ed4dd10e01e7b880a8722459a243df49b0ddc8663bed4c95b515db",
   "note": "v3.5.1 门禁版：CI checkout 全历史、缺陷回归教程竞态修复、懒加载断言排除运行时注入、30 分钟长稳阈值 6MB/1MB/100ms、2MB 泄漏负例"
 }

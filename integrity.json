@@ -5,9 +5,9 @@
   "assets": [
     {
       "file": "js/main.bundle.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4800db7/js/main.bundle.js?v=3.5.1",
-      "integrity": "sha384-Tt6Gpd0S1xIqjDcnCcR3VzbFMrDA0iwyuA85NV9xRvw7riu4MPauKD3Gl+QX4qr3",
-      "bytes": 129846
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0924489/js/main.bundle.js?v=3.5.1",
+      "integrity": "sha384-6TI7ifNjRM07DjfCRm9cIOFk1s0JvmCW6+CI575JWJB+/Km0Z8sYoDRA5xK+O17D",
+      "bytes": 130050
     }
   ]
 }
