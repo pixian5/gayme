@@ -2,7 +2,7 @@
   "version": "3.5.1",
   "maxParallel": 2,
   "firstScreenRequests": 3,
-  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0924489/",
+  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0f62bad/",
   "note": "HTML + 1 个 main bundle + 异步 style.css；浮层 UI/SW/小游戏在 first-screen-js 后由 post.bundle.js 异步加载；剧本 story 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
   "bundles": {
     "app": [
