@@ -1,0 +1,56 @@
+{
+  "version": "3.5.5",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "minutes": 3,
+  "cpuThrottle": 4,
+  "cycles": 22,
+  "checkpoints": [
+    {
+      "atMin": 0,
+      "heapMB": 3.2,
+      "domNodes": 375,
+      "listeners": 61,
+      "intervalInpMs": 0,
+      "cumulativeInpMs": 0,
+      "maxEventLabel": null,
+      "maxEventMs": 0,
+      "longestLongTaskMs": 270,
+      "cycles": 0
+    },
+    {
+      "atMin": 3,
+      "heapMB": 3.7,
+      "domNodes": 4178,
+      "listeners": 97,
+      "intervalInpMs": 120,
+      "cumulativeInpMs": 120,
+      "maxEventLabel": "title-screen",
+      "maxEventMs": 120,
+      "longestLongTaskMs": 270,
+      "cycles": 22
+    }
+  ],
+  "peakHeapMB": 3.7,
+  "peakDomNodes": 4178,
+  "heapAt0MinMB": 3.2,
+  "heapFinalMB": 3.7,
+  "heapGrowthMB": 0.5,
+  "maxIntervalInpMs": 120,
+  "maxCumulativeInpMs": 120,
+  "inpInteractionCount": 1198,
+  "inpAllP50Ms": 11,
+  "inpAllP95Ms": 29,
+  "inpAllMaxMs": 94,
+  "thresholds": {
+    "peakHeapMB": 6,
+    "heapGrowthMB": 1,
+    "inpMs": 1000
+  },
+  "leakSimulatedMB": 0,
+  "inpPass100": true,
+  "leakPass1MB": true,
+  "peakPass6MB": true,
+  "leakObserved": true,
+  "pass": true,
+  "errors": []
+}
