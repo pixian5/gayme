@@ -8,7 +8,7 @@
     "app": [
       {
         "file": "js/main.bundle.js",
-        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0924489/js/main.bundle.js?v=3.5.1",
+        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0f62bad/js/main.bundle.js?v=3.5.1",
         "sources": [
           "js/script.js（入口函数）",
           "js/games/lazy-loader.js",
@@ -35,7 +35,7 @@
     "post": [
       {
         "file": "js/post.bundle.js",
-        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0924489/js/post.bundle.js?v=3.5.1",
+        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0f62bad/js/post.bundle.js?v=3.5.1",
         "sources": [
           "js/script.js（角色/立绘/图鉴/关键词/朋友圈元数据）",
           "vendor:js/sw-register.js",
@@ -57,7 +57,7 @@
     "story": [
       {
         "file": "js/story.bundle.js",
-        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0924489/js/story.bundle.js?v=3.5.1",
+        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@0f62bad/js/story.bundle.js?v=3.5.1",
         "sources": [
           "js/script.js（SCRIPT 剧本节点）"
         ],
