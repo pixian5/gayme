@@ -1,6 +1,6 @@
 {
-  "version": "3.4.98",
-  "commit": "4cef390",
-  "bundleHash": "5f4e7af6c3b395ed6e7840ac67d04b29dec86427751444f19b803fea6d5f7648",
-  "note": "v3.4.98 发布：关于/CG 首批双 rAF 后再让一帧；标题音频延后；newGame 首节点延后；GPU 15s；账号按需；INP >180ms 硬门；首屏仍 3 请求"
+  "version": "3.4.99",
+  "commit": "c214c68",
+  "bundleHash": "ef19fff3f19ddec8ece656af52006ba00c13bec1aa8bdba6b20b0c5a0b47702d",
+  "note": "v3.4.99 发布：post 拆包 + 角色元数据移出 main；标题 setScene/粒子/预取移出首屏；perf-mark 前移；全新 profile 首样本 P95 136.9ms，verify [FIRST] 硬门；INP 三轮最大 120ms；首屏仍 3 请求"
 }
