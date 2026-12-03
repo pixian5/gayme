@@ -1,6 +1,6 @@
 {
-  "version": "3.5.0",
-  "commit": "69e7900",
-  "bundleHash": "a0f383a8b1a8e9b6b734e65e1943d39f5dde2b53c61fed6c664f312a6e8f4968",
-  "note": "v3.5.0 发布：CI 首样本 220ms 门（runner 18.5/62.6/66.3ms）、30 分钟长稳 heap 峰值 3.5MB、settings e2e 退出挂起修复；首屏仍 3 请求"
+  "version": "3.5.1",
+  "commit": "217f250",
+  "bundleHash": "114abccde77e1041c5f5bd16ba9a081e73070c8ebfabe6f0e8ced779eef3da72",
+  "note": "v3.5.1 门禁版：CI 全历史 checkout、缺陷回归教程竞态修复、30 分钟长稳阈值 heap≤6MB/增长≤1MB/INP≤100ms、2MB 泄漏负例；线上仍 3.5.0"
 }

@@ -2,5 +2,12 @@
   "version": "3.5.1",
   "algorithm": "sha384",
   "generatedBy": "tools/gen_sri.mjs",
-  "assets": []
+  "assets": [
+    {
+      "file": "js/main.bundle.js",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@217f250/js/main.bundle.js?v=3.5.1",
+      "integrity": "sha384-Tt6Gpd0S1xIqjDcnCcR3VzbFMrDA0iwyuA85NV9xRvw7riu4MPauKD3Gl+QX4qr3",
+      "bytes": 129846
+    }
+  ]
 }
