@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.5：标题页粒子降载——cherry_full 60→24；pointerdown 暂停粒子帧、pointerup 后延迟恢复；
+            樱花每帧只 save/restore 一次，逐粒子改用 setTransform 绝对变换。字体加载未动。
    v3.5.4：教程层首绘再让一帧，等 gotoNode 首屏布局落地后再挂层；避免布局欠账计入教程交互。
    v3.5.3：教程层 INP 修复——移除全屏浮层 focus（4× CPU 单次 100~200ms 主热点），
             改 document 捕获键盘，Esc/Enter/空格/点击关闭不变；其余逻辑未动。
@@ -403,7 +405,7 @@
   window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.4";
+  const GAME_VERSION = "3.5.5";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
@@ -2458,6 +2460,13 @@
   let particles = [];
   let particleAnim = null;
   let particleType = "none";
+  // v3.5.5：粒子降载。cherry_full 单独降到 24 颗；同时记录当前颗数，
+  // 让同名粒子类型在不同场景切换时也能按新颗数重建。
+  let particleCount = 0;
+  // v3.5.5：pointerdown 期间暂停粒子帧，避免点击和粒子 rAF 抢主线程。
+  let particlePointerPaused = false;
+  let particleOverlayPaused = false;
+  let particleResumeTimer = 0;
 
   function resizeCanvas() {
     particleCanvas.width = window.innerWidth;
@@ -2478,29 +2487,56 @@
     // 减动效：系统「减弱动态效果」或设置项开启时都不生成粒子
     if (Saves.settings.reduceMotion || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) { stopParticles(); return; }
     const newType = getParticleType(scene);
-    if (newType === particleType) return;
+    // v3.5.5：cherry_full 60 → 24；其他场景保持原数量。
+    const count = newType === "rain" ? 100 : (scene === "cherry_full" ? 24 : 60);
+    if (newType === particleType && count === particleCount) return;
     particleType = newType;
+    particleCount = count;
     particles = [];
     if (particleType === "none") { stopParticles(); return; }
-    const count = particleType === "rain" ? 100 : 60;
     for (let i = 0; i < count; i++) particles.push(createParticle());
     if (!particleAnim) animateParticles();
   }
 
   function stopParticles() {
     if (particleAnim) { cancelAnimationFrame(particleAnim); particleAnim = null; }
+    clearTimeout(particleResumeTimer);
+    particlePointerPaused = false;
+    particleOverlayPaused = false;
     pctx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
   }
   // v3.4.97：浮层打开时暂停粒子；否则遮罩后面的 canvas 仍在 60fps 重绘，
   // 会和「关于」首开的样式/布局抢主线程。关闭浮层时按当前粒子类型恢复。
   function pauseParticlesForOverlay() {
+    particleOverlayPaused = true;
     if (!particleAnim) return;
     cancelAnimationFrame(particleAnim);
     particleAnim = null;
   }
   function resumeParticlesForOverlay() {
-    if (particleType !== "none" && !particleAnim) animateParticles();
+    particleOverlayPaused = false;
+    if (particleType !== "none" && !particlePointerPaused && !particleAnim) animateParticles();
   }
+  // v3.5.5：pointerdown 时先停一帧粒子，pointerup 后延迟恢复。
+  // 这样点击事件不用和粒子 rAF 抢同一段主线程；连续快速点击会不断顺延恢复时间。
+  function pauseParticlesForPointer() {
+    if (!particleAnim) return;
+    cancelAnimationFrame(particleAnim);
+    particleAnim = null;
+    particlePointerPaused = true;
+    clearTimeout(particleResumeTimer);
+  }
+  function scheduleResumeParticlesForPointer() {
+    if (!particlePointerPaused) return;
+    clearTimeout(particleResumeTimer);
+    particleResumeTimer = setTimeout(() => {
+      particlePointerPaused = false;
+      if (particleType !== "none" && !particleOverlayPaused && !particleAnim) animateParticles();
+    }, 120);
+  }
+  document.addEventListener("pointerdown", pauseParticlesForPointer, { capture: true, passive: true });
+  document.addEventListener("pointerup", scheduleResumeParticlesForPointer, { capture: true, passive: true });
+  document.addEventListener("pointercancel", scheduleResumeParticlesForPointer, { capture: true, passive: true });
 
   function createParticle() {
     const w = particleCanvas.width, h = particleCanvas.height;
@@ -2516,13 +2552,19 @@
   function animateParticles() {
     pctx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
     const w = particleCanvas.width, h = particleCanvas.height;
+    // v3.5.5：樱花每帧只 save/restore 一次；每颗粒子用 setTransform 重置绝对变换，
+    // 不再逐颗 save/translate/rotate/restore。canvas 状态切换是 4× CPU 下的主要自耗之一。
+    const isSakura = particleType === "sakura";
+    if (isSakura) pctx.save();
     particles.forEach((p) => {
-      if (particleType === "sakura") {
+      if (isSakura) {
         p.swayPhase += 0.02; p.x += Math.sin(p.swayPhase)*p.sway*0.8; p.y += p.speed; p.rot += p.rotSpeed;
         if (p.y > h + 10) { p.y = -10; p.x = Math.random()*w; }
-        pctx.save(); pctx.translate(p.x, p.y); pctx.rotate(p.rot); pctx.globalAlpha = p.alpha;
+        pctx.setTransform(1, 0, 0, 1, p.x, p.y);
+        pctx.rotate(p.rot);
+        pctx.globalAlpha = p.alpha;
         pctx.fillStyle = `hsl(${p.hue}, 80%, 85%)`;
-        pctx.beginPath(); pctx.ellipse(0, 0, p.size, p.size*0.55, 0, 0, Math.PI*2); pctx.fill(); pctx.restore();
+        pctx.beginPath(); pctx.ellipse(0, 0, p.size, p.size*0.55, 0, 0, Math.PI*2); pctx.fill();
       } else if (particleType === "rain") {
         p.y += p.speed; p.x -= p.speed*0.2;
         if (p.y > h) { p.y = -20; p.x = Math.random()*w; }
@@ -2535,6 +2577,7 @@
         pctx.beginPath(); pctx.arc(p.x, p.y, p.size, 0, Math.PI*2); pctx.fill();
       }
     });
+    if (isSakura) pctx.restore();
     if (particleType !== "none") particleAnim = requestAnimationFrame(animateParticles);
   }
 
