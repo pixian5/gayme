@@ -1,0 +1,479 @@
+{
+  "version": "3.4.96",
+  "generatedAt": "2026-12-03T05:49:25.617Z",
+  "method": "mobile 390px viewport / DPR2；CG 选 800w，立绘选 475w；AVIF 为实际首选格式",
+  "totalOriginal": 2648636,
+  "totalMobileAvif": 455445,
+  "top10": [
+    {
+      "file": "assets/cg/cg_festival.webp",
+      "original": 320346,
+      "mobile": {
+        "width": 800,
+        "avif": 66879,
+        "webp": 83730
+      },
+      "savingPct": 79.1,
+      "variants": {
+        "avif480": 27193,
+        "webp480": 33882,
+        "avif800": 66879,
+        "webp800": 83730,
+        "avif1600": 154590,
+        "webp1600": 241072
+      }
+    },
+    {
+      "file": "assets/cg/cg_true.webp",
+      "original": 293236,
+      "mobile": {
+        "width": 800,
+        "avif": 41404,
+        "webp": 59046
+      },
+      "savingPct": 85.9,
+      "variants": {
+        "avif480": 16606,
+        "webp480": 23656,
+        "avif800": 41404,
+        "webp800": 59046,
+        "avif1600": 137920,
+        "webp1600": 225500
+      }
+    },
+    {
+      "file": "assets/cg/cg_sportsmeet.webp",
+      "original": 238034,
+      "mobile": {
+        "width": 800,
+        "avif": 32640,
+        "webp": 49546
+      },
+      "savingPct": 86.3,
+      "variants": {
+        "avif480": 13977,
+        "webp480": 20278,
+        "avif800": 32640,
+        "webp800": 49546,
+        "avif1600": 103053,
+        "webp1600": 163516
+      }
+    },
+    {
+      "file": "assets/cg/cg_meet_xiazhi.webp",
+      "original": 233720,
+      "mobile": {
+        "width": 800,
+        "avif": 31176,
+        "webp": 48526
+      },
+      "savingPct": 86.7,
+      "variants": {
+        "avif480": 13821,
+        "webp480": 20412,
+        "avif800": 31176,
+        "webp800": 48526,
+        "avif1600": 106973,
+        "webp1600": 176440
+      }
+    },
+    {
+      "file": "assets/cg/cg_meet_sunian.webp",
+      "original": 201136,
+      "mobile": {
+        "width": 800,
+        "avif": 23153,
+        "webp": 35812
+      },
+      "savingPct": 88.5,
+      "variants": {
+        "avif480": 9207,
+        "webp480": 13918,
+        "avif800": 23153,
+        "webp800": 35812,
+        "avif1600": 85237,
+        "webp1600": 138636
+      }
+    },
+    {
+      "file": "assets/cg/cg_meet_shiyu.webp",
+      "original": 189618,
+      "mobile": {
+        "width": 800,
+        "avif": 31295,
+        "webp": 46588
+      },
+      "savingPct": 83.5,
+      "variants": {
+        "avif480": 15732,
+        "webp480": 21588,
+        "avif800": 31295,
+        "webp800": 46588,
+        "avif1600": 83104,
+        "webp1600": 135576
+      }
+    },
+    {
+      "file": "assets/cg/cg_senior_shadow.webp",
+      "original": 177576,
+      "mobile": {
+        "width": 800,
+        "avif": 22699,
+        "webp": 33628
+      },
+      "savingPct": 87.2,
+      "variants": {
+        "avif480": 10528,
+        "webp480": 14478,
+        "avif800": 22699,
+        "webp800": 33628,
+        "avif1600": 71470,
+        "webp1600": 116308
+      }
+    },
+    {
+      "file": "assets/cg/cg_letter.webp",
+      "original": 177376,
+      "mobile": {
+        "width": 800,
+        "avif": 20228,
+        "webp": 34408
+      },
+      "savingPct": 88.6,
+      "variants": {
+        "avif480": 9540,
+        "webp480": 15236,
+        "avif800": 20228,
+        "webp800": 34408,
+        "avif1600": 65625,
+        "webp1600": 113670
+      }
+    },
+    {
+      "file": "assets/cg/cg_sunian_good.webp",
+      "original": 162660,
+      "mobile": {
+        "width": 800,
+        "avif": 25168,
+        "webp": 37032
+      },
+      "savingPct": 84.5,
+      "variants": {
+        "avif480": 10742,
+        "webp480": 15386,
+        "avif800": 25168,
+        "webp800": 37032,
+        "avif1600": 64803,
+        "webp1600": 111068
+      }
+    },
+    {
+      "file": "assets/portraits/xiazhi.webp",
+      "original": 124406,
+      "mobile": {
+        "width": 475,
+        "avif": 38931,
+        "webp": 59064
+      },
+      "savingPct": 68.7,
+      "variants": {
+        "avif237": 18069,
+        "webp237": 23278,
+        "avif356": 28780,
+        "webp356": 40912,
+        "avif475": 38931,
+        "webp475": 59064
+      }
+    }
+  ],
+  "all": [
+    {
+      "file": "assets/cg/cg_festival.webp",
+      "original": 320346,
+      "mobile": {
+        "width": 800,
+        "avif": 66879,
+        "webp": 83730
+      },
+      "savingPct": 79.1,
+      "variants": {
+        "avif480": 27193,
+        "webp480": 33882,
+        "avif800": 66879,
+        "webp800": 83730,
+        "avif1600": 154590,
+        "webp1600": 241072
+      }
+    },
+    {
+      "file": "assets/cg/cg_true.webp",
+      "original": 293236,
+      "mobile": {
+        "width": 800,
+        "avif": 41404,
+        "webp": 59046
+      },
+      "savingPct": 85.9,
+      "variants": {
+        "avif480": 16606,
+        "webp480": 23656,
+        "avif800": 41404,
+        "webp800": 59046,
+        "avif1600": 137920,
+        "webp1600": 225500
+      }
+    },
+    {
+      "file": "assets/cg/cg_sportsmeet.webp",
+      "original": 238034,
+      "mobile": {
+        "width": 800,
+        "avif": 32640,
+        "webp": 49546
+      },
+      "savingPct": 86.3,
+      "variants": {
+        "avif480": 13977,
+        "webp480": 20278,
+        "avif800": 32640,
+        "webp800": 49546,
+        "avif1600": 103053,
+        "webp1600": 163516
+      }
+    },
+    {
+      "file": "assets/cg/cg_meet_xiazhi.webp",
+      "original": 233720,
+      "mobile": {
+        "width": 800,
+        "avif": 31176,
+        "webp": 48526
+      },
+      "savingPct": 86.7,
+      "variants": {
+        "avif480": 13821,
+        "webp480": 20412,
+        "avif800": 31176,
+        "webp800": 48526,
+        "avif1600": 106973,
+        "webp1600": 176440
+      }
+    },
+    {
+      "file": "assets/cg/cg_meet_sunian.webp",
+      "original": 201136,
+      "mobile": {
+        "width": 800,
+        "avif": 23153,
+        "webp": 35812
+      },
+      "savingPct": 88.5,
+      "variants": {
+        "avif480": 9207,
+        "webp480": 13918,
+        "avif800": 23153,
+        "webp800": 35812,
+        "avif1600": 85237,
+        "webp1600": 138636
+      }
+    },
+    {
+      "file": "assets/cg/cg_meet_shiyu.webp",
+      "original": 189618,
+      "mobile": {
+        "width": 800,
+        "avif": 31295,
+        "webp": 46588
+      },
+      "savingPct": 83.5,
+      "variants": {
+        "avif480": 15732,
+        "webp480": 21588,
+        "avif800": 31295,
+        "webp800": 46588,
+        "avif1600": 83104,
+        "webp1600": 135576
+      }
+    },
+    {
+      "file": "assets/cg/cg_senior_shadow.webp",
+      "original": 177576,
+      "mobile": {
+        "width": 800,
+        "avif": 22699,
+        "webp": 33628
+      },
+      "savingPct": 87.2,
+      "variants": {
+        "avif480": 10528,
+        "webp480": 14478,
+        "avif800": 22699,
+        "webp800": 33628,
+        "avif1600": 71470,
+        "webp1600": 116308
+      }
+    },
+    {
+      "file": "assets/cg/cg_letter.webp",
+      "original": 177376,
+      "mobile": {
+        "width": 800,
+        "avif": 20228,
+        "webp": 34408
+      },
+      "savingPct": 88.6,
+      "variants": {
+        "avif480": 9540,
+        "webp480": 15236,
+        "avif800": 20228,
+        "webp800": 34408,
+        "avif1600": 65625,
+        "webp1600": 113670
+      }
+    },
+    {
+      "file": "assets/cg/cg_sunian_good.webp",
+      "original": 162660,
+      "mobile": {
+        "width": 800,
+        "avif": 25168,
+        "webp": 37032
+      },
+      "savingPct": 84.5,
+      "variants": {
+        "avif480": 10742,
+        "webp480": 15386,
+        "avif800": 25168,
+        "webp800": 37032,
+        "avif1600": 64803,
+        "webp1600": 111068
+      }
+    },
+    {
+      "file": "assets/portraits/xiazhi.webp",
+      "original": 124406,
+      "mobile": {
+        "width": 475,
+        "avif": 38931,
+        "webp": 59064
+      },
+      "savingPct": 68.7,
+      "variants": {
+        "avif237": 18069,
+        "webp237": 23278,
+        "avif356": 28780,
+        "webp356": 40912,
+        "avif475": 38931,
+        "webp475": 59064
+      }
+    },
+    {
+      "file": "assets/portraits/senior.webp",
+      "original": 113172,
+      "mobile": {
+        "width": 475,
+        "avif": 21636,
+        "webp": 31962
+      },
+      "savingPct": 80.9,
+      "variants": {
+        "avif237": 10080,
+        "webp237": 12650,
+        "avif356": 15756,
+        "webp356": 21564,
+        "avif475": 21636,
+        "webp475": 31962
+      }
+    },
+    {
+      "file": "assets/cg/cg_xiazhi_good.webp",
+      "original": 110078,
+      "mobile": {
+        "width": 800,
+        "avif": 17356,
+        "webp": 27738
+      },
+      "savingPct": 84.2,
+      "variants": {
+        "avif480": 8188,
+        "webp480": 12344,
+        "avif800": 17356,
+        "webp800": 27738,
+        "avif1600": 41582,
+        "webp1600": 73910
+      }
+    },
+    {
+      "file": "assets/cg/cg_shiyu_good.webp",
+      "original": 104160,
+      "mobile": {
+        "width": 800,
+        "avif": 17873,
+        "webp": 27878
+      },
+      "savingPct": 82.8,
+      "variants": {
+        "avif480": 8674,
+        "webp480": 12816,
+        "avif800": 17873,
+        "webp800": 27878,
+        "avif1600": 38181,
+        "webp1600": 69806
+      }
+    },
+    {
+      "file": "assets/portraits/sunian.webp",
+      "original": 84814,
+      "mobile": {
+        "width": 475,
+        "avif": 18133,
+        "webp": 28402
+      },
+      "savingPct": 78.6,
+      "variants": {
+        "avif237": 8972,
+        "webp237": 11934,
+        "avif356": 13681,
+        "webp356": 19636,
+        "avif475": 18133,
+        "webp475": 28402
+      }
+    },
+    {
+      "file": "assets/portraits/shiyu.webp",
+      "original": 66000,
+      "mobile": {
+        "width": 475,
+        "avif": 26060,
+        "webp": 41668
+      },
+      "savingPct": 60.5,
+      "variants": {
+        "avif237": 10747,
+        "webp237": 16220,
+        "avif356": 17117,
+        "webp356": 27886,
+        "avif475": 26060,
+        "webp475": 41668
+      }
+    },
+    {
+      "file": "assets/portraits/shen.webp",
+      "original": 52304,
+      "mobile": {
+        "width": 475,
+        "avif": 20814,
+        "webp": 32954
+      },
+      "savingPct": 60.2,
+      "variants": {
+        "avif237": 10179,
+        "webp237": 14638,
+        "avif356": 15410,
+        "webp356": 24514,
+        "avif475": 20814,
+        "webp475": 32954
+      }
+    }
+  ]
+}

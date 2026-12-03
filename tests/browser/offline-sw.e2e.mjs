@@ -30,7 +30,7 @@ const INDEX_SOURCE = await readFile(join(ROOT, "index.html"), "utf8");
 // 并清掉 HTTP 磁盘缓存，专门验证 SW 从 Cache Storage 回放 CDN bundle。
 // 这样无论当前工作区是“相对构建”还是“CDN 构建”，7 条用例都能独立跑。
 const CDN_PREFIX = /https:\/\/cdn\.jsdelivr\.net\/gh\/pixian5\/gayme@[^/]+\//g;
-const RELATIVE_BUNDLE = /(["'])js\/((?:vendor\.bundle|app\.chunk[0-2])\.js)/g;
+const RELATIVE_BUNDLE = /(["'])js\/((?:vendor\.bundle|app\.bundle|main\.bundle|app\.chunk[0-2])\.js)/g;
 // 把相对构建的 4 个 bundle 改写成指定 CDN 前缀；已经绝对化的构建先换前缀，避免双写。
 function withCdn(source, prefix) {
   return source
@@ -258,7 +258,7 @@ test("离线 1/4：断网首屏不白屏（CDN 跨源 bundle）", async () => {
     assert.equal(state.titleVisible, true, "离线时标题页没有显示（白屏）");
     assert.equal(state.bootGone, true, "离线时启动遮罩没有退出");
     assert.match(state.versionText, new RegExp(VERSION.replaceAll(".", "\\.")));
-    assert.ok(state.cacheUrls.some((url) => url.startsWith(cdn.base) && url.includes("js/app.bundle.js")),
+    assert.ok(state.cacheUrls.some((url) => url.startsWith(cdn.base) && url.includes("js/main.bundle.js")),
       `SW 缓存里没有 CDN chunk：${state.cacheUrls.slice(0, 5).join(", ")}`);
     assert.ok(swServed.length > 0, "离线首屏的 CDN bundle 没有从 Service Worker 回放");
     assert.deepEqual(pageErrors, [], `离线首屏出现 pageerror：${pageErrors.join(" | ")}`);

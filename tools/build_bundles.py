@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""首屏构建（v3.4.95）：CSS 内联 + vendor + 1 个 app bundle，全部 minify。
+"""首屏构建（v3.4.96）：critical CSS 内联 + 1 个 main bundle + 异步 style.css，全部 minify。
 
 为什么要拆 chunk：
 - v3.4.84 把 app 合成 607KB 源/169KB gzip 的单响应体，平台边缘单响应体只有
   5–10KB/s，一次拖 16–30s；拆成 3 个 ≤60KB（br）chunk 后，每个 chunk 独立缓存，
   避免一个长响应体把整页拖住。
-- v3.4.95：为把首屏压到 4 个请求（HTML + vendor + app + 字体），app 合并为
-  单个 app.bundle.js；源仍先在 SCRIPT 节点边界分两段，只是同包顺序拼接。
+- v3.4.96：为压到 3 个请求（HTML + main bundle + 异步 style.css），vendor 与 app
+  合并为单个 main.bundle.js；核心字体移出首屏，首次交互/idle 后再加载。
 - minify 用 esbuild（devDependency）；brotli 体积用 Python brotli 计算并写进 manifest。
   jsDelivr 会对 .js 自动协商 br；InstaBox 回滚时仍走 nginx gzip。
 
@@ -34,7 +34,7 @@ VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 MAX_PARALLEL = 2
 SCRIPT_SPLIT_NODES = 210
 BR_LIMIT = 60 * 1024
-APP_BR_LIMIT = 120 * 1024
+MAIN_BR_LIMIT = 180 * 1024
 
 ESBUILD = ROOT / "node_modules" / ".bin" / "esbuild"
 ASSET_BASE = (os.environ.get("ASSET_BASE") or "").rstrip("/")
@@ -52,9 +52,7 @@ VENDOR = [
     "js/account.js",
     "js/sw-register.js",
 ]
-APP_CHUNKS = [
-    "js/app.bundle.js",
-]
+MAIN_CHUNK = "js/main.bundle.js"
 GAME_CHUNKS = [
     "afterword", "senses", "craft", "nature",
     "perception", "mechanism", "imagery", "direct",
@@ -130,20 +128,17 @@ def split_script():
     lazy = read_source("js/games/lazy-loader.js")
     engine = read_source("js/engine.js")
 
-    # v3.4.95：单包顺序 = 前段 SCRIPT + 后段 SCRIPT + 合并语句 + 入口函数 + lazy-loader + engine。
+    # v3.4.96：单包顺序 = 前段 SCRIPT + 后段 SCRIPT + 合并语句 + 入口函数 + lazy-loader + engine。
     # engine 必须最后执行，它内部会初始化页面；lazy-loader 在 engine 之前注册按需模块。
     combined = (
         prefix + part_a + "};\n"
         + part_b + merge + suffix + "\n" + lazy + "\n" + engine
     )
-    return [
-        (
-            APP_CHUNKS[0],
-            combined,
-            [f"{rel}（全部 SCRIPT 节点 + 入口函数）", "js/games/lazy-loader.js", "js/engine.js"],
-            [rel, "js/games/lazy-loader.js", "js/engine.js"],
-        ),
-    ]
+    return (
+        combined,
+        [f"{rel}（全部 SCRIPT 节点 + 入口函数）", "js/games/lazy-loader.js", "js/engine.js"],
+        [rel, "js/games/lazy-loader.js", "js/engine.js"],
+    )
 
 
 def replace_block(html, name, body):
@@ -170,6 +165,8 @@ def update_sw(urls):
         '"index.html"',
         '"manifest.webmanifest"',
         '"favicon.svg"',
+        f'"css/style.min.css?v={VERSION}"',
+        f'"css/fonts-core.css?v={VERSION}"',
         f'"css/games.css?v={VERSION}"',
         f'"css/fonts-extra.css?v={VERSION}"',
     ]
@@ -180,41 +177,37 @@ def update_sw(urls):
 
 
 def main():
-    vendor_raw, vendor_br, _ = minify_to(
-        "/* js/vendor.bundle.js · 由 tools/build_bundles.py 生成；v"
+    app_source, app_sources, app_source_files = split_script()
+    main_source = (
+        "/* js/main.bundle.js · 由 tools/build_bundles.py 生成；v"
         + VERSION + "；勿手改 */\n"
-        + "\n;\n".join(read_source(s) for s in VENDOR),
-        "js/vendor.bundle.js",
+        + "\n;\n".join(read_source(s) for s in VENDOR)
+        + "\n;\n" + app_source
     )
-    if vendor_br > BR_LIMIT:
-        raise SystemExit(f"vendor br 超限：{vendor_br}")
+    raw, br, _ = minify_to(main_source, MAIN_CHUNK)
+    if br > MAIN_BR_LIMIT:
+        raise SystemExit(f"{MAIN_CHUNK} br 超限：{br} > {MAIN_BR_LIMIT}")
+    main_url = asset_url(MAIN_CHUNK)
+    all_urls = [main_url]
+    # style.css 只作源码；发布物用 esbuild 压缩后的 style.min.css，省首屏 CSS 字节。
+    css_out = ROOT / "css/style.min.css"
+    subprocess.run(
+        [str(ESBUILD), str(ROOT / "css/style.css"), "--minify", "--charset=utf8",
+         f"--outfile={css_out}", "--log-level=error"],
+        check=True,
+    )
+    style_url = f"css/style.min.css?v={VERSION}"
 
-    chunks = []
-    for name, source, sources, source_files in split_script():
-        raw, br, _ = minify_to(source, name)
-        if br > APP_BR_LIMIT:
-            raise SystemExit(f"{name} br 超限：{br} > {APP_BR_LIMIT}")
-        chunks.append({
-            "file": name,
-            "sources": sources,
-            "sourceFiles": source_files,
-            "bytes": raw,
-            "brBytes": br,
-        })
-    app_urls = [asset_url(c["file"]) for c in chunks]
-    vendor_url = asset_url("js/vendor.bundle.js")
-    all_urls = [vendor_url] + app_urls
-
-    css = read_source("css/style.css")
-    if "</style" in css.lower():
-        raise SystemExit("css/style.css 含 </style>，不能安全内联")
-    inline_css = (
-        f'<style id="app-css">\n/* 由 tools/build_bundles.py 从 css/style.css 内联；v{VERSION} */\n'
-        f"{css}</style>"
+    # v3.4.96：critical CSS（boot/title）已静态内联在 index.html；完整 style.css 异步加载。
+    # 不用 onload= 内联事件（CSP 禁止），由 sw-register.js 在 defer 执行时把 media 切回 all。
+    async_css = (
+        f'<link rel="preload" href="{style_url}" as="style">\n'
+        f'<link rel="stylesheet" href="{style_url}" media="print" data-async-css>\n'
+        f'<noscript><link rel="stylesheet" href="{style_url}"></noscript>'
     )
 
     html = (ROOT / "index.html").read_text(encoding="utf-8")
-    html = replace_block(html, "css", inline_css)
+    html = replace_block(html, "css", async_css)
     html = replace_block(
         html,
         "preload",
@@ -245,18 +238,18 @@ def main():
     manifest = {
         "version": VERSION,
         "maxParallel": MAX_PARALLEL,
-        "firstScreenRequests": 1 + len(all_urls) + 1,  # v3.4.95：+ Regular 核心字体（CSS 内联触发）
+        "firstScreenRequests": 3,  # HTML + main bundle + 异步 style.css；字体非首屏
         "assetBase": ASSET_BASE or None,
-        "note": "HTML + vendor + 1 个 app bundle；CSS 内联；首屏字体为 Regular 核心片，其余切片/ Bold 非首屏加载",
+        "note": "HTML + 1 个 main bundle + 异步 style.css；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
         "bundles": {
-            "vendor": {
-                "file": "js/vendor.bundle.js",
-                "url": vendor_url,
-                "sources": VENDOR,
-                "bytes": vendor_raw,
-                "brBytes": vendor_br,
-            },
-            "app": chunks,
+            "app": [{
+                "file": MAIN_CHUNK,
+                "url": main_url,
+                "sources": app_sources + [f"vendor:{s}" for s in VENDOR],
+                "sourceFiles": app_source_files + VENDOR,
+                "bytes": raw,
+                "brBytes": br,
+            }],
         },
     }
     (ROOT / "js/build-manifest.json").write_text(
@@ -265,14 +258,13 @@ def main():
     )
     # v3.4.92：构建产物换文件后必须重算 SRI；放在最后，保证 hash 覆盖的是刚写出的 bundle。
     subprocess.run(["node", str(ROOT / "tools/gen_sri.mjs")], cwd=ROOT, check=True)
-    # v3.4.95：清理已合并的旧 app chunk，避免被指纹和部署带回去
-    for old in ("js/app.chunk0.js", "js/app.chunk1.js", "js/app.chunk2.js"):
+    # v3.4.96：清理旧 vendor/app/chunk，避免被指纹和部署带回去。
+    for old in ("js/vendor.bundle.js", "js/app.bundle.js", "js/app.chunk0.js", "js/app.chunk1.js", "js/app.chunk2.js"):
         (ROOT / old).unlink(missing_ok=True)
 
     print(
-        f"构建完成 v{VERSION}：vendor br={vendor_br}；"
-        + "；".join(f"{c['file']} br={c['brBytes']}" for c in chunks)
-        + f"；首屏关键请求 {1 + len(all_urls) + 1}（含 Regular 核心字体）；maxParallel={MAX_PARALLEL}")
+        f"构建完成 v{VERSION}：{MAIN_CHUNK} br={br}；"
+        + f"首屏关键请求 3（HTML + main + style.css，字体非首屏）；maxParallel={MAX_PARALLEL}")
     print(f"assetBase={ASSET_BASE or '(relative)'}")
 
 

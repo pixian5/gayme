@@ -1,0 +1,90 @@
+{
+  "generatedAt": "2026-12-03T05:59:50.351Z",
+  "base": "http://127.0.0.1:8098/",
+  "conditions": {
+    "browser": "Chromium (Playwright)",
+    "serviceWorkers": "block",
+    "cache": "disabled",
+    "network": "4G / RTT 150ms / down 1.6Mbps / up 750kbps",
+    "viewport": "1280x800 @1x",
+    "elapsedMs": 2603
+  },
+  "summary": {
+    "requestCount": 3,
+    "pageTransferBytes": 196934,
+    "bodyEncodedBytes": 196034,
+    "navigation": {
+      "name": "http://127.0.0.1:8098/",
+      "duration": 1615.7,
+      "transferSize": 5599,
+      "encodedBodySize": 5299,
+      "decodedBodySize": 16455,
+      "domContentLoaded": 1514,
+      "loadEventEnd": 1615.7
+    },
+    "resourceCount": 2
+  },
+  "titleVisible": true,
+  "metaVersion": "",
+  "fonts": [],
+  "resources": [
+    {
+      "name": "http://127.0.0.1:8098/js/main.bundle.js?v=3.4.96-d54306b6",
+      "initiatorType": "link",
+      "startTime": 247.5,
+      "duration": 1069.4,
+      "transferSize": 182514,
+      "encodedBodySize": 182214,
+      "decodedBodySize": 609819,
+      "responseStatus": 200
+    },
+    {
+      "name": "http://127.0.0.1:8098/css/style.min.css?v=3.4.96-d54306b6",
+      "initiatorType": "link",
+      "startTime": 258.6,
+      "duration": 237.6,
+      "transferSize": 8821,
+      "encodedBodySize": 8521,
+      "decodedBodySize": 35495,
+      "responseStatus": 200
+    }
+  ],
+  "cdpRequests": [
+    {
+      "requestId": "4235BBBD499E019C8E0E11122C37BF0F",
+      "url": "http://127.0.0.1:8098/",
+      "method": "GET",
+      "resourceType": "Document",
+      "startTime": 2660.27308,
+      "status": 200,
+      "mimeType": "text/html",
+      "encodedDataLength": 5488,
+      "fromDiskCache": false,
+      "protocol": "http/1.0"
+    },
+    {
+      "requestId": "9647.2",
+      "url": "http://127.0.0.1:8098/js/main.bundle.js?v=3.4.96-d54306b6",
+      "method": "GET",
+      "resourceType": "Script",
+      "startTime": 2660.518349,
+      "status": 200,
+      "mimeType": "text/javascript",
+      "encodedDataLength": 182411,
+      "fromDiskCache": false,
+      "protocol": "http/1.0"
+    },
+    {
+      "requestId": "9647.3",
+      "url": "http://127.0.0.1:8098/css/style.min.css?v=3.4.96-d54306b6",
+      "method": "GET",
+      "resourceType": "Stylesheet",
+      "startTime": 2660.53109,
+      "status": 200,
+      "mimeType": "text/css",
+      "encodedDataLength": 8709,
+      "fromDiskCache": false,
+      "protocol": "http/1.0"
+    }
+  ]
+}

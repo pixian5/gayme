@@ -1,5 +1,5 @@
-// v3.4.94 首屏传输预算实测（Chromium / CDP，4G 节流，禁用 SW 与 HTTP 缓存）
-// 输出：qa-results/first-screen-3.4.94.json
+// v3.4.96 首屏传输预算实测（Chromium / CDP，4G 节流，禁用 SW 与 HTTP 缓存）
+// 输出：qa-results/first-screen-3.4.96.json
 // 只读测量，不改任何首屏资源。
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -67,7 +67,7 @@ await page.waitForFunction(() => {
   return !boot || boot.classList.contains("is-done");
 }, null, { timeout: 20_000 });
 await page.waitForSelector("#title-screen:not(.hidden)", { timeout: 20_000 });
-// 字体是首屏可见文本的一部分；等待字体就绪，超时也继续记录
+// v3.4.96：字体不在首屏加载；document.fonts.ready 正常立即返回。等待上限只防字体 CSS 迟到。
 await page.evaluate(() => Promise.race([
   document.fonts.ready,
   new Promise((resolve) => setTimeout(resolve, 12_000)),
@@ -138,7 +138,7 @@ const result = {
   cdpRequests: cdpRows,
 };
 
-await writeFile(join(OUT_DIR, "first-screen-3.4.94.json"), JSON.stringify(result, null, 2) + "\n", "utf8");
+await writeFile(join(OUT_DIR, "first-screen-3.4.96.json"), JSON.stringify(result, null, 2) + "\n", "utf8");
 await browser.close();
 console.log(JSON.stringify({
   summary: result.summary,

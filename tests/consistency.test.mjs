@@ -35,8 +35,8 @@ test("版本号在 VERSION / index.html / package.json 三处一致", () => {
   assert.equal(changelogHead[1], version, `更新日志首条 v${changelogHead[1]} 与 VERSION(${version}) 不一致——bump 后请在 GAME_CHANGELOG 追加`);
 });
 
-test("js 目录下所有源脚本都打进 vendor/app，engine.js 最后加载", () => {
-  // v3.4.95：首屏发 vendor + 1 个 app bundle；源文件不再逐个出现在 index 的 <script src>。
+test("js 目录下所有源脚本都打进 main bundle，engine.js 最后加载", () => {
+  // v3.4.96：首屏只发 1 个 main bundle（vendor + app）；源文件不再逐个出现在 index 的 <script src>。
   // 本地相对路径与 jsDelivr 绝对路径都归一化成 js/... 再比对。
   const normalize = (src) => {
     if (!src.startsWith("http")) return src;
@@ -54,7 +54,6 @@ test("js 目录下所有源脚本都打进 vendor/app，engine.js 最后加载",
   const lazyLoader = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
   const manifest = JSON.parse(fs.readFileSync(new URL("../js/build-manifest.json", import.meta.url), "utf8"));
   const packagedSources = new Set([
-    ...manifest.bundles.vendor.sources,
     ...manifest.bundles.app.flatMap(chunk => chunk.sourceFiles || []),
   ]);
   for (const file of rootFiles) {
@@ -64,15 +63,15 @@ test("js 目录下所有源脚本都打进 vendor/app，engine.js 最后加载",
     assert.ok(!loaded.includes(file), `${file} 不应首屏直接加载`);
     assert.ok(lazyLoader.includes(`"${file}"`), `${file} 不在 lazy-loader 清单`);
   }
-  assert.ok(loaded.includes("js/vendor.bundle.js"), "vendor bundle 未在 index 加载");
-  assert.ok(loaded.includes("js/app.bundle.js"), "app.bundle 未在 index 加载");
-  assert.equal(loaded[loaded.length - 1], "js/app.bundle.js", "engine.js 所在 app bundle 必须最后加载");
+  assert.ok(loaded.includes("js/main.bundle.js"), "main bundle 未在 index 加载");
+  assert.equal(loaded[loaded.length - 1], "js/main.bundle.js", "engine.js 所在 main bundle 必须最后加载");
   const appChunks = manifest.bundles.app;
-  assert.deepEqual(appChunks.map(chunk => chunk.file), ["js/app.bundle.js"], "v3.4.95 只允许一个 app bundle");
-  assert.ok(appChunks[0].sourceFiles.includes("js/games/lazy-loader.js"), "app bundle 缺少 lazy-loader");
-  assert.ok(appChunks[0].sourceFiles.includes("js/engine.js"), "app bundle 必须包含 engine.js");
+  assert.deepEqual(appChunks.map(chunk => chunk.file), ["js/main.bundle.js"], "v3.4.96 只允许一个 main bundle");
+  assert.ok(appChunks[0].sourceFiles.includes("js/games/lazy-loader.js"), "main bundle 缺少 lazy-loader");
+  assert.ok(appChunks[0].sourceFiles.includes("js/engine.js"), "main bundle 必须包含 engine.js");
+  assert.ok(appChunks[0].sourceFiles.includes("js/sw-register.js"), "main bundle 必须包含 sw-register.js");
   for (const chunk of appChunks) {
-    assert.ok(chunk.brBytes <= 120 * 1024, `${chunk.file} br 超过 120KB`);
+    assert.ok(chunk.brBytes <= 180 * 1024, `${chunk.file} br 超过 180KB`);
   }
 });
 

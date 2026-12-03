@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+const fontsCore = fs.readFileSync(new URL("../css/fonts-core.css", import.meta.url), "utf8");
 const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
 const script = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8");
 const minigames = fs.readFileSync(new URL("../js/minigames.js", import.meta.url), "utf8");
@@ -28,14 +29,13 @@ function cdnFixture({ assetBase }) {
   const jsDir = path.join(dir, "js");
   fs.mkdirSync(jsDir);
   fs.writeFileSync(path.join(dir, "VERSION"), "9.9.9\n");
-  const files = ["vendor.bundle.js", "app.chunk0.js", "app.chunk1.js", "app.chunk2.js"];
+  const files = ["main.bundle.js"];
   for (const [i, name] of files.entries()) fs.writeFileSync(path.join(jsDir, name), `// fixture ${i}\n`);
   const manifest = {
     version: "9.9.9",
     assetBase,
     bundles: {
-      vendor: { file: "js/vendor.bundle.js" },
-      app: files.slice(1).map((file) => ({ file: `js/${file}` })),
+      app: files.map((file) => ({ file: `js/${file}` })),
     },
   };
   fs.writeFileSync(path.join(jsDir, "build-manifest.json"), JSON.stringify(manifest, null, 2));
@@ -101,10 +101,12 @@ test("Service Worker 预缓存与页面版本化资源一一对应", () => {
   const entries = [...block.matchAll(/"([^"]+)"/g)].map(match => match[1]);
   // 相对路径与 jsDelivr 绝对路径都要能对上；保留完整 URL 与 PRECACHE 逐条比对。
   const pageAssets = [...html.matchAll(/(?:src|href)="([^"]*?(?:js|css)\/[^"]+?)\?v=[\d.]+/g)].map(match => match[1]);
-  // v3.4.95：CSS 内联，首屏 vendor + 1 个 app bundle（preload 与 script 各一次，共 4 处 ?v=）。
-  assert.ok(pageAssets.length >= 4, `页面版本化资源数量异常：${pageAssets.length}`);
-  assert.match(html, /id="app-css"/, "缺少内联 CSS");
-  assert.ok(!/<link[^>]+href="css\/style\.css/.test(html), "CSS 仍外链，未内联");
+  // v3.4.96：critical CSS 内联，完整 style.min.css 异步；首屏 1 个 main bundle。
+  assert.ok(pageAssets.length >= 3, `页面版本化资源数量异常：${pageAssets.length}`);
+  assert.ok(!html.includes('id="app-css"'), "不应再内联完整 app-css");
+  assert.match(html, /<link[^>]+href="css\/style\.min\.css[^"]*"[^>]*media="print"/, "完整 CSS 未异步加载");
+  const inlineCss = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].reduce((n, m) => n + Buffer.byteLength(m[1]), 0);
+  assert.ok(inlineCss <= 14 * 1024, `critical 内联 CSS 超过 14KB：${inlineCss}`);
   for (const asset of pageAssets) {
     const prefix = `${asset}?v=${version}`;
     assert.ok(
@@ -120,16 +122,16 @@ test("Service Worker 预缓存与页面版本化资源一一对应", () => {
 
 test("声明的中文字体有本地 @font-face 支撑", () => {
   // style.css 使用 "Noto Serif SC" 时，必须存在自托管字体，否则会静默回退到系统字体
-  assert.match(css, /font-family:\s*"Noto Serif SC"/);
+  assert.match(css, /Noto Serif SC/);
   for (const weight of ["400", "700"]) {
     assert.match(
-      css,
+      fontsCore,
       new RegExp(`@font-face\\s*\\{[^}]*font-family:\\s*"Noto Serif SC"[^}]*font-weight:\\s*${weight}[^}]*\\}`),
       `缺少 ${weight} 字重的 @font-face`,
     );
   }
-  assert.match(css, /@font-face\s*\{[^}]*fonts\/NotoSerifSC-Regular\.woff2/);
-  assert.match(css, /@font-face\s*\{[^}]*fonts\/NotoSerifSC-Bold\.woff2/);
+  assert.match(fontsCore, /@font-face\s*\{[^}]*fonts\/NotoSerifSC-Regular\.woff2/);
+  assert.match(fontsCore, /@font-face\s*\{[^}]*fonts\/NotoSerifSC-Bold\.woff2/);
 });
 
 test("基础控件具备可访问名称", () => {
@@ -468,7 +470,7 @@ test("持续集成跑的是全部测试套件（v3.4.56 契约）", () => {
   fs.writeFileSync(path.join(changedFixture.dir, "js", "cdn-release.json"), JSON.stringify({
     version: "9.9.9", commit: changedFixture.commit, bundleHash: changedFixture.bundleHash,
   }));
-  fs.appendFileSync(path.join(changedFixture.dir, "js", "app.chunk0.js"), "// changed\n");
+  fs.appendFileSync(path.join(changedFixture.dir, "js", "main.bundle.js"), "// changed\n");
   const changedRun = runCdnRelease(changedFixture);
   assert.equal(changedRun.status, 1, "chunk 改变但 commit 不变必须失败");
   assert.match(changedRun.stdout, /chunk 变了但 commit 未变/);
@@ -494,16 +496,16 @@ test("持续集成跑的是全部测试套件（v3.4.56 契约）", () => {
   const deployManifest = JSON.parse(fs.readFileSync(path.join(deployFixture.dir, "js", "build-manifest.json"), "utf8"));
   deployManifest.assetBase = `https://cdn.jsdelivr.net/gh/o/r@${deployFixture.commit}/`;
   const missingChunk = runDeployCds(deployFixture, { manifest: deployManifest });
-  assert.equal(missingChunk.status, 1, "缺少 chunk0 必须失败");
-  assert.match(missingChunk.stderr, /首页找不到 app\.bundle URL/);
+  assert.equal(missingChunk.status, 1, "缺少 main bundle 必须失败");
+  assert.match(missingChunk.stderr, /首页找不到 main bundle URL/);
   const mismatch = runDeployCds(deployFixture, {
     manifest: deployManifest,
-    page: `<script src="https://cdn.jsdelivr.net/gh/o/r@abcdef0/js/app.chunk0.js?v=9.9.9"></script>`,
+    page: `<script src="https://cdn.jsdelivr.net/gh/o/r@abcdef0/js/main.bundle.js?v=9.9.9"></script>`,
   });
-  assert.equal(mismatch.status, 1, "chunk0 commit 不一致必须失败");
-  assert.match(mismatch.stderr, /app\.bundle commit 与 manifest 不一致/);
+  assert.equal(mismatch.status, 1, "main commit 不一致必须失败");
+  assert.match(mismatch.stderr, /main bundle commit 与 manifest 不一致/);
   const noCommitManifest = { ...deployManifest, assetBase: "https://cdn.jsdelivr.net/gh/o/r@v9.9.9/" };
-  const noCommit = runDeployCds(deployFixture, { manifest: noCommitManifest, page: `<script src="js/app.chunk0.js?v=9.9.9"></script>` });
+  const noCommit = runDeployCds(deployFixture, { manifest: noCommitManifest, page: `<script src="js/main.bundle.js?v=9.9.9"></script>` });
   assert.equal(noCommit.status, 1, "manifest 无固定 commit 必须失败");
   assert.match(noCommit.stderr, /manifest 未使用固定 commit/);
 

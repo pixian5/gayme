@@ -104,6 +104,11 @@
       const path = t.getAttribute("data-mc");
       if (!path || t.dataset.mcTried) return;   // 只重试一次，防死循环
       t.dataset.mcTried = "1";
+      // v3.4.96：响应式 <picture> 失败时先移除 source，防止浏览器继续选中
+      // 未缓存的 AVIF/WebP 变体，再回退到 MediaCache 里的原图 blob。
+      if (t.parentElement && t.parentElement.tagName === "PICTURE") {
+        t.parentElement.querySelectorAll("source").forEach((s) => s.remove());
+      }
       cachedUrl(path).then((url) => {
         if (url && t.isConnected) t.src = url;
       });

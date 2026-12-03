@@ -1,0 +1,245 @@
+{
+  "version": "3.4.96",
+  "generatedAt": "2026-12-03T05:36:41.918Z",
+  "base": "http://127.0.0.1:8098/",
+  "conditions": {
+    "browser": "chromium",
+    "network": "4G (1.6Mbps/750Kbps, 150ms)",
+    "cpuThrottle": 4,
+    "runs": 3
+  },
+  "summary": {
+    "runs": 3,
+    "inpMaxMs": 528,
+    "longestLongTaskMs": 544,
+    "longTaskCountMax": 9,
+    "passLongTask200": false,
+    "passInp200": false
+  },
+  "runs": [
+    {
+      "run": 1,
+      "ms": 71451,
+      "url": "http://127.0.0.1:8098/",
+      "interactions": 5,
+      "inpMs": 528,
+      "p98Ms": 528,
+      "eventSamples": 15,
+      "longTaskCount": 9,
+      "longTaskTotalMs": 1585,
+      "longestLongTaskMs": 544,
+      "longTasksOver200": [
+        544,
+        420
+      ],
+      "topLongTasks": [
+        {
+          "start": 1595,
+          "duration": 544
+        },
+        {
+          "start": 3565,
+          "duration": 420
+        },
+        {
+          "start": 4056,
+          "duration": 185
+        },
+        {
+          "start": 23999,
+          "duration": 121
+        },
+        {
+          "start": 417,
+          "duration": 89
+        },
+        {
+          "start": 6406,
+          "duration": 63
+        },
+        {
+          "start": 2142,
+          "duration": 60
+        },
+        {
+          "start": 2217,
+          "duration": 52
+        }
+      ],
+      "clicked": [
+        "about",
+        "about-close",
+        "gallery",
+        "gallery-close",
+        "new-game",
+        "dialog-0",
+        "dialog-1",
+        "dialog-2",
+        "dialog-3",
+        "dialog-4",
+        "dialog-5",
+        "dialog-6",
+        "dialog-7",
+        "dialog-8",
+        "dialog-9",
+        "dialog-10",
+        "dialog-11",
+        "dialog-12",
+        "dialog-13",
+        "dialog-14",
+        "dialog-15",
+        "dialog-16",
+        "dialog-17"
+      ],
+      "errors": [],
+      "nav": {
+        "domContentLoaded": 2056.3000000000466,
+        "load": 2322.3000000000466,
+        "transferSize": 5595,
+        "encodedBodySize": 5295
+      }
+    },
+    {
+      "run": 2,
+      "ms": 70240,
+      "url": "http://127.0.0.1:8098/",
+      "interactions": 5,
+      "inpMs": 264,
+      "p98Ms": 264,
+      "eventSamples": 15,
+      "longTaskCount": 6,
+      "longTaskTotalMs": 893,
+      "longestLongTaskMs": 271,
+      "longTasksOver200": [
+        271
+      ],
+      "topLongTasks": [
+        {
+          "start": 1349,
+          "duration": 271
+        },
+        {
+          "start": 2960,
+          "duration": 177
+        },
+        {
+          "start": 275,
+          "duration": 125
+        },
+        {
+          "start": 23146,
+          "duration": 125
+        },
+        {
+          "start": 3178,
+          "duration": 98
+        },
+        {
+          "start": 3372,
+          "duration": 97
+        }
+      ],
+      "clicked": [
+        "about",
+        "about-close",
+        "gallery",
+        "gallery-close",
+        "new-game",
+        "dialog-0",
+        "dialog-1",
+        "dialog-2",
+        "dialog-3",
+        "dialog-4",
+        "dialog-5",
+        "dialog-6",
+        "dialog-7",
+        "dialog-8",
+        "dialog-9",
+        "dialog-10",
+        "dialog-11",
+        "dialog-12",
+        "dialog-13",
+        "dialog-14",
+        "dialog-15",
+        "dialog-16",
+        "dialog-17"
+      ],
+      "errors": [],
+      "nav": {
+        "domContentLoaded": 1565.1999999999534,
+        "load": 1698.3999999999069,
+        "transferSize": 5595,
+        "encodedBodySize": 5295
+      }
+    },
+    {
+      "run": 3,
+      "ms": 70177,
+      "url": "http://127.0.0.1:8098/",
+      "interactions": 5,
+      "inpMs": 288,
+      "p98Ms": 288,
+      "eventSamples": 15,
+      "longTaskCount": 5,
+      "longTaskTotalMs": 836,
+      "longestLongTaskMs": 285,
+      "longTasksOver200": [
+        285
+      ],
+      "topLongTasks": [
+        {
+          "start": 1357,
+          "duration": 285
+        },
+        {
+          "start": 3029,
+          "duration": 183
+        },
+        {
+          "start": 267,
+          "duration": 139
+        },
+        {
+          "start": 23310,
+          "duration": 121
+        },
+        {
+          "start": 3241,
+          "duration": 108
+        }
+      ],
+      "clicked": [
+        "about",
+        "about-close",
+        "gallery",
+        "gallery-close",
+        "new-game",
+        "dialog-0",
+        "dialog-1",
+        "dialog-2",
+        "dialog-3",
+        "dialog-4",
+        "dialog-5",
+        "dialog-6",
+        "dialog-7",
+        "dialog-8",
+        "dialog-9",
+        "dialog-10",
+        "dialog-11",
+        "dialog-12",
+        "dialog-13",
+        "dialog-14",
+        "dialog-15",
+        "dialog-16",
+        "dialog-17"
+      ],
+      "errors": [],
+      "nav": {
+        "domContentLoaded": 1582.2999999998137,
+        "load": 1688.8999999999069,
+        "transferSize": 5595,
+        "encodedBodySize": 5295
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@ chunk，而 manifest 看起来“版本已升”。本脚本把这件事变成�
 
 1. assetBase 必须带 7–40 位十六进制 commit，禁止 `@vX.Y.Z` / 分支名；
 2. commit 必须存在且是 HEAD 的祖先（防止写了未来/不存在的提交）；
-3. manifest 列出的全部 bundle（vendor + app）必须与 commit 中的同名文件逐字节一致；
+3. manifest 列出的全部 bundle（v3.4.96 起为单个 main）必须与 commit 中的同名文件逐字节一致；
 4. 与 js/cdn-release.json 的上次发布记录对比：
    - chunk 变了但 commit 没变 → 失败（典型“只移 tag”）；
    - 版本号变了但 commit 没变 → 失败；
@@ -43,8 +43,11 @@ def sha256(data):
 
 
 def bundle_files(manifest):
-    files = [manifest["bundles"]["vendor"]["file"]]
-    files.extend(chunk["file"] for chunk in manifest["bundles"]["app"])
+    # v3.4.96：vendor 已并入 main bundle；兼容旧 manifest 的 vendor/app 结构。
+    files = []
+    if manifest.get("bundles", {}).get("vendor"):
+        files.append(manifest["bundles"]["vendor"]["file"])
+    files.extend(chunk["file"] for chunk in manifest.get("bundles", {}).get("app", []))
     return files
 
 

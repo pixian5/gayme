@@ -37,17 +37,17 @@ if [ -n "$PAGE_FILE" ]; then
 else
   curl -sS --max-time 20 "$URL/?cds=$(date +%s)" -o "$TMP" || true
 fi
-CHUNK0_URL=$(grep -oE '(https://[^" ]+/js/app\.chunk0\.js|js/app\.chunk0\.js)\?v=[^" ]+' "$TMP" | head -1 || true)
+CHUNK0_URL=$(grep -oE '(https://[^" ]+/js/(main|app)\.bundle\.js|js/(main|app)\.bundle\.js)\?v=[^" ]+' "$TMP" | head -1 || true)
 if [ -n "$CHUNK0_URL" ]; then
-  ok "首页存在 app.bundle URL"
+  ok "首页存在 main bundle URL"
 else
-  bad "首页找不到 app.bundle URL"
+  bad "首页找不到 main bundle URL"
 fi
-PAGE_COMMIT=$(printf '%s' "$CHUNK0_URL" | sed -n 's/.*@\([0-9a-f]\{7,40\}\)\/js\/app\.chunk0\.js.*/\1/p')
+PAGE_COMMIT=$(printf '%s' "$CHUNK0_URL" | sed -n 's/.*@\([0-9a-f]\{7,40\}\)\/js\/\(main\|app\)\.bundle\.js.*/\1/p')
 if [ -n "$MANIFEST_COMMIT" ] && [ "$PAGE_COMMIT" = "$MANIFEST_COMMIT" ]; then
-  ok "app.bundle commit 与 manifest 一致"
+  ok "main bundle commit 与 manifest 一致"
 else
-  bad "app.bundle commit 与 manifest 不一致" "页面=${PAGE_COMMIT:-无} manifest=${MANIFEST_COMMIT:-无}"
+  bad "main bundle commit 与 manifest 不一致" "页面=${PAGE_COMMIT:-无} manifest=${MANIFEST_COMMIT:-无}"
 fi
 echo "    CDS_CHECK ${PASS}/${TOTAL}"
 [ "$PASS" -eq "$TOTAL" ]

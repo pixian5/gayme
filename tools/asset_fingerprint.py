@@ -77,10 +77,10 @@ def main():
         lambda m: f'"{m.group(1)}?v={suffix}"',
         sw,
     )
-    # v3.4.95：字体分片 CSS 由 sw-register.js 在首次交互时用 `?v=<VERSION>` 插入，
+    # v3.4.96：fonts-core / fonts-extra 由 sw-register.js 用 `?v=<VERSION>` 插入，
     # 必须与 SW PRECACHE 完全一致；这里把刚写上的内容指纹还原为纯版本号。
     sw = re.sub(
-        r'(css/fonts-extra\.css\?v=)\d+\.\d+\.\d+(?:-[0-9a-f]{8})?',
+        r'(css/fonts-(?:core|extra)\.css\?v=)\d+\.\d+\.\d+(?:-[0-9a-f]{8})?',
         rf"\g<1>{VERSION}",
         sw,
     )

@@ -28,12 +28,24 @@
     }
     return out;
   };
-  // v3.4.95：首屏只内联 Regular 核心片；正文分片字体 CSS 延迟到首次交互再插入。
-  // 这样首屏不请求 6 个正文分片，但玩家点击「开始/继续/读档」前一定已开始加载。
+  // v3.4.96：核心字体与正文分片都不进首屏；首次交互或 8 秒 idle 后再插入。
+  // 这样首屏只有 HTML + main bundle + 异步 style.css 三个请求；标题页先用系统宋体。
+  let __fontCoreLoading = false;
+  function loadCoreFont() {
+    if (__fontCoreLoading) return;
+    __fontCoreLoading = true;
+    const version = document.querySelector('meta[name="gayme-version"]')?.content || "";
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.id = "font-core-css";
+    link.href = "css/fonts-core.css" + (version ? `?v=${version}` : "");
+    document.head.appendChild(link);
+  }
   let __fontSlicesLoading = false;
   function loadFontSlices() {
     if (__fontSlicesLoading) return;
     __fontSlicesLoading = true;
+    loadCoreFont();
     const version = document.querySelector('meta[name="gayme-version"]')?.content || "";
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -41,9 +53,24 @@
     link.href = "css/fonts-extra.css" + (version ? `?v=${version}` : "");
     document.head.appendChild(link);
   }
+  window.__gaymeLoadCoreFont = loadCoreFont;
   window.__gaymeLoadFontSlices = loadFontSlices;
   document.addEventListener("pointerdown", loadFontSlices, { once: true, passive: true });
   document.addEventListener("keydown", loadFontSlices, { once: true });
+  // 不交互的读者：8 秒后再补核心字体，保证不会永远停在系统宋体；正文分片仍等交互。
+  setTimeout(loadCoreFont, 8000);
+
+  // v3.4.96：完整 style.css 以 media="print" 非阻塞加载；defer 脚本执行时切回 all。
+  // 不用 onload= 内联事件，避免触发 CSP script-src。critical CSS 已在 HTML 内联。
+  function activateAppCss() {
+    const link = document.querySelector('link[data-async-css]');
+    if (link && link.media !== "all") link.media = "all";
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", activateAppCss, { once: true });
+  } else {
+    activateAppCss();
+  }
   window.__gaymeMark("boot");
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => window.__gaymeMark("dcl"), { once: true });

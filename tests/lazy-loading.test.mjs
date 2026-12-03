@@ -37,9 +37,9 @@ test("玩法按需加载清单与首屏资源契约", () => {
     assert.ok(!index.includes(`js/games/${name}.js?v=`), `index 仍在首屏加载 ${name}.js`);
   }
   assert.ok(!index.includes("css/games.css"), "index 仍在首屏加载 games.css");
-  // v3.4.95：lazy-loader 已打进唯一 app.bundle.js，不再作为独立首屏 script。
+  // v3.4.96：lazy-loader 已打进唯一 main.bundle.js，不再作为独立首屏 script。
   const manifest = JSON.parse(read("js/build-manifest.json"));
-  assert.ok(index.includes("js/app.bundle.js?v="), "index 缺少 app.bundle");
+  assert.ok(index.includes("js/main.bundle.js?v="), "index 缺少 main bundle");
   assert.ok(
     manifest.bundles.app.some((chunk) => chunk.sourceFiles?.includes("js/games/lazy-loader.js")),
     "app bundle 缺少 lazy-loader",
@@ -49,7 +49,7 @@ test("玩法按需加载清单与首屏资源契约", () => {
   const block = sw.split("const PRECACHE = [")[1].split("];")[0];
   const entries = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
   for (const asset of [
-    "js/app.bundle.js",
+    "js/main.bundle.js",
     "css/games.css", "css/fonts-extra.css", ...gameFiles.map((n) => `js/games/${n}.js`),
   ]) {
     const prefix = `${asset}?v=${version}`;

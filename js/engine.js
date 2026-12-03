@@ -257,6 +257,10 @@
    v3.4.93：离线与 SW 更新链路——新 SW 安装后停在 waiting，页面提示后再 skipWaiting，
            控制器切换完成才刷新；旧核心缓存与旧 chunk 随 activate 清理；静态资源 404/5xx
            按路径回退缓存，导航断网无缓存时返回可见离线页；懒加载器记录 CSP 拦截的具体指令
+   v3.4.96：首屏预算与流畅度——critical CSS 只保留 boot/标题页内联（≤14KB），完整
+           style.min.css 以 media=print 非阻塞加载；vendor+app 合并为单 main.bundle.js，
+           首屏目标 3 请求/≤200KB；核心字体移出首屏（首次交互或 8 秒后加载）；
+           CG/立绘新增 AVIF + 480/800/1600（立绘 384/768/1536）响应式变体，按视口选档。
    v3.4.95：首屏字体预算——Regular 拆为 110KB 核心片 + 6 个正文分片（每个 ≤120KB，
            首次交互后才插入分片 CSS 并按 unicode-range 取用）；Bold 移出 SW 预热、保持
            font-display: swap；app 三 chunk 合并为单 app.bundle.js，首屏目标 4 请求。
@@ -381,11 +385,12 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.95";
+  const GAME_VERSION = "3.4.96";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
-    { ver: "3.4.95", note: "首屏字体预算：Regular 拆为 110KB 核心片 + 6 个正文分片（单片 ≤120KB，首次交互后按需加载）；Bold 仅非首屏、移出 SW 预热；app 三 chunk 合并为单 bundle，首屏 4 请求/≤300KB；verify 20/20、npm 77/77 回归" },
+    { ver: "3.4.96", note: "首屏预算与流畅度：critical CSS 内联 ≤14KB，完整 style.min.css 异步；vendor+app 合并单 main bundle；核心字体移出首屏；首屏 3 请求/≤200KB；CG/立绘接 AVIF/响应式变体；INP 长任务实测；verify 20/20、npm 77/77、INSTALL-VERIFY 24/24+5/5" },
+    { ver: "3.4.95", note: "首屏字体预算：Regular 拆为 55KB 核心片 + 7 个正文分片（单片 ≤120KB，首次交互后按需加载）；Bold 仅非首屏、移出 SW 预热；app 三 chunk 合并为单 bundle，首屏 4 请求/≤300KB；verify 20/20、npm 77/77 回归" },
     { ver: "3.4.94", note: "PWA 安装与可访问性：manifest 补 192/512 maskable 与 new/continue/load 三条快捷方式；iOS 180 图标 + 24 张启动图；17 条玩法路由补焦点顺序与角色标签，Esc 关闭玩法/小游戏/CG/通用浮层，正文小字对比度提升，系统减动效全页关闭动画；4G 首屏 ≤5s、JS heap ≤120MB、Lighthouse PWA/a11y ≥90（不改默认源、无剧情改动）" },
     { ver: "3.4.93", note: "离线与 SW 更新收口：新 SW 停在 waiting，由页面提示后发 SKIP_WAITING，控制器接管后再刷新；旧核心缓存与旧 chunk 清理；静态资源 404/5xx 按路径回退缓存，导航断网无缓存返回可见离线页；懒加载记录 CSP 拦截的具体指令（不改默认源、无玩法改动）" },
     { ver: "3.4.92", note: "页面内安全兜底：meta CSP 固定六条核心指令并注明 frame-ancestors 只能走响应头；4 个外链 JS 全部加 sha384 SRI 与 crossorigin，integrity.json 由 gen_sri 落盘；check_headers 增 SRI/CSP 校验，负例 18 项（不改默认源、无玩法改动）" },
@@ -635,7 +640,7 @@
       if (c.dim) div.classList.add("dim");
       // v3.4.0 位图优先：assets/portraits/<id>.webp 存在则用 <img>，缺失回退内联 SVG
       if (PORTRAIT_BITMAPS.has(c.id)) {
-        div.innerHTML = `<img src="assets/portraits/${c.id}.webp?v=3.4.73" alt="" class="portrait-img" draggable="false">`;
+        div.innerHTML = `<picture class="portrait-picture"><source type="image/avif" srcset="assets/portraits/${c.id}-237.avif?v=3.4.73 237w, assets/portraits/${c.id}-356.avif?v=3.4.73 356w, assets/portraits/${c.id}-475.avif?v=3.4.73 475w" sizes="(max-width: 700px) 72vw, 420px"><source type="image/webp" srcset="assets/portraits/${c.id}-237.webp?v=3.4.73 237w, assets/portraits/${c.id}-356.webp?v=3.4.73 356w, assets/portraits/${c.id}.webp?v=3.4.73 475w" sizes="(max-width: 700px) 72vw, 420px"><img src="assets/portraits/${c.id}.webp?v=3.4.73" alt="" class="portrait-img" draggable="false"></picture>`;
         // 离线/素材缺失时回退内联 SVG，避免角色区域空白
         // v3.4.41：先试页面侧媒体缓存（离线已预热时立绘位图直接可用），缓存也没有才回退 SVG
         const portraitImg = div.querySelector("img");
@@ -650,8 +655,10 @@
             const path = "assets/portraits/" + c.id + ".webp?v=3.4.73";
             const tryCache = window.MediaCache ? MediaCache.cachedUrl(path) : Promise.resolve(null);
             tryCache.then((url) => {
-              if (url) portraitImg.src = url;
-              else div.innerHTML = PORTRAITS[c.id] || "";
+              if (url) {
+                portraitImg.closest("picture")?.querySelectorAll("source").forEach((s) => s.remove());
+                portraitImg.src = url;
+              } else div.innerHTML = PORTRAITS[c.id] || "";
             });
           }, { once: true });
         }
@@ -1717,10 +1724,18 @@
 
   /* ============ CG 图鉴 ============ */
   // v3.3.16：CG 支持位图（cg.img 优先），未提供时仍用内联 SVG；alt 取标题便于无障碍
-  function cgArt(cg) {
-    return cg.img
-      ? `<img src="${cg.img}" data-mc="${cg.img}" alt="${escapeHtml(cg.title)}" loading="lazy">`
-      : cg.svg;
+  function cgArt(cg, mode = "card") {
+    if (!cg.img) return cg.svg;
+    const match = cg.img.match(/^(.*)\.webp(\?.*)?$/);
+    const query = match ? (match[2] || "") : "";
+    const base = match ? match[1] : cg.img.replace(/\.webp.*$/, "");
+    const widths = [480, 800, 1600];
+    const avif = widths.map((w) => `${base}-${w}.avif${query} ${w}w`).join(", ");
+    const webp = [...widths.map((w) => `${base}-${w}.webp${query} ${w}w`), `${cg.img} 1600w`].join(", ");
+    const sizes = mode === "viewer"
+      ? "(max-width: 700px) 94vw, 900px"
+      : "(max-width: 700px) 46vw, 300px";
+    return `<picture class="cg-picture"><source type="image/avif" srcset="${avif}" sizes="${sizes}"><source type="image/webp" srcset="${webp}" sizes="${sizes}"><img src="${cg.img}" data-mc="${cg.img}" alt="${escapeHtml(cg.title)}" loading="lazy" decoding="async" sizes="${sizes}"></picture>`;
   }
 
   // v3.3.11：CG 大图查看器（放大已解锁 CG，方向键切换、Esc 关闭）
@@ -1753,7 +1768,7 @@
     const titleEl = layer.querySelector(".cg-viewer-title");
     const show = () => {
       const cg = unlocked[idx];
-      art.innerHTML = cgArt(cg);
+      art.innerHTML = cgArt(cg, "viewer");
       // v3.4.36 P7：位图加载占位——大图首次拉取可达数秒，此前全程黑屏像"点开是坏的"；
       // spinner 挂在 art 上，img onload/onerror 后移除（svg 型 CG 无 img，不受影响）
       const img = art.querySelector("img");
