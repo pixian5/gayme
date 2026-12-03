@@ -12,6 +12,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -87,6 +88,11 @@ const ROUTES = [
 ];
 
 const { chromium } = await import("playwright");
+// 本机 Playwright 包与预装浏览器 revision 不一致时允许显式指定；CI 不传走默认。
+const LOCAL_CHROMIUM = process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
+  "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
+].find((p) => existsSync(p));
+
 
 async function startSite() {
   const server = createServer(async (req, res) => {
@@ -161,7 +167,7 @@ async function openApp(browser) {
 
 test("SRI + CSP：17 条玩法路由全部可懒加载", async () => {
   const site = await startSite();
-  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  const browser = await chromium.launch({ ...(LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {}), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   const { context, page, errors } = await openApp(browser);
   const chunkResponses = new Map();
   page.on("response", (response) => {
@@ -182,7 +188,8 @@ test("SRI + CSP：17 条玩法路由全部可懒加载", async () => {
       const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "";
       // 只校验 HTML 里静态声明的主包；story/post 是运行时按需注入（data-sakura-*），
       // 不应算进“静态外链唯一”。动态 chunk 由后面的懒加载断言单独覆盖。
-      const isRuntimeChunk = (el) => el.dataset.sakuraStory !== undefined || el.dataset.sakuraPost !== undefined;
+      const isRuntimeChunk = (el) => ["sakuraStory", "sakuraPost", "sakuraRoute", "accountUi"]
+        .some((key) => el.dataset[key] !== undefined);
       const external = [...document.querySelectorAll('script[src], link[rel="preload"][as="script"]')]
         .filter((el) => !isRuntimeChunk(el))
         .filter((el) => /^https:\/\/cdn\.jsdelivr\.net\//.test(el.src || el.href || ""));
@@ -260,7 +267,7 @@ test("SRI + CSP：17 条玩法路由全部可懒加载", async () => {
 
 test("CSP 负例：被拦截资源必须失败并报具体指令", async () => {
   const site = await startSite();
-  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  const browser = await chromium.launch({ ...(LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {}), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   const { context, page } = await openApp(browser);
   try {
     await page.goto(site.base, { waitUntil: "domcontentloaded" });
@@ -303,7 +310,7 @@ test("CSP 负例：被拦截资源必须失败并报具体指令", async () => {
 
 test("CSP 负例：懒加载 chunk 被 script-src 拦截并报具体指令", async () => {
   const site = await startSite();
-  const browser = await chromium.launch({ headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+  const browser = await chromium.launch({ ...(LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {}), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
   const { context, page } = await openApp(browser);
   const consoleErrors = [];
   page.on("console", (message) => {
