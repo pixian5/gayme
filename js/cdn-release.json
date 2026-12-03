@@ -1,6 +1,6 @@
 {
   "version": "3.4.95",
-  "commit": "a362566",
+  "commit": "6d1190c",
   "bundleHash": "8d40af7e8b3b3670cfe69468fe41013c840a2517a0fb3c90f514d1dac9cbe54a",
-  "note": "v3.4.95 发布：Regular 110KB 核心片 + 6 个正文分片（单片≤120KB）；Bold 移出预热；app 单包，首屏 4 请求；CDN 固定 @a362566"
+  "note": "v3.4.95 发布：Regular 核心 55KB（标题/启动屏）+ 7 个正文分片（单片≤120KB，3500 常用字全覆盖）；Bold 移出预热；app 单包，首屏 4 请求"
 }

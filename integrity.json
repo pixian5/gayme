@@ -2,5 +2,18 @@
   "version": "3.4.95",
   "algorithm": "sha384",
   "generatedBy": "tools/gen_sri.mjs",
-  "assets": []
+  "assets": [
+    {
+      "file": "js/app.bundle.js",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/app.bundle.js?v=3.4.95-caa5afcf",
+      "integrity": "sha384-FUgXAHes9oSbLnG8CniL1b6rC7xjlRXWR04hCdhq0V5RgO0XqbzbJm1VUSRb/lZ9",
+      "bytes": 455864
+    },
+    {
+      "file": "js/vendor.bundle.js",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/vendor.bundle.js?v=3.4.95-caa5afcf",
+      "integrity": "sha384-V61JJwDZX9QjCPzZngJKWjFEuc8eHylDpKat5WHFlhxjDmgQkyYeAGxawysWfTcf",
+      "bytes": 151158
+    }
+  ]
 }
