@@ -1,0 +1,65 @@
+name: soak
+
+# 长稳不进每次 push：只手动触发或每晚 18:10 UTC（北京时间 02:10）跑。
+# 30 分钟连续交互 + 6 分钟 2MB 泄漏负例；阈值由 tools/soak_30m.mjs 固化。
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "10 18 * * *"
+
+jobs:
+  soak:
+    name: 30 分钟长稳 + 2MB 泄漏负例
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: 安装 Chromium
+        run: npx playwright install --with-deps chromium
+      - name: 构建相对路径产物
+        run: |
+          python3 -m pip install --quiet brotli || python3 -m pip install --quiet --break-system-packages brotli
+          python3 tools/build_bundles.py
+      - name: 启动本地静态站点 8098
+        run: |
+          python3 -m http.server 8098 > /tmp/http.log 2>&1 &
+          echo $! > /tmp/http.pid
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8098/ >/dev/null; then break; fi
+            sleep 1
+          done
+      - name: 30 分钟长稳（heap 峰值 ≤6MB / 增长 ≤1MB / INP ≤100ms）
+        env:
+          GAYME_BASE: http://127.0.0.1:8098/
+          SOAK_MINUTES: '30'
+          SOAK_CPU: '4'
+          SOAK_WARMUP: '1'
+          OUT: qa-results/soak-ci-cpu4.json
+        run: node tools/soak_30m.mjs
+      - name: 负例：保留 2MB 必须非 0
+        run: |
+          set +e
+          GAYME_BASE=http://127.0.0.1:8098/ SOAK_MINUTES=6 SOAK_CPU=4 SOAK_WARMUP=1 \
+            SOAK_LEAK_MB=2 OUT=/tmp/soak-negative.json \
+            node tools/soak_30m.mjs > /tmp/soak-negative.log 2>&1
+          code=$?
+          cat /tmp/soak-negative.log
+          echo "SOAK_NEGATIVE_EXIT=$code"
+          test "$code" -ne 0
+      - name: 上传长稳结果与负例日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soak-ci
+          path: |
+            qa-results/soak-ci-cpu4.json
+            /tmp/soak-negative.json
+            /tmp/soak-negative.log
+          if-no-files-found: warn

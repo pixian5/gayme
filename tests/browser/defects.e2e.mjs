@@ -4,6 +4,7 @@
    覆盖：线索挂载 / 合成词 XSS / 收件箱注入 / 导出会话 / 导入切换 /
         非法备份拒绝 / 音量滑杆 / 温度跳过 / 多标签 / 离线 / 收件箱校验。 */
 import { createServer } from "node:http";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -33,16 +34,20 @@ await new Promise((r) => server.listen(PORT, r));
 const URL = `http://127.0.0.1:${PORT}`;
 
 const { chromium } = await import("playwright");
+// 本机 Playwright 包与预装浏览器 revision 不一致时允许显式指定；CI 不传走默认。
+const LOCAL_CHROMIUM = process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
+  "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
+].find((p) => existsSync(p));
 let browser = null;
 
 test.after(async () => {
   try { await browser?.close(); } catch { /* 已关闭则忽略 */ }
-  await new Promise((r) => server.close(r));
   server.closeAllConnections?.();
+  await new Promise((r) => server.close(r));
 });
 
 test.before(async () => {
-  browser = await chromium.launch({ args: [
+  browser = await chromium.launch({ ...(LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {}), args: [
     "--no-sandbox",
     "--autoplay-policy=no-user-gesture-required",
     "--disable-background-timer-throttling",
@@ -182,7 +187,10 @@ test("缺陷回归（串行）", async () => {
     });
     await page.evaluate(`(() => {
       Saves.updateSetting('bgm', true); Saves.updateSetting('bgmVolume', 0.4);
-      window.__game.newGame(); const __tb = document.querySelector('#tutorial-layer .tutorial-ok'); if (__tb) __tb.click();
+      // v3.5.1：新游戏会异步弹教程层；慢 runner 上它晚于 newGame 出现，
+      // 会挡住后面的设置按钮。测试先标记教程已看，不依赖竞态点击。
+      Saves.setFlag('tutorialSeen', true);
+      window.__game.newGame();
     })()`);
     await page.mouse.click(20, 20);
     await page.waitForTimeout(2200);

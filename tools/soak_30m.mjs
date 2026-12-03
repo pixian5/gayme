@@ -2,7 +2,8 @@
    循环：标题页 → 关于/CG 图鉴/结局图鉴开合 → 新游戏推进 → 游戏内 CG 图鉴 → 滚动
          → 返回标题，重复；不刷新页面，才能暴露堆/监听器泄漏。
    每 5 分钟记录 JSHeapUsedSize、DOMNodes、JSEventListeners 与本段 INP 最大值。
-   门限：任一 5 分钟段 INP >150ms 失败；末次 heap 比第 5 分钟基线增长 >20MB 视为疑似泄漏。
+   门限（v3.5.1）：heap 峰值 ≤6MB、末次比第 5 分钟增长 ≤1MB、任一段 INP ≤100ms；
+   任一越界即 exit 1。
    用法：SOAK_MINUTES=30 node tools/soak_30m.mjs
 */
 import { chromium } from "playwright";
@@ -19,6 +20,12 @@ const CPU = Number(process.env.SOAK_CPU || 4);
 // 预热轮不计入 30 分钟：先把 post/about/story 模块编译、首开浮层与首局都跑一遍，
 // 长稳只测稳态累积；冷启动首开必须单独报告，不能混进“稳定态无回退”的结论。
 const WARMUP = Number(process.env.SOAK_WARMUP || 0);
+// v3.5.1 固化门限：峰值、增长、INP 都可被环境变量覆盖，但默认值按 3.5.0 实测收紧。
+const MAX_HEAP_MB = Number(process.env.SOAK_MAX_HEAP_MB || 6);
+const MAX_GROWTH_MB = Number(process.env.SOAK_MAX_GROWTH_MB || 1);
+const MAX_INP_MS = Number(process.env.SOAK_MAX_INP_MS || 100);
+// 负例：在 checkpoint 0 之后保留指定 MB 的 JS 对象，模拟真实泄漏；必须触发 exit 1。
+const LEAK_MB = Number(process.env.SOAK_LEAK_MB || 0);
 const OUT = process.env.OUT || join(ROOT, "qa-results", `soak-${VERSION}-cpu${CPU}.json`);
 const CHROMIUM = process.env.GAYME_CHROMIUM || [
   "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
@@ -191,6 +198,13 @@ async function checkpoint(forceMin = null) {
 }
 
 await checkpoint(0);
+if (LEAK_MB > 0) {
+  await page.evaluate((mb) => {
+    // 每个元素约 1KB 的字符串，保留在 window 上，GC 不会回收；用于验证门禁不是摆设。
+    window.__soakLeak = Array.from({ length: mb * 1024 }, () => "x".repeat(1024));
+  }, LEAK_MB);
+  await page.waitForTimeout(300);
+}
 while (Date.now() - started < MINUTES * 60000) {
   await cycle().catch(() => {});
   const elapsedMin = (Date.now() - started) / 60000;
@@ -206,8 +220,9 @@ const heapFinal = checkpoints.at(-1).heapMB;
 const heapGrowth = +(heapFinal - heapFive).toFixed(1);
 const maxIntervalInp = Math.max(...checkpoints.map((c) => c.intervalInpMs));
 const maxCumulativeInp = Math.max(...checkpoints.map((c) => c.cumulativeInpMs));
-const inpPass = maxIntervalInp <= 150 && maxCumulativeInp <= 150;
-const leakPass = heapGrowth <= 20;
+const inpPass = maxIntervalInp <= MAX_INP_MS && maxCumulativeInp <= MAX_INP_MS;
+const leakPass = heapGrowth <= MAX_GROWTH_MB;
+const peakPass = mb(peakHeap) <= MAX_HEAP_MB;
 const payload = {
   version: VERSION, base: BASE, minutes: MINUTES, cpuThrottle: CPU, cycles,
   checkpoints,
@@ -215,8 +230,10 @@ const payload = {
   heapAt5MinMB: heapFive, heapFinalMB: heapFinal, heapGrowthMB: heapGrowth,
   maxIntervalInpMs: Math.round(maxIntervalInp),
   maxCumulativeInpMs: Math.round(maxCumulativeInp),
-  inpPass150: inpPass, leakPass20MB: leakPass,
-  pass: inpPass && leakPass && errors.length === 0,
+  thresholds: { peakHeapMB: MAX_HEAP_MB, heapGrowthMB: MAX_GROWTH_MB, inpMs: MAX_INP_MS },
+  leakSimulatedMB: LEAK_MB,
+  inpPass100: inpPass, leakPass1MB: leakPass, peakPass6MB: peakPass,
+  pass: inpPass && leakPass && peakPass && errors.length === 0,
   errors: errors.slice(0, 20),
 };
 await mkdir(dirname(OUT), { recursive: true });

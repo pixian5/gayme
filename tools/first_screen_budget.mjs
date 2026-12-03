@@ -4,14 +4,20 @@
 // 只读测量，不改任何首屏资源。
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { existsSync } from "node:fs";
 import { chromium } from "playwright";
 
 const BASE = process.env.GAYME_BASE || "http://127.0.0.1:8099/";
 const OUT_DIR = join(process.cwd(), "qa-results");
 await mkdir(OUT_DIR, { recursive: true });
 
+// 本机 Playwright 包与预装浏览器 revision 不一致时允许显式指定；CI 不传走默认。
+const CHROMIUM = process.env.GAYME_CHROMIUM || process.env.CHROME_PATH || [
+  "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
+].find((p) => existsSync(p));
 const browser = await chromium.launch({
   headless: true,
+  ...(CHROMIUM ? { executablePath: CHROMIUM } : {}),
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const context = await browser.newContext({
@@ -102,6 +108,7 @@ const perf = await page.evaluate(() => {
     } : null,
     resources: res,
     fonts: [...document.fonts].map((f) => ({ family: f.family, weight: f.weight, status: f.status })),
+    marks: window.__gaymePerfMarks ? window.__gaymePerfMarks() : null,
     titleVisible: !document.getElementById("title-screen")?.classList.contains("hidden"),
     version: document.querySelector('meta[name="gayme-version"]')?.content || "",
   };
@@ -112,10 +119,13 @@ const cdpRows = [...requests.values()]
   .filter((row) => row.url.startsWith(BASE) || row.url.includes("cdn.jsdelivr.net"))
   .map((row) => ({ ...row }));
 
-// v3.4.97：只统计 loadEventEnd 之前发起的资源；load 后的 idle 预取单独列出，避免把懒加载算进首屏。
+// v3.5.0：首屏右边界改用 gayme:first-screen-js（main 执行完、标题页首帧可点）。
+// 线上慢网络下 loadEventEnd 会等到 post/about 懒加载（4G 下 +40KB），把首屏从 3 请求
+// 误算成 5 请求；post/about 在 first-screen-js 之后才发起，必须单列 after，不能混入首屏。
+const firstScreenJsEnd = Number(perf.marks?.["first-screen-js"]) || 0;
+const windowEnd = firstScreenJsEnd || perf.navigation?.loadEventEnd || 0;
 const firstScreenResources = perf.resources.filter((row) => {
-  const loadEnd = perf.navigation?.loadEventEnd || 0;
-  return loadEnd > 0 && row.startTime <= loadEnd + 1;
+  return windowEnd > 0 && row.startTime <= windowEnd + 1;
 });
 const afterLoadResources = perf.resources.filter((row) => !firstScreenResources.includes(row));
 const pageBytes = (perf.navigation?.transferSize || 0)
@@ -133,7 +143,7 @@ const result = {
     network: "4G / RTT 150ms / down 1.6Mbps / up 750kbps",
     viewport: "1280x800 @1x",
     elapsedMs: Date.now() - startedAt,
-    firstScreenWindow: "navigationStart..loadEventEnd",
+    firstScreenWindow: firstScreenJsEnd ? "navigationStart..gayme:first-screen-js" : "navigationStart..loadEventEnd",
   },
   summary: {
     requestCount: (perf.navigation ? 1 : 0) + firstScreenResources.length,
