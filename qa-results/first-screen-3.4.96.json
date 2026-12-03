@@ -1,26 +1,26 @@
 {
-  "generatedAt": "2026-12-03T05:59:50.351Z",
-  "base": "http://127.0.0.1:8098/",
+  "generatedAt": "2026-12-03T06:07:28.573Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
   "conditions": {
     "browser": "Chromium (Playwright)",
     "serviceWorkers": "block",
     "cache": "disabled",
     "network": "4G / RTT 150ms / down 1.6Mbps / up 750kbps",
     "viewport": "1280x800 @1x",
-    "elapsedMs": 2603
+    "elapsedMs": 6148
   },
   "summary": {
     "requestCount": 3,
-    "pageTransferBytes": 196934,
-    "bodyEncodedBytes": 196034,
+    "pageTransferBytes": 192605,
+    "bodyEncodedBytes": 191705,
     "navigation": {
-      "name": "http://127.0.0.1:8098/",
-      "duration": 1615.7,
-      "transferSize": 5599,
-      "encodedBodySize": 5299,
-      "decodedBodySize": 16455,
-      "domContentLoaded": 1514,
-      "loadEventEnd": 1615.7
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+      "duration": 5201.7,
+      "transferSize": 5701,
+      "encodedBodySize": 5401,
+      "decodedBodySize": 16720,
+      "domContentLoaded": 5089.9,
+      "loadEventEnd": 5201.7
     },
     "resourceCount": 2
   },
@@ -29,20 +29,20 @@
   "fonts": [],
   "resources": [
     {
-      "name": "http://127.0.0.1:8098/js/main.bundle.js?v=3.4.96-d54306b6",
+      "name": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96-d54306b6",
       "initiatorType": "link",
-      "startTime": 247.5,
-      "duration": 1069.4,
-      "transferSize": 182514,
-      "encodedBodySize": 182214,
+      "startTime": 1729.2,
+      "duration": 3172,
+      "transferSize": 178083,
+      "encodedBodySize": 177783,
       "decodedBodySize": 609819,
       "responseStatus": 200
     },
     {
-      "name": "http://127.0.0.1:8098/css/style.min.css?v=3.4.96-d54306b6",
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/css/style.min.css?v=3.4.96-d54306b6",
       "initiatorType": "link",
-      "startTime": 258.6,
-      "duration": 237.6,
+      "startTime": 1737.6,
+      "duration": 287.8,
       "transferSize": 8821,
       "encodedBodySize": 8521,
       "decodedBodySize": 35495,
@@ -51,40 +51,40 @@
   ],
   "cdpRequests": [
     {
-      "requestId": "4235BBBD499E019C8E0E11122C37BF0F",
-      "url": "http://127.0.0.1:8098/",
+      "requestId": "3596C226838A82DC3A451B62302033B5",
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
       "method": "GET",
       "resourceType": "Document",
-      "startTime": 2660.27308,
+      "startTime": 3114.95142,
       "status": 200,
       "mimeType": "text/html",
-      "encodedDataLength": 5488,
+      "encodedDataLength": 5888,
       "fromDiskCache": false,
-      "protocol": "http/1.0"
+      "protocol": "h2"
     },
     {
-      "requestId": "9647.2",
-      "url": "http://127.0.0.1:8098/js/main.bundle.js?v=3.4.96-d54306b6",
+      "requestId": "11683.2",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96-d54306b6",
       "method": "GET",
       "resourceType": "Script",
-      "startTime": 2660.518349,
+      "startTime": 3116.676133,
       "status": 200,
-      "mimeType": "text/javascript",
-      "encodedDataLength": 182411,
+      "mimeType": "application/javascript",
+      "encodedDataLength": 178683,
       "fromDiskCache": false,
-      "protocol": "http/1.0"
+      "protocol": "h2"
     },
     {
-      "requestId": "9647.3",
-      "url": "http://127.0.0.1:8098/css/style.min.css?v=3.4.96-d54306b6",
+      "requestId": "11683.3",
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/css/style.min.css?v=3.4.96-d54306b6",
       "method": "GET",
       "resourceType": "Stylesheet",
-      "startTime": 2660.53109,
+      "startTime": 3116.685923,
       "status": 200,
       "mimeType": "text/css",
-      "encodedDataLength": 8709,
+      "encodedDataLength": 9027,
       "fromDiskCache": false,
-      "protocol": "http/1.0"
+      "protocol": "h2"
     }
   ]
 }

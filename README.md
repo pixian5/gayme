@@ -152,9 +152,9 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.96（2026-12-03 13:58 本地构建，待部署）**：**首屏 200KB 与图片 AVIF/响应式**——
-首屏从 254,558 B / 4 请求压到**本地 196,934 B / 3 请求**：critical CSS 只内联 **2,603 B**，完整 `style.min.css` 以 `media="print"` 非阻塞加载；vendor+app 合并单 `main.bundle.js`；核心字体移出首屏（首次交互或 8 秒兜底）。CG 11 张生成 480/800/1600 三档、立绘 5 张生成 237/356/475 三档 AVIF+WebP，`<picture>` 按视口选档；16 张合计 **2,648,636 B → 455,445 B（-82.8%）**。
-`npm test` **77/77**、`test:lazy:csp` **3/3**、`test:perf-budget` 与 `test:mobile` 通过；4× CPU INP 实测 304–544ms、最长长任务 563ms（不合格项只列清单，不改玩法）。
+**v3.4.96（2026-12-03 14:09 上线）**：**首屏 200KB 与图片 AVIF/响应式**——
+首屏从 254,558 B / 4 请求压到**线上 192,605 B / 3 请求**（本地 gzip 196,934 B）：critical CSS 只内联 **2,603 B**，完整 `style.min.css` 以 `media="print"` 非阻塞加载；vendor+app 合并单 `main.bundle.js`；核心字体移出首屏（首次交互或 8 秒兜底）。CG 11 张生成 480/800/1600 三档、立绘 5 张生成 237/356/475 三档 AVIF+WebP，`<picture>` 按视口选档；16 张合计 **2,648,636 B → 455,445 B（-82.8%）**。
+`verify_release` **20/20**、`npm test` **77/77**、INSTALL-VERIFY **24/24 + 5/5**、`test:lazy:csp` **3/3**、`test:perf-budget` 与 `test:mobile` 通过；4× CPU INP 实测 304–544ms、最长长任务 563ms（不合格项只列清单，不改玩法）。
 专项报告：[v3.4.96 首屏 200KB 与图片 AVIF](docs/20261203-1358-v3.4.96-首屏200KB与图片AVIF-Doubao.md)、
 [当前开发进度](docs/20261203-1358-当前开发进度-Doubao.md)、
 [下一步待实现](docs/20261203-1358-下一步待实现-Doubao.md)、[首屏预算清单](FIRST-SCREEN-BUDGET.md)。

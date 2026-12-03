@@ -1,8 +1,8 @@
 # INSTALL-VERIFY.md
 
-**版本：v3.4.95（构建提交 `4523778`，指纹 `3.4.95-caa5afcf`）**
+**版本：v3.4.96（构建提交 `795eeb6`，指纹 `3.4.96-d54306b6`）**
 **线上地址：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/**
-**验收时间：2026-12-03 12:55–12:57（CST）**
+**验收时间：2026-12-03 14:08（CST）**
 
 > **模拟器验证，无真机。**
 > 本文的 Android/iOS 结果来自 Chromium（Playwright）设备描述符与视口模拟，不是 Android 真机，也不是 iPhone/iPad 真机；iOS 部分没有运行 Safari，不能替代“分享 → 添加到主屏幕”的真机验证。截图只证明页面布局，不冒充系统安装 UI。
@@ -11,7 +11,7 @@
 
 | 项目 | 结果 | 说明 |
 |---|---|---|
-| 线上 `/VERSION` | **3.4.95** | 线上已返回 200，默认静态源仍为 jsDelivr |
+| 线上 `/VERSION` | **3.4.96** | 线上已返回 200，首屏 JS 走 jsDelivr 固定 @e2128a3 |
 | `verify_release` 核心项 | **20/20** | 版本、账号、响应头、缓存标记、敏感路径全部通过 |
 | Android 安装性（Chromium CDP） | **0 个 installability 错误** | `Page.getAppManifest` 无错误，SW 已接管 |
 | iOS 图标/启动图尺寸 | **24/24 + 5/5** | 24 张启动图与 5 个图标逐项核对通过 |
@@ -19,7 +19,7 @@
 
 ## 2. Android Chrome（Chromium 模拟）
 
-**环境**：Chromium 156（Playwright），Pixel 7 描述符，PWA 整屏视口 **412×915**，DPR **2.625**；线上 v3.4.95。
+**环境**：Chromium 156（Playwright），Pixel 7 描述符，PWA 整屏视口 **412×915**，DPR **2.625**；线上 v3.4.96。
 
 ![Android Pixel 7 标题页](docs/install-verify/android-pixel7-title.png)
 
@@ -44,7 +44,7 @@
 
 ## 3. iOS Safari（仅 Chromium 视口模拟）
 
-**环境**：Chromium + iPhone 13 描述符，PWA 竖屏视口 **390×844**，DPR **3**；线上 v3.4.95。
+**环境**：Chromium + iPhone 13 描述符，PWA 竖屏视口 **390×844**，DPR **3**；线上 v3.4.96。
 
 ![iPhone 13 标题页](docs/install-verify/ios-iphone13-title.png)
 
@@ -111,4 +111,4 @@
 - **没有真机**：Android 与 iOS 的安装按钮、桌面图标、启动图实际显示、系统状态栏，都未在真机上确认。
 - **没有 Safari**：iOS 结果只覆盖 Chromium 的 iPhone 视口与静态标签/尺寸，不能证明 Safari 的安装行为。
 - **没有点击安装 UI**：Chromium headless 不提供可点击的 Chrome 安装弹窗；`installabilityErrors=[]` 只代表安装性检查通过，不等于已安装。
-- 因此 v3.4.95 的结论是“**模拟器安装性通过，待真机复验**”，不是“真机安装通过”。
+- 因此 v3.4.96 的结论是“**模拟器安装性通过，待真机复验**”，不是“真机安装通过”。

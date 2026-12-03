@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T12:55:07+08:00",
+  "generatedAt": "2026-12-03T14:07:03+08:00",
   "archiveDate": "2026-12-03",
   "total": 6,
   "ok": 6,
@@ -7,58 +7,58 @@
   "degraded": 0,
   "timeoutSeconds": 8,
   "retentionDays": 7,
-  "medianTtfbMs": 986.2,
+  "medianTtfbMs": 929.7,
   "byFileMedianTtfbMs": {
-    "js/app.bundle.js": 986.2
+    "js/main.bundle.js": 929.7
   },
   "results": [
     {
       "status": 200,
-      "ttfbMs": 1408.2,
-      "file": "js/app.bundle.js",
+      "ttfbMs": 935.1,
+      "file": "js/main.bundle.js",
       "round": 1,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/app.bundle.js?v=3.4.95"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
     },
     {
       "status": 200,
-      "ttfbMs": 936.1,
-      "file": "js/app.bundle.js",
+      "ttfbMs": 924.2,
+      "file": "js/main.bundle.js",
       "round": 1,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/app.bundle.js?v=3.4.95"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
     },
     {
       "status": 200,
-      "ttfbMs": 4027.2,
-      "file": "js/app.bundle.js",
+      "ttfbMs": 2589.3,
+      "file": "js/main.bundle.js",
       "round": 2,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/app.bundle.js?v=3.4.95"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
     },
     {
       "status": 200,
-      "ttfbMs": 984.7,
-      "file": "js/app.bundle.js",
+      "ttfbMs": 1950.9,
+      "file": "js/main.bundle.js",
       "round": 2,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/app.bundle.js?v=3.4.95"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
     },
     {
       "status": 200,
-      "ttfbMs": 907.7,
-      "file": "js/app.bundle.js",
+      "ttfbMs": 882.0,
+      "file": "js/main.bundle.js",
       "round": 3,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/app.bundle.js?v=3.4.95"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
     },
     {
       "status": 200,
-      "ttfbMs": 987.7,
-      "file": "js/app.bundle.js",
+      "ttfbMs": 807.1,
+      "file": "js/main.bundle.js",
       "round": 3,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/app.bundle.js?v=3.4.95"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
     }
   ]
 }
