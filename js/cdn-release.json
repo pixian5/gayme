@@ -1,6 +1,6 @@
 {
-  "version": "3.5.1",
-  "commit": "0f62bad",
-  "bundleHash": "0c6be03405ed4dd10e01e7b880a8722459a243df49b0ddc8663bed4c95b515db",
-  "note": "v3.5.1 门禁版：CI checkout 全历史、缺陷回归教程竞态修复、懒加载断言排除运行时注入、30 分钟长稳阈值 6MB/1MB/100ms、2MB 泄漏负例"
+  "version": "3.5.2",
+  "commit": "a1251ac",
+  "bundleHash": "0eb7964159934feb88435ffa834f1d405175628b2bb79361f1fb2af9ed36c4d2",
+  "note": "v3.5.2：长稳全量 INP 计数、可观测 2MB 泄漏负例；云端守卫 3.5.2 待修"
 }
