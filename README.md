@@ -152,6 +152,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.4（2026-12-04 00:34 CST 本地完成，教程层 INP 修复）**：只改 `tutorial-layer`。去掉全屏浮层的 `layer.focus()`，教程层首挂再让一帧，等 `gotoNode` 首屏布局落地；Esc/Enter/空格/按钮/遮罩五种关闭方式已复验。4× CPU 教程层本体：注入 0.3ms、首绘 29.2ms、绑定 0.1ms；修复前 `focus` 是 96.7–181.4ms 的第一热点。线上 4 轮 INP：p95 34/34/30/33ms，区间 max 136/136/112/120ms；教程层不再是最大项，剩余 136ms 热点为 `title-screen` 空白点击，2 轮未过 120ms。专项报告：[v3.5.4 教程层 INP 修复](docs/20261204-0034-v3.5.4-教程层INP修复-Doubao.md)、[当前开发进度](docs/20261204-0034-当前开发进度-Doubao.md)、[下一步待实现](docs/20261204-0034-下一步待实现-Doubao.md)。
+
 **v3.5.2（2026-12-03 22:45 CST 本地完成，云端守卫修复版）**：**修掉 cloud-guards 的唯一代码根因**——账号模块按需加载，玩家先开局再打开设置注册/登录时 `sakura:saved` 监听尚未挂上，`state.dirty` 读不到标记，自动同步直接 `return`；新增 `localFingerprint()`/`hasUnsyncedLocal()`，登录/注册/启动按本机存档指纹恢复待同步。**未改任何断言**。CI `test` run `47127669763`（commit `d7307e0`）全绿：Node22 `144328426931`、Node24 `144328426974`，cloud 7/7、`npm test` 79/79。
 长稳 2MB 负例改为 800×128 数字属性可观测注入：`leakObserved=true`、峰值 5.9MB、增长 1.9MB、pass=false、exit 1。`first-sample` run `47127669537`：62.9/71.3/66.3ms，P95 71.3ms，220ms gate PASS。INP 改为全量交互统计（count/p50/p95/max），4× 4 轮：1198～1384 条/轮，p95 33/31/32/29ms；run3 区间 136ms 超 100ms 门（tutorial-layer），其余 3 轮 pass。线上 3.5.2：`/VERSION=3.5.2`、`gayme@4f742db`、首屏 3 请求 / 58,639B、smoke 3 个 200。
 专项报告：[v3.5.2 云端守卫修复与 INP 全量口径](docs/20261203-2245-v3.5.2-云端守卫修复与INP全量口径-Doubao.md)、
