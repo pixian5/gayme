@@ -1,6 +1,6 @@
 {
-  "version": "3.4.95",
-  "commit": "6d1190c",
-  "bundleHash": "8d40af7e8b3b3670cfe69468fe41013c840a2517a0fb3c90f514d1dac9cbe54a",
-  "note": "v3.4.95 发布：Regular 核心 55KB（标题/启动屏）+ 7 个正文分片（单片≤120KB，3500 常用字全覆盖）；Bold 移出预热；app 单包，首屏 4 请求"
+  "version": "3.4.96",
+  "commit": "e2128a3",
+  "bundleHash": "e4e08908817c92323016717c5ef5f4e054b36fca5b2c58d8ecb153221051decf",
+  "note": "v3.4.96 发布：critical CSS 2.6KB 内联，完整 CSS 异步；单 main bundle；字体移出首屏；首屏 3 请求 / 196,934B；CG/立绘 AVIF 响应式"
 }

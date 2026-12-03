@@ -2,13 +2,13 @@
   "version": "3.4.96",
   "maxParallel": 2,
   "firstScreenRequests": 3,
-  "assetBase": null,
+  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/",
   "note": "HTML + 1 个 main bundle + 异步 style.css；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
   "bundles": {
     "app": [
       {
         "file": "js/main.bundle.js",
-        "url": "js/main.bundle.js?v=3.4.96",
+        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96",
         "sources": [
           "js/script.js（全部 SCRIPT 节点 + 入口函数）",
           "js/games/lazy-loader.js",
