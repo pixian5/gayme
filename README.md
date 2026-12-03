@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.1**（内部技术测试版；门禁收口版，运行时与 3.5.0 一致；线上仍 3.5.0）
+- 当前版本：**v3.5.2**（内部技术测试版；云端守卫修复版，运行时与 3.5.1 一致；线上 3.5.2）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库，线上仍跑 3.4.99；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.2 起线上跑 3.5.2；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -151,6 +151,12 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.2（2026-12-03 22:45 CST 本地完成，云端守卫修复版）**：**修掉 cloud-guards 的唯一代码根因**——账号模块按需加载，玩家先开局再打开设置注册/登录时 `sakura:saved` 监听尚未挂上，`state.dirty` 读不到标记，自动同步直接 `return`；新增 `localFingerprint()`/`hasUnsyncedLocal()`，登录/注册/启动按本机存档指纹恢复待同步。**未改任何断言**。CI `test` run `47127669763`（commit `d7307e0`）全绿：Node22 `144328426931`、Node24 `144328426974`，cloud 7/7、`npm test` 79/79。
+长稳 2MB 负例改为 800×128 数字属性可观测注入：`leakObserved=true`、峰值 5.9MB、增长 1.9MB、pass=false、exit 1。`first-sample` run `47127669537`：62.9/71.3/66.3ms，P95 71.3ms，220ms gate PASS。INP 改为全量交互统计（count/p50/p95/max），4× 4 轮：1198～1384 条/轮，p95 33/31/32/29ms；run3 区间 136ms 超 100ms 门（tutorial-layer），其余 3 轮 pass。线上 3.5.2：`/VERSION=3.5.2`、`gayme@4f742db`、首屏 3 请求 / 58,639B、smoke 3 个 200。
+专项报告：[v3.5.2 云端守卫修复与 INP 全量口径](docs/20261203-2245-v3.5.2-云端守卫修复与INP全量口径-Doubao.md)、
+[当前开发进度](docs/20261203-2245-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-2245-下一步待实现-Doubao.md)、[首屏预算清单](FIRST-SCREEN-BUDGET.md)。
 
 **v3.5.1（2026-12-03 21:30 CST 本地完成，门禁收口版）**：**不改玩法，把 CI 红项和长稳真正做成门禁**——
 `test.yml` 4 个 checkout 全部 `fetch-depth: 0`，修掉浅克隆找不到 CDN 提交 `69e7900`；`defects.e2e.mjs` 第 7 例先写 `tutorialSeen` 再 `newGame()`，修掉慢 runner 教程层拦截点击；另修引擎头/更新日志 3.5.1、懒加载断言误把 story/post/about/account 运行时注入算成静态外链、SW/预缓存 CDN 指针不一致。全程未 skip 门。

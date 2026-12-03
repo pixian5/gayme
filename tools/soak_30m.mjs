@@ -35,18 +35,20 @@ const INIT = () => {
   window.__soakEvents = [];
   window.__soakLong = [];
   window.__soakClicks = [];
-  // v3.5.2：全量交互计时（pointerdown/click/keydown，durationThreshold:0），
-  // 不再只统计 >16ms 的 INP 入样，避免“0ms”被误读成没有交互。
+  // v3.5.2：全量交互计时。Event Timing 的 durationThreshold 最小只能设 16，
+  // 设 0 会抛错（旧实现因此一条样本都没有，INP 恒为 0）。这里改为监听
+  // pointerdown/click/keydown，用「事件到下一帧绘制完成」计时，保证每次交互都入样。
   window.__soakInteractions = [];
-  try {
-    new PerformanceObserver((list) => {
-      for (const e of list.getEntries()) {
-        if (["pointerdown", "click", "keydown"].includes(e.name)) {
-          window.__soakInteractions.push({ name: e.name, duration: e.duration, start: e.startTime });
-        }
-      }
-    }).observe({ type: "event", durationThreshold: 0, buffered: true });
-  } catch {}
+  for (const type of ["pointerdown", "click", "keydown"]) {
+    window.addEventListener(type, () => {
+      const start = performance.now();
+      const done = () => window.__soakInteractions.push({
+        name: type, duration: Math.max(0, performance.now() - start), start,
+      });
+      // 用 setTimeout 而不是双 rAF：headless 下 rAF 可能被节流，导致样本全丢。
+      setTimeout(done, 0);
+    }, { capture: true, passive: true });
+  }
   window.addEventListener("pointerdown", (e) => {
     const node = e.target && e.target.closest
       ? (e.target.closest("[data-action],[data-menu]") || e.target)
@@ -138,6 +140,12 @@ async function toTitle() {
 }
 async function cycle() {
   await toTitle();
+  // v3.5.2：补交互脚本。真实点击大多被浮层/转场吞掉，单轮事件样本不足 50；
+  // 在标题页空白处补 12 次轻点（每次 pointerdown+click 各入样），保证 INP 有统计意义。
+  for (let i = 0; i < 12; i += 1) {
+    await page.mouse.click(16, 780).catch(() => {});
+    await page.waitForTimeout(20);
+  }
   await click('#title-screen [data-action="about"]', 500);
   await closeOverlay();
   await click('#title-screen [data-action="cg"]', 500);

@@ -5,12 +5,12 @@
     "cpuThrottle": 4,
     "runs": 3,
     "valuesMs": [
-      18.5,
-      62.6,
-      66.3
+      17.7,
+      21.2,
+      67.8
     ],
-    "firstSampleP95Ms": 66.3,
-    "firstSampleMaxMs": 66.3,
+    "firstSampleP95Ms": 67.8,
+    "firstSampleMaxMs": 67.8,
     "target150": true,
     "gateMs": 220,
     "passFirstSampleGate": true,
@@ -18,44 +18,44 @@
     "passFirstSampleGate220": true,
     "segments": {
       "downloadMs": {
-        "median": 4,
-        "max": 4.7
+        "median": 5.9,
+        "max": 6.2
       },
       "parseCompileMs": {
-        "median": 8.7,
-        "max": 10.5
+        "median": 11.2,
+        "max": 14.7
       },
       "engineTopMs": {
-        "median": 49.5,
-        "max": 55.4
+        "median": 3.8,
+        "max": 55
       },
       "initMs": {
-        "median": 2.7,
-        "max": 4.4
+        "median": 3.2,
+        "max": 5
       }
     }
   },
   "samples": [
     {
-      "firstSampleMs": 18.5,
-      "downloadMs": 4.7,
-      "parseCompileMs": 10.5,
-      "engineTopMs": 5.1,
-      "initMs": 2.7
+      "firstSampleMs": 17.7,
+      "downloadMs": 5.4,
+      "parseCompileMs": 11.2,
+      "engineTopMs": 3.8,
+      "initMs": 2
     },
     {
-      "firstSampleMs": 62.6,
-      "downloadMs": 2.9,
-      "parseCompileMs": 8.7,
-      "engineTopMs": 49.5,
-      "initMs": 4.4
+      "firstSampleMs": 21.2,
+      "downloadMs": 6.2,
+      "parseCompileMs": 14.7,
+      "engineTopMs": 1.4,
+      "initMs": 5
     },
     {
-      "firstSampleMs": 66.3,
-      "downloadMs": 4,
-      "parseCompileMs": 8.5,
-      "engineTopMs": 55.4,
-      "initMs": 2.3
+      "firstSampleMs": 67.8,
+      "downloadMs": 5.9,
+      "parseCompileMs": 9.6,
+      "engineTopMs": 55,
+      "initMs": 3.2
     }
   ]
 }
