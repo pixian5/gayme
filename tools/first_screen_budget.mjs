@@ -1,0 +1,153 @@
+// v3.4.94 首屏传输预算实测（Chromium / CDP，4G 节流，禁用 SW 与 HTTP 缓存）
+// 输出：qa-results/first-screen-3.4.94.json
+// 只读测量，不改任何首屏资源。
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { chromium } from "playwright";
+
+const BASE = process.env.GAYME_BASE || "http://127.0.0.1:8099/";
+const OUT_DIR = join(process.cwd(), "qa-results");
+await mkdir(OUT_DIR, { recursive: true });
+
+const browser = await chromium.launch({
+  headless: true,
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+});
+const context = await browser.newContext({
+  serviceWorkers: "block",
+  viewport: { width: 1280, height: 800 },
+  deviceScaleFactor: 1,
+});
+const page = await context.newPage();
+const cdp = await context.newCDPSession(page);
+
+// 4G：RTT 150ms，下行 1.6Mbps，上行 750kbps；冷缓存
+await cdp.send("Network.enable");
+await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
+await cdp.send("Network.emulateNetworkConditions", {
+  offline: false,
+  latency: 150,
+  downloadThroughput: (1.6 * 1024 * 1024) / 8,
+  uploadThroughput: (750 * 1024) / 8,
+  connectionType: "cellular4g",
+});
+
+const requests = new Map();
+cdp.on("Network.requestWillBeSent", (event) => {
+  requests.set(event.requestId, {
+    requestId: event.requestId,
+    url: event.request.url,
+    method: event.request.method,
+    resourceType: event.type,
+    startTime: event.timestamp,
+    status: null,
+    mimeType: "",
+    encodedDataLength: 0,
+    fromDiskCache: false,
+  });
+});
+cdp.on("Network.responseReceived", (event) => {
+  const row = requests.get(event.requestId);
+  if (!row) return;
+  row.status = event.response.status;
+  row.mimeType = event.response.mimeType;
+  row.fromDiskCache = !!event.response.fromDiskCache;
+  row.protocol = event.response.protocol;
+});
+cdp.on("Network.loadingFinished", (event) => {
+  const row = requests.get(event.requestId);
+  if (row) row.encodedDataLength = event.encodedDataLength;
+});
+
+const startedAt = Date.now();
+await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60_000 });
+await page.waitForFunction(() => !!window.__game, null, { timeout: 30_000 });
+await page.waitForFunction(() => {
+  const boot = document.getElementById("boot-screen");
+  return !boot || boot.classList.contains("is-done");
+}, null, { timeout: 20_000 });
+await page.waitForSelector("#title-screen:not(.hidden)", { timeout: 20_000 });
+// 字体是首屏可见文本的一部分；等待字体就绪，超时也继续记录
+await page.evaluate(() => Promise.race([
+  document.fonts.ready,
+  new Promise((resolve) => setTimeout(resolve, 12_000)),
+]));
+await page.waitForTimeout(800);
+
+const perf = await page.evaluate(() => {
+  const nav = performance.getEntriesByType("navigation")[0];
+  const res = performance.getEntriesByType("resource").map((entry) => ({
+    name: entry.name,
+    initiatorType: entry.initiatorType,
+    startTime: Math.round(entry.startTime * 10) / 10,
+    duration: Math.round(entry.duration * 10) / 10,
+    transferSize: entry.transferSize,
+    encodedBodySize: entry.encodedBodySize,
+    decodedBodySize: entry.decodedBodySize,
+    responseStatus: entry.responseStatus,
+  }));
+  return {
+    navigation: nav ? {
+      name: nav.name,
+      duration: Math.round(nav.duration * 10) / 10,
+      transferSize: nav.transferSize,
+      encodedBodySize: nav.encodedBodySize,
+      decodedBodySize: nav.decodedBodySize,
+      domContentLoaded: Math.round(nav.domContentLoadedEventEnd * 10) / 10,
+      loadEventEnd: Math.round(nav.loadEventEnd * 10) / 10,
+    } : null,
+    resources: res,
+    fonts: [...document.fonts].map((f) => ({ family: f.family, weight: f.weight, status: f.status })),
+    titleVisible: !document.getElementById("title-screen")?.classList.contains("hidden"),
+    version: document.querySelector('meta[name="gayme-version"]')?.content || "",
+  };
+});
+
+// CDP 侧 body 字节（encodedDataLength）作为交叉校验
+const cdpRows = [...requests.values()]
+  .filter((row) => row.url.startsWith(BASE) || row.url.includes("cdn.jsdelivr.net"))
+  .map((row) => ({ ...row }));
+
+const pageBytes = (perf.navigation?.transferSize || 0)
+  + perf.resources.reduce((sum, row) => sum + (row.transferSize || 0), 0);
+const bodyBytes = (perf.navigation?.encodedBodySize || 0)
+  + perf.resources.reduce((sum, row) => sum + (row.encodedBodySize || 0), 0);
+
+const result = {
+  generatedAt: new Date().toISOString(),
+  base: BASE,
+  conditions: {
+    browser: "Chromium (Playwright)",
+    serviceWorkers: "block",
+    cache: "disabled",
+    network: "4G / RTT 150ms / down 1.6Mbps / up 750kbps",
+    viewport: "1280x800 @1x",
+    elapsedMs: Date.now() - startedAt,
+  },
+  summary: {
+    requestCount: (perf.navigation ? 1 : 0) + perf.resources.length,
+    pageTransferBytes: pageBytes,
+    bodyEncodedBytes: bodyBytes,
+    navigation: perf.navigation,
+    resourceCount: perf.resources.length,
+  },
+  titleVisible: perf.titleVisible,
+  metaVersion: perf.version,
+  fonts: perf.fonts,
+  resources: perf.resources,
+  cdpRequests: cdpRows,
+};
+
+await writeFile(join(OUT_DIR, "first-screen-3.4.94.json"), JSON.stringify(result, null, 2) + "\n", "utf8");
+await browser.close();
+console.log(JSON.stringify({
+  summary: result.summary,
+  titleVisible: result.titleVisible,
+  resources: result.resources.map((r) => ({
+    name: r.name.replace(BASE, ""),
+    type: r.initiatorType,
+    transferSize: r.transferSize,
+    encodedBodySize: r.encodedBodySize,
+    decodedBodySize: r.decodedBodySize,
+  })),
+}, null, 2));

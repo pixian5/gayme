@@ -1,0 +1,33 @@
+{
+  "android": {
+    "profile": "Chromium + Playwright Pixel 7 descriptor；PWA 整屏 412×915（模拟器，非真机）",
+    "ua": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.8078.4 Mobile Safari/537.36",
+    "viewport": {
+      "width": 412,
+      "height": 915,
+      "dpr": 2.625
+    },
+    "display": "",
+    "controller": true,
+    "manifestLink": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/manifest.webmanifest",
+    "title": "樱时信笺 · Sakura Letters",
+    "controllerReady": true,
+    "manifestUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/manifest.webmanifest",
+    "manifestErrors": [],
+    "installabilityErrors": []
+  },
+  "ios": {
+    "profile": "Chromium + Playwright iPhone 13 descriptor；PWA 整屏 390×844（仅视口模拟，不是 Safari，不是真机）",
+    "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+    "viewport": {
+      "width": 390,
+      "height": 844,
+      "dpr": 3
+    },
+    "controller": true,
+    "appleIcon": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/icons/apple-touch-icon-180.png",
+    "startupImages": 24,
+    "title": "樱时信笺 · Sakura Letters",
+    "controllerReady": true
+  }
+}

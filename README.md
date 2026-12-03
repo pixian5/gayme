@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.93**（内部技术测试版）
+- 当前版本：**v3.4.94**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor + 3 个 app chunk，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.93 起首屏 JS 走 jsDelivr（`@0acb3f1`）并全部带 sha384 SRI，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.94 起首屏 JS 走 jsDelivr（`@8e8e2e1`）并全部带 sha384 SRI，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -152,12 +152,14 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.94（2026-12-03，部署中）**：**PWA 安装能力 + 可访问性 + 4G/堆预算**——
+**v3.4.94（2026-12-03 09:10 上线）**：**PWA 安装能力 + 可访问性 + 4G/堆预算**——
 manifest 补 `id`、`display_override`、192 maskable 与 3 条 shortcuts（`start_url` / `standalone` / `scope` 为审计保留项）；新增 180 iOS 图标与 24 张启动图（竖/横各 12），shortcut 启动只接受 `new/continue/load` 并清 query；SW 对带 `?action=` 的导航用 `ignoreSearch` 命中缓存 index。
 17 条玩法路由补齐 Tab 入口与顺序，塔罗牌堆补键盘入口；通用浮层、GameKit 层、旧小游戏、CG 查看器全部支持 Esc，关闭后焦点回触发元素；8 个交互组件补 role/aria；正文最低对比度 **5.01:1**；`prefers-reduced-motion` 全页关闭动画且不阻断流程。
-**安装 6/6、a11y 30/30（17 路由 + 13 通用）、Lighthouse a11y 100（桌面+移动）、Lighthouse PWA 100（桌面+移动）**；4G 首屏 **2587ms**、JS heap **5.0MB**（CDN 构建）；离线 **4/4**、SW 更新 **3/3**、17 路由 **17/17**、SRI **4/4**、CSP 负例 **2/2**；`npm test` **77/77**、19 组回归 **19/19**、`verify_release` 见线上回填。
-发布：源码 `8e8e2e1`、构建 `8a7e1be`、指纹 `3.4.94-a4bf7ec5`；默认源仍 jsDelivr，不做自动 fallback。Instabox 免费机冷却到 09:01，解除后部署并回填 `/VERSION`。
+**安装 6/6、a11y 30/30（17 路由 + 13 通用）、Lighthouse a11y 100（桌面+移动）、Lighthouse PWA 100（桌面+移动）**；4G 首屏 **2587ms**、JS heap **5.0MB**（CDN 构建）；离线 **4/4**、SW 更新 **3/3**、17 路由 **17/17**、SRI **4/4**、CSP 负例 **2/2**；`npm test` **77/77**、19 组回归 **19/19**。
+**线上 `/VERSION=3.4.94`、health 3.4.94/database ok、`sw.js=sakura-v3.4.94`、`verify_release` 20/20、CDS 4/4、CDN 探测 18/18；首屏实测 6 个请求 / 573,043 B（4G 冷缓存，含字体）。**
+发布：源码 `8e8e2e1`、构建 `8a7e1be`、指纹 `3.4.94-a4bf7ec5`；默认源仍 jsDelivr，不做自动 fallback。
 专项报告：[v3.4.94 PWA 安装与可访问性](docs/20261203-0730-v3.4.94-PWA安装与可访问性-Doubao.md)、
+[安装验收（模拟器，无真机）](INSTALL-VERIFY.md)、[首屏预算清单](FIRST-SCREEN-BUDGET.md)、
 [当前开发进度](docs/20261203-0730-当前开发进度-Doubao.md)、
 [下一步待实现](docs/20261203-0730-下一步待实现-Doubao.md)。
 
@@ -938,7 +940,7 @@ docs/               版本记录与规划文档（多模型分析文档在 docs/
 
 ## 约定
 
-- 版本号：每次修改 +0.0.1，满十进一（当前 v3.4.76）
+- 版本号：每次修改 +0.0.1，满十进一（当前 v3.4.94）
 - 版本同步：`python3 tools/bump_version.py <新版本>` 一键同步 `VERSION` / `package.json` /
   `package-lock.json`（v3.3.4 起）/ `index.html`（`?v=` 与标题页）/ `sw.js`（PWA 缓存版本）/
   `js/engine.js`（GAME_VERSION 常量）；

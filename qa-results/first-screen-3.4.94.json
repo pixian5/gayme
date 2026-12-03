@@ -1,0 +1,167 @@
+{
+  "generatedAt": "2026-12-03T01:12:45.617Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "conditions": {
+    "browser": "Chromium (Playwright)",
+    "serviceWorkers": "block",
+    "cache": "disabled",
+    "network": "4G / RTT 150ms / down 1.6Mbps / up 750kbps",
+    "viewport": "1280x800 @1x",
+    "elapsedMs": 5419
+  },
+  "summary": {
+    "requestCount": 6,
+    "pageTransferBytes": 573043,
+    "bodyEncodedBytes": 571243,
+    "navigation": {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+      "duration": 4588.6,
+      "transferSize": 18315,
+      "encodedBodySize": 18015,
+      "decodedBodySize": 66995,
+      "domContentLoaded": 3900.4,
+      "loadEventEnd": 4588.6
+    },
+    "resourceCount": 5
+  },
+  "titleVisible": true,
+  "metaVersion": "",
+  "fonts": [
+    {
+      "family": "Noto Serif SC",
+      "weight": "400",
+      "status": "loaded"
+    },
+    {
+      "family": "Noto Serif SC",
+      "weight": "700",
+      "status": "unloaded"
+    }
+  ],
+  "resources": [
+    {
+      "name": "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/vendor.bundle.js?v=3.4.94-a4bf7ec5",
+      "initiatorType": "link",
+      "startTime": 1538.2,
+      "duration": 2206.1,
+      "transferSize": 48045,
+      "encodedBodySize": 47745,
+      "decodedBodySize": 150727,
+      "responseStatus": 200
+    },
+    {
+      "name": "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/app.chunk0.js?v=3.4.94-a4bf7ec5",
+      "initiatorType": "link",
+      "startTime": 1538.6,
+      "duration": 2169.8,
+      "transferSize": 57377,
+      "encodedBodySize": 57077,
+      "decodedBodySize": 196893,
+      "responseStatus": 200
+    },
+    {
+      "name": "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/app.chunk1.js?v=3.4.94-a4bf7ec5",
+      "initiatorType": "link",
+      "startTime": 1538.8,
+      "duration": 2283.8,
+      "transferSize": 51742,
+      "encodedBodySize": 51442,
+      "decodedBodySize": 180287,
+      "responseStatus": 200
+    },
+    {
+      "name": "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/app.chunk2.js?v=3.4.94-a4bf7ec5",
+      "initiatorType": "link",
+      "startTime": 1538.9,
+      "duration": 2091,
+      "transferSize": 28320,
+      "encodedBodySize": 28020,
+      "decodedBodySize": 78536,
+      "responseStatus": 200
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/fonts/NotoSerifSC-Regular.woff2?v=3.4.51",
+      "initiatorType": "css",
+      "startTime": 1587.7,
+      "duration": 2978.6,
+      "transferSize": 369244,
+      "encodedBodySize": 368944,
+      "decodedBodySize": 368944,
+      "responseStatus": 200
+    }
+  ],
+  "cdpRequests": [
+    {
+      "requestId": "39BFF501025D081D28A84DAE5FE11C76",
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+      "method": "GET",
+      "resourceType": "Document",
+      "startTime": 284.762732,
+      "status": 200,
+      "mimeType": "text/html",
+      "encodedDataLength": 18512,
+      "fromDiskCache": false,
+      "protocol": "h2"
+    },
+    {
+      "requestId": "2010.2",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/vendor.bundle.js?v=3.4.94-a4bf7ec5",
+      "method": "GET",
+      "resourceType": "Script",
+      "startTime": 286.299566,
+      "status": 200,
+      "mimeType": "application/javascript",
+      "encodedDataLength": 48124,
+      "fromDiskCache": false,
+      "protocol": "h2"
+    },
+    {
+      "requestId": "2010.3",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/app.chunk0.js?v=3.4.94-a4bf7ec5",
+      "method": "GET",
+      "resourceType": "Script",
+      "startTime": 286.301172,
+      "status": 200,
+      "mimeType": "application/javascript",
+      "encodedDataLength": 57880,
+      "fromDiskCache": false,
+      "protocol": "h2"
+    },
+    {
+      "requestId": "2010.4",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/app.chunk1.js?v=3.4.94-a4bf7ec5",
+      "method": "GET",
+      "resourceType": "Script",
+      "startTime": 286.301332,
+      "status": 200,
+      "mimeType": "application/javascript",
+      "encodedDataLength": 51835,
+      "fromDiskCache": false,
+      "protocol": "h2"
+    },
+    {
+      "requestId": "2010.5",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/app.chunk2.js?v=3.4.94-a4bf7ec5",
+      "method": "GET",
+      "resourceType": "Script",
+      "startTime": 286.301474,
+      "status": 200,
+      "mimeType": "application/javascript",
+      "encodedDataLength": 28387,
+      "fromDiskCache": false,
+      "protocol": "h2"
+    },
+    {
+      "requestId": "2010.6",
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/fonts/NotoSerifSC-Regular.woff2?v=3.4.51",
+      "method": "GET",
+      "resourceType": "Font",
+      "startTime": 286.350202,
+      "status": 200,
+      "mimeType": "font/woff2",
+      "encodedDataLength": 369854,
+      "fromDiskCache": false,
+      "protocol": "h2"
+    }
+  ]
+}
