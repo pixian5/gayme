@@ -2874,8 +2874,13 @@
   el.titleScreen.querySelectorAll("button[data-action]").forEach((btn) => {
     btn.onclick = () => {
       const a = btn.dataset.action;
-      // 只有真正进入/恢复游戏的入口才初始化音频；图鉴/关于等纯浏览入口不建 AudioContext。
-      if (a === "new" || a === "continue" || a === "trueend" || a === "afterword") ensureAudio();
+      // v3.4.97：音频初始化移出点击任务，避免首次进入时 AudioContext + 8 个音效预取
+      // 把 INP 顶到 300ms 以上；先渲染首帧，空闲再建音频上下文。
+      if (a === "new" || a === "continue" || a === "trueend" || a === "afterword") {
+        const initAudio = () => ensureAudio();
+        if (typeof requestIdleCallback === "function") requestIdleCallback(initAudio, { timeout: 600 });
+        else setTimeout(initAudio, 0);
+      }
       if (a === "new") newGame();
       else if (a === "continue") {
         // 自动存档与快存槽都算「继续」的候选，取时间戳更新的一份

@@ -50,6 +50,13 @@ export async function runFixture({ browser, baseUrl, fixture }) {
       null,
       { timeout: 30000 },
     );
+    // v3.4.97：SCRIPT 拆为 story 懒加载，旧档点击“继续/读档”会等待剧本 chunk；
+    // 测试先等 story ready，避免把 CDN 网络耗时误判为存档丢失。
+    await page.waitForFunction(
+      () => window.__game?.isStoryReady?.(),
+      null,
+      { timeout: 30000 },
+    );
 
     const loaded = await page.evaluate(() => {
       const slot = Saves.load(1);

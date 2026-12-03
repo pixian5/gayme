@@ -134,5 +134,13 @@
     "failed": 0,
     "degraded": 0,
     "medianTtfbMs": 929.7
+  },
+  {
+    "at": "2026-12-03T15:08:16+08:00",
+    "total": 6,
+    "ok": 6,
+    "failed": 0,
+    "degraded": 0,
+    "medianTtfbMs": 931.7
   }
 ]

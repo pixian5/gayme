@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T14:07:03+08:00",
+  "generatedAt": "2026-12-03T15:08:16+08:00",
   "archiveDate": "2026-12-03",
   "total": 6,
   "ok": 6,
@@ -7,58 +7,58 @@
   "degraded": 0,
   "timeoutSeconds": 8,
   "retentionDays": 7,
-  "medianTtfbMs": 929.7,
+  "medianTtfbMs": 931.7,
   "byFileMedianTtfbMs": {
-    "js/main.bundle.js": 929.7
+    "js/main.bundle.js": 931.7
   },
   "results": [
     {
       "status": 200,
-      "ttfbMs": 935.1,
+      "ttfbMs": 1259.3,
       "file": "js/main.bundle.js",
       "round": 1,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@fd9fd6a/js/main.bundle.js?v=3.4.97"
     },
     {
       "status": 200,
-      "ttfbMs": 924.2,
+      "ttfbMs": 940.6,
       "file": "js/main.bundle.js",
       "round": 1,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@fd9fd6a/js/main.bundle.js?v=3.4.97"
     },
     {
       "status": 200,
-      "ttfbMs": 2589.3,
+      "ttfbMs": 922.8,
       "file": "js/main.bundle.js",
       "round": 2,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@fd9fd6a/js/main.bundle.js?v=3.4.97"
     },
     {
       "status": 200,
-      "ttfbMs": 1950.9,
+      "ttfbMs": 1213.7,
       "file": "js/main.bundle.js",
       "round": 2,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@fd9fd6a/js/main.bundle.js?v=3.4.97"
     },
     {
       "status": 200,
-      "ttfbMs": 882.0,
+      "ttfbMs": 846.7,
       "file": "js/main.bundle.js",
       "round": 3,
       "method": "HEAD",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@fd9fd6a/js/main.bundle.js?v=3.4.97"
     },
     {
       "status": 200,
-      "ttfbMs": 807.1,
+      "ttfbMs": 833.1,
       "file": "js/main.bundle.js",
       "round": 3,
       "method": "GET",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96"
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@fd9fd6a/js/main.bundle.js?v=3.4.97"
     }
   ]
 }
