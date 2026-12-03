@@ -1,6 +1,6 @@
 /* SRI + CSP 下的 17 条玩法路由懒加载验证（v3.4.93）
    - 站点由本地静态服务器提供，CDN 请求由 Playwright 路由到仓库内真实文件；
-     测试自己把 4 个 app chunk 改成外链并按仓库文件计算 sha384，因此浏览器会真正校验 SRI，
+     测试自己把 vendor + app bundle 改成外链并按仓库文件计算 sha384，因此浏览器会真正校验 SRI，
      不依赖当前工作区是相对构建还是 CDN 构建。
    - 17 条路由覆盖 8 个动态 chunk（afterword/senses/craft/nature/perception/mechanism/imagery/direct）。
    - 额外做一条 CSP 负例：插入被 script-src 禁止的脚本，必须 onerror 且
@@ -20,10 +20,10 @@ import test from "node:test";
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const VERSION = (await readFile(join(ROOT, "VERSION"), "utf8")).trim();
 const INDEX_SOURCE = await readFile(join(ROOT, "index.html"), "utf8");
-const EXTERNAL_FILES = ["js/vendor.bundle.js", "js/app.chunk0.js", "js/app.chunk1.js", "js/app.chunk2.js"];
+const EXTERNAL_FILES = ["js/vendor.bundle.js", "js/app.bundle.js"];
 const EXTERNAL_BASE = "https://cdn.jsdelivr.net/gh/pixian5/gayme@local-3.4.93/";
 
-// 不依赖当前工作区是“相对构建”还是“CDN 构建”：测试自己把 4 个 app chunk
+// 不依赖当前工作区是“相对构建”还是“CDN 构建”：测试自己把 vendor + app bundle
 // 改成指向假 CDN 的外链，并按仓库内真实文件重新算 sha384。这样 17 条路由
 // 在任何本地构建上都能真正经过浏览器 SRI 校验。
 const SRI = Object.fromEntries(await Promise.all(EXTERNAL_FILES.map(async (file) => {
@@ -195,11 +195,11 @@ test("SRI + CSP：17 条玩法路由全部可懒加载", async () => {
       };
     });
     assert.match(gates.csp, /script-src\s+'self'\s+https:\/\/cdn\.jsdelivr\.net/, `CSP 缺少 script-src 白名单：${gates.csp}`);
-    assert.equal(gates.externalUnique.length, 4, `外链唯一 JS 应为 4，实际 ${gates.externalUnique.length}`);
-    assert.equal(gates.externalCount, 8, `外链标签应为 8（4 preload + 4 script），实际 ${gates.externalCount}`);
+    assert.equal(gates.externalUnique.length, 2, `外链唯一 JS 应为 2，实际 ${gates.externalUnique.length}`);
+    assert.equal(gates.externalCount, 4, `外链标签应为 4（2 preload + 2 script），实际 ${gates.externalCount}`);
     assert.equal(gates.allIntegrity, true, "存在没有 sha384 integrity 的外链标签");
     assert.equal(gates.allCrossOrigin, true, "存在没有 crossorigin 的外链标签");
-    assert.equal(gates.scriptIntegrity.length, 4, "缺少外链 script 标签");
+    assert.equal(gates.scriptIntegrity.length, 2, "缺少外链 script 标签");
 
     const rows = await page.evaluate(async (routes) => {
       const out = [];

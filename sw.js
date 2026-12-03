@@ -4,7 +4,7 @@
    应用代码（js/、css/）条目必须带与 index.html 相同的 `?v=<VERSION>-<内容指纹>`，
    否则 SW 安装会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。
    指纹由 tools/asset_fingerprint.py 计算（v3.4.83 起）。 */
-const CACHE_VERSION = "sakura-v3.4.94";   // 核心层缓存（bump 工具自动同步）
+const CACHE_VERSION = "sakura-v3.4.95";   // 核心层缓存（bump 工具自动同步）
 const MEDIA_CACHE = "sakura-media";        // 媒体层缓存：跨版本沿用，不随发版清空
 // 首装只预缓存启动必需的 HTML/CSS/JS；字体与图标体积大且不阻塞离线启动，
 // 放到 activate 之后后台预热，避免首访 SW 接管被 700KB+ 资源拖慢。
@@ -14,8 +14,7 @@ const DEFERRED_PRECACHE = [
   "icons/icon-maskable-192.png",
   "icons/icon-maskable-512.png",
   "icons/apple-touch-icon-180.png",
-  "fonts/NotoSerifSC-Regular.woff2?v=3.4.51",
-  "fonts/NotoSerifSC-Bold.woff2?v=3.4.51",
+  "fonts/NotoSerifSC-Regular.woff2?v=3.4.95",
 ];
 
 const PRECACHE = [
@@ -23,19 +22,18 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "favicon.svg",
-  "css/games.css?v=3.4.94-a4bf7ec5",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/vendor.bundle.js?v=3.4.94-a4bf7ec5",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/app.chunk0.js?v=3.4.94-a4bf7ec5",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/app.chunk1.js?v=3.4.94-a4bf7ec5",
-  "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/app.chunk2.js?v=3.4.94-a4bf7ec5",
-  "js/games/afterword.js?v=3.4.94-a4bf7ec5",
-  "js/games/senses.js?v=3.4.94-a4bf7ec5",
-  "js/games/craft.js?v=3.4.94-a4bf7ec5",
-  "js/games/nature.js?v=3.4.94-a4bf7ec5",
-  "js/games/perception.js?v=3.4.94-a4bf7ec5",
-  "js/games/mechanism.js?v=3.4.94-a4bf7ec5",
-  "js/games/imagery.js?v=3.4.94-a4bf7ec5",
-  "js/games/direct.js?v=3.4.94-a4bf7ec5",
+  "css/games.css?v=3.4.95-c34df060",
+  "css/fonts-extra.css?v=3.4.95",
+  "js/vendor.bundle.js?v=3.4.95-c34df060",
+  "js/app.bundle.js?v=3.4.95-c34df060",
+  "js/games/afterword.js?v=3.4.95-c34df060",
+  "js/games/senses.js?v=3.4.95-c34df060",
+  "js/games/craft.js?v=3.4.95-c34df060",
+  "js/games/nature.js?v=3.4.95-c34df060",
+  "js/games/perception.js?v=3.4.95-c34df060",
+  "js/games/mechanism.js?v=3.4.95-c34df060",
+  "js/games/imagery.js?v=3.4.95-c34df060",
+  "js/games/direct.js?v=3.4.95-c34df060",
 ];
 
 // v3.4.93：CDN 构建下 4 个 app bundle 的 PRECACHE 是绝对 jsDelivr URL。

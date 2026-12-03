@@ -46,7 +46,7 @@ const WARN_ONLY = process.argv.includes("--warn-only");
 const PLATFORM_POLICY = [
   { id: "jsd-html-no-cache", side: "jsDelivr", kind: "html", label: "index.html", url: `${JSDELIVR}index.html`, header: "cache-control", check: "no-cache", owner: "platform" },
   { id: "jsd-html-csp", side: "jsDelivr", kind: "html", label: "index.html", url: `${JSDELIVR}index.html`, header: "content-security-policy", check: "present", owner: "platform" },
-  { id: "jsd-js-immutable", side: "jsDelivr", kind: "js", label: "app.chunk0.js", url: `${JSDELIVR}js/app.chunk0.js`, header: "cache-control", check: "immutable", owner: "platform" },
+  { id: "jsd-js-immutable", side: "jsDelivr", kind: "js", label: "app.bundle.js", url: `${JSDELIVR}js/app.bundle.js`, header: "cache-control", check: "immutable", owner: "platform" },
   { id: "jsd-css-immutable", side: "jsDelivr", kind: "css", label: "style.css", url: `${JSDELIVR}css/style.css`, header: "cache-control", check: "immutable", owner: "platform" },
   { id: "pages-html-no-cache", side: "Pages", kind: "html", label: "index.html", url: PAGES, header: "cache-control", check: "no-cache", owner: "platform" },
   { id: "pages-html-csp", side: "Pages", kind: "html", label: "index.html", url: PAGES, header: "content-security-policy", check: "present", owner: "platform" },
@@ -218,7 +218,7 @@ if (process.argv.includes("--selftest-platform-warning")) {
 
 // v3.4.92：SRI / CSP 的三条负例。都只用本地真实 bundle 与字符串夹具，
 // 不依赖 CDN；失败分支必须 exit 1，防止门禁“看起来接了、其实没拦住”。
-const SRI_SAMPLE = "js/app.chunk0.js";
+const SRI_SAMPLE = "js/app.bundle.js";
 const SRI_SAMPLE_URL = `https://cdn.jsdelivr.net/gh/pixian5/gayme@selftest/${SRI_SAMPLE}`;
 const SRI_SAMPLE_HASH = sha384(fs.readFileSync(path.join(ROOT, SRI_SAMPLE)));
 
@@ -260,10 +260,10 @@ async function fetchOnce(url, options) {
 // jsDelivr HTML 不跟随跳转：CDN 边缘既可能 200 直出，也可能 301 到 raw；
 // 这里固定看边缘第一跳，避免两种缓存态把“平台限制”误判成已修复。
 const jsdHtml = await fetchOnce(`${JSDELIVR}index.html`, { follow: false });
-const jsdJs = await fetchOnce(`${JSDELIVR}js/app.chunk0.js`, { follow: true });
+const jsdJs = await fetchOnce(`${JSDELIVR}js/app.bundle.js`, { follow: true });
 const jsdCss = await fetchOnce(`${JSDELIVR}css/style.css`, { follow: true });
 const pagesHtml = await fetchOnce(PAGES, { follow: true });
-const pagesJs = await fetchOnce(`${PAGES}js/app.chunk0.js`, { follow: true });
+const pagesJs = await fetchOnce(`${PAGES}js/app.bundle.js`, { follow: true });
 const pagesCss = await fetchOnce(`${PAGES}css/style.css`, { follow: true });
 const selfHtml = await fetchOnce(`${SITE}/`, { follow: true });
 const pagesHeaders = await fetchOnce(PAGES_HEADERS_FILE.url, { follow: true, readText: true });

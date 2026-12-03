@@ -36,7 +36,7 @@ test("版本号在 VERSION / index.html / package.json 三处一致", () => {
 });
 
 test("js 目录下所有源脚本都打进 vendor/app，engine.js 最后加载", () => {
-  // v3.4.85：首屏发 vendor + 3 个 app chunk；源文件不再逐个出现在 index 的 <script src>。
+  // v3.4.95：首屏发 vendor + 1 个 app bundle；源文件不再逐个出现在 index 的 <script src>。
   // 本地相对路径与 jsDelivr 绝对路径都归一化成 js/... 再比对。
   const normalize = (src) => {
     if (!src.startsWith("http")) return src;
@@ -65,17 +65,14 @@ test("js 目录下所有源脚本都打进 vendor/app，engine.js 最后加载",
     assert.ok(lazyLoader.includes(`"${file}"`), `${file} 不在 lazy-loader 清单`);
   }
   assert.ok(loaded.includes("js/vendor.bundle.js"), "vendor bundle 未在 index 加载");
-  assert.ok(loaded.includes("js/app.chunk0.js"), "app.chunk0 未在 index 加载");
-  assert.ok(loaded.includes("js/app.chunk1.js"), "app.chunk1 未在 index 加载");
-  assert.equal(loaded[loaded.length - 1], "js/app.chunk2.js", "engine.js 所在 app.chunk2 必须最后加载");
+  assert.ok(loaded.includes("js/app.bundle.js"), "app.bundle 未在 index 加载");
+  assert.equal(loaded[loaded.length - 1], "js/app.bundle.js", "engine.js 所在 app bundle 必须最后加载");
   const appChunks = manifest.bundles.app;
-  assert.deepEqual(appChunks.map(chunk => chunk.file), [
-    "js/app.chunk0.js", "js/app.chunk1.js", "js/app.chunk2.js",
-  ], "app chunk 顺序必须是 0 → 1 → 2");
-  assert.ok(appChunks[1].sourceFiles.includes("js/games/lazy-loader.js"), "app chunk 缺少 lazy-loader");
-  assert.ok(appChunks[2].sourceFiles.includes("js/engine.js"), "最后一个 app chunk 必须是 engine.js");
+  assert.deepEqual(appChunks.map(chunk => chunk.file), ["js/app.bundle.js"], "v3.4.95 只允许一个 app bundle");
+  assert.ok(appChunks[0].sourceFiles.includes("js/games/lazy-loader.js"), "app bundle 缺少 lazy-loader");
+  assert.ok(appChunks[0].sourceFiles.includes("js/engine.js"), "app bundle 必须包含 engine.js");
   for (const chunk of appChunks) {
-    assert.ok(chunk.brBytes <= 60 * 1024, `${chunk.file} br 超过 60KB`);
+    assert.ok(chunk.brBytes <= 120 * 1024, `${chunk.file} br 超过 120KB`);
   }
 });
 

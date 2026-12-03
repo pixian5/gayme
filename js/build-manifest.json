@@ -1,13 +1,13 @@
 {
-  "version": "3.4.94",
-  "maxParallel": 4,
-  "firstScreenRequests": 5,
-  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/",
-  "note": "HTML + vendor + 3 个 app chunk；CSS 内联；字体/图标由 SW activate 后预热",
+  "version": "3.4.95",
+  "maxParallel": 2,
+  "firstScreenRequests": 4,
+  "assetBase": null,
+  "note": "HTML + vendor + 1 个 app bundle；CSS 内联；首屏字体为 Regular 核心片，其余切片/ Bold 非首屏加载",
   "bundles": {
     "vendor": {
       "file": "js/vendor.bundle.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@8e8e2e1/js/vendor.bundle.js?v=3.4.94",
+      "url": "js/vendor.bundle.js?v=3.4.95",
       "sources": [
         "js/saves.js",
         "js/lifecycle.js",
@@ -19,44 +19,24 @@
         "js/account.js",
         "js/sw-register.js"
       ],
-      "bytes": 150727,
-      "brBytes": 39865
+      "bytes": 151158,
+      "brBytes": 39978
     },
     "app": [
       {
-        "file": "js/app.chunk0.js",
+        "file": "js/app.bundle.js",
         "sources": [
-          "js/script.js（前 210 个 SCRIPT 节点）"
-        ],
-        "sourceFiles": [
-          "js/script.js"
-        ],
-        "bytes": 196893,
-        "brBytes": 45650
-      },
-      {
-        "file": "js/app.chunk1.js",
-        "sources": [
-          "js/script.js（其余 SCRIPT 节点 + 入口函数）",
-          "js/games/lazy-loader.js"
+          "js/script.js（全部 SCRIPT 节点 + 入口函数）",
+          "js/games/lazy-loader.js",
+          "js/engine.js"
         ],
         "sourceFiles": [
           "js/script.js",
-          "js/games/lazy-loader.js"
-        ],
-        "bytes": 180287,
-        "brBytes": 41756
-      },
-      {
-        "file": "js/app.chunk2.js",
-        "sources": [
+          "js/games/lazy-loader.js",
           "js/engine.js"
         ],
-        "sourceFiles": [
-          "js/engine.js"
-        ],
-        "bytes": 78536,
-        "brBytes": 23109
+        "bytes": 455864,
+        "brBytes": 106524
       }
     ]
   }

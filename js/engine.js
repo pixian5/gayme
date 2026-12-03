@@ -257,6 +257,9 @@
    v3.4.93：离线与 SW 更新链路——新 SW 安装后停在 waiting，页面提示后再 skipWaiting，
            控制器切换完成才刷新；旧核心缓存与旧 chunk 随 activate 清理；静态资源 404/5xx
            按路径回退缓存，导航断网无缓存时返回可见离线页；懒加载器记录 CSP 拦截的具体指令
+   v3.4.95：首屏字体预算——Regular 拆为 110KB 核心片 + 6 个正文分片（每个 ≤120KB，
+           首次交互后才插入分片 CSS 并按 unicode-range 取用）；Bold 移出 SW 预热、保持
+           font-display: swap；app 三 chunk 合并为单 app.bundle.js，首屏目标 4 请求。
    v3.4.94：PWA 安装与可访问性——manifest 补 192/512 maskable 与三条启动快捷方式；
             iOS 180 图标 + 24 张启动图；安装性 CDP 0 错误、离线快捷方式可开首屏；
             17 条玩法路由补可聚焦顺序/角色标签，Esc 关闭浮层，正文对比度提升，
@@ -378,10 +381,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.94";
+  const GAME_VERSION = "3.4.95";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.95", note: "首屏字体预算：Regular 拆为 110KB 核心片 + 6 个正文分片（单片 ≤120KB，首次交互后按需加载）；Bold 仅非首屏、移出 SW 预热；app 三 chunk 合并为单 bundle，首屏 4 请求/≤300KB；verify 20/20、npm 77/77 回归" },
     { ver: "3.4.94", note: "PWA 安装与可访问性：manifest 补 192/512 maskable 与 new/continue/load 三条快捷方式；iOS 180 图标 + 24 张启动图；17 条玩法路由补焦点顺序与角色标签，Esc 关闭玩法/小游戏/CG/通用浮层，正文小字对比度提升，系统减动效全页关闭动画；4G 首屏 ≤5s、JS heap ≤120MB、Lighthouse PWA/a11y ≥90（不改默认源、无剧情改动）" },
     { ver: "3.4.93", note: "离线与 SW 更新收口：新 SW 停在 waiting，由页面提示后发 SKIP_WAITING，控制器接管后再刷新；旧核心缓存与旧 chunk 清理；静态资源 404/5xx 按路径回退缓存，导航断网无缓存返回可见离线页；懒加载记录 CSP 拦截的具体指令（不改默认源、无玩法改动）" },
     { ver: "3.4.92", note: "页面内安全兜底：meta CSP 固定六条核心指令并注明 frame-ancestors 只能走响应头；4 个外链 JS 全部加 sha384 SRI 与 crossorigin，integrity.json 由 gen_sri 落盘；check_headers 增 SRI/CSP 校验，负例 18 项（不改默认源、无玩法改动）" },

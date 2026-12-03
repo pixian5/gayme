@@ -28,6 +28,22 @@
     }
     return out;
   };
+  // v3.4.95：首屏只内联 Regular 核心片；正文分片字体 CSS 延迟到首次交互再插入。
+  // 这样首屏不请求 6 个正文分片，但玩家点击「开始/继续/读档」前一定已开始加载。
+  let __fontSlicesLoading = false;
+  function loadFontSlices() {
+    if (__fontSlicesLoading) return;
+    __fontSlicesLoading = true;
+    const version = document.querySelector('meta[name="gayme-version"]')?.content || "";
+    const link = document.createElement("link");
+    link.rel = "stylesheet";
+    link.id = "font-slices-css";
+    link.href = "css/fonts-extra.css" + (version ? `?v=${version}` : "");
+    document.head.appendChild(link);
+  }
+  window.__gaymeLoadFontSlices = loadFontSlices;
+  document.addEventListener("pointerdown", loadFontSlices, { once: true, passive: true });
+  document.addEventListener("keydown", loadFontSlices, { once: true });
   window.__gaymeMark("boot");
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", () => window.__gaymeMark("dcl"), { once: true });

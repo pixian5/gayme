@@ -44,7 +44,7 @@ export function isExternal(url) {
 }
 
 // 把 jsDelivr（或任意 CDN）URL 映射回仓库里的 js/ 或 css/ 文件。
-// 例如 .../gayme@e061199/js/app.chunk0.js?v=3.4.92 → js/app.chunk0.js
+// 例如 .../gayme@e061199/js/app.bundle.js?v=3.4.95 → js/app.bundle.js
 export function localRelFromUrl(url) {
   if (!isExternal(url)) return null;
   let parsed;

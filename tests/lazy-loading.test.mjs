@@ -37,20 +37,20 @@ test("玩法按需加载清单与首屏资源契约", () => {
     assert.ok(!index.includes(`js/games/${name}.js?v=`), `index 仍在首屏加载 ${name}.js`);
   }
   assert.ok(!index.includes("css/games.css"), "index 仍在首屏加载 games.css");
-  // v3.4.85：lazy-loader 已打进 app.chunk1，不再作为独立首屏 script；要求 chunk1 含 loader。
+  // v3.4.95：lazy-loader 已打进唯一 app.bundle.js，不再作为独立首屏 script。
   const manifest = JSON.parse(read("js/build-manifest.json"));
-  assert.ok(index.includes("js/app.chunk1.js?v="), "index 缺少 app.chunk1");
+  assert.ok(index.includes("js/app.bundle.js?v="), "index 缺少 app.bundle");
   assert.ok(
     manifest.bundles.app.some((chunk) => chunk.sourceFiles?.includes("js/games/lazy-loader.js")),
-    "app chunk 缺少 lazy-loader",
+    "app bundle 缺少 lazy-loader",
   );
 
-  // 3) 按需 chunk 必须仍可离线：3 个 app chunk、8 个模块与 games.css 全部在 SW 预缓存
+  // 3) 按需资源必须仍可离线：app bundle、8 个模块与 games.css/字体分片 CSS 全部在 SW 预缓存
   const block = sw.split("const PRECACHE = [")[1].split("];")[0];
   const entries = [...block.matchAll(/"([^"]+)"/g)].map((m) => m[1]);
   for (const asset of [
-    "js/app.chunk0.js", "js/app.chunk1.js", "js/app.chunk2.js",
-    "css/games.css", ...gameFiles.map((n) => `js/games/${n}.js`),
+    "js/app.bundle.js",
+    "css/games.css", "css/fonts-extra.css", ...gameFiles.map((n) => `js/games/${n}.js`),
   ]) {
     const prefix = `${asset}?v=${version}`;
     assert.ok(

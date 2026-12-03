@@ -31,10 +31,10 @@ const CHECK_NAMES = {
 
 const TARGETS = [
   { side: "jsDelivr", kind: "html", label: "index.html", url: `${JSDELIVR}index.html`, checks: ["html-no-cache", "br/gzip", "vary", "csp", "hsts", "xcto"] },
-  { side: "jsDelivr", kind: "js", label: "app.chunk0.js", url: `${JSDELIVR}js/app.chunk0.js`, checks: ["immutable", "br/gzip", "vary", "hsts", "xcto"] },
+  { side: "jsDelivr", kind: "js", label: "app.bundle.js", url: `${JSDELIVR}js/app.bundle.js`, checks: ["immutable", "br/gzip", "vary", "hsts", "xcto"] },
   { side: "jsDelivr", kind: "css", label: "style.css", url: `${JSDELIVR}css/style.css`, checks: ["immutable", "br/gzip", "vary", "hsts", "xcto"] },
   { side: "Pages", kind: "html", label: "index.html", url: PAGES, checks: ["html-no-cache", "br/gzip", "vary", "csp", "hsts", "xcto"] },
-  { side: "Pages", kind: "js", label: "app.chunk0.js", url: `${PAGES}js/app.chunk0.js`, checks: ["immutable", "br/gzip", "vary", "hsts", "xcto"] },
+  { side: "Pages", kind: "js", label: "app.bundle.js", url: `${PAGES}js/app.bundle.js`, checks: ["immutable", "br/gzip", "vary", "hsts", "xcto"] },
   { side: "Pages", kind: "css", label: "style.css", url: `${PAGES}css/style.css`, checks: ["immutable", "br/gzip", "vary", "hsts", "xcto"] },
 ];
 

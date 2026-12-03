@@ -101,8 +101,8 @@ test("Service Worker 预缓存与页面版本化资源一一对应", () => {
   const entries = [...block.matchAll(/"([^"]+)"/g)].map(match => match[1]);
   // 相对路径与 jsDelivr 绝对路径都要能对上；保留完整 URL 与 PRECACHE 逐条比对。
   const pageAssets = [...html.matchAll(/(?:src|href)="([^"]*?(?:js|css)\/[^"]+?)\?v=[\d.]+/g)].map(match => match[1]);
-  // v3.4.85：CSS 内联，首屏 vendor + 3 个 app chunk（preload 与 script 各一次，共 8 处 ?v=）。
-  assert.ok(pageAssets.length >= 6, `页面版本化资源数量异常：${pageAssets.length}`);
+  // v3.4.95：CSS 内联，首屏 vendor + 1 个 app bundle（preload 与 script 各一次，共 4 处 ?v=）。
+  assert.ok(pageAssets.length >= 4, `页面版本化资源数量异常：${pageAssets.length}`);
   assert.match(html, /id="app-css"/, "缺少内联 CSS");
   assert.ok(!/<link[^>]+href="css\/style\.css/.test(html), "CSS 仍外链，未内联");
   for (const asset of pageAssets) {
@@ -495,13 +495,13 @@ test("持续集成跑的是全部测试套件（v3.4.56 契约）", () => {
   deployManifest.assetBase = `https://cdn.jsdelivr.net/gh/o/r@${deployFixture.commit}/`;
   const missingChunk = runDeployCds(deployFixture, { manifest: deployManifest });
   assert.equal(missingChunk.status, 1, "缺少 chunk0 必须失败");
-  assert.match(missingChunk.stderr, /首页找不到 app\.chunk0 URL/);
+  assert.match(missingChunk.stderr, /首页找不到 app\.bundle URL/);
   const mismatch = runDeployCds(deployFixture, {
     manifest: deployManifest,
     page: `<script src="https://cdn.jsdelivr.net/gh/o/r@abcdef0/js/app.chunk0.js?v=9.9.9"></script>`,
   });
   assert.equal(mismatch.status, 1, "chunk0 commit 不一致必须失败");
-  assert.match(mismatch.stderr, /app\.chunk0 commit 与 manifest 不一致/);
+  assert.match(mismatch.stderr, /app\.bundle commit 与 manifest 不一致/);
   const noCommitManifest = { ...deployManifest, assetBase: "https://cdn.jsdelivr.net/gh/o/r@v9.9.9/" };
   const noCommit = runDeployCds(deployFixture, { manifest: noCommitManifest, page: `<script src="js/app.chunk0.js?v=9.9.9"></script>` });
   assert.equal(noCommit.status, 1, "manifest 无固定 commit 必须失败");
@@ -630,6 +630,7 @@ test("仓库根目录的每个条目都已归类：站点运行文件，或明�
   const runtime = [
     "VERSION", "LICENSE", "NOTICE.md", "PRIVACY.md", "favicon.svg", "index.html", "manifest.webmanifest",
     "robots.txt", "sitemap.xml", "sw.js", "assets", "audio", "css", "fonts", "icons", "js",
+    "FIRST-SCREEN-BUDGET.md", "INSTALL-VERIFY.md",
   ];
   for (const name of runtime) {
     assert.ok(!excluded.has(name), `运行文件 ${name} 不该出现在排除名单里`);

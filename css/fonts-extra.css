@@ -1,0 +1,49 @@
+/* v3.4.95：Regular 正文分片。首屏不加载；首次交互后由 sw-register.js 插入，按 unicode-range 只取需要的片。 */
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/NotoSerifSC-Regular-2.woff2?v=3.4.95") format("woff2");
+  unicode-range: U+4E01-5992;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/NotoSerifSC-Regular-3.woff2?v=3.4.95") format("woff2");
+  unicode-range: U+5993-64E6;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/NotoSerifSC-Regular-4.woff2?v=3.4.95") format("woff2");
+  unicode-range: U+6500-72C4;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/NotoSerifSC-Regular-5.woff2?v=3.4.95") format("woff2");
+  unicode-range: U+72C8-817F;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/NotoSerifSC-Regular-6.woff2?v=3.4.95") format("woff2");
+  unicode-range: U+8180-9171;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/NotoSerifSC-Regular-7.woff2?v=3.4.95") format("woff2");
+  unicode-range: U+9175-9F9F;
+}

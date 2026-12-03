@@ -39,15 +39,15 @@ else
 fi
 CHUNK0_URL=$(grep -oE '(https://[^" ]+/js/app\.chunk0\.js|js/app\.chunk0\.js)\?v=[^" ]+' "$TMP" | head -1 || true)
 if [ -n "$CHUNK0_URL" ]; then
-  ok "首页存在 app.chunk0 URL"
+  ok "首页存在 app.bundle URL"
 else
-  bad "首页找不到 app.chunk0 URL"
+  bad "首页找不到 app.bundle URL"
 fi
 PAGE_COMMIT=$(printf '%s' "$CHUNK0_URL" | sed -n 's/.*@\([0-9a-f]\{7,40\}\)\/js\/app\.chunk0\.js.*/\1/p')
 if [ -n "$MANIFEST_COMMIT" ] && [ "$PAGE_COMMIT" = "$MANIFEST_COMMIT" ]; then
-  ok "app.chunk0 commit 与 manifest 一致"
+  ok "app.bundle commit 与 manifest 一致"
 else
-  bad "app.chunk0 commit 与 manifest 不一致" "页面=${PAGE_COMMIT:-无} manifest=${MANIFEST_COMMIT:-无}"
+  bad "app.bundle commit 与 manifest 不一致" "页面=${PAGE_COMMIT:-无} manifest=${MANIFEST_COMMIT:-无}"
 fi
 echo "    CDS_CHECK ${PASS}/${TOTAL}"
 [ "$PASS" -eq "$TOTAL" ]

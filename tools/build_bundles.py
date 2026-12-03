@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""首屏构建（v3.4.85）：CSS 内联 + vendor + 3 个 app chunk，全部 minify。
+"""首屏构建（v3.4.95）：CSS 内联 + vendor + 1 个 app bundle，全部 minify。
 
 为什么要拆 chunk：
 - v3.4.84 把 app 合成 607KB 源/169KB gzip 的单响应体，平台边缘单响应体只有
   5–10KB/s，一次拖 16–30s；拆成 3 个 ≤60KB（br）chunk 后，每个 chunk 独立缓存，
   避免一个长响应体把整页拖住。
-- 仍保留 vendor 单独一包（9 个基础模块）；app 源按 SCRIPT 节点边界拆成两段，
-  engine 单独一段，共 3 个 app chunk。
+- v3.4.95：为把首屏压到 4 个请求（HTML + vendor + app + 字体），app 合并为
+  单个 app.bundle.js；源仍先在 SCRIPT 节点边界分两段，只是同包顺序拼接。
 - minify 用 esbuild（devDependency）；brotli 体积用 Python brotli 计算并写进 manifest。
   jsDelivr 会对 .js 自动协商 br；InstaBox 回滚时仍走 nginx gzip。
 
@@ -31,9 +31,10 @@ import brotli  # Python brotli；仅构建期使用
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 VERSION = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-MAX_PARALLEL = 4
+MAX_PARALLEL = 2
 SCRIPT_SPLIT_NODES = 210
 BR_LIMIT = 60 * 1024
+APP_BR_LIMIT = 120 * 1024
 
 ESBUILD = ROOT / "node_modules" / ".bin" / "esbuild"
 ASSET_BASE = (os.environ.get("ASSET_BASE") or "").rstrip("/")
@@ -52,9 +53,7 @@ VENDOR = [
     "js/sw-register.js",
 ]
 APP_CHUNKS = [
-    "js/app.chunk0.js",
-    "js/app.chunk1.js",
-    "js/app.chunk2.js",
+    "js/app.bundle.js",
 ]
 GAME_CHUNKS = [
     "afterword", "senses", "craft", "nature",
@@ -131,12 +130,19 @@ def split_script():
     lazy = read_source("js/games/lazy-loader.js")
     engine = read_source("js/engine.js")
 
-    chunk0 = prefix + part_a + "};\n"
-    chunk1 = part_b + merge + suffix + "\n" + lazy
+    # v3.4.95：单包顺序 = 前段 SCRIPT + 后段 SCRIPT + 合并语句 + 入口函数 + lazy-loader + engine。
+    # engine 必须最后执行，它内部会初始化页面；lazy-loader 在 engine 之前注册按需模块。
+    combined = (
+        prefix + part_a + "};\n"
+        + part_b + merge + suffix + "\n" + lazy + "\n" + engine
+    )
     return [
-        (APP_CHUNKS[0], chunk0, [f"{rel}（前 {SCRIPT_SPLIT_NODES} 个 SCRIPT 节点）"], [rel]),
-        (APP_CHUNKS[1], chunk1, [f"{rel}（其余 SCRIPT 节点 + 入口函数）", "js/games/lazy-loader.js"], [rel, "js/games/lazy-loader.js"]),
-        (APP_CHUNKS[2], engine, ["js/engine.js"], ["js/engine.js"]),
+        (
+            APP_CHUNKS[0],
+            combined,
+            [f"{rel}（全部 SCRIPT 节点 + 入口函数）", "js/games/lazy-loader.js", "js/engine.js"],
+            [rel, "js/games/lazy-loader.js", "js/engine.js"],
+        ),
     ]
 
 
@@ -165,6 +171,7 @@ def update_sw(urls):
         '"manifest.webmanifest"',
         '"favicon.svg"',
         f'"css/games.css?v={VERSION}"',
+        f'"css/fonts-extra.css?v={VERSION}"',
     ]
     entries += [f'"{u}"' for u in urls]
     entries += [f'"js/games/{name}.js?v={VERSION}"' for name in GAME_CHUNKS]
@@ -185,8 +192,8 @@ def main():
     chunks = []
     for name, source, sources, source_files in split_script():
         raw, br, _ = minify_to(source, name)
-        if br > BR_LIMIT:
-            raise SystemExit(f"{name} br 超限：{br} > {BR_LIMIT}")
+        if br > APP_BR_LIMIT:
+            raise SystemExit(f"{name} br 超限：{br} > {APP_BR_LIMIT}")
         chunks.append({
             "file": name,
             "sources": sources,
@@ -238,9 +245,9 @@ def main():
     manifest = {
         "version": VERSION,
         "maxParallel": MAX_PARALLEL,
-        "firstScreenRequests": 1 + len(all_urls),
+        "firstScreenRequests": 1 + len(all_urls) + 1,  # v3.4.95：+ Regular 核心字体（CSS 内联触发）
         "assetBase": ASSET_BASE or None,
-        "note": "HTML + vendor + 3 个 app chunk；CSS 内联；字体/图标由 SW activate 后预热",
+        "note": "HTML + vendor + 1 个 app bundle；CSS 内联；首屏字体为 Regular 核心片，其余切片/ Bold 非首屏加载",
         "bundles": {
             "vendor": {
                 "file": "js/vendor.bundle.js",
@@ -258,8 +265,9 @@ def main():
     )
     # v3.4.92：构建产物换文件后必须重算 SRI；放在最后，保证 hash 覆盖的是刚写出的 bundle。
     subprocess.run(["node", str(ROOT / "tools/gen_sri.mjs")], cwd=ROOT, check=True)
-    # 旧 v3.4.84 单包不再发布，避免被指纹和部署带回去
-    (ROOT / "js/app.bundle.js").unlink(missing_ok=True)
+    # v3.4.95：清理已合并的旧 app chunk，避免被指纹和部署带回去
+    for old in ("js/app.chunk0.js", "js/app.chunk1.js", "js/app.chunk2.js"):
+        (ROOT / old).unlink(missing_ok=True)
 
     print(
         f"构建完成 v{VERSION}：vendor br={vendor_br}；"

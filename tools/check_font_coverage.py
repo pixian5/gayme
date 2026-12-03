@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-FONTS = ["fonts/NotoSerifSC-Regular.woff2", "fonts/NotoSerifSC-Bold.woff2"]
+FONTS = sorted(str(p.relative_to(ROOT)) for p in (ROOT / "fonts").glob("NotoSerifSC-Regular*.woff2")) + ["fonts/NotoSerifSC-Bold.woff2"]
 # 已知走系统 emoji / 符号回退、不要求子集覆盖的字符类。
 # v3.3.0 扩展：UI 按钮使用 emoji（💾⚙️▶▶ 等）与常见符号（⏩⏱⏳⟲⋯☰■□△▽◆◇〖〗％－￥），
 # 这些字符在现代浏览器/系统字体（macOS PingFang、Windows Segoe UI Emoji、Linux Noto Color Emoji）均有回退，
