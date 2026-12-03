@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+  <meta name="gayme-version" content="3.4.97">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>樱时信笺 · Sakura Letters</title>
 <!-- v3.4.48 CSP：内联脚本已全部外置（sw-register.js）；v3.4.85 静态 JS 切 jsDelivr，script/connect 放行该源。
@@ -37,13 +38,13 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 .title-menu button{width:280px;padding:14px 28px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,200,220,0.3);border-radius:30px;color:#fff;font-size:17px;font-family:inherit;letter-spacing:4px;cursor:pointer}
 .title-version{position:absolute;bottom:16px;right:20px;font-size:11px;color:rgba(255,255,255,0.62);letter-spacing:2px}
 </style>
-<!-- v3.4.96 首屏预算：critical CSS 内联，完整 style.min.css 异步，JS 只保留单 main 包。
+<!-- v3.4.97 首屏预算：critical CSS 内联，完整 style.min.css 异步，JS 只保留单 main 包。
      相对同源 preconnect；字体走 font-display:swap，并由 SW activate 后预热，不阻塞首屏。 -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="dns-prefetch" href="/">
 <!-- build:preload:start -->
-<link rel="preload" href="https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96-d54306b6" as="script" fetchpriority="high" integrity="sha384-nNDG/kgxAPs+qAIXnU0soseiPua8XN+GglWokjPVraewbA7XbSmJQrMRj8C1DlZB" crossorigin="anonymous">
+<link rel="preload" href="js/main.bundle.js?v=3.4.97-6f04c524" as="script" crossorigin="anonymous" fetchpriority="high">
 <!-- build:preload:end -->
 <meta name="gayme-max-parallel" content="4">
 <meta name="theme-color" content="#241e38">
@@ -96,9 +97,9 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/og-cover.jpg">
 <!-- build:css:start -->
-<link rel="preload" href="css/style.min.css?v=3.4.96-d54306b6" as="style">
-<link rel="stylesheet" href="css/style.min.css?v=3.4.96-d54306b6" media="print" data-async-css>
-<noscript><link rel="stylesheet" href="css/style.min.css?v=3.4.96-d54306b6"></noscript>
+<link rel="preload" href="css/style.min.css?v=3.4.97-6f04c524" as="style">
+<link rel="stylesheet" href="css/style.min.css?v=3.4.97-6f04c524" media="print" data-async-css>
+<noscript><link rel="stylesheet" href="css/style.min.css?v=3.4.97-6f04c524"></noscript>
 <!-- build:css:end -->
 </head>
 <body>
@@ -176,7 +177,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
       <button data-action="afterword" class="hidden">樱海后日谈</button>
       <button data-action="about">关于</button>
     </div>
-    <div class="title-version">v3.4.96 · Demo</div>
+    <div class="title-version">v3.4.97 · Demo</div>
   </div>
 
   <!-- 通用菜单浮层（存档/读档/设置/历史/图鉴/CG/关键词/流程图） -->
@@ -206,7 +207,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 </div>
 
 <!-- build:scripts:start -->
-<script defer src="https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96-d54306b6" integrity="sha384-nNDG/kgxAPs+qAIXnU0soseiPua8XN+GglWokjPVraewbA7XbSmJQrMRj8C1DlZB" crossorigin="anonymous"></script>
+<script defer src="js/main.bundle.js?v=3.4.97-6f04c524" crossorigin="anonymous"></script>
 <!-- build:scripts:end -->
 </body>
 </html>

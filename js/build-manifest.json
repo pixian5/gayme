@@ -1,16 +1,16 @@
 {
-  "version": "3.4.96",
+  "version": "3.4.97",
   "maxParallel": 2,
   "firstScreenRequests": 3,
-  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/",
-  "note": "HTML + 1 个 main bundle + 异步 style.css；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
+  "assetBase": null,
+  "note": "HTML + 1 个 main bundle + 异步 style.css；剧本数据 story.bundle.js 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
   "bundles": {
     "app": [
       {
         "file": "js/main.bundle.js",
-        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@e2128a3/js/main.bundle.js?v=3.4.96",
+        "url": "js/main.bundle.js?v=3.4.97",
         "sources": [
-          "js/script.js（全部 SCRIPT 节点 + 入口函数）",
+          "js/script.js（角色/图鉴/关键词等元数据 + 入口函数）",
           "js/games/lazy-loader.js",
           "js/engine.js",
           "vendor:js/saves.js",
@@ -37,8 +37,22 @@
           "js/account.js",
           "js/sw-register.js"
         ],
-        "bytes": 609819,
-        "brBytes": 144030
+        "bytes": 308685,
+        "brBytes": 76615
+      }
+    ],
+    "story": [
+      {
+        "file": "js/story.bundle.js",
+        "url": "js/story.bundle.js?v=3.4.97",
+        "sources": [
+          "js/script.js（SCRIPT 剧本节点）"
+        ],
+        "sourceFiles": [
+          "js/script.js"
+        ],
+        "bytes": 302925,
+        "brBytes": 69670
       }
     ]
   }

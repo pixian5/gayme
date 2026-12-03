@@ -197,8 +197,11 @@ def main():
         "/* js/main.bundle.js · 由 tools/build_bundles.py 生成；v"
         + VERSION + "；勿手改 */\n"
         + "try{performance.mark('gayme:main-start')}catch(e){}\n"
-        + "window.__SAKURA_ASSET_BASE = " + json.dumps(ASSET_BASE) + ";\n"
-        + "window.__SAKURA_STORY_URL = " + json.dumps(asset_url(STORY_CHUNK)) + ";\n"
+        # v3.4.97：资源基址从 main 自身 URL 推导，不在 bundle 里写死 CDN 地址。
+        # 这样同一份 main/story 字节既能用于相对部署，也能由 index 指向固定 commit 的 CDN；
+        # check_cdn_release 才能拿发布 commit 的 bundle 与工作区逐字节比对。
+        + "try{var __s=document.currentScript,__u=__s&&__s.src?new URL(__s.src,location.href).href:'';"
+        + "window.__SAKURA_ASSET_BASE=__u?__u.replace(/js\\/main\\.bundle\\.js(?:\\?.*)?$/,''):'';}catch(e){window.__SAKURA_ASSET_BASE='';}\n"
         + "\n;\n".join(read_source(s) for s in VENDOR)
         + "\n;\n" + app_source
     )
