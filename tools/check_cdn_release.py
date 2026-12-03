@@ -8,7 +8,7 @@ chunk，而 manifest 看起来“版本已升”。本脚本把这件事变成�
 
 1. assetBase 必须带 7–40 位十六进制 commit，禁止 `@vX.Y.Z` / 分支名；
 2. commit 必须存在且是 HEAD 的祖先（防止写了未来/不存在的提交）；
-3. 工作区 4 个 JS（vendor + 3 app chunk）必须与 commit 中的同名文件逐字节一致；
+3. manifest 列出的全部 bundle（vendor + app）必须与 commit 中的同名文件逐字节一致；
 4. 与 js/cdn-release.json 的上次发布记录对比：
    - chunk 变了但 commit 没变 → 失败（典型“只移 tag”）；
    - 版本号变了但 commit 没变 → 失败；
@@ -107,7 +107,7 @@ def main():
         if sha256(work.read_bytes()) != sha256(blob.stdout.encode("utf-8")):
             content_ok = False
             content_detail.append(f"{rel}:内容不一致")
-    check("工作区 chunk 与 commit 逐字节一致", content_ok, "；".join(content_detail) or "4 个 JS")
+    check("工作区 chunk 与 commit 逐字节一致", content_ok, "；".join(content_detail) or f"{len(bundle_files(manifest))} 个 JS")
 
     record_ok = True
     record_detail = "无上次记录（首次）"

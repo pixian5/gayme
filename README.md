@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.94**（内部技术测试版）
+- 当前版本：**v3.4.95**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
-- 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor + 3 个 app chunk，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.94 起首屏 JS 走 jsDelivr（`@8e8e2e1`）并全部带 sha384 SRI，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+- 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（CSS 内联 + vendor + 1 个 app bundle，全部 minify），
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.95 起首屏 JS 走 jsDelivr（`@6d1190c`）并全部带 sha384 SRI，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -117,7 +117,7 @@ npm ci                              # 只装 playwright 包（不含浏览器内
 npx playwright install chromium     # 首次约 150MB；只跑 npm test 可跳过这步
 npx playwright install chromium-headless-shell  # e2e 用 headless shell，部分版本不随 chromium 安装
 npx playwright install-deps chromium           # 精简镜像缺 libatk 等系统库时补装
-npm test && npm run test:syntax     # 静态门槛（56 项 + 语法）
+npm test && npm run test:syntax     # Node 原生测试（77 项）+ 语法检查
 npm run test:e2e                    # 运行时回归 ~8s
 BROWSER=firefox npm run test:e2e    # Firefox 内核回归（需 npx playwright install firefox）
 npm run test:mobile                 # 移动端触控回归 ~5s
@@ -152,7 +152,18 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.94（2026-12-03 09:10 上线）**：**PWA 安装能力 + 可访问性 + 4G/堆预算**——
+**v3.4.95（2026-12-03 12:57 上线）**：**字体预算与首屏 4 请求**——
+首屏 Regular 核心压到 **55,484 B**（234 字形，标题页/启动屏 + 非 CJK 符号）；正文按常用 3500 字拆 7 个分片，单片最大 **118,968 B**、全部 ≤120KB，覆盖 **missing 0**，总 **773,792 B**，首次交互后才插入分片 CSS。Bold **385,360 B** 保留 `font-display: swap`，从 SW 后台预热移除，首屏实测 700 字重 `unloaded`。
+为压到 4 请求，`tools/build_bundles.py` 把 3 个 app chunk 合并为单 **455,864 B** app bundle（本地 br 106,524 B；CDN 编码体 131,799 B）。
+**首屏 4 请求 / 254,558 B**（HTML 18,529 + vendor 48,146 + app 132,099 + 字体 55,784），比 3.4.94 的 6 请求 / 573,043 B 降 **55.6% 字节**；`verify_release` **20/20**、`npm test` **77/77**、INSTALL-VERIFY **24/24 + 5/5**（模拟器）、CDS 4/4、头检查可控 6/6、SRI 2/2。
+**线上 `/VERSION=3.4.95`、health 3.4.95/database ok、`sw.js=sakura-v3.4.95`。**
+发布：源码 `6d1190c`、构建 `4523778`、指纹 `3.4.95-caa5afcf`；默认源仍 jsDelivr，不做自动 fallback。
+专项报告：[v3.4.95 字体预算与首屏四分请求](docs/20261203-1257-v3.4.95-字体预算与首屏四分请求-Doubao.md)、
+[安装验收（模拟器，无真机）](INSTALL-VERIFY.md)、[首屏预算清单](FIRST-SCREEN-BUDGET.md)、
+[当前开发进度](docs/20261203-1257-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-1257-下一步待实现-Doubao.md)。
+
+**v3.4.94（2026-12-03 09:10 上线，历史）**：**PWA 安装能力 + 可访问性 + 4G/堆预算**——
 manifest 补 `id`、`display_override`、192 maskable 与 3 条 shortcuts（`start_url` / `standalone` / `scope` 为审计保留项）；新增 180 iOS 图标与 24 张启动图（竖/横各 12），shortcut 启动只接受 `new/continue/load` 并清 query；SW 对带 `?action=` 的导航用 `ignoreSearch` 命中缓存 index。
 17 条玩法路由补齐 Tab 入口与顺序，塔罗牌堆补键盘入口；通用浮层、GameKit 层、旧小游戏、CG 查看器全部支持 Esc，关闭后焦点回触发元素；8 个交互组件补 role/aria；正文最低对比度 **5.01:1**；`prefers-reduced-motion` 全页关闭动画且不阻断流程。
 **安装 6/6、a11y 30/30（17 路由 + 13 通用）、Lighthouse a11y 100（桌面+移动）、Lighthouse PWA 100（桌面+移动）**；4G 首屏 **2587ms**、JS heap **5.0MB**（CDN 构建）；离线 **4/4**、SW 更新 **3/3**、17 路由 **17/17**、SRI **4/4**、CSP 负例 **2/2**；`npm test` **77/77**、19 组回归 **19/19**。
@@ -832,11 +843,10 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.4.94，2026-12-03）**：代码/构建/本地验收已完成；安装 **6/6**、a11y **30/30**、
-Lighthouse a11y **100**、4G **2587ms**、heap **5.0MB**、19 组回归 **19/19**、`npm test` **77/77**。
-线上受 Instabox 冷却影响，`/VERSION` 与 `verify_release` 在解除后回填；不拿本地数字冒充线上。
-下一轮优先：Android/iPhone 真机安装与主屏、画布玩法键盘等价、Lighthouse 接入 CI、安装态多标签更新；
-详见 [下一步待实现](docs/20261203-0730-下一步待实现-Doubao.md)。
+**当前状态（v3.4.95，2026-12-03 12:57）**：首屏已压到 **4 请求 / 254,558 B**，Regular 核心 **55,484 B**；
+`verify_release` **20/20**、`npm test` **77/77**、INSTALL-VERIFY **24/24 + 5/5**（模拟器，无真机）、CDS 4/4。
+下一轮优先：确认单 app bundle 的长期 P95、正文分片是否预缓存、字体覆盖路线拍板；
+详见 [下一步待实现](docs/20261203-1257-下一步待实现-Doubao.md)。
 iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），不冒充真机。
 
 **当前阶段：内部技术测试。** 只验证稳定性、数据安全、离线/弱网、部署回滚、兼容性与异常输入；
@@ -867,8 +877,9 @@ iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），
 | 长时游玩 | 已结案：五画像 + 2205 节点 + 60 分钟完整挂机通过；119/108/91 分钟旁证堆恒定，不宣称 2 小时通过 |
 
 - **技术测试计划（以此为准）** → [docs/20261129-1459-技术测试计划-Doubao.md](docs/20261129-1459-技术测试计划-Doubao.md)
-- **当前进度（首选）** → [docs/20261203-0730-当前开发进度-Doubao.md](docs/20261203-0730-当前开发进度-Doubao.md)
-- **下一步待实现（首选）** → [docs/20261203-0730-下一步待实现-Doubao.md](docs/20261203-0730-下一步待实现-Doubao.md)
+- **当前进度（首选）** → [docs/20261203-1257-当前开发进度-Doubao.md](docs/20261203-1257-当前开发进度-Doubao.md)
+- **下一步待实现（首选）** → [docs/20261203-1257-下一步待实现-Doubao.md](docs/20261203-1257-下一步待实现-Doubao.md)
+- **v3.4.95 字体预算/首屏 4 请求** → [docs/20261203-1257-v3.4.95-字体预算与首屏四分请求-Doubao.md](docs/20261203-1257-v3.4.95-字体预算与首屏四分请求-Doubao.md)
 - **v3.4.82 首屏按需加载/4G P95** → [docs/20261202-1809-v3.4.82-首屏按需加载与4G-P95-Doubao.md](docs/20261202-1809-v3.4.82-首屏按需加载与4G-P95-Doubao.md)
 - **v3.4.81 旧档门禁/SW 稍后/4G 后台** → [docs/20261202-1647-v3.4.81-旧档门禁与SW稍后-4G后台-Doubao.md](docs/20261202-1647-v3.4.81-旧档门禁与SW稍后-4G后台-Doubao.md)
 - **v3.4.80 旧档兼容/SW 更新/4G 首屏** → [docs/20261202-1544-v3.4.80-存档兼容与SW更新-Doubao.md](docs/20261202-1544-v3.4.80-存档兼容与SW更新-Doubao.md)
@@ -934,13 +945,13 @@ js/engine.js        纯引擎：节点分发（GameKit.types() 通用循环）/ 
 sw.js               Service Worker：预缓存 23 项核心资源（字体/图标后台预热）（BGM / CG 走 sakura-media 运行时缓存），缓存版本 sakura-vX.Y.Z 随版本更新同步
 tools/              工程工具：玩法迁移转换器 / 等价性校验器 / 版本号同步 / 字体子集三件套 /
                     deploy_hf.sh（抱脸 static Space 同步）+ hf-space-readme.md（Space 首页文案）
-tests/              Node 原生测试（72 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs）
+tests/              Node 原生测试（77 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs）
 docs/               版本记录与规划文档（多模型分析文档在 docs/analysis/）
 ```
 
 ## 约定
 
-- 版本号：每次修改 +0.0.1，满十进一（当前 v3.4.94）
+- 版本号：每次修改 +0.0.1，满十进一（当前 v3.4.95）
 - 版本同步：`python3 tools/bump_version.py <新版本>` 一键同步 `VERSION` / `package.json` /
   `package-lock.json`（v3.3.4 起）/ `index.html`（`?v=` 与标题页）/ `sw.js`（PWA 缓存版本）/
   `js/engine.js`（GAME_VERSION 常量）；

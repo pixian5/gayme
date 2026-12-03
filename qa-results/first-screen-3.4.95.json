@@ -1,0 +1,123 @@
+{
+  "generatedAt": "2026-12-03T04:54:35.273Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "conditions": {
+    "browser": "Chromium (Playwright)",
+    "serviceWorkers": "block",
+    "cache": "disabled",
+    "network": "4G / RTT 150ms / down 1.6Mbps / up 750kbps",
+    "viewport": "1280x800 @1x",
+    "elapsedMs": 5587
+  },
+  "summary": {
+    "requestCount": 4,
+    "pageTransferBytes": 254558,
+    "bodyEncodedBytes": 253358,
+    "navigation": {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+      "duration": 4684.4,
+      "transferSize": 18529,
+      "encodedBodySize": 18229,
+      "decodedBodySize": 67064,
+      "domContentLoaded": 4626.5,
+      "loadEventEnd": 4684.4
+    },
+    "resourceCount": 3
+  },
+  "titleVisible": true,
+  "metaVersion": "",
+  "fonts": [
+    {
+      "family": "Noto Serif SC",
+      "weight": "400",
+      "status": "loaded"
+    },
+    {
+      "family": "Noto Serif SC",
+      "weight": "700",
+      "status": "unloaded"
+    }
+  ],
+  "resources": [
+    {
+      "name": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/vendor.bundle.js?v=3.4.95-caa5afcf",
+      "initiatorType": "link",
+      "startTime": 1803.8,
+      "duration": 1494.5,
+      "transferSize": 48146,
+      "encodedBodySize": 47846,
+      "decodedBodySize": 151158,
+      "responseStatus": 200
+    },
+    {
+      "name": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/app.bundle.js?v=3.4.95-caa5afcf",
+      "initiatorType": "link",
+      "startTime": 1804.4,
+      "duration": 2717.7,
+      "transferSize": 132099,
+      "encodedBodySize": 131799,
+      "decodedBodySize": 455864,
+      "responseStatus": 200
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/fonts/NotoSerifSC-Regular.woff2?v=3.4.95",
+      "initiatorType": "css",
+      "startTime": 1853.4,
+      "duration": 722.8,
+      "transferSize": 55784,
+      "encodedBodySize": 55484,
+      "decodedBodySize": 55484,
+      "responseStatus": 200
+    }
+  ],
+  "cdpRequests": [
+    {
+      "requestId": "5EAD66E27DDDDF2EB8690B1D58C8B297",
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+      "method": "GET",
+      "resourceType": "Document",
+      "startTime": 3406.97564,
+      "status": 200,
+      "mimeType": "text/html",
+      "encodedDataLength": 18726,
+      "fromDiskCache": false,
+      "protocol": "h2"
+    },
+    {
+      "requestId": "11187.2",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/vendor.bundle.js?v=3.4.95-caa5afcf",
+      "method": "GET",
+      "resourceType": "Script",
+      "startTime": 3408.777838,
+      "status": 200,
+      "mimeType": "application/javascript",
+      "encodedDataLength": 48330,
+      "fromDiskCache": false,
+      "protocol": "h2"
+    },
+    {
+      "requestId": "11187.3",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@6d1190c/js/app.bundle.js?v=3.4.95-caa5afcf",
+      "method": "GET",
+      "resourceType": "Script",
+      "startTime": 3408.779762,
+      "status": 200,
+      "mimeType": "application/javascript",
+      "encodedDataLength": 132249,
+      "fromDiskCache": false,
+      "protocol": "h2"
+    },
+    {
+      "requestId": "11187.6",
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/fonts/NotoSerifSC-Regular.woff2?v=3.4.95",
+      "method": "GET",
+      "resourceType": "Font",
+      "startTime": 3408.828685,
+      "status": 200,
+      "mimeType": "font/woff2",
+      "encodedDataLength": 56023,
+      "fromDiskCache": false,
+      "protocol": "h2"
+    }
+  ]
+}

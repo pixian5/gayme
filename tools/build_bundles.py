@@ -272,7 +272,7 @@ def main():
     print(
         f"构建完成 v{VERSION}：vendor br={vendor_br}；"
         + "；".join(f"{c['file']} br={c['brBytes']}" for c in chunks)
-        + f"；首屏关键请求 {1 + len(all_urls)}；maxParallel={MAX_PARALLEL}")
+        + f"；首屏关键请求 {1 + len(all_urls) + 1}（含 Regular 核心字体）；maxParallel={MAX_PARALLEL}")
     print(f"assetBase={ASSET_BASE or '(relative)'}")
 
 
