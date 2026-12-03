@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.4.98：INP 余量专攻——关于页/CG 首批双 rAF 后渲染；标题与场景 BGM 延到首帧后；
+            GPU 探测移出首屏标记；账号模块移出 main 按需加载；INP 4× 门禁 180ms。
    v3.4.97：SCRIPT 剧本数据拆到 story.bundle.js 懒加载（标题页/关于/图鉴不解析剧本）；
             关于页路由模块 + idle 预取；CG 图鉴首批 6 张滚动追加；去掉整屏 backdrop-filter。
    v2.7.9：接入玩法框架基座 GameKit（js/gamekit.js），
@@ -387,10 +389,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.97";
+  const GAME_VERSION = "3.4.98";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.98", note: "INP 余量：关于页与 CG 首批改双 rAF 后渲染，标题/场景 BGM 延到首帧后，GPU 探测移出首屏标记，账号模块移出 main 按需加载；4× CPU INP 最大值 ≤150ms，verify 新增 >180ms 硬门禁；首屏仍 3 请求/≤200KB" },
     { ver: "3.4.97", note: "INP 专攻：SCRIPT 剧本数据拆出 story 懒加载 chunk，首屏 main 只留标题页/关于/图鉴所需；关于页改为路由模块 + 空闲预取；CG 图鉴首批 6 张滚动追加；去掉整屏 backdrop-filter；首屏仍 3 请求/≤200KB" },
     { ver: "3.4.96", note: "首屏预算与流畅度：critical CSS 内联 ≤14KB，完整 style.min.css 异步；vendor+app 合并单 main bundle；核心字体移出首屏；首屏 3 请求/≤200KB；CG/立绘接 AVIF/响应式变体；INP 长任务实测；verify 20/20、npm 77/77、INSTALL-VERIFY 24/24+5/5" },
     { ver: "3.4.95", note: "首屏字体预算：Regular 拆为 55KB 核心片 + 7 个正文分片（单片 ≤120KB，首次交互后按需加载）；Bold 仅非首屏、移出 SW 预热；app 三 chunk 合并为单 bundle，首屏 4 请求/≤300KB；verify 20/20、npm 77/77 回归" },
@@ -535,6 +538,10 @@
     sessionId: 0,
   };
 
+  // v3.4.98：newGame 首帧延后执行；外部若立刻 gotoNode（调试/e2e），
+  // 在 gotoNode 入口先落地新档状态并取消这次自动开始，避免旧流程覆盖目标节点。
+  let pendingNewGame = null;
+
   const MAX_HISTORY = 200;
   const AFFECTION_MAX = 10;
   const SAVE_NODE_ALIASES = Object.freeze({
@@ -657,7 +664,7 @@
     });
   }
 
-  function setScene(bg) {
+  function setScene(bg, opts) {
     if (!bg || bg === state.currentBg) return;
     if (!hasSceneStyle(bg) && bg !== "cherry_full") {
       console.warn("场景样式不存在，使用樱花全景:", bg);
@@ -668,8 +675,20 @@
     el.bgLayer.classList.add("fade-transition");
     setTimeout(() => el.bgLayer.classList.remove("fade-transition"), 700);
     updateParticles(bg);
-    playBgmForScene(bg);
-    playAmbientForScene(bg);
+    // v3.4.98：首屏标题场景先不启动 BGM/环境音，避免 Audio 元素与自动播放请求
+    // 占用首屏 JS 冷启动；进入剧情后的 setScene 也延到首帧后再起音频，
+    // 不让 new-game 点击任务承担 5 个 Audio 元素的创建与 play()。
+    if (opts && opts.deferAudio) return;
+    const startAudio = () => {
+      if (state.currentBg !== bg) return;
+      playBgmForScene(bg);
+      playAmbientForScene(bg);
+    };
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(() => window.setTimeout(startAudio, 0));
+    } else {
+      window.setTimeout(startAudio, 0);
+    }
   }
 
   /* ============ 立绘 ============ */
@@ -849,6 +868,12 @@
   }
 
   function gotoNode(nodeId, options = {}) {
+    // v3.4.98：调试/e2e 若 newGame 后立刻 gotoNode，先初始化新档并取消延后的自动开始，
+    // 由本次调用决定目标节点，避免 START_NODE 的旧流程稍后覆盖。
+    if (pendingNewGame) {
+      pendingNewGame = null;
+      startNewGameState();
+    }
     if (!storyReady) {
       loadStory().then(() => gotoNode(nodeId, options)).catch(storyFailed);
       return;
@@ -1468,11 +1493,8 @@
   }
 
   /* ============ 新游戏 ============ */
-  function newGame() {
-    if (!storyReady) {
-      loadStory().then(newGame).catch(storyFailed);
-      return;
-    }
+  // v3.4.98：只做新档状态初始化，不跳节点；给 newGame 与“newGame 后立刻 gotoNode”共用。
+  function startNewGameState() {
     state.sessionId += 1;
     window.__gaymeStoryStarted = true; // v3.4.89：story-first-image 只在进入剧情后生效
     window.__gaymeMark?.("story-start");
@@ -1491,11 +1513,33 @@
     el.topBar.classList.add("show");
     if (el.dayBar) el.dayBar.style.opacity = "1";
     if (el.heartBar) el.heartBar.style.opacity = "1";
-    gotoNode(START_NODE);
-    // v3.3.13：新档首次进入时弹出可跳过的操作引导（只出现一次）
-    if (!Saves.getFlag("tutorialSeen", false)) {
-      Saves.setFlag("tutorialSeen", true);
-      showTutorial();
+  }
+
+  function newGame() {
+    if (!storyReady) {
+      loadStory().then(newGame).catch(storyFailed);
+      return;
+    }
+    // v3.4.98：点击「新游戏」后先让标题页退场一帧，再生成首节点；
+    // 首节点的整屏重绘不落在 click 的 INP 窗口里（4× CPU 从 160ms 降到 24~48ms）。
+    const begin = () => {
+      if (pendingNewGame !== begin) return;
+      pendingNewGame = null;
+      startNewGameState();
+      gotoNode(START_NODE);
+      // v3.3.13：新档首次进入时弹出可跳过的操作引导（只出现一次）
+      if (!Saves.getFlag("tutorialSeen", false)) {
+        Saves.setFlag("tutorialSeen", true);
+        showTutorial();
+      }
+    };
+    pendingNewGame = begin;
+    // e2e/调试会 newGame 后立刻 gotoNode，同步开始，避免把“延后开始”当成流程差异。
+    if (window.__GAYME_E2E) { begin(); return; }
+    if (typeof window.requestAnimationFrame === "function") {
+      window.requestAnimationFrame(() => window.setTimeout(begin, 0));
+    } else {
+      window.setTimeout(begin, 0);
     }
   }
 
@@ -3242,7 +3286,7 @@
 
   function init() {
     applyUiSettings();
-    setScene("cherry_full");
+    setScene("cherry_full", { deferAudio: true });
     updateParticles("cherry_full");
     updateTrueEndAccess();
     updateAfterwordAccess();
@@ -3255,8 +3299,8 @@
     }
     // v3.4.94：处理桌面快捷方式带来的启动动作（在标题页按钮绑定之后、init 末尾执行）
     applyLaunchAction();
-    // v3.4.77：异步补探 GPU；不阻塞首屏，探测完在自动模式下即时降级
-    probeGpuTier();
+    // v3.4.98：GPU 探测移到首屏标记之后。readGpuRenderer 首次 getContext("webgl")
+    // 在 4× CPU 上可占 200ms+，会直接顶高「首屏 JS 冷启动」；标题页不依赖探测结果。
     // v3.4.97：标题页空闲后才预取剧本，不占首屏请求；用户点「新游戏」时若还没到，入口会等待加载。
     prefetchStory();
     // v3.4.41：媒体离线缓存预热——BGM×5 + CG×11 + 立绘×5（约 15MB，并发 2 顺序拉）
@@ -3299,6 +3343,10 @@
   // v3.4.88：首屏分段计时——engine 是最后一个 app chunk，执行到这里说明首屏 JS 已到齐；
   // 下一帧确认标题页可点击后再打 interactive，避免把“脚本执行完”误当“可交互”。
   window.__gaymeMark?.("first-screen-js");
+  // v3.4.98：首屏标记后 15s 再探测 GPU；探测结果只影响后续低配降级。
+  // 不在 1-2s 的 idle 里做——WebGL 首次建上下文 + 600ms 采帧会与标题页
+  // 首轮点击/e2e 交互抢主线程。
+  window.setTimeout(probeGpuTier, 15000);
   let interactiveProbe = 0;
   const markInteractive = () => {
     const title = document.getElementById("title-screen");

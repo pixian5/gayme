@@ -154,6 +154,37 @@ else
   echo "  跳过: 默认不查盒内 2096（需要时加 --with-box）"
 fi
 
+# ---------- INP 回归门（核心 20 项之外；>180ms 直接 fail） ----------
+inp_ok=1
+echo "[INP] 4× CPU INP 回归门（最大值 >180ms 直接 fail）"
+INP_BASE="${SITE%/}/"
+if GAYME_BASE="$INP_BASE" INP_CPU=4 INP_RUNS=3 node "$ROOT/tools/inp_budget.mjs" >"$tmp/inp.out" 2>&1; then
+  inp_json="$ROOT/qa-results/inp-${EXPECT_VER}-cpu4.json"
+  if python3 - "$inp_json" << 'PYEOF'
+import json, sys
+try:
+    data = json.load(open(sys.argv[1], encoding="utf-8"))
+    summary = data.get("summary") or data
+    value = summary.get("inpMaxMs")
+    gate = summary.get("passInpGate180")
+except Exception as exc:
+    print(f"  失败: 无法读取 INP 结果（{exc}）")
+    sys.exit(1)
+print(f"  INP 4× 最大值 {value}ms，门限 180ms")
+sys.exit(0 if gate is True else 1)
+PYEOF
+  then
+    echo "  通过: INP 回归门"
+  else
+    echo "  失败: INP 回归门（4× 最大值 >180ms 或结果不可读）"
+    inp_ok=0
+  fi
+else
+  echo "  失败: INP 测量命令未跑通（见下）"
+  sed -n '1,40p' "$tmp/inp.out" | sed 's/^/    /'
+  inp_ok=0
+fi
+
 # ---------- CDN 扩展检查（核心 20 项之外；不计入 20/20） ----------
 cdn_ok=1
 echo "[CDN] chunk 发布一致性（硬校验，不计入核心 20 项）"
@@ -172,7 +203,7 @@ fi
 # ---------- 汇总 ----------
 echo "-----"
 echo "通过 $pass 项，失败 $fail 项（核心 20 项）"
-if [ "$fail" -ne 0 ] || [ "$cdn_ok" -ne 1 ]; then
+if [ "$fail" -ne 0 ] || [ "$cdn_ok" -ne 1 ] || [ "$inp_ok" -ne 1 ]; then
   echo "发版自检未通过：请核对上面的失败项（部署日志见盒内 /var/log/sakura-deploy.log）" >&2
   exit 1
 fi

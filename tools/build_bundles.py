@@ -49,7 +49,6 @@ VENDOR = [
     "js/media-cache.js",
     "js/gamekit.js",
     "js/ui/panels.js",
-    "js/account.js",
     "js/sw-register.js",
 ]
 MAIN_CHUNK = "js/main.bundle.js"

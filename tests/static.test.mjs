@@ -279,7 +279,7 @@ test("低配模式：界面模糊是已知设置，导入/读档时不被丢弃"
   assert.match(engine, /function classifyFrameTimes\(deltas\)/);
   assert.match(engine, /window\.__gpuProbe = \{ classifyGpu, matchWeakGpu, classifyFrameTimes, sampleFrameHealth, probeGpuTier, WEAK_GPU_PATTERNS \}/);
   assert.match(engine, /function matchWeakGpu\(renderer, vendor\)/);
-  assert.match(engine, /probeGpuTier\(\);/);
+  assert.match(engine, /probeGpuTier\(\)/); // v3.4.98：可在首屏标记后的 idle 中调用
   assert.match(panels, /id="cfg-blur"/);
 });
 

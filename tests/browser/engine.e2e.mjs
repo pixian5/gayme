@@ -61,6 +61,8 @@ test.before(async () => {
 test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () => {
   browser = await engine.launch();
   const page = await browser.newPage();
+  // v3.4.98：本用例会在 newGame 后立刻 gotoNode，标记后新档同步启动。
+  await page.addInitScript(() => { window.__GAYME_E2E = true; });
   const errors = [];
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => {
@@ -222,6 +224,8 @@ test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () 
 
   // v3.3.11：CG 大图查看器——点击已解锁 CG 放大，Esc 关闭
   await page.evaluate(() => { Saves.unlockCG("cg_letter"); window.__game.openOverlay("cg"); });
+  // v3.4.98：CG 首批卡片在首帧后插入，先等卡片出现再点，避免把异步渲染当失败。
+  await page.waitForFunction(() => !!document.querySelector("#overlay-body [data-cg]"), null, { timeout: 5000 });
   await page.evaluate(() => document.querySelector("#overlay-body [data-cg]")?.click());
   await page.waitForTimeout(120);
   assert.ok(await page.evaluate(() => !!document.getElementById("cg-viewer-layer")), "CG 大图查看器未打开");

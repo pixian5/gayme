@@ -58,7 +58,14 @@ test("js 目录下所有源脚本都打进 main bundle，engine.js 最后加载"
     ...manifest.bundles.app.flatMap(chunk => chunk.sourceFiles || []),
     ...(storyChunk ? storyChunk.sourceFiles || [] : []),
   ]);
+  // v3.4.98：账号模块从 main 移出，由 sw-register 在打开设置页时按需加载。
+  const lazyRootFiles = new Set(["js/account.js"]);
+  const swRegister = fs.readFileSync(new URL("../js/sw-register.js", import.meta.url), "utf8");
   for (const file of rootFiles) {
+    if (lazyRootFiles.has(file)) {
+      assert.match(swRegister, /js\/account\.js/, `${file} 是懒加载模块，但 sw-register 没有加载入口`);
+      continue;
+    }
     assert.ok(packagedSources.has(file), `${file} 未打进 vendor/app chunk`);
   }
   for (const file of gameFiles) {

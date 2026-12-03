@@ -9,10 +9,10 @@
     },
     "display": "",
     "controller": true,
-    "manifestLink": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/manifest.webmanifest",
+    "manifestLink": "http://127.0.0.1:8098/manifest.webmanifest",
     "title": "樱时信笺 · Sakura Letters",
     "controllerReady": true,
-    "manifestUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/manifest.webmanifest",
+    "manifestUrl": "http://127.0.0.1:8098/manifest.webmanifest",
     "manifestErrors": [],
     "installabilityErrors": []
   },
@@ -25,7 +25,7 @@
       "dpr": 3
     },
     "controller": true,
-    "appleIcon": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/icons/apple-touch-icon-180.png",
+    "appleIcon": "http://127.0.0.1:8098/icons/apple-touch-icon-180.png",
     "startupImages": 24,
     "title": "樱时信笺 · Sakura Letters",
     "controllerReady": true

@@ -207,6 +207,8 @@ const result = {
     longTaskCountMax: Math.max(...runs.map((r) => r.longTaskCount)),
     passLongTask200: worst.longestLongTaskMs <= 200,
     passInp200: maxInp <= 200,
+    // v3.4.98：发布硬门禁——4× CPU INP 最大值 >180ms 直接失败（verify_release.sh 同步消费）
+    passInpGate180: maxInp <= 180,
     passAbout200: aboutFirstOpenMs <= 200,
     passCg250: cgFirstOpenMs <= 250,
   },

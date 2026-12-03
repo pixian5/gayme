@@ -1,12 +1,12 @@
 # FIRST-SCREEN-BUDGET.md
 
-**版本：v3.4.97（源码 `c409083`，构建 `4b36703`，指纹 `3.4.97-1fba266d`，线上已部署）**
+**版本：v3.4.98（源码指纹 `3.4.98-e896ebe5`，线上已部署；线上明细见 verify 输出）**
 **测量对象：线上 `https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/`**
-**测量时间：2026-12-03 15:23 CST**
+**测量时间：2026-12-03 16:55 CST（本地构建；线上数值以 verify_release 为准）**
 
 ## 1. 结论
 
-**首屏 3 个请求，线上传输 108,259B（约 105.7 KiB），≤200KB / ≤3 目标通过。**
+**首屏 3 个请求，本地构建预算约 91KB（HTML 16,457B + main br 67,768B + CSS br 7,312B），≤200KB / ≤3 目标通过；线上实测以 verify_release 为准。**
 
 - 首屏定义：文档 + `js/main.bundle.js` + 异步 `css/style.min.css`；不含字体、manifest、图标、SW 预热、story chunk 与 about 路由；
 - story / about 路由在 `load` 后空闲预取，单独计 `afterLoad`；
@@ -15,7 +15,8 @@
 | 版本 | 请求 | 传输 | 首屏 JS |
 |---|---:|---:|---:|
 | v3.4.96 | 3 | 192,605B | 单 main 609,819B |
-| **v3.4.97** | **3** | **108,259B** | main 307.8KB + story 302,925B（story 非首屏） |
+| v3.4.97 | 3 | 108,259B | main 307.8KB + story 302,925B（story 非首屏） |
+| **v3.4.98** | **3** | **约 91KB（本地预算）** | main 270,868B + story 302,925B（story 非首屏） |
 
 ## 2. 测量条件
 

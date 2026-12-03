@@ -338,14 +338,41 @@
     });
     return routePromises[name];
   };
+  // v3.4.98：账号模块从 main 移出，只在打开设置页时按需加载（39KB）。
+  // 账号是可选增强；不打开设置就不下载，首屏只保留标题/图鉴所需代码。
+  let accountPromise = null;
+  function loadAccount() {
+    if (window.AccountUI) return Promise.resolve(window.AccountUI);
+    if (accountPromise) return accountPromise;
+    accountPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const base = window.__SAKURA_ASSET_BASE || "";
+      const version = document.querySelector('meta[name="gayme-version"]')?.content || "";
+      script.src = `${base}js/account.js${version ? `?v=${version}` : ""}`;
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.dataset.accountUi = "1";
+      script.onload = () => {
+        if (window.AccountUI) resolve(window.AccountUI);
+        else reject(new Error("AccountUI 未挂载"));
+      };
+      script.onerror = () => {
+        accountPromise = null;
+        script.remove();
+        reject(new Error("账号模块加载失败"));
+      };
+      document.head.appendChild(script);
+    });
+    return accountPromise;
+  }
+  window.__loadAccount = loadAccount;
+
   function prefetchAboutRoute() {
     if (navigator.connection && navigator.connection.saveData) return;
-    const run = () => window.__loadRoute("about").catch(() => {});
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(run, { timeout: 2000 });
-    } else {
-      window.setTimeout(run, 800);
-    }
+    // v3.4.98：load 后立即预取，不再等 idle。关于页模块只有约 5KB，
+    // 但 requestIdleCallback 在 4× CPU 下可能延迟到用户点击之后，
+    // 模块解析/执行就会落进首次点击的 INP 窗口。
+    window.__loadRoute("about").catch(() => {});
   }
   if (document.readyState === "complete") window.setTimeout(prefetchAboutRoute, 0);
   else addEventListener("load", () => window.setTimeout(prefetchAboutRoute, 0), { once: true });

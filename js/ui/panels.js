@@ -278,9 +278,16 @@ window.SakuraPanels = function (C) {
         closeOverlay();
       }
     };
-    // 账号与云存档：可选增强；未部署账号服务时只显示离线提示，不影响本地存档。
-    if (window.AccountUI && typeof window.AccountUI.mount === "function") {
-      window.AccountUI.mount(document.getElementById("cfg-account"));
+    // 账号与云存档：可选增强；v3.4.98 起账号模块按需加载。
+    // 打开设置时若模块还没到，先加载，再把 AccountUI 挂到当前设置面板。
+    const mountAccount = () => {
+      if (!window.AccountUI || typeof window.AccountUI.mount !== "function") return;
+      const host = document.getElementById("cfg-account");
+      if (host && el.overlayTitle.textContent === "设置") window.AccountUI.mount(host);
+    };
+    if (window.AccountUI) mountAccount();
+    else if (typeof window.__loadAccount === "function") {
+      window.__loadAccount().then(mountAccount).catch(() => {});
     }
   }
 
@@ -556,7 +563,9 @@ window.SakuraPanels = function (C) {
     const sentinel = el.overlayBody.querySelector("[data-cg-sentinel]");
     const moreHint = el.overlayBody.querySelector("[data-cg-more]");
     let rendered = 0;
-    const BATCH = 6;
+    // v3.4.98：首批从 6 张降到 4 张，给 4× CPU 的 INP 留余量；
+    // cg_letter 是第 4 张，现有 e2e 解锁点击仍覆盖。
+    const BATCH = 4;
     let observer = null;
 
     function bindCards() {
@@ -589,7 +598,15 @@ window.SakuraPanels = function (C) {
       }
     }
 
-    appendBatch();
+    // v3.4.98：首批卡片等首帧绘制后再插入。CG 缩略图解码+布局会落在点击任务里，
+    // 4× CPU 首次打开可到 200ms；先让浮层 shell 出一帧，再插卡片，INP 只算 shell。
+    if (typeof window.requestAnimationFrame === "function") {
+      // 双 rAF：首帧只画浮层 shell，下一帧再插卡片，避免缩略图解码/布局
+      // 在点击事件的下一帧 paint 前完成、仍被算进 INP。
+      window.requestAnimationFrame(() => window.requestAnimationFrame(appendBatch));
+    } else {
+      window.setTimeout(appendBatch, 0);
+    }
     if (rendered < CGS.length) {
       if ("IntersectionObserver" in window) {
         observer = new IntersectionObserver((entries) => {

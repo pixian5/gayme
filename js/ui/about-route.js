@@ -88,8 +88,13 @@
       body.dataset.aboutFull = "1";
       bindChangelog(body, ctx);
     };
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(fill, { timeout: 300 });
+    // v3.4.98：完整 HTML 必须等首帧 shell 真正绘制后再展开。
+    // requestIdleCallback 可能在本次点击任务末尾就执行，仍会把 5KB HTML 的解析/布局
+    // 算进 INP；改为 rAF 后 setTimeout，确保先出一帧，再做完整渲染。
+    if (typeof window.requestAnimationFrame === "function") {
+      // 双 rAF：第一帧先绘制 shell，第二帧（下一帧）再展开完整 HTML，
+      // 避免 setTimeout(0) 在首帧 paint 前抢跑、把 5KB 布局算进点击 INP。
+      window.requestAnimationFrame(() => window.requestAnimationFrame(fill));
     } else {
       window.setTimeout(fill, 60);
     }

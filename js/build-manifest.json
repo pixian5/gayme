@@ -1,14 +1,14 @@
 {
-  "version": "3.4.97",
+  "version": "3.4.98",
   "maxParallel": 2,
   "firstScreenRequests": 3,
-  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c409083/",
+  "assetBase": null,
   "note": "HTML + 1 个 main bundle + 异步 style.css；剧本数据 story.bundle.js 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
   "bundles": {
     "app": [
       {
         "file": "js/main.bundle.js",
-        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c409083/js/main.bundle.js?v=3.4.97",
+        "url": "js/main.bundle.js?v=3.4.98",
         "sources": [
           "js/script.js（角色/图鉴/关键词等元数据 + 入口函数）",
           "js/games/lazy-loader.js",
@@ -20,7 +20,6 @@
           "vendor:js/media-cache.js",
           "vendor:js/gamekit.js",
           "vendor:js/ui/panels.js",
-          "vendor:js/account.js",
           "vendor:js/sw-register.js"
         ],
         "sourceFiles": [
@@ -34,17 +33,16 @@
           "js/media-cache.js",
           "js/gamekit.js",
           "js/ui/panels.js",
-          "js/account.js",
           "js/sw-register.js"
         ],
-        "bytes": 308805,
-        "brBytes": 76601
+        "bytes": 270868,
+        "brBytes": 67768
       }
     ],
     "story": [
       {
         "file": "js/story.bundle.js",
-        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c409083/js/story.bundle.js?v=3.4.97",
+        "url": "js/story.bundle.js?v=3.4.98",
         "sources": [
           "js/script.js（SCRIPT 剧本节点）"
         ],
