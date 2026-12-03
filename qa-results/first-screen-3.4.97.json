@@ -1,0 +1,139 @@
+{
+  "generatedAt": "2026-12-03T06:30:35.679Z",
+  "base": "http://127.0.0.1:8098/",
+  "conditions": {
+    "browser": "Chromium (Playwright)",
+    "serviceWorkers": "block",
+    "cache": "disabled",
+    "network": "4G / RTT 150ms / down 1.6Mbps / up 750kbps",
+    "viewport": "1280x800 @1x",
+    "elapsedMs": 2162,
+    "firstScreenWindow": "navigationStart..loadEventEnd"
+  },
+  "summary": {
+    "requestCount": 3,
+    "pageTransferBytes": 110226,
+    "bodyEncodedBytes": 109326,
+    "navigation": {
+      "name": "http://127.0.0.1:8098/",
+      "duration": 1185.8,
+      "transferSize": 5602,
+      "encodedBodySize": 5302,
+      "decodedBodySize": 16457,
+      "domContentLoaded": 1070.5,
+      "loadEventEnd": 1185.8
+    },
+    "resourceCount": 2,
+    "afterLoadRequestCount": 2,
+    "afterLoadTransferBytes": 90510
+  },
+  "titleVisible": true,
+  "metaVersion": "3.4.97",
+  "fonts": [],
+  "resources": [
+    {
+      "name": "http://127.0.0.1:8098/js/main.bundle.js?v=3.4.97",
+      "initiatorType": "link",
+      "startTime": 252.5,
+      "duration": 650.3,
+      "transferSize": 95804,
+      "encodedBodySize": 95504,
+      "decodedBodySize": 307796,
+      "responseStatus": 200
+    },
+    {
+      "name": "http://127.0.0.1:8098/css/style.min.css?v=3.4.97",
+      "initiatorType": "link",
+      "startTime": 261.5,
+      "duration": 235,
+      "transferSize": 8820,
+      "encodedBodySize": 8520,
+      "decodedBodySize": 35473,
+      "responseStatus": 200
+    }
+  ],
+  "afterLoadResources": [
+    {
+      "name": "http://127.0.0.1:8098/js/ui/about-route.js?v=3.4.97",
+      "initiatorType": "script",
+      "startTime": 1468.8,
+      "duration": 179.7,
+      "transferSize": 2713,
+      "encodedBodySize": 2413,
+      "decodedBodySize": 5000,
+      "responseStatus": 200
+    },
+    {
+      "name": "http://127.0.0.1:8098/js/story.bundle.js?v=3.4.97",
+      "initiatorType": "script",
+      "startTime": 1469.4,
+      "duration": 591.1,
+      "transferSize": 87797,
+      "encodedBodySize": 87497,
+      "decodedBodySize": 302925,
+      "responseStatus": 200
+    }
+  ],
+  "cdpRequests": [
+    {
+      "requestId": "E54D9BED76881A6F72AEA1F33319FAC8",
+      "url": "http://127.0.0.1:8098/",
+      "method": "GET",
+      "resourceType": "Document",
+      "startTime": 4506.042633,
+      "status": 200,
+      "mimeType": "text/html",
+      "encodedDataLength": 5491,
+      "fromDiskCache": false,
+      "protocol": "http/1.0"
+    },
+    {
+      "requestId": "17960.2",
+      "url": "http://127.0.0.1:8098/js/main.bundle.js?v=3.4.97",
+      "method": "GET",
+      "resourceType": "Script",
+      "startTime": 4506.292107,
+      "status": 200,
+      "mimeType": "text/javascript",
+      "encodedDataLength": 95700,
+      "fromDiskCache": false,
+      "protocol": "http/1.0"
+    },
+    {
+      "requestId": "17960.3",
+      "url": "http://127.0.0.1:8098/css/style.min.css?v=3.4.97",
+      "method": "GET",
+      "resourceType": "Stylesheet",
+      "startTime": 4506.302526,
+      "status": 200,
+      "mimeType": "text/css",
+      "encodedDataLength": 8708,
+      "fromDiskCache": false,
+      "protocol": "http/1.0"
+    },
+    {
+      "requestId": "17960.6",
+      "url": "http://127.0.0.1:8098/js/ui/about-route.js?v=3.4.97",
+      "method": "GET",
+      "resourceType": "Script",
+      "startTime": 4507.509685,
+      "status": 200,
+      "mimeType": "text/javascript",
+      "encodedDataLength": 2608,
+      "fromDiskCache": false,
+      "protocol": "http/1.0"
+    },
+    {
+      "requestId": "17960.7",
+      "url": "http://127.0.0.1:8098/js/story.bundle.js?v=3.4.97",
+      "method": "GET",
+      "resourceType": "Script",
+      "startTime": 4507.510332,
+      "status": 200,
+      "mimeType": "text/javascript",
+      "encodedDataLength": 87693,
+      "fromDiskCache": false,
+      "protocol": "http/1.0"
+    }
+  ]
+}

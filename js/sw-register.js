@@ -22,7 +22,7 @@
   };
   window.__gaymePerfMarks = () => {
     const out = {};
-    for (const name of ["boot", "dcl", "first-screen-js", "first-image", "interactive", "story-start", "story-first-image"]) {
+    for (const name of ["main-start", "boot", "dcl", "first-screen-js", "first-image", "interactive", "story-start", "story-first-image"]) {
       const entry = performance.getEntriesByName("gayme:" + name)[0];
       out[name] = entry ? Math.round(entry.startTime * 10) / 10 : null;
     }
@@ -306,6 +306,49 @@
       window.setTimeout(run, 0);
     }
   }
+
+  // v3.4.97：路由模块按需加载（关于页等）。标题页 load 后空闲预取，不占首屏请求。
+  const ROUTE_FILES = { about: "js/ui/about-route.js" };
+  const routePromises = Object.create(null);
+  function routeUrl(name) {
+    const file = ROUTE_FILES[name];
+    if (!file) return "";
+    const base = window.__SAKURA_ASSET_BASE || "";
+    const version = document.querySelector('meta[name="gayme-version"]')?.content || "";
+    return `${base}${file}${version ? `?v=${version}` : ""}`;
+  }
+  window.__loadRoute = function (name) {
+    if (window.SakuraAbout && name === "about") return Promise.resolve();
+    if (routePromises[name]) return routePromises[name];
+    const src = routeUrl(name);
+    if (!src) return Promise.reject(new Error(`未知路由：${name}`));
+    routePromises[name] = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = src;
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.dataset.sakuraRoute = name;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        routePromises[name] = null;
+        script.remove();
+        reject(new Error(`路由模块加载失败：${name}`));
+      };
+      document.head.appendChild(script);
+    });
+    return routePromises[name];
+  };
+  function prefetchAboutRoute() {
+    if (navigator.connection && navigator.connection.saveData) return;
+    const run = () => window.__loadRoute("about").catch(() => {});
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout: 2000 });
+    } else {
+      window.setTimeout(run, 800);
+    }
+  }
+  if (document.readyState === "complete") window.setTimeout(prefetchAboutRoute, 0);
+  else addEventListener("load", () => window.setTimeout(prefetchAboutRoute, 0), { once: true });
 
   // 测试/诊断入口：不改变正常路径，只读状态并复用同一个 applyUpdate。
   window.__GAME_SW__ = {

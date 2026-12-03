@@ -1,5 +1,6 @@
-// v3.4.96 首屏传输预算实测（Chromium / CDP，4G 节流，禁用 SW 与 HTTP 缓存）
-// 输出：qa-results/first-screen-3.4.96.json
+// v3.4.97 首屏传输预算实测（Chromium / CDP，4G 节流，禁用 SW 与 HTTP 缓存）
+// 口径：navigationStart..loadEventEnd；load 之后的 story/route 预取不计入首屏。
+// 输出：qa-results/first-screen-<线上版本>.json
 // 只读测量，不改任何首屏资源。
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -108,10 +109,16 @@ const cdpRows = [...requests.values()]
   .filter((row) => row.url.startsWith(BASE) || row.url.includes("cdn.jsdelivr.net"))
   .map((row) => ({ ...row }));
 
+// v3.4.97：只统计 loadEventEnd 之前发起的资源；load 后的 idle 预取单独列出，避免把懒加载算进首屏。
+const firstScreenResources = perf.resources.filter((row) => {
+  const loadEnd = perf.navigation?.loadEventEnd || 0;
+  return loadEnd > 0 && row.startTime <= loadEnd + 1;
+});
+const afterLoadResources = perf.resources.filter((row) => !firstScreenResources.includes(row));
 const pageBytes = (perf.navigation?.transferSize || 0)
-  + perf.resources.reduce((sum, row) => sum + (row.transferSize || 0), 0);
+  + firstScreenResources.reduce((sum, row) => sum + (row.transferSize || 0), 0);
 const bodyBytes = (perf.navigation?.encodedBodySize || 0)
-  + perf.resources.reduce((sum, row) => sum + (row.encodedBodySize || 0), 0);
+  + firstScreenResources.reduce((sum, row) => sum + (row.encodedBodySize || 0), 0);
 
 const result = {
   generatedAt: new Date().toISOString(),
@@ -123,26 +130,31 @@ const result = {
     network: "4G / RTT 150ms / down 1.6Mbps / up 750kbps",
     viewport: "1280x800 @1x",
     elapsedMs: Date.now() - startedAt,
+    firstScreenWindow: "navigationStart..loadEventEnd",
   },
   summary: {
-    requestCount: (perf.navigation ? 1 : 0) + perf.resources.length,
+    requestCount: (perf.navigation ? 1 : 0) + firstScreenResources.length,
     pageTransferBytes: pageBytes,
     bodyEncodedBytes: bodyBytes,
     navigation: perf.navigation,
-    resourceCount: perf.resources.length,
+    resourceCount: firstScreenResources.length,
+    afterLoadRequestCount: afterLoadResources.length,
+    afterLoadTransferBytes: afterLoadResources.reduce((sum, row) => sum + (row.transferSize || 0), 0),
   },
   titleVisible: perf.titleVisible,
   metaVersion: perf.version,
   fonts: perf.fonts,
-  resources: perf.resources,
+  resources: firstScreenResources,
+  afterLoadResources,
   cdpRequests: cdpRows,
 };
 
-await writeFile(join(OUT_DIR, "first-screen-3.4.96.json"), JSON.stringify(result, null, 2) + "\n", "utf8");
+await writeFile(join(OUT_DIR, `first-screen-${perf.version || "unknown"}.json`), JSON.stringify(result, null, 2) + "\n", "utf8");
 await browser.close();
 console.log(JSON.stringify({
   summary: result.summary,
   titleVisible: result.titleVisible,
+  afterLoadRequestCount: result.summary.afterLoadRequestCount,
   resources: result.resources.map((r) => ({
     name: r.name.replace(BASE, ""),
     type: r.initiatorType,

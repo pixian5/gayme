@@ -53,6 +53,7 @@ VENDOR = [
     "js/sw-register.js",
 ]
 MAIN_CHUNK = "js/main.bundle.js"
+STORY_CHUNK = "js/story.bundle.js"
 GAME_CHUNKS = [
     "afterword", "senses", "craft", "nature",
     "perception", "mechanism", "imagery", "direct",
@@ -104,7 +105,12 @@ def minify_to(text, name):
 
 
 def split_script():
-    """按 SCRIPT 顶层节点边界拆成 A/B 两段；engine 单独一段。"""
+    """v3.4.97：把 357KB 的 SCRIPT 剧本数据拆成独立 story chunk。
+
+    main 只保留角色/图鉴/关键词等元数据与入口函数；SCRIPT 先声明为空对象，
+    由 story.bundle.js 在进入游戏/读档时注入。标题页、关于页、结局图鉴、
+    CG 图鉴都不需要 SCRIPT，因此首屏不必解析剧本。
+    """
     rel = "js/script.js"
     lines = read_source(rel).splitlines(keepends=True)
     try:
@@ -112,31 +118,40 @@ def split_script():
         end = next(i for i in range(start + 1, len(lines)) if lines[i].strip() == "};")
     except StopIteration as exc:
         raise SystemExit("js/script.js 找不到 const SCRIPT = { ... };") from exc
-    entries = [
-        i for i in range(start + 1, end)
-        if re.match(r"^  [A-Za-z0-9_]+: *\{", lines[i])
-    ]
-    if len(entries) <= SCRIPT_SPLIT_NODES:
-        raise SystemExit(f"SCRIPT 顶层节点不足：{len(entries)}")
-    split_line = entries[SCRIPT_SPLIT_NODES]
 
-    prefix = "".join(lines[:start]) + "const SCRIPT_PART_A = {\n"
-    part_a = "".join(lines[start + 1:split_line])
-    part_b = "const SCRIPT_PART_B = {\n" + "".join(lines[split_line:end]) + "};\n"
-    merge = "const SCRIPT = Object.assign({}, SCRIPT_PART_A, SCRIPT_PART_B);\n"
+    prefix = "".join(lines[:start])
+    story_body = "".join(lines[start:end + 1])
     suffix = "".join(lines[end + 1:])
     lazy = read_source("js/games/lazy-loader.js")
     engine = read_source("js/engine.js")
 
-    # v3.4.96：单包顺序 = 前段 SCRIPT + 后段 SCRIPT + 合并语句 + 入口函数 + lazy-loader + engine。
-    # engine 必须最后执行，它内部会初始化页面；lazy-loader 在 engine 之前注册按需模块。
+    # main：元数据 + 空 SCRIPT 占位 + 注入器 + 入口函数 + lazy-loader + engine。
+    core = (
+        prefix
+        + "\nlet SCRIPT = Object.create(null);\n"
+        + "window.__setSakuraScript = function (data) {\n"
+        + "  SCRIPT = data;\n"
+        + "  window.SCRIPT = data;\n"
+        + "};\n"
+        + suffix
+    )
     combined = (
-        prefix + part_a + "};\n"
-        + part_b + merge + suffix + "\n" + lazy + "\n" + engine
+        "/* main 不含剧本数据；SCRIPT 由 js/story.bundle.js 进入游戏时注入 */\n"
+        + core + "\n" + lazy + "\n" + engine
+    )
+    story_source = (
+        "/* js/story.bundle.js · 剧本数据包（v"
+        + VERSION + "）；由 build_bundles.py 生成，勿手改 */\n"
+        + "(function () {\n"
+        + story_body
+        + "\nwindow.__SAKURA_STORY__ = SCRIPT;\n"
+        + "window.__setSakuraScript(SCRIPT);\n"
+        + "})();\n"
     )
     return (
         combined,
-        [f"{rel}（全部 SCRIPT 节点 + 入口函数）", "js/games/lazy-loader.js", "js/engine.js"],
+        story_source,
+        [f"{rel}（角色/图鉴/关键词等元数据 + 入口函数）", "js/games/lazy-loader.js", "js/engine.js"],
         [rel, "js/games/lazy-loader.js", "js/engine.js"],
     )
 
@@ -177,18 +192,26 @@ def update_sw(urls):
 
 
 def main():
-    app_source, app_sources, app_source_files = split_script()
+    app_source, story_source, app_sources, app_source_files = split_script()
     main_source = (
         "/* js/main.bundle.js · 由 tools/build_bundles.py 生成；v"
         + VERSION + "；勿手改 */\n"
+        + "try{performance.mark('gayme:main-start')}catch(e){}\n"
+        + "window.__SAKURA_ASSET_BASE = " + json.dumps(ASSET_BASE) + ";\n"
+        + "window.__SAKURA_STORY_URL = " + json.dumps(asset_url(STORY_CHUNK)) + ";\n"
         + "\n;\n".join(read_source(s) for s in VENDOR)
         + "\n;\n" + app_source
     )
     raw, br, _ = minify_to(main_source, MAIN_CHUNK)
     if br > MAIN_BR_LIMIT:
         raise SystemExit(f"{MAIN_CHUNK} br 超限：{br} > {MAIN_BR_LIMIT}")
+    story_raw, story_br, _ = minify_to(story_source, STORY_CHUNK)
+    if story_br > 100 * 1024:
+        raise SystemExit(f"{STORY_CHUNK} br 超限：{story_br} > 100KB")
     main_url = asset_url(MAIN_CHUNK)
-    all_urls = [main_url]
+    story_url = asset_url(STORY_CHUNK)
+    route_url = asset_url("js/ui/about-route.js")
+    all_urls = [main_url, story_url, route_url]
     # style.css 只作源码；发布物用 esbuild 压缩后的 style.min.css，省首屏 CSS 字节。
     css_out = ROOT / "css/style.min.css"
     subprocess.run(
@@ -213,7 +236,7 @@ def main():
         "preload",
         "\n".join(
             f'<link rel="preload" href="{u}" as="script" crossorigin="anonymous" fetchpriority="high">'
-            for u in all_urls
+            for u in [main_url]
         ),
     )
     html = replace_block(
@@ -221,7 +244,7 @@ def main():
         "scripts",
         "\n".join(
             f'<script defer src="{u}" crossorigin="anonymous"></script>'
-            for u in all_urls
+            for u in [main_url]
         ),
     )
     if ASSET_BASE:
@@ -238,9 +261,9 @@ def main():
     manifest = {
         "version": VERSION,
         "maxParallel": MAX_PARALLEL,
-        "firstScreenRequests": 3,  # HTML + main bundle + 异步 style.css；字体非首屏
+        "firstScreenRequests": 3,  # HTML + main bundle + 异步 style.css；剧本/字体非首屏
         "assetBase": ASSET_BASE or None,
-        "note": "HTML + 1 个 main bundle + 异步 style.css；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
+        "note": "HTML + 1 个 main bundle + 异步 style.css；剧本数据 story.bundle.js 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
         "bundles": {
             "app": [{
                 "file": MAIN_CHUNK,
@@ -249,6 +272,14 @@ def main():
                 "sourceFiles": app_source_files + VENDOR,
                 "bytes": raw,
                 "brBytes": br,
+            }],
+            "story": [{
+                "file": STORY_CHUNK,
+                "url": story_url,
+                "sources": ["js/script.js（SCRIPT 剧本节点）"],
+                "sourceFiles": ["js/script.js"],
+                "bytes": story_raw,
+                "brBytes": story_br,
             }],
         },
     }

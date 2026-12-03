@@ -237,7 +237,8 @@ test("音效采样优先，解码失败回落程序化并保留署名", () => {
   assert.match(engine, /function playSfx\(kind\)[\s\S]*?if \(playSfxSample\(kind\)\) return;[\s\S]*?const seq = \{/);
   assert.match(engine, /\.catch\(\(\) => \{ sfxCache\[kind\] = null; \}\);/, "采样加载/解码失败必须回落程序化");
   assert.match(engine, /Object\.keys\(SFX_SAMPLES\)\.forEach\(loadSfxSample\)/, "缺少采样预加载");
-  const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
+  const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8")
+    + fs.readFileSync(new URL("../js/ui/about-route.js", import.meta.url), "utf8");
   assert.match(panels, /音效：Kenney Interface Sounds（CC0）/, "关于页缺少 Kenney 音效署名");
   assert.match(panels, /Kresiek The Furry/, "关于页缺少雨声作者署名");
   assert.match(panels, /syncopika/, "关于页缺少蝉声作者署名");
@@ -246,7 +247,8 @@ test("音效采样优先，解码失败回落程序化并保留署名", () => {
 test("关于页披露 AI 辅助生成，仓库具备许可与素材声明", () => {
   // v3.4.74：发布前收口——AI 生成说明必须出现在玩家可见的「关于」页，
   // 且根目录有 LICENSE、NOTICE 里写明 16 张素材的来源与使用范围。
-  const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
+  const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8")
+    + fs.readFileSync(new URL("../js/ui/about-route.js", import.meta.url), "utf8");
   assert.match(panels, /AI 辅助：部分 CG \/ 立绘由智谱 CogView-3-Flash 生成/, "关于页缺少 AI 辅助生成说明");
   const license = fs.readFileSync(new URL("../LICENSE", import.meta.url), "utf8");
   assert.match(license, /All rights reserved/, "LICENSE 缺少权利保留声明");

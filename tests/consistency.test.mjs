@@ -53,8 +53,10 @@ test("js 目录下所有源脚本都打进 main bundle，engine.js 最后加载"
 
   const lazyLoader = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
   const manifest = JSON.parse(fs.readFileSync(new URL("../js/build-manifest.json", import.meta.url), "utf8"));
+  const storyChunk = Array.isArray(manifest.bundles.story) ? manifest.bundles.story[0] : manifest.bundles.story;
   const packagedSources = new Set([
     ...manifest.bundles.app.flatMap(chunk => chunk.sourceFiles || []),
+    ...(storyChunk ? storyChunk.sourceFiles || [] : []),
   ]);
   for (const file of rootFiles) {
     assert.ok(packagedSources.has(file), `${file} 未打进 vendor/app chunk`);
@@ -73,6 +75,11 @@ test("js 目录下所有源脚本都打进 main bundle，engine.js 最后加载"
   for (const chunk of appChunks) {
     assert.ok(chunk.brBytes <= 180 * 1024, `${chunk.file} br 超过 180KB`);
   }
+  // v3.4.97：SCRIPT 数据进入 story lazy chunk，主包只保留空对象与注入器。
+  assert.ok(storyChunk, "manifest 缺少 bundles.story");
+  assert.ok(storyChunk.sourceFiles.includes("js/script.js"), "story chunk 缺少 js/script.js");
+  assert.ok(storyChunk.brBytes <= 100 * 1024, "story chunk br 超过 100KB");
+  assert.ok(!packagedSources.has("js/ui/about-route.js"), "关于页路由模块不应打进 main/story");
 });
 
 test("free letter 回信分支的 memory 必须为字符串 id（v3.3.0 契约）", () => {

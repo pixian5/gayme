@@ -48,6 +48,12 @@ def bundle_files(manifest):
     if manifest.get("bundles", {}).get("vendor"):
         files.append(manifest["bundles"]["vendor"]["file"])
     files.extend(chunk["file"] for chunk in manifest.get("bundles", {}).get("app", []))
+    # v3.4.97：SCRIPT 拆到 story chunk 后，bundleHash 必须把 story 也算进去。
+    story = manifest.get("bundles", {}).get("story")
+    if isinstance(story, list):
+        files.extend(chunk["file"] for chunk in story)
+    elif story:
+        files.append(story["file"])
     return files
 
 

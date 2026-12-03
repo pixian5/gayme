@@ -416,16 +416,23 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   justify-content: center;
 }
 #overlay {
-  background: rgba(0,0,0,0.6);
-  backdrop-filter: blur(6px);
+  /* v3.4.97：整屏 backdrop-filter 在 4× CPU 下会给「关于」首开增加 200ms+ 绘制；
+     改为更实的半透明底，保留压暗效果，不再每帧重算背景模糊。 */
+  background: rgba(6,4,12,0.82);
 }
+
 .overlay-panel {
   width: min(90%, 720px);
   max-height: 80vh;
-  background: linear-gradient(180deg, rgba(24,20,36,0.95), rgba(16,12,24,0.98));
-  border: 1px solid rgba(255,200,220,0.25);
+  background: linear-gradient(180deg, rgba(24,20,36,0.96), rgba(16,12,24,0.99));
+  border: 1px solid rgba(255,200,220,0.3);
   border-radius: 20px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  /* v3.4.97：浮层是独立绘制层；contain 把布局/绘制限制在面板内，
+     避免每次打开「关于」都让整页 158 个节点参与布局。box-shadow 会突破
+     paint containment，改用更亮的边框保留层次。 */
+  contain: layout paint;
+  will-change: transform;
+  transform: translateZ(0);
   display: flex;
   flex-direction: column;
   overflow: hidden;

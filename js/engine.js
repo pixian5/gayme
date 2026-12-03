@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.4.97：SCRIPT 剧本数据拆到 story.bundle.js 懒加载（标题页/关于/图鉴不解析剧本）；
+            关于页路由模块 + idle 预取；CG 图鉴首批 6 张滚动追加；去掉整屏 backdrop-filter。
    v2.7.9：接入玩法框架基座 GameKit（js/gamekit.js），
            后日谈 5 个玩法迁至 js/games/afterword.js
    v2.8.0：身心感知 8 个玩法迁至 js/games/senses.js；
@@ -385,10 +387,11 @@
   "use strict";
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.96";
+  const GAME_VERSION = "3.4.97";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.97", note: "INP 专攻：SCRIPT 剧本数据拆出 story 懒加载 chunk，首屏 main 只留标题页/关于/图鉴所需；关于页改为路由模块 + 空闲预取；CG 图鉴首批 6 张滚动追加；去掉整屏 backdrop-filter；首屏仍 3 请求/≤200KB" },
     { ver: "3.4.96", note: "首屏预算与流畅度：critical CSS 内联 ≤14KB，完整 style.min.css 异步；vendor+app 合并单 main bundle；核心字体移出首屏；首屏 3 请求/≤200KB；CG/立绘接 AVIF/响应式变体；INP 长任务实测；verify 20/20、npm 77/77、INSTALL-VERIFY 24/24+5/5" },
     { ver: "3.4.95", note: "首屏字体预算：Regular 拆为 55KB 核心片 + 7 个正文分片（单片 ≤120KB，首次交互后按需加载）；Bold 仅非首屏、移出 SW 预热；app 三 chunk 合并为单 bundle，首屏 4 请求/≤300KB；verify 20/20、npm 77/77 回归" },
     { ver: "3.4.94", note: "PWA 安装与可访问性：manifest 补 192/512 maskable 与 new/continue/load 三条快捷方式；iOS 180 图标 + 24 张启动图；17 条玩法路由补焦点顺序与角色标签，Esc 关闭玩法/小游戏/CG/通用浮层，正文小字对比度提升，系统减动效全页关闭动画；4G 首屏 ≤5s、JS heap ≤120MB、Lighthouse PWA/a11y ≥90（不改默认源、无剧情改动）" },
@@ -542,6 +545,55 @@
 
   function normalizeSaveNodeId(nodeId) {
     return SAVE_NODE_ALIASES[nodeId] || nodeId;
+  }
+
+  /* v3.4.97：剧本数据按路由拆分——标题页/关于/图鉴只加载 main；
+     SCRIPT 由 js/story.bundle.js 在进入游戏、读档、后日谈时注入。 */
+  let storyReady = false;
+  let storyLoadPromise = null;
+  function loadStory() {
+    if (storyReady) return Promise.resolve(SCRIPT);
+    if (storyLoadPromise) return storyLoadPromise;
+    storyLoadPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const base = window.__SAKURA_ASSET_BASE || "";
+      script.src = window.__SAKURA_STORY_URL || `${base}js/story.bundle.js?v=${GAME_VERSION}`;
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.dataset.sakuraStory = "1";
+      script.onload = () => {
+        if (!window.__SAKURA_STORY__ || !SCRIPT || Object.keys(SCRIPT).length === 0) {
+          storyLoadPromise = null;
+          script.remove();
+          reject(new Error("story bundle 未注入 SCRIPT"));
+          return;
+        }
+        storyReady = true;
+        resolve(SCRIPT);
+      };
+      script.onerror = () => {
+        storyLoadPromise = null;
+        script.remove();
+        reject(new Error("story bundle 加载失败"));
+      };
+      document.head.appendChild(script);
+    });
+    return storyLoadPromise;
+  }
+  function storyFailed(err) {
+    console.error("[story] 剧本加载失败", err);
+    flashHint("剧本加载失败，请检查网络后重试");
+  }
+  function prefetchStory() {
+    if (storyReady || storyLoadPromise) return;
+    if (navigator.connection && navigator.connection.saveData) return;
+    const start = () => loadStory().catch(() => {});
+    const schedule = () => {
+      if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 2500 });
+      else setTimeout(start, 1200);
+    };
+    if (document.readyState === "complete") setTimeout(schedule, 0);
+    else window.addEventListener("load", () => setTimeout(schedule, 0), { once: true });
   }
 
   function createDefaultVariables() {
@@ -797,6 +849,10 @@
   }
 
   function gotoNode(nodeId, options = {}) {
+    if (!storyReady) {
+      loadStory().then(() => gotoNode(nodeId, options)).catch(storyFailed);
+      return;
+    }
     const node = SCRIPT[nodeId];
     if (!node) { console.error("节点不存在:", nodeId); return; }
     // v3.4.17：同节点重复进入防重入——否则每次都会重新创建玩法浮层叠加（试玩发现-3）
@@ -1413,6 +1469,10 @@
 
   /* ============ 新游戏 ============ */
   function newGame() {
+    if (!storyReady) {
+      loadStory().then(newGame).catch(storyFailed);
+      return;
+    }
     state.sessionId += 1;
     window.__gaymeStoryStarted = true; // v3.4.89：story-first-image 只在进入剧情后生效
     window.__gaymeMark?.("story-start");
@@ -1473,6 +1533,10 @@
   function startAfterword() {
     if (!isTrueEndUnlocked()) {
       flashHint("完成真正的樱花信结局后才能进入后日谈");
+      return;
+    }
+    if (!storyReady) {
+      loadStory().then(startAfterword).catch(storyFailed);
       return;
     }
     state.sessionId += 1;
@@ -1567,6 +1631,10 @@
 
   function restoreSnapshot(data) {
     const nodeId = normalizeSaveNodeId(data?.nodeId);
+    if (!storyReady) {
+      loadStory().then(() => restoreSnapshot(data)).catch(storyFailed);
+      return false;
+    }
     if (!data || !SCRIPT[nodeId]) {
       flashHint("存档损坏或剧情节点不存在");
       return false;
@@ -1633,8 +1701,11 @@
   let overlayMode = null;
   let overlayReturnFocus = null;
   function openOverlay(type) {
+    const __overlayT0 = performance.now();
     overlayMode = type;
-    playSfx("page");
+    // 浮层打开不主动初始化音频：只有用户此前已经进过游戏/点过有声入口才播放翻页音。
+    // 否则「关于」首开会在点击处理里同步建 AudioContext + 预取 8 个音效，4× CPU 下多 150ms+。
+    playSfxIfReady("page");
     // v3.4.94：记录打开前的焦点，关闭时原路返回；标题页/游戏内都能回到触发按钮。
     if (el.overlay.classList.contains("hidden")) {
       overlayReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -1645,22 +1716,35 @@
       flowchart: "流程图", inbox: "收件箱", moments: "朋友圈", stats: "数据统计",
     };
     el.overlayTitle.textContent = titles[type] || type;
+    document.body.classList.add("overlay-open");
+    pauseParticlesForOverlay();
     el.overlay.classList.remove("hidden");
     el.overlayBody.focus();
     if (type === "save" || type === "load") panels.renderSaveSlots(type);
     else if (type === "config") panels.renderConfig();
     else if (type === "history") panels.renderHistory();
     else if (type === "gallery") panels.renderGallery();
-    else if (type === "about") panels.renderAbout();
+    else if (type === "about") {
+      const __renderT0 = performance.now();
+      panels.renderAbout();
+      window.__gaymeAboutRenderMs = Math.round((performance.now() - __renderT0) * 10) / 10;
+    }
     else if (type === "keywords") panels.renderKeywords();
     else if (type === "cg") panels.renderCGGallery();
     else if (type === "flowchart") panels.renderFlowchart();
     else if (type === "inbox") panels.renderInbox();
     else if (type === "moments") panels.renderMoments();
     else if (type === "stats") panels.renderStats();
+    window.__gaymeOverlayPerf = {
+      type,
+      renderMs: type === "about" ? window.__gaymeAboutRenderMs : null,
+      totalMs: Math.round((performance.now() - __overlayT0) * 10) / 10,
+    };
   }
   function closeOverlay() {
     el.overlay.classList.add("hidden");
+    document.body.classList.remove("overlay-open");
+    resumeParticlesForOverlay();
     overlayMode = null;
     const active = document.activeElement;
     if (active && active.closest?.("#overlay")) {
@@ -2286,6 +2370,16 @@
     if (particleAnim) { cancelAnimationFrame(particleAnim); particleAnim = null; }
     pctx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
   }
+  // v3.4.97：浮层打开时暂停粒子；否则遮罩后面的 canvas 仍在 60fps 重绘，
+  // 会和「关于」首开的样式/布局抢主线程。关闭浮层时按当前粒子类型恢复。
+  function pauseParticlesForOverlay() {
+    if (!particleAnim) return;
+    cancelAnimationFrame(particleAnim);
+    particleAnim = null;
+  }
+  function resumeParticlesForOverlay() {
+    if (particleType !== "none" && !particleAnim) animateParticles();
+  }
 
   function createParticle() {
     const w = particleCanvas.width, h = particleCanvas.height;
@@ -2692,6 +2786,11 @@
 
   /* 音效：v3.4.31 起采样优先（audio/sfx/*.ogg，CC0），
      采样未就绪或解码失败时回落 v2.9.7 的程序化合成 */
+  function playSfxIfReady(kind) {
+    if (!audioCtx || (Saves.settings.sfxVolume ?? 0.6) <= 0) return;
+    playSfx(kind);
+  }
+
   function playSfx(kind) {
     ensureAudio();
     // v3.4.43：语义音效 → 现有采样别称——memory/keyword 原先不在采样表，
@@ -2774,8 +2873,9 @@
   // 标题画面按钮
   el.titleScreen.querySelectorAll("button[data-action]").forEach((btn) => {
     btn.onclick = () => {
-      ensureAudio();
       const a = btn.dataset.action;
+      // 只有真正进入/恢复游戏的入口才初始化音频；图鉴/关于等纯浏览入口不建 AudioContext。
+      if (a === "new" || a === "continue" || a === "trueend" || a === "afterword") ensureAudio();
       if (a === "new") newGame();
       else if (a === "continue") {
         // 自动存档与快存槽都算「继续」的候选，取时间戳更新的一份
@@ -3152,6 +3252,8 @@
     applyLaunchAction();
     // v3.4.77：异步补探 GPU；不阻塞首屏，探测完在自动模式下即时降级
     probeGpuTier();
+    // v3.4.97：标题页空闲后才预取剧本，不占首屏请求；用户点「新游戏」时若还没到，入口会等待加载。
+    prefetchStory();
     // v3.4.41：媒体离线缓存预热——BGM×5 + CG×11 + 立绘×5（约 15MB，并发 2 顺序拉）
     // 仅在线且未开「省流模式」时执行；网络恢复事件补一轮（warm 内部有去重）
     const warmMedia = () => {
@@ -3184,7 +3286,8 @@
   // v3.4.44：补暴露存档与 CG 查看接口——持久化 e2e / 离线 e2e / 控制台调试需要
   //   （纯暴露，无行为变化；正式环境也无害，均为只读或玩家可触发的操作）
   window.__game = { state, gotoNode, newGame, backToTitle, openOverlay, closeOverlay,
-    snapshot, quickSave, saveToSlot, loadFromSlot, openCgViewer };
+    snapshot, quickSave, saveToSlot, loadFromSlot, openCgViewer,
+    ensureStory: loadStory, isStoryReady: () => storyReady };
   window.flashHint = flashHint;   // v3.4.10：SW 更新提示等页内调用
   window.__PORTRAIT_BITMAPS = PORTRAIT_BITMAPS;   // v3.4.0 立绘位图清单（games/direct.js touch 立绘用）
 

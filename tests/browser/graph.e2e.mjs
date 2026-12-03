@@ -53,6 +53,8 @@ test(`全图运行时走查（${engineName}，441 节点）`, { timeout: 300_000
   });
 
   await page.goto(`http://localhost:${PORT}/`);
+  // v3.4.97：SCRIPT 已拆到 story.bundle.js；等 idle 预取完成后再跑同步 newGame/gotoNode。
+  await page.waitForFunction(() => window.__game && window.__game.isStoryReady && window.__game.isStoryReady(), null, { timeout: 15000 });
   await page.evaluate(() => {
     Saves.updateSetting("bgm", false);
     Saves.updateSetting("sfxVolume", 0);

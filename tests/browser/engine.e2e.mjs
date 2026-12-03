@@ -71,6 +71,8 @@ test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () 
   });
 
   await page.goto(`http://localhost:${PORT}/`);
+  // v3.4.97：SCRIPT 已拆到 story.bundle.js；等 idle 预取完成后再跑同步 newGame/gotoNode。
+  await page.waitForFunction(() => window.__game && window.__game.isStoryReady && window.__game.isStoryReady(), null, { timeout: 15000 });
   // Saves 是顶层 const（全局词法绑定，不挂 window 属性），必须用 typeof 判断
   await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 15000 });
   await page.evaluate(() => {
@@ -153,6 +155,8 @@ test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () 
   await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));  // 触发自动存档兜底
   await page.reload();
   await page.waitForLoadState("domcontentloaded");
+  // v3.4.97：刷新后 SCRIPT 由 story lazy chunk 注入；不等待就点「继续」/newGame 会读空节点。
+  await page.waitForFunction(() => window.__game && window.__game.isStoryReady && window.__game.isStoryReady(), null, { timeout: 15000 });
   await page.evaluate(() => document.querySelector('#title-screen button[data-action="continue"]').click());
   assert.equal(await page.evaluate("window.__game.state.currentNode"), "d4_puzzle", "刷新后继续游戏未恢复");
   console.log("[e2e] 4/7 快存-刷新-读档通过");
@@ -315,6 +319,8 @@ test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () 
   });
   await page.reload();
   await page.waitForLoadState("domcontentloaded");
+  // v3.4.97：刷新后 SCRIPT 由 story lazy chunk 注入；不等待就点「继续」/newGame 会读空节点。
+  await page.waitForFunction(() => window.__game && window.__game.isStoryReady && window.__game.isStoryReady(), null, { timeout: 15000 });
   await page.evaluate(() => {
     Saves.composeKeyword("樱花祭", "回信", "祭信");
     Saves.composeKeyword("匿名信", "学姐", "未寄信");
@@ -357,6 +363,8 @@ test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () 
   });
   await page.reload();
   await page.waitForLoadState("domcontentloaded");
+  // v3.4.97：刷新后 SCRIPT 由 story lazy chunk 注入；不等待就点「继续」/newGame 会读空节点。
+  await page.waitForFunction(() => window.__game && window.__game.isStoryReady && window.__game.isStoryReady(), null, { timeout: 15000 });
   await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 15000 });
   await page.evaluate(() => { window.__game.newGame(); window.__game.gotoNode("d5_route_check"); });
   let routeOptions = await page.evaluate(() => [...document.querySelectorAll("#choices button")].map((b) => b.textContent));
@@ -407,6 +415,8 @@ test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () 
 
   await page.reload();
   await page.waitForLoadState("domcontentloaded");
+  // v3.4.97：刷新后 SCRIPT 由 story lazy chunk 注入；不等待就点「继续」/newGame 会读空节点。
+  await page.waitForFunction(() => window.__game && window.__game.isStoryReady && window.__game.isStoryReady(), null, { timeout: 15000 });
   await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 15000 });
   const afterwordHidden = await page.evaluate(() => {
     const btn = document.querySelector('#title-screen button[data-action="afterword"]');

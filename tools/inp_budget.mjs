@@ -20,6 +20,7 @@ const OUT = join(ROOT, "qa-results", `inp-${VERSION}${process.env.INP_CPU ? `-cp
 const INIT = () => {
   window.__inpLongTasks = [];
   window.__inpEvents = [];
+  window.__inpClicks = [];
   try {
     new PerformanceObserver((list) => {
       for (const e of list.getEntries()) {
@@ -64,17 +65,23 @@ async function runOne(browser, index) {
   await page.waitForTimeout(1200);
 
   const clicked = [];
-  async function click(selector, label) {
+  async function markClick(label) {
+    await page.evaluate((name) => window.__inpClicks.push({ label: name, t: performance.now() }), label);
+  }
+  async function click(selector, label, settle = 350) {
     const loc = page.locator(selector).first();
     if (await loc.count()) {
+      await markClick(label);
       await loc.click({ timeout: 5000 }).then(() => clicked.push(label)).catch(() => {});
-      await page.waitForTimeout(350);
+      await page.waitForTimeout(settle);
     }
   }
 
-  // 标题菜单：关于/图鉴开合，再开新游戏；每条都是真实用户点击。
-  await click('[data-action="about"]', "about");
+  // 标题菜单：关于/CG 图鉴/结局图鉴开合，再开新游戏；每条都是真实用户点击。
+  await click('[data-action="about"]', "about", 650);
   await click(".overlay-close", "about-close");
+  await click('[data-action="cg"]', "cg", 650);
+  await click(".overlay-close", "cg-close");
   await click('[data-action="gallery"]', "gallery");
   await click(".overlay-close", "gallery-close");
   await click('[data-action="new"]', "new-game");
@@ -107,6 +114,7 @@ async function runOne(browser, index) {
   const data = await page.evaluate(() => ({
     longTasks: window.__inpLongTasks || [],
     events: window.__inpEvents || [],
+    clicks: window.__inpClicks || [],
     nav: performance.getEntriesByType("navigation").map((n) => ({
       domContentLoaded: n.domContentLoadedEventEnd,
       load: n.loadEventEnd,
@@ -126,6 +134,26 @@ async function runOne(browser, index) {
   const p98 = durations.length ? durations[Math.min(durations.length - 1, Math.floor(durations.length * 0.98))] : 0;
   const longTasks = data.longTasks.filter((t) => t.duration > 50);
   const longest = longTasks.reduce((m, t) => Math.max(m, t.duration), 0);
+  // v3.4.97：按点击 label 归因「点击后 900ms 内」的最大 event duration / longtask。
+  const byLabel = {};
+  // Event Timing 的 startTime 在部分 Chromium 版本序列化为空；退化为按 interactionId
+  // 首次出现顺序对应点击顺序（脚本点击是串行的，7 次点击对 7 个 interaction）。
+  const interactionOrder = [...new Set(data.events.map((e) => e.interactionId))];
+  const eventLabelById = new Map(interactionOrder.map((id, i) => [id, data.clicks[i]?.label]));
+  for (const click of data.clicks) {
+    const from = click.t - 20;
+    const to = click.t + 900;
+    const tasks = longTasks.filter((t) => t.start >= from && t.start <= to);
+    const eventMax = data.events
+      .filter((e) => eventLabelById.get(e.interactionId) === click.label)
+      .reduce((m, e) => Math.max(m, e.duration), 0);
+    const maxTask = tasks.reduce((m, t) => Math.max(m, t.duration), 0);
+    const prev = byLabel[click.label] || { maxEventMs: 0, maxLongTaskMs: 0 };
+    byLabel[click.label] = {
+      maxEventMs: Math.round(Math.max(prev.maxEventMs, eventMax)),
+      maxLongTaskMs: Math.round(Math.max(prev.maxLongTaskMs, maxTask)),
+    };
+  }
   return {
     run: index,
     ms: Date.now() - t0,
@@ -142,6 +170,9 @@ async function runOne(browser, index) {
       start: Math.round(t.start), duration: Math.round(t.duration),
     })),
     clicked,
+    byLabel,
+    eventEntries: data.events.map((e) => ({ name: e.name, start: Math.round(e.startTime), duration: Math.round(e.duration), interactionId: e.interactionId })),
+    clickTimes: data.clicks.map((c) => ({ label: c.label, t: Math.round(c.t) })),
     errors,
     nav: data.nav[0] || null,
   };
@@ -156,6 +187,10 @@ try {
 }
 const worst = runs.reduce((a, b) => (b.longestLongTaskMs > a.longestLongTaskMs ? b : a), runs[0]);
 const maxInp = Math.max(...runs.map((r) => r.inpMs));
+const aboutFirstOpenMs = Math.max(...runs.map((r) => r.byLabel.about?.maxEventMs || 0));
+const cgFirstOpenMs = Math.max(...runs.map((r) => r.byLabel.cg?.maxEventMs || 0));
+const aboutLongTaskMs = Math.max(...runs.map((r) => r.byLabel.about?.maxLongTaskMs || 0));
+const cgLongTaskMs = Math.max(...runs.map((r) => r.byLabel.cg?.maxLongTaskMs || 0));
 const result = {
   version: VERSION,
   generatedAt: new Date().toISOString(),
@@ -164,16 +199,22 @@ const result = {
   summary: {
     runs: runs.length,
     inpMaxMs: maxInp,
+    aboutFirstOpenMs,
+    aboutFirstOpenLongTaskMs: aboutLongTaskMs,
+    cgFirstOpenMs,
+    cgFirstOpenLongTaskMs: cgLongTaskMs,
     longestLongTaskMs: worst.longestLongTaskMs,
     longTaskCountMax: Math.max(...runs.map((r) => r.longTaskCount)),
     passLongTask200: worst.longestLongTaskMs <= 200,
     passInp200: maxInp <= 200,
+    passAbout200: aboutFirstOpenMs <= 200,
+    passCg250: cgFirstOpenMs <= 250,
   },
   runs,
 };
 await mkdir(dirname(OUT), { recursive: true });
 await writeFile(OUT, JSON.stringify(result, null, 2) + "\n");
 console.log(JSON.stringify(result.summary));
-for (const r of runs) console.log(`run${r.run}: inp=${r.inpMs}ms p98=${r.p98Ms}ms interactions=${r.interactions} long>50=${r.longTaskCount} longest=${r.longestLongTaskMs}ms over200=${r.longTasksOver200.length} errors=${r.errors.length}`);
+for (const r of runs) console.log(`run${r.run}: inp=${r.inpMs}ms about=${r.byLabel.about?.maxEventMs || 0}ms cg=${r.byLabel.cg?.maxEventMs || 0}ms p98=${r.p98Ms}ms interactions=${r.interactions} long>50=${r.longTaskCount} longest=${r.longestLongTaskMs}ms over200=${r.longTasksOver200.length} errors=${r.errors.length}`);
 console.log(`OUT ${OUT}`);
 if (worst.longestLongTaskMs > 200 || maxInp > 200) process.exitCode = 1;
