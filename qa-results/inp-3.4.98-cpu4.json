@@ -1,6 +1,6 @@
 {
   "version": "3.4.98",
-  "generatedAt": "2026-12-03T08:56:36.641Z",
+  "generatedAt": "2026-12-03T09:08:15.199Z",
   "base": "http://127.0.0.1:8098/",
   "conditions": {
     "browser": "chromium",
@@ -10,13 +10,13 @@
   },
   "summary": {
     "runs": 3,
-    "inpMaxMs": 96,
-    "aboutFirstOpenMs": 96,
-    "aboutFirstOpenLongTaskMs": 100,
+    "inpMaxMs": 104,
+    "aboutFirstOpenMs": 104,
+    "aboutFirstOpenLongTaskMs": 58,
     "cgFirstOpenMs": 72,
-    "cgFirstOpenLongTaskMs": 69,
-    "longestLongTaskMs": 281,
-    "longTaskCountMax": 9,
+    "cgFirstOpenLongTaskMs": 0,
+    "longestLongTaskMs": 269,
+    "longTaskCountMax": 8,
     "passLongTask200": false,
     "passInp200": true,
     "passInpGate180": true,
@@ -26,51 +26,51 @@
   "runs": [
     {
       "run": 1,
-      "ms": 72484,
+      "ms": 72414,
       "url": "http://127.0.0.1:8098/",
       "interactions": 7,
-      "inpMs": 96,
-      "p98Ms": 96,
+      "inpMs": 104,
+      "p98Ms": 104,
       "eventSamples": 21,
-      "longTaskCount": 9,
-      "longTaskTotalMs": 1071,
-      "longestLongTaskMs": 281,
+      "longTaskCount": 8,
+      "longTaskTotalMs": 908,
+      "longestLongTaskMs": 269,
       "longTasksOver200": [
-        281,
-        229
+        269,
+        211
       ],
       "topLongTasks": [
         {
-          "start": 2123,
-          "duration": 281
+          "start": 2128,
+          "duration": 269
         },
         {
-          "start": 7635,
-          "duration": 229
+          "start": 7532,
+          "duration": 211
         },
         {
-          "start": 3888,
-          "duration": 100
-        },
-        {
-          "start": 7438,
-          "duration": 91
-        },
-        {
-          "start": 17311,
+          "start": 17313,
           "duration": 90
         },
         {
-          "start": 422,
-          "duration": 87
+          "start": 7303,
+          "duration": 86
         },
         {
-          "start": 5219,
-          "duration": 69
+          "start": 431,
+          "duration": 84
         },
         {
-          "start": 38881,
-          "duration": 69
+          "start": 3802,
+          "duration": 58
+        },
+        {
+          "start": 53270,
+          "duration": 57
+        },
+        {
+          "start": 7438,
+          "duration": 53
         }
       ],
       "clicked": [
@@ -102,228 +102,224 @@
       ],
       "byLabel": {
         "about": {
-          "maxEventMs": 96,
-          "maxLongTaskMs": 100
+          "maxEventMs": 104,
+          "maxLongTaskMs": 58
         },
         "about-close": {
           "maxEventMs": 32,
-          "maxLongTaskMs": 69
+          "maxLongTaskMs": 0
         },
         "cg": {
           "maxEventMs": 72,
-          "maxLongTaskMs": 69
+          "maxLongTaskMs": 0
         },
         "cg-close": {
-          "maxEventMs": 24,
+          "maxEventMs": 32,
           "maxLongTaskMs": 0
         },
         "gallery": {
-          "maxEventMs": 80,
+          "maxEventMs": 72,
           "maxLongTaskMs": 0
         },
         "gallery-close": {
           "maxEventMs": 32,
-          "maxLongTaskMs": 229
+          "maxLongTaskMs": 211
         },
         "new-game": {
-          "maxEventMs": 24,
-          "maxLongTaskMs": 229
+          "maxEventMs": 16,
+          "maxLongTaskMs": 211
         }
       },
       "eventEntries": [
         {
           "name": "pointerdown",
           "start": null,
-          "duration": 96,
-          "interactionId": 8916
+          "duration": 104,
+          "interactionId": 2339
         },
         {
           "name": "pointerup",
           "start": null,
-          "duration": 96,
-          "interactionId": 8916
+          "duration": 104,
+          "interactionId": 2339
         },
         {
           "name": "click",
           "start": null,
-          "duration": 96,
-          "interactionId": 8916
+          "duration": 104,
+          "interactionId": 2339
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 32,
-          "interactionId": 8923
+          "interactionId": 2346
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 32,
-          "interactionId": 8923
+          "interactionId": 2346
         },
         {
           "name": "click",
           "start": null,
           "duration": 32,
-          "interactionId": 8923
+          "interactionId": 2346
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 72,
-          "interactionId": 8930
+          "interactionId": 2353
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 72,
-          "interactionId": 8930
+          "interactionId": 2353
         },
         {
           "name": "click",
           "start": null,
           "duration": 72,
-          "interactionId": 8930
-        },
-        {
-          "name": "pointerdown",
-          "start": null,
-          "duration": 24,
-          "interactionId": 8937
-        },
-        {
-          "name": "pointerup",
-          "start": null,
-          "duration": 24,
-          "interactionId": 8937
-        },
-        {
-          "name": "click",
-          "start": null,
-          "duration": 24,
-          "interactionId": 8937
-        },
-        {
-          "name": "pointerdown",
-          "start": null,
-          "duration": 80,
-          "interactionId": 8944
-        },
-        {
-          "name": "pointerup",
-          "start": null,
-          "duration": 80,
-          "interactionId": 8944
-        },
-        {
-          "name": "click",
-          "start": null,
-          "duration": 80,
-          "interactionId": 8944
+          "interactionId": 2353
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 32,
-          "interactionId": 8951
+          "interactionId": 2360
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 32,
-          "interactionId": 8951
+          "interactionId": 2360
         },
         {
           "name": "click",
           "start": null,
           "duration": 32,
-          "interactionId": 8951
+          "interactionId": 2360
         },
         {
           "name": "pointerdown",
           "start": null,
-          "duration": 24,
-          "interactionId": 8958
+          "duration": 72,
+          "interactionId": 2367
         },
         {
           "name": "pointerup",
           "start": null,
-          "duration": 24,
-          "interactionId": 8958
+          "duration": 72,
+          "interactionId": 2367
         },
         {
           "name": "click",
           "start": null,
-          "duration": 24,
-          "interactionId": 8958
+          "duration": 72,
+          "interactionId": 2367
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 32,
+          "interactionId": 2374
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 32,
+          "interactionId": 2374
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 32,
+          "interactionId": 2374
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 16,
+          "interactionId": 2381
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 16,
+          "interactionId": 2381
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 16,
+          "interactionId": 2381
         }
       ],
       "clickTimes": [
         {
           "label": "about",
-          "t": 3707
+          "t": 3695
         },
         {
           "label": "about-close",
-          "t": 4678
+          "t": 4675
         },
         {
           "label": "cg",
-          "t": 5113
+          "t": 5119
         },
         {
           "label": "cg-close",
-          "t": 6027
+          "t": 5917
         },
         {
           "label": "gallery",
-          "t": 6454
+          "t": 6349
         },
         {
           "label": "gallery-close",
-          "t": 6937
+          "t": 6817
         },
         {
           "label": "new-game",
-          "t": 7364
+          "t": 7237
         }
       ],
       "errors": [],
       "nav": {
-        "domContentLoaded": 2310.2999999998137,
-        "load": 2390.2999999998137,
+        "domContentLoaded": 2309.5,
+        "load": 2384.0999999996275,
         "transferSize": 16757,
         "encodedBodySize": 16457
       }
     },
     {
       "run": 2,
-      "ms": 71756,
+      "ms": 71743,
       "url": "http://127.0.0.1:8098/",
       "interactions": 7,
-      "inpMs": 80,
-      "p98Ms": 80,
+      "inpMs": 88,
+      "p98Ms": 88,
       "eventSamples": 21,
-      "longTaskCount": 4,
-      "longTaskTotalMs": 369,
-      "longestLongTaskMs": 133,
+      "longTaskCount": 3,
+      "longTaskTotalMs": 325,
+      "longestLongTaskMs": 141,
       "longTasksOver200": [],
       "topLongTasks": [
         {
-          "start": 1870,
-          "duration": 133
+          "start": 1905,
+          "duration": 141
         },
         {
-          "start": 3413,
-          "duration": 98
+          "start": 277,
+          "duration": 125
         },
         {
-          "start": 26912,
-          "duration": 77
-        },
-        {
-          "start": 6804,
-          "duration": 61
+          "start": 6731,
+          "duration": 59
         }
       ],
       "clicked": [
@@ -355,15 +351,15 @@
       ],
       "byLabel": {
         "about": {
-          "maxEventMs": 80,
-          "maxLongTaskMs": 98
+          "maxEventMs": 88,
+          "maxLongTaskMs": 0
         },
         "about-close": {
           "maxEventMs": 32,
           "maxLongTaskMs": 0
         },
         "cg": {
-          "maxEventMs": 56,
+          "maxEventMs": 64,
           "maxLongTaskMs": 0
         },
         "cg-close": {
@@ -376,206 +372,198 @@
         },
         "gallery-close": {
           "maxEventMs": 32,
-          "maxLongTaskMs": 61
+          "maxLongTaskMs": 59
         },
         "new-game": {
           "maxEventMs": 24,
-          "maxLongTaskMs": 61
+          "maxLongTaskMs": 59
         }
       },
       "eventEntries": [
         {
           "name": "pointerdown",
           "start": null,
-          "duration": 80,
-          "interactionId": 398
+          "duration": 88,
+          "interactionId": 1465
         },
         {
           "name": "pointerup",
           "start": null,
-          "duration": 80,
-          "interactionId": 398
+          "duration": 88,
+          "interactionId": 1465
         },
         {
           "name": "click",
           "start": null,
-          "duration": 80,
-          "interactionId": 398
+          "duration": 88,
+          "interactionId": 1465
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 32,
-          "interactionId": 405
+          "interactionId": 1472
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 32,
-          "interactionId": 405
+          "interactionId": 1472
         },
         {
           "name": "click",
           "start": null,
           "duration": 32,
-          "interactionId": 405
+          "interactionId": 1472
         },
         {
           "name": "pointerdown",
           "start": null,
-          "duration": 56,
-          "interactionId": 412
+          "duration": 64,
+          "interactionId": 1479
         },
         {
           "name": "pointerup",
           "start": null,
-          "duration": 56,
-          "interactionId": 412
+          "duration": 64,
+          "interactionId": 1479
         },
         {
           "name": "click",
           "start": null,
-          "duration": 56,
-          "interactionId": 412
+          "duration": 64,
+          "interactionId": 1479
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 32,
-          "interactionId": 419
+          "interactionId": 1486
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 32,
-          "interactionId": 419
+          "interactionId": 1486
         },
         {
           "name": "click",
           "start": null,
           "duration": 32,
-          "interactionId": 419
+          "interactionId": 1486
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 72,
-          "interactionId": 426
+          "interactionId": 1493
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 72,
-          "interactionId": 426
+          "interactionId": 1493
         },
         {
           "name": "click",
           "start": null,
           "duration": 72,
-          "interactionId": 426
+          "interactionId": 1493
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 32,
-          "interactionId": 433
+          "interactionId": 1500
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 32,
-          "interactionId": 433
+          "interactionId": 1500
         },
         {
           "name": "click",
           "start": null,
           "duration": 32,
-          "interactionId": 433
+          "interactionId": 1500
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 24,
-          "interactionId": 440
+          "interactionId": 1507
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 24,
-          "interactionId": 440
+          "interactionId": 1507
         },
         {
           "name": "click",
           "start": null,
           "duration": 24,
-          "interactionId": 440
+          "interactionId": 1507
         }
       ],
       "clickTimes": [
         {
           "label": "about",
-          "t": 3285
+          "t": 3309
         },
         {
           "label": "about-close",
-          "t": 4183
+          "t": 4103
         },
         {
           "label": "cg",
-          "t": 4615
+          "t": 4522
         },
         {
           "label": "cg-close",
-          "t": 5420
+          "t": 5337
         },
         {
           "label": "gallery",
-          "t": 5854
+          "t": 5789
         },
         {
           "label": "gallery-close",
-          "t": 6321
+          "t": 6243
         },
         {
           "label": "new-game",
-          "t": 6738
+          "t": 6654
         }
       ],
       "errors": [],
       "nav": {
-        "domContentLoaded": 1942,
-        "load": 1992.2000000001863,
+        "domContentLoaded": 1970.2999999998137,
+        "load": 2038,
         "transferSize": 16757,
         "encodedBodySize": 16457
       }
     },
     {
       "run": 3,
-      "ms": 71808,
+      "ms": 71746,
       "url": "http://127.0.0.1:8098/",
       "interactions": 7,
-      "inpMs": 80,
-      "p98Ms": 80,
+      "inpMs": 88,
+      "p98Ms": 88,
       "eventSamples": 21,
-      "longTaskCount": 4,
-      "longTaskTotalMs": 395,
-      "longestLongTaskMs": 138,
+      "longTaskCount": 2,
+      "longTaskTotalMs": 198,
+      "longestLongTaskMs": 140,
       "longTasksOver200": [],
       "topLongTasks": [
         {
-          "start": 1890,
-          "duration": 138
+          "start": 1871,
+          "duration": 140
         },
         {
-          "start": 265,
-          "duration": 111
-        },
-        {
-          "start": 3438,
-          "duration": 88
-        },
-        {
-          "start": 6824,
+          "start": 6773,
           "duration": 58
         }
       ],
@@ -608,23 +596,23 @@
       ],
       "byLabel": {
         "about": {
-          "maxEventMs": 80,
-          "maxLongTaskMs": 88
+          "maxEventMs": 88,
+          "maxLongTaskMs": 0
         },
         "about-close": {
-          "maxEventMs": 32,
+          "maxEventMs": 24,
           "maxLongTaskMs": 0
         },
         "cg": {
-          "maxEventMs": 56,
+          "maxEventMs": 64,
           "maxLongTaskMs": 0
         },
         "cg-close": {
-          "maxEventMs": 32,
+          "maxEventMs": 24,
           "maxLongTaskMs": 0
         },
         "gallery": {
-          "maxEventMs": 64,
+          "maxEventMs": 72,
           "maxLongTaskMs": 0
         },
         "gallery-close": {
@@ -640,164 +628,164 @@
         {
           "name": "pointerdown",
           "start": null,
-          "duration": 80,
-          "interactionId": 3065
+          "duration": 88,
+          "interactionId": 5833
         },
         {
           "name": "pointerup",
           "start": null,
-          "duration": 80,
-          "interactionId": 3065
+          "duration": 88,
+          "interactionId": 5833
         },
         {
           "name": "click",
           "start": null,
-          "duration": 80,
-          "interactionId": 3065
+          "duration": 88,
+          "interactionId": 5833
         },
         {
           "name": "pointerdown",
           "start": null,
-          "duration": 32,
-          "interactionId": 3072
+          "duration": 24,
+          "interactionId": 5840
         },
         {
           "name": "pointerup",
           "start": null,
-          "duration": 32,
-          "interactionId": 3072
+          "duration": 24,
+          "interactionId": 5840
         },
         {
           "name": "click",
           "start": null,
-          "duration": 32,
-          "interactionId": 3072
-        },
-        {
-          "name": "pointerdown",
-          "start": null,
-          "duration": 56,
-          "interactionId": 3079
-        },
-        {
-          "name": "pointerup",
-          "start": null,
-          "duration": 48,
-          "interactionId": 3079
-        },
-        {
-          "name": "click",
-          "start": null,
-          "duration": 48,
-          "interactionId": 3079
-        },
-        {
-          "name": "pointerdown",
-          "start": null,
-          "duration": 32,
-          "interactionId": 3086
-        },
-        {
-          "name": "pointerup",
-          "start": null,
-          "duration": 32,
-          "interactionId": 3086
-        },
-        {
-          "name": "click",
-          "start": null,
-          "duration": 32,
-          "interactionId": 3086
+          "duration": 24,
+          "interactionId": 5840
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 64,
-          "interactionId": 3093
+          "interactionId": 5847
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 64,
-          "interactionId": 3093
+          "interactionId": 5847
         },
         {
           "name": "click",
           "start": null,
           "duration": 64,
-          "interactionId": 3093
+          "interactionId": 5847
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 24,
-          "interactionId": 3100
+          "interactionId": 5854
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 24,
-          "interactionId": 3100
+          "interactionId": 5854
         },
         {
           "name": "click",
           "start": null,
           "duration": 24,
-          "interactionId": 3100
+          "interactionId": 5854
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 72,
+          "interactionId": 5861
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 72,
+          "interactionId": 5861
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 72,
+          "interactionId": 5861
         },
         {
           "name": "pointerdown",
           "start": null,
           "duration": 24,
-          "interactionId": 3107
+          "interactionId": 5868
         },
         {
           "name": "pointerup",
           "start": null,
           "duration": 24,
-          "interactionId": 3107
+          "interactionId": 5868
         },
         {
           "name": "click",
           "start": null,
           "duration": 24,
-          "interactionId": 3107
+          "interactionId": 5868
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5875
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5875
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5875
         }
       ],
       "clickTimes": [
         {
           "label": "about",
-          "t": 3304
+          "t": 3289
         },
         {
           "label": "about-close",
-          "t": 4197
+          "t": 4112
         },
         {
           "label": "cg",
-          "t": 4639
+          "t": 4535
         },
         {
           "label": "cg-close",
-          "t": 5447
+          "t": 5310
         },
         {
           "label": "gallery",
-          "t": 5890
+          "t": 5822
         },
         {
           "label": "gallery-close",
-          "t": 6347
+          "t": 6284
         },
         {
           "label": "new-game",
-          "t": 6757
+          "t": 6709
         }
       ],
       "errors": [],
       "nav": {
-        "domContentLoaded": 1961.9000000003725,
-        "load": 2020.2999999998137,
+        "domContentLoaded": 1942.7999999998137,
+        "load": 2002.4000000003725,
         "transferSize": 16757,
         "encodedBodySize": 16457
       }

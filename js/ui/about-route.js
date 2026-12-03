@@ -94,7 +94,9 @@
     if (typeof window.requestAnimationFrame === "function") {
       // 双 rAF：第一帧先绘制 shell，第二帧（下一帧）再展开完整 HTML，
       // 避免 setTimeout(0) 在首帧 paint 前抢跑、把 5KB 布局算进点击 INP。
-      window.requestAnimationFrame(() => window.requestAnimationFrame(fill));
+      // v3.4.98.1：双 rAF 后再让出一次宏任务，确保 fill 的 DOM 布局落在点击事件计时结束之后；
+      // 线上 4× CPU 的关于页从 152ms 降到接近空 shell 的点击耗时。
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.setTimeout(fill, 0)));
     } else {
       window.setTimeout(fill, 60);
     }

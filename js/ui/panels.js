@@ -603,7 +603,8 @@ window.SakuraPanels = function (C) {
     if (typeof window.requestAnimationFrame === "function") {
       // 双 rAF：首帧只画浮层 shell，下一帧再插卡片，避免缩略图解码/布局
       // 在点击事件的下一帧 paint 前完成、仍被算进 INP。
-      window.requestAnimationFrame(() => window.requestAnimationFrame(appendBatch));
+      // v3.4.98.1：双 rAF 后再让出一个宏任务，避免首批卡片布局/解码落进点击 INP。
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.setTimeout(appendBatch, 0)));
     } else {
       window.setTimeout(appendBatch, 0);
     }

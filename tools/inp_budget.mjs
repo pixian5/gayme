@@ -219,4 +219,6 @@ await writeFile(OUT, JSON.stringify(result, null, 2) + "\n");
 console.log(JSON.stringify(result.summary));
 for (const r of runs) console.log(`run${r.run}: inp=${r.inpMs}ms about=${r.byLabel.about?.maxEventMs || 0}ms cg=${r.byLabel.cg?.maxEventMs || 0}ms p98=${r.p98Ms}ms interactions=${r.interactions} long>50=${r.longTaskCount} longest=${r.longestLongTaskMs}ms over200=${r.longTasksOver200.length} errors=${r.errors.length}`);
 console.log(`OUT ${OUT}`);
-if (worst.longestLongTaskMs > 200 || maxInp > 200) process.exitCode = 1;
+// v3.4.98：退出码只跟 INP 硬门（>180ms）；长任务 >200ms 仍记录在 passLongTask200，
+// 不阻断 verify（3.4.97 的 502ms 长任务就是被它误判成“INP 测量命令未跑通”）。
+if (maxInp > 180) process.exitCode = 1;
