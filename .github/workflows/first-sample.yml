@@ -20,6 +20,10 @@ jobs:
       - run: npm ci
       - name: 安装 Chromium
         run: npx playwright install --with-deps chromium
+      - name: 构建相对路径产物（CI 首样本不测 CDN）
+        run: |
+          python3 -m pip install --quiet brotli || python3 -m pip install --quiet --break-system-packages brotli
+          python3 tools/build_bundles.py
       - name: 启动本地静态站点 8098
         run: |
           python3 -m http.server 8098 > /tmp/http.log 2>&1 &
@@ -42,6 +46,7 @@ jobs:
             node tools/first_sample_budget.mjs > /tmp/first-sample-negative.log 2>&1
           code=$?
           cat /tmp/first-sample-negative.log
+          echo "NEGATIVE_EXIT=$code"
           test "$code" -ne 0
       - name: 上传首样本结果与负例日志
         if: always()

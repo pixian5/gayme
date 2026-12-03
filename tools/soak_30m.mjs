@@ -16,6 +16,9 @@ const VERSION = readFileSync(join(ROOT, "VERSION"), "utf8").trim();
 const BASE = process.env.GAYME_BASE || "http://127.0.0.1:8098/";
 const MINUTES = Number(process.env.SOAK_MINUTES || 30);
 const CPU = Number(process.env.SOAK_CPU || 4);
+// 预热轮不计入 30 分钟：先把 post/about/story 模块编译、首开浮层与首局都跑一遍，
+// 长稳只测稳态累积；冷启动首开必须单独报告，不能混进“稳定态无回退”的结论。
+const WARMUP = Number(process.env.SOAK_WARMUP || 0);
 const OUT = process.env.OUT || join(ROOT, "qa-results", `soak-${VERSION}-cpu${CPU}.json`);
 const CHROMIUM = process.env.GAYME_CHROMIUM || [
   "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
@@ -24,6 +27,14 @@ const CHROMIUM = process.env.GAYME_CHROMIUM || [
 const INIT = () => {
   window.__soakEvents = [];
   window.__soakLong = [];
+  window.__soakClicks = [];
+  window.addEventListener("pointerdown", (e) => {
+    const node = e.target && e.target.closest
+      ? (e.target.closest("[data-action],[data-menu]") || e.target)
+      : null;
+    const label = node?.dataset?.action || node?.dataset?.menu || node?.id || node?.tagName || "unknown";
+    window.__soakClicks.push({ label: String(label), t: performance.now() });
+  }, true);
   try {
     new PerformanceObserver((list) => {
       for (const e of list.getEntries()) {
@@ -68,13 +79,27 @@ const mb = (n) => Math.round((n / 1024 / 1024) * 10) / 10;
 
 await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 30000 });
 await page.waitForTimeout(1500);
+async function warmupCycles() {
+  if (!WARMUP) return;
+  for (let i = 0; i < WARMUP; i += 1) {
+    await cycle().catch(() => {});
+  }
+  await page.waitForTimeout(500);
+  // 清空预热期间的 event/longtask，长稳只统计预热后的交互。
+  await page.evaluate(() => {
+    window.__soakEvents = [];
+    window.__soakLong = [];
+    window.__soakClicks = [];
+  }).catch(() => {});
+}
+await warmupCycles();
 const started = Date.now();
 const checkpoints = [];
 let nextCheckpoint = 0;
 let lastEventIndex = 0;
 let cycles = 0;
 
-async function click(selector, settle = 250) {
+async function click(selector, settle = 250, label = selector) {
   const loc = page.locator(selector).first();
   if (!(await loc.count())) return false;
   if (!(await loc.isVisible().catch(() => false))) return false;
@@ -124,10 +149,28 @@ async function cycle() {
 async function checkpoint(forceMin = null) {
   const m = await metrics();
   const ev = await page.evaluate(() => window.__soakEvents || []).catch(() => []);
+  const clicks = await page.evaluate(() => window.__soakClicks || []).catch(() => []);
   const slice = ev.slice(lastEventIndex);
   lastEventIndex = ev.length;
   const intervalInp = slice.reduce((x, e) => Math.max(x, e.duration), 0);
   const cumulativeInp = ev.reduce((x, e) => Math.max(x, e.duration), 0);
+  // 把 event 的 interactionId 首次出现顺序对应点击顺序（脚本点击是串行的），
+  // 归因出「哪一个点击」贡献了本段最大 INP；startTime 在部分 Chromium 为空，
+  // 因此不依赖 startTime，而用 interactionId 顺序。
+  const eventLabelById = new Map();
+  const seen = new Set();
+  for (const e of ev) {
+    if (seen.has(e.interactionId)) continue;
+    seen.add(e.interactionId);
+    const idx = seen.size - 1;
+    eventLabelById.set(e.interactionId, clicks[idx]?.label || `click-${idx}`);
+  }
+  let maxEvent = { label: null, duration: 0 };
+  for (const e of slice) {
+    if (e.duration > maxEvent.duration) {
+      maxEvent = { label: eventLabelById.get(e.interactionId) || "unknown", duration: e.duration };
+    }
+  }
   const longTasks = await page.evaluate(() => window.__soakLong || []).catch(() => []);
   const longest = longTasks.reduce((x, e) => Math.max(x, e.duration), 0);
   const atMin = forceMin != null ? forceMin : Math.round((Date.now() - started) / 60000);
@@ -138,11 +181,13 @@ async function checkpoint(forceMin = null) {
     listeners: m.listeners,
     intervalInpMs: Math.round(intervalInp),
     cumulativeInpMs: Math.round(cumulativeInp),
+    maxEventLabel: maxEvent.label,
+    maxEventMs: Math.round(maxEvent.duration),
     longestLongTaskMs: Math.round(longest),
     cycles,
   };
   checkpoints.push(row);
-  console.log(`SOAK ${atMin}min heap=${row.heapMB}MB dom=${row.domNodes} listeners=${row.listeners} inp=${row.intervalInpMs}/${row.cumulativeInpMs}ms long=${row.longestLongTaskMs}ms cycles=${cycles}`);
+  console.log(`SOAK ${atMin}min heap=${row.heapMB}MB dom=${row.domNodes} listeners=${row.listeners} inp=${row.intervalInpMs}/${row.cumulativeInpMs}ms max=${row.maxEventMs}ms@${row.maxEventLabel} long=${row.longestLongTaskMs}ms cycles=${cycles}`);
 }
 
 await checkpoint(0);

@@ -6,6 +6,7 @@
    覆盖：页面加载 / 推进链 / 八个玩法模块抽样挂载 / 快存-刷新-读档 / 真结局破环链 /
         学姐线入口与结局 / 控制台零错误。 */
 import { createServer } from "node:http";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -38,19 +39,27 @@ await new Promise((r) => server.listen(PORT, r));
 const { chromium, firefox } = await import("playwright");
 const engineName = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
 const engine = engineName === "firefox" ? firefox : chromium;
+// 本机 Playwright revision 与预装浏览器不一致时，允许显式指定 Chromium；CI 不传则走默认。
+const LOCAL_CHROMIUM = engineName === "chromium" && (
+  process.env.GAYME_CHROMIUM || process.env.CHROME_PATH || [
+    "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
+  ].find((p) => existsSync(p))
+);
+const LAUNCH_OPTS = LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {};
 
 // 清理兜底：无论测试成败都关闭浏览器与静态服务器，避免 node 进程挂着不退出
 let browser = null;
 test.after(async () => {
   try { await browser?.close(); } catch { /* 已关闭则忽略 */ }
-  await new Promise((r) => server.close(r));
+  // 先断开 keep-alive，避免浏览器没关干净时 server.close 永不回调。
   server.closeAllConnections?.();
+  await new Promise((r) => server.close(r));
 });
 
 test.before(async () => {
   let probe;
   try {
-    probe = await engine.launch();
+    probe = await engine.launch(LAUNCH_OPTS);
     await probe.close();  // 仅探活，避免泄漏浏览器实例
   } catch (e) {
     console.error(`\n缺少浏览器内核：npx playwright install ${engineName}\n`);
@@ -59,7 +68,7 @@ test.before(async () => {
 });
 
 test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () => {
-  browser = await engine.launch();
+  browser = await engine.launch(LAUNCH_OPTS);
   const page = await browser.newPage();
   // v3.4.98：本用例会在 newGame 后立刻 gotoNode，标记后新档同步启动。
   await page.addInitScript(() => { window.__GAYME_E2E = true; });

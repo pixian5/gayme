@@ -5,12 +5,19 @@
  */
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { chromium } from "playwright";
 import { loadFixtures, ROOT, runFixture } from "../qa-results/save-compat/matrix.mjs";
+
+// 本机 Playwright 包与预装浏览器 revision 不一致时，允许用 CHROME_PATH/GAYME_CHROMIUM 指定；
+// CI 仍走 npm ci 安装的默认 Chromium，不改变生产路径。
+const CHROMIUM = process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
+  "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
+].find((p) => existsSync(p));
 
 const MIME = {
   ".html": "text/html; charset=utf-8",
@@ -54,7 +61,11 @@ test.before(async () => {
   assert.equal(fixtures.length, 4, "旧档夹具必须恰好四份：v3.4.70/73/76/78");
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
   baseUrl = `http://127.0.0.1:${server.address().port}/`;
-  browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
+  browser = await chromium.launch({
+    headless: true,
+    ...(CHROMIUM ? { executablePath: CHROMIUM } : {}),
+    args: ["--no-sandbox"],
+  });
 });
 
 test.after(async () => {
@@ -63,8 +74,9 @@ test.after(async () => {
   } catch {
     // 已关闭则忽略
   }
-  await new Promise((resolve) => server.close(resolve));
+  // 先断 keep-alive 连接：只等 server.close() 会在浏览器未关干净时挂住 npm test。
   server.closeAllConnections?.();
+  await new Promise((resolve) => server.close(resolve));
 });
 
 for (const fixture of fixtures) {

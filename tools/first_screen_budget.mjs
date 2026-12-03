@@ -62,6 +62,9 @@ cdp.on("Network.loadingFinished", (event) => {
 
 const startedAt = Date.now();
 await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 60_000 });
+// v3.5.0：loadEventEnd 是首屏窗口的右边界；只等 domcontentloaded 会在 load 未完成时
+// 得到 loadEventEnd=0，把所有资源误判成“load 后”，线上曾出现 0 资源/5706B 的假结果。
+await page.waitForLoadState("load", { timeout: 45_000 }).catch(() => {});
 await page.waitForFunction(() => !!window.__game, null, { timeout: 30_000 });
 await page.waitForFunction(() => {
   const boot = document.getElementById("boot-screen");

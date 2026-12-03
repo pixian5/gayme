@@ -1,0 +1,61 @@
+{
+  "summary": {
+    "base": "http://127.0.0.1:8098/",
+    "version": "3.5.0",
+    "cpuThrottle": 4,
+    "runs": 3,
+    "valuesMs": [
+      18.5,
+      62.6,
+      66.3
+    ],
+    "firstSampleP95Ms": 66.3,
+    "firstSampleMaxMs": 66.3,
+    "target150": true,
+    "gateMs": 220,
+    "passFirstSampleGate": true,
+    "passFirstSampleGate180": true,
+    "passFirstSampleGate220": true,
+    "segments": {
+      "downloadMs": {
+        "median": 4,
+        "max": 4.7
+      },
+      "parseCompileMs": {
+        "median": 8.7,
+        "max": 10.5
+      },
+      "engineTopMs": {
+        "median": 49.5,
+        "max": 55.4
+      },
+      "initMs": {
+        "median": 2.7,
+        "max": 4.4
+      }
+    }
+  },
+  "samples": [
+    {
+      "firstSampleMs": 18.5,
+      "downloadMs": 4.7,
+      "parseCompileMs": 10.5,
+      "engineTopMs": 5.1,
+      "initMs": 2.7
+    },
+    {
+      "firstSampleMs": 62.6,
+      "downloadMs": 2.9,
+      "parseCompileMs": 8.7,
+      "engineTopMs": 49.5,
+      "initMs": 4.4
+    },
+    {
+      "firstSampleMs": 66.3,
+      "downloadMs": 4,
+      "parseCompileMs": 8.5,
+      "engineTopMs": 55.4,
+      "initMs": 2.3
+    }
+  ]
+}

@@ -6,6 +6,7 @@
    用法：GAYME_BASE=http://127.0.0.1:8098/ node tools/inp_budget.mjs
 */
 import { chromium } from "playwright";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,6 +17,9 @@ const BASE = process.env.GAYME_BASE || "http://127.0.0.1:8098/";
 const RUNS = Number(process.env.INP_RUNS || 3);
 const CPU = Number(process.env.INP_CPU || 4);
 const OUT = join(ROOT, "qa-results", `inp-${VERSION}${process.env.INP_CPU ? `-cpu${process.env.INP_CPU}` : ""}.json`);
+const CHROMIUM = process.env.GAYME_CHROMIUM || [
+  "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
+].find((p) => existsSync(p));
 
 const INIT = () => {
   window.__inpLongTasks = [];
@@ -178,7 +182,10 @@ async function runOne(browser, index) {
   };
 }
 
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  ...(CHROMIUM ? { executablePath: CHROMIUM } : {}),
+});
 const runs = [];
 try {
   for (let i = 0; i < RUNS; i += 1) runs.push(await runOne(browser, i + 1));

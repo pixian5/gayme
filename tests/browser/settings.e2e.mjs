@@ -42,8 +42,10 @@ let browser = null;
 
 test.after(async () => {
   try { await browser?.close(); } catch {}
-  await new Promise((r) => server.close(r));
+  // v3.5.0：先断开 keep-alive 连接再 close。只 await server.close() 会等长连接，
+  // 任一用例失败留下未关的浏览器时，Node 测试进程会一直挂到 CI 30 分钟超时。
   server.closeAllConnections?.();
+  await new Promise((r) => server.close(r));
 });
 test.before(async () => {
   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: [
@@ -106,6 +108,9 @@ async function openGame(page, { lowSpec = false, weakGpu = false, skipGpuSample 
   await page.goto(URL, { waitUntil: "load" });
   await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 20000 });
   await page.evaluate(() => { Saves.setFlag("tutorialSeen", true); window.__game.newGame(); });
+  // v3.5.0：引擎把 GPU 探测延后到 15s（首屏预算）。测试不等真实定时器，
+  // 直接调同一个 probeGpuTier()，既验证判定逻辑又不让用例白等 15 秒。
+  await page.evaluate(() => window.__gpuProbe?.probeGpuTier?.()).catch(() => {});
   await page.waitForTimeout(250);
 }
 const hasNoBlur = (page) => page.evaluate(() => document.body.classList.contains("no-blur"));
@@ -154,26 +159,31 @@ test("CI 回归：headless SwiftShader 命中 WEAK_GPU_PATTERNS 并自动 no-blu
   const swift = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: [
     "--no-sandbox", "--disable-dev-shm-usage", "--use-angle=swiftshader",
     "--enable-unsafe-swiftshader", "--disable-background-timer-throttling" ] });
-  const ctx = await swift.newContext();
-  const page = await ctx.newPage();
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, "hardwareConcurrency", { configurable: true, get: () => 8 });
-    Object.defineProperty(navigator, "deviceMemory", { configurable: true, get: () => 8 });
-  });
-  await page.goto(URL, { waitUntil: "load" });
-  await page.waitForFunction(() => window.__gpuInfo, null, { timeout: 15000 });
-  const checked = await page.evaluate(() => ({
-    info: window.__gpuInfo,
-    hit: window.__gpuProbe.matchWeakGpu(window.__gpuInfo.renderer, window.__gpuInfo.vendor)?.source || "",
-    noBlur: document.body.classList.contains("no-blur"),
-  }));
-  assert.match(checked.info.renderer, /swiftshader/i,
-    `SwiftShader 启动参数未生效，renderer=${checked.info.renderer}`);
-  assert.ok(checked.hit, `renderer 未命中 WEAK_GPU_PATTERNS：${checked.info.renderer}`);
-  assert.equal(checked.info.weak, true, `SwiftShader 未被判弱：${JSON.stringify(checked.info)}`);
-  assert.equal(checked.noBlur, true, "SwiftShader 应自动加 no-blur");
-  await ctx.close();
-  await swift.close();
+  try {
+    const ctx = await swift.newContext();
+    const page = await ctx.newPage();
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "hardwareConcurrency", { configurable: true, get: () => 8 });
+      Object.defineProperty(navigator, "deviceMemory", { configurable: true, get: () => 8 });
+    });
+    await page.goto(URL, { waitUntil: "load" });
+    await page.evaluate(() => window.__gpuProbe?.probeGpuTier?.()).catch(() => {});
+    await page.waitForFunction(() => window.__gpuInfo, null, { timeout: 15000 });
+    const checked = await page.evaluate(() => ({
+      info: window.__gpuInfo,
+      hit: window.__gpuProbe.matchWeakGpu(window.__gpuInfo.renderer, window.__gpuInfo.vendor)?.source || "",
+      noBlur: document.body.classList.contains("no-blur"),
+    }));
+    assert.match(checked.info.renderer, /swiftshader/i,
+      `SwiftShader 启动参数未生效，renderer=${checked.info.renderer}`);
+    assert.ok(checked.hit, `renderer 未命中 WEAK_GPU_PATTERNS：${checked.info.renderer}`);
+    assert.equal(checked.info.weak, true, `SwiftShader 未被判弱：${JSON.stringify(checked.info)}`);
+    assert.equal(checked.noBlur, true, "SwiftShader 应自动加 no-blur");
+    await ctx.close();
+  } finally {
+    // 断言失败也必须关浏览器，否则 keep-alive 连接会让 server.close 永远等不到回调。
+    await swift.close().catch(() => {});
+  }
 });
 
 test("帧时间采样兜底：首屏持续约 25ms/帧时自动降级", async () => {
