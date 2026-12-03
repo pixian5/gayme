@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.3：教程层 INP 修复——移除全屏浮层 focus（4× CPU 单次 100~200ms 主热点），
+            改 document 捕获键盘，Esc/Enter/空格/点击关闭不变；其余逻辑未动。
    v3.5.2：云端守卫修复 + 长稳可观测负例；INP 全量计数（不再只统计 >16ms），
              3.5.2 部署后 4× CPU 复测；运行时玩法与 3.5.1 一致。
    v3.5.1：门禁收口——CI checkout 全历史（CDN commit 祖先校验）、缺陷回归教程竞态修复、
@@ -400,7 +402,7 @@
   window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.2";
+  const GAME_VERSION = "3.5.3";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
@@ -1561,6 +1563,9 @@
   }
 
   // v3.3.13：新手引导浮层（点击/空格/回车/Esc 均可关闭）
+  // v3.5.2 性能修复：不再对全屏浮层调用 layer.focus()。4× CPU 实测 focus 会触发
+  // 整页滚动/样式重算，单次 100~200ms，是 tutorial-layer INP 的主热点；
+  // 改为 document 捕获阶段监听键盘，Esc/Enter/空格 仍可关闭，且不夺取焦点。
   function showTutorial() {
     const old = document.getElementById("tutorial-layer");
     if (old) old.remove();
@@ -1580,15 +1585,23 @@
         <button class="tutorial-ok">开始故事</button>
       </div>`;
     document.getElementById("game").appendChild(layer);
-    const layerClose = () => layer.remove();
-    layer.querySelector(".tutorial-ok").onclick = (e) => { e.stopPropagation(); layerClose(); };
-    layer.onclick = (e) => { if (e.target === layer) layerClose(); };
-    layer.onkeydown = (e) => {
+    const onKey = (e) => {
+      // 浮层被 removeActiveInteractionLayers 等路径直接移除时，监听器自行退场。
+      if (!document.getElementById("tutorial-layer")) {
+        document.removeEventListener("keydown", onKey, true);
+        return;
+      }
       if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
         e.stopPropagation(); e.preventDefault(); layerClose();
       }
     };
-    layer.focus();
+    const layerClose = () => {
+      document.removeEventListener("keydown", onKey, true);
+      layer.remove();
+    };
+    layer.querySelector(".tutorial-ok").onclick = (e) => { e.stopPropagation(); layerClose(); };
+    layer.onclick = (e) => { if (e.target === layer) layerClose(); };
+    document.addEventListener("keydown", onKey, true);
   }
 
   function startAfterword() {
