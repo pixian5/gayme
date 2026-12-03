@@ -1,6 +1,6 @@
 {
-  "version": "3.4.99",
-  "commit": "c214c68",
-  "bundleHash": "ef19fff3f19ddec8ece656af52006ba00c13bec1aa8bdba6b20b0c5a0b47702d",
-  "note": "v3.4.99 发布：post 拆包 + 角色元数据移出 main；标题 setScene/粒子/预取移出首屏；perf-mark 前移；全新 profile 首样本 P95 136.9ms，verify [FIRST] 硬门；INP 三轮最大 120ms；首屏仍 3 请求"
+  "version": "3.5.0",
+  "commit": "69e7900",
+  "bundleHash": "a0f383a8b1a8e9b6b734e65e1943d39f5dde2b53c61fed6c664f312a6e8f4968",
+  "note": "v3.5.0 发布：CI 首样本 220ms 门（runner 18.5/62.6/66.3ms）、30 分钟长稳 heap 峰值 3.5MB、settings e2e 退出挂起修复；首屏仍 3 请求"
 }
