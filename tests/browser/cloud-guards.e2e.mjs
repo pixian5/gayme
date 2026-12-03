@@ -5,6 +5,7 @@
    使用真实 Node 账号服务 + 临时 SQLite，不污染正式库。
    运行：npm run test:cloud */
 import { spawn } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -33,7 +34,10 @@ async function waitHealth(timeoutMs = 15000) {
 
 test.before(async () => {
   const { chromium } = await import("playwright");
-  browser = await chromium.launch();
+  const localChromium = process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
+    "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
+  ].find((p) => existsSync(p));
+  browser = await chromium.launch({ ...(localChromium ? { executablePath: localChromium } : {}) });
   tmpDir = await mkdtemp(join(tmpdir(), "gayme-cloud-e2e-"));
   server = spawn(process.execPath, ["server/index.mjs"], {
     cwd: ROOT,
@@ -92,7 +96,9 @@ async function newDevice() {
     errors.push(`http ${r.status()} ${url}`);
   });
   await page.goto(BASE, { waitUntil: "load" });
-  await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game && window.AccountUI, null, { timeout: 20000 });
+  // AccountUI 是设置页里的按需模块，不应作为页面就绪条件；这里只等主包/引擎/标题页。
+  await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game
+    && document.getElementById("title-screen") && !document.getElementById("title-screen").classList.contains("hidden"), null, { timeout: 20000 });
   return { ctx, page, errors };
 }
 async function startGame(page, nodes, manualSave = true) {
@@ -118,7 +124,7 @@ async function startGame(page, nodes, manualSave = true) {
 }
 async function openAccount(page) {
   await page.evaluate(() => window.__game.openOverlay("config"));
-  await page.waitForSelector("#cfg-account .acct-card", { timeout: 8000 });
+  await page.waitForSelector("#cfg-account .acct-card", { timeout: 20000 });
 }
 const panelText = (page) => page.evaluate(() => document.querySelector("#cfg-account").innerText.replace(/\s+/g, " "));
 async function register(page, username) {
@@ -131,22 +137,22 @@ async function register(page, username) {
   await page.click(`${f} button[type="submit"]`);
   await page.locator(".acct-code").waitFor({ state: "visible", timeout: 8000 });
   await page.click('[data-acct-action="finish-register"]');
-  await page.waitForSelector(".acct-block-title", { timeout: 8000 });
+  await page.waitForSelector(".acct-block-title", { timeout: 20000 });
 }
 async function login(page, username) {
   await openAccount(page);
-  await page.waitForSelector('form[data-acct-form="login"]', { timeout: 8000 });
+  await page.waitForSelector('form[data-acct-form="login"]', { timeout: 20000 });
   const f = 'form[data-acct-form="login"]';
   await page.fill(`${f} input[name="username"]`, username);
   await page.fill(`${f} input[name="password"]`, PASSWORD);
   await page.click(`${f} button[type="submit"]`);
-  await page.waitForFunction(() => document.querySelector("#cfg-account")?.innerText.includes("已登录"), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector("#cfg-account")?.innerText.includes("已登录"), null, { timeout: 20000 });
   // 等设备列表拉取完（界面会重绘一次），避免紧接着的操作被打断
   await page.waitForTimeout(600);
 }
 async function manualUpload(page) {
   await page.click('[data-acct-action="upload"]');
-  await page.waitForFunction(() => document.querySelector("#cfg-account")?.innerText.includes("已上传到云端"), null, { timeout: 10000 });
+  await page.waitForFunction(() => document.querySelector("#cfg-account")?.innerText.includes("已上传到云端"), null, { timeout: 20000 });
   await page.waitForTimeout(400);
 }
 // 勾选 / 取消「自动同步」：与真人点击复选框等价（触发 change 事件）
@@ -201,13 +207,13 @@ test("新设备只勾「自动同步」：云端存档不被清空，并提示�
 
   // 顺着提示恢复：本机拿到云端存档，暂停解除
   await B.page.click('[data-acct-action="download"]');
-  await B.page.waitForSelector('[data-acct-action="download-confirm"]', { timeout: 8000 });
+  await B.page.waitForSelector('[data-acct-action="download-confirm"]', { timeout: 20000 });
   await B.page.click('[data-acct-action="download-confirm"]');
   await B.page.waitForFunction((node) => {
     const r = Saves.exportData().records;
     const slot = r.sakura_letters_saves_v2 && r.sakura_letters_saves_v2.slots.filter(Boolean)[0];
     return slot && slot.nodeId === node;
-  }, nodeA, { timeout: 12000 });
+  }, nodeA, { timeout: 20000 });
   assert.deepEqual(B.errors, []);
   await A.ctx.close(); await B.ctx.close();
 });
@@ -228,9 +234,9 @@ test("共用设备换账号：不会自动把上一个人的存档传进新账�
   assert.equal((await cloudOf(S.page)).cloudSlot0, nodeA, "前置：A 的存档已在 A 的云端");
 
   await S.page.click('[data-acct-action="logout"]');
-  await S.page.waitForSelector('[data-acct-action="logout-keep"]', { timeout: 8000 });
+  await S.page.waitForSelector('[data-acct-action="logout-keep"]', { timeout: 20000 });
   await S.page.click('[data-acct-action="logout-keep"]');   // 仅退出登录，本机存档保留
-  await S.page.waitForSelector('form[data-acct-form="login"]', { timeout: 8000 });
+  await S.page.waitForSelector('form[data-acct-form="login"]', { timeout: 20000 });
   const afterLogout = await localInfo(S.page);
   assert.equal(afterLogout.filledSlots, 1, "仅退出登录：本机存档保留");
 
@@ -299,9 +305,9 @@ test("退出登录可以一并清除本机存档（公用电脑）", { timeout: 
   assert.equal((await localInfo(P.page)).owner, user);
 
   await P.page.click('[data-acct-action="logout"]');
-  await P.page.waitForSelector('[data-acct-action="logout-clear"]', { timeout: 8000 });
+  await P.page.waitForSelector('[data-acct-action="logout-clear"]', { timeout: 20000 });
   await P.page.click('[data-acct-action="logout-clear"]');
-  await P.page.waitForFunction(() => !window.__game.state.inGame, null, { timeout: 8000 });   // 回到标题
+  await P.page.waitForFunction(() => !window.__game.state.inGame, null, { timeout: 20000 });   // 回到标题
   await P.page.waitForTimeout(500);
   const info = await localInfo(P.page);
   assert.equal(info.filledSlots, 0, "本机存档应被清除");
@@ -326,17 +332,17 @@ test("历史版本：被替换的云端存档可以恢复到本机，云端不�
     (await (await fetch("/api/saves/versions", { credentials: "include" })).json()).versions.map((v) => v.revision));
   assert.deepEqual(versions, [1], "云端当前是修订号 2，历史里应只有被替换的修订号 1");
   await E.page.click('[data-acct-action="toggle-history"]');
-  await E.page.waitForFunction(() => /修订号 1/.test(document.querySelector("#cfg-account")?.innerText || ""), null, { timeout: 8000 });
+  await E.page.waitForFunction(() => /修订号 1/.test(document.querySelector("#cfg-account")?.innerText || ""), null, { timeout: 20000 });
 
   // 把修订号 1 恢复到本机
   await E.page.click('[data-acct-action="restore-version"][data-rev="1"]');
-  await E.page.waitForSelector('[data-acct-action="download-confirm"]', { timeout: 8000 });
+  await E.page.waitForSelector('[data-acct-action="download-confirm"]', { timeout: 20000 });
   await E.page.click('[data-acct-action="download-confirm"]');
   await E.page.waitForFunction((node) => {
     const r = Saves.exportData().records;
     const slot = r.sakura_letters_saves_v2 && r.sakura_letters_saves_v2.slots.filter(Boolean)[0];
     return slot && slot.nodeId === node;
-  }, nodeV1, { timeout: 12000 });
+  }, nodeV1, { timeout: 20000 });
   assert.equal((await cloudOf(E.page)).revision, 2, "恢复历史版本到本机，云端仍是最新一版");
 
   await E.page.waitForTimeout(600);

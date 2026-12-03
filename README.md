@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.99**（内部技术测试版）
+- 当前版本：**v3.5.1**（内部技术测试版；门禁收口版，运行时与 3.5.0 一致；线上仍 3.5.0）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库，线上仍跑 3.4.99；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -152,7 +152,21 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.99（2026-12-03 17:51 CST 本地完成，待 19:17 冷却后部署）**：**只攻全新浏览器进程首个 JS 样本，不改玩法**——
+**v3.5.1（2026-12-03 21:30 CST 本地完成，门禁收口版）**：**不改玩法，把 CI 红项和长稳真正做成门禁**——
+`test.yml` 4 个 checkout 全部 `fetch-depth: 0`，修掉浅克隆找不到 CDN 提交 `69e7900`；`defects.e2e.mjs` 第 7 例先写 `tutorialSeen` 再 `newGame()`，修掉慢 runner 教程层拦截点击；另修引擎头/更新日志 3.5.1、懒加载断言误把 story/post/about/account 运行时注入算成静态外链、SW/预缓存 CDN 指针不一致。全程未 skip 门。
+`soak_30m.mjs` 默认阈值收紧为 **heap 峰值 ≤6MB、0min 基线增长 ≤1MB、INP ≤100ms**，新增 `SOAK_LEAK_MB` 2MB 泄漏负例，负例必须非 0；新增 `soak.yml`（`workflow_dispatch` + nightly，不挂 push）。
+3.5.1 首屏仍 **3 请求 / 58,393B**，只审计未删 CSS/字体/图片。CI：`test` run `47116037766`、`first-sample` run `47116037777`（commit `4b6a989`）；长稳：heap 峰值 3.5MB、增长 +0.1MB、INP 0ms；INP 4×：0ms（无 >16ms 入样；线上 3.5.0 最大 136ms）。线上仍是 3.5.0。
+专项报告：[v3.5.1 CI 复绿与长稳固化](docs/20261203-2130-v3.5.1-CI复绿与长稳固化-Doubao.md)、
+[当前开发进度](docs/20261203-2130-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-2130-下一步待实现-Doubao.md)、[首屏预算清单](FIRST-SCREEN-BUDGET.md)。
+
+**v3.5.0（2026-12-03 19:35 CST 本地完成，工程门禁版）**：**不改运行时，只把门禁真正跑起来**——
+新增 GitHub Actions `first-sample` job：`ubuntu-latest` + 4× CPU + 本地 8098，按 **220ms** 门跑 3 次首样本；真实 CI 值 **18.5 / 62.6 / 66.3ms，P95 66.3ms**（GitHub runner 与本地/线上环境不同，不能互相冒充），负例 `FAKE_P95=240` 必须非 0 退出并把 `NEGATIVE_EXIT` 打进日志。`test_verify_release.sh` 用 `GAYME_SKIP_PERF_GATES=1` 跳过离线假站点的性能门，避免 CI 误杀；本地/发版 `verify_release.sh` 仍按 180ms 硬门。新增 `tools/soak_30m.mjs`：30 分钟不刷新页面循环「关于/CG/结局图鉴/新游戏/滚动」，每 5 分钟采 heap 与 INP。3.5.0 只动版本常量/说明与构建指纹，不改玩法；线上保持 3.4.99。
+专项报告：[v3.5.0 CI 首样本与长稳](docs/20261203-1935-v3.5.0-CI首样本与长稳-Doubao.md)、
+[当前开发进度](docs/20261203-1935-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-1935-下一步待实现-Doubao.md)、[首屏预算清单](FIRST-SCREEN-BUDGET.md)。
+
+**v3.4.99（2026-12-03 17:51 CST 本地完成，19:17 后已上线）**：**只攻全新浏览器进程首个 JS 样本，不改玩法**——
 浮层 UI/SW/小游戏与角色/立绘 SVG/图鉴/关键词元数据拆到 `post.bundle.js`，在 `first-screen-js` 后加载；标题页不再同步 `setScene`/粒子/剧本预取，`hasSceneStyle` 不再对 `cherry_full` 扫全部样式表；`perf-mark.js` 前移到 main 最前，避免 sw-register 进 post 后首屏标记被吞。
 全新 profile（每次新 Chromium 进程 + 新 user-data-dir，4× CPU）3 次首样本 **135.4 / 133.3 / 136.9ms，P95 136.9ms**（v3.4.98 约 240.3ms，降约 43%）；分段：下载 11.9ms、解析/编译 85.4ms、engine 顶层 38.1ms、init 10.9ms。`verify_release.sh` 新增 `[FIRST]` 硬门（P95 >180ms 直接 fail），负例 240ms exit 1 已进 `npm test`。
 4× CPU INP 三轮：**104 / 120 / 112ms，总最大 120ms**；关于页 104/120/112ms，CG 72/72/64ms。首屏仍 **3 请求 / 约 60.3KB**（HTML 16,457B + main br 36,545B + CSS br 7,312B，≤200KB / ≤3）；`npm test` **79/79**、e2e **7/7**。

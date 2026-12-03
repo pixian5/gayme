@@ -1,0 +1,111 @@
+{
+  "version": "3.5.1",
+  "base": "http://127.0.0.1:8098/",
+  "minutes": 30,
+  "cpuThrottle": 4,
+  "cycles": 66,
+  "checkpoints": [
+    {
+      "atMin": 0,
+      "heapMB": 3.2,
+      "domNodes": 771,
+      "listeners": 69,
+      "intervalInpMs": 0,
+      "cumulativeInpMs": 0,
+      "maxEventLabel": null,
+      "maxEventMs": 0,
+      "longestLongTaskMs": 0,
+      "cycles": 0
+    },
+    {
+      "atMin": 5,
+      "heapMB": 2.9,
+      "domNodes": 781,
+      "listeners": 72,
+      "intervalInpMs": 0,
+      "cumulativeInpMs": 0,
+      "maxEventLabel": null,
+      "maxEventMs": 0,
+      "longestLongTaskMs": 99,
+      "cycles": 11
+    },
+    {
+      "atMin": 10,
+      "heapMB": 3.5,
+      "domNodes": 781,
+      "listeners": 72,
+      "intervalInpMs": 0,
+      "cumulativeInpMs": 0,
+      "maxEventLabel": null,
+      "maxEventMs": 0,
+      "longestLongTaskMs": 99,
+      "cycles": 22
+    },
+    {
+      "atMin": 15,
+      "heapMB": 3.5,
+      "domNodes": 781,
+      "listeners": 72,
+      "intervalInpMs": 0,
+      "cumulativeInpMs": 0,
+      "maxEventLabel": null,
+      "maxEventMs": 0,
+      "longestLongTaskMs": 99,
+      "cycles": 33
+    },
+    {
+      "atMin": 20,
+      "heapMB": 3.3,
+      "domNodes": 781,
+      "listeners": 72,
+      "intervalInpMs": 0,
+      "cumulativeInpMs": 0,
+      "maxEventLabel": null,
+      "maxEventMs": 0,
+      "longestLongTaskMs": 99,
+      "cycles": 44
+    },
+    {
+      "atMin": 25,
+      "heapMB": 3.2,
+      "domNodes": 781,
+      "listeners": 72,
+      "intervalInpMs": 0,
+      "cumulativeInpMs": 0,
+      "maxEventLabel": null,
+      "maxEventMs": 0,
+      "longestLongTaskMs": 99,
+      "cycles": 55
+    },
+    {
+      "atMin": 30,
+      "heapMB": 3.3,
+      "domNodes": 781,
+      "listeners": 72,
+      "intervalInpMs": 0,
+      "cumulativeInpMs": 0,
+      "maxEventLabel": null,
+      "maxEventMs": 0,
+      "longestLongTaskMs": 99,
+      "cycles": 66
+    }
+  ],
+  "peakHeapMB": 3.5,
+  "peakDomNodes": 781,
+  "heapAt0MinMB": 3.2,
+  "heapFinalMB": 3.3,
+  "heapGrowthMB": 0.1,
+  "maxIntervalInpMs": 0,
+  "maxCumulativeInpMs": 0,
+  "thresholds": {
+    "peakHeapMB": 6,
+    "heapGrowthMB": 1,
+    "inpMs": 100
+  },
+  "leakSimulatedMB": 0,
+  "inpPass100": true,
+  "leakPass1MB": true,
+  "peakPass6MB": true,
+  "pass": true,
+  "errors": []
+}

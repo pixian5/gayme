@@ -201,7 +201,7 @@ await checkpoint(0);
 if (LEAK_MB > 0) {
   await page.evaluate((mb) => {
     // 每个元素约 1KB 的字符串，保留在 window 上，GC 不会回收；用于验证门禁不是摆设。
-    window.__soakLeak = Array.from({ length: mb * 1024 }, () => "x".repeat(1024));
+    window.__soakLeak = "x".repeat(mb * 1024 * 1024); // 单个大字符串，避免小字符串被引擎合并/优化
   }, LEAK_MB);
   await page.waitForTimeout(300);
 }
@@ -215,25 +215,30 @@ while (Date.now() - started < MINUTES * 60000) {
 }
 if (!checkpoints.some((c) => c.atMin >= MINUTES)) await checkpoint(MINUTES);
 
-const heapFive = checkpoints.find((c) => c.atMin === 5)?.heapMB ?? checkpoints[0].heapMB;
+// 泄漏基线取 0min：若注入发生在启动阶段（负例），从 5min 起算会漏掉已计入的 2MB。
+// 正常运行的冷启动峰值也在 0min 采样里，增长门更容易暴露真实泄漏。
+const heapBaseline = checkpoints[0].heapMB;
 const heapFinal = checkpoints.at(-1).heapMB;
-const heapGrowth = +(heapFinal - heapFive).toFixed(1);
+const heapGrowth = +(heapFinal - heapBaseline).toFixed(1);
 const maxIntervalInp = Math.max(...checkpoints.map((c) => c.intervalInpMs));
 const maxCumulativeInp = Math.max(...checkpoints.map((c) => c.cumulativeInpMs));
 const inpPass = maxIntervalInp <= MAX_INP_MS && maxCumulativeInp <= MAX_INP_MS;
 const leakPass = heapGrowth <= MAX_GROWTH_MB;
+// 负例必须让注入量在 heap 上可观察；观察不到也判失败，不能把“没测到”当通过。
+const leakObserved = LEAK_MB === 0 || heapGrowth >= LEAK_MB * 0.5;
 const peakPass = mb(peakHeap) <= MAX_HEAP_MB;
 const payload = {
   version: VERSION, base: BASE, minutes: MINUTES, cpuThrottle: CPU, cycles,
   checkpoints,
   peakHeapMB: mb(peakHeap), peakDomNodes: peakDom,
-  heapAt5MinMB: heapFive, heapFinalMB: heapFinal, heapGrowthMB: heapGrowth,
+  heapAt0MinMB: heapBaseline, heapFinalMB: heapFinal, heapGrowthMB: heapGrowth,
   maxIntervalInpMs: Math.round(maxIntervalInp),
   maxCumulativeInpMs: Math.round(maxCumulativeInp),
   thresholds: { peakHeapMB: MAX_HEAP_MB, heapGrowthMB: MAX_GROWTH_MB, inpMs: MAX_INP_MS },
   leakSimulatedMB: LEAK_MB,
   inpPass100: inpPass, leakPass1MB: leakPass, peakPass6MB: peakPass,
-  pass: inpPass && leakPass && peakPass && errors.length === 0,
+  leakObserved,
+  pass: inpPass && leakPass && peakPass && leakObserved && errors.length === 0,
   errors: errors.slice(0, 20),
 };
 await mkdir(dirname(OUT), { recursive: true });
