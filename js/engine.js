@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.1：门禁收口——CI checkout 全历史（CDN commit 祖先校验）、缺陷回归教程竞态修复、
+             30 分钟长稳硬阈值（heap≤6MB/增长≤1MB/INP≤100ms）+2MB 泄漏负例；
+             workflow_dispatch/nightly 运行，不进每次 push；运行时与 3.5.0 一致。
    v3.5.0：工程门禁版本——CI 首样本硬门（runner 220ms 放宽）、30 分钟长稳脚本、
              verify 离线测试跳过性能门；运行时行为与 3.4.99 一致。
    v3.4.99：首样本 JS 编译专攻——浮层 UI/SW/小游戏拆到 post.bundle.js，first-screen 后加载；
