@@ -50,6 +50,9 @@ def main():
         html = f.read()
     html, n1 = re.subn(r"\?v=[\d.]+(?:-[0-9a-f]{8})?", f"?v={ver}", html)
     html, n2 = re.subn(r"v[\d.]+ · Demo", f"v{ver} · Demo", html)
+    # v3.5.0：meta 版本号是路由/字体/账号模块 ?v= 的来源，必须与 VERSION 同步；
+    # 之前只改 ?v= 不改 meta，线上会出现 VERSION=3.5.0 但页面 meta 仍 3.4.97。
+    html, n_meta = re.subn(r'(<meta name="gayme-version" content=")[\d.]+(")', rf'\g<1>{ver}\g<2>', html)
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(html)
 
@@ -80,7 +83,7 @@ def main():
     root = pathlib.Path(__file__).resolve().parent.parent
     subprocess.run([sys.executable, str(root / "tools" / "asset_fingerprint.py")], check=True)
 
-    print(f"版本号已同步为 v{ver}（index.html: {n1} 处 ?v=，{n2} 处标题页；sw.js 缓存 {n3} 处、预缓存条目 {n3b} 处；engine.js 常量 {n4} 处；package-lock.json 已同步）")
+    print(f"版本号已同步为 v{ver}（index.html: {n1} 处 ?v=，{n2} 处标题页，{n_meta} 处 meta；sw.js 缓存 {n3} 处、预缓存条目 {n3b} 处；engine.js 常量 {n4} 处；package-lock.json 已同步）")
 
 
 if __name__ == "__main__":
