@@ -1,6 +1,6 @@
 {
   "version": "3.4.97",
-  "commit": "fd9fd6a",
-  "bundleHash": "f146b5c5584a98e202918d1fc7d12f02972fa50524df9060f58055ea1f97b423",
-  "note": "v3.4.97 发布：SCRIPT 拆 story 懒加载；关于页路由模块 + idle 预取/两帧渲染；CG 图鉴首批 6 张；去整屏 backdrop-filter；首屏 3 请求，main 76.6KB br + story 69.7KB br"
+  "commit": "c409083",
+  "bundleHash": "983d79dd9dc7d52255b4e71f43c8ad851e896a6f85f97a36aa3b1e047b68598e",
+  "note": "v3.4.97 发布：SCRIPT 拆 story；关于/CG 路由级懒加载；音频初始化移出首击；首屏 3 请求"
 }
