@@ -43,6 +43,20 @@
   window.__gaymeLoadFontSlices = loadFontSlices;
   document.addEventListener("pointerdown", loadFontSlices, { once: true, passive: true });
   document.addEventListener("keydown", loadFontSlices, { once: true });
+  // v3.5.6：标题首帧后 idle 只预载 core，把 core 的布局从第一次 pointerdown 挪走；
+  // slices 仍等首次交互，不扩大首屏字体请求。等 load 后再 idle，确保不抢首帧。
+  function scheduleCoreFontPreload() {
+    const run = () => {
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+      idle(loadCoreFont, { timeout: 1500 });
+    };
+    if (document.readyState === "complete") {
+      run();
+      return;
+    }
+    window.addEventListener("load", run, { once: true });
+  }
+  scheduleCoreFontPreload();
   // 不交互的读者：8 秒后再补核心字体，保证不会永远停在系统宋体；正文分片仍等交互。
   setTimeout(loadCoreFont, 8000);
 

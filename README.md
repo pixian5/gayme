@@ -152,6 +152,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.6（2026-12-04 04:52 CST 完成，core 字体 idle 预载）**：只改字体调度——`fonts-core.css` 在标题 `load` 后 idle 预载，`fonts-extra.css` slices 仍等首次 `pointerdown`，首次交互兜底与字体文件未动。4× CPU 本地 4 轮（302 条/轮）：p95 50/46/66/67ms（基线 61/76/61/59），区间 max 120/120/128/120ms；标题首帧 8 轮 first Paint 170→168ms、FCP 672→656ms、Commit 合计 124.1→115.4ms，无 >10ms 回退；首次点击字体成本中位 157.7→80.0ms。syntax 1/1、e2e 7/7。专项报告：[v3.5.6 core 字体 idle 预载](docs/20261204-0452-v3.5.6-core字体idle预载-Doubao.md)、[当前开发进度](docs/20261204-0452-当前开发进度-Doubao.md)、[下一步待实现](docs/20261204-0452-下一步待实现-Doubao.md)。
+
 **v3.5.5（2026-12-04 02:45 CST 完成，标题页粒子降载）**：`cherry_full` 粒子 60→24；`pointerdown` 暂停粒子帧、`pointerup` 延迟 120ms 恢复；樱花每帧只 `save/restore` 一次，逐粒子改 `setTransform` 绝对变换；字体加载未动。线上实测 24 颗/帧、1 次 save/帧，按住 300ms 只多 1 帧。4× CPU 4 轮 INP（1198 条/轮）：p95 31/30/32/29ms，区间 max 128/96/120/120ms，全量 max 101/107/107/94ms，max 标签仍为 `title-screen`。粒子自耗：`save` 32.0→1.7ms，粒子循环 JS 39.4→17.9ms，点击窗口原生绘制/合成 98.3→19.0ms。专项报告：[v3.5.5 粒子降载与 INP](docs/20261204-0245-v3.5.5-粒子降载与INP-Doubao.md)、[当前开发进度](docs/20261204-0245-当前开发进度-Doubao.md)、[下一步待实现](docs/20261204-0245-下一步待实现-Doubao.md)。
 
 **v3.5.4（2026-12-04 00:34 CST 本地完成，教程层 INP 修复）**：只改 `tutorial-layer`。去掉全屏浮层的 `layer.focus()`，教程层首挂再让一帧，等 `gotoNode` 首屏布局落地；Esc/Enter/空格/按钮/遮罩五种关闭方式已复验。4× CPU 教程层本体：注入 0.3ms、首绘 29.2ms、绑定 0.1ms；修复前 `focus` 是 96.7–181.4ms 的第一热点。线上 4 轮 INP：p95 34/34/30/33ms，区间 max 136/136/112/120ms；教程层不再是最大项，剩余 136ms 热点为 `title-screen` 空白点击，2 轮未过 120ms。专项报告：[v3.5.4 教程层 INP 修复](docs/20261204-0034-v3.5.4-教程层INP修复-Doubao.md)、[当前开发进度](docs/20261204-0034-当前开发进度-Doubao.md)、[下一步待实现](docs/20261204-0034-下一步待实现-Doubao.md)。

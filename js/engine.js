@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.6：标题首帧后 idle 只预载 core 字体，slices 仍等首次 pointerdown；把 core 的布局
+            从第一次点击路径挪走，不扩大首屏字体请求。
    v3.5.5：标题页粒子降载——cherry_full 60→24；pointerdown 暂停粒子帧、pointerup 后延迟恢复；
             樱花每帧只 save/restore 一次，逐粒子改用 setTransform 绝对变换。字体加载未动。
    v3.5.4：教程层首绘再让一帧，等 gotoNode 首屏布局落地后再挂层；避免布局欠账计入教程交互。
@@ -405,7 +407,7 @@
   window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.5";
+  const GAME_VERSION = "3.5.6";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [

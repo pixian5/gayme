@@ -64,3 +64,6 @@ server/*.pid
 /tools/profile_*.mjs
 /tools/trace_*.mjs
 /tools/check_particles_*.mjs
+
+# v3.5.6 字体/首帧临时诊断脚本（仅本地测量，不入库）
+/tools/measure_back_font_*.mjs

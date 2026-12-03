@@ -1,0 +1,56 @@
+{
+  "version": "3.5.6",
+  "base": "http://127.0.0.1:8098/",
+  "minutes": 1,
+  "cpuThrottle": 4,
+  "cycles": 6,
+  "checkpoints": [
+    {
+      "atMin": 0,
+      "heapMB": 3.4,
+      "domNodes": 380,
+      "listeners": 62,
+      "intervalInpMs": 0,
+      "cumulativeInpMs": 0,
+      "maxEventLabel": null,
+      "maxEventMs": 0,
+      "longestLongTaskMs": 322,
+      "cycles": 0
+    },
+    {
+      "atMin": 1,
+      "heapMB": 4.1,
+      "domNodes": 2805,
+      "listeners": 90,
+      "intervalInpMs": 128,
+      "cumulativeInpMs": 128,
+      "maxEventLabel": "title-screen",
+      "maxEventMs": 128,
+      "longestLongTaskMs": 322,
+      "cycles": 6
+    }
+  ],
+  "peakHeapMB": 4.1,
+  "peakDomNodes": 2805,
+  "heapAt0MinMB": 3.4,
+  "heapFinalMB": 4.1,
+  "heapGrowthMB": 0.7,
+  "maxIntervalInpMs": 128,
+  "maxCumulativeInpMs": 128,
+  "inpInteractionCount": 302,
+  "inpAllP50Ms": 12,
+  "inpAllP95Ms": 66,
+  "inpAllMaxMs": 155,
+  "thresholds": {
+    "peakHeapMB": 6,
+    "heapGrowthMB": 1,
+    "inpMs": 100
+  },
+  "leakSimulatedMB": 0,
+  "inpPass100": false,
+  "leakPass1MB": true,
+  "peakPass6MB": true,
+  "leakObserved": true,
+  "pass": false,
+  "errors": []
+}
