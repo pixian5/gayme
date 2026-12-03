@@ -415,7 +415,7 @@
         state.cloud = data.save || null;
         state.localMeta = loadLocalMeta();
         state.autoSync = autoSyncEnabled();
-        state.dirty = loadDirty();
+        state.dirty = hasUnsyncedLocal();
         state.view = "account";
         detectConflict();
         applyOwnerPolicy();
@@ -503,6 +503,31 @@
   /* ---------- 提示文案 ---------- */
 
   // 本机存档相对云端「不能直接覆盖」的情形（与服务端两道保护同口径）；没有问题返回 null
+  // v3.5.2：本机存档指纹。用于判断「账号模块尚未加载时写下的存档」是否已经同步过。
+  // 之前只依赖 gayme_cloud_dirty 标记：模块按需加载，玩家先开局、后打开设置注册/登录时，
+  // 早期 quickSave 不会触发模块内的 sakura:saved 监听，dirty=false，自动同步永远不上传。
+  function localFingerprint() {
+    const records = buildCloudPayload().records || {};
+    let text = "";
+    for (const key of Object.keys(records).sort()) text += key + "=" + JSON.stringify(records[key]) + "\n";
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
+  function hasUnsyncedLocal() {
+    if (loadDirty()) return true;
+    const progress = localProgress();
+    if (!progress.hasProgress) return false;
+    const meta = loadLocalMeta();
+    // 没有同步锚点 = 这份本机存档从未上传过当前账号；有锚点则比对内容指纹。
+    if (!meta || !meta.fingerprint) return true;
+    return meta.fingerprint !== localFingerprint();
+  }
+
   function localBlocked(progress) {
     const cloud = cloudProgress();
     if (!cloud || !state.cloud) return null;
@@ -740,7 +765,7 @@
     state.restoredVersion = null;
     state.history = null;
     state.showHistory = false;
-    state.dirty = loadDirty();
+    state.dirty = hasUnsyncedLocal();
     state.lastUploadAt = 0;
     state.view = "account";
     await refreshSessions();
@@ -788,7 +813,7 @@
       state.localMeta = null;
       state.autoSync = autoSyncEnabled();
       state.recoveryCode = data.recoveryCode;
-      state.dirty = loadDirty();
+      state.dirty = hasUnsyncedLocal();
       state.view = "registered";
       state.authRev += 1;
       applyOwnerPolicy();
@@ -838,12 +863,14 @@
     state.autoError = null;
     state.clearedLocally = false;
     state.restoredVersion = null;
-    if (gen === state.dirtyGen) clearDirty();
+    const synced = gen === state.dirtyGen;
+    if (synced) clearDirty();
     setOwner();
     saveLocalMeta({
       revision: save.revision,
       updatedAt: save.updatedAt,
       syncedAt: new Date().toISOString(),
+      fingerprint: synced ? localFingerprint() : null,
     });
   }
 
@@ -927,6 +954,7 @@
         revision: state.cloud.revision,
         updatedAt: state.cloud.updatedAt,
         syncedAt: new Date().toISOString(),
+        fingerprint: localFingerprint(),
       });
       if (revision != null) {
         // 恢复的是旧版本：自动同步暂停，等玩家确认后再决定要不要同步回云端
