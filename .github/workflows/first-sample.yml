@@ -1,0 +1,54 @@
+name: first-sample
+
+# 全新 profile 首样本硬门：CI 机器噪声大，门限 220ms（本地/发版 verify 仍是 180ms）。
+on:
+  push:
+    branches: [ main, 'ci-*' ]
+  workflow_dispatch:
+
+jobs:
+  first-sample:
+    name: 首样本 CI 3 次（4× CPU，220ms）
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 安装 Chromium
+        run: npx playwright install --with-deps chromium
+      - name: 启动本地静态站点 8098
+        run: |
+          python3 -m http.server 8098 > /tmp/http.log 2>&1 &
+          echo $! > /tmp/http.pid
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8098/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -sf http://127.0.0.1:8098/ >/dev/null
+      - name: 首样本 3 次（硬门 220ms）
+        env:
+          GAYME_BASE: http://127.0.0.1:8098/
+          GAYME_FIRST_SAMPLE_GATE_MS: '220'
+          OUT: qa-results/first-sample-ci-cpu4.json
+        run: node tools/first_sample_budget.mjs
+      - name: 负例必须非 0（FAKE_P95=240 > 220）
+        run: |
+          set +e
+          GAYME_FAKE_P95=240 GAYME_FIRST_SAMPLE_GATE_MS=220 OUT=/tmp/first-sample-negative.json \
+            node tools/first_sample_budget.mjs > /tmp/first-sample-negative.log 2>&1
+          code=$?
+          cat /tmp/first-sample-negative.log
+          test "$code" -ne 0
+      - name: 上传首样本结果与负例日志
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: first-sample-ci
+          path: |
+            qa-results/first-sample-ci-cpu4.json
+            /tmp/first-sample-negative.log
+          if-no-files-found: warn

@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.0：工程门禁版本——CI 首样本硬门（runner 220ms 放宽）、30 分钟长稳脚本、
+             verify 离线测试跳过性能门；运行时行为与 3.4.99 一致。
    v3.4.99：首样本 JS 编译专攻——浮层 UI/SW/小游戏拆到 post.bundle.js，first-screen 后加载；
             首屏关键路径只留标题页必需；新增全新 profile 首样本 ≤180ms 门禁。
   v3.4.98：INP 余量专攻——关于页/CG 首批双 rAF 后渲染；标题与场景 BGM 延到首帧后；
@@ -393,10 +395,11 @@
   window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.99";
+  const GAME_VERSION = "3.5.0";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.0", note: "CI 首样本硬门（runner 220ms）、30 分钟长稳脚本、verify 离线测试跳过性能门；运行时与 3.4.99 一致" },
     { ver: "3.4.99", note: "首样本编译：浮层 UI/SW/小游戏拆到 post.bundle.js，首屏后加载；main 只留标题页/引擎；新增全新 profile 首样本 ≤180ms 门禁" },
     { ver: "3.4.98", note: "INP 余量：关于页与 CG 首批改双 rAF 后渲染，标题/场景 BGM 延到首帧后，GPU 探测移出首屏标记，账号模块移出 main 按需加载；4× CPU INP 最大值 ≤150ms，verify 新增 >180ms 硬门禁；首屏仍 3 请求/≤200KB" },
     { ver: "3.4.97", note: "INP 专攻：SCRIPT 剧本数据拆出 story 懒加载 chunk，首屏 main 只留标题页/关于/图鉴所需；关于页改为路由模块 + 空闲预取；CG 图鉴首批 6 张滚动追加；去掉整屏 backdrop-filter；首屏仍 3 请求/≤200KB" },

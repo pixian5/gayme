@@ -105,6 +105,8 @@ stop_mock() {
 trap 'stop_mock 2>/dev/null || true; [ "${KEEP:-}" = "1" ] || rm -rf "$W"; [ "${KEEP:-}" = "1" ] && echo "工作目录保留：$W" >&2' EXIT
 
 export GAYME_EXPECTED_VERSION=3.4.59
+# 离线假站点没有真实 bundle/CDN，性能门由 first-sample workflow 单独跑。
+export GAYME_SKIP_PERF_GATES=1
 
 run_case() { # run_case <模式> <预期退出码>
   start_mock "$1"

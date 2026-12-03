@@ -1,0 +1,183 @@
+/* v3.5.0：30 分钟连续交互长稳。
+   循环：标题页 → 关于/CG 图鉴/结局图鉴开合 → 新游戏推进 → 游戏内 CG 图鉴 → 滚动
+         → 返回标题，重复；不刷新页面，才能暴露堆/监听器泄漏。
+   每 5 分钟记录 JSHeapUsedSize、DOMNodes、JSEventListeners 与本段 INP 最大值。
+   门限：任一 5 分钟段 INP >150ms 失败；末次 heap 比第 5 分钟基线增长 >20MB 视为疑似泄漏。
+   用法：SOAK_MINUTES=30 node tools/soak_30m.mjs
+*/
+import { chromium } from "playwright";
+import { existsSync, readFileSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const VERSION = readFileSync(join(ROOT, "VERSION"), "utf8").trim();
+const BASE = process.env.GAYME_BASE || "http://127.0.0.1:8098/";
+const MINUTES = Number(process.env.SOAK_MINUTES || 30);
+const CPU = Number(process.env.SOAK_CPU || 4);
+const OUT = process.env.OUT || join(ROOT, "qa-results", `soak-${VERSION}-cpu${CPU}.json`);
+const CHROMIUM = process.env.GAYME_CHROMIUM || [
+  "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
+].find((p) => existsSync(p));
+
+const INIT = () => {
+  window.__soakEvents = [];
+  window.__soakLong = [];
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) {
+        if (e.interactionId) window.__soakEvents.push({ duration: e.duration, start: e.startTime, name: e.name });
+      }
+    }).observe({ type: "event", durationThreshold: 16, buffered: true });
+  } catch {}
+  try {
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries()) window.__soakLong.push({ duration: e.duration, start: e.startTime });
+    }).observe({ type: "longtask", buffered: true });
+  } catch {}
+};
+
+const browser = await chromium.launch({
+  headless: true,
+  ...(CHROMIUM ? { executablePath: CHROMIUM } : {}),
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+});
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+const page = await ctx.newPage();
+await page.addInitScript(INIT);
+page.on("dialog", (d) => d.accept().catch(() => {}));
+const errors = [];
+page.on("pageerror", (e) => errors.push(String(e.message || e)));
+page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+const cdp = await ctx.newCDPSession(page);
+await cdp.send("Performance.enable");
+await cdp.send("Emulation.setCPUThrottlingRate", { rate: CPU });
+
+let peakHeap = 0;
+let peakDom = 0;
+async function metrics() {
+  const { metrics: list } = await cdp.send("Performance.getMetrics");
+  const vm = Object.fromEntries(list.map((m) => [m.name, m.value]));
+  const heap = vm.JSHeapUsedSize || 0;
+  peakHeap = Math.max(peakHeap, heap);
+  peakDom = Math.max(peakDom, vm.Nodes || 0);
+  return { heapBytes: heap, domNodes: vm.Nodes || 0, listeners: vm.JSEventListeners || 0 };
+}
+const mb = (n) => Math.round((n / 1024 / 1024) * 10) / 10;
+
+await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 30000 });
+await page.waitForTimeout(1500);
+const started = Date.now();
+const checkpoints = [];
+let nextCheckpoint = 0;
+let lastEventIndex = 0;
+let cycles = 0;
+
+async function click(selector, settle = 250) {
+  const loc = page.locator(selector).first();
+  if (!(await loc.count())) return false;
+  if (!(await loc.isVisible().catch(() => false))) return false;
+  await loc.click({ timeout: 4000 }).catch(() => {});
+  await page.waitForTimeout(settle);
+  return true;
+}
+async function closeOverlay() {
+  await click(".overlay-close", 200);
+}
+async function toTitle() {
+  const titleVisible = await page.locator("#title-screen").isVisible().catch(() => false);
+  if (!titleVisible) {
+    await click('#top-bar button[data-menu="title"]', 500);
+  }
+}
+async function cycle() {
+  await toTitle();
+  await click('#title-screen [data-action="about"]', 500);
+  await closeOverlay();
+  await click('#title-screen [data-action="cg"]', 500);
+  await closeOverlay();
+  await click('#title-screen [data-action="gallery"]', 400);
+  await closeOverlay();
+  await click('#title-screen [data-action="new"]', 700);
+  for (let i = 0; i < 8; i += 1) {
+    const choice = page.locator("#choices button").first();
+    if (await choice.count() && await choice.isVisible().catch(() => false)) {
+      await choice.click({ timeout: 2500 }).catch(() => {});
+    } else {
+      const box = page.locator("#dialog-box").first();
+      if (await box.count() && await box.isVisible().catch(() => false)) {
+        await box.click({ timeout: 2500 }).catch(() => {});
+      }
+    }
+    await page.waitForTimeout(260);
+  }
+  await click('#top-bar button[data-menu="cg"]', 500);
+  await closeOverlay();
+  await page.mouse.wheel(0, 260);
+  await page.waitForTimeout(200);
+  await page.mouse.wheel(0, -180);
+  await page.waitForTimeout(200);
+  cycles += 1;
+}
+
+async function checkpoint(forceMin = null) {
+  const m = await metrics();
+  const ev = await page.evaluate(() => window.__soakEvents || []).catch(() => []);
+  const slice = ev.slice(lastEventIndex);
+  lastEventIndex = ev.length;
+  const intervalInp = slice.reduce((x, e) => Math.max(x, e.duration), 0);
+  const cumulativeInp = ev.reduce((x, e) => Math.max(x, e.duration), 0);
+  const longTasks = await page.evaluate(() => window.__soakLong || []).catch(() => []);
+  const longest = longTasks.reduce((x, e) => Math.max(x, e.duration), 0);
+  const atMin = forceMin != null ? forceMin : Math.round((Date.now() - started) / 60000);
+  const row = {
+    atMin,
+    heapMB: mb(m.heapBytes),
+    domNodes: m.domNodes,
+    listeners: m.listeners,
+    intervalInpMs: Math.round(intervalInp),
+    cumulativeInpMs: Math.round(cumulativeInp),
+    longestLongTaskMs: Math.round(longest),
+    cycles,
+  };
+  checkpoints.push(row);
+  console.log(`SOAK ${atMin}min heap=${row.heapMB}MB dom=${row.domNodes} listeners=${row.listeners} inp=${row.intervalInpMs}/${row.cumulativeInpMs}ms long=${row.longestLongTaskMs}ms cycles=${cycles}`);
+}
+
+await checkpoint(0);
+while (Date.now() - started < MINUTES * 60000) {
+  await cycle().catch(() => {});
+  const elapsedMin = (Date.now() - started) / 60000;
+  while (nextCheckpoint < MINUTES && elapsedMin >= nextCheckpoint + 5) {
+    nextCheckpoint += 5;
+    await checkpoint();
+  }
+}
+if (!checkpoints.some((c) => c.atMin >= MINUTES)) await checkpoint(MINUTES);
+
+const heapFive = checkpoints.find((c) => c.atMin === 5)?.heapMB ?? checkpoints[0].heapMB;
+const heapFinal = checkpoints.at(-1).heapMB;
+const heapGrowth = +(heapFinal - heapFive).toFixed(1);
+const maxIntervalInp = Math.max(...checkpoints.map((c) => c.intervalInpMs));
+const maxCumulativeInp = Math.max(...checkpoints.map((c) => c.cumulativeInpMs));
+const inpPass = maxIntervalInp <= 150 && maxCumulativeInp <= 150;
+const leakPass = heapGrowth <= 20;
+const payload = {
+  version: VERSION, base: BASE, minutes: MINUTES, cpuThrottle: CPU, cycles,
+  checkpoints,
+  peakHeapMB: mb(peakHeap), peakDomNodes: peakDom,
+  heapAt5MinMB: heapFive, heapFinalMB: heapFinal, heapGrowthMB: heapGrowth,
+  maxIntervalInpMs: Math.round(maxIntervalInp),
+  maxCumulativeInpMs: Math.round(maxCumulativeInp),
+  inpPass150: inpPass, leakPass20MB: leakPass,
+  pass: inpPass && leakPass && errors.length === 0,
+  errors: errors.slice(0, 20),
+};
+await mkdir(dirname(OUT), { recursive: true });
+await writeFile(OUT, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+console.log(`SOAK_PEAK_HEAP ${payload.peakHeapMB}MB growth=${heapGrowth}MB inp=${payload.maxCumulativeInpMs}ms pass=${payload.pass}`);
+console.log(`OUT ${OUT}`);
+await ctx.close();
+await browser.close();
+process.exitCode = payload.pass ? 0 : 1;

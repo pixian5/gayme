@@ -156,6 +156,9 @@ fi
 
 # ---------- INP 回归门（核心 20 项之外；>180ms 直接 fail） ----------
 inp_ok=1
+if [ "${GAYME_SKIP_PERF_GATES:-0}" = "1" ]; then
+  echo "[INP] 跳过（GAYME_SKIP_PERF_GATES=1；离线假站点测试用）"
+else
 echo "[INP] 4× CPU INP 回归门（最大值 >180ms 直接 fail）"
 INP_BASE="${SITE%/}/"
 if GAYME_BASE="$INP_BASE" INP_CPU=4 INP_RUNS=3 node "$ROOT/tools/inp_budget.mjs" >"$tmp/inp.out" 2>&1; then
@@ -184,9 +187,13 @@ else
   sed -n '1,40p' "$tmp/inp.out" | sed 's/^/    /'
   inp_ok=0
 fi
+fi
 
 # ---------- 全新 profile 首样本硬门（核心 20 项之外；P95 >180ms 直接 fail） ----------
 first_ok=1
+if [ "${GAYME_SKIP_PERF_GATES:-0}" = "1" ]; then
+  echo "[FIRST] 跳过（GAYME_SKIP_PERF_GATES=1；离线假站点测试用）"
+else
 echo "[FIRST] 全新 profile 首样本（main-start → first-screen-js，4× CPU，3 个新进程）"
 FIRST_BASE="${GAYME_FIRST_SAMPLE_BASE:-http://127.0.0.1:8098/}"
 if GAYME_BASE="$FIRST_BASE" RUNS=3 node "$ROOT/tools/first_sample_budget.mjs" >"$tmp/first.out" 2>&1; then
@@ -214,6 +221,7 @@ else
   echo "  失败: 首样本测量命令未跑通（见下）"
   sed -n '1,30p' "$tmp/first.out" | sed 's/^/    /'
   first_ok=0
+fi
 fi
 
 # ---------- CDN 扩展检查（核心 20 项之外；不计入 20/20） ----------

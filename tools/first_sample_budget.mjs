@@ -6,7 +6,7 @@ import { chromium } from "playwright";
 import { mkdtemp, rm, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const ROOT = new URL("..", import.meta.url).pathname;
 const VERSION = readFileSync(join(ROOT, "VERSION"), "utf8").trim();
@@ -15,6 +15,12 @@ const RUNS = Number(process.env.RUNS || 3);
 const CPU = Number(process.env.CPU || 4);
 const OUT = process.env.OUT || join(ROOT, "qa-results", `first-sample-${VERSION}-cpu4.json`);
 const FAKE_P95 = process.env.GAYME_FAKE_P95 ? Number(process.env.GAYME_FAKE_P95) : null;
+// CI runner 噪声大：允许 220ms；本地/发版 verify 仍用 180ms 硬门。
+const GATE_MS = Number(process.env.GAYME_FIRST_SAMPLE_GATE_MS || 180);
+// 本机只装了旧版 Playwright 浏览器时直接复用，CI 仍用 npx playwright install 的版本。
+const CHROMIUM = process.env.GAYME_CHROMIUM || [
+  "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
+].find((p) => existsSync(p));
 
 function p95(values) {
   if (!values.length) return null;
@@ -40,7 +46,10 @@ function summarize(rows) {
     firstSampleP95Ms: p == null ? null : +p.toFixed(1),
     firstSampleMaxMs: max == null ? null : +max.toFixed(1),
     target150: p != null && p <= 150,
+    gateMs: GATE_MS,
+    passFirstSampleGate: p != null && p <= GATE_MS,
     passFirstSampleGate180: p != null && p <= 180,
+    passFirstSampleGate220: p != null && p <= 220,
     segments: {
       // 下载：main 资源从发起到 responseEnd（不从 main-start 算，避免把 HTML 等待混进来）
       downloadMs: seg("downloadMs"),
@@ -71,6 +80,8 @@ if (FAKE_P95 != null) {
     try {
       context = await chromium.launchPersistentContext(dir, {
         headless: true,
+        // 测试机已有 chromium 时可直接指定，避免重复下载浏览器。
+        ...(CHROMIUM ? { executablePath: CHROMIUM } : {}),
         serviceWorkers: "block",
         args: ["--no-sandbox", "--disable-dev-shm-usage"],
       });
@@ -126,6 +137,6 @@ console.log(`FIRST_SAMPLE_SEGMENTS download=${summary.segments.downloadMs.median
   + ` parse=${summary.segments.parseCompileMs.median}/${summary.segments.parseCompileMs.max}`
   + ` top=${summary.segments.engineTopMs.median}/${summary.segments.engineTopMs.max}`
   + ` init=${summary.segments.initMs.median}/${summary.segments.initMs.max}`);
-console.log(`FIRST_SAMPLE_GATE ${summary.passFirstSampleGate180 ? "PASS" : "FAIL"} (≤180ms)`);
+console.log(`FIRST_SAMPLE_GATE ${summary.passFirstSampleGate ? "PASS" : "FAIL"} (≤${GATE_MS}ms)`);
 console.log(`OUT ${OUT}`);
-process.exitCode = summary.passFirstSampleGate180 ? 0 : 1;
+process.exitCode = summary.passFirstSampleGate ? 0 : 1;
