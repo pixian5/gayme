@@ -1,6 +1,6 @@
 {
-  "version": "3.4.97",
-  "commit": "c409083",
-  "bundleHash": "983d79dd9dc7d52255b4e71f43c8ad851e896a6f85f97a36aa3b1e047b68598e",
-  "note": "v3.4.97 发布：SCRIPT 拆 story；关于/CG 路由级懒加载；音频初始化移出首击；首屏 3 请求"
+  "version": "3.4.98",
+  "commit": "b3f73a2",
+  "bundleHash": "6fe401a5c81b2c71610f124583aaba7060a153ac3048fefe7b1ab87fb5face5f",
+  "note": "v3.4.98 发布：INP 余量；关于/CG 双 rAF；标题音频延后；newGame 首节点延后；GPU 15s；账号按需；INP >180ms 硬门；首屏仍 3 请求"
 }

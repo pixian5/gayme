@@ -2,13 +2,13 @@
   "version": "3.4.98",
   "maxParallel": 2,
   "firstScreenRequests": 3,
-  "assetBase": null,
+  "assetBase": "https://cdn.jsdelivr.net/gh/pixian5/gayme@b3f73a2/",
   "note": "HTML + 1 个 main bundle + 异步 style.css；剧本数据 story.bundle.js 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
   "bundles": {
     "app": [
       {
         "file": "js/main.bundle.js",
-        "url": "js/main.bundle.js?v=3.4.98",
+        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@b3f73a2/js/main.bundle.js?v=3.4.98",
         "sources": [
           "js/script.js（角色/图鉴/关键词等元数据 + 入口函数）",
           "js/games/lazy-loader.js",
@@ -42,7 +42,7 @@
     "story": [
       {
         "file": "js/story.bundle.js",
-        "url": "js/story.bundle.js?v=3.4.98",
+        "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@b3f73a2/js/story.bundle.js?v=3.4.98",
         "sources": [
           "js/script.js（SCRIPT 剧本节点）"
         ],
