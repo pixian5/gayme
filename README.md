@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.96**（内部技术测试版）
+- 当前版本：**v3.4.97**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.96 起首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.97 起剧本拆为 story 懒加载、关于页/CG 图鉴按路由分批渲染，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -152,12 +152,14 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.96（2026-12-03 14:09 上线）**：**首屏 200KB 与图片 AVIF/响应式**——
-首屏从 254,558 B / 4 请求压到**线上 192,605 B / 3 请求**（本地 gzip 196,934 B）：critical CSS 只内联 **2,603 B**，完整 `style.min.css` 以 `media="print"` 非阻塞加载；vendor+app 合并单 `main.bundle.js`；核心字体移出首屏（首次交互或 8 秒兜底）。CG 11 张生成 480/800/1600 三档、立绘 5 张生成 237/356/475 三档 AVIF+WebP，`<picture>` 按视口选档；16 张合计 **2,648,636 B → 455,445 B（-82.8%）**。
-`verify_release` **20/20**、`npm test` **77/77**、INSTALL-VERIFY **24/24 + 5/5**、`test:lazy:csp` **3/3**、`test:perf-budget` 与 `test:mobile` 通过；4× CPU INP 实测 304–544ms、最长长任务 563ms（不合格项只列清单，不改玩法）。
-专项报告：[v3.4.96 首屏 200KB 与图片 AVIF](docs/20261203-1358-v3.4.96-首屏200KB与图片AVIF-Doubao.md)、
-[当前开发进度](docs/20261203-1358-当前开发进度-Doubao.md)、
-[下一步待实现](docs/20261203-1358-下一步待实现-Doubao.md)、[首屏预算清单](FIRST-SCREEN-BUDGET.md)。
+**v3.4.97（2026-12-03 15:23 上线）**：**只攻 INP，不改玩法**——
+`SCRIPT` 剧本对象约 357KB 拆到 `js/story.bundle.js`，main 从 609,819B 降到约 307.8KB；story 在 `load` 后空闲预取，不占首屏。关于页拆成 `js/ui/about-route.js` 路由模块（首帧 shell、完整 HTML idle 展开、load 后预取），CG 图鉴首批 6 张 + 滚动追加；首次点击「关于」不再同步创建 AudioContext / 预取 8 个音效，标题进入游戏的音频初始化也移到 idle。浮层去 `backdrop-filter`、去 `box-shadow`，打开时暂停粒子。
+4× CPU、4G 三轮：**INP 最大 200ms**（200/136/144）、关于页 **200ms**（200/96/114）、CG **144ms**（144/136/120）；首屏 **108,259B / 3 请求**（≤200KB/≤3）；线上单次 JS 冷启动 `main-start→first-screen-js` **162.7ms**。`verify_release` **20/20**、`npm test` **77/77**、INSTALL-VERIFY **24/24 + 5/5**（模拟器）、CDS **4/4**、SRI **1/1**。
+专项报告：[v3.4.97 INP 专攻与剧本拆包](docs/20261203-1523-v3.4.97-INP专攻与剧本拆包-Doubao.md)、
+[当前开发进度](docs/20261203-1523-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-1523-下一步待实现-Doubao.md)、[首屏预算清单](FIRST-SCREEN-BUDGET.md)。
+
+**v3.4.96（2026-12-03 14:09 上线，历史）**：首屏从 254,558B/4 请求压到线上 **192,605B/3 请求**；critical CSS 2,603B；vendor+app 合并单 `main.bundle.js`；16 张图片 2,648,636B → 455,445B（-82.8%）；4× CPU INP 304–544ms。专项：[v3.4.96 首屏 200KB 与图片 AVIF](docs/20261203-1358-v3.4.96-首屏200KB与图片AVIF-Doubao.md)。
 
 **v3.4.95（2026-12-03 12:57 上线，历史）**：**字体预算与首屏 4 请求**——
 首屏 Regular 核心压到 **55,484 B**（234 字形，标题页/启动屏 + 非 CJK 符号）；正文按常用 3500 字拆 7 个分片，单片最大 **118,968 B**、全部 ≤120KB，覆盖 **missing 0**，总 **773,792 B**，首次交互后才插入分片 CSS。Bold **385,360 B** 保留 `font-display: swap`，从 SW 后台预热移除，首屏实测 700 字重 `unloaded`。

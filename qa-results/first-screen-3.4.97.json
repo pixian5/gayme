@@ -1,139 +1,128 @@
 {
-  "generatedAt": "2026-12-03T06:30:35.679Z",
-  "base": "http://127.0.0.1:8098/",
+  "generatedAt": "2026-12-03T07:23:53.874Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
   "conditions": {
     "browser": "Chromium (Playwright)",
     "serviceWorkers": "block",
     "cache": "disabled",
     "network": "4G / RTT 150ms / down 1.6Mbps / up 750kbps",
     "viewport": "1280x800 @1x",
-    "elapsedMs": 2162,
+    "elapsedMs": 4176,
     "firstScreenWindow": "navigationStart..loadEventEnd"
   },
   "summary": {
     "requestCount": 3,
-    "pageTransferBytes": 110226,
-    "bodyEncodedBytes": 109326,
+    "pageTransferBytes": 108259,
+    "bodyEncodedBytes": 107359,
     "navigation": {
-      "name": "http://127.0.0.1:8098/",
-      "duration": 1185.8,
-      "transferSize": 5602,
-      "encodedBodySize": 5302,
-      "decodedBodySize": 16457,
-      "domContentLoaded": 1070.5,
-      "loadEventEnd": 1185.8
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+      "duration": 3187.7,
+      "transferSize": 5716,
+      "encodedBodySize": 5416,
+      "decodedBodySize": 16767,
+      "domContentLoaded": 3071.5,
+      "loadEventEnd": 3187.7
     },
     "resourceCount": 2,
-    "afterLoadRequestCount": 2,
-    "afterLoadTransferBytes": 90510
+    "afterLoadRequestCount": 1,
+    "afterLoadTransferBytes": 3410
   },
   "titleVisible": true,
   "metaVersion": "3.4.97",
   "fonts": [],
   "resources": [
     {
-      "name": "http://127.0.0.1:8098/js/main.bundle.js?v=3.4.97",
+      "name": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c409083/js/main.bundle.js?v=3.4.97-1fba266d",
       "initiatorType": "link",
-      "startTime": 252.5,
-      "duration": 650.3,
-      "transferSize": 95804,
-      "encodedBodySize": 95504,
-      "decodedBodySize": 307796,
+      "startTime": 1458.9,
+      "duration": 1424.9,
+      "transferSize": 93698,
+      "encodedBodySize": 93398,
+      "decodedBodySize": 308805,
       "responseStatus": 200
     },
     {
-      "name": "http://127.0.0.1:8098/css/style.min.css?v=3.4.97",
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/css/style.min.css?v=3.4.97-1fba266d",
       "initiatorType": "link",
-      "startTime": 261.5,
-      "duration": 235,
-      "transferSize": 8820,
-      "encodedBodySize": 8520,
-      "decodedBodySize": 35473,
+      "startTime": 1466.5,
+      "duration": 509.1,
+      "transferSize": 8845,
+      "encodedBodySize": 8545,
+      "decodedBodySize": 35510,
       "responseStatus": 200
     }
   ],
   "afterLoadResources": [
     {
-      "name": "http://127.0.0.1:8098/js/ui/about-route.js?v=3.4.97",
+      "name": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c409083/js/ui/about-route.js?v=3.4.97",
       "initiatorType": "script",
-      "startTime": 1468.8,
-      "duration": 179.7,
-      "transferSize": 2713,
-      "encodedBodySize": 2413,
-      "decodedBodySize": 5000,
-      "responseStatus": 200
-    },
-    {
-      "name": "http://127.0.0.1:8098/js/story.bundle.js?v=3.4.97",
-      "initiatorType": "script",
-      "startTime": 1469.4,
-      "duration": 591.1,
-      "transferSize": 87797,
-      "encodedBodySize": 87497,
-      "decodedBodySize": 302925,
+      "startTime": 3468.3,
+      "duration": 231.4,
+      "transferSize": 3410,
+      "encodedBodySize": 3110,
+      "decodedBodySize": 6612,
       "responseStatus": 200
     }
   ],
   "cdpRequests": [
     {
-      "requestId": "E54D9BED76881A6F72AEA1F33319FAC8",
-      "url": "http://127.0.0.1:8098/",
+      "requestId": "A47579CB6C7DFF09F4DC498A047F81E7",
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
       "method": "GET",
       "resourceType": "Document",
-      "startTime": 4506.042633,
+      "startTime": 7702.223513,
       "status": 200,
       "mimeType": "text/html",
-      "encodedDataLength": 5491,
+      "encodedDataLength": 5895,
       "fromDiskCache": false,
-      "protocol": "http/1.0"
+      "protocol": "h2"
     },
     {
-      "requestId": "17960.2",
-      "url": "http://127.0.0.1:8098/js/main.bundle.js?v=3.4.97",
+      "requestId": "31255.2",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c409083/js/main.bundle.js?v=3.4.97-1fba266d",
       "method": "GET",
       "resourceType": "Script",
-      "startTime": 4506.292107,
+      "startTime": 7703.679587,
       "status": 200,
-      "mimeType": "text/javascript",
-      "encodedDataLength": 95700,
+      "mimeType": "application/javascript",
+      "encodedDataLength": 94257,
       "fromDiskCache": false,
-      "protocol": "http/1.0"
+      "protocol": "h2"
     },
     {
-      "requestId": "17960.3",
-      "url": "http://127.0.0.1:8098/css/style.min.css?v=3.4.97",
+      "requestId": "31255.3",
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/css/style.min.css?v=3.4.97-1fba266d",
       "method": "GET",
       "resourceType": "Stylesheet",
-      "startTime": 4506.302526,
+      "startTime": 7703.688797,
       "status": 200,
       "mimeType": "text/css",
-      "encodedDataLength": 8708,
+      "encodedDataLength": 9051,
       "fromDiskCache": false,
-      "protocol": "http/1.0"
+      "protocol": "h2"
     },
     {
-      "requestId": "17960.6",
-      "url": "http://127.0.0.1:8098/js/ui/about-route.js?v=3.4.97",
+      "requestId": "31255.6",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c409083/js/ui/about-route.js?v=3.4.97",
       "method": "GET",
       "resourceType": "Script",
-      "startTime": 4507.509685,
+      "startTime": 7705.690464,
       "status": 200,
-      "mimeType": "text/javascript",
-      "encodedDataLength": 2608,
+      "mimeType": "application/javascript",
+      "encodedDataLength": 3468,
       "fromDiskCache": false,
-      "protocol": "http/1.0"
+      "protocol": "h2"
     },
     {
-      "requestId": "17960.7",
-      "url": "http://127.0.0.1:8098/js/story.bundle.js?v=3.4.97",
+      "requestId": "31255.7",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@c409083/js/story.bundle.js?v=3.4.97",
       "method": "GET",
       "resourceType": "Script",
-      "startTime": 4507.510332,
-      "status": 200,
-      "mimeType": "text/javascript",
-      "encodedDataLength": 87693,
-      "fromDiskCache": false,
-      "protocol": "http/1.0"
+      "startTime": 7705.699034,
+      "status": null,
+      "mimeType": "",
+      "encodedDataLength": 0,
+      "fromDiskCache": false
     }
   ]
 }

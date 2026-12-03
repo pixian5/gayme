@@ -1,7 +1,7 @@
 # 缓存头与安全头检查 3.4.97
 
 - 主站：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech
-- jsDelivr commit：`fd9fd6a`
+- jsDelivr commit：`c409083`
 - 可控头：6/6 通过；平台限制：7 项（缺失 7）
 - 结论：pass
 
@@ -35,7 +35,7 @@
 
 | 文件 | 标签数 | sha384 | 结果 |
 |---|---:|---|---|
-| js/main.bundle.js | 2 | `sha384-kvBZeqC1toUt4DZyiHuX+z2KnImGtGr30JR1/wTBQJSoaZkwA174AqRdi0WNQbNA` | ok |
+| js/main.bundle.js | 2 | `sha384-RZkENfyVLFvHnqri5KXzJOW4iLEMUOrWki5TW8m15rs4kmWREIlOYjCuZBSVX3TV` | ok |
 
 ## CSP（meta 缺指令 fail）
 

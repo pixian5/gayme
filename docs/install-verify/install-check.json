@@ -11,7 +11,7 @@
     "controller": true,
     "manifestLink": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/manifest.webmanifest",
     "title": "樱时信笺 · Sakura Letters",
-    "controllerReady": false,
+    "controllerReady": true,
     "manifestUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/manifest.webmanifest",
     "manifestErrors": [],
     "installabilityErrors": []
