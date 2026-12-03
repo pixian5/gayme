@@ -5,7 +5,7 @@
   "assets": [
     {
       "file": "js/main.bundle.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@d369b98/js/main.bundle.js?v=3.5.2",
+      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@f50fef6/js/main.bundle.js?v=3.5.2",
       "integrity": "sha384-fb9cm8bJ3CHW2ztBYo0TQctdYEOiiKllc9nqTJC+jW9y7DiK2f1ej+MRaERSEvZ0",
       "bytes": 130161
     }
