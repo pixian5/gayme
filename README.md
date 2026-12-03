@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.4.98**（内部技术测试版）
+- 当前版本：**v3.4.99**（内部技术测试版）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -63,7 +63,7 @@ bash server/ctl.sh stop
 ## 测试
 
 ```bash
-npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（77 项）
+npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（79 项）
 npm run test:syntax         # 全部 JS 语法检查
 npm run test:e2e            # 真实浏览器运行时回归（chromium；首次需 npx playwright install chromium）
 npm run test:mobile         # 移动端触控回归（390×844 / hasTouch / isMobile，~5s）
@@ -117,7 +117,7 @@ npm ci                              # 只装 playwright 包（不含浏览器内
 npx playwright install chromium     # 首次约 150MB；只跑 npm test 可跳过这步
 npx playwright install chromium-headless-shell  # e2e 用 headless shell，部分版本不随 chromium 安装
 npx playwright install-deps chromium           # 精简镜像缺 libatk 等系统库时补装
-npm test && npm run test:syntax     # Node 原生测试（77 项）+ 语法检查
+npm test && npm run test:syntax     # Node 原生测试（79 项）+ 语法检查
 npm run test:e2e                    # 运行时回归 ~8s
 BROWSER=firefox npm run test:e2e    # Firefox 内核回归（需 npx playwright install firefox）
 npm run test:mobile                 # 移动端触控回归 ~5s
@@ -152,7 +152,15 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.4.98（2026-12-03 16:55 上线）**：**只做 INP 余量与门禁，不改玩法**——
+**v3.4.99（2026-12-03 17:51 CST 本地完成，待 19:17 冷却后部署）**：**只攻全新浏览器进程首个 JS 样本，不改玩法**——
+浮层 UI/SW/小游戏与角色/立绘 SVG/图鉴/关键词元数据拆到 `post.bundle.js`，在 `first-screen-js` 后加载；标题页不再同步 `setScene`/粒子/剧本预取，`hasSceneStyle` 不再对 `cherry_full` 扫全部样式表；`perf-mark.js` 前移到 main 最前，避免 sw-register 进 post 后首屏标记被吞。
+全新 profile（每次新 Chromium 进程 + 新 user-data-dir，4× CPU）3 次首样本 **135.4 / 133.3 / 136.9ms，P95 136.9ms**（v3.4.98 约 240.3ms，降约 43%）；分段：下载 11.9ms、解析/编译 85.4ms、engine 顶层 38.1ms、init 10.9ms。`verify_release.sh` 新增 `[FIRST]` 硬门（P95 >180ms 直接 fail），负例 240ms exit 1 已进 `npm test`。
+4× CPU INP 三轮：**104 / 120 / 112ms，总最大 120ms**；关于页 104/120/112ms，CG 72/72/64ms。首屏仍 **3 请求 / 约 60.3KB**（HTML 16,457B + main br 36,545B + CSS br 7,312B，≤200KB / ≤3）；`npm test` **79/79**、e2e **7/7**。
+专项报告：[v3.4.99 首样本编译专攻](docs/20261203-1751-v3.4.99-首样本编译专攻-Doubao.md)、
+[当前开发进度](docs/20261203-1751-当前开发进度-Doubao.md)、
+[下一步待实现](docs/20261203-1751-下一步待实现-Doubao.md)、[首屏预算清单](FIRST-SCREEN-BUDGET.md)。
+
+**v3.4.98（2026-12-03 16:55 上线，历史）**：**只做 INP 余量与门禁，不改玩法**——
 关于页完整渲染改双 rAF，CG 首批降到 4 张并双 rAF 插入；标题/场景 BGM 与环境音延到首帧后，`new-game` 首节点延后一帧；GPU 探测移到 15s 后，账号模块移出 main 按需加载。4× CPU、4G 三轮：**INP 最大 120ms**（120/112/80）、关于页 **120ms**（120/112/80）、CG **72ms**（72/56/64）；首屏 JS 冷启动（预热后新 context）**102.9ms**（102.9/84.0/95.5）。
 新增 `verify_release.sh` 的 `[INP]` 硬门：4× CPU 最大值 **>180ms 直接 fail**，核心 20 项计数不变；首屏仍 **3 请求 / 约 91KB**（≤200KB / ≤3）；`verify_release` **20/20**、`npm test` **77/77**、INSTALL-VERIFY **24/24 + 5/5**（模拟器）不回退。
 专项报告：[v3.4.98 INP 余量与回归门](docs/20261203-1655-v3.4.98-INP余量与回归门-Doubao.md)、

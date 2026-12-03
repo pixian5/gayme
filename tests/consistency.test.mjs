@@ -54,8 +54,10 @@ test("js 目录下所有源脚本都打进 main bundle，engine.js 最后加载"
   const lazyLoader = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
   const manifest = JSON.parse(fs.readFileSync(new URL("../js/build-manifest.json", import.meta.url), "utf8"));
   const storyChunk = Array.isArray(manifest.bundles.story) ? manifest.bundles.story[0] : manifest.bundles.story;
+  const postChunk = Array.isArray(manifest.bundles.post) ? manifest.bundles.post[0] : manifest.bundles.post;
   const packagedSources = new Set([
     ...manifest.bundles.app.flatMap(chunk => chunk.sourceFiles || []),
+    ...(postChunk ? postChunk.sourceFiles || [] : []),
     ...(storyChunk ? storyChunk.sourceFiles || [] : []),
   ]);
   // v3.4.98：账号模块从 main 移出，由 sw-register 在打开设置页时按需加载。
@@ -78,11 +80,13 @@ test("js 目录下所有源脚本都打进 main bundle，engine.js 最后加载"
   assert.deepEqual(appChunks.map(chunk => chunk.file), ["js/main.bundle.js"], "v3.4.96 只允许一个 main bundle");
   assert.ok(appChunks[0].sourceFiles.includes("js/games/lazy-loader.js"), "main bundle 缺少 lazy-loader");
   assert.ok(appChunks[0].sourceFiles.includes("js/engine.js"), "main bundle 必须包含 engine.js");
-  assert.ok(appChunks[0].sourceFiles.includes("js/sw-register.js"), "main bundle 必须包含 sw-register.js");
+  assert.ok(postChunk && postChunk.sourceFiles.includes("js/sw-register.js"), "post bundle 必须包含 sw-register.js");
   for (const chunk of appChunks) {
     assert.ok(chunk.brBytes <= 180 * 1024, `${chunk.file} br 超过 180KB`);
   }
   // v3.4.97：SCRIPT 数据进入 story lazy chunk，主包只保留空对象与注入器。
+  assert.ok(postChunk, "manifest 缺少 bundles.post");
+  assert.ok(postChunk.brBytes <= 60 * 1024, "post chunk br 超过 60KB");
   assert.ok(storyChunk, "manifest 缺少 bundles.story");
   assert.ok(storyChunk.sourceFiles.includes("js/script.js"), "story chunk 缺少 js/script.js");
   assert.ok(storyChunk.brBytes <= 100 * 1024, "story chunk br 超过 100KB");

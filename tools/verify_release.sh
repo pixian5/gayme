@@ -185,6 +185,37 @@ else
   inp_ok=0
 fi
 
+# ---------- 全新 profile 首样本硬门（核心 20 项之外；P95 >180ms 直接 fail） ----------
+first_ok=1
+echo "[FIRST] 全新 profile 首样本（main-start → first-screen-js，4× CPU，3 个新进程）"
+FIRST_BASE="${GAYME_FIRST_SAMPLE_BASE:-http://127.0.0.1:8098/}"
+if GAYME_BASE="$FIRST_BASE" RUNS=3 node "$ROOT/tools/first_sample_budget.mjs" >"$tmp/first.out" 2>&1; then
+  first_json="$ROOT/qa-results/first-sample-${EXPECT_VER}-cpu4.json"
+  if python3 - "$first_json" << 'PYEOF'
+import json, sys
+try:
+    data = json.load(open(sys.argv[1], encoding="utf-8"))
+    summary = data.get("summary") or data
+    p95 = summary.get("firstSampleP95Ms")
+    gate = summary.get("passFirstSampleGate180")
+except Exception as exc:
+    print(f"  失败: 无法读取首样本结果（{exc}）")
+    sys.exit(1)
+print(f"  首样本 P95 {p95}ms，硬门 180ms（目标 150ms）")
+sys.exit(0 if gate is True else 1)
+PYEOF
+  then
+    echo "  通过: 全新 profile 首样本门"
+  else
+    echo "  失败: 全新 profile 首样本门（P95 >180ms 或结果不可读）"
+    first_ok=0
+  fi
+else
+  echo "  失败: 首样本测量命令未跑通（见下）"
+  sed -n '1,30p' "$tmp/first.out" | sed 's/^/    /'
+  first_ok=0
+fi
+
 # ---------- CDN 扩展检查（核心 20 项之外；不计入 20/20） ----------
 cdn_ok=1
 echo "[CDN] chunk 发布一致性（硬校验，不计入核心 20 项）"
@@ -203,7 +234,7 @@ fi
 # ---------- 汇总 ----------
 echo "-----"
 echo "通过 $pass 项，失败 $fail 项（核心 20 项）"
-if [ "$fail" -ne 0 ] || [ "$cdn_ok" -ne 1 ] || [ "$inp_ok" -ne 1 ]; then
+if [ "$fail" -ne 0 ] || [ "$cdn_ok" -ne 1 ] || [ "$inp_ok" -ne 1 ] || [ "$first_ok" -ne 1 ]; then
   echo "发版自检未通过：请核对上面的失败项（部署日志见盒内 /var/log/sakura-deploy.log）" >&2
   exit 1
 fi

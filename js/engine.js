@@ -2,7 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
-   v3.4.98：INP 余量专攻——关于页/CG 首批双 rAF 后渲染；标题与场景 BGM 延到首帧后；
+   v3.4.99：首样本 JS 编译专攻——浮层 UI/SW/小游戏拆到 post.bundle.js，first-screen 后加载；
+            首屏关键路径只留标题页必需；新增全新 profile 首样本 ≤180ms 门禁。
+  v3.4.98：INP 余量专攻——关于页/CG 首批双 rAF 后渲染；标题与场景 BGM 延到首帧后；
             GPU 探测移出首屏标记；账号模块移出 main 按需加载；INP 4× 门禁 180ms。
    v3.4.97：SCRIPT 剧本数据拆到 story.bundle.js 懒加载（标题页/关于/图鉴不解析剧本）；
             关于页路由模块 + idle 预取；CG 图鉴首批 6 张滚动追加；去掉整屏 backdrop-filter。
@@ -387,12 +389,15 @@
 
 (function () {
   "use strict";
+  // v3.4.99 诊断：main 解析完、engine 顶层开始执行；与 main-start 的差值即解析/编译。
+  window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.4.98";
+  const GAME_VERSION = "3.4.99";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.4.99", note: "首样本编译：浮层 UI/SW/小游戏拆到 post.bundle.js，首屏后加载；main 只留标题页/引擎；新增全新 profile 首样本 ≤180ms 门禁" },
     { ver: "3.4.98", note: "INP 余量：关于页与 CG 首批改双 rAF 后渲染，标题/场景 BGM 延到首帧后，GPU 探测移出首屏标记，账号模块移出 main 按需加载；4× CPU INP 最大值 ≤150ms，verify 新增 >180ms 硬门禁；首屏仍 3 请求/≤200KB" },
     { ver: "3.4.97", note: "INP 专攻：SCRIPT 剧本数据拆出 story 懒加载 chunk，首屏 main 只留标题页/关于/图鉴所需；关于页改为路由模块 + 空闲预取；CG 图鉴首批 6 张滚动追加；去掉整屏 backdrop-filter；首屏仍 3 请求/≤200KB" },
     { ver: "3.4.96", note: "首屏预算与流畅度：critical CSS 内联 ≤14KB，完整 style.min.css 异步；vendor+app 合并单 main bundle；核心字体移出首屏；首屏 3 请求/≤200KB；CG/立绘接 AVIF/响应式变体；INP 长任务实测；verify 20/20、npm 77/77、INSTALL-VERIFY 24/24+5/5" },
@@ -646,7 +651,8 @@
 
   function getCharacterMeta(speaker) {
     if (!speaker) return null;
-    return CHARACTERS[speaker] || Object.values(CHARACTERS).find((char) => char.name === speaker) || null;
+    const chars = window.CHARACTERS || {};
+    return chars[speaker] || Object.values(chars).find((char) => char.name === speaker) || null;
   }
 
   /* ============ 场景/背景 ============ */
@@ -666,7 +672,7 @@
 
   function setScene(bg, opts) {
     if (!bg || bg === state.currentBg) return;
-    if (!hasSceneStyle(bg) && bg !== "cherry_full") {
+    if (bg !== "cherry_full" && !hasSceneStyle(bg)) {
       console.warn("场景样式不存在，使用樱花全景:", bg);
       bg = "cherry_full";
     }
@@ -704,8 +710,9 @@
     if (el.charLayer.dataset.sig === sig) return;
     el.charLayer.dataset.sig = sig;
     el.charLayer.innerHTML = "";
+    const portraits = window.PORTRAITS || {};
     chars.forEach((c, idx) => {
-      if (!PORTRAITS[c.id]) return;
+      if (!portraits[c.id]) return;
       const div = document.createElement("div");
       div.className = `char-sprite pos-${c.pos || "center"}`;
       if (c.dim) div.classList.add("dim");
@@ -729,12 +736,12 @@
               if (url) {
                 portraitImg.closest("picture")?.querySelectorAll("source").forEach((s) => s.remove());
                 portraitImg.src = url;
-              } else div.innerHTML = PORTRAITS[c.id] || "";
+              } else div.innerHTML = portraits[c.id] || "";
             });
           }, { once: true });
         }
       } else {
-        div.innerHTML = PORTRAITS[c.id];
+        div.innerHTML = portraits[c.id];
       }
       el.charLayer.appendChild(div);
       requestAnimationFrame(() => {
@@ -909,7 +916,7 @@
         if (unlocked.length) { flashHint(`新关键词：${unlocked.join("、")}`); playSfx("keyword"); }
       }
       if (node.cg_unlock) {
-        if (Saves.unlockCG(node.cg_unlock)) flashHint(`新 CG：${CGS.find(c => c.id === node.cg_unlock)?.title || ""}`);
+        if (Saves.unlockCG(node.cg_unlock)) flashHint(`新 CG：${(window.CGS || []).find(c => c.id === node.cg_unlock)?.title || ""}`);
       }
       if (node.memory && !Saves.isMemoryUnlocked(node.memory.id)) {
         if (Saves.saveMemory(node.memory.id, node.memory.text, node.memory.title)) {
@@ -1654,7 +1661,7 @@
   function saveToSlot(slot) {
     if (!state.inGame) { flashHint("当前无法存档"); return; }
     if (Saves.save(slot, snapshot())) {
-      panels.renderSaveSlots("save");
+      panels?.renderSaveSlots("save");
       flashHint(`已保存到槽位 ${slot + 1}`);
     } else {
       flashHint("保存失败：浏览器存储不可用");
@@ -1742,9 +1749,45 @@
   }
 
   /* ============ 浮层 ============ */
+  // v3.4.99：浮层 UI 工厂在 post.bundle.js 里，首屏不解析/编译 panels.js；
+  // 第一次打开浮层时若尚未到，先加载再打开。
+  let panels = null;
+  let postPromise = null;
+  function loadPostBundle() {
+    if (postPromise) return postPromise;
+    postPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const base = window.__SAKURA_ASSET_BASE || "";
+      script.src = `${base}js/post.bundle.js?v=${GAME_VERSION}`;
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.dataset.sakuraPost = "1";
+      script.onload = () => {
+        initPanels();
+        resolve();
+      };
+      script.onerror = () => {
+        postPromise = null;
+        script.remove();
+        reject(new Error("post bundle 加载失败"));
+      };
+      document.head.appendChild(script);
+    });
+    return postPromise;
+  }
+
   let overlayMode = null;
   let overlayReturnFocus = null;
   function openOverlay(type) {
+    if (!panels) {
+      loadPostBundle()
+        .then(() => {
+          if (panels) openOverlay(type);
+          else flashHint("界面模块未就绪，请稍后再试");
+        })
+        .catch(() => flashHint("界面模块加载失败，请检查网络后重试"));
+      return;
+    }
     const __overlayT0 = performance.now();
     overlayMode = type;
     // 浮层打开不主动初始化音频：只有用户此前已经进过游戏/点过有声入口才播放翻页音。
@@ -1868,7 +1911,7 @@
 
   // v3.3.11：CG 大图查看器（放大已解锁 CG，方向键切换、Esc 关闭）
   function openCgViewer(startId) {
-    const unlocked = CGS.filter((cg) => Saves.isCGUnlocked(cg.id));
+    const unlocked = (window.CGS || []).filter((cg) => Saves.isCGUnlocked(cg.id));
     if (!unlocked.length) return;
     let idx = Math.max(0, unlocked.findIndex((cg) => cg.id === startId));
     const old = document.getElementById("cg-viewer-layer");
@@ -1966,7 +2009,7 @@
         if (clue.personality) {
           for (const dim in clue.personality) Saves.addPersonality(dim, clue.personality[dim]);
         }
-        panels.showClueTip(clue, spot);
+        panels?.showClueTip(clue, spot);
       };
       el.clueLayer.appendChild(spot);
     });
@@ -3055,17 +3098,21 @@
     }
   });
 
-  /* v3.4.7：浮层渲染器迁至 js/ui/panels.js（工厂 + ctx 注入） */
-  const panels = SakuraPanels({
+  /* v3.4.7：浮层渲染器迁至 js/ui/panels.js（工厂 + ctx 注入）
+     v3.4.99：工厂改由 post.bundle.js 提供，首屏只留这个懒初始化入口。 */
+  function initPanels() {
+    if (panels) return panels;
+    if (typeof window.SakuraPanels !== "function") return null;
+    panels = window.SakuraPanels({
     el,
     state,
     Saves,
     SCRIPT,
-    CGS,
+    CGS: window.CGS || [],
     ENDINGS,
-    KEYWORDS,
+    KEYWORDS: window.KEYWORDS || {},
     COMPOSE_RECIPES,
-    MOMENTS,
+    MOMENTS: window.MOMENTS || [],
     escapeHtml,
     flashHint,
     playSfx,
@@ -3108,7 +3155,9 @@
     triggerEcho,
     importSlotFromFile,
     createDefaultVariables,
-  });
+    });
+    return panels;
+  }
 
   /* ============ 启动 ============ */
   // v2.7.9 起：向玩法框架基座注入宿主能力（剧情跳转 / 数值加成 / 心条刷新 / 顶部提示 / 转义）
@@ -3285,12 +3334,21 @@
   }
 
   function init() {
+    window.__gaymeMark?.("init-start");
     applyUiSettings();
-    setScene("cherry_full", { deferAudio: true });
-    updateParticles("cherry_full");
+    window.__gaymeMark?.("init-ui");
+    // v3.4.99：标题背景已静态写在 index.html 的 #bg-layer 上；冷启动不再走 setScene
+    // 的 className 重排与 updateParticles 建 canvas。首屏标记后再补粒子，视觉效果不变。
+    if (!state.currentBg) state.currentBg = "cherry_full";
+    if (el.bgLayer && !el.bgLayer.classList.contains("scene-cherry_full")) {
+      el.bgLayer.className = "bg-scene scene-cherry_full";
+    }
+    window.__gaymeMark?.("init-scene");
+    window.__gaymeMark?.("init-particles");
     updateTrueEndAccess();
     updateAfterwordAccess();
     updateInboxBadge();
+    window.__gaymeMark?.("init-access");
     // 应用就绪后淡出首屏加载层，避免脚本就绪前的长时间白屏
     const boot = document.getElementById("boot-screen");
     if (boot) {
@@ -3302,7 +3360,7 @@
     // v3.4.98：GPU 探测移到首屏标记之后。readGpuRenderer 首次 getContext("webgl")
     // 在 4× CPU 上可占 200ms+，会直接顶高「首屏 JS 冷启动」；标题页不依赖探测结果。
     // v3.4.97：标题页空闲后才预取剧本，不占首屏请求；用户点「新游戏」时若还没到，入口会等待加载。
-    prefetchStory();
+    window.__gaymeMark?.("init-prefetch");
     // v3.4.41：媒体离线缓存预热——BGM×5 + CG×11 + 立绘×5（约 15MB，并发 2 顺序拉）
     // 仅在线且未开「省流模式」时执行；网络恢复事件补一轮（warm 内部有去重）
     const warmMedia = () => {
@@ -3312,7 +3370,7 @@
       if (!window.MediaCache) return;
       const list = [
         ...Object.values(BGM_TRACKS),
-        ...CGS.filter((cg) => cg.img).map((cg) => cg.img),
+        ...(window.CGS || []).filter((cg) => cg.img).map((cg) => cg.img),
         ...[...PORTRAIT_BITMAPS].map((id) => "assets/portraits/" + id + ".webp?v=3.4.73"),
       ];
       MediaCache.warm(list);
@@ -3328,6 +3386,8 @@
       backToTitle();
       flashHint("备份已导入，请点「继续游戏」恢复");
     });
+    window.__gaymeMark?.("init-hooks");
+    window.__gaymeMark?.("init-end");
   }
   init();
 
@@ -3343,6 +3403,13 @@
   // v3.4.88：首屏分段计时——engine 是最后一个 app chunk，执行到这里说明首屏 JS 已到齐；
   // 下一帧确认标题页可点击后再打 interactive，避免把“脚本执行完”误当“可交互”。
   window.__gaymeMark?.("first-screen-js");
+  // v3.4.99：标记之后才加载浮层 UI / SW / 小游戏；这些字节不参与首样本编译。
+  loadPostBundle();
+  // v3.4.99：标题页的粒子效果和剧本预取也移出首样本；粒子晚一帧出现，肉眼无感。
+  requestAnimationFrame(() => {
+    updateParticles("cherry_full");
+    prefetchStory();
+  });
   // v3.4.98：首屏标记后 15s 再探测 GPU；探测结果只影响后续低配降级。
   // 不在 1-2s 的 idle 里做——WebGL 首次建上下文 + 600ms 采帧会与标题页
   // 首轮点击/e2e 交互抢主线程。

@@ -1,13 +1,6 @@
 {
-  "version": "3.4.98",
+  "version": "3.4.99",
   "algorithm": "sha384",
   "generatedBy": "tools/gen_sri.mjs",
-  "assets": [
-    {
-      "file": "js/main.bundle.js",
-      "url": "https://cdn.jsdelivr.net/gh/pixian5/gayme@4cef390/js/main.bundle.js?v=3.4.98",
-      "integrity": "sha384-VOpL5tVrgwlTcSTH0O91aalJMFa9h8Qz7htMtYm2q9SLnFkYj7ir0BUbHqTBwJIr",
-      "bytes": 270893
-    }
-  ]
+  "assets": []
 }

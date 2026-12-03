@@ -12,22 +12,8 @@
 (function () {
   "use strict";
 
-  // v3.4.88：首屏分段计时（只写入 performance timeline，不发第三方请求）。
-  // 放在 SW 注册之前，确保即使不注册 SW（http 非 localhost）也能采集。
-  const __marks = new Set();
-  window.__gaymeMark = (name) => {
-    if (!name || __marks.has(name)) return;
-    __marks.add(name);
-    try { performance.mark("gayme:" + name); } catch (e) { /* 忽略性能 API 限制 */ }
-  };
-  window.__gaymePerfMarks = () => {
-    const out = {};
-    for (const name of ["main-start", "boot", "dcl", "first-screen-js", "first-image", "interactive", "story-start", "story-first-image"]) {
-      const entry = performance.getEntriesByName("gayme:" + name)[0];
-      out[name] = entry ? Math.round(entry.startTime * 10) / 10 : null;
-    }
-    return out;
-  };
+  // v3.4.99：计时器已前移到 main 的 perf-mark.js（post 后加载会晚于 first-screen-js 标记）。
+  // 这里只保留字体加载与 SW 注册；__gaymeMark 由 main 提前定义。
   // v3.4.96：核心字体与正文分片都不进首屏；首次交互或 8 秒 idle 后再插入。
   // 这样首屏只有 HTML + main bundle + 异步 style.css 三个请求；标题页先用系统宋体。
   let __fontCoreLoading = false;
@@ -71,12 +57,7 @@
   } else {
     activateAppCss();
   }
-  window.__gaymeMark("boot");
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => window.__gaymeMark("dcl"), { once: true });
-  } else {
-    window.__gaymeMark("dcl");
-  }
+  // v3.4.99：boot/dcl 已由 main 的 perf-mark.js 打点，避免 post 晚加载导致时间戳失真。
   // 首图：标题页当前无 <img>，没有首图时 mark 保持 null，不用假图凑数。
   // v3.4.89：进入剧情后的立绘只记 story-first-image，绝不回填标题页的 first-image。
   document.addEventListener("load", (event) => {
@@ -374,8 +355,9 @@
     // 模块解析/执行就会落进首次点击的 INP 窗口。
     window.__loadRoute("about").catch(() => {});
   }
-  if (document.readyState === "complete") window.setTimeout(prefetchAboutRoute, 0);
-  else addEventListener("load", () => window.setTimeout(prefetchAboutRoute, 0), { once: true });
+  // v3.4.99：post 本身已在 first-screen 之后；这里立即预取，不再等 window load。
+  // 关于页首次打开若撞上模块下载/解析，会把 5KB 模块的编译落进点击 INP 窗口。
+  window.setTimeout(prefetchAboutRoute, 0);
 
   // 测试/诊断入口：不改变正常路径，只读状态并复用同一个 applyUpdate。
   window.__GAME_SW__ = {

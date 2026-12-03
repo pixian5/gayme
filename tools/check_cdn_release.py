@@ -48,6 +48,13 @@ def bundle_files(manifest):
     if manifest.get("bundles", {}).get("vendor"):
         files.append(manifest["bundles"]["vendor"]["file"])
     files.extend(chunk["file"] for chunk in manifest.get("bundles", {}).get("app", []))
+    # v3.4.99：浮层 UI/SW/小游戏拆到 post chunk，必须一起纳入 bundleHash 与逐字节校验。
+    for key in ("post",):
+        chunk = manifest.get("bundles", {}).get(key)
+        if isinstance(chunk, list):
+            files.extend(item["file"] for item in chunk)
+        elif chunk:
+            files.append(chunk["file"])
     # v3.4.97：SCRIPT 拆到 story chunk 后，bundleHash 必须把 story 也算进去。
     story = manifest.get("bundles", {}).get("story")
     if isinstance(story, list):

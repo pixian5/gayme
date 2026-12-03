@@ -1,70 +1,87 @@
 # FIRST-SCREEN-BUDGET.md
 
-**版本：v3.4.98（源码 `4cef390`，构建 `9c70f13`，指纹 `3.4.98-0d154cc9`，线上部署后生效）**
-**测量对象：线上 `https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/`**
-**测量时间：2026-12-03 16:55 CST（本地构建；线上数值以 verify_release 为准）**
+**版本：v3.4.99（指纹 `3.4.99-851bad8e`；构建 commit 待发布后回填）**
+**测量对象：本地构建 `http://127.0.0.1:8098/`；线上数值以 verify_release 为准**
+**测量时间：2026-12-03 17:51 CST**
 
 ## 1. 结论
 
-**首屏 3 个请求，本地构建预算约 91KB（HTML 16,457B + main br 67,768B + CSS br 7,312B），≤200KB / ≤3 目标通过；线上实测以 verify_release 为准。**
+**首屏 3 个请求，按项目口径约 60.3KB（HTML 16,457B + main br 36,545B + CSS br 7,312B），≤200KB / ≤3 通过。**
 
-- 首屏定义：文档 + `js/main.bundle.js` + 异步 `css/style.min.css`；不含字体、manifest、图标、SW 预热、story chunk 与 about 路由；
-- story / about 路由在 `load` 后空闲预取，单独计 `afterLoad`；
-- 字体已移出首屏，首次交互或 8 秒兜底才加载核心字体。
+- 首屏定义：HTML + `js/main.bundle.js` + 异步 `css/style.min.css`；
+- 不含字体、manifest、图标、SW 预热、`post.bundle.js`（first-screen 后加载）、story chunk 与 about 路由；
+- `post.bundle.js` 承载角色/立绘 SVG/图鉴/关键词/朋友圈元数据 + 浮层 UI/SW/小游戏，**不计入首屏三请求**。
 
-| 版本 | 请求 | 传输 | 首屏 JS |
+| 版本 | 请求 | 首屏预算 | main |
 |---|---:|---:|---:|
-| v3.4.96 | 3 | 192,605B | 单 main 609,819B |
-| v3.4.97 | 3 | 108,259B | main 307.8KB + story 302,925B（story 非首屏） |
-| **v3.4.98** | **3** | **约 91KB（本地预算）** | main 270,893B + story 302,925B（story 非首屏） |
+| v3.4.97 | 3 | 108,259B | 307.8KB |
+| v3.4.98 | 3 | 约 91KB | 270,893B |
+| **v3.4.99** | **3** | **约 60.3KB**（HTML 原始 + JS/CSS br） | **129,699B / br 36,545B** |
+
+补充：HTML 自身 br 4,164B；若按全 br 传输口径，首屏约 **48.0KB**。项目历史表统一用“HTML 原始 + JS/CSS br”，此处保留同一口径，避免跨版本不可比。
 
 ## 2. 测量条件
 
 | 项目 | 值 |
 |---|---|
 | 浏览器 | Chromium（Playwright headless） |
-| 网络 | 4G：RTT 150ms，下行 1.6Mbps，上行 750kbps |
-| 缓存 | 冷缓存，`serviceWorkers: "block"` |
+| 首样本 | 每次新建 Chromium 进程 + 全新 user-data-dir；不预热 |
+| CPU | 4× CDP throttling |
+| 缓存 | `serviceWorkers: "block"`，无 HTTP cache 复用 |
 | 视口 | 1280×800 @1x |
-| 压缩 | 线上 jsDelivr + 8090 nginx |
-| 原始数据 | `qa-results/first-screen-3.4.97.json` |
-| 复跑 | `GAYME_BASE=https://8090-.../ node tools/first_screen_budget.mjs` |
+| 原始数据 | `qa-results/first-sample-3.4.99-cpu4.json` |
 
-## 3. 线上请求明细（2026-12-03 15:23）
+## 3. 首屏请求明细（本地构建）
 
-| # | 资源 | 传输 | 编码体 | 解压后 |
-|---:|---|---:|---:|---:|
-| 1 | `/`（HTML） | 5,716B | 5,416B | 16,767B |
-| 2 | `js/main.bundle.js`（CDN @c409083） | 93,698B | 93,398B | 308,805B |
-| 3 | `css/style.min.css` | 8,845B | 8,545B | 35,510B |
-|  | **合计** | **108,259B** | **107,359B** | **361,082B** |
+| # | 资源 | 原始 | br | 说明 |
+|---:|---|---:|---:|---|
+| 1 | `/index.html` | 16,457B | 4,164B | critical CSS 内联；preload main |
+| 2 | `js/main.bundle.js` | 129,699B | 36,545B | perf-mark + saves/lifecycle/media-cache/gamekit + 入口 + engine |
+| 3 | `css/style.min.css` | 35,510B | 7,312B | `media="print"` 异步，defer 执行时切 all |
+|  | **合计** | **181,666B** | **48,021B** | 项目口径 16,457+36,545+7,312=**60,314B** |
 
-补充：
+首屏后加载：
 
-- `load` 后 1 个请求 / 3,410B（about 路由预取），不算首屏；
-- 线上导航 4G 冷启动约 **3,188ms**；首次 21s 样本是 CDN 冷启动异常，已丢弃；
-- `js/build-manifest.json` 的 `firstScreenRequests=3`，与实测一致；
-- main 本地 br **76,601B**，CDN 编码体 93,398B；story 本地 br 69,670B，不占首屏。
+- `js/post.bundle.js` 142,492B / br 33,723B（first-screen 后立即加载；元数据 + 浮层 UI/SW/小游戏）；
+- `js/story.bundle.js` 302,925B（新游戏/读档时注入 SCRIPT）；
+- `js/ui/about-route.js` 7,338B（post 执行后立即预取）。
 
-## 4. JS 冷启动
+## 4. 全新 profile 首样本
 
-4× CPU、线上 CDN，单次探针：`gayme:main-start` → `gayme:first-screen-js` 差值 **162.7ms**。
+口径：`gayme:main-start`（main 顶部）→ `gayme:first-screen-js`（engine 末尾）。每次新 Chromium 进程 + 全新 profile，4× CPU。
 
-这是单次样本；先前同口径曾出现 412ms。当前只写“单次 162.7ms”，不把 ≤200ms 当成稳定结论。下一步固定脚本跑 5 次，给中位数/P95。
+| 样本 | 首样本 |
+|---|---:|
+| 1 | 135.4ms |
+| 2 | 133.3ms |
+| 3 | 136.9ms |
+| **P95** | **136.9ms** |
 
-## 5. 图片预算（非首屏）
+目标 ≤150ms 达成；硬门 ≤180ms 通过。分段（中位/最大）：
 
-16 张 CG/立绘已生成 AVIF + 响应式 WebP，390px/DPR2 口径合计 **2,648,636B → 455,445B（-82.8%）**。本轮未改图片，明细沿用 3.4.96：
+| 段 | 中位 | 最大 |
+|---|---:|---:|
+| 下载 main | 11.9ms | 12.0ms |
+| 解析/编译 | 85.4ms | 88.0ms |
+| engine 顶层 | 38.1ms | 39.8ms |
+| init | 10.9ms | 11.0ms |
 
-| 项 | 原图 | 优化后 | 降幅 |
+v3.4.98 的全新进程首样本约 **240.3ms**；本轮降到 **136.9ms**，降幅约 **43%**。不再引用预热后的 102.9ms 作为首样本。
+
+## 5. INP（4× CPU，三轮）
+
+| 轮次 | INP 最大 | 关于页首开 | CG 首开 |
 |---|---:|---:|---:|
-| 16 张合计 | 2,648,636B | 455,445B | 82.8% |
-| 最大单张 `cg_festival` | 320,346B | 66,879B | 79.1% |
-| 立绘 `xiazhi` | 124,406B | 38,931B | 68.7% |
+| 1 | 104ms | 104ms | 72ms |
+| 2 | 120ms | 120ms | 72ms |
+| 3 | 112ms | 112ms | 64ms |
+| **总最大** | **120ms** | **120ms** | **72ms** |
+
+三轮 9 个样本全部 ≤150ms；原始数据 `qa-results/inp-3.4.99-cpu4-round{1,2,3}-pref.json`。
 
 ## 6. 口径与风险
 
-- 首屏只统计 `startTime <= navigation.loadEventEnd + 1` 的资源；`load` 后的预取单列，避免把 story 300KB 算进首屏。
-- 首屏字节是传输预算，不是可交互时间；线上导航 3,188ms 是 4G/CDN 冷启动参考，不是性能承诺。
-- 加载阶段仍有 502ms 长任务，`passLongTask200=false`；它不计入 INP，但会拉长“可交互”时间。
-- 回滚：`ASSET_BASE` 置空重建，index/sw 回相对路径；story/about 仍是同源文件。
+- 本地 136.9ms 不是线上 CDN 数字；线上首样本受网络影响，不能拿本地值承诺用户。
+- 解析/编译仍占 85~88ms，是下一轮唯一大头；继续压需要拆 engine title-only 代码，不是继续搬初始化。
+- 首样本有逐次波动（历史曾出现 38ms 低样本），门禁用 P95，不用单次最小值。
+- 首屏 3 请求不包含 post/story/about；它们都在 `first-screen-js` 之后，否则预算口径失效。

@@ -42,16 +42,22 @@ if ASSET_BASE:
     ASSET_BASE += "/"
 
 VENDOR = [
+    "js/perf-mark.js",
     "js/saves.js",
     "js/lifecycle.js",
-    "js/minigames.js",
-    "js/game-help.js",
     "js/media-cache.js",
     "js/gamekit.js",
-    "js/ui/panels.js",
+]
+# v3.4.99：首屏关键路径只留标题页/引擎本身；浮层 UI、SW 注册、小游戏与玩法说明
+# 在 first-screen-js 之后异步加载，不参与首样本解析/编译。
+POST_VENDOR = [
     "js/sw-register.js",
+    "js/minigames.js",
+    "js/game-help.js",
+    "js/ui/panels.js",
 ]
 MAIN_CHUNK = "js/main.bundle.js"
+POST_CHUNK = "js/post.bundle.js"
 STORY_CHUNK = "js/story.bundle.js"
 GAME_CHUNKS = [
     "afterword", "senses", "craft", "nature",
@@ -124,10 +130,20 @@ def split_script():
     lazy = read_source("js/games/lazy-loader.js")
     engine = read_source("js/engine.js")
 
-    # main：元数据 + 空 SCRIPT 占位 + 注入器 + 入口函数 + lazy-loader + engine。
-    core = (
+    # v3.4.99：角色/立绘 SVG/图鉴/关键词/朋友圈元数据（约 73KB 源）也移出 main，
+    # 和 post 一起在 first-screen 后加载；标题页只留入口函数与 engine。
+    meta = (
         prefix
-        + "\nlet SCRIPT = Object.create(null);\n"
+        + "\n/* v3.4.99：元数据在 post 独立执行，engine 通过 window 读取 */\n"
+        + "window.CHARACTERS = CHARACTERS;\n"
+        + "window.PORTRAITS = PORTRAITS;\n"
+        + "window.KEYWORDS = KEYWORDS;\n"
+        + "window.CGS = CGS;\n"
+        + "window.MOMENTS = MOMENTS;\n"
+    )
+    # main：空 SCRIPT 占位 + 注入器 + 入口函数 + lazy-loader + engine。
+    core = (
+        "let SCRIPT = Object.create(null);\n"
         + "window.__setSakuraScript = function (data) {\n"
         + "  SCRIPT = data;\n"
         + "  window.SCRIPT = data;\n"
@@ -135,7 +151,7 @@ def split_script():
         + suffix
     )
     combined = (
-        "/* main 不含剧本数据；SCRIPT 由 js/story.bundle.js 进入游戏时注入 */\n"
+        "/* main 不含剧本/元数据；SCRIPT 由 story，元数据由 post 进入游戏时注入 */\n"
         + core + "\n" + lazy + "\n" + engine
     )
     story_source = (
@@ -149,9 +165,10 @@ def split_script():
     )
     return (
         combined,
+        meta,
         story_source,
-        [f"{rel}（角色/图鉴/关键词等元数据 + 入口函数）", "js/games/lazy-loader.js", "js/engine.js"],
-        [rel, "js/games/lazy-loader.js", "js/engine.js"],
+        [f"{rel}（入口函数）", "js/games/lazy-loader.js", "js/engine.js"],
+        ["js/games/lazy-loader.js", "js/engine.js"],
     )
 
 
@@ -191,7 +208,7 @@ def update_sw(urls):
 
 
 def main():
-    app_source, story_source, app_sources, app_source_files = split_script()
+    app_source, meta_source, story_source, app_sources, app_source_files = split_script()
     main_source = (
         "/* js/main.bundle.js · 由 tools/build_bundles.py 生成；v"
         + VERSION + "；勿手改 */\n"
@@ -207,13 +224,21 @@ def main():
     raw, br, _ = minify_to(main_source, MAIN_CHUNK)
     if br > MAIN_BR_LIMIT:
         raise SystemExit(f"{MAIN_CHUNK} br 超限：{br} > {MAIN_BR_LIMIT}")
+    post_source = (
+        "/* js/post.bundle.js · 首屏后加载的元数据 / 浮层 UI / SW / 小游戏（v"
+        + VERSION + "）；由 build_bundles.py 生成，勿手改 */\n"
+        + meta_source
+        + "\n;\n".join(read_source(s) for s in POST_VENDOR)
+    )
+    post_raw, post_br, _ = minify_to(post_source, POST_CHUNK)
     story_raw, story_br, _ = minify_to(story_source, STORY_CHUNK)
     if story_br > 100 * 1024:
         raise SystemExit(f"{STORY_CHUNK} br 超限：{story_br} > 100KB")
     main_url = asset_url(MAIN_CHUNK)
     story_url = asset_url(STORY_CHUNK)
     route_url = asset_url("js/ui/about-route.js")
-    all_urls = [main_url, story_url, route_url]
+    post_url = asset_url(POST_CHUNK)
+    all_urls = [main_url, post_url, story_url, route_url]
     # style.css 只作源码；发布物用 esbuild 压缩后的 style.min.css，省首屏 CSS 字节。
     css_out = ROOT / "css/style.min.css"
     subprocess.run(
@@ -265,7 +290,7 @@ def main():
         "maxParallel": MAX_PARALLEL,
         "firstScreenRequests": 3,  # HTML + main bundle + 异步 style.css；剧本/字体非首屏
         "assetBase": ASSET_BASE or None,
-        "note": "HTML + 1 个 main bundle + 异步 style.css；剧本数据 story.bundle.js 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
+        "note": "HTML + 1 个 main bundle + 异步 style.css；浮层 UI/SW/小游戏在 first-screen-js 后由 post.bundle.js 异步加载；剧本 story 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
         "bundles": {
             "app": [{
                 "file": MAIN_CHUNK,
@@ -274,6 +299,14 @@ def main():
                 "sourceFiles": app_source_files + VENDOR,
                 "bytes": raw,
                 "brBytes": br,
+            }],
+            "post": [{
+                "file": POST_CHUNK,
+                "url": post_url,
+                "sources": ["js/script.js（角色/立绘/图鉴/关键词/朋友圈元数据）"] + [f"vendor:{s}" for s in POST_VENDOR],
+                "sourceFiles": ["js/script.js"] + POST_VENDOR,
+                "bytes": post_raw,
+                "brBytes": post_br,
             }],
             "story": [{
                 "file": STORY_CHUNK,
@@ -297,7 +330,7 @@ def main():
 
     print(
         f"构建完成 v{VERSION}：{MAIN_CHUNK} br={br}；"
-        + f"首屏关键请求 3（HTML + main + style.css，字体非首屏）；maxParallel={MAX_PARALLEL}")
+        + f"首屏关键请求 3（HTML + main + style.css）；post br={post_br} 首屏后加载；maxParallel={MAX_PARALLEL}")
     print(f"assetBase={ASSET_BASE or '(relative)'}")
 
 

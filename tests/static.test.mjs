@@ -15,6 +15,7 @@ const script = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf
 const minigames = fs.readFileSync(new URL("../js/minigames.js", import.meta.url), "utf8");
 const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
 const swRegister = fs.readFileSync(new URL("../js/sw-register.js", import.meta.url), "utf8");
+const perfMark = fs.readFileSync(new URL("../js/perf-mark.js", import.meta.url), "utf8");
 const coldTool = fs.readFileSync(new URL("../tools/cold-connection.mjs", import.meta.url), "utf8");
 const saves = fs.readFileSync(new URL("../js/saves.js", import.meta.url), "utf8");
 const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
@@ -79,10 +80,10 @@ test("版本和静态资源一致", () => {
   assert.match(html, new RegExp(`v${version.replaceAll(".", "\\.")}`));
   assert.match(engine, new RegExp(`v${version.replaceAll(".", "\\.")}`));
   assert.equal(packageJson.version, version);
-  // v3.4.88：首屏分段 mark 必须留在 app 内（只写 performance timeline，不接第三方）
-  assert.match(swRegister, /performance\.mark\("gayme:" \+ name\)/);
-  assert.match(swRegister, /"first-image"/);
-  assert.match(swRegister, /"story-first-image"/);
+  // v3.4.99：计时器前移到 main 的 perf-mark.js（只写 performance timeline，不接第三方）
+  assert.match(perfMark, /performance\.mark\("gayme:" \+ name\)/);
+  assert.match(perfMark, /"first-image"/);
+  assert.match(perfMark, /"story-first-image"/);
   assert.match(engine, /__gaymeMark\?\.\("first-screen-js"\)/);
   assert.match(engine, /"interactive"/);
   assert.match(engine, /story-first-image/);
