@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-  <meta name="gayme-version" content="3.5.10">
+  <meta name="gayme-version" content="3.5.11">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>樱时信笺 · Sakura Letters</title>
 <!-- v3.4.48 CSP：内联脚本已全部外置（sw-register.js）；v3.4.85 静态 JS 切 jsDelivr，script/connect 放行该源。
@@ -16,6 +16,24 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
+/* v3.5.11：首帧只让标题页参与布局。完整 style.min.css 是 media="print" 异步加载的，
+   在它切回 all 之前，内联 critical CSS 必须自己兜住 .hidden 与未进入游戏的顶栏，
+   否则对话框/选项/浮层/结局层/14 个顶栏按钮都会先按 display:block 排一遍。 */
+.hidden{display:none!important}
+#top-bar:not(.show){display:none}
+/* v3.5.11：把完整 style.min.css 里会影响标题布局的基础规则镜像到 critical CSS，
+   避免异步 CSS 从 media=print 切回 all 时整页重排。 */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+#game{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#000}
+.screen{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center}
+/* v3.5.11：标题页不渲染被不透明标题渐变遮住的游戏态层。 */
+body.title-mode #bg-layer,
+body.title-mode #bg-overlay,
+body.title-mode #char-layer,
+body.title-mode #clue-layer,
+body.title-mode #day-bar,
+body.title-mode #heart-bar{display:none}
 /* 首屏加载反馈：脚本/CSS 到位前先给可感知画面，避免长时间白屏 */
 #boot-screen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(80% 60% at 50% 40%,#4a3458,#241e38 70%,#1a1428);color:#fff;font-family:"Songti SC","Noto Serif SC",serif;transition:opacity .25s ease}
 #boot-screen.is-done{opacity:0;pointer-events:none}
@@ -37,6 +55,12 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 .title-menu{display:flex;flex-direction:column;gap:12px;align-items:center}
 .title-menu button{width:280px;padding:14px 28px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,200,220,0.3);border-radius:30px;color:#fff;font-size:17px;font-family:inherit;letter-spacing:4px;cursor:pointer}
 .title-version{position:absolute;bottom:16px;right:20px;font-size:11px;color:rgba(255,255,255,0.62);letter-spacing:2px}
+@media (max-width:768px){
+  .title-main{margin-bottom:22px}
+  .title-menu{gap:8px}
+  .title-menu button{width:min(280px,78vw);padding:10px 20px;min-height:44px}
+  .title-version{position:static;margin-top:10px}
+}
 </style>
 <!-- v3.4.97 首屏预算：critical CSS 内联，完整 style.min.css 异步，JS 只保留单 main 包。
      相对同源 preconnect；字体走 font-display:swap，并由 SW activate 后预热，不阻塞首屏。 -->
@@ -44,7 +68,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="dns-prefetch" href="/">
 <!-- build:preload:start -->
-<link rel="preload" href="js/main.bundle.js?v=3.5.10-10d411a1" as="script" crossorigin="anonymous" fetchpriority="high">
+<link rel="preload" href="js/main.bundle.js?v=3.5.11-0c86466f" as="script" crossorigin="anonymous" fetchpriority="high">
 <!-- build:preload:end -->
 <meta name="gayme-max-parallel" content="4">
 <meta name="theme-color" content="#241e38">
@@ -97,12 +121,12 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/og-cover.jpg">
 <!-- build:css:start -->
-<link rel="preload" href="css/style.min.css?v=3.5.10-10d411a1" as="style">
-<link rel="stylesheet" href="css/style.min.css?v=3.5.10-10d411a1" media="print" data-async-css>
-<noscript><link rel="stylesheet" href="css/style.min.css?v=3.5.10-10d411a1"></noscript>
+<link rel="preload" href="css/style.min.css?v=3.5.11-0c86466f" as="style">
+<link rel="stylesheet" href="css/style.min.css?v=3.5.11-0c86466f" media="print" data-async-css>
+<noscript><link rel="stylesheet" href="css/style.min.css?v=3.5.11-0c86466f"></noscript>
 <!-- build:css:end -->
 </head>
-<body>
+<body class="title-mode">
 <div id="boot-screen" role="status" aria-live="polite">
   <div class="boot-title">樱时信笺</div>
   <div class="boot-bar"><i></i></div>
@@ -177,10 +201,11 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
       <button data-action="afterword" class="hidden">樱海后日谈</button>
       <button data-action="about">关于</button>
     </div>
-    <div class="title-version">v3.5.10 · Demo</div>
+    <div class="title-version">v3.5.11 · Demo</div>
   </div>
 
-  <!-- 通用菜单浮层（存档/读档/设置/历史/图鉴/CG/关键词/流程图） -->
+  <!-- v3.5.11：通用菜单浮层不参与首帧 DOM/布局；首次打开时再从数据块克隆。 -->
+  <script type="text/html" id="tpl-overlay">
   <div id="overlay" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
     <div class="overlay-panel">
       <div class="overlay-header">
@@ -190,6 +215,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
       <div id="overlay-body" class="overlay-body" tabindex="-1"></div>
     </div>
   </div>
+  </script>
 
   <!-- 结局画面 -->
   <div id="ending-screen" class="screen hidden" role="region" aria-labelledby="ending-title">
@@ -207,7 +233,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 </div>
 
 <!-- build:scripts:start -->
-<script defer src="js/main.bundle.js?v=3.5.10-10d411a1" crossorigin="anonymous"></script>
+<script defer src="js/main.bundle.js?v=3.5.11-0c86466f" crossorigin="anonymous"></script>
 <!-- build:scripts:end -->
 </body>
 </html>

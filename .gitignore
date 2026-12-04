@@ -71,3 +71,7 @@ server/*.pid
 
 # v3.5.6 字体/首帧临时诊断脚本（仅本地测量，不入库）
 /tools/measure_back_font_*.mjs
+
+# v3.5.11 首屏临时诊断脚本与本地 soak 结果（仅本地测量，不入库）
+/tools/tmp-*.mjs
+/qa-results/soak-*.json

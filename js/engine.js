@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.11：首屏压缩点 #1——critical CSS 补 .hidden/基础布局并隐藏未显示顶栏；标题页
+            不渲染游戏态背景/装饰层；通用浮层移出首帧 DOM，首次打开时再克隆；粒子延后到
+            标题可交互后启动。只压布局/样式，不改启动脚本解析与其他压缩点。
    v3.5.10：stopBgm 不再无条件 ensureBgmTracks()——只在 bgmTracks 已存在时遍历释放；
             BGM 关闭时不再创建 5 个 audio 元素，播放/切歌行为不变。
    v3.5.9：关于页 toggle 委托改挂浮层生命周期——SakuraAbout.dispose() 在关闭/切走时
@@ -415,10 +418,11 @@
   window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.10";
+  const GAME_VERSION = "3.5.11";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.11", note: "首屏压缩点 #1：critical CSS 兜住 .hidden/基础布局与未显示顶栏，标题页不渲染游戏态背景层；通用浮层移出首帧 DOM，首次打开才克隆；标题粒子延到可交互后" },
     { ver: "3.5.10", note: "stopBgm 只在 bgmTracks 已存在时遍历释放；BGM 关闭不再创建 5 个 audio，播放/切歌行为不变" },
     { ver: "3.5.9", note: "关于页 toggle 委托改挂浮层生命周期：关闭/切走时 SakuraAbout.dispose() 显式 removeEventListener，连开 5 次「关于」后 listener 回到基线" },
     { ver: "3.5.8", note: "关于页 changelog 改为 #overlay-body 捕获委托，每个 body 只注册一次；details 重建不再累加 toggle listener" },
@@ -536,9 +540,10 @@
     clickHint:   document.getElementById("click-hint"),
     choices:     document.getElementById("choices"),
     titleScreen: document.getElementById("title-screen"),
-    overlay:     document.getElementById("overlay"),
-    overlayTitle:document.getElementById("overlay-title"),
-    overlayBody: document.getElementById("overlay-body"),
+    // v3.5.11：浮层节点在 text/html 数据块里，首次打开时由 ensureOverlay() 克隆。
+    overlay:     null,
+    overlayTitle:null,
+    overlayBody: null,
     endingScreen:document.getElementById("ending-screen"),
     endingType:  document.getElementById("ending-type"),
     endingTitle: document.getElementById("ending-title"),
@@ -1541,6 +1546,7 @@
     state.currentNode = null;
     state.currentBg = null;
     state.inGame = true;
+    document.body.classList.remove("title-mode");
     state.autoMode = false;
     state.skipMode = false;
     el.titleScreen.classList.add("hidden");
@@ -1647,6 +1653,7 @@
     state.currentNode = null;
     state.currentBg = null;
     state.inGame = true;
+    document.body.classList.remove("title-mode");
     state.autoMode = false;
     state.skipMode = false;
     el.titleScreen.classList.add("hidden");
@@ -1759,6 +1766,7 @@
     state.loopCount = Number.isFinite(data.loopCount) ? data.loopCount : Saves.getFlag("loopCount", 0);
     state.playCount = Number.isFinite(data.playCount) ? data.playCount : Saves.getFlag("playCount", 0);
     state.inGame = true;
+    document.body.classList.remove("title-mode");
     state.autoMode = false;
     state.skipMode = false;
     el.titleScreen.classList.add("hidden");
@@ -1828,7 +1836,48 @@
 
   let overlayMode = null;
   let overlayReturnFocus = null;
+  // v3.5.11：首帧不解析/布局通用浮层；首次打开时才把 template 克隆进文档。
+  function ensureOverlay() {
+    if (el.overlay) return true;
+    const tpl = document.getElementById("tpl-overlay");
+    if (!tpl) return false;
+    // v3.5.11：用 text/html 数据块保存浮层，避免首帧把 80+ 个节点建成 DOM。
+    const holder = document.createElement("div");
+    holder.innerHTML = tpl.textContent || "";
+    const node = holder.firstElementChild;
+    if (!node) return false;
+    tpl.parentNode.insertBefore(node, tpl.nextSibling);
+    el.overlay = document.getElementById("overlay");
+    el.overlayTitle = document.getElementById("overlay-title");
+    el.overlayBody = document.getElementById("overlay-body");
+    if (!el.overlay) return false;
+    const closeBtn = el.overlay.querySelector(".overlay-close");
+    if (closeBtn) closeBtn.onclick = closeOverlay;
+    el.overlay.addEventListener("click", (e) => { if (e.target === el.overlay) closeOverlay(); });
+    bindOverlayKeys();
+    return true;
+  }
+  function bindOverlayKeys() {
+    if (!el.overlay || el.overlay.dataset.keysBound === "1") return;
+    el.overlay.dataset.keysBound = "1";
+    el.overlay.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const focusables = Array.from(
+        el.overlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+      ).filter((node) => !node.disabled && node.offsetParent !== null);
+      if (!focusables.length) { e.preventDefault(); el.overlayBody.focus(); return; }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey) {
+        if (active === first || !el.overlay.contains(active)) { e.preventDefault(); last.focus(); }
+      } else if (active === last || !el.overlay.contains(active)) {
+        e.preventDefault(); first.focus();
+      }
+    });
+  }
   function openOverlay(type) {
+    if (!ensureOverlay()) { flashHint("界面模块未就绪，请稍后再试"); return; }
     if (!panels) {
       loadPostBundle()
         .then(() => {
@@ -1881,6 +1930,7 @@
     };
   }
   function closeOverlay() {
+    if (!el.overlay) return;
     // v3.5.7：CG 图鉴的 IntersectionObserver 持有旧 grid/sentinel 闭包；关闭时主动断开。
     if (overlayMode === "cg" && panels) panels.disposeCgGallery?.();
     // v3.5.9：关于页的 toggle 委托挂在 #overlay-body 上，关闭时显式 removeEventListener。
@@ -1898,22 +1948,6 @@
       target?.focus?.();
     }
   }
-  // v3.3.6：浮层焦点陷阱——Tab / Shift+Tab 在浮层内循环，焦点不再逃逸到背后的顶栏与标题按钮
-  el.overlay.addEventListener("keydown", (e) => {
-    if (e.key !== "Tab") return;
-    const focusables = Array.from(
-      el.overlay.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
-    ).filter((node) => !node.disabled && node.offsetParent !== null);
-    if (!focusables.length) { e.preventDefault(); el.overlayBody.focus(); return; }
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = document.activeElement;
-    if (e.shiftKey) {
-      if (active === first || !el.overlay.contains(active)) { e.preventDefault(); last.focus(); }
-    } else if (active === last || !el.overlay.contains(active)) {
-      e.preventDefault(); first.focus();
-    }
-  });
 
   // v3.3.13：从本地 JSON 文件导入到指定槽位
   function importSlotFromFile(slot, mode) {
@@ -2438,6 +2472,7 @@
     if (el.clueLayer) el.clueLayer.innerHTML = "";
     el.titleScreen.classList.remove("hidden");
     el.endingScreen.classList.add("hidden");
+    document.body.classList.add("title-mode");
     el.dialogBox.classList.add("hidden");
     el.choices.classList.add("hidden");
     el.topBar.classList.remove("show");
@@ -3052,8 +3087,6 @@
     flashHint(state.skipMode ? "快进 开" : "快进 关");
   };
 
-  document.querySelector(".overlay-close").onclick = closeOverlay;
-  el.overlay.addEventListener("click", (e) => { if (e.target === el.overlay) closeOverlay(); });
 
   // 标题画面按钮
   el.titleScreen.querySelectorAll("button[data-action]").forEach((btn) => {
@@ -3089,6 +3122,7 @@
           return;
         }
         state.inGame = true;
+        document.body.classList.remove("title-mode");
         el.titleScreen.classList.add("hidden");
         el.dialogBox.classList.remove("hidden");
         el.topBar.classList.add("show");
@@ -3128,7 +3162,7 @@
 
   // 快捷键
   document.addEventListener("keydown", (e) => {
-    if (el.overlay.classList.contains("hidden") === false) {
+    if (el.overlay && el.overlay.classList.contains("hidden") === false) {
       if (e.key === "Escape") closeOverlay();
       return;
     }
@@ -3505,9 +3539,17 @@
   loadPostBundle();
   // v3.4.99：标题页的粒子效果和剧本预取也移出首样本；粒子晚一帧出现，肉眼无感。
   requestAnimationFrame(() => {
-    updateParticles("cherry_full");
     prefetchStory();
   });
+  // v3.5.11：标题粒子是装饰层，等标题真正可交互后再启动；避免首帧建 Canvas/跑粒子。
+  let titleDecorStarted = false;
+  function startTitleDecor() {
+    if (titleDecorStarted) return;
+    titleDecorStarted = true;
+    const run = () => updateParticles("cherry_full");
+    if (window.requestIdleCallback) window.requestIdleCallback(run, { timeout: 800 });
+    else window.setTimeout(run, 120);
+  }
   // v3.4.98：首屏标记后 15s 再探测 GPU；探测结果只影响后续低配降级。
   // 不在 1-2s 的 idle 里做——WebGL 首次建上下文 + 600ms 采帧会与标题页
   // 首轮点击/e2e 交互抢主线程。
@@ -3520,6 +3562,7 @@
       && !!start && start.getBoundingClientRect().width > 0;
     if (ready) {
       window.__gaymeMark?.("interactive");
+      startTitleDecor();
       return;
     }
     if (interactiveProbe++ < 120) requestAnimationFrame(markInteractive);

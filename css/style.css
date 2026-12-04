@@ -45,6 +45,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 /* ============ 背景层 ============ */
+body.title-mode #bg-layer,
+body.title-mode #bg-overlay,
+body.title-mode #char-layer,
+body.title-mode #clue-layer,
+body.title-mode #day-bar,
+body.title-mode #heart-bar { display: none; }
 #bg-layer {
   position: absolute;
   inset: 0;
@@ -374,6 +380,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 }
 
 /* ============ 顶部菜单条 ============ */
+#top-bar:not(.show) { display: none; }
 #top-bar {
   position: absolute;
   top: env(safe-area-inset-top);
@@ -643,7 +650,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   font-family: inherit;
   letter-spacing: 4px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
 }
 .title-menu button:hover {
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(180,80,160,0.6));
