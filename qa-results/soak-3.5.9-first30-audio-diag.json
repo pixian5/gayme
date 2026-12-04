@@ -104,5 +104,11 @@
       "onceAdded": 9,
       "activeObservers": 0
     }
-  ]
+  ],
+  "heapBreakdown": {
+    "codeMB": 0.46,
+    "stringMB": 0.4,
+    "nativeMB": 0.59,
+    "note": "首次 post bundle / about-CG UI / CSS/字体 / UA 媒体解析；与 detached 32 不是同一批对象"
+  }
 }
