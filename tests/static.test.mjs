@@ -11,6 +11,7 @@ const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
 const fontsCore = fs.readFileSync(new URL("../css/fonts-core.css", import.meta.url), "utf8");
 const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+const engineTitle = fs.readFileSync(new URL("../js/engine-title.js", import.meta.url), "utf8");
 const script = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8");
 const minigames = fs.readFileSync(new URL("../js/minigames.js", import.meta.url), "utf8");
 const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
@@ -96,12 +97,12 @@ test("版本和静态资源一致", () => {
   assert.match(perfMark, /performance\.mark\("gayme:" \+ name\)/);
   assert.match(perfMark, /"first-image"/);
   assert.match(perfMark, /"story-first-image"/);
-  assert.match(engine, /__gaymeMark\?\.\("first-screen-js"\)/);
-  assert.match(engine, /"interactive"/);
+  assert.match(engineTitle, /__gaymeMark\?\.\("first-screen-js"\)/);
+  assert.match(engineTitle, /"interactive"/);
   assert.match(engine, /story-first-image/);
   assert.match(coldTool, /--flow/);
   assert.match(coldTool, /STORY_FLOW_NO_IMAGE/);
-  for (const asset of ["favicon.svg", "js/saves.js", "js/script.js", "js/minigames.js", "js/game-help.js", "js/gamekit.js", "js/games/lazy-loader.js", "js/games/afterword.js", "js/games/senses.js", "js/games/craft.js", "js/games/nature.js", "js/games/perception.js", "js/games/mechanism.js", "js/games/imagery.js", "js/games/direct.js", "js/ui/panels.js", "js/engine.js", "css/style.css", "css/games.css", "fonts/NotoSerifSC-Regular.woff2", "fonts/NotoSerifSC-Bold.woff2", "audio/bgm/daily.ogg", "audio/bgm/bright.ogg", "audio/bgm/sad.ogg", "audio/bgm/calm.ogg", "audio/bgm/active.ogg", "assets/cg/cg_meet_shiyu.webp", "assets/cg/cg_meet_xiazhi.webp", "assets/cg/cg_meet_sunian.webp", "assets/cg/cg_letter.webp", "assets/cg/cg_sportsmeet.webp", "assets/cg/cg_festival.webp", "assets/cg/cg_shiyu_good.webp", "assets/cg/cg_xiazhi_good.webp", "assets/cg/cg_sunian_good.webp", "assets/cg/cg_senior_shadow.webp", "assets/cg/cg_true.webp"]) {
+  for (const asset of ["favicon.svg", "js/boot-title.js", "js/title.bundle.js", "js/saves.js", "js/script.js", "js/minigames.js", "js/game-help.js", "js/gamekit.js", "js/games/lazy-loader.js", "js/games/afterword.js", "js/games/senses.js", "js/games/craft.js", "js/games/nature.js", "js/games/perception.js", "js/games/mechanism.js", "js/games/imagery.js", "js/games/direct.js", "js/ui/panels.js", "js/engine-title.js", "js/engine.js", "css/style.css", "css/games.css", "fonts/NotoSerifSC-Regular.woff2", "fonts/NotoSerifSC-Bold.woff2", "audio/bgm/daily.ogg", "audio/bgm/bright.ogg", "audio/bgm/sad.ogg", "audio/bgm/calm.ogg", "audio/bgm/active.ogg", "assets/cg/cg_meet_shiyu.webp", "assets/cg/cg_meet_xiazhi.webp", "assets/cg/cg_meet_sunian.webp", "assets/cg/cg_letter.webp", "assets/cg/cg_sportsmeet.webp", "assets/cg/cg_festival.webp", "assets/cg/cg_shiyu_good.webp", "assets/cg/cg_xiazhi_good.webp", "assets/cg/cg_sunian_good.webp", "assets/cg/cg_senior_shadow.webp", "assets/cg/cg_true.webp"]) {
     assert.equal(fs.existsSync(new URL(`../${asset}`, import.meta.url)), true, asset);
   }
 });

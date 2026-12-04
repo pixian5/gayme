@@ -41,8 +41,8 @@ test("玩法按需加载清单与首屏资源契约", () => {
   const manifest = JSON.parse(read("js/build-manifest.json"));
   assert.ok(index.includes("js/main.bundle.js?v="), "index 缺少 main bundle");
   assert.ok(
-    manifest.bundles.app.some((chunk) => chunk.sourceFiles?.includes("js/games/lazy-loader.js")),
-    "app bundle 缺少 lazy-loader",
+    manifest.bundles.engine?.some((chunk) => chunk.sourceFiles?.includes("js/games/lazy-loader.js")),
+    "engine bundle 缺少 lazy-loader",
   );
 
   // 3) 按需资源必须仍可离线：app bundle、8 个模块与 games.css/字体分片 CSS 全部在 SW 预缓存

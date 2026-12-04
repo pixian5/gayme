@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-  <meta name="gayme-version" content="3.5.12">
+  <meta name="gayme-version" content="3.5.13">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>樱时信笺 · Sakura Letters</title>
 <!-- v3.4.48 CSP：内联脚本已全部外置（sw-register.js）；v3.4.85 静态 JS 切 jsDelivr，script/connect 放行该源。
@@ -28,6 +28,8 @@ html,body{width:100%;height:100%;overflow:hidden}
 #game{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#000}
 .screen{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center}
 /* v3.5.11：标题页不渲染被不透明标题渐变遮住的游戏态层。 */
+body.booting #game{display:none}
+body.booting #title-screen{display:none}
 body.title-mode #bg-layer,
 body.title-mode #bg-overlay,
 body.title-mode #char-layer,
@@ -47,7 +49,7 @@ body.title-mode #heart-bar{display:none}
    标题页按此内联样式渲染（与 style.css 同值），不再出现"按钮竖条/大标题消失"的裸奔帧。
    style.css 到位后同名规则以完整版接管（含 hover/动画/响应式）。 */
 body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",serif;background:#000;color:#fff;user-select:none;-webkit-user-select:none}
-#title-screen{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:100vh;background:radial-gradient(80% 60% at 50% 40%,rgba(255,200,220,0.3),transparent 70%),linear-gradient(180deg,#3a2a48 0%,#5a3a5a 50%,#2a1a38 100%)}
+#title-screen{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:100vh;background:radial-gradient(80% 60% at 50% 40%,rgba(255,200,220,0.3),transparent 70%),linear-gradient(180deg,#3a2a48 0%,#5a3a5a 50%,#2a1a38 100%);contain:layout paint;text-rendering:optimizeSpeed;font-kerning:none}
 .title-main{text-align:center;margin-bottom:50px}
 .title-cn{font-size:84px;letter-spacing:24px;font-weight:300;background:linear-gradient(180deg,#ffe8f0,#ffb8c8 50%,#d87090);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
 .title-en{font-size:13px;letter-spacing:6px;color:rgba(255,225,238,0.75);margin-bottom:16px}
@@ -68,7 +70,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
 <link rel="dns-prefetch" href="/">
 <!-- build:preload:start -->
-<link rel="preload" href="js/main.bundle.js?v=3.5.12-5781ce00" as="script" crossorigin="anonymous" fetchpriority="high">
+<link rel="preload" href="js/main.bundle.js?v=3.5.13-4bfcbcf7" as="script" crossorigin="anonymous" fetchpriority="high">
 <!-- build:preload:end -->
 <meta name="gayme-max-parallel" content="4">
 <meta name="theme-color" content="#241e38">
@@ -121,12 +123,12 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/og-cover.jpg">
 <!-- build:css:start -->
-<link rel="preload" href="css/style.min.css?v=3.5.12-5781ce00" as="style">
-<link rel="stylesheet" href="css/style.min.css?v=3.5.12-5781ce00" media="print" data-async-css>
-<noscript><link rel="stylesheet" href="css/style.min.css?v=3.5.12-5781ce00"></noscript>
+<link rel="preload" href="css/style.min.css?v=3.5.13-4bfcbcf7" as="style">
+<link rel="stylesheet" href="css/style.min.css?v=3.5.13-4bfcbcf7" media="print" data-async-css>
+<noscript><link rel="stylesheet" href="css/style.min.css?v=3.5.13-4bfcbcf7"></noscript>
 <!-- build:css:end -->
 </head>
-<body class="title-mode">
+<body class="title-mode booting">
 <div id="boot-screen" role="status" aria-live="polite">
   <div class="boot-title">樱时信笺</div>
   <div class="boot-bar"><i></i></div>
@@ -201,7 +203,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
       <button data-action="afterword" class="hidden">樱海后日谈</button>
       <button data-action="about">关于</button>
     </div>
-    <div class="title-version">v3.5.12 · Demo</div>
+    <div class="title-version">v3.5.13 · Demo</div>
   </div>
 
   <!-- v3.5.11：通用菜单浮层不参与首帧 DOM/布局；首次打开时再从数据块克隆。 -->
@@ -233,7 +235,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 </div>
 
 <!-- build:scripts:start -->
-<script defer src="js/main.bundle.js?v=3.5.12-5781ce00" crossorigin="anonymous"></script>
+<script defer src="js/main.bundle.js?v=3.5.13-4bfcbcf7" crossorigin="anonymous"></script>
 <!-- build:scripts:end -->
 </body>
 </html>

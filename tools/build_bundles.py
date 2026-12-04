@@ -43,8 +43,13 @@ if ASSET_BASE:
 
 VENDOR = [
     "js/perf-mark.js",
+    "js/boot-title.js",
+]
+# v3.5.13：标题页完整逻辑单独成包，首屏只留 boot-title 引导；
+# 标题模块在 first-screen-js 之后加载，避免主包解析标题壳/设置/入口动作。
+TITLE_VENDOR = [
     "js/saves-title.js",
-    "js/gamekit.js",
+    "js/engine-title.js",
 ]
 # v3.4.99：首屏关键路径只留标题页/引擎本身；浮层 UI、SW 注册、小游戏与玩法说明
 # 在 first-screen-js 之后异步加载，不参与首样本解析/编译。
@@ -56,9 +61,17 @@ POST_VENDOR = [
     "js/minigames.js",
     "js/game-help.js",
     "js/ui/panels.js",
+    "js/gamekit.js",
+]
+# v3.5.13：完整引擎单独成包，标题可交互后（load + 900ms）或首次点击才加载。
+ENGINE_VENDOR = [
+    "js/games/lazy-loader.js",
+    "js/engine.js",
 ]
 MAIN_CHUNK = "js/main.bundle.js"
 POST_CHUNK = "js/post.bundle.js"
+TITLE_CHUNK = "js/title.bundle.js"
+ENGINE_CHUNK = "js/engine.bundle.js"
 STORY_CHUNK = "js/story.bundle.js"
 GAME_CHUNKS = [
     "afterword", "senses", "craft", "nature",
@@ -150,9 +163,10 @@ def split_script():
         + "};\n"
         + suffix
     )
+    # v3.5.13：main 只留 SCRIPT 占位/入口函数；lazy-loader 与 engine 在 engine.bundle。
     combined = (
         "/* main 不含剧本/元数据；SCRIPT 由 story，元数据由 post 进入游戏时注入 */\n"
-        + core + "\n" + lazy + "\n" + engine
+        + core
     )
     story_source = (
         "/* js/story.bundle.js · 剧本数据包（v"
@@ -167,8 +181,8 @@ def split_script():
         combined,
         meta,
         story_source,
-        [f"{rel}（入口函数）", "js/games/lazy-loader.js", "js/engine.js"],
-        ["js/games/lazy-loader.js", "js/engine.js"],
+        [f"{rel}（入口函数）"],
+        [f"{rel}（入口函数）"],
     )
 
 
@@ -224,11 +238,24 @@ def main():
     raw, br, _ = minify_to(main_source, MAIN_CHUNK)
     if br > MAIN_BR_LIMIT:
         raise SystemExit(f"{MAIN_CHUNK} br 超限：{br} > {MAIN_BR_LIMIT}")
+    title_source = (
+        "/* js/title.bundle.js · 首屏后加载的标题页逻辑（v"
+        + VERSION + "）；由 build_bundles.py 生成，勿手改 */\n"
+        + "\n;\n".join(read_source(s) for s in TITLE_VENDOR)
+    )
+    title_raw, title_br, _ = minify_to(title_source, TITLE_CHUNK)
+    engine_source = (
+        "/* js/engine.bundle.js · 标题可交互后加载的完整引擎（v"
+        + VERSION + "）；由 build_bundles.py 生成，勿手改 */\n"
+        + "\n;\n".join(read_source(s) for s in ENGINE_VENDOR)
+    )
+    engine_raw, engine_br, _ = minify_to(engine_source, ENGINE_CHUNK)
     post_source = (
         "/* js/post.bundle.js · 首屏后加载的元数据 / 浮层 UI / SW / 小游戏（v"
         + VERSION + "）；由 build_bundles.py 生成，勿手改 */\n"
         + meta_source
         + "\n;\n".join(read_source(s) for s in POST_VENDOR)
+        + "\n;window.__SAKURA_POST_READY__ = true;\n"
     )
     post_raw, post_br, _ = minify_to(post_source, POST_CHUNK)
     story_raw, story_br, _ = minify_to(story_source, STORY_CHUNK)
@@ -238,7 +265,9 @@ def main():
     story_url = asset_url(STORY_CHUNK)
     route_url = asset_url("js/ui/about-route.js")
     post_url = asset_url(POST_CHUNK)
-    all_urls = [main_url, post_url, story_url, route_url]
+    title_url = asset_url(TITLE_CHUNK)
+    engine_url = asset_url(ENGINE_CHUNK)
+    all_urls = [main_url, post_url, title_url, engine_url, story_url, route_url]
     # style.css 只作源码；发布物用 esbuild 压缩后的 style.min.css，省首屏 CSS 字节。
     css_out = ROOT / "css/style.min.css"
     subprocess.run(
@@ -290,7 +319,7 @@ def main():
         "maxParallel": MAX_PARALLEL,
         "firstScreenRequests": 3,  # HTML + main bundle + 异步 style.css；剧本/字体非首屏
         "assetBase": ASSET_BASE or None,
-        "note": "HTML + 1 个 main bundle + 异步 style.css；浮层 UI/SW/小游戏在 first-screen-js 后由 post.bundle.js 异步加载；剧本 story 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
+        "note": "HTML + 1 个 main bundle + 异步 style.css；title/post/engine 在首屏脚本边界后由 boot-title 异步加载；剧本 story 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
         "bundles": {
             "app": [{
                 "file": MAIN_CHUNK,
@@ -307,6 +336,22 @@ def main():
                 "sourceFiles": ["js/script.js"] + POST_VENDOR,
                 "bytes": post_raw,
                 "brBytes": post_br,
+            }],
+            "title": [{
+                "file": TITLE_CHUNK,
+                "url": title_url,
+                "sources": [f"vendor:{s}" for s in TITLE_VENDOR],
+                "sourceFiles": TITLE_VENDOR,
+                "bytes": title_raw,
+                "brBytes": title_br,
+            }],
+            "engine": [{
+                "file": ENGINE_CHUNK,
+                "url": engine_url,
+                "sources": [f"vendor:{s}" for s in ENGINE_VENDOR],
+                "sourceFiles": ENGINE_VENDOR,
+                "bytes": engine_raw,
+                "brBytes": engine_br,
             }],
             "story": [{
                 "file": STORY_CHUNK,
@@ -330,7 +375,7 @@ def main():
 
     print(
         f"构建完成 v{VERSION}：{MAIN_CHUNK} br={br}；"
-        + f"首屏关键请求 3（HTML + main + style.css）；post br={post_br} 首屏后加载；maxParallel={MAX_PARALLEL}")
+        + f"首屏关键请求 3（HTML + main + style.css）；title br={title_br}、post br={post_br}、engine br={engine_br} 首屏后加载；maxParallel={MAX_PARALLEL}")
     print(f"assetBase={ASSET_BASE or '(relative)'}")
 
 

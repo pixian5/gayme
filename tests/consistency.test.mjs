@@ -35,7 +35,7 @@ test("版本号在 VERSION / index.html / package.json 三处一致", () => {
   assert.equal(changelogHead[1], version, `更新日志首条 v${changelogHead[1]} 与 VERSION(${version}) 不一致——bump 后请在 GAME_CHANGELOG 追加`);
 });
 
-test("js 目录下所有源脚本都打进 main bundle，engine.js 最后加载", () => {
+test("js 源脚本按首屏/后置分包，engine 在 title 之后加载", () => {
   // v3.4.96：首屏只发 1 个 main bundle（vendor + app）；源文件不再逐个出现在 index 的 <script src>。
   // 本地相对路径与 jsDelivr 绝对路径都归一化成 js/... 再比对。
   const normalize = (src) => {
@@ -55,9 +55,13 @@ test("js 目录下所有源脚本都打进 main bundle，engine.js 最后加载"
   const manifest = JSON.parse(fs.readFileSync(new URL("../js/build-manifest.json", import.meta.url), "utf8"));
   const storyChunk = Array.isArray(manifest.bundles.story) ? manifest.bundles.story[0] : manifest.bundles.story;
   const postChunk = Array.isArray(manifest.bundles.post) ? manifest.bundles.post[0] : manifest.bundles.post;
+  const engineChunk = Array.isArray(manifest.bundles.engine) ? manifest.bundles.engine[0] : manifest.bundles.engine;
+  const titleChunk = Array.isArray(manifest.bundles.title) ? manifest.bundles.title[0] : manifest.bundles.title;
   const packagedSources = new Set([
     ...manifest.bundles.app.flatMap(chunk => chunk.sourceFiles || []),
+    ...(titleChunk ? titleChunk.sourceFiles || [] : []),
     ...(postChunk ? postChunk.sourceFiles || [] : []),
+    ...(engineChunk ? engineChunk.sourceFiles || [] : []),
     ...(storyChunk ? storyChunk.sourceFiles || [] : []),
   ]);
   // v3.4.98：账号模块从 main 移出，由 sw-register 在打开设置页时按需加载。
@@ -75,11 +79,17 @@ test("js 目录下所有源脚本都打进 main bundle，engine.js 最后加载"
     assert.ok(lazyLoader.includes(`"${file}"`), `${file} 不在 lazy-loader 清单`);
   }
   assert.ok(loaded.includes("js/main.bundle.js"), "main bundle 未在 index 加载");
-  assert.equal(loaded[loaded.length - 1], "js/main.bundle.js", "engine.js 所在 main bundle 必须最后加载");
+  assert.equal(loaded[loaded.length - 1], "js/main.bundle.js", "main bundle 必须最后同步加载");
   const appChunks = manifest.bundles.app;
   assert.deepEqual(appChunks.map(chunk => chunk.file), ["js/main.bundle.js"], "v3.4.96 只允许一个 main bundle");
-  assert.ok(appChunks[0].sourceFiles.includes("js/games/lazy-loader.js"), "main bundle 缺少 lazy-loader");
-  assert.ok(appChunks[0].sourceFiles.includes("js/engine.js"), "main bundle 必须包含 engine.js");
+  assert.ok(appChunks[0].sourceFiles.includes("js/boot-title.js"), "main bundle 缺少 boot-title 引导");
+  assert.ok(!appChunks[0].sourceFiles.includes("js/engine-title.js"), "标题完整逻辑不应回到首屏 main bundle");
+  assert.ok(!appChunks[0].sourceFiles.includes("js/engine.js"), "完整 engine 不应回到 main bundle");
+  assert.ok(titleChunk, "manifest 缺少 bundles.title");
+  assert.ok(titleChunk.sourceFiles.includes("js/engine-title.js"), "title bundle 必须包含 engine-title");
+  assert.ok(titleChunk.sourceFiles.includes("js/saves-title.js"), "title bundle 必须包含 saves-title");
+  assert.ok(engineChunk && engineChunk.sourceFiles.includes("js/engine.js"), "engine bundle 必须包含 engine.js");
+  assert.ok(engineChunk && engineChunk.sourceFiles.includes("js/games/lazy-loader.js"), "engine bundle 缺少 lazy-loader");
   assert.ok(postChunk && postChunk.sourceFiles.includes("js/sw-register.js"), "post bundle 必须包含 sw-register.js");
   for (const chunk of appChunks) {
     assert.ok(chunk.brBytes <= 180 * 1024, `${chunk.file} br 超过 180KB`);

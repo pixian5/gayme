@@ -2,6 +2,10 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.13：#2 续——首屏只留 boot-title 引导，title.bundle（saves-title +
+            engine-title）在首屏脚本边界后 load+900ms 加载，engine.bundle 再由
+            标题壳 load+900ms 或首次点击加载；title-screen 首帧由 body.booting
+            隐藏并被 boot 屏遮挡，首屏不再布局/解析标题页与游戏态。
    v3.5.12：#2 启动脚本拆分——完整存档系统移入 post.bundle，主包只留标题门面；
             生命周期/媒体缓存同样后置；标题首帧不再同步解析 58KB 存档实现。
    v3.5.11：首屏压缩点 #1——critical CSS 补 .hidden/基础布局并隐藏未显示顶栏；标题页
@@ -423,10 +427,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.12";
+  const GAME_VERSION = "3.5.13";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.13", note: "首屏压缩点 #2 续：boot-title 只绑按钮/占位，title.bundle 在首屏后 load+900ms 加载，engine.bundle 再由标题壳预热或首次点击加载；title-screen 首帧隐藏，标题/继续/9 入口行为不变" },
     { ver: "3.5.12", note: "启动脚本拆分（#2）：完整存档系统、生命周期与媒体缓存移入 post.bundle，主包只留标题门面；首屏同步解析缩小，标题/继续/9 入口行为不变" },
     { ver: "3.5.11", note: "首屏压缩点 #1：critical CSS 兜住 .hidden/基础布局与未显示顶栏，标题页不渲染游戏态背景层；通用浮层移出首帧 DOM，首次打开才克隆；标题粒子延到可交互后" },
     { ver: "3.5.10", note: "stopBgm 只在 bgmTracks 已存在时遍历释放；BGM 关闭不再创建 5 个 audio，播放/切歌行为不变" },
@@ -1818,6 +1823,10 @@
   let panels = null;
   let postPromise = null;
   function loadPostBundle() {
+    if (window.__SAKURA_POST_READY__) {
+      initPanels();
+      return Promise.resolve();
+    }
     if (postPromise) return postPromise;
     postPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
@@ -3094,52 +3103,50 @@
   };
 
 
-  // 标题画面按钮
-  el.titleScreen.querySelectorAll("button[data-action]").forEach((btn) => {
-    btn.onclick = () => {
-      const a = btn.dataset.action;
-      // v3.4.97：音频初始化移出点击任务，避免首次进入时 AudioContext + 8 个音效预取
-      // 把 INP 顶到 300ms 以上；先渲染首帧，空闲再建音频上下文。
-      if (a === "new" || a === "continue" || a === "trueend" || a === "afterword") {
-        const initAudio = () => ensureAudio();
-        if (typeof requestIdleCallback === "function") requestIdleCallback(initAudio, { timeout: 600 });
-        else setTimeout(initAudio, 0);
+  // v3.5.13：标题页按钮由 engine-title 启动壳绑定；引擎加载完成后只提供动作实现，
+  // 不再重复挂 onclick，避免 defer 后二次绑定导致一次点击执行两遍。
+  function handleTitleAction(a) {
+    // v3.4.97：音频初始化移出点击任务，避免首次进入时 AudioContext + 8 个音效预取
+    // 把 INP 顶到 300ms 以上；先渲染首帧，空闲再建音频上下文。
+    if (a === "new" || a === "continue" || a === "trueend" || a === "afterword") {
+      const initAudio = () => ensureAudio();
+      if (typeof requestIdleCallback === "function") requestIdleCallback(initAudio, { timeout: 600 });
+      else setTimeout(initAudio, 0);
+    }
+    if (a === "new") newGame();
+    else if (a === "continue") {
+      // 自动存档与快存槽都算「继续」的候选，取时间戳更新的一份
+      const auto = Saves.getAutoSnapshot();
+      const quick = Saves.getQuickSave();
+      const candidates = [];
+      if (quick) candidates.push({ data: quick, at: quick.timestamp || 0 });
+      if (auto) candidates.push({ data: auto.snapshot, at: auto.savedAt || 0 });
+      candidates.sort((x, y) => y.at - x.at);
+      if (candidates.length) restoreSnapshot(candidates[0].data);
+      else flashHint("没有可继续的存档");
+    } else if (a === "load") openOverlay("load");
+    else if (a === "gallery") openOverlay("gallery");
+    else if (a === "keywords") openOverlay("keywords");
+    else if (a === "cg") openOverlay("cg");
+    else if (a === "flowchart") openOverlay("flowchart");
+    else if (a === "stats") openOverlay("stats");
+    else if (a === "trueend") {
+      if (!hasAllGoodEndings()) {
+        flashHint("先完成三位女主的 GOOD 结局");
+        return;
       }
-      if (a === "new") newGame();
-      else if (a === "continue") {
-        // 自动存档与快存槽都算「继续」的候选，取时间戳更新的一份
-        const auto = Saves.getAutoSnapshot();
-        const quick = Saves.getQuickSave();
-        const candidates = [];
-        if (quick) candidates.push({ data: quick, at: quick.timestamp || 0 });
-        if (auto) candidates.push({ data: auto.snapshot, at: auto.savedAt || 0 });
-        candidates.sort((a, b) => b.at - a.at);
-        if (candidates.length) restoreSnapshot(candidates[0].data);
-        else flashHint("没有可继续的存档");
-      } else if (a === "load") openOverlay("load");
-      else if (a === "gallery") openOverlay("gallery");
-      else if (a === "keywords") openOverlay("keywords");
-      else if (a === "cg") openOverlay("cg");
-      else if (a === "flowchart") openOverlay("flowchart");
-      else if (a === "stats") openOverlay("stats");
-      else if (a === "trueend") {
-        if (!hasAllGoodEndings()) {
-          flashHint("先完成三位女主的 GOOD 结局");
-          return;
-        }
-        state.inGame = true;
-        document.body.classList.remove("title-mode");
-        el.titleScreen.classList.add("hidden");
-        el.dialogBox.classList.remove("hidden");
-        el.topBar.classList.add("show");
-        if (el.dayBar) el.dayBar.style.opacity = "1";
-        if (el.heartBar) el.heartBar.style.opacity = "1";
-        gotoNode("true_end_entry");
-      }
-      else if (a === "afterword") startAfterword();
-      else if (a === "about") openOverlay("about");
-    };
-  });
+      state.inGame = true;
+      document.body.classList.remove("title-mode");
+      el.titleScreen.classList.add("hidden");
+      el.dialogBox.classList.remove("hidden");
+      el.topBar.classList.add("show");
+      if (el.dayBar) el.dayBar.style.opacity = "1";
+      if (el.heartBar) el.heartBar.style.opacity = "1";
+      gotoNode("true_end_entry");
+    }
+    else if (a === "afterword") startAfterword();
+    else if (a === "about") openOverlay("about");
+  }
 
   // 结局画面按钮
   el.endingScreen.querySelectorAll("button[data-action]").forEach((btn) => {
@@ -3472,6 +3479,8 @@
   }
 
   function init() {
+    if (window.__gaymeEngineInited) return;
+    window.__gaymeEngineInited = true;
     window.__gaymeMark?.("init-start");
     applyUiSettings();
     window.__gaymeMark?.("init-ui");
@@ -3493,8 +3502,7 @@
       boot.classList.add("is-done");
       setTimeout(() => boot.remove(), 320);
     }
-    // v3.4.94：处理桌面快捷方式带来的启动动作（在标题页按钮绑定之后、init 末尾执行）
-    applyLaunchAction();
+    // v3.5.13：桌面快捷方式由 engine-title 启动壳处理；这里不再重复点击。
     // v3.4.98：GPU 探测移到首屏标记之后。readGpuRenderer 首次 getContext("webgl")
     // 在 4× CPU 上可占 200ms+，会直接顶高「首屏 JS 冷启动」；标题页不依赖探测结果。
     // v3.4.97：标题页空闲后才预取剧本，不占首屏请求；用户点「新游戏」时若还没到，入口会等待加载。
@@ -3535,14 +3543,27 @@
   window.__game = { state, gotoNode, newGame, backToTitle, openOverlay, closeOverlay,
     snapshot, quickSave, saveToSlot, loadFromSlot, openCgViewer,
     ensureStory: loadStory, isStoryReady: () => storyReady };
+  // v3.5.13：window.Engine 是标题壳与完整引擎之间的稳定门面；game 只在完整引擎
+  // 加载完成后挂上，原有 window.__game 调试接口保持不变。
+  if (window.Engine) {
+    window.Engine.ready = true;
+    window.Engine.game = {
+      handleTitleAction,
+      newGame,
+      openOverlay,
+      closeOverlay,
+      backToTitle,
+      gotoNode,
+    };
+  }
   window.flashHint = flashHint;   // v3.4.10：SW 更新提示等页内调用
   window.__PORTRAIT_BITMAPS = PORTRAIT_BITMAPS;   // v3.4.0 立绘位图清单（games/direct.js touch 立绘用）
 
-  // v3.4.88：首屏分段计时——engine 是最后一个 app chunk，执行到这里说明首屏 JS 已到齐；
-  // 下一帧确认标题页可点击后再打 interactive，避免把“脚本执行完”误当“可交互”。
-  window.__gaymeMark?.("first-screen-js");
-  // v3.4.99：标记之后才加载浮层 UI / SW / 小游戏；这些字节不参与首样本编译。
-  loadPostBundle();
+  // v3.5.13：首屏 first-screen-js / interactive 由 engine-title 启动壳负责；
+  // 本文件在标题可交互后才加载，不能再打首屏标记，否则会把首屏耗时拉长到引擎加载时。
+  // v3.4.99：若调用方单独加载引擎、post 尚未就绪，仍保留兜底加载入口。
+  if (!window.__SAKURA_POST_READY__) loadPostBundle();
+  else initPanels();
   // v3.4.99：标题页的粒子效果和剧本预取也移出首样本；粒子晚一帧出现，肉眼无感。
   requestAnimationFrame(() => {
     prefetchStory();
@@ -3560,18 +3581,6 @@
   // 不在 1-2s 的 idle 里做——WebGL 首次建上下文 + 600ms 采帧会与标题页
   // 首轮点击/e2e 交互抢主线程。
   window.setTimeout(probeGpuTier, 15000);
-  let interactiveProbe = 0;
-  const markInteractive = () => {
-    const title = document.getElementById("title-screen");
-    const start = document.querySelector('[data-action="new"]');
-    const ready = !!title && getComputedStyle(title).display !== "none"
-      && !!start && start.getBoundingClientRect().width > 0;
-    if (ready) {
-      window.__gaymeMark?.("interactive");
-      startTitleDecor();
-      return;
-    }
-    if (interactiveProbe++ < 120) requestAnimationFrame(markInteractive);
-  };
-  requestAnimationFrame(markInteractive);
+  // v3.5.13：引擎在标题可交互后加载，粒子装饰可以直接启动。
+  startTitleDecor();
 })();

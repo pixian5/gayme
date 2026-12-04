@@ -59,7 +59,7 @@ test.before(async () => {
       server.close(() => done());
     }),
   };
-  browser = await chromium.launch({
+  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH,
     headless: true,
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
   });

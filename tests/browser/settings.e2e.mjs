@@ -83,7 +83,9 @@ async function openGame(page, { lowSpec = false, weakGpu = false, skipGpuSample 
       window.requestAnimationFrame = (cb) => {
         // 只给采样 step 提供 25ms/帧的虚拟时间轴；其他 rAF 仍走真实时间，
         // 避免容器调度抖动导致 600ms 窗口只采到 12~18 帧。
-        if (cb.name === "step") {
+        // v3.5.13：engine 压缩后函数名会被改写，不能只靠 cb.name === "step"；
+        // 采样 step 的函数体含 visibilityState，用它稳定识别（其他 rAF 不改变节奏）。
+        if (cb.name === "step" || /visibilityState/.test(String(cb))) {
           if (stepStart === null) stepStart = performance.now();
           const t = stepStart + 25 * (++stepCount);
           return window.setTimeout(() => cb(t), 0);
@@ -167,7 +169,10 @@ test("CI 回归：headless SwiftShader 命中 WEAK_GPU_PATTERNS 并自动 no-blu
       Object.defineProperty(navigator, "deviceMemory", { configurable: true, get: () => 8 });
     });
     await page.goto(URL, { waitUntil: "load" });
-    await page.evaluate(() => window.__gpuProbe?.probeGpuTier?.()).catch(() => {});
+    // v3.5.13：完整 engine 在首屏后加载，__gpuProbe 不再随 HTML 同步可用；
+    // 先等探测接口挂载，再主动调用，避免白等 15s 定时器。
+    await page.waitForFunction(() => window.__gpuProbe, null, { timeout: 10000 });
+    await page.evaluate(() => window.__gpuProbe.probeGpuTier()).catch(() => {});
     await page.waitForFunction(() => window.__gpuInfo, null, { timeout: 15000 });
     const checked = await page.evaluate(() => ({
       info: window.__gpuInfo,

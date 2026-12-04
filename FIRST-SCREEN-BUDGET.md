@@ -1,5 +1,7 @@
 # FIRST-SCREEN-BUDGET.md
 
+> **v3.5.13 现状（2026-12-05 01:08 CST）**：首屏仍按 3 请求（HTML + main + style.css）；main raw 3,572B / br 约 1.28KB；title/post/engine 均在 `first-screen-js` 之后加载；4× CPU 三次最长首屏 **125/100/112ms**（P95=125ms，三次全部 <150ms）。`body.booting` 首帧只布局 boot 屏，标题页在首屏窗口后显示。下文 v3.5.1 的包体/分段明细仅作历史对照，不再代表当前构建。详见 [docs/20261205-0108-首屏压缩点2-run1标题壳拆分-Doubao.md](docs/20261205-0108-首屏压缩点2-run1标题壳拆分-Doubao.md)。
+
 **版本：v3.5.1（线上仍 3.5.0；3.5.1 首屏字节与 3.5.0 相同）**
 **测量对象：本地构建 `http://127.0.0.1:8098/`；线上数值以 verify_release 为准**
 **测量时间：2026-12-03 17:51 CST**
