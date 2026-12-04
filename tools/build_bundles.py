@@ -43,14 +43,15 @@ if ASSET_BASE:
 
 VENDOR = [
     "js/perf-mark.js",
-    "js/saves.js",
-    "js/lifecycle.js",
-    "js/media-cache.js",
+    "js/saves-title.js",
     "js/gamekit.js",
 ]
 # v3.4.99：首屏关键路径只留标题页/引擎本身；浮层 UI、SW 注册、小游戏与玩法说明
 # 在 first-screen-js 之后异步加载，不参与首样本解析/编译。
 POST_VENDOR = [
+    "js/saves.js",
+    "js/lifecycle.js",
+    "js/media-cache.js",
     "js/sw-register.js",
     "js/minigames.js",
     "js/game-help.js",
@@ -96,7 +97,6 @@ def minify_to(text, name):
                 str(tmp),
                 "--minify",
                 "--charset=utf8",
-                "--keep-names",
                 "--log-level=error",
                 f"--outfile={out}",
             ],

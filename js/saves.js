@@ -1,5 +1,6 @@
 /* ========================================
    樱时信笺 · 存档系统 (saves.js) v2
+   v3.5.12：完整实现改为增强 window.Saves（标题门面）；由 post.bundle 首屏后加载。
    - 多槽位存档 / 读档 (localStorage)
    - 结局图鉴 / CG 图鉴 / 关键词收集 / 信件
    - 全局设置 / 多周目标记 / 流程图缓存
@@ -332,7 +333,8 @@ function validateImportedRecords(records) {
   return true;
 }
 
-const Saves = {
+const SavesHost = typeof window !== "undefined" ? window : globalThis;
+const Saves = Object.assign(SavesHost.Saves || {}, {
   data: createDefaultSaveData(),
   endings: createDefaultEndings(),
   settings: createDefaultSettings(),
@@ -1354,8 +1356,12 @@ const Saves = {
     this._migrate();
     return success;
   },
-};
+});
 
+// v3.5.12：标题门面在完整存档加载前可能已收到引擎的回调，补挂回来。
+sessionSnapshotProvider = typeof Saves._pendingSessionSnapshotProvider === "function" ? Saves._pendingSessionSnapshotProvider : sessionSnapshotProvider;
+importHandler = typeof Saves._pendingImportHandler === "function" ? Saves._pendingImportHandler : importHandler;
+SavesHost.Saves = Saves;
 Saves.init();
 
 if (typeof window !== "undefined" && window.addEventListener) {

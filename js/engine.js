@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.12：#2 启动脚本拆分——完整存档系统移入 post.bundle，主包只留标题门面；
+            生命周期/媒体缓存同样后置；标题首帧不再同步解析 58KB 存档实现。
    v3.5.11：首屏压缩点 #1——critical CSS 补 .hidden/基础布局并隐藏未显示顶栏；标题页
             不渲染游戏态背景/装饰层；通用浮层移出首帧 DOM，首次打开时再克隆；粒子延后到
             标题可交互后启动。只压布局/样式，不改启动脚本解析与其他压缩点。
@@ -416,12 +418,16 @@
   "use strict";
   // v3.4.99 诊断：main 解析完、engine 顶层开始执行；与 main-start 的差值即解析/编译。
   window.__gaymeMark?.("engine-start");
+  // v3.5.12：#2 启动脚本拆分——标题门面由 saves-title.js 先挂到 window；
+  // 完整存档系统在 post.bundle 里增强同一个对象，引擎闭包始终读它。
+  const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.11";
+  const GAME_VERSION = "3.5.12";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.12", note: "启动脚本拆分（#2）：完整存档系统、生命周期与媒体缓存移入 post.bundle，主包只留标题门面；首屏同步解析缩小，标题/继续/9 入口行为不变" },
     { ver: "3.5.11", note: "首屏压缩点 #1：critical CSS 兜住 .hidden/基础布局与未显示顶栏，标题页不渲染游戏态背景层；通用浮层移出首帧 DOM，首次打开才克隆；标题粒子延到可交互后" },
     { ver: "3.5.10", note: "stopBgm 只在 bgmTracks 已存在时遍历释放；BGM 关闭不再创建 5 个 audio，播放/切歌行为不变" },
     { ver: "3.5.9", note: "关于页 toggle 委托改挂浮层生命周期：关闭/切走时 SakuraAbout.dispose() 显式 removeEventListener，连开 5 次「关于」后 listener 回到基线" },
