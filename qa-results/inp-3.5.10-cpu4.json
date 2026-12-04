@@ -1,0 +1,837 @@
+{
+  "version": "3.5.10",
+  "generatedAt": "2026-12-04T08:50:52.652Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "conditions": {
+    "browser": "chromium",
+    "network": "4G (1.6Mbps/750Kbps, 150ms)",
+    "cpuThrottle": 4,
+    "runs": 3
+  },
+  "summary": {
+    "runs": 3,
+    "inpMaxMs": 88,
+    "aboutFirstOpenMs": 88,
+    "aboutFirstOpenLongTaskMs": 143,
+    "cgFirstOpenMs": 88,
+    "cgFirstOpenLongTaskMs": 65,
+    "longestLongTaskMs": 247,
+    "longTaskCountMax": 15,
+    "passLongTask200": false,
+    "passInp200": true,
+    "passInpGate180": true,
+    "passAbout200": true,
+    "passCg250": true
+  },
+  "runs": [
+    {
+      "run": 1,
+      "ms": 72364,
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+      "interactions": 7,
+      "inpMs": 88,
+      "p98Ms": 88,
+      "eventSamples": 21,
+      "longTaskCount": 15,
+      "longTaskTotalMs": 1464,
+      "longestLongTaskMs": 247,
+      "longTasksOver200": [
+        247
+      ],
+      "topLongTasks": [
+        {
+          "start": 1617,
+          "duration": 247
+        },
+        {
+          "start": 7743,
+          "duration": 167
+        },
+        {
+          "start": 2403,
+          "duration": 151
+        },
+        {
+          "start": 4242,
+          "duration": 143
+        },
+        {
+          "start": 2555,
+          "duration": 104
+        },
+        {
+          "start": 7593,
+          "duration": 93
+        },
+        {
+          "start": 4073,
+          "duration": 89
+        },
+        {
+          "start": 3212,
+          "duration": 79
+        }
+      ],
+      "clicked": [
+        "about",
+        "about-close",
+        "cg",
+        "cg-close",
+        "gallery",
+        "gallery-close",
+        "new-game",
+        "dialog-0",
+        "dialog-1",
+        "dialog-2",
+        "dialog-3",
+        "dialog-4",
+        "dialog-5",
+        "dialog-6",
+        "dialog-7",
+        "dialog-8",
+        "dialog-9",
+        "dialog-10",
+        "dialog-11",
+        "dialog-12",
+        "dialog-13",
+        "dialog-14",
+        "dialog-15",
+        "dialog-16",
+        "dialog-17"
+      ],
+      "byLabel": {
+        "about": {
+          "maxEventMs": 88,
+          "maxLongTaskMs": 143
+        },
+        "about-close": {
+          "maxEventMs": 40,
+          "maxLongTaskMs": 0
+        },
+        "cg": {
+          "maxEventMs": 64,
+          "maxLongTaskMs": 0
+        },
+        "cg-close": {
+          "maxEventMs": 32,
+          "maxLongTaskMs": 0
+        },
+        "gallery": {
+          "maxEventMs": 80,
+          "maxLongTaskMs": 0
+        },
+        "gallery-close": {
+          "maxEventMs": 24,
+          "maxLongTaskMs": 167
+        },
+        "new-game": {
+          "maxEventMs": 24,
+          "maxLongTaskMs": 167
+        }
+      },
+      "eventEntries": [
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 88,
+          "interactionId": 3954
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 88,
+          "interactionId": 3954
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 88,
+          "interactionId": 3954
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 40,
+          "interactionId": 3961
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 40,
+          "interactionId": 3961
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 40,
+          "interactionId": 3961
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 64,
+          "interactionId": 3968
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 64,
+          "interactionId": 3968
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 64,
+          "interactionId": 3968
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 32,
+          "interactionId": 3975
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 32,
+          "interactionId": 3975
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 32,
+          "interactionId": 3975
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 80,
+          "interactionId": 3982
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 80,
+          "interactionId": 3982
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 80,
+          "interactionId": 3982
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 24,
+          "interactionId": 3989
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 24,
+          "interactionId": 3989
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 24,
+          "interactionId": 3989
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 24,
+          "interactionId": 3996
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 24,
+          "interactionId": 3996
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 24,
+          "interactionId": 3996
+        }
+      ],
+      "clickTimes": [
+        {
+          "label": "about",
+          "t": 3886
+        },
+        {
+          "label": "about-close",
+          "t": 4855
+        },
+        {
+          "label": "cg",
+          "t": 5304
+        },
+        {
+          "label": "cg-close",
+          "t": 6075
+        },
+        {
+          "label": "gallery",
+          "t": 6486
+        },
+        {
+          "label": "gallery-close",
+          "t": 6968
+        },
+        {
+          "label": "new-game",
+          "t": 7395
+        }
+      ],
+      "errors": [],
+      "nav": {
+        "domContentLoaded": 2546.5999999998603,
+        "load": 3654.1999999999534,
+        "transferSize": 5610,
+        "encodedBodySize": 5310
+      }
+    },
+    {
+      "run": 2,
+      "ms": 72381,
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+      "interactions": 7,
+      "inpMs": 88,
+      "p98Ms": 88,
+      "eventSamples": 21,
+      "longTaskCount": 10,
+      "longTaskTotalMs": 818,
+      "longestLongTaskMs": 152,
+      "longTasksOver200": [],
+      "topLongTasks": [
+        {
+          "start": 1575,
+          "duration": 152
+        },
+        {
+          "start": 2337,
+          "duration": 123
+        },
+        {
+          "start": 3996,
+          "duration": 86
+        },
+        {
+          "start": 3071,
+          "duration": 79
+        },
+        {
+          "start": 2461,
+          "duration": 73
+        },
+        {
+          "start": 4223,
+          "duration": 73
+        },
+        {
+          "start": 5278,
+          "duration": 65
+        },
+        {
+          "start": 4538,
+          "duration": 60
+        }
+      ],
+      "clicked": [
+        "about",
+        "about-close",
+        "cg",
+        "cg-close",
+        "gallery",
+        "gallery-close",
+        "new-game",
+        "dialog-0",
+        "dialog-1",
+        "dialog-2",
+        "dialog-3",
+        "dialog-4",
+        "dialog-5",
+        "dialog-6",
+        "dialog-7",
+        "dialog-8",
+        "dialog-9",
+        "dialog-10",
+        "dialog-11",
+        "dialog-12",
+        "dialog-13",
+        "dialog-14",
+        "dialog-15",
+        "dialog-16",
+        "dialog-17"
+      ],
+      "byLabel": {
+        "about": {
+          "maxEventMs": 80,
+          "maxLongTaskMs": 86
+        },
+        "about-close": {
+          "maxEventMs": 32,
+          "maxLongTaskMs": 65
+        },
+        "cg": {
+          "maxEventMs": 88,
+          "maxLongTaskMs": 65
+        },
+        "cg-close": {
+          "maxEventMs": 24,
+          "maxLongTaskMs": 0
+        },
+        "gallery": {
+          "maxEventMs": 64,
+          "maxLongTaskMs": 0
+        },
+        "gallery-close": {
+          "maxEventMs": 24,
+          "maxLongTaskMs": 56
+        },
+        "new-game": {
+          "maxEventMs": 24,
+          "maxLongTaskMs": 56
+        }
+      },
+      "eventEntries": [
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 80,
+          "interactionId": 5321
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 80,
+          "interactionId": 5321
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 80,
+          "interactionId": 5321
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 32,
+          "interactionId": 5328
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 32,
+          "interactionId": 5328
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 32,
+          "interactionId": 5328
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 88,
+          "interactionId": 5335
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 88,
+          "interactionId": 5335
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 88,
+          "interactionId": 5335
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5342
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5342
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5342
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 64,
+          "interactionId": 5349
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 64,
+          "interactionId": 5349
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 64,
+          "interactionId": 5349
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5356
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5356
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5356
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5363
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5363
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 24,
+          "interactionId": 5363
+        }
+      ],
+      "clickTimes": [
+        {
+          "label": "about",
+          "t": 3804
+        },
+        {
+          "label": "about-close",
+          "t": 4761
+        },
+        {
+          "label": "cg",
+          "t": 5196
+        },
+        {
+          "label": "cg-close",
+          "t": 6021
+        },
+        {
+          "label": "gallery",
+          "t": 6439
+        },
+        {
+          "label": "gallery-close",
+          "t": 6902
+        },
+        {
+          "label": "new-game",
+          "t": 7319
+        }
+      ],
+      "errors": [],
+      "nav": {
+        "domContentLoaded": 2452.6999999999534,
+        "load": 3527.3000000000466,
+        "transferSize": 5610,
+        "encodedBodySize": 5310
+      }
+    },
+    {
+      "run": 3,
+      "ms": 72436,
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+      "interactions": 7,
+      "inpMs": 88,
+      "p98Ms": 88,
+      "eventSamples": 21,
+      "longTaskCount": 9,
+      "longTaskTotalMs": 766,
+      "longestLongTaskMs": 130,
+      "longTasksOver200": [],
+      "topLongTasks": [
+        {
+          "start": 1903,
+          "duration": 130
+        },
+        {
+          "start": 2708,
+          "duration": 129
+        },
+        {
+          "start": 4726,
+          "duration": 103
+        },
+        {
+          "start": 4330,
+          "duration": 83
+        },
+        {
+          "start": 2838,
+          "duration": 76
+        },
+        {
+          "start": 3529,
+          "duration": 73
+        },
+        {
+          "start": 4899,
+          "duration": 70
+        },
+        {
+          "start": 5735,
+          "duration": 51
+        }
+      ],
+      "clicked": [
+        "about",
+        "about-close",
+        "cg",
+        "cg-close",
+        "gallery",
+        "gallery-close",
+        "new-game",
+        "dialog-0",
+        "dialog-1",
+        "dialog-2",
+        "dialog-3",
+        "dialog-4",
+        "dialog-5",
+        "dialog-6",
+        "dialog-7",
+        "dialog-8",
+        "dialog-9",
+        "dialog-10",
+        "dialog-11",
+        "dialog-12",
+        "dialog-13",
+        "dialog-14",
+        "dialog-15",
+        "dialog-16",
+        "dialog-17"
+      ],
+      "byLabel": {
+        "about": {
+          "maxEventMs": 88,
+          "maxLongTaskMs": 103
+        },
+        "about-close": {
+          "maxEventMs": 32,
+          "maxLongTaskMs": 51
+        },
+        "cg": {
+          "maxEventMs": 64,
+          "maxLongTaskMs": 51
+        },
+        "cg-close": {
+          "maxEventMs": 32,
+          "maxLongTaskMs": 0
+        },
+        "gallery": {
+          "maxEventMs": 64,
+          "maxLongTaskMs": 0
+        },
+        "gallery-close": {
+          "maxEventMs": 32,
+          "maxLongTaskMs": 0
+        },
+        "new-game": {
+          "maxEventMs": 24,
+          "maxLongTaskMs": 0
+        }
+      },
+      "eventEntries": [
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 88,
+          "interactionId": 4176
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 88,
+          "interactionId": 4176
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 88,
+          "interactionId": 4176
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 32,
+          "interactionId": 4183
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 32,
+          "interactionId": 4183
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 32,
+          "interactionId": 4183
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 64,
+          "interactionId": 4190
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 64,
+          "interactionId": 4190
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 64,
+          "interactionId": 4190
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 32,
+          "interactionId": 4197
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 24,
+          "interactionId": 4197
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 24,
+          "interactionId": 4197
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 64,
+          "interactionId": 4204
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 64,
+          "interactionId": 4204
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 64,
+          "interactionId": 4204
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 32,
+          "interactionId": 4211
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 32,
+          "interactionId": 4211
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 32,
+          "interactionId": 4211
+        },
+        {
+          "name": "pointerdown",
+          "start": null,
+          "duration": 24,
+          "interactionId": 4218
+        },
+        {
+          "name": "pointerup",
+          "start": null,
+          "duration": 24,
+          "interactionId": 4218
+        },
+        {
+          "name": "click",
+          "start": null,
+          "duration": 24,
+          "interactionId": 4218
+        }
+      ],
+      "clickTimes": [
+        {
+          "label": "about",
+          "t": 4180
+        },
+        {
+          "label": "about-close",
+          "t": 4990
+        },
+        {
+          "label": "cg",
+          "t": 5422
+        },
+        {
+          "label": "cg-close",
+          "t": 6189
+        },
+        {
+          "label": "gallery",
+          "t": 6611
+        },
+        {
+          "label": "gallery-close",
+          "t": 7055
+        },
+        {
+          "label": "new-game",
+          "t": 7470
+        }
+      ],
+      "errors": [],
+      "nav": {
+        "domContentLoaded": 2828.7000000001863,
+        "load": 4046.2000000001863,
+        "transferSize": 5610,
+        "encodedBodySize": 5310
+      }
+    }
+  ]
+}

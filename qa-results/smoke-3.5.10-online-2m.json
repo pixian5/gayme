@@ -1,0 +1,179 @@
+{
+  "version": "3.5.10",
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "startedAt": "2026-12-04T08:43:16.984Z",
+  "viewport": "390x844",
+  "cpuThrottle": 4,
+  "durationMs": 120000,
+  "pageErrors": [],
+  "consoleErrors": [
+    {
+      "phase": "offline",
+      "text": "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "failedRequests": [
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/api/health?offline_probe=1796373931282",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "checks": {
+    "versionOk": true,
+    "fingerprintOk": true,
+    "bgmDefaultOn": true,
+    "audioCount5": true,
+    "bgmPlaying2m": true,
+    "noPageError": true,
+    "noOnlineConsoleError": true,
+    "offlineSwTakeover": true
+  },
+  "swAtStart": {
+    "controlled": true,
+    "activeScript": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/sw.js",
+    "caches": [
+      "sakura-v3.5.10"
+    ]
+  },
+  "swAtEnd": {
+    "controlled": true,
+    "caches": [
+      "sakura-v3.5.10",
+      "sakura-media-page-v2"
+    ],
+    "cacheEntries": 33
+  },
+  "before": {
+    "controller": true,
+    "controllerScript": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/sw.js",
+    "registrationScope": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+    "activeScript": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/sw.js",
+    "cacheNames": [
+      "sakura-v3.5.10"
+    ],
+    "bgm": true,
+    "bgmVolume": 0.4,
+    "metaVersion": "3.5.10",
+    "scriptSrc": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.10-10d411a1",
+    "titleVersion": "v3.5.10 · Demo"
+  },
+  "startAudios": [
+    {
+      "src": "audio/bgm/daily.ogg",
+      "paused": true,
+      "currentTime": 0,
+      "volume": 0
+    },
+    {
+      "src": "audio/bgm/bright.ogg",
+      "paused": false,
+      "currentTime": 1.14,
+      "volume": 0.4
+    },
+    {
+      "src": "audio/bgm/sad.ogg",
+      "paused": true,
+      "currentTime": 0,
+      "volume": 0
+    },
+    {
+      "src": "audio/bgm/calm.ogg",
+      "paused": true,
+      "currentTime": 0,
+      "volume": 0
+    },
+    {
+      "src": "audio/bgm/active.ogg",
+      "paused": true,
+      "currentTime": 0,
+      "volume": 0
+    }
+  ],
+  "end": {
+    "audioCount": 5,
+    "bgmCount": 5,
+    "domAudioCount": 0,
+    "audios": [
+      {
+        "src": "audio/bgm/daily.ogg",
+        "paused": true,
+        "currentTime": 0,
+        "volume": 0,
+        "loop": true,
+        "readyState": 0,
+        "networkState": 1
+      },
+      {
+        "src": "audio/bgm/bright.ogg",
+        "paused": false,
+        "currentTime": 13.06,
+        "volume": 0.4,
+        "loop": true,
+        "readyState": 4,
+        "networkState": 1
+      },
+      {
+        "src": "audio/bgm/sad.ogg",
+        "paused": true,
+        "currentTime": 0,
+        "volume": 0,
+        "loop": true,
+        "readyState": 0,
+        "networkState": 1
+      },
+      {
+        "src": "audio/bgm/calm.ogg",
+        "paused": true,
+        "currentTime": 0,
+        "volume": 0,
+        "loop": true,
+        "readyState": 0,
+        "networkState": 1
+      },
+      {
+        "src": "audio/bgm/active.ogg",
+        "paused": true,
+        "currentTime": 0,
+        "volume": 0,
+        "loop": true,
+        "readyState": 0,
+        "networkState": 1
+      }
+    ],
+    "playingBgm": 1,
+    "maxBgmCurrentTime": 13.06,
+    "titleHidden": true,
+    "currentNode": "prologue_1",
+    "inGame": true,
+    "pageVisibility": "visible",
+    "cacheNames": [
+      "sakura-v3.5.10",
+      "sakura-media-page-v2"
+    ],
+    "cacheEntries": 33
+  },
+  "offline": {
+    "online": true,
+    "networkProbe": {
+      "ok": false,
+      "error": "Failed to fetch"
+    },
+    "controller": true,
+    "controllerScript": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/sw.js",
+    "metaVersion": "3.5.10",
+    "titleVersion": "v3.5.10 · Demo",
+    "titleVisible": true,
+    "cacheNames": [
+      "sakura-v3.5.10",
+      "sakura-media-page-v2"
+    ],
+    "cacheEntries": 37
+  },
+  "elapsedMs": 122546,
+  "pass": true,
+  "finishedAt": "2026-12-04T08:45:31.315Z"
+}

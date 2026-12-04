@@ -1,0 +1,86 @@
+{
+  "checkedAt": "2026-12-04T16:53:32+08:00",
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "deployedCommit": "ca79549",
+  "boxHead": "ca79549",
+  "deployLog": "2026-12-04 07:51:04 UTC 部署成功 43e36e6→ca79549 v3.5.10",
+  "version": "3.5.10",
+  "indexFingerprint": "3.5.10-10d411a1",
+  "indexFingerprintCount": 5,
+  "swCacheVersion": "sakura-v3.5.10",
+  "swFingerprintCount": 14,
+  "manifestVersion": "3.5.10",
+  "manifestAssetBase": null,
+  "sha256": {
+    "index.html": "c70c36b044d5986d3a6e62a2ef4e819bf20221439707e75ebcb50de18a9cdfe5",
+    "sw.js": "cd31776bde9ddd3f2fa8b816cab392436c68b7f95c8d6e7ac84f557ee5001269",
+    "VERSION": "d1f8220586ae6e9fa550848398c297938a4b0c91a77a06154258b5615922a666"
+  },
+  "smoke": {
+    "pass": true,
+    "checks": {
+      "versionOk": true,
+      "fingerprintOk": true,
+      "bgmDefaultOn": true,
+      "audioCount5": true,
+      "bgmPlaying2m": true,
+      "noPageError": true,
+      "noOnlineConsoleError": true,
+      "offlineSwTakeover": true
+    },
+    "elapsedMs": 122546,
+    "audioCount": 5,
+    "bgmCount": 5,
+    "playingBgm": 1,
+    "maxBgmCurrentTime": 13.06,
+    "pageErrors": 0,
+    "consoleErrorsOnline": 0,
+    "offline": {
+      "online": true,
+      "networkProbe": {
+        "ok": false,
+        "error": "Failed to fetch"
+      },
+      "controller": true,
+      "controllerScript": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/sw.js",
+      "metaVersion": "3.5.10",
+      "titleVersion": "v3.5.10 · Demo",
+      "titleVisible": true,
+      "cacheNames": [
+        "sakura-v3.5.10",
+        "sakura-media-page-v2"
+      ],
+      "cacheEntries": 37
+    },
+    "file": "qa-results/smoke-3.5.10-online-2m.json"
+  },
+  "verifyRelease": {
+    "corePassed": 20,
+    "coreFailed": 0,
+    "exit": 1,
+    "inp": {
+      "maxMs": 88,
+      "gateMs": 180,
+      "pass": true,
+      "file": "qa-results/inp-3.5.10-cpu4.json"
+    },
+    "extendedFailures": [
+      "first sample 固定访问 http://127.0.0.1:8098/，本地静态服务未启动",
+      "CDS_RELEASE 0/1：assetBase=null（相对同源资源），脚本要求固定 commit",
+      "盒内发版自检无 node，INP/首样本扩展项无法执行"
+    ],
+    "note": "核心 20/20 可单独作为站点结论；整体 exit 1 属于自检工具/环境口径，不是站点不可用。"
+  },
+  "anomalies": {
+    "brightOggAborted": 1,
+    "brightOggFinal": {
+      "readyState": 4,
+      "paused": false,
+      "volume": 0.4,
+      "currentTime": 13.06
+    },
+    "offlineProbeConsoleError": "offline phase only；主动 /api/health 探针产生 ERR_INTERNET_DISCONNECTED",
+    "pageErrors": 0,
+    "consoleErrorsOnline": 0
+  }
+}
