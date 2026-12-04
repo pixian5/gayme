@@ -1,0 +1,108 @@
+{
+  "version": "3.5.9",
+  "capturedAt": "2026-12-04T14:50:00+08:00",
+  "window": "0-30s",
+  "source": {
+    "runner": "tools/tmp-soak-first30.mjs (copy of tools/soak_10m.mjs + HeapProfiler snapshots)",
+    "base": "http://127.0.0.1:8098/",
+    "viewport": "390x844",
+    "cpuThrottle": 4
+  },
+  "heapSnapshot": {
+    "detachedRootsAt0": {
+      "bootScreen": 1,
+      "audio": 0,
+      "total": 1
+    },
+    "detachedRootsAt30": {
+      "bootScreen": 1,
+      "audio": 5,
+      "total": 6
+    },
+    "audioElementsAt30": [
+      "audio/bgm/daily.ogg",
+      "audio/bgm/bright.ogg",
+      "audio/bgm/sad.ogg",
+      "audio/bgm/calm.ogg",
+      "audio/bgm/active.ogg"
+    ],
+    "retainedBy": "bgmTracks（ensureBgmTracks 模块级缓存，Object 属性 545/7951/6777/11507/7392）",
+    "mediaInternalsPerAudio": [
+      "ShadowRoot",
+      "TimeRanges",
+      "AudioTrackList",
+      "VideoTrackList",
+      "RemotePlayback"
+    ],
+    "workerCount": {
+      "at0": 1,
+      "at30": 1
+    },
+    "serviceWorkerCount": {
+      "at0": 4,
+      "at30": 4
+    },
+    "persistentListenerCount": {
+      "at0": 19,
+      "at30": 19
+    }
+  },
+  "classification": {
+    "audioRoots": 5,
+    "mediaInternalNodes": 25,
+    "audioSubtotal": 30,
+    "baselineAndRoundVariation": 2,
+    "totalDetachedDelta": 32,
+    "workerDelta": 0,
+    "listenerClosureDelta": 0,
+    "observerDelta": 0,
+    "aboutOrCgDetachedRoots": 0
+  },
+  "verdict": "5 个 BGM audio 元素及其 UA 媒体内部节点，被 bgmTracks 故意缓存；不是关于/CG/Worker/listener 泄漏。释放会改变 BGM 行为，本轮不修。",
+  "soakSample": [
+    {
+      "sec": 0,
+      "heapMB": 1.71,
+      "heapBytes": 1791520,
+      "detached": 13,
+      "domAll": 126,
+      "persistentListeners": 19,
+      "onceAdded": 5,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0
+    },
+    {
+      "sec": 30,
+      "heapMB": 2.99,
+      "heapBytes": 3139916,
+      "detached": 45,
+      "domAll": 207,
+      "persistentListeners": 19,
+      "onceAdded": 9,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0
+    }
+  ],
+  "diagSample": [
+    {
+      "sec": 0,
+      "heapMB": 1.65,
+      "detached": 13,
+      "domAll": 126,
+      "jsEventListeners": 55,
+      "persistentListeners": 19,
+      "onceAdded": 5,
+      "activeObservers": 0
+    },
+    {
+      "sec": 30,
+      "heapMB": 2.97,
+      "detached": 43,
+      "domAll": 207,
+      "jsEventListeners": 70,
+      "persistentListeners": 19,
+      "onceAdded": 9,
+      "activeObservers": 0
+    }
+  ]
+}
