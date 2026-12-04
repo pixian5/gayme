@@ -1,13 +1,14 @@
 /* ========================================
-   樱时信笺 · 首屏引导（v3.5.13）
-   只做三件事：绑定标题按钮、给出 window.Engine 占位、把 title.bundle
-   推到首帧之后加载。标题页的完整逻辑（设置/存档入口/按钮动作）在
-   title.bundle 里，避免首屏主包解析标题壳与游戏态代码。
+   樱时信笺 · 首屏引导（v3.5.14）
+   只做四件事：绑定标题按钮、给出 window.Engine 占位、DOM 就绪立即
+   显示静态标题页、用 requestIdleCallback 预热 title.bundle。标题页的
+   完整逻辑（设置/存档入口/按钮动作）在 title.bundle 里，避免首屏主包
+   解析标题壳与游戏态代码。
    ======================================== */
 (function () {
   "use strict";
 
-  var VERSION = (document.querySelector('meta[name="gayme-version"]') || {}).content || "3.5.13";
+  var VERSION = (document.querySelector('meta[name="gayme-version"]') || {}).content || "3.5.14";
   // 构建指纹只在入口脚本的 ?v= 上；用它拉 title.bundle，才能命中 SW 预缓存。
   var BUILD_VERSION = VERSION;
   try {
@@ -17,7 +18,6 @@
     window.__SAKURA_BUILD_VERSION = BUILD_VERSION;
   } catch (e) { /* 忽略 URL 解析失败，退回版本号 */ }
   var titlePromise = null;
-  var pendingAction = null;
 
   function flash(text) {
     var hint = document.getElementById("flash-hint");
@@ -73,7 +73,6 @@
           window.Engine.handleTitleAction(action);
           return;
         }
-        pendingAction = action;
         window.__gaymePendingTitleAction = action;
         flash("正在展开信笺…");
         ensureTitle().catch(function () {});
@@ -85,19 +84,38 @@
     }, { once: true, passive: true });
   }
 
+  function revealTitle() {
+    // v3.5.14：DOM/主包一执行就显示静态标题页，不再等 load+900ms。
+    // boot 屏只负责最初的空白遮挡，标题页在它淡出前已经可点。
+    document.body.classList.remove("booting");
+    var boot = document.getElementById("boot-screen");
+    if (boot) {
+      boot.classList.add("is-done");
+      setTimeout(function () { boot.remove(); }, 260);
+    }
+  }
+
+  function warmTitle() {
+    var run = function () { ensureTitle().catch(function () {}); };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout: 1500 });
+    } else {
+      setTimeout(run, 200);
+    }
+  }
+
   function markInteractive() {
     requestAnimationFrame(function () {
+      revealTitle();
       var title = document.getElementById("title-screen");
       var start = document.querySelector('[data-action="new"]');
+      // 这里会触发布局；标记放在布局之后，interactive 反映真实可点时间。
       if (title && getComputedStyle(title).display !== "none" && start && start.getBoundingClientRect().width > 0) {
         window.__gaymeMark?.("interactive");
       }
       window.__gaymeMark?.("first-screen-js");
-      // 标题模块也放到首屏窗口之后；首屏只保留按钮绑定与占位门面，
-      // 避免 title.bundle 的解析/初始化与 run1 的首次布局争 CPU。
-      var warm = function () { setTimeout(function () { ensureTitle().catch(function () {}); }, 900); };
-      if (document.readyState === "complete") warm();
-      else window.addEventListener("load", warm, { once: true });
+      // 标题模块异步预热；不阻塞首屏，也不固定等 load。
+      warmTitle();
     });
   }
 
@@ -107,7 +125,6 @@
     _titleReady: false,
     ensureLoaded: ensureTitle,
     handleTitleAction: function (action) {
-      pendingAction = action;
       window.__gaymePendingTitleAction = action;
       ensureTitle().catch(function () {});
     },

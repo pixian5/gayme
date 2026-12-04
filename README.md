@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.10**（内部技术测试版；BGM 关闭不再创建 audio 缓存；线上 3.5.10）
+- 当前版本：**v3.5.14**（内部技术测试版；标题页提前显示 + idle 预热 title bundle；线上仍 3.5.10）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -151,6 +151,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.14（2026-12-05 01:46 CST 本地完成，标题页提前显示）**：收回 v3.5.13 的取舍——标题页不再等 `load + 900ms`，`boot-title.js` 在主包执行后立即解除 `booting`、显示静态标题；`title.bundle` 改用 `requestIdleCallback({timeout:1500})` 预热（不支持时 `setTimeout(200)`）；首次点击仍走“未就绪先加载再执行”。实现时发现标题壳的 `pointerdown -> ensureGame()` 会在 pointerdown/pointerup 之间激活完整 CSS，把标题页从 84px 切到 54px、菜单上移 81.5px，导致 click 目标从按钮变成 `.title-menu`、动作静默丢失；已删除该预取，完整引擎只在 click 动作里加载。三次 4× CPU 首屏 **82/49/46ms**（全部 <150ms），interactive **483/424/414ms**（全部 <1000ms）；`npm test` 87/87、`test:e2e` 7/7、`test:settings` 11/11、`test:perf-budget` 1/1（interactive 404ms、heap 5.2MB）。冷启动点击验收：标题 142ms 可见，224ms 点「开始新游戏」，494ms 进 `prologue_1`；刷新后 150ms 点「继续游戏」，255ms 恢复存档；九宫格/设置/读档均正常，0 报错。版本 **3.5.14**，构建指纹 **`3.5.14-0ff45e20`**，**只本地验证、未部署**。专项报告：[标题页提前显示与 pointerdown 抢跑修复](docs/20261205-0146-标题页提前显示与pointerdown抢跑修复-Doubao.md)、[当前开发进度](docs/20261205-0146-当前开发进度-Doubao.md)、[下一步待实现](docs/20261205-0146-下一步待实现-Doubao.md)。
 
 **v3.5.13（2026-12-05 01:08 CST 本地完成，首屏压缩点 #2 run1）**：只攻 run1 长尾——新增 `js/boot-title.js` 首屏引导（按钮绑定、`window.Engine` 占位、首屏后预热），`saves-title + engine-title` 移入 `title.bundle`，完整 `engine` 移入 `engine.bundle`；`body.booting` 首帧隐藏 `#game/#title-screen`，首帧只布局 boot 屏（dirtyObjects 42→10），标题页/完整 CSS 都推到首屏窗口之后；标题、继续、9 个入口行为不变。main raw **8,138B→3,572B**、br **2,767B→约1.28KB（-95.3% vs 3.5.12 的 29,396B）**；3 次 4× CPU 首屏 **125/100/112ms，三次全部 <150ms**（run1 余量 25ms；run1 Layout 100.8ms 在 boot 屏次长任务，首任务 parse 0，EvaluateScript 61.8ms）。`npm test` 87/87、`npm run test:e2e` 7/7、`npm run test:settings` 11/11、`npm run test:perf-budget` 1/1（interactive 1708ms、heap 5.5MB）。版本 **3.5.13**，构建指纹 **`3.5.13-4bfcbcf7`**，**只本地验证、未部署**，线上仍 3.5.10。专项报告：[首屏压缩点 #2 run1 标题壳拆分](docs/20261205-0108-首屏压缩点2-run1标题壳拆分-Doubao.md)、[当前开发进度](docs/20261205-0108-当前开发进度-Doubao.md)、[下一步待实现](docs/20261205-0108-下一步待实现-Doubao.md)。
 

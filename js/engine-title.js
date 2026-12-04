@@ -1,5 +1,5 @@
 /* ========================================
-   樱时信笺 · 标题页启动壳（v3.5.13）
+   樱时信笺 · 标题页启动壳（v3.5.14）
    目标：首屏只解析标题页真正需要的东西；完整 engine / 玩法态在
    标题可交互之后（window load + 900ms）或首次点击时加载。
 
@@ -17,7 +17,7 @@
 
   window.__gaymeMark?.("title-start");
 
-  var VERSION = (document.querySelector('meta[name="gayme-version"]') || {}).content || "3.5.13";
+  var VERSION = (document.querySelector('meta[name="gayme-version"]') || {}).content || "3.5.14";
   var BUILD_VERSION = window.__SAKURA_BUILD_VERSION || VERSION;
   var Saves = window.Saves || {};
   var el = {
@@ -177,10 +177,9 @@
     el.titleScreen.querySelectorAll("button[data-action]").forEach(function (btn) {
       btn.onclick = function () { runTitleAction(btn.dataset.action); };
     });
-    // 指针按下就预取，点击时通常已经就绪；不改变按钮本身的可用性。
-    el.titleScreen.addEventListener("pointerdown", function () {
-      ensureGame().catch(function () {});
-    }, { once: true, passive: true });
+    // v3.5.14：不能在 pointerdown 预取完整引擎。ensureGame 会立刻 activateAsyncCss，
+    // 把 media=print 的完整样式切到 all，标题页会在 pointerdown 与 pointerup 之间
+    // 发生 80px 级重排，真实点击会从按钮上滑走。完整引擎只在 click 动作里加载。
   }
 
   // 桌面快捷方式 ?action=new/continue/load：复用标题按钮，不另开启动分支。
