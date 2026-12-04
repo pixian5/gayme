@@ -29,6 +29,8 @@
 - **正确口径**：`live` 只统计非 once 的持久监听，`once` 单独计数、不包 wrapper。试过“触发时减账”的 wrapper，但 wrapper 闭包被诊断器自己持有，会把 detached 从 46 抬到 68，反而制造泄漏。
 - 本项目的 `portrait <img>` 的 `load/error { once:true }` 就是这种情况：旧账面每周期 +1 的 `main.bundle.js:16:17704` 从未触发，不是泄漏；修正后持久 listener 为 `19/20/20/20/20/20`。
 - `bindChangelog()` 的 `toggle` 曾每轮 `renderAbout` 都 `addEventListener` 且没有 remove，+1/周期；v3.5.8 已改为在稳定的 `#overlay-body` 上做一次捕获委托（`toggle` 不冒泡，但捕获阶段可收到）。旧 details 被 `innerHTML` 替换后不再携带 listener。它从来不是 detached 139 节点主因，必须与 DOM 泄漏分开归因。
+- **v3.5.9 补正**：v3.5.8 的 `WeakSet` 只解决“每次重开都 +1”，但第一次打开「关于」后，这个捕获委托会留在 `#overlay-body` 上直到页面结束，形成“首开 +1 常驻”。正确做法是 `changelogBinding = { body, handler }`，`SakuraAbout.dispose()` 在 `closeOverlay()` / 从 about 直接切到其它浮层时显式 `removeEventListener`，并用 `mountGeneration` 让关闭后才跑到的异步 `fill` 失效。基线 19，首开与连开 5 次后都回到 19。
+- **`AbortController` 与诊断器会脱节**：`controller.abort()` 能移除产品监听，但只包装 `addEventListener/removeEventListener` 的诊断器收不到 remove 事件，账面会把已移除监听继续记下去（本项目 5 周期从 20 假涨到 23）。若产品用 signal，诊断器必须同时记账 abort 路径；否则宁可显式 remove，保证“产品行为 = 账面”。
 - 如果监听目标是会被 `innerHTML` 重建的子元素，优先把监听放在稳定的父容器上做委托，或用 `WeakSet`/`data-*` 标记只绑一次；不要在每次重建时给新子元素重新 `addEventListener`。
 - 判断监听是否泄漏，除了计数，还要看目标是否 detached、回调闭包是否持有大对象；仅“listener +1”不等于节点泄漏。
 
