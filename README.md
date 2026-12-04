@@ -3,10 +3,10 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.7**（内部技术测试版；CG 图鉴 IntersectionObserver 主泄漏修复；线上 3.5.7）
+- 当前版本：**v3.5.8**（内部技术测试版；关于页 changelog listener 收口；线上 3.5.8）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.2 起线上跑 3.5.2；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.8 起线上跑 3.5.8；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -151,6 +151,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.8（2026-12-04 09:29 CST 完成，changelog listener 收口）**：只改 `js/ui/about-route.js`——`bindChangelog` 不再把 `toggle` 绑在会随 `innerHTML` 重建的 `details#about-changelog` 上，改为在稳定的 `#overlay-body` 上做一次捕获委托，`WeakSet` 保证每个 body 只注册一次；懒渲染逻辑不变。5 周期（390×844、4× CPU）：after-about live listener 3.5.7 为 `24/25/27/30/33/36`，3.5.8 为 `24/25/27/29/31/33`；after-game 为 `24/26/29/32/35/38` → `24/26/29/31/33/35`；`bindChangelog` 的 after-about `newL` 从 C3–C5 的 `1/1/1` 变为 `0/0/0`。detached 仍为 `13/43/40/44/45/46` 平台，active observer 全 0。剩余 +2/周期总 listener 是诊断器未模拟 portrait `<img>` 的 `{ once:true }` 自动注销，属于误报。changelog 展开/关闭/重建后二次展开正文 6,374 字符；`npm test` 79/79、e2e 7/7。专项报告：[v3.5.8 changelog 监听收口](docs/20261204-0929-v3.5.8-changelog监听收口-Doubao.md)、[当前开发进度](docs/20261204-0929-当前开发进度-Doubao.md)、[下一步待实现](docs/20261204-0929-下一步待实现-Doubao.md)。
 
 **v3.5.7（2026-12-04 08:43 CST 完成，CG 图鉴 IntersectionObserver 泄漏修复）**：只修 `renderCGGallery` 主泄漏——`js/ui/panels.js` 增加模块级 `activeCgObserver` 与 `disposeCgGallery()`，`renderCGGallery()` 重开前、`appendBatch()` 发现 grid 脱离文档时、全部加载完时断开；`js/engine.js` 的 `closeOverlay()` 在 `overlayMode==="cg"` 时 dispose。`bindChangelog` 未动，作为对照。5 周期（390×844、4× CPU）：active observer 从 `0/1/1/2/3/4` 降为 `0/0/0/0/0/0`；after-game detached 本地从 `13/182/179/321/460/598` 降到 `13/43/40/45/46/46`、线上为 `13/43/40/44/46/47`；Memory.nodes 本地从 `357/771/726/868/1007/1145` 降到 `357/632/587/592/593/593`、线上为 `357/632/587/591/593/594`；单独 `CG → gallery` 后 detached `.cg-grid` 从 1 个 / 57 节点降为 0 / 0。live listener 前后都是 `24/26/29/32/35/38`，`bindChangelog` 仍 +1/周期。`npm test` 79/79、syntax 1/1、e2e 7/7。专项报告：[v3.5.7 CG 图鉴 observer 泄漏修复](docs/20261204-0843-v3.5.7-CG图鉴observer泄漏修复-Doubao.md)、[当前开发进度](docs/20261204-0843-当前开发进度-Doubao.md)、[下一步待实现](docs/20261204-0843-下一步待实现-Doubao.md)。
 

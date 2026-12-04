@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.8：关于页 changelog 改为 #overlay-body 捕获委托，每个 body 只注册一次；details
+            随 innerHTML 重建时不再累加 toggle listener。
    v3.5.7：CG 图鉴 IntersectionObserver 泄漏修复——panels.js 增加 activeCgObserver 单例，
             重开/关闭/网格脱离文档时 disconnect；bindChangelog 的 toggle 重复注册本轮不动。
    v3.5.6：标题首帧后 idle 只预载 core 字体，slices 仍等首次 pointerdown；把 core 的布局
@@ -409,10 +411,11 @@
   window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.7";
+  const GAME_VERSION = "3.5.8";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.8", note: "关于页 changelog 改为 #overlay-body 捕获委托，每个 body 只注册一次；details 重建不再累加 toggle listener" },
     { ver: "3.5.7", note: "CG 图鉴 IntersectionObserver 泄漏修复：activeCgObserver 单例，重开/关闭/网格脱离文档时 disconnect；bindChangelog 本轮不动" },
     { ver: "3.5.2", note: "云端守卫修复与长稳可观测负例；INP 全量计数；运行时与 3.5.1 一致" },
     { ver: "3.5.1", note: "门禁收口：CI checkout 全历史、缺陷回归教程竞态修复、30 分钟长稳硬阈值（heap≤6MB/增长≤1MB/INP≤100ms）+2MB 泄漏负例；运行时与 3.5.0 一致" },

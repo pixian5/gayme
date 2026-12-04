@@ -25,7 +25,8 @@
 
 - 包装 `EventTarget.prototype.addEventListener` 时，`{ once: true }` 的监听在触发后会自动注销，但包装层不会自动从 `live` 表删除；会误报“每次 +2”。
 - 本项目的 `portrait <img>` 的 `load/error { once:true }` 就是这种情况：`main.bundle.js:16:17412/17485` 的 +2 不是泄漏。
-- 另一个真实监听增长是 `bindChangelog()` 的 `toggle`：每轮 `renderAbout` 都 `addEventListener` 且没有 remove，+1/周期；但它不是 detached 139 节点主因，必须与 DOM 泄漏分开归因。
+- `bindChangelog()` 的 `toggle` 曾每轮 `renderAbout` 都 `addEventListener` 且没有 remove，+1/周期；v3.5.8 已改为在稳定的 `#overlay-body` 上做一次捕获委托（`toggle` 不冒泡，但捕获阶段可收到）。旧 details 被 `innerHTML` 替换后不再携带 listener。它从来不是 detached 139 节点主因，必须与 DOM 泄漏分开归因。
+- 如果监听目标是会被 `innerHTML` 重建的子元素，优先把监听放在稳定的父容器上做委托，或用 `WeakSet`/`data-*` 标记只绑一次；不要在每次重建时给新子元素重新 `addEventListener`。
 - 判断监听是否泄漏，除了计数，还要看目标是否 detached、回调闭包是否持有大对象；仅“listener +1”不等于节点泄漏。
 
 ## 5. 修复后的验收标准

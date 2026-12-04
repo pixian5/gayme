@@ -1,5 +1,5 @@
 /* ========================================
-   樱时信笺 · 关于页路由模块（js/ui/about-route.js）v3.4.97
+   樱时信笺 · 关于页路由模块（js/ui/about-route.js）v3.5.8
    —— 从 panels.js 拆出，只在打开「关于」时加载；标题页不解析这段 HTML。
    —— 由 js/sw-register.js 的 __loadRoute('about') 按需注入，SW 预缓存离线可用。
    ======================================== */
@@ -57,19 +57,25 @@
 
   let cachedVersion = "";
   let cachedHtml = "";
+  // v3.5.8：details#about-changelog 会随 body.innerHTML 重建，不能把 toggle 绑在 details 上；
+  // 改为在稳定的 #overlay-body 上做一次捕获委托（toggle 不冒泡，但捕获阶段可收到），
+  // 每个 body 只注册一次，旧 details 被替换后不会留下逐周期累加的 listener。
+  const changelogBoundBodies = new WeakSet();
   function bindChangelog(body, ctx) {
-    // 版本更新默认折叠；展开时才拼 100+ 条 changelog，避免首开「关于」时解析全部历史。
-    const changelog = body.querySelector("#about-changelog");
-    if (!changelog) return;
-    changelog.addEventListener("toggle", () => {
+    if (!body || changelogBoundBodies.has(body)) return;
+    changelogBoundBodies.add(body);
+    body.addEventListener("toggle", (event) => {
+      const changelog = event.target;
+      if (!(changelog instanceof Element) || changelog.id !== "about-changelog") return;
       if (!changelog.open) return;
+      // 版本更新默认折叠；展开时才拼 100+ 条 changelog，避免首开「关于」时解析全部历史。
       const target = changelog.querySelector("#about-changelog-body");
       if (!target || target.dataset.rendered === "1") return;
       target.innerHTML = (ctx.GAME_CHANGELOG || [])
         .map((c) => `<div><span style="color:#ffd88a;">v${c.ver}</span> — ${ctx.escapeHtml(c.note)}</div>`)
         .join("");
       target.dataset.rendered = "1";
-    });
+    }, true);
   }
 
   function mount(body, ctx) {
