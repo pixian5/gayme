@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.2**（内部技术测试版；云端守卫修复版，运行时与 3.5.1 一致；线上 3.5.2）
+- 当前版本：**v3.5.7**（内部技术测试版；CG 图鉴 IntersectionObserver 主泄漏修复；线上 3.5.7）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.2 起线上跑 3.5.2；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -151,6 +151,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.7（2026-12-04 08:43 CST 完成，CG 图鉴 IntersectionObserver 泄漏修复）**：只修 `renderCGGallery` 主泄漏——`js/ui/panels.js` 增加模块级 `activeCgObserver` 与 `disposeCgGallery()`，`renderCGGallery()` 重开前、`appendBatch()` 发现 grid 脱离文档时、全部加载完时断开；`js/engine.js` 的 `closeOverlay()` 在 `overlayMode==="cg"` 时 dispose。`bindChangelog` 未动，作为对照。5 周期（390×844、4× CPU）：active observer 从 `0/1/1/2/3/4` 降为 `0/0/0/0/0/0`；after-game detached 从 `13/182/179/321/460/598` 降到 `13/43/40/45/46/46`；Memory.nodes 从 `357/771/726/868/1007/1145` 降到 `357/632/587/592/593/593`；单独 `CG → gallery` 后 detached `.cg-grid` 从 1 个 / 57 节点降为 0 / 0。live listener 前后都是 `24/26/29/32/35/38`，`bindChangelog` 仍 +1/周期。`npm test` 79/79、syntax 1/1、e2e 7/7。专项报告：[v3.5.7 CG 图鉴 observer 泄漏修复](docs/20261204-0843-v3.5.7-CG图鉴observer泄漏修复-Doubao.md)、[当前开发进度](docs/20261204-0843-当前开发进度-Doubao.md)、[下一步待实现](docs/20261204-0843-下一步待实现-Doubao.md)。
 
 **v3.5.6（2026-12-04 04:52 CST 完成，core 字体 idle 预载；线上 05:29 复核）**：只改字体调度——`fonts-core.css` 在标题 `load` 后 idle 预载，`fonts-extra.css` slices 仍等首次 `pointerdown`，首次交互兜底与字体文件未动。4× CPU 本地 4 轮（302 条/轮）：p95 50/46/66/67ms（基线 61/76/61/59），区间 max 120/120/128/120ms；标题首帧 8 轮 first Paint 170→156ms、FCP 672→652ms、Commit 合计 123.6→114.1ms，无 >10ms 回退；首次点击字体成本中位 157.7→80.0ms。线上 3 分钟 p95 29ms、全量 max 117ms、区间 max 104ms，3.5.5 线上 p95 31/30/32/29，p95 未回退；本地 p95 50/46/66/67 与线上 29 数值不一致，线上更快，不能逐毫秒对齐。syntax 1/1、e2e 7/7。专项报告：[v3.5.6 core 字体 idle 预载](docs/20261204-0452-v3.5.6-core字体idle预载-Doubao.md)、[当前开发进度](docs/20261204-0452-当前开发进度-Doubao.md)、[下一步待实现](docs/20261204-0452-下一步待实现-Doubao.md)。
 

@@ -1,0 +1,37 @@
+# 内存泄漏与 IntersectionObserver 经验（v3.5.7 起）
+
+## 1. observer 不 disconnect，等于把整块 DOM 钉在闭包里
+
+- `new IntersectionObserver((entries) => { ... }, opts)` 的回调闭包会引用 `grid`、`sentinel`、`moreHint` 等节点；只把 `#overlay` 加 `hidden` 或替换 `innerHTML`，observer 仍活着，旧 DOM 不会回收。
+- 典型症状：`Memory.nodes` 每周期线性增长，`attached` 元素数稳定；`queryObjects(Node.prototype)` 中能看到同 class 的 detached root。
+- 修复不是“关闭时 remove 节点”，而是 **disconnect observer**；`innerHTML` 替换后旧节点本来就会 detached，关键是断掉 JS 引用。
+
+## 2. 三个必须断开的时点
+
+1. **重开前**：`renderX()` 开头先 `dispose()`，防止上一轮 observer 未关。
+2. **关闭时**：`closeOverlay()` 按当前 `overlayMode` 调对应 dispose；不要只加 `hidden`。
+3. **异步批次发现根已脱离**：`appendBatch()` 里先判 `grid.isConnected`，false 立即 disconnect；双 rAF / `setTimeout` 经常在关闭后才跑到。
+
+只做第 1 条不够：用户关闭后不再打开，observer 仍然活到页面结束。只做第 3 条也不够：grid 还在文档里但浮层隐藏时，observer 仍会持有。
+
+## 3. 诊断口径：`Memory.nodes - attachedAll` 只是近似
+
+- `Memory.getDOMCounters().nodes` 含文本/注释等节点；页面里 `querySelectorAll("*").length` 只算元素。两者相减是“detached 近似”，可看趋势，不能当精确节点数。
+- 要定位具体泄漏根，用 CDP `Runtime.queryObjects(HTMLDivElement.prototype)`，按 class 过滤、只看 `!isConnected` 的节点，并累加 `querySelectorAll("*").length`。
+- 每次采样前 `HeapProfiler.collectGarbage`，再等 100ms 左右；否则 GC 时机会让相邻周期抖动。
+- 单独复现 `CG → gallery` 一次，比 5 周期总表更快判断“是不是这块”；改前 1 个 `.cg-grid` / 57 节点，改后 0 / 0。
+
+## 4. listener 计数器的坑
+
+- 包装 `EventTarget.prototype.addEventListener` 时，`{ once: true }` 的监听在触发后会自动注销，但包装层不会自动从 `live` 表删除；会误报“每次 +2”。
+- 本项目的 `portrait <img>` 的 `load/error { once:true }` 就是这种情况：`main.bundle.js:16:17412/17485` 的 +2 不是泄漏。
+- 另一个真实监听增长是 `bindChangelog()` 的 `toggle`：每轮 `renderAbout` 都 `addEventListener` 且没有 remove，+1/周期；但它不是 detached 139 节点主因，必须与 DOM 泄漏分开归因。
+- 判断监听是否泄漏，除了计数，还要看目标是否 detached、回调闭包是否持有大对象；仅“listener +1”不等于节点泄漏。
+
+## 5. 修复后的验收标准
+
+- active observer 必须每轮为 0，而不是“比上一轮少”。
+- detached 不再随周期线性增长；允许在一个平台值上下抖动（本轮 39–48），不要强求回到 base 13。
+- `Memory.nodes` 应进入平台（本轮 587–593），而不是每轮 +100。
+- 同时保留未修项作为对照（本轮 `bindChangelog`），否则无法证明增长来自哪里。
+- 本地与线上基线不同，先看趋势与 observer 数，再比绝对值。

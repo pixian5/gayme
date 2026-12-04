@@ -8,6 +8,9 @@
 window.SakuraPanels = function (C) {
   "use strict";
   let historyTab = "dialog";   // 历史面板当前 Tab（工厂局部状态）
+  // v3.5.7：CG 图鉴的 IntersectionObserver 单例。旧实现每次 renderCGGallery() 新建 observer，
+  // 关闭浮层/替换 innerHTML 后 observer 仍持有 sentinel 与 grid 闭包，导致整块 CG DOM 无法回收。
+  let activeCgObserver = null;
   const { el, state, Saves, SCRIPT, applyUiSettings, GAME_CHANGELOG, CGS, ENDINGS, KEYWORDS,
     applyAdd, applySet, updateHeartBar, cgArt, openCgViewer, showChoices, showLetter,
     triggerEcho, importSlotFromFile, fadeBgm, createDefaultVariables, COMPOSE_RECIPES, MOMENTS, escapeHtml, flashHint, playSfx, gotoNode, backToTitle, newGame, closeOverlay, openOverlay, snapshot, quickSave, saveToSlot, loadFromSlot, removeActiveInteractionLayers, startAfterword, hasAllGoodEndings, isTrueEndUnlocked, GAME_VERSION, updateInboxBadge, playBgmForScene, stopBgm, setSfxVolume, setBgmVolume, sfxGain, stopParticles, bgmAudioEl, bgmGain, bgmVolume, particles, playTickAt, updateParticles } = C;
@@ -541,7 +544,16 @@ window.SakuraPanels = function (C) {
     });
   }
 
+  // v3.5.7：统一释放 CG 图鉴 observer；engine.closeOverlay 在 overlayMode==="cg" 时调用。
+  function disposeCgGallery() {
+    if (!activeCgObserver) return;
+    activeCgObserver.disconnect();
+    activeCgObserver = null;
+  }
+
   function renderCGGallery() {
+    // v3.5.7：重开前先断开上一轮 observer，避免旧 grid/sentinel 被闭包继续持有。
+    disposeCgGallery();
     // 收集进度（v3.3.1）：已解锁 CG / 总 CG
     const unlockedCount = CGS.filter((cg) => Saves.isCGUnlocked(cg.id)).length;
     const progressBar = `<div style="margin-bottom:16px;padding:14px 18px;background:linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));border:1px solid rgba(255,200,220,0.25);border-radius:12px;">
@@ -577,7 +589,14 @@ window.SakuraPanels = function (C) {
     }
 
     function appendBatch() {
-      if (!grid.isConnected) return;
+      if (!grid.isConnected) {
+        // v3.5.7：双 rAF/setTimeout 可能在浮层关闭后才跑到；grid 已脱离文档时立即断 observer。
+        if (observer) {
+          observer.disconnect();
+          if (activeCgObserver === observer) activeCgObserver = null;
+        }
+        return;
+      }
       const slice = CGS.slice(rendered, rendered + BATCH);
       if (!slice.length) return;
       grid.insertAdjacentHTML("beforeend", slice.map((cg) => {
@@ -594,7 +613,10 @@ window.SakuraPanels = function (C) {
       bindCards();
       if (rendered >= CGS.length) {
         moreHint.textContent = `已显示全部 ${CGS.length} 张`;
-        if (observer) observer.disconnect();
+        if (observer) {
+          observer.disconnect();
+          if (activeCgObserver === observer) activeCgObserver = null;
+        }
       }
     }
 
@@ -613,6 +635,7 @@ window.SakuraPanels = function (C) {
         observer = new IntersectionObserver((entries) => {
           if (entries.some((entry) => entry.isIntersecting)) appendBatch();
         }, { root: el.overlayBody, rootMargin: "240px 0px" });
+        activeCgObserver = observer;
         observer.observe(sentinel);
       } else {
         el.overlayBody.addEventListener("scroll", () => {
@@ -968,6 +991,6 @@ window.SakuraPanels = function (C) {
   }
 
   return {
-    renderSaveSlots, renderConfig, renderHistory, renderStats, renderGallery, renderAbout, renderKeywords, renderCGGallery, renderFlowchart, renderPersonalityCard, renderInbox, showInboxReply, renderMoments, showClueTip,
+    renderSaveSlots, renderConfig, renderHistory, renderStats, renderGallery, renderAbout, renderKeywords, renderCGGallery, renderFlowchart, renderPersonalityCard, renderInbox, showInboxReply, renderMoments, showClueTip, disposeCgGallery,
   };
 };
