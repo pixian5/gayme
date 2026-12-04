@@ -1,0 +1,54 @@
+{
+  "base": "http://127.0.0.1:8098/",
+  "version": "3.5.9",
+  "minutes": 10,
+  "intervalSec": 30,
+  "cpuThrottle": 4,
+  "samples": 21,
+  "cycles": 83,
+  "heap": {
+    "firstMB": 1.71,
+    "lastMB": 3.4,
+    "minMB": 1.71,
+    "maxMB": 3.41,
+    "slopeMBPerMin": 0.068,
+    "endpointDeltaMB": 1.69,
+    "steadySlopeMBPerMin": 0.031,
+    "slopeMBPerMinAll": 0.068
+  },
+  "detached": {
+    "first": 13,
+    "last": 43,
+    "min": 13,
+    "max": 45,
+    "slopeNodesPerMin": 0.79,
+    "endpointDelta": 30,
+    "steadySlopeNodesPerMin": -0.01,
+    "slopeNodesPerMinAll": 0.787
+  },
+  "listener": {
+    "first": 19,
+    "last": 19,
+    "min": 19,
+    "max": 19,
+    "delta": 0,
+    "slopePerMin": 0.0,
+    "slopePerCycle": 0.0
+  },
+  "observer": {
+    "maxActive": 0,
+    "maxActiveDetached": 0,
+    "slopePerMin": 0.0
+  },
+  "jumps": [
+    {
+      "from": 0,
+      "to": 30,
+      "heapDeltaMB": 1.28,
+      "detachedDelta": 32
+    }
+  ],
+  "productPageErrors": [],
+  "health404Count": 21,
+  "note": "本地静态服务无 /api/health，21 次采样均 404；页面脚本错误 0。"
+}
