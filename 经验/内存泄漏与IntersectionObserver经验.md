@@ -55,3 +55,10 @@
 - 正确写法：`if (bgmTracks) { Object.values(bgmTracks).forEach(...) }`。停止只处理已存在的资源，创建只发生在真正要播放时。
 - 同条件 A/B（BGM 关闭、390×844、4× CPU、0→30s）：3.5.9 创建 5 个 audio、detached +31；3.5.10 创建 0 个、detached +20~+22。BGM 开启对照仍创建 5 个、detached +30。
 - **不要用 `+32 - 5` 推算预期值。** `detached = Memory.nodes - TreeWalker` 这个口径下，5 个 audio 实际只贡献约 9~11 个计数；剩余约 20 个是 about/CG 浮层在周期里的 detached 残留。验收主判据应是 `audioCreated`/`Runtime.queryObjects(HTMLAudioElement.prototype)`，其次才看 detached 总数。
+
+## 3.5.10 十分钟长稳：快照根数比总 detached 更能定性（2026-12-04）
+
+- 390×844、4× CPU、BGM 默认开启，21 样本 / 74 周期：listener 0/周期、observer 0、heap +0.029 MB/min、detached +0.024 节点/min，四项严格门禁 PASS。
+- 30s 快照 detached 根 7 个（5 个 BGM audio + `#boot-screen` + Text），600s 为 6 个（5 audio + boot）；**根数没有增加**，说明总 detached 的 38–45 平台是同一批对象在抖动，不是新泄漏。
+- 30→600s 快照 self_size +0.52MB，其中 code +0.34MB、native +0.13MB；无新增 detached 根、稳态斜率低于 0.05，更像 V8 对更多已走路径的惰性编译/字节码，不要只凭总 heap 增长判泄漏。
+- 30s 快照会占用采样窗口，本轮周期数从无快照的 83 降到 74；门禁按样本回归，不要拿周期数直接对比。
