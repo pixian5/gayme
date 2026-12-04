@@ -1,0 +1,2433 @@
+{
+  "summary": {
+    "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+    "version": "3.5.10",
+    "minutes": 10,
+    "intervalSec": 30,
+    "cpuThrottle": 4,
+    "samples": 21,
+    "cycles": 78,
+    "heap": {
+      "firstMB": 2.99,
+      "lastMB": 4.01,
+      "minMB": 2.99,
+      "maxMB": 4.07,
+      "slopeMBPerMin": 0.045,
+      "endpointDeltaMB": 1.02,
+      "steadySlopeMBPerMin": 0.023
+    },
+    "detached": {
+      "first": 14,
+      "last": 54,
+      "min": 14,
+      "max": 57,
+      "slopeNodesPerMin": 0.93,
+      "endpointDelta": 40,
+      "steadySlopeNodesPerMin": -0.14
+    },
+    "observer": {
+      "maxActive": 0,
+      "maxActiveDetached": 0
+    },
+    "listeners": {
+      "first": 32,
+      "last": 32,
+      "max": 32,
+      "delta": 0
+    },
+    "jumps": [
+      {
+        "from": 0,
+        "to": 30,
+        "heapDeltaMB": 0.67,
+        "detachedDelta": 43
+      }
+    ],
+    "errors": [],
+    "pageErrors": [],
+    "consoleErrors": [],
+    "steadyFromSec": 30,
+    "audio": {
+      "created": 5,
+      "tracked": 5,
+      "liveLast": 5,
+      "bgmLiveLast": 5,
+      "bgmPlayingLast": 1,
+      "last": [
+        {
+          "src": "daily.ogg",
+          "paused": false,
+          "ended": false,
+          "readyState": 4,
+          "networkState": 1,
+          "currentTime": 2.72,
+          "volume": 0.4,
+          "loop": true,
+          "errorCode": 0
+        },
+        {
+          "src": "bright.ogg",
+          "paused": true,
+          "ended": false,
+          "readyState": 4,
+          "networkState": 1,
+          "currentTime": 0,
+          "volume": 0,
+          "loop": true,
+          "errorCode": 0
+        },
+        {
+          "src": "sad.ogg",
+          "paused": true,
+          "ended": false,
+          "readyState": 0,
+          "networkState": 1,
+          "currentTime": 0,
+          "volume": 0,
+          "loop": true,
+          "errorCode": 0
+        },
+        {
+          "src": "calm.ogg",
+          "paused": true,
+          "ended": false,
+          "readyState": 0,
+          "networkState": 1,
+          "currentTime": 0,
+          "volume": 0,
+          "loop": true,
+          "errorCode": 0
+        },
+        {
+          "src": "active.ogg",
+          "paused": true,
+          "ended": false,
+          "readyState": 0,
+          "networkState": 1,
+          "currentTime": 0,
+          "volume": 0,
+          "loop": true,
+          "errorCode": 0
+        }
+      ],
+      "bright": {
+        "historySamples": 20,
+        "playingSamples": 0,
+        "maxCurrentTime": 0,
+        "final": {
+          "sec": 600,
+          "src": "bright.ogg",
+          "paused": true,
+          "ended": false,
+          "readyState": 4,
+          "networkState": 1,
+          "currentTime": 0,
+          "volume": 0,
+          "loop": true,
+          "errorCode": 0
+        }
+      }
+    },
+    "ogg": {
+      "requestFailures": [
+        {
+          "at": "2026-12-04T09:11:54.851Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:12:23.638Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:04.951Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:04.978Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:06.003Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:06.034Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:35.989Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:36.027Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:42.332Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:42.371Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:12.236Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:12.261Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:13.299Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:13.321Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:19.568Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:19.585Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:43.283Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:43.310Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:49.596Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:49.639Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:18:19.351Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:18:19.378Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:18:20.405Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:18:20.426Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:18:26.680Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:18:26.698Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:19:56.230Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:19:56.298Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:19:58.012Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:19:58.051Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:20:27.982Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:20:28.010Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:20:34.456Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:20:34.495Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:21:04.374Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:21:04.416Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:21:05.431Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:21:05.464Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:21:11.876Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:21:11.907Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        }
+      ],
+      "requestFailureCount": 40,
+      "errAbortedCount": 40,
+      "brightFailures": [
+        {
+          "at": "2026-12-04T09:11:54.851Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:04.951Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:04.978Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:42.332Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:16:42.371Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:12.236Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:12.261Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:19.568Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:19.585Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:49.596Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:17:49.639Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:18:19.351Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:18:19.378Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:18:26.680Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:18:26.698Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:19:56.230Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:19:56.298Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:20:34.456Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:20:34.495Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:21:04.374Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:21:04.416Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:21:11.876Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        },
+        {
+          "at": "2026-12-04T09:21:11.907Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "errorText": "net::ERR_ABORTED"
+        }
+      ],
+      "responseCount": 55,
+      "responses": [
+        {
+          "at": "2026-12-04T09:11:52.978Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:53.237Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:53.675Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/sad.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:53.883Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/calm.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:54.133Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/active.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:54.772Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:11:54.855Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:11:55.589Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/page.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:55.593Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/cicada.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:55.599Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/success.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:55.603Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/windchime.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:55.610Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/click.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:55.611Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/rain.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:55.668Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/fail.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:11:55.673Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/sfx/letter.ogg",
+          "status": 200
+        },
+        {
+          "at": "2026-12-04T09:12:23.479Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:12:23.612Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:16:00.604Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:16:04.953Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:16:05.243Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:16:06.027Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:16:35.196Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:16:35.989Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:16:37.961Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:16:42.335Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:17:07.989Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:17:12.240Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:17:12.554Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:17:13.319Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:17:15.271Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:17:19.568Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:17:42.585Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:17:43.302Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:17:45.267Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:17:49.602Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:18:15.109Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:18:19.370Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:18:19.635Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:18:20.407Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:18:22.394Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:18:26.697Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:19:51.921Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:19:56.285Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:19:56.543Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:19:58.044Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:20:26.581Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:20:28.004Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:20:29.954Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:20:34.487Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:20:59.969Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:21:04.406Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:21:04.709Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:21:05.438Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/daily.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:21:07.403Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        },
+        {
+          "at": "2026-12-04T09:21:11.899Z",
+          "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/audio/bgm/bright.ogg",
+          "status": 206
+        }
+      ]
+    },
+    "consoleErrorDetails": [],
+    "strictGate": {
+      "thresholds": {
+        "listenerPerCycle": "<=0",
+        "activeObserversMax": "<=0",
+        "heapSteadySlopeMBPerMin": "<0.05",
+        "detachedSteadySlopeNodesPerMin": "<=0.05"
+      },
+      "checks": [
+        {
+          "key": "listener",
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "key": "observer",
+          "actual": 0,
+          "pass": true
+        },
+        {
+          "key": "heap",
+          "actual": 0.02282706766917294,
+          "pass": true
+        },
+        {
+          "key": "detached",
+          "actual": -0.14135338345864662,
+          "pass": true
+        }
+      ],
+      "pass": true
+    },
+    "verdict": "PASS"
+  },
+  "samples": [
+    {
+      "sec": 0,
+      "at": "2026-12-04T09:11:51.315Z",
+      "heapMB": 2.99,
+      "heapBytes": 3131996,
+      "domNodes": 358,
+      "detached": 14,
+      "domAll": 126,
+      "persistentListeners": 32,
+      "onceAdded": 5,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 0,
+      "health": 200,
+      "audio": {
+        "created": 0,
+        "tracked": 0,
+        "live": 0,
+        "bgmLive": 0,
+        "bgmPlaying": 0,
+        "items": []
+      }
+    },
+    {
+      "sec": 30,
+      "at": "2026-12-04T09:12:27.873Z",
+      "heapMB": 3.66,
+      "heapBytes": 3835904,
+      "domNodes": 602,
+      "detached": 57,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 9,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 2,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 4.1,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 60,
+      "at": "2026-12-04T09:12:58.238Z",
+      "heapMB": 3.78,
+      "heapBytes": 3960568,
+      "domNodes": 601,
+      "detached": 55,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 17,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 6,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.61,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 90,
+      "at": "2026-12-04T09:13:28.372Z",
+      "heapMB": 3.86,
+      "heapBytes": 4045552,
+      "domNodes": 600,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 25,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 10,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.67,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 120,
+      "at": "2026-12-04T09:13:51.169Z",
+      "heapMB": 3.96,
+      "heapBytes": 4157064,
+      "domNodes": 600,
+      "detached": 55,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 31,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 13,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.59,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 150,
+      "at": "2026-12-04T09:14:28.318Z",
+      "heapMB": 3.97,
+      "heapBytes": 4158932,
+      "domNodes": 600,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 41,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 18,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.64,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 180,
+      "at": "2026-12-04T09:14:58.406Z",
+      "heapMB": 3.99,
+      "heapBytes": 4183600,
+      "domNodes": 600,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 49,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 22,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.62,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 210,
+      "at": "2026-12-04T09:15:21.254Z",
+      "heapMB": 4.01,
+      "heapBytes": 4206152,
+      "domNodes": 600,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 55,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 25,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.7,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 240,
+      "at": "2026-12-04T09:15:58.475Z",
+      "heapMB": 4.02,
+      "heapBytes": 4213624,
+      "domNodes": 601,
+      "detached": 56,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 65,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 30,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.68,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 270,
+      "at": "2026-12-04T09:16:28.399Z",
+      "heapMB": 4.01,
+      "heapBytes": 4201204,
+      "domNodes": 599,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 73,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 34,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.67,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 300,
+      "at": "2026-12-04T09:16:51.165Z",
+      "heapMB": 4.02,
+      "heapBytes": 4211440,
+      "domNodes": 600,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 79,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 37,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.64,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 330,
+      "at": "2026-12-04T09:17:28.343Z",
+      "heapMB": 4.02,
+      "heapBytes": 4220504,
+      "domNodes": 600,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 89,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 42,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.62,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 360,
+      "at": "2026-12-04T09:17:58.411Z",
+      "heapMB": 4.07,
+      "heapBytes": 4265392,
+      "domNodes": 602,
+      "detached": 57,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 97,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 46,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.73,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 390,
+      "at": "2026-12-04T09:18:28.214Z",
+      "heapMB": 4.03,
+      "heapBytes": 4222456,
+      "domNodes": 600,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 105,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 50,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.68,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 420,
+      "at": "2026-12-04T09:18:58.252Z",
+      "heapMB": 4.04,
+      "heapBytes": 4240440,
+      "domNodes": 599,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 113,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 54,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.74,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 450,
+      "at": "2026-12-04T09:19:27.940Z",
+      "heapMB": 4.03,
+      "heapBytes": 4225048,
+      "domNodes": 600,
+      "detached": 55,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 121,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 58,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.63,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 480,
+      "at": "2026-12-04T09:19:57.824Z",
+      "heapMB": 4.04,
+      "heapBytes": 4232104,
+      "domNodes": 600,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 129,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 62,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.73,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 510,
+      "at": "2026-12-04T09:20:27.809Z",
+      "heapMB": 4.04,
+      "heapBytes": 4235788,
+      "domNodes": 600,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 137,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 66,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.69,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 540,
+      "at": "2026-12-04T09:20:57.888Z",
+      "heapMB": 3.96,
+      "heapBytes": 4154512,
+      "domNodes": 599,
+      "detached": 53,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 145,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 70,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.67,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 570,
+      "at": "2026-12-04T09:21:27.895Z",
+      "heapMB": 4.04,
+      "heapBytes": 4234844,
+      "domNodes": 599,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 153,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 74,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.63,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    },
+    {
+      "sec": 600,
+      "at": "2026-12-04T09:21:57.957Z",
+      "heapMB": 4.01,
+      "heapBytes": 4203404,
+      "domNodes": 600,
+      "detached": 54,
+      "domAll": 207,
+      "persistentListeners": 32,
+      "onceAdded": 161,
+      "activeObservers": 0,
+      "activeDetachedObservers": 0,
+      "cycles": 78,
+      "health": 200,
+      "audio": {
+        "created": 5,
+        "tracked": 5,
+        "live": 5,
+        "bgmLive": 5,
+        "bgmPlaying": 1,
+        "items": [
+          {
+            "src": "daily.ogg",
+            "paused": false,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 2.72,
+            "volume": 0.4,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "bright.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 4,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "sad.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "calm.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          },
+          {
+            "src": "active.ogg",
+            "paused": true,
+            "ended": false,
+            "readyState": 0,
+            "networkState": 1,
+            "currentTime": 0,
+            "volume": 0,
+            "loop": true,
+            "errorCode": 0
+          }
+        ]
+      }
+    }
+  ],
+  "gate": {
+    "pass": true,
+    "dataError": "",
+    "version": "3.5.10",
+    "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+    "samples": 21,
+    "cycles": 78,
+    "warmupSkippedSec": 0,
+    "measured": {
+      "listenerPerCycle": 0,
+      "listenerGrowth": 0,
+      "listenerDelta": 0,
+      "maxListener": 32,
+      "activeObserversMax": 0,
+      "activeDetachedObserversMax": 0,
+      "heapSteadySlopeMBPerMin": 0.02282706766917294,
+      "detachedSteadySlopeNodesPerMin": -0.14135338345864662
+    },
+    "checks": [
+      {
+        "key": "listener",
+        "label": "listener 每周期新增",
+        "actual": 0,
+        "unit": "/周期",
+        "comparator": "<=",
+        "limit": 0,
+        "pass": true,
+        "detail": "max=32, first=32, last=32, growth=0"
+      },
+      {
+        "key": "observer",
+        "label": "active observer 最大值",
+        "actual": 0,
+        "unit": "",
+        "comparator": "<=",
+        "limit": 0,
+        "pass": true,
+        "detail": "activeDetached max=0"
+      },
+      {
+        "key": "heap",
+        "label": "heap 稳态斜率",
+        "actual": 0.02282706766917294,
+        "unit": "MB/min",
+        "comparator": "<",
+        "limit": 0.05,
+        "pass": true,
+        "detail": "steady=30–600s"
+      },
+      {
+        "key": "detached",
+        "label": "detached 稳态斜率",
+        "actual": -0.14135338345864662,
+        "unit": "节点/min",
+        "comparator": "<",
+        "limit": 0.05,
+        "pass": true,
+        "detail": "steady=30–600s"
+      }
+    ],
+    "failures": []
+  }
+}

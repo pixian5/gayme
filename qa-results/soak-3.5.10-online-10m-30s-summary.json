@@ -1,0 +1,215 @@
+{
+  "version": "3.5.10",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "config": {
+    "minutes": 10,
+    "intervalSec": 30,
+    "viewport": "390x844",
+    "deviceScaleFactor": 1,
+    "cpuThrottle": 4,
+    "bgm": "default-on"
+  },
+  "startedAt": "2026-12-04T09:11:51.315Z",
+  "endedAt": "2026-12-04T09:21:57.957Z",
+  "elapsedSec": 606.6,
+  "verdict": "PASS",
+  "thresholds": {
+    "listenerPerCycle": "<=0",
+    "activeObserversMax": "<=0",
+    "heapSteadySlopeMBPerMin": "<0.05",
+    "detachedSteadySlopeNodesPerMin": "<=0.05"
+  },
+  "measured": {
+    "listenerPerCycle": 0,
+    "listenerGrowth": 0,
+    "listenerDelta": 0,
+    "maxListener": 32,
+    "activeObserversMax": 0,
+    "activeDetachedObserversMax": 0,
+    "heapSteadySlopeMBPerMin": 0.02282706766917294,
+    "detachedSteadySlopeNodesPerMin": -0.14135338345864662
+  },
+  "checks": [
+    {
+      "key": "listener",
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "key": "observer",
+      "actual": 0,
+      "pass": true
+    },
+    {
+      "key": "heap",
+      "actual": 0.02282706766917294,
+      "pass": true
+    },
+    {
+      "key": "detached",
+      "actual": -0.14135338345864662,
+      "pass": true
+    }
+  ],
+  "heap": {
+    "firstMB": 2.99,
+    "lastMB": 4.01,
+    "minMB": 2.99,
+    "maxMB": 4.07,
+    "slopeMBPerMin": 0.045,
+    "endpointDeltaMB": 1.02,
+    "steadySlopeMBPerMin": 0.023
+  },
+  "detached": {
+    "first": 14,
+    "last": 54,
+    "min": 14,
+    "max": 57,
+    "slopeNodesPerMin": 0.93,
+    "endpointDelta": 40,
+    "steadySlopeNodesPerMin": -0.14
+  },
+  "listeners": {
+    "first": 32,
+    "last": 32,
+    "max": 32,
+    "delta": 0
+  },
+  "observer": {
+    "maxActive": 0,
+    "maxActiveDetached": 0
+  },
+  "warmup": {
+    "fromSec": 0,
+    "toSec": 30,
+    "heapDeltaMB": 0.67,
+    "detachedDelta": 43,
+    "jumps": [
+      {
+        "from": 0,
+        "to": 30,
+        "heapDeltaMB": 0.67,
+        "detachedDelta": 43
+      }
+    ]
+  },
+  "audio": {
+    "created": 5,
+    "tracked": 5,
+    "liveLast": 5,
+    "bgmLiveLast": 5,
+    "bgmPlayingLast": 1,
+    "last": [
+      {
+        "src": "daily.ogg",
+        "paused": false,
+        "ended": false,
+        "readyState": 4,
+        "networkState": 1,
+        "currentTime": 2.72,
+        "volume": 0.4,
+        "loop": true,
+        "errorCode": 0
+      },
+      {
+        "src": "bright.ogg",
+        "paused": true,
+        "ended": false,
+        "readyState": 4,
+        "networkState": 1,
+        "currentTime": 0,
+        "volume": 0,
+        "loop": true,
+        "errorCode": 0
+      },
+      {
+        "src": "sad.ogg",
+        "paused": true,
+        "ended": false,
+        "readyState": 0,
+        "networkState": 1,
+        "currentTime": 0,
+        "volume": 0,
+        "loop": true,
+        "errorCode": 0
+      },
+      {
+        "src": "calm.ogg",
+        "paused": true,
+        "ended": false,
+        "readyState": 0,
+        "networkState": 1,
+        "currentTime": 0,
+        "volume": 0,
+        "loop": true,
+        "errorCode": 0
+      },
+      {
+        "src": "active.ogg",
+        "paused": true,
+        "ended": false,
+        "readyState": 0,
+        "networkState": 1,
+        "currentTime": 0,
+        "volume": 0,
+        "loop": true,
+        "errorCode": 0
+      }
+    ],
+    "bright": {
+      "historySamples": 20,
+      "playingSamples": 0,
+      "maxCurrentTime": 0,
+      "final": {
+        "sec": 600,
+        "src": "bright.ogg",
+        "paused": true,
+        "ended": false,
+        "readyState": 4,
+        "networkState": 1,
+        "currentTime": 0,
+        "volume": 0,
+        "loop": true,
+        "errorCode": 0
+      }
+    }
+  },
+  "ogg": {
+    "requestFailureCount": 40,
+    "errAbortedCount": 40,
+    "responseCount": 55,
+    "byFile": {
+      "bright.ogg": 23,
+      "daily.ogg": 17
+    },
+    "responsesByFile": {
+      "daily.ogg": 19,
+      "bright.ogg": 25,
+      "sad.ogg": 1,
+      "calm.ogg": 1,
+      "active.ogg": 1,
+      "page.ogg": 1,
+      "cicada.ogg": 1,
+      "success.ogg": 1,
+      "windchime.ogg": 1,
+      "click.ogg": 1,
+      "rain.ogg": 1,
+      "fail.ogg": 1,
+      "letter.ogg": 1
+    },
+    "brightFailureCount": 23,
+    "brightFailuresFirstAt": "2026-12-04T09:11:54.851Z",
+    "brightFailuresLastAt": "2026-12-04T09:21:11.907Z"
+  },
+  "errors": {
+    "pageErrors": [],
+    "consoleErrors": [],
+    "consoleOggDetails": []
+  },
+  "notes": [
+    "BGM 默认开启；全程创建 5 个 HTMLAudioElement（new Audio 不挂 DOM），末次采样 1 个 daily.ogg 在播。",
+    "bright.ogg 在 30s 采样点均未处于播放态；末次 readyState=4、errorCode=0、paused=true。",
+    "ERR_ABORTED 为循环启动新游戏/返回标题切换 BGM 时的请求中断；本轮只统计，不据此下缺陷结论。"
+  ],
+  "raw": "qa-results/soak-3.5.10-online-10m-30s.json"
+}
