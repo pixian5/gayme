@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.10：stopBgm 不再无条件 ensureBgmTracks()——只在 bgmTracks 已存在时遍历释放；
+            BGM 关闭时不再创建 5 个 audio 元素，播放/切歌行为不变。
    v3.5.9：关于页 toggle 委托改挂浮层生命周期——SakuraAbout.dispose() 在关闭/切走时
             显式 removeEventListener，连开 5 次「关于」后 listener 回到基线，不再留常驻委托。
    v3.5.8：关于页 changelog 改为 #overlay-body 捕获委托，每个 body 只注册一次；details
@@ -413,10 +415,11 @@
   window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.9";
+  const GAME_VERSION = "3.5.10";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.10", note: "stopBgm 只在 bgmTracks 已存在时遍历释放；BGM 关闭不再创建 5 个 audio，播放/切歌行为不变" },
     { ver: "3.5.9", note: "关于页 toggle 委托改挂浮层生命周期：关闭/切走时 SakuraAbout.dispose() 显式 removeEventListener，连开 5 次「关于」后 listener 回到基线" },
     { ver: "3.5.8", note: "关于页 changelog 改为 #overlay-body 捕获委托，每个 body 只注册一次；details 重建不再累加 toggle listener" },
     { ver: "3.5.7", note: "CG 图鉴 IntersectionObserver 泄漏修复：activeCgObserver 单例，重开/关闭/网格脱离文档时 disconnect；bindChangelog 本轮不动" },
@@ -2874,13 +2877,14 @@
       bgmFadePrev.pause(); bgmFadePrev.currentTime = 0; bgmFadePrev.volume = 0; bgmFadePrev = null;
     }
     stopAmbient();
-    // 遍历全部曲目：淡出被打断后不能留下继续循环的旧音轨
-    try {
-      Object.values(ensureBgmTracks()).forEach((t) => {
+    // v3.5.10：只在缓存已创建时释放。BGM 关闭时 stopBgm 会被 playBgmForScene 调用，
+    // 原实现经 ensureBgmTracks() 无条件创建 5 个 audio，关闭 BGM 反而多出媒体对象。
+    if (bgmTracks) {
+      Object.values(bgmTracks).forEach((t) => {
         if (!t) return;
         try { t.pause(); t.currentTime = 0; t.volume = 0; } catch (e) {}
       });
-    } catch (e) {}
+    }
     bgmAudioEl = null;
     bgmMood = null;
     stopProgramBgm();

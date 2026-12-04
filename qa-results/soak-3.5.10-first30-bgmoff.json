@@ -1,0 +1,135 @@
+{
+  "version": "3.5.10",
+  "window": "0-30s",
+  "viewport": "390x844",
+  "cpuThrottle": 4,
+  "base": "http://127.0.0.1:8098/",
+  "method": "tools/tmp-soak-first30-bgmoff.mjs（tools/soak_10m.mjs 的 0→30s 路径，BGM 关闭用 Saves.updateSetting(\"bgm\", false)，并包装 window.Audio 统计创建数）",
+  "cases": {
+    "before_3_5_9_bgm_off": {
+      "samples": [
+        {
+          "sec": 0,
+          "heapMB": 1.7,
+          "domNodes": 357,
+          "detached": 13,
+          "domAll": 126,
+          "persistentListeners": 19,
+          "audioCreated": []
+        },
+        {
+          "sec": 30,
+          "heapMB": 2.97,
+          "domNodes": 591,
+          "detached": 44,
+          "domAll": 207,
+          "persistentListeners": 19,
+          "audioCreated": [
+            "http://127.0.0.1:8098/audio/bgm/daily.ogg",
+            "http://127.0.0.1:8098/audio/bgm/bright.ogg",
+            "http://127.0.0.1:8098/audio/bgm/sad.ogg",
+            "http://127.0.0.1:8098/audio/bgm/calm.ogg",
+            "http://127.0.0.1:8098/audio/bgm/active.ogg"
+          ]
+        }
+      ],
+      "delta": {
+        "heapMB": 1.27,
+        "detached": 31,
+        "audioCreated": 5
+      }
+    },
+    "after_3_5_10_bgm_off_run1": {
+      "samples": [
+        {
+          "sec": 0,
+          "heapMB": 1.7,
+          "domNodes": 357,
+          "detached": 13,
+          "domAll": 126,
+          "persistentListeners": 19,
+          "audioCreated": []
+        },
+        {
+          "sec": 30,
+          "heapMB": 2.95,
+          "domNodes": 581,
+          "detached": 35,
+          "domAll": 207,
+          "persistentListeners": 19,
+          "audioCreated": []
+        }
+      ],
+      "delta": {
+        "heapMB": 1.25,
+        "detached": 22,
+        "audioCreated": 0
+      }
+    },
+    "after_3_5_10_bgm_off_run2": {
+      "samples": [
+        {
+          "sec": 0,
+          "heapMB": 1.71,
+          "domNodes": 357,
+          "detached": 13,
+          "domAll": 126,
+          "persistentListeners": 19,
+          "audioCreated": []
+        },
+        {
+          "sec": 30,
+          "heapMB": 2.97,
+          "domNodes": 580,
+          "detached": 33,
+          "domAll": 207,
+          "persistentListeners": 19,
+          "audioCreated": []
+        }
+      ],
+      "delta": {
+        "heapMB": 1.26,
+        "detached": 20,
+        "audioCreated": 0
+      }
+    },
+    "after_3_5_10_bgm_on": {
+      "samples": [
+        {
+          "sec": 0,
+          "heapMB": 1.69,
+          "domNodes": 357,
+          "detached": 13,
+          "domAll": 126,
+          "persistentListeners": 19,
+          "audioCreated": []
+        },
+        {
+          "sec": 30,
+          "heapMB": 2.97,
+          "domNodes": 590,
+          "detached": 43,
+          "domAll": 207,
+          "persistentListeners": 19,
+          "audioCreated": [
+            "http://127.0.0.1:8098/audio/bgm/daily.ogg",
+            "http://127.0.0.1:8098/audio/bgm/bright.ogg",
+            "http://127.0.0.1:8098/audio/bgm/sad.ogg",
+            "http://127.0.0.1:8098/audio/bgm/calm.ogg",
+            "http://127.0.0.1:8098/audio/bgm/active.ogg"
+          ]
+        }
+      ],
+      "delta": {
+        "heapMB": 1.28,
+        "detached": 30,
+        "audioCreated": 5
+      }
+    }
+  },
+  "conclusion": {
+    "audioCreated": "BGM 关闭：3.5.9 为 5 个，3.5.10 为 0 个；BGM 开启对照仍为 5 个，播放/释放行为不变",
+    "detached": "BGM 关闭 0→30s 由 +31 降到 +20~+22，不是 +27；5 个 audio 在该计数口径下实际贡献约 9~11 个 detached 计数",
+    "note": "30s 总 detached 仍受 about/CG 浮层残留影响，存在 1~2 个周期波动；以 audioCreated 5→0 作为本优化主判据"
+  }
+}

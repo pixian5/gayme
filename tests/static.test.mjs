@@ -22,6 +22,18 @@ const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "
 const packageJson = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const version = fs.readFileSync(new URL("../VERSION", import.meta.url), "utf8").trim();
 
+// v3.5.10 契约：stopBgm 不能反过来创建 BGM 缓存。
+// BGM 关闭时 playBgmForScene() 会调用 stopBgm()；若内部仍走 ensureBgmTracks()，
+// 会在“关闭 BGM”的场景创建 5 个 audio 元素并常驻。
+test("stopBgm 不在 BGM 关闭时创建 audio 缓存", () => {
+  const block = engine.match(/function stopBgm\(\) \{([\s\S]*?)\n  \}/);
+  assert.ok(block, "engine.js 找不到 stopBgm()");
+  // 去掉注释后再断言，避免“说明文字里提到 ensureBgmTracks”被误判。
+  const code = block[1].replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(code, /ensureBgmTracks\s*\(/, "stopBgm 不得调用 ensureBgmTracks()，否则 BGM 关闭仍会创建 5 个 audio");
+  assert.match(code, /if \(bgmTracks\)/, "stopBgm 应只在 bgmTracks 已存在时遍历释放");
+});
+
 // v3.4.87：CDN 门禁负例夹具。用临时 git 仓库构造可控的 commit/资产，
 // 这样“tag / 只改 chunk / commit 不存在”都能在 npm test 里稳定复现，
 // 不依赖线上 CDN 或真实仓库历史。
