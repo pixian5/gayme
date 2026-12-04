@@ -226,12 +226,16 @@ fi
 
 # ---------- CDN 扩展检查（核心 20 项之外；不计入 20/20） ----------
 cdn_ok=1
-echo "[CDN] chunk 发布一致性（硬校验，不计入核心 20 项）"
-if ! python3 "$ROOT/tools/check_cdn_release.py"; then
-  cdn_ok=0
+if [ "${GAYME_SKIP_CDN_GATES:-0}" = "1" ]; then
+  echo "[CDN] 跳过（GAYME_SKIP_CDN_GATES=1；离线假站点测试用）"
+else
+  echo "[CDN] chunk 发布一致性（硬校验，不计入核心 20 项）"
+  if ! python3 "$ROOT/tools/check_cdn_release.py"; then
+    cdn_ok=0
+  fi
+  echo "[CDN] jsDelivr 可达性（警告，不阻断）"
+  python3 "$ROOT/tools/probe_cdn.py" --json "$ROOT/qa-results/cdn-probe-latest.json" || true
 fi
-echo "[CDN] jsDelivr 可达性（警告，不阻断）"
-python3 "$ROOT/tools/probe_cdn.py" --json "$ROOT/qa-results/cdn-probe-latest.json" || true
 
 # ---------- 缓存与安全头（核心 20 项之外；可控头缺失也只告警，不阻断发布） ----------
 echo "[HEADERS] 缓存与安全头（可控项缺失告警，不阻断发布）"

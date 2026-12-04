@@ -43,6 +43,10 @@ htmlcov/
 # 首访冷启动临时采集脚本（结果 JSON/SVG 入库，tmp 脚本不入库）
 /qa-results/tmp-*
 
+# 发版自检临时头检查报告（每次 verify 重新生成，不入库）
+/qa-results/header-check-*.json
+/qa-results/header-check-*.md
+
 # 美术交付 zip（根目录临时交付包，不入库）
 豆包重新写-*.zip
 
