@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.9：关于页 toggle 委托改挂浮层生命周期——SakuraAbout.dispose() 在关闭/切走时
+            显式 removeEventListener，连开 5 次「关于」后 listener 回到基线，不再留常驻委托。
    v3.5.8：关于页 changelog 改为 #overlay-body 捕获委托，每个 body 只注册一次；details
             随 innerHTML 重建时不再累加 toggle listener。
    v3.5.7：CG 图鉴 IntersectionObserver 泄漏修复——panels.js 增加 activeCgObserver 单例，
@@ -411,10 +413,11 @@
   window.__gaymeMark?.("engine-start");
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.8";
+  const GAME_VERSION = "3.5.9";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.9", note: "关于页 toggle 委托改挂浮层生命周期：关闭/切走时 SakuraAbout.dispose() 显式 removeEventListener，连开 5 次「关于」后 listener 回到基线" },
     { ver: "3.5.8", note: "关于页 changelog 改为 #overlay-body 捕获委托，每个 body 只注册一次；details 重建不再累加 toggle listener" },
     { ver: "3.5.7", note: "CG 图鉴 IntersectionObserver 泄漏修复：activeCgObserver 单例，重开/关闭/网格脱离文档时 disconnect；bindChangelog 本轮不动" },
     { ver: "3.5.2", note: "云端守卫修复与长稳可观测负例；INP 全量计数；运行时与 3.5.1 一致" },
@@ -1833,6 +1836,8 @@
       return;
     }
     const __overlayT0 = performance.now();
+    // v3.5.9：离开「关于」时释放 changelog 的 toggle 委托，避免常驻到页面结束。
+    if (overlayMode === "about" && type !== "about") window.SakuraAbout?.dispose?.();
     overlayMode = type;
     // 浮层打开不主动初始化音频：只有用户此前已经进过游戏/点过有声入口才播放翻页音。
     // 否则「关于」首开会在点击处理里同步建 AudioContext + 预取 8 个音效，4× CPU 下多 150ms+。
@@ -1875,6 +1880,8 @@
   function closeOverlay() {
     // v3.5.7：CG 图鉴的 IntersectionObserver 持有旧 grid/sentinel 闭包；关闭时主动断开。
     if (overlayMode === "cg" && panels) panels.disposeCgGallery?.();
+    // v3.5.9：关于页的 toggle 委托挂在 #overlay-body 上，关闭时显式 removeEventListener。
+    if (overlayMode === "about") window.SakuraAbout?.dispose?.();
     el.overlay.classList.add("hidden");
     document.body.classList.remove("overlay-open");
     resumeParticlesForOverlay();

@@ -1,5 +1,5 @@
 /* ========================================
-   樱时信笺 · 关于页路由模块（js/ui/about-route.js）v3.5.8
+   樱时信笺 · 关于页路由模块（js/ui/about-route.js）v3.5.9
    —— 从 panels.js 拆出，只在打开「关于」时加载；标题页不解析这段 HTML。
    —— 由 js/sw-register.js 的 __loadRoute('about') 按需注入，SW 预缓存离线可用。
    ======================================== */
@@ -57,14 +57,19 @@
 
   let cachedVersion = "";
   let cachedHtml = "";
-  // v3.5.8：details#about-changelog 会随 body.innerHTML 重建，不能把 toggle 绑在 details 上；
-  // 改为在稳定的 #overlay-body 上做一次捕获委托（toggle 不冒泡，但捕获阶段可收到），
-  // 每个 body 只注册一次，旧 details 被替换后不会留下逐周期累加的 listener。
-  const changelogBoundBodies = new WeakSet();
+  let changelogBinding = null; // { body, handler }
+  let mountGeneration = 0;
+
+  // v3.5.9：toggle 委托不再常驻到页面结束，而是跟一次「关于」挂载生命周期绑定。
+  // closeOverlay/切换到其它浮层时调用 SakuraAbout.dispose()，显式 removeEventListener；
+  // 不再使用 WeakSet，避免“同一个 #overlay-body 只绑一次”导致关闭后监听仍在。
   function bindChangelog(body, ctx) {
-    if (!body || changelogBoundBodies.has(body)) return;
-    changelogBoundBodies.add(body);
-    body.addEventListener("toggle", (event) => {
+    if (!body) return;
+    if (changelogBinding) {
+      changelogBinding.body.removeEventListener("toggle", changelogBinding.handler, true);
+      changelogBinding = null;
+    }
+    const handler = (event) => {
       const changelog = event.target;
       if (!(changelog instanceof Element) || changelog.id !== "about-changelog") return;
       if (!changelog.open) return;
@@ -75,14 +80,32 @@
         .map((c) => `<div><span style="color:#ffd88a;">v${c.ver}</span> — ${ctx.escapeHtml(c.note)}</div>`)
         .join("");
       target.dataset.rendered = "1";
-    }, true);
+    };
+    changelogBinding = { body, handler };
+    body.addEventListener("toggle", handler, true);
+  }
+
+  function dispose() {
+    // 关掉「关于」或切到其它浮层时由 engine 调用；generation 递增让尚未执行的 fill 失效。
+    mountGeneration += 1;
+    if (changelogBinding) {
+      changelogBinding.body.removeEventListener("toggle", changelogBinding.handler, true);
+      changelogBinding = null;
+    }
   }
 
   function mount(body, ctx) {
+    // 路由模块可能在「关于」已关闭后才加载完成；此时不要再挂载/绑定。
+    const overlay = document.getElementById("overlay");
+    if (!body || !overlay || overlay.classList.contains("hidden")) return;
+    dispose();
+    const generation = mountGeneration;
     // 首帧只铺标题/版本（约 0.6KB），完整制作说明、署名与性格卡放到空闲回调再展开。
     // 这样「关于」点击事件本身不解析 5KB HTML，也不触发大段文本的首次布局。
     body.innerHTML = shell(ctx);
     const fill = () => {
+      if (generation !== mountGeneration) return;
+      if (overlay.classList.contains("hidden")) return;
       const shellNode = body.querySelector("[data-about-shell]");
       if (!shellNode) return;
       if (!body.isConnected || document.getElementById("overlay-title")?.textContent !== "关于") return;
@@ -108,5 +131,5 @@
     }
   }
 
-  window.SakuraAbout = { build, mount };
+  window.SakuraAbout = { build, mount, dispose };
 })();
