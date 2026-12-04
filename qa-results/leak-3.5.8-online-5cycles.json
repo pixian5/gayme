@@ -1,0 +1,2387 @@
+{
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "cycles": 5,
+  "snapshots": [
+    {
+      "cycle": 0,
+      "phase": "base",
+      "dom": {
+        "all": 126,
+        "attachedAll": 344,
+        "title": 17,
+        "overlay": 5,
+        "game": 60,
+        "gameRest": 38,
+        "bodyOther": 66
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 357,
+        "jsEventListeners": 55
+      },
+      "detached": {
+        "approxDetached": 13,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 24,
+        "new": 24,
+        "byLayer": {
+          "window": 7,
+          "document": 11,
+          "overlay": 2,
+          "game": 1,
+          "other": 3
+        },
+        "bySite": {
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:1:30655": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:1:32452": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:2152": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:30:6374": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:8051": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9289": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9357": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9423": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:18758": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:19528": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:21327": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:22430": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:22479": 1,
+          "init (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:28306)": 1,
+          "prefetchStory (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:14721)": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1038": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1102": 1,
+          "scheduleCoreFontPreload (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1304)": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1623": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:7011": 1,
+          "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:4807)": 1,
+          "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:4962)": 1,
+          "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:5124)": 1,
+          "ServiceWorkerRegistration.<anonymous> (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:5024)": 1
+        },
+        "items": [
+          {
+            "key": "1|storage|1|0",
+            "type": "storage",
+            "target": "window",
+            "layer": "window",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:1:30655",
+            "listenerName": "(anonymous)",
+            "t": 2074
+          },
+          {
+            "key": "2|error|2|1",
+            "type": "error",
+            "target": "document",
+            "layer": "document",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:1:32452",
+            "listenerName": "(anonymous)",
+            "t": 2077
+          },
+          {
+            "key": "2|securitypolicyviolation|3|0",
+            "type": "securitypolicyviolation",
+            "target": "document",
+            "layer": "document",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:2152",
+            "listenerName": "(anonymous)",
+            "t": 2078
+          },
+          {
+            "key": "3|keydown|4|0",
+            "type": "keydown",
+            "target": "div#overlay.screen.hidden",
+            "layer": "overlay",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:30:6374",
+            "listenerName": "(anonymous)",
+            "t": 2085
+          },
+          {
+            "key": "1|resize|5|0",
+            "type": "resize",
+            "target": "window",
+            "layer": "window",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:8051",
+            "listenerName": "resizeCanvas",
+            "t": 2086
+          },
+          {
+            "key": "2|pointerdown|6|1",
+            "type": "pointerdown",
+            "target": "document",
+            "layer": "document",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9289",
+            "listenerName": "pauseParticlesForPointer",
+            "t": 2086
+          },
+          {
+            "key": "2|pointerup|7|1",
+            "type": "pointerup",
+            "target": "document",
+            "layer": "document",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9357",
+            "listenerName": "scheduleResumeParticlesForPointer",
+            "t": 2086
+          },
+          {
+            "key": "2|pointercancel|7|1",
+            "type": "pointercancel",
+            "target": "document",
+            "layer": "document",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9423",
+            "listenerName": "scheduleResumeParticlesForPointer",
+            "t": 2086
+          },
+          {
+            "key": "4|click|8|0",
+            "type": "click",
+            "target": "div#dialog-box.hidden",
+            "layer": "game",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:18758",
+            "listenerName": "(anonymous)",
+            "t": 2087
+          },
+          {
+            "key": "3|click|9|0",
+            "type": "click",
+            "target": "div#overlay.screen.hidden",
+            "layer": "overlay",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:19528",
+            "listenerName": "(anonymous)",
+            "t": 2088
+          },
+          {
+            "key": "2|keydown|10|0",
+            "type": "keydown",
+            "target": "document",
+            "layer": "document",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:21327",
+            "listenerName": "(anonymous)",
+            "t": 2092
+          },
+          {
+            "key": "1|pagehide|11|0",
+            "type": "pagehide",
+            "target": "window",
+            "layer": "window",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:22430",
+            "listenerName": "(anonymous)",
+            "t": 2092
+          },
+          {
+            "key": "2|visibilitychange|12|0",
+            "type": "visibilitychange",
+            "target": "document",
+            "layer": "document",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:22479",
+            "listenerName": "(anonymous)",
+            "t": 2092
+          },
+          {
+            "key": "1|online|13|0",
+            "type": "online",
+            "target": "window",
+            "layer": "window",
+            "site": "init (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:28306)",
+            "listenerName": "warmMedia",
+            "t": 2095
+          },
+          {
+            "key": "1|load|14|0",
+            "type": "load",
+            "target": "window",
+            "layer": "window",
+            "site": "prefetchStory (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:14721)",
+            "listenerName": "(anonymous)",
+            "t": 2113
+          },
+          {
+            "key": "2|pointerdown|15|0",
+            "type": "pointerdown",
+            "target": "document",
+            "layer": "document",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1038",
+            "listenerName": "loadFontSlices",
+            "t": 2555
+          },
+          {
+            "key": "2|keydown|15|0",
+            "type": "keydown",
+            "target": "document",
+            "layer": "document",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1102",
+            "listenerName": "loadFontSlices",
+            "t": 2555
+          },
+          {
+            "key": "1|load|16|0",
+            "type": "load",
+            "target": "window",
+            "layer": "window",
+            "site": "scheduleCoreFontPreload (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1304)",
+            "listenerName": "run",
+            "t": 2556
+          },
+          {
+            "key": "2|load|17|1",
+            "type": "load",
+            "target": "document",
+            "layer": "document",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1623",
+            "listenerName": "(anonymous)",
+            "t": 2558
+          },
+          {
+            "key": "1|load|18|0",
+            "type": "load",
+            "target": "window",
+            "layer": "window",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:7011",
+            "listenerName": "scheduleServiceWorker",
+            "t": 2559
+          },
+          {
+            "key": "2|visibilitychange|19|0",
+            "type": "visibilitychange",
+            "target": "document",
+            "layer": "document",
+            "site": "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:4807)",
+            "listenerName": "(anonymous)",
+            "t": 3549
+          },
+          {
+            "key": "5|updatefound|20|0",
+            "type": "updatefound",
+            "target": "ServiceWorkerRegistration",
+            "layer": "other",
+            "site": "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:4962)",
+            "listenerName": "(anonymous)",
+            "t": 3549
+          },
+          {
+            "key": "6|controllerchange|21|0",
+            "type": "controllerchange",
+            "target": "ServiceWorkerContainer",
+            "layer": "other",
+            "site": "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:5124)",
+            "listenerName": "(anonymous)",
+            "t": 3551
+          },
+          {
+            "key": "7|statechange|22|0",
+            "type": "statechange",
+            "target": "ServiceWorker",
+            "layer": "other",
+            "site": "ServiceWorkerRegistration.<anonymous> (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:5024)",
+            "listenerName": "(anonymous)",
+            "t": 3551
+          }
+        ]
+      },
+      "io": [],
+      "at": "2026-12-04T01:33:34.050Z"
+    },
+    {
+      "cycle": 1,
+      "phase": "title-start",
+      "dom": {
+        "all": 126,
+        "attachedAll": 344,
+        "title": 17,
+        "overlay": 5,
+        "game": 60,
+        "gameRest": 38,
+        "bodyOther": 66
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 357,
+        "jsEventListeners": 68
+      },
+      "detached": {
+        "approxDetached": 13,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 24,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [],
+      "at": "2026-12-04T01:33:34.437Z"
+    },
+    {
+      "cycle": 1,
+      "phase": "after-about",
+      "dom": {
+        "all": 206,
+        "attachedAll": 532,
+        "title": 17,
+        "overlay": 84,
+        "game": 139,
+        "gameRest": 38,
+        "bodyOther": 67
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 557,
+        "jsEventListeners": 68
+      },
+      "detached": {
+        "approxDetached": 25,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 25,
+        "new": 1,
+        "byLayer": {
+          "overlay": 1
+        },
+        "bySite": {
+          "bindChangelog (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/ui/about-route.js?v=3.5.8:67:10)": 1
+        },
+        "items": [
+          {
+            "key": "8|toggle|23|1",
+            "type": "toggle",
+            "target": "div#overlay-body.overlay-body",
+            "layer": "overlay",
+            "site": "bindChangelog (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/ui/about-route.js?v=3.5.8:67:10)",
+            "listenerName": "(anonymous)",
+            "t": 4728
+          }
+        ]
+      },
+      "io": [],
+      "at": "2026-12-04T01:33:35.985Z"
+    },
+    {
+      "cycle": 1,
+      "phase": "after-gallery",
+      "dom": {
+        "all": 186,
+        "attachedAll": 505,
+        "title": 17,
+        "overlay": 64,
+        "game": 119,
+        "gameRest": 38,
+        "bodyOther": 67
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 526,
+        "jsEventListeners": 68
+      },
+      "detached": {
+        "approxDetached": 21,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 25,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:33:37.900Z"
+    },
+    {
+      "cycle": 1,
+      "phase": "after-game",
+      "dom": {
+        "all": 220,
+        "attachedAll": 589,
+        "title": 17,
+        "overlay": 64,
+        "game": 153,
+        "gameRest": 72,
+        "bodyOther": 67
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 632,
+        "jsEventListeners": 72
+      },
+      "detached": {
+        "approxDetached": 43,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 26,
+        "new": 1,
+        "byLayer": {
+          "document": 1
+        },
+        "bySite": {
+          "showTutorial (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:30:471)": 1
+        },
+        "items": [
+          {
+            "key": "2|keydown|24|1",
+            "type": "keydown",
+            "target": "document",
+            "layer": "document",
+            "site": "showTutorial (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:30:471)",
+            "listenerName": "onKey",
+            "t": 7922
+          }
+        ]
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:01.755Z"
+    },
+    {
+      "cycle": 2,
+      "phase": "title-start",
+      "dom": {
+        "all": 220,
+        "attachedAll": 589,
+        "title": 17,
+        "overlay": 64,
+        "game": 153,
+        "gameRest": 72,
+        "bodyOther": 67
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 635,
+        "jsEventListeners": 72
+      },
+      "detached": {
+        "approxDetached": 46,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 26,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:06.594Z"
+    },
+    {
+      "cycle": 2,
+      "phase": "after-about",
+      "dom": {
+        "all": 207,
+        "attachedAll": 548,
+        "title": 17,
+        "overlay": 64,
+        "game": 139,
+        "gameRest": 58,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 592,
+        "jsEventListeners": 72
+      },
+      "detached": {
+        "approxDetached": 44,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 27,
+        "new": 2,
+        "byLayer": {
+          "body": 2
+        },
+        "bySite": {
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704": 1
+        },
+        "items": [
+          {
+            "key": "9|load|25|0",
+            "type": "load",
+            "target": "img.portrait-img",
+            "layer": "body",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+            "listenerName": "markStoryFirstImage",
+            "t": 36615
+          },
+          {
+            "key": "9|error|26|0",
+            "type": "error",
+            "target": "img.portrait-img",
+            "layer": "body",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+            "listenerName": "(anonymous)",
+            "t": 36615
+          }
+        ]
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:07.295Z"
+    },
+    {
+      "cycle": 2,
+      "phase": "after-gallery",
+      "dom": {
+        "all": 207,
+        "attachedAll": 548,
+        "title": 17,
+        "overlay": 64,
+        "game": 139,
+        "gameRest": 58,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 587,
+        "jsEventListeners": 71
+      },
+      "detached": {
+        "approxDetached": 39,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 27,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:07.666Z"
+    },
+    {
+      "cycle": 2,
+      "phase": "after-game",
+      "dom": {
+        "all": 207,
+        "attachedAll": 547,
+        "title": 17,
+        "overlay": 64,
+        "game": 139,
+        "gameRest": 58,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 587,
+        "jsEventListeners": 71
+      },
+      "detached": {
+        "approxDetached": 40,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 29,
+        "new": 2,
+        "byLayer": {
+          "body": 2
+        },
+        "bySite": {
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704": 1
+        },
+        "items": [
+          {
+            "key": "10|load|27|0",
+            "type": "load",
+            "target": "img.portrait-img",
+            "layer": "body",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+            "listenerName": "markStoryFirstImage",
+            "t": 39562
+          },
+          {
+            "key": "10|error|28|0",
+            "type": "error",
+            "target": "img.portrait-img",
+            "layer": "body",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+            "listenerName": "(anonymous)",
+            "t": 39562
+          }
+        ]
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:11.082Z"
+    },
+    {
+      "cycle": 3,
+      "phase": "title-start",
+      "dom": {
+        "all": 202,
+        "attachedAll": 542,
+        "title": 17,
+        "overlay": 64,
+        "game": 134,
+        "gameRest": 53,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 581,
+        "jsEventListeners": 70
+      },
+      "detached": {
+        "approxDetached": 39,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 29,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:12.022Z"
+    },
+    {
+      "cycle": 3,
+      "phase": "after-about",
+      "dom": {
+        "all": 222,
+        "attachedAll": 569,
+        "title": 17,
+        "overlay": 84,
+        "game": 154,
+        "gameRest": 53,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 615,
+        "jsEventListeners": 70
+      },
+      "detached": {
+        "approxDetached": 46,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 29,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:13.438Z"
+    },
+    {
+      "cycle": 3,
+      "phase": "after-gallery",
+      "dom": {
+        "all": 202,
+        "attachedAll": 542,
+        "title": 17,
+        "overlay": 64,
+        "game": 134,
+        "gameRest": 53,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 582,
+        "jsEventListeners": 70
+      },
+      "detached": {
+        "approxDetached": 40,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 29,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:15.293Z"
+    },
+    {
+      "cycle": 3,
+      "phase": "after-game",
+      "dom": {
+        "all": 207,
+        "attachedAll": 547,
+        "title": 17,
+        "overlay": 64,
+        "game": 139,
+        "gameRest": 58,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 591,
+        "jsEventListeners": 71
+      },
+      "detached": {
+        "approxDetached": 44,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 31,
+        "new": 2,
+        "byLayer": {
+          "body": 2
+        },
+        "bySite": {
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704": 1
+        },
+        "items": [
+          {
+            "key": "11|load|29|0",
+            "type": "load",
+            "target": "img.portrait-img",
+            "layer": "body",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+            "listenerName": "markStoryFirstImage",
+            "t": 47581
+          },
+          {
+            "key": "11|error|30|0",
+            "type": "error",
+            "target": "img.portrait-img",
+            "layer": "body",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+            "listenerName": "(anonymous)",
+            "t": 47581
+          }
+        ]
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:19.518Z"
+    },
+    {
+      "cycle": 4,
+      "phase": "title-start",
+      "dom": {
+        "all": 202,
+        "attachedAll": 542,
+        "title": 17,
+        "overlay": 64,
+        "game": 134,
+        "gameRest": 53,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 582,
+        "jsEventListeners": 70
+      },
+      "detached": {
+        "approxDetached": 40,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 31,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:20.477Z"
+    },
+    {
+      "cycle": 4,
+      "phase": "after-about",
+      "dom": {
+        "all": 222,
+        "attachedAll": 569,
+        "title": 17,
+        "overlay": 84,
+        "game": 154,
+        "gameRest": 53,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 616,
+        "jsEventListeners": 70
+      },
+      "detached": {
+        "approxDetached": 47,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 31,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:21.934Z"
+    },
+    {
+      "cycle": 4,
+      "phase": "after-gallery",
+      "dom": {
+        "all": 202,
+        "attachedAll": 542,
+        "title": 17,
+        "overlay": 64,
+        "game": 134,
+        "gameRest": 53,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 583,
+        "jsEventListeners": 70
+      },
+      "detached": {
+        "approxDetached": 41,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 31,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:23.782Z"
+    },
+    {
+      "cycle": 4,
+      "phase": "after-game",
+      "dom": {
+        "all": 207,
+        "attachedAll": 547,
+        "title": 17,
+        "overlay": 64,
+        "game": 139,
+        "gameRest": 58,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 592,
+        "jsEventListeners": 71
+      },
+      "detached": {
+        "approxDetached": 45,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 33,
+        "new": 2,
+        "byLayer": {
+          "body": 2
+        },
+        "bySite": {
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704": 1
+        },
+        "items": [
+          {
+            "key": "12|load|31|0",
+            "type": "load",
+            "target": "img.portrait-img",
+            "layer": "body",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+            "listenerName": "markStoryFirstImage",
+            "t": 56079
+          },
+          {
+            "key": "12|error|32|0",
+            "type": "error",
+            "target": "img.portrait-img",
+            "layer": "body",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+            "listenerName": "(anonymous)",
+            "t": 56079
+          }
+        ]
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:28.025Z"
+    },
+    {
+      "cycle": 5,
+      "phase": "title-start",
+      "dom": {
+        "all": 202,
+        "attachedAll": 542,
+        "title": 17,
+        "overlay": 64,
+        "game": 134,
+        "gameRest": 53,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 583,
+        "jsEventListeners": 70
+      },
+      "detached": {
+        "approxDetached": 41,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 33,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:29.051Z"
+    },
+    {
+      "cycle": 5,
+      "phase": "after-about",
+      "dom": {
+        "all": 222,
+        "attachedAll": 569,
+        "title": 17,
+        "overlay": 84,
+        "game": 154,
+        "gameRest": 53,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 617,
+        "jsEventListeners": 70
+      },
+      "detached": {
+        "approxDetached": 48,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 33,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:30.517Z"
+    },
+    {
+      "cycle": 5,
+      "phase": "after-gallery",
+      "dom": {
+        "all": 202,
+        "attachedAll": 542,
+        "title": 17,
+        "overlay": 64,
+        "game": 134,
+        "gameRest": 53,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 584,
+        "jsEventListeners": 70
+      },
+      "detached": {
+        "approxDetached": 42,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 33,
+        "new": 0,
+        "byLayer": {},
+        "bySite": {},
+        "items": []
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:32.466Z"
+    },
+    {
+      "cycle": 5,
+      "phase": "after-game",
+      "dom": {
+        "all": 207,
+        "attachedAll": 547,
+        "title": 17,
+        "overlay": 64,
+        "game": 139,
+        "gameRest": 58,
+        "bodyOther": 68
+      },
+      "mem": {
+        "documents": 1,
+        "nodes": 593,
+        "jsEventListeners": 71
+      },
+      "detached": {
+        "approxDetached": 46,
+        "about": {
+          "roots": 0,
+          "nodes": 0,
+          "details": []
+        }
+      },
+      "listeners": {
+        "live": 35,
+        "new": 2,
+        "byLayer": {
+          "body": 2
+        },
+        "bySite": {
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631": 1,
+          "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704": 1
+        },
+        "items": [
+          {
+            "key": "13|load|33|0",
+            "type": "load",
+            "target": "img.portrait-img",
+            "layer": "body",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+            "listenerName": "markStoryFirstImage",
+            "t": 64796
+          },
+          {
+            "key": "13|error|34|0",
+            "type": "error",
+            "target": "img.portrait-img",
+            "layer": "body",
+            "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+            "listenerName": "(anonymous)",
+            "t": 64796
+          }
+        ]
+      },
+      "io": [
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        },
+        {
+          "disconnected": true,
+          "count": 1,
+          "targets": [
+            {
+              "tag": "DIV",
+              "id": "",
+              "cls": "",
+              "connected": false,
+              "parentNodes": 0,
+              "parentId": "",
+              "parentClass": ""
+            }
+          ]
+        }
+      ],
+      "at": "2026-12-04T01:34:36.621Z"
+    }
+  ],
+  "listenerEvents": [
+    {
+      "op": "add",
+      "key": "1|storage|1|0",
+      "type": "storage",
+      "target": "window",
+      "layer": "window",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:1:30655",
+      "listenerName": "(anonymous)",
+      "t": 2074
+    },
+    {
+      "op": "add",
+      "key": "2|error|2|1",
+      "type": "error",
+      "target": "document",
+      "layer": "document",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:1:32452",
+      "listenerName": "(anonymous)",
+      "t": 2077
+    },
+    {
+      "op": "add",
+      "key": "2|securitypolicyviolation|3|0",
+      "type": "securitypolicyviolation",
+      "target": "document",
+      "layer": "document",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:2152",
+      "listenerName": "(anonymous)",
+      "t": 2078
+    },
+    {
+      "op": "add",
+      "key": "3|keydown|4|0",
+      "type": "keydown",
+      "target": "div#overlay.screen.hidden",
+      "layer": "overlay",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:30:6374",
+      "listenerName": "(anonymous)",
+      "t": 2085
+    },
+    {
+      "op": "add",
+      "key": "1|resize|5|0",
+      "type": "resize",
+      "target": "window",
+      "layer": "window",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:8051",
+      "listenerName": "resizeCanvas",
+      "t": 2086
+    },
+    {
+      "op": "add",
+      "key": "2|pointerdown|6|1",
+      "type": "pointerdown",
+      "target": "document",
+      "layer": "document",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9289",
+      "listenerName": "pauseParticlesForPointer",
+      "t": 2086
+    },
+    {
+      "op": "add",
+      "key": "2|pointerup|7|1",
+      "type": "pointerup",
+      "target": "document",
+      "layer": "document",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9357",
+      "listenerName": "scheduleResumeParticlesForPointer",
+      "t": 2086
+    },
+    {
+      "op": "add",
+      "key": "2|pointercancel|7|1",
+      "type": "pointercancel",
+      "target": "document",
+      "layer": "document",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9423",
+      "listenerName": "scheduleResumeParticlesForPointer",
+      "t": 2086
+    },
+    {
+      "op": "add",
+      "key": "4|click|8|0",
+      "type": "click",
+      "target": "div#dialog-box.hidden",
+      "layer": "game",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:18758",
+      "listenerName": "(anonymous)",
+      "t": 2087
+    },
+    {
+      "op": "add",
+      "key": "3|click|9|0",
+      "type": "click",
+      "target": "div#overlay.screen.hidden",
+      "layer": "overlay",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:19528",
+      "listenerName": "(anonymous)",
+      "t": 2088
+    },
+    {
+      "op": "add",
+      "key": "2|keydown|10|0",
+      "type": "keydown",
+      "target": "document",
+      "layer": "document",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:21327",
+      "listenerName": "(anonymous)",
+      "t": 2092
+    },
+    {
+      "op": "add",
+      "key": "1|pagehide|11|0",
+      "type": "pagehide",
+      "target": "window",
+      "layer": "window",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:22430",
+      "listenerName": "(anonymous)",
+      "t": 2092
+    },
+    {
+      "op": "add",
+      "key": "2|visibilitychange|12|0",
+      "type": "visibilitychange",
+      "target": "document",
+      "layer": "document",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:22479",
+      "listenerName": "(anonymous)",
+      "t": 2092
+    },
+    {
+      "op": "add",
+      "key": "1|online|13|0",
+      "type": "online",
+      "target": "window",
+      "layer": "window",
+      "site": "init (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:28306)",
+      "listenerName": "warmMedia",
+      "t": 2095
+    },
+    {
+      "op": "add",
+      "key": "1|load|14|0",
+      "type": "load",
+      "target": "window",
+      "layer": "window",
+      "site": "prefetchStory (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:14721)",
+      "listenerName": "(anonymous)",
+      "t": 2113
+    },
+    {
+      "op": "add",
+      "key": "2|pointerdown|15|0",
+      "type": "pointerdown",
+      "target": "document",
+      "layer": "document",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1038",
+      "listenerName": "loadFontSlices",
+      "t": 2555
+    },
+    {
+      "op": "add",
+      "key": "2|keydown|15|0",
+      "type": "keydown",
+      "target": "document",
+      "layer": "document",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1102",
+      "listenerName": "loadFontSlices",
+      "t": 2555
+    },
+    {
+      "op": "add",
+      "key": "1|load|16|0",
+      "type": "load",
+      "target": "window",
+      "layer": "window",
+      "site": "scheduleCoreFontPreload (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1304)",
+      "listenerName": "run",
+      "t": 2556
+    },
+    {
+      "op": "add",
+      "key": "2|load|17|1",
+      "type": "load",
+      "target": "document",
+      "layer": "document",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1623",
+      "listenerName": "(anonymous)",
+      "t": 2558
+    },
+    {
+      "op": "add",
+      "key": "1|load|18|0",
+      "type": "load",
+      "target": "window",
+      "layer": "window",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:7011",
+      "listenerName": "scheduleServiceWorker",
+      "t": 2559
+    },
+    {
+      "op": "add",
+      "key": "2|visibilitychange|19|0",
+      "type": "visibilitychange",
+      "target": "document",
+      "layer": "document",
+      "site": "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:4807)",
+      "listenerName": "(anonymous)",
+      "t": 3549
+    },
+    {
+      "op": "add",
+      "key": "5|updatefound|20|0",
+      "type": "updatefound",
+      "target": "ServiceWorkerRegistration",
+      "layer": "other",
+      "site": "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:4962)",
+      "listenerName": "(anonymous)",
+      "t": 3549
+    },
+    {
+      "op": "add",
+      "key": "6|controllerchange|21|0",
+      "type": "controllerchange",
+      "target": "ServiceWorkerContainer",
+      "layer": "other",
+      "site": "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:5124)",
+      "listenerName": "(anonymous)",
+      "t": 3551
+    },
+    {
+      "op": "add",
+      "key": "7|statechange|22|0",
+      "type": "statechange",
+      "target": "ServiceWorker",
+      "layer": "other",
+      "site": "ServiceWorkerRegistration.<anonymous> (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:5024)",
+      "listenerName": "(anonymous)",
+      "t": 3551
+    },
+    {
+      "op": "add",
+      "key": "8|toggle|23|1",
+      "type": "toggle",
+      "target": "div#overlay-body.overlay-body",
+      "layer": "overlay",
+      "site": "bindChangelog (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/ui/about-route.js?v=3.5.8:67:10)",
+      "listenerName": "(anonymous)",
+      "t": 4728
+    },
+    {
+      "op": "add",
+      "key": "2|keydown|24|1",
+      "type": "keydown",
+      "target": "document",
+      "layer": "document",
+      "site": "showTutorial (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:30:471)",
+      "listenerName": "onKey",
+      "t": 7922
+    },
+    {
+      "op": "remove",
+      "key": "2|keydown|24|1",
+      "type": "keydown",
+      "target": "document",
+      "layer": "document",
+      "site": "showTutorial (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:30:471)",
+      "t": 36472
+    },
+    {
+      "op": "add",
+      "key": "9|load|25|0",
+      "type": "load",
+      "target": "img.portrait-img",
+      "layer": "body",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+      "listenerName": "markStoryFirstImage",
+      "t": 36615
+    },
+    {
+      "op": "add",
+      "key": "9|error|26|0",
+      "type": "error",
+      "target": "img.portrait-img",
+      "layer": "body",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+      "listenerName": "(anonymous)",
+      "t": 36615
+    },
+    {
+      "op": "add",
+      "key": "10|load|27|0",
+      "type": "load",
+      "target": "img.portrait-img",
+      "layer": "body",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+      "listenerName": "markStoryFirstImage",
+      "t": 39562
+    },
+    {
+      "op": "add",
+      "key": "10|error|28|0",
+      "type": "error",
+      "target": "img.portrait-img",
+      "layer": "body",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+      "listenerName": "(anonymous)",
+      "t": 39562
+    },
+    {
+      "op": "add",
+      "key": "11|load|29|0",
+      "type": "load",
+      "target": "img.portrait-img",
+      "layer": "body",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+      "listenerName": "markStoryFirstImage",
+      "t": 47581
+    },
+    {
+      "op": "add",
+      "key": "11|error|30|0",
+      "type": "error",
+      "target": "img.portrait-img",
+      "layer": "body",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+      "listenerName": "(anonymous)",
+      "t": 47581
+    },
+    {
+      "op": "add",
+      "key": "12|load|31|0",
+      "type": "load",
+      "target": "img.portrait-img",
+      "layer": "body",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+      "listenerName": "markStoryFirstImage",
+      "t": 56079
+    },
+    {
+      "op": "add",
+      "key": "12|error|32|0",
+      "type": "error",
+      "target": "img.portrait-img",
+      "layer": "body",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+      "listenerName": "(anonymous)",
+      "t": 56079
+    },
+    {
+      "op": "add",
+      "key": "13|load|33|0",
+      "type": "load",
+      "target": "img.portrait-img",
+      "layer": "body",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+      "listenerName": "markStoryFirstImage",
+      "t": 64796
+    },
+    {
+      "op": "add",
+      "key": "13|error|34|0",
+      "type": "error",
+      "target": "img.portrait-img",
+      "layer": "body",
+      "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+      "listenerName": "(anonymous)",
+      "t": 64796
+    }
+  ],
+  "finalListeners": {
+    "count": 35,
+    "items": [
+      {
+        "key": "1|storage|1|0",
+        "type": "storage",
+        "target": "window",
+        "layer": "window",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:1:30655",
+        "listenerName": "(anonymous)",
+        "t": 2074
+      },
+      {
+        "key": "2|error|2|1",
+        "type": "error",
+        "target": "document",
+        "layer": "document",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:1:32452",
+        "listenerName": "(anonymous)",
+        "t": 2077
+      },
+      {
+        "key": "2|securitypolicyviolation|3|0",
+        "type": "securitypolicyviolation",
+        "target": "document",
+        "layer": "document",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:2152",
+        "listenerName": "(anonymous)",
+        "t": 2078
+      },
+      {
+        "key": "3|keydown|4|0",
+        "type": "keydown",
+        "target": "div#overlay.screen.hidden",
+        "layer": "overlay",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:30:6374",
+        "listenerName": "(anonymous)",
+        "t": 2085
+      },
+      {
+        "key": "1|resize|5|0",
+        "type": "resize",
+        "target": "window",
+        "layer": "window",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:8051",
+        "listenerName": "resizeCanvas",
+        "t": 2086
+      },
+      {
+        "key": "2|pointerdown|6|1",
+        "type": "pointerdown",
+        "target": "document",
+        "layer": "document",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9289",
+        "listenerName": "pauseParticlesForPointer",
+        "t": 2086
+      },
+      {
+        "key": "2|pointerup|7|1",
+        "type": "pointerup",
+        "target": "document",
+        "layer": "document",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9357",
+        "listenerName": "scheduleResumeParticlesForPointer",
+        "t": 2086
+      },
+      {
+        "key": "2|pointercancel|7|1",
+        "type": "pointercancel",
+        "target": "document",
+        "layer": "document",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:9423",
+        "listenerName": "scheduleResumeParticlesForPointer",
+        "t": 2086
+      },
+      {
+        "key": "4|click|8|0",
+        "type": "click",
+        "target": "div#dialog-box.hidden",
+        "layer": "game",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:18758",
+        "listenerName": "(anonymous)",
+        "t": 2087
+      },
+      {
+        "key": "3|click|9|0",
+        "type": "click",
+        "target": "div#overlay.screen.hidden",
+        "layer": "overlay",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:19528",
+        "listenerName": "(anonymous)",
+        "t": 2088
+      },
+      {
+        "key": "2|keydown|10|0",
+        "type": "keydown",
+        "target": "document",
+        "layer": "document",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:21327",
+        "listenerName": "(anonymous)",
+        "t": 2092
+      },
+      {
+        "key": "1|pagehide|11|0",
+        "type": "pagehide",
+        "target": "window",
+        "layer": "window",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:22430",
+        "listenerName": "(anonymous)",
+        "t": 2092
+      },
+      {
+        "key": "2|visibilitychange|12|0",
+        "type": "visibilitychange",
+        "target": "document",
+        "layer": "document",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:22479",
+        "listenerName": "(anonymous)",
+        "t": 2092
+      },
+      {
+        "key": "1|online|13|0",
+        "type": "online",
+        "target": "window",
+        "layer": "window",
+        "site": "init (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:55:28306)",
+        "listenerName": "warmMedia",
+        "t": 2095
+      },
+      {
+        "key": "1|load|14|0",
+        "type": "load",
+        "target": "window",
+        "layer": "window",
+        "site": "prefetchStory (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:14721)",
+        "listenerName": "(anonymous)",
+        "t": 2113
+      },
+      {
+        "key": "2|pointerdown|15|0",
+        "type": "pointerdown",
+        "target": "document",
+        "layer": "document",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1038",
+        "listenerName": "loadFontSlices",
+        "t": 2555
+      },
+      {
+        "key": "2|keydown|15|0",
+        "type": "keydown",
+        "target": "document",
+        "layer": "document",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1102",
+        "listenerName": "loadFontSlices",
+        "t": 2555
+      },
+      {
+        "key": "1|load|16|0",
+        "type": "load",
+        "target": "window",
+        "layer": "window",
+        "site": "scheduleCoreFontPreload (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1304)",
+        "listenerName": "run",
+        "t": 2556
+      },
+      {
+        "key": "2|load|17|1",
+        "type": "load",
+        "target": "document",
+        "layer": "document",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:1623",
+        "listenerName": "(anonymous)",
+        "t": 2558
+      },
+      {
+        "key": "1|load|18|0",
+        "type": "load",
+        "target": "window",
+        "layer": "window",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:7011",
+        "listenerName": "scheduleServiceWorker",
+        "t": 2559
+      },
+      {
+        "key": "2|visibilitychange|19|0",
+        "type": "visibilitychange",
+        "target": "document",
+        "layer": "document",
+        "site": "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:4807)",
+        "listenerName": "(anonymous)",
+        "t": 3549
+      },
+      {
+        "key": "5|updatefound|20|0",
+        "type": "updatefound",
+        "target": "ServiceWorkerRegistration",
+        "layer": "other",
+        "site": "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:4962)",
+        "listenerName": "(anonymous)",
+        "t": 3549
+      },
+      {
+        "key": "6|controllerchange|21|0",
+        "type": "controllerchange",
+        "target": "ServiceWorkerContainer",
+        "layer": "other",
+        "site": "startServiceWorker (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:5124)",
+        "listenerName": "(anonymous)",
+        "t": 3551
+      },
+      {
+        "key": "7|statechange|22|0",
+        "type": "statechange",
+        "target": "ServiceWorker",
+        "layer": "other",
+        "site": "ServiceWorkerRegistration.<anonymous> (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.8:408:5024)",
+        "listenerName": "(anonymous)",
+        "t": 3551
+      },
+      {
+        "key": "8|toggle|23|1",
+        "type": "toggle",
+        "target": "div#overlay-body.overlay-body",
+        "layer": "overlay",
+        "site": "bindChangelog (https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/ui/about-route.js?v=3.5.8:67:10)",
+        "listenerName": "(anonymous)",
+        "t": 4728
+      },
+      {
+        "key": "9|load|25|0",
+        "type": "load",
+        "target": "img.portrait-img",
+        "layer": "body",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+        "listenerName": "markStoryFirstImage",
+        "t": 36615
+      },
+      {
+        "key": "9|error|26|0",
+        "type": "error",
+        "target": "img.portrait-img",
+        "layer": "body",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+        "listenerName": "(anonymous)",
+        "t": 36615
+      },
+      {
+        "key": "10|load|27|0",
+        "type": "load",
+        "target": "img.portrait-img",
+        "layer": "body",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+        "listenerName": "markStoryFirstImage",
+        "t": 39562
+      },
+      {
+        "key": "10|error|28|0",
+        "type": "error",
+        "target": "img.portrait-img",
+        "layer": "body",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+        "listenerName": "(anonymous)",
+        "t": 39562
+      },
+      {
+        "key": "11|load|29|0",
+        "type": "load",
+        "target": "img.portrait-img",
+        "layer": "body",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+        "listenerName": "markStoryFirstImage",
+        "t": 47581
+      },
+      {
+        "key": "11|error|30|0",
+        "type": "error",
+        "target": "img.portrait-img",
+        "layer": "body",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+        "listenerName": "(anonymous)",
+        "t": 47581
+      },
+      {
+        "key": "12|load|31|0",
+        "type": "load",
+        "target": "img.portrait-img",
+        "layer": "body",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+        "listenerName": "markStoryFirstImage",
+        "t": 56079
+      },
+      {
+        "key": "12|error|32|0",
+        "type": "error",
+        "target": "img.portrait-img",
+        "layer": "body",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+        "listenerName": "(anonymous)",
+        "t": 56079
+      },
+      {
+        "key": "13|load|33|0",
+        "type": "load",
+        "target": "img.portrait-img",
+        "layer": "body",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17631",
+        "listenerName": "markStoryFirstImage",
+        "t": 64796
+      },
+      {
+        "key": "13|error|34|0",
+        "type": "error",
+        "target": "img.portrait-img",
+        "layer": "body",
+        "site": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.8-17c6605a:16:17704",
+        "listenerName": "(anonymous)",
+        "t": 64796
+      }
+    ]
+  },
+  "errors": []
+}
