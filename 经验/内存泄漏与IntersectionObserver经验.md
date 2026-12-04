@@ -48,3 +48,10 @@
 - 5 个 BGM audio 一次性创建后，30s 会出现约 +30 的“detached”跳变；快照里真实 `detachedness=2` 根只有这 5 个 audio（每个 6 个 DOM 计数：audio + 5 个媒体内部节点），不是 about/CG 泄漏。
 - 判断方法：`HeapProfiler.takeHeapSnapshot` 看 `detachedness=2` 根，再按 audio src / retainer 归类；同时看 `persistentListeners`、Worker 数是否变。BGM audio 的 jsEventListeners 会同步增加，但属于 5 个元素的原生媒体 listener，不是 JS 闭包账本。
 - `bgmTracks` 是刻意缓存，释放会改变 BGM 行为；这类一次性暖机只记录、不修。另注意 `stopBgm()` 若无条件 `ensureBgmTracks()`，BGM 关闭时也会创建 5 个 audio，可单独作为“避免无意义创建”的小优化。
+
+## `stopBgm` 不要在关闭 BGM 时反向创建缓存（v3.5.10）
+
+- `stopBgm()` 如果写 `Object.values(ensureBgmTracks()).forEach(...)`，调用 `ensureBgmTracks()` 本身会在缓存为空时创建 5 个 audio；BGM 关闭时 `playBgmForScene()` 正好调用 `stopBgm()`，于是“关闭 BGM”反而多出 5 个媒体对象。
+- 正确写法：`if (bgmTracks) { Object.values(bgmTracks).forEach(...) }`。停止只处理已存在的资源，创建只发生在真正要播放时。
+- 同条件 A/B（BGM 关闭、390×844、4× CPU、0→30s）：3.5.9 创建 5 个 audio、detached +31；3.5.10 创建 0 个、detached +20~+22。BGM 开启对照仍创建 5 个、detached +30。
+- **不要用 `+32 - 5` 推算预期值。** `detached = Memory.nodes - TreeWalker` 这个口径下，5 个 audio 实际只贡献约 9~11 个计数；剩余约 20 个是 about/CG 浮层在周期里的 detached 残留。验收主判据应是 `audioCreated`/`Runtime.queryObjects(HTMLAudioElement.prototype)`，其次才看 detached 总数。
