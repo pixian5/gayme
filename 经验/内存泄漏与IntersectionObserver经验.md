@@ -20,6 +20,8 @@
 - 要定位具体泄漏根，用 CDP `Runtime.queryObjects(HTMLDivElement.prototype)`，按 class 过滤、只看 `!isConnected` 的节点，并累加 `querySelectorAll("*").length`。
 - 每次采样前 `HeapProfiler.collectGarbage`，再等 100ms 左右；否则 GC 时机会让相邻周期抖动。
 - 单独复现 `CG → gallery` 一次，比 5 周期总表更快判断“是不是这块”；改前 1 个 `.cg-grid` / 57 节点，改后 0 / 0。
+- 包装 `IntersectionObserver` 时，`disconnect()` 必须同步清空自己记录的 `observed` 目标引用（`this.__leakRec.observed = []`）。否则 `window.__leakIO` 会替诊断器永久拖住已断连的 CG 卡片：10 分钟 soak 曾因此造出 `+9.2 节点/min` 的假斜率，清理后稳态回到 `53～55`、`+0.05 节点/min`。
+- 10 分钟 soak 的首轮 `13→55` 是首局初始化，不是泄漏；判断斜率应去掉首轮预热，再看稳态。
 
 ## 4. listener 计数器的坑
 
