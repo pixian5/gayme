@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
+    "test:soak-gate": "node --test tests/soak-gate.test.mjs",
     "test:syntax": "node tests/syntax.test.mjs",
     "test:e2e": "node tests/browser/engine.e2e.mjs",
     "test:e2e:firefox": "BROWSER=firefox node tests/browser/engine.e2e.mjs",

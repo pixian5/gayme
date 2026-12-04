@@ -43,6 +43,8 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: 静态契约
         run: npm test
+      - name: 10 分钟 soak 门禁回归（3.5.9 本地基线）
+        run: npm run test:soak-gate
       - name: 语法检查
         run: npm run test:syntax
       - name: 账号接口（临时 SQLite）
