@@ -30,12 +30,15 @@ const INDEX_SOURCE = await readFile(join(ROOT, "index.html"), "utf8");
 // 并清掉 HTTP 磁盘缓存，专门验证 SW 从 Cache Storage 回放 CDN bundle。
 // 这样无论当前工作区是“相对构建”还是“CDN 构建”，7 条用例都能独立跑。
 const CDN_PREFIX = /https:\/\/cdn\.jsdelivr\.net\/gh\/pixian5\/gayme@[^/]+\//g;
-const RELATIVE_BUNDLE = /(["'])js\/((?:vendor\.bundle|app\.bundle|main\.bundle|app\.chunk[0-2])\.js)/g;
-// 把相对构建的 4 个 bundle 改写成指定 CDN 前缀；已经绝对化的构建先换前缀，避免双写。
+// 与 tools/build_bundles.py 的 all_urls 对齐：main/post/story/about-route 是 CDN 资源；
+// CSS 与 games/* 仍由同源提供。漏掉 post/story 会让 SW 只缓存同源 URL，
+// 离线时页面却向 CDN origin 请求，缓存回放不到，表现为 post bundle 加载失败。
+const RELATIVE_CDN_ASSET = /(["'])js\/((?:vendor\.bundle|app\.bundle|main\.bundle|post\.bundle|story\.bundle|app\.chunk[0-2]|ui\/about-route)\.js)/g;
+// 把相对构建的 CDN 资源改写成指定 CDN 前缀；已经绝对化的构建先换前缀，避免双写。
 function withCdn(source, prefix) {
   return source
     .replace(CDN_PREFIX, prefix)
-    .replace(RELATIVE_BUNDLE, (_m, quote, file) => `${quote}${prefix}js/${file}`);
+    .replace(RELATIVE_CDN_ASSET, (_m, quote, file) => `${quote}${prefix}js/${file}`);
 }
 const SW_SOURCE = SW_SOURCE_RAW.replace(CDN_PREFIX, "");
 const LOCAL_INDEX = INDEX_SOURCE
@@ -218,9 +221,19 @@ test("离线 1/4：断网首屏不白屏（CDN 跨源 bundle）", async () => {
   const page = await context.newPage();
   const pageErrors = [];
   const swServed = [];
+  const postResponses = [];
+  const postFailures = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   page.on("response", (response) => {
+    if (response.url().includes("/js/post.bundle.js")) {
+      postResponses.push(`${response.status()} sw=${response.fromServiceWorker()} ${response.url()}`);
+    }
     if (response.url().startsWith(cdn.base) && response.fromServiceWorker()) swServed.push(response.url());
+  });
+  page.on("requestfailed", (request) => {
+    if (request.url().includes("/js/post.bundle.js")) {
+      postFailures.push(`${request.failure()?.errorText || "unknown"} ${request.url()}`);
+    }
   });
   try {
     await page.goto(site.base, { waitUntil: "domcontentloaded" });
@@ -254,12 +267,17 @@ test("离线 1/4：断网首屏不白屏（CDN 跨源 bundle）", async () => {
         return cache ? (await cache.keys()).map((request) => request.url) : [];
       })(),
     }));
+    const postCache = state.cacheUrls.filter((url) => url.includes("/js/post.bundle.js"));
+    // 复现日志：离线失败时可直接看到 post bundle 缓存在哪个 origin、请求是否被 SW 回放。
+    console.log(`OFFLINE_POST_DIAG cache=${postCache.join(",") || "(none)"} responses=${postResponses.join(",") || "(none)"} failures=${postFailures.join(",") || "(none)"}`);
     assert.equal(state.controlled, true, "离线时页面未被 SW 控制");
     assert.equal(state.titleVisible, true, "离线时标题页没有显示（白屏）");
     assert.equal(state.bootGone, true, "离线时启动遮罩没有退出");
     assert.match(state.versionText, new RegExp(VERSION.replaceAll(".", "\\.")));
     assert.ok(state.cacheUrls.some((url) => url.startsWith(cdn.base) && url.includes("js/main.bundle.js")),
       `SW 缓存里没有 CDN chunk：${state.cacheUrls.slice(0, 5).join(", ")}`);
+    assert.ok(state.cacheUrls.some((url) => url.startsWith(cdn.base) && url.includes("/js/post.bundle.js")),
+      `SW 缓存里没有 CDN post bundle：${state.cacheUrls.filter((url) => url.includes("post.bundle")).join(", ") || "(none)"}`);
     assert.ok(swServed.length > 0, "离线首屏的 CDN bundle 没有从 Service Worker 回放");
     assert.deepEqual(pageErrors, [], `离线首屏出现 pageerror：${pageErrors.join(" | ")}`);
     console.log("OFFLINE_CASE 1/4 cross-origin-cdn first-screen ok");
