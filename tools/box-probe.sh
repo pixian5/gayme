@@ -4,6 +4,7 @@
 #   1) 首页 TTFB（多次采样取中位数，单位 ms；中位 > 1200ms 判失败）
 #   2) 静态资源 content-encoding（是否为 gzip / br；非 gzip/br 判失败）
 #   3) CDN 命中头（cf-cache-status 或 x-cache；没有就明确 N/A，不计失败）
+#   4) TTFB 趋势告警（含本次样本≥5 且本次中位 > 最近 20 次中位 ×1.5；只告警，不改退出码）
 #
 # 退出码：0 = PROBE OK；1 = 有 PROBE_WARN。
 # 用法：
@@ -20,19 +21,21 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 ROOT_DIR=$(dirname "$SCRIPT_DIR")
 HISTORY_FILE="${PROBE_HISTORY_FILE:-$ROOT_DIR/logs/probe-history.tsv}"
 
-# 读最近 20 条历史，算 TTFB 中位/最小/最大，只打一行摘要。
-show_history() {
-  if [ ! -f "$HISTORY_FILE" ]; then
-    printf 'PROBE_HISTORY_ERROR: 历史文件不存在: %s\n' "$HISTORY_FILE" >&2
-    return 1
-  fi
-  awk -F '\t' -v file="$HISTORY_FILE" '
+# 读最近 20 条历史，输出 "samples median min max"。
+# extra 非空时把它当作本次样本追加到末尾（用于追加后的趋势判断）。
+# 无文件 / 无数据 / 无有效 TTFB 时向 stderr 报错并返回 1。
+history_summary() {
+  awk -F '\t' -v file="$1" -v extra="${2:-}" '
     NR == 1 && $1 == "time" { next }
     NF >= 2 {
       n++
       ttfb[n] = $2
     }
     END {
+      if (extra != "") {
+        n++
+        ttfb[n] = extra
+      }
       if (n == 0) {
         printf("PROBE_HISTORY_ERROR: 历史文件没有数据: %s\n", file) > "/dev/stderr"
         exit 1
@@ -65,9 +68,20 @@ show_history() {
       } else {
         med = (a[m / 2] + a[m / 2 + 1]) / 2
       }
-      printf "PROBE_HISTORY samples=%d median=%.1fms min=%.1fms max=%.1fms\n", m, med, a[1], a[m]
+      printf "%d %.1f %.1f %.1f\n", m, med, a[1], a[m]
     }
-  ' "$HISTORY_FILE"
+  ' "$1"
+}
+
+# 打印一行趋势摘要；只读，不追加。
+show_history() {
+  if [ ! -f "$HISTORY_FILE" ]; then
+    printf 'PROBE_HISTORY_ERROR: 历史文件不存在: %s\n' "$HISTORY_FILE" >&2
+    return 1
+  fi
+  summary=$(history_summary "$HISTORY_FILE") || return 1
+  set -- $summary
+  printf 'PROBE_HISTORY samples=%d median=%.1fms min=%.1fms max=%.1fms\n' "$1" "$2" "$3" "$4"
 }
 
 if [ "${1:-}" = "--history" ]; then
@@ -244,6 +258,23 @@ else
   history_result='PROBE_WARN'
   [ "$ttfb_warn" -eq 1 ] && history_result="$history_result ttfb"
   [ "$encoding_warn" -eq 1 ] && history_result="$history_result encoding"
+fi
+
+# ---------- 趋势告警 ----------
+# 追加后样本数（含本次）至少 5 条才判断；中位也含本次，避免少量样本误报。
+trend_warn=0
+if [ -f "$HISTORY_FILE" ] && [ "$median" != "N/A" ]; then
+  trend_summary=$(history_summary "$HISTORY_FILE" "$median" 2>/dev/null) || trend_summary=""
+  if [ -n "$trend_summary" ]; then
+    set -- $trend_summary
+    if [ "$1" -ge 5 ] && awk -v cur="$median" -v base="$2" 'BEGIN { exit !(cur + 0 > base * 1.5) }'; then
+      trend_warn=1
+    fi
+  fi
+fi
+if [ "$trend_warn" -eq 1 ]; then
+  printf 'PROBE_WARN trend\n'
+  history_result="$history_result trend"
 fi
 
 # ---------- 趋势记录 ----------

@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.20：盒内探针增加趋势告警：含本次样本≥5 且本次 TTFB 中位 > 最近 20 次中位×1.5
+            时打印 PROBE_WARN trend；只告警，不改变探针退出码。
    v3.5.19：盒内探针增加 logs/probe-history.tsv 趋势记录（时间/TTFB/编码/结果）；
             --history 读取最近 20 条，输出中位/最小/最大，历史缺失明确报错。
    v3.5.18：部署成功后自动跑盒内探针，PROBE OK / PROBE_WARN 写入部署日志；
@@ -436,10 +438,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.19";
+  const GAME_VERSION = "3.5.20";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.20", note: "盒内探针增加趋势告警：含本次样本≥5 且本次 TTFB 中位 > 最近 20 次中位×1.5 时打印 PROBE_WARN trend，只告警不改退出码" },
     { ver: "3.5.19", note: "盒内探针增加 logs/probe-history.tsv 趋势记录（时间/TTFB/编码/结果）；--history 读最近 20 条算中位/最小/最大，历史缺失明确报错" },
     { ver: "3.5.18", note: "部署成功后自动跑 tools/box-probe.sh，PROBE OK / PROBE_WARN 原文写入部署日志；探针失败只告警，不阻断部署" },
     { ver: "3.5.17", note: "盒内探针加门限：TTFB 中位 >1200ms 打印 PROBE_WARN ttfb 并 exit 1；content-encoding 非 gzip/br 打印 PROBE_WARN encoding；CDN 头仅记录不阻断" },
