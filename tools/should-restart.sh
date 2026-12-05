@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# 判断两个提交之间的变更是否需要重启服务。
+# 判断两个提交之间的变更是否影响线上运行时，需要重启服务。
 # 用法：tools/should-restart.sh [BASE] [TARGET]
 # 默认 BASE=HEAD@{1}、TARGET=HEAD。
-# 仅 docs/、README.md、*.md 时输出 skip 并 exit 0；
-# 否则输出 restart、列出非文档文件并 exit 1。
+# 运行时路径（server/、client/、js/、css/、assets/ 等站点产物）输出 restart 并 exit 1；
+# tools/、.github/、docs/、README*、*.md 等非运行时变更输出 skip 并 exit 0。
 set -u
 
 BASE="${1:-}"
@@ -27,21 +27,34 @@ if ! git rev-parse --verify --quiet "$TARGET^{commit}" >/dev/null; then
   exit 2
 fi
 
-non_docs=()
+runtime=()
 while IFS= read -r path; do
   [ -n "$path" ] || continue
   case "$path" in
-    # docs/ 下全部视为文档；任意 .md 也视为文档，避免中文路径被转义
-    docs/*|README.md|*.md) ;;
-    *) non_docs+=("$path") ;;
+    # 非运行时：工具、CI、文档、测试、构建输入、仓库元数据
+    tools/*|.github/*|docs/*|tests/*|scripts/*|dist/*|qa-results/*|经验/*|会话备份/*|.githooks/*|node_modules/*|.venv/*)
+      ;;
+    README*|*.md|.gitignore|.nojekyll|LICENSE|NOTICE*|PRIVACY*|FIRST-SCREEN-BUDGET*|INSTALL-VERIFY*|package.json|package-lock.json)
+      ;;
+    # 运行时：账号服务、客户端、站点资源与构建产物
+    server/*|client/*|js/*|css/*|assets/*|audio/*|fonts/*|icons/*)
+      runtime+=("$path") ;;
+    # 根目录站点入口与元数据
+    index.html|sw.js|manifest.webmanifest|favicon.svg|robots.txt|sitemap.xml|integrity.json|VERSION)
+      runtime+=("$path") ;;
+    # 根目录常见静态资源扩展名，避免新增资源被漏判
+    *.png|*.jpg|*.jpeg|*.webp|*.gif|*.svg|*.ico|*.woff|*.woff2|*.ttf|*.otf|*.mp3|*.ogg|*.wav|*.webmanifest|*.json|*.xml|*.html|*.css|*.js)
+      runtime+=("$path") ;;
+    # 未列出的路径默认按非运行时处理；新增运行时目录时必须显式加进上面的 allowlist
+    *) ;;
   esac
 done < <(git -c core.quotePath=false diff --name-only "$BASE" "$TARGET")
 
-if [ "${#non_docs[@]}" -eq 0 ]; then
+if [ "${#runtime[@]}" -eq 0 ]; then
   echo "skip"
   exit 0
 fi
 
 echo "restart"
-printf '%s\n' "${non_docs[@]}"
+printf '%s\n' "${runtime[@]}"
 exit 1
