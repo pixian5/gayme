@@ -246,9 +246,10 @@ hasnot "日志：selfcheck 未误报失败" "SELFCHECK FAIL" "$LOG"
 has "日志：部署汇总行" "DEPLOY SUMMARY | version 3.4.55 | selfcheck OK | elapsed [0-9][0-9]*s | result OK" "$LOG"
 has "部署历史表头" "time	version	selfcheck	elapsed	result" "$DEPLOY_HISTORY_FILE"
 has "部署历史记录" "3.4.55	OK	[0-9][0-9]*	OK" "$DEPLOY_HISTORY_FILE"
-check "deploy-history 输出 STATS" \
-  "$(DEPLOY_HISTORY_FILE="$DEPLOY_HISTORY_FILE" bash "$W/repo/tools/box_cron_deploy.sh" --deploy-history 1 | tail -n1)" \
-  "DEPLOY STATS: total=1 ok=1 fail=0 timeout=0 skip=0 last=OK"
+check "deploy-history 输出 STATS 与 LASTFAIL" \
+  "$(DEPLOY_HISTORY_FILE="$DEPLOY_HISTORY_FILE" bash "$W/repo/tools/box_cron_deploy.sh" --deploy-history 1 | tail -n2)" \
+  "DEPLOY STATS: total=1 ok=1 fail=0 timeout=0 skip=0 last=OK
+LASTFAIL: none"
 has "selfcheck 历史表头" "time	http	page_version	expected	result" "$SELFCHECK_HISTORY_FILE"
 has "selfcheck 历史记录" "3.4.55	3.4.55	OK" "$SELFCHECK_HISTORY_FILE"
 check "selfcheck 历史最近 10 条读取" \
@@ -649,6 +650,17 @@ has "TIMEOUT 现场含超时行" "DEPLOY TIMEOUT: selfcheck" "$TIMEOUT_SNAPSHOT"
 check "失败现场最多保留 20 份" "$(ls -1 "$DEPLOY_FAIL_DIR"/deploy-fail-*.log | wc -l | tr -d ' ')" "20"
 export DEPLOY_FAIL_DIR="$OLD_FAIL_DIR"
 rm -f "$FAKE/selfcheck_timeout"
+
+echo "情形 20：连续失败 ≥3——ALERT 后追加 LASTFAIL"
+printf '2026-12-05 18:00:00\t3.4.62\tTIMEOUT\t2\tTIMEOUT\n2026-12-05 18:01:00\t3.4.62\tFAIL\t2\tFAIL\n' >> "$DEPLOY_HISTORY_FILE"
+echo "3.4.64" > VERSION
+commit_and_push "C15 连续失败告警"
+C15=$($G rev-parse HEAD)
+rm -f "$FAKE/api_ok"
+run; check "退出码" "$(cat "$W/exit")" "1"
+has "日志：连续失败告警" "ALERT: 连续失败 [0-9][0-9]* 次" "$LOG"
+check "告警后紧跟 LASTFAIL" "$(grep -A1 'ALERT: 连续失败 [0-9][0-9]* 次' "$LOG" | tail -1 | grep -c 'LASTFAIL: .*deploy-fail-.*\.log ([0-9]* lines)')" "1"
+touch "$FAKE/api_ok"
 
 echo
 echo "===== 部署日志全文 ====="

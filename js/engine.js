@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.30：DEPLOY STATS 末尾输出 LASTFAIL，连续失败 ALERT 后
+            追加同一 LASTFAIL 行；无失败现场时输出 none。
    v3.5.29：部署 FAIL/TIMEOUT 时抓本次日志尾部 40 行到
             logs/deploy-fail-<分钟>.log，同分钟单份、最多保留 20 份。
    v3.5.28：新增 --deploy-history [N]：输出最近 N 条部署历史（默认 10）与
@@ -456,10 +458,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.29";
+  const GAME_VERSION = "3.5.30";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.30", note: "DEPLOY STATS 末尾输出 LASTFAIL；连续失败 ALERT 后追加同一 LASTFAIL 行；无失败现场时输出 none" },
     { ver: "3.5.29", note: "部署 FAIL/TIMEOUT 时抓本次日志尾部 40 行到 logs/deploy-fail-<分钟>.log；同分钟单份、最多保留 20 份" },
     { ver: "3.5.28", note: "新增 --deploy-history [N]：输出最近 N 条部署历史（默认 10）与 DEPLOY STATS 统计；文件缺失按 0 条处理" },
     { ver: "3.5.27", note: "部署汇总写入 logs/deploy-history.tsv（时间、版本、selfcheck、elapsed、result），连续 3 次 FAIL/TIMEOUT 额外打印 ALERT；SKIP 不计入失败" },

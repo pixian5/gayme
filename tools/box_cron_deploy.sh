@@ -15,7 +15,8 @@
 #       → selfcheck 结果写入 logs/selfcheck-history.tsv；--selfcheck-history 可查看最近 10 条
 #       → 部署汇总写入 logs/deploy-history.tsv；连续 3 次 FAIL/TIMEOUT 打印 ALERT（不阻断）
 #       → 失败时抓本次日志尾部 40 行到 logs/deploy-fail-<分钟>.log（最多保留 20 份）
-#       → --deploy-history [N] 查看最近 N 条（默认 10）及 DEPLOY STATS
+#       → --deploy-history [N] 查看最近 N 条（默认 10）、DEPLOY STATS 与 LASTFAIL
+#       → 连续 3 次失败时 ALERT 后紧跟同一 LASTFAIL 行
 #       → 失败则整体回滚并记住该提交（不再反复重试）；拉取/备份/回滚/自更新失败都会推送 Bark
 #          （同一故障只推一次，见 alert_once）
 #       → 刷新备份计划任务 → 部署脚本自更新（仓库里的版本与本文件不同时，下次运行起用新版）
@@ -186,7 +187,7 @@ save_deploy_failure_log() {
 
 # 退出时统一打印部署汇总；正常、失败、超时、跳过都只有这一行。
 deploy_summary() {
-  local rc="$1" elapsed version selfcheck result line streak
+  local rc="$1" elapsed version selfcheck result line streak history_ok=0 lastfail
   elapsed=$(( $(date +%s) - DEPLOY_START ))
   [ "$elapsed" -ge 0 ] || elapsed=0
   version="${VER:-}"
@@ -202,13 +203,20 @@ deploy_summary() {
   printf '%s\n' "$line"
   log "$line"
   if record_deploy_history "$version" "$selfcheck" "$elapsed" "$result"; then
+    history_ok=1
+  fi
+  # 先落当前失败现场，再让连续失败告警里的 LASTFAIL 指到本轮文件。
+  save_deploy_failure_log "$result"
+  if [ "$history_ok" -eq 1 ]; then
     streak=$(deploy_failure_streak)
     if [ "$streak" -ge 3 ]; then
       printf 'ALERT: 连续失败 %s 次\n' "$streak"
       log "ALERT: 连续失败 ${streak} 次"
+      lastfail=$(deploy_last_fail_line)
+      printf '%s\n' "$lastfail"
+      log "$lastfail"
     fi
   fi
-  save_deploy_failure_log "$result"
 }
 
 # 部署后探针：只记录结果，不改变本次部署的退出码。
@@ -275,6 +283,23 @@ show_selfcheck_history() {
   return 0
 }
 
+# 最近一次失败现场的展示行；没有记录时输出 LASTFAIL: none。
+deploy_last_fail_line() {
+  local dir file rel lines
+  dir="${DEPLOY_FAIL_DIR:-$REPO/logs}"
+  file=$(ls -1t "$dir"/deploy-fail-*.log 2>/dev/null | head -n 1)
+  if [ -z "$file" ] || [ ! -f "$file" ]; then
+    printf 'LASTFAIL: none\n'
+    return 0
+  fi
+  lines=$(wc -l < "$file" 2>/dev/null | tr -d ' ')
+  case "$file" in
+    "$REPO"/*) rel="${file#"$REPO"/}" ;;
+    *) rel="$file" ;;
+  esac
+  printf 'LASTFAIL: %s (%s lines)\n' "$rel" "${lines:-0}"
+}
+
 # 只读展示最近 N 条部署历史（默认 10）；文件缺失按 0 条处理，不报错。
 show_deploy_history() {
   local n="${1:-10}" tmp
@@ -282,6 +307,7 @@ show_deploy_history() {
   [ "$n" -gt 0 ] || n=10
   if [ ! -s "$DEPLOY_HISTORY" ]; then
     printf 'DEPLOY STATS: total=0 ok=0 fail=0 timeout=0 skip=0 last=N/A\n'
+    deploy_last_fail_line
     return 0
   fi
   tmp=$(mktemp "${TMPDIR:-/tmp}/sakura-deploy-history.XXXXXX") || return 1
@@ -303,6 +329,7 @@ show_deploy_history() {
     }
   ' "$tmp"
   rm -f "$tmp"
+  deploy_last_fail_line
   return 0
 }
 
