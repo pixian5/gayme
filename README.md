@@ -109,6 +109,12 @@ GitHub 上的分支：`main`（开发主线）+ `gh-pages`（只放跳转页，�
 本地 `main` 跟踪 `origin/main`（= GitHub），所以裸 `git push` 只推 GitHub、**不会触发部署**。
 同步部署时必须显式推部署主源：`git push gitcode main`（推完盒子计划任务 3 分钟内自动部署），再 `git push origin main` 同步镜像。
 
+**部署重启门禁（2026-12-05 起）**：
+- `tools/should-restart.sh` 按运行时 allowlist 判定：`server/`、`client/`、`js/`、`css/`、`assets/`、`audio/`、`fonts/`、`icons/` 与 `index.html`/`sw.js`/`manifest.webmanifest`/`VERSION` 等站点产物才 `restart`。
+- `skip` 不代表「不用部署」，只代表「不用重启」；cron 仍会拉取并同步站点。
+- `tools/` 与 `.github/` 改动不会再误报 `restart`，按非运行时变更 `skip`。
+- cron 只做 `git fetch` + `reset --hard` + 按需重启，不构建、不测试。
+
 云端（干净克隆）跑测试，一条链路可复现：
 
 ```bash
