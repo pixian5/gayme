@@ -10,10 +10,70 @@
 #   bash tools/box-probe.sh
 #   BASE_URL=https://example.com SAMPLES=7 bash tools/box-probe.sh
 #   bash tools/box-probe.sh https://example.com
+#   bash tools/box-probe.sh --history    # 读最近 20 条趋势，不追加新记录
 #
 # 注意：拿不到的值一律输出 N/A 或 ERR，不补数、不猜测。
 
 set -u
+
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+ROOT_DIR=$(dirname "$SCRIPT_DIR")
+HISTORY_FILE="${PROBE_HISTORY_FILE:-$ROOT_DIR/logs/probe-history.tsv}"
+
+# 读最近 20 条历史，算 TTFB 中位/最小/最大，只打一行摘要。
+show_history() {
+  if [ ! -f "$HISTORY_FILE" ]; then
+    printf 'PROBE_HISTORY_ERROR: 历史文件不存在: %s\n' "$HISTORY_FILE" >&2
+    return 1
+  fi
+  awk -F '\t' -v file="$HISTORY_FILE" '
+    NR == 1 && $1 == "time" { next }
+    NF >= 2 {
+      n++
+      ttfb[n] = $2
+    }
+    END {
+      if (n == 0) {
+        printf("PROBE_HISTORY_ERROR: 历史文件没有数据: %s\n", file) > "/dev/stderr"
+        exit 1
+      }
+      start = n - 19
+      if (start < 1) start = 1
+      m = 0
+      for (i = start; i <= n; i++) {
+        if (ttfb[i] ~ /^[0-9]+([.][0-9]+)?$/) {
+          m++
+          a[m] = ttfb[i] + 0
+        }
+      }
+      if (m == 0) {
+        printf("PROBE_HISTORY_ERROR: 最近 20 条没有有效 TTFB: %s\n", file) > "/dev/stderr"
+        exit 1
+      }
+      # 插入排序，避免依赖 sort / gawk 的 asort。
+      for (i = 2; i <= m; i++) {
+        v = a[i]
+        j = i - 1
+        while (j >= 1 && a[j] > v) {
+          a[j + 1] = a[j]
+          j--
+        }
+        a[j + 1] = v
+      }
+      if (m % 2 == 1) {
+        med = a[(m + 1) / 2]
+      } else {
+        med = (a[m / 2] + a[m / 2 + 1]) / 2
+      }
+      printf "PROBE_HISTORY samples=%d median=%.1fms min=%.1fms max=%.1fms\n", m, med, a[1], a[m]
+    }
+  ' "$HISTORY_FILE"
+}
+
+if [ "${1:-}" = "--history" ]; then
+  show_history
+  exit $?
+fi
 
 DEFAULT_BASE_URL="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech"
 BASE_URL="${1:-${BASE_URL:-$DEFAULT_BASE_URL}}"
@@ -179,5 +239,29 @@ if [ "$encoding_warn" -eq 1 ]; then
 fi
 if [ "$probe_warn" -eq 0 ]; then
   printf 'PROBE OK\n'
+  history_result='PROBE OK'
+else
+  history_result='PROBE_WARN'
+  [ "$ttfb_warn" -eq 1 ] && history_result="$history_result ttfb"
+  [ "$encoding_warn" -eq 1 ] && history_result="$history_result encoding"
 fi
+
+# ---------- 趋势记录 ----------
+# 每次正常探测追加一行；--history 只读，不追加。
+history_dir="${HISTORY_FILE%/*}"
+[ "$history_dir" = "$HISTORY_FILE" ] && history_dir="."
+if ! mkdir -p "$history_dir" 2>/dev/null; then
+  printf 'PROBE_WARN history: 无法创建目录 %s\n' "$history_dir" >&2
+else
+  if [ ! -s "$HISTORY_FILE" ]; then
+    printf 'time\tttfb_ms\tencoding\tresult\n' >> "$HISTORY_FILE" 2>/dev/null \
+      || printf 'PROBE_WARN history: 无法写入表头 %s\n' "$HISTORY_FILE" >&2
+  fi
+  history_time=$(date '+%F %T')
+  history_encoding="${encoding:-N/A}"
+  [ -n "$history_encoding" ] || history_encoding="N/A"
+  printf '%s\t%s\t%s\t%s\n' "$history_time" "$median" "$history_encoding" "$history_result" >> "$HISTORY_FILE" 2>/dev/null \
+    || printf 'PROBE_WARN history: 无法追加 %s\n' "$HISTORY_FILE" >&2
+fi
+
 exit "$probe_warn"

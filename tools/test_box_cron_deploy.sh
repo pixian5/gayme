@@ -79,6 +79,7 @@ touch "$FAKE/container" "$FAKE/api_ok" "$FAKE/web_ok"
 # v3.4.60：发版自检的站点地址与 Bark 文件都可改写，离线测试不碰公网、不真推送
 export SAKURA_PUBLIC_URL="http://site.test"
 export SAKURA_BARK_FILE="$W/bark"
+export PROBE_HISTORY_FILE="$W/logdir/probe-history.tsv"
 echo "http://bark.test/push" > "$SAKURA_BARK_FILE"
 
 # ---------- 模拟仓库：origin.git 扮演 GitCode；work 是开发者目录；repo 是盒子上的部署克隆 ----------

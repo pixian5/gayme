@@ -46,7 +46,7 @@ BARK_FILE="${SAKURA_BARK_FILE:-/root/.sakura-bark}"   # 一行推送地址（Bar
 # 站点根只放运行文件：server/ 源码、开发资料、构建产物、仓库配置一律不进公开目录。
 # 配合 --delete-excluded：线上站点根里已有的这些文件会在下次部署时被清掉。
 # v3.4.55 实测补充：此前 dist/（itch 上架截图）与 scripts/check-meta.mjs 虽无敏感内容，但公网可直接下载
-EX="--exclude .git --exclude .DS_Store --exclude .github --exclude .githooks --exclude .gitignore --exclude .nojekyll --exclude docs --exclude tests --exclude tools --exclude 经验 --exclude 会话备份 --exclude .workbuddy --exclude qa-results --exclude server --exclude scripts --exclude dist --exclude package.json --exclude package-lock.json --exclude README.md --exclude 文档索引.md --exclude integrity.json"
+EX="--exclude .git --exclude .DS_Store --exclude .github --exclude .githooks --exclude .gitignore --exclude .nojekyll --exclude docs --exclude tests --exclude tools --exclude 经验 --exclude 会话备份 --exclude .workbuddy --exclude qa-results --exclude server --exclude scripts --exclude dist --exclude logs --exclude package.json --exclude package-lock.json --exclude README.md --exclude 文档索引.md --exclude integrity.json"
 
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 
