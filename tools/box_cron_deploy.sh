@@ -990,10 +990,10 @@ lock_stuck_check() {
 
 # 运行巡检（v3.4.63）：没有新提交时也给线上做一次体检。只在状态变化时推送，避免每 3 分钟刷屏。
 # 检查：8090 首页 200、账号 /api/health 的 database=ok、2096 证书剩余天数 >= 14。
-# 2096 连不上就跳过证书项（可能没开 TLS）；恢复后清掉三个标记并推一条「运行恢复」。
+# 2096 连不上就跳过证书项（可能没开 TLS）；恢复后清掉告警标记并推一条「运行恢复」。
 runtime_check() {
   phase runtime "请求 8090 首页"
-  local code out end left bad=0 had=0 k last now pver rc=0 pbody pcode prc=0 until
+  local code out end left bad=0 had=0 k last now pver rc=0 pbody pcode prc=0 until edge_state edge_key
   code=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 5 http://127.0.0.1:8090/ 2>/dev/null)
   if [ "$code" != "200" ]; then
     bad=1
@@ -1009,6 +1009,17 @@ runtime_check() {
       if alert_once "status-account" "樱时信笺·运行告警" "账号服务异常：/api/health 不可用或 database 不为 ok"; then
         log "!! 运行巡检：账号服务异常"
       fi
+    fi
+  fi
+  # 边缘 TTFB 巡检：edge-watch.sh 每 10 分钟写 alert-edge-ttfb；这里只读标记并推送，
+  # 不让测量脚本依赖 Bark/通知逻辑。标记存在就保持 bad，避免恢复逻辑把它误清。
+  if [ -f "$STATE_DIR/alert-edge-ttfb" ]; then
+    bad=1
+    edge_state=$(tr '\n' ' ' < "$STATE_DIR/alert-edge-ttfb" 2>/dev/null | cut -c1-160)
+    edge_key="status-edge-ttfb"
+    case "$edge_state" in alert*) edge_key="status-edge-ttfb-alert" ;; esac
+    if alert_once "$edge_key" "樱时信笺·边缘延迟" "边缘首页 TTFB 异常：${edge_state:-未知}"; then
+      log "!! 运行巡检：边缘 TTFB 异常（${edge_state:-未知}）"
     fi
   fi
   # 证书到期检查：只在本机能完成 TLS 握手时做，避免没开 2096 的部署误报
@@ -1070,13 +1081,13 @@ runtime_check() {
     # 本轮没到 30 分钟、没探测：已有的公网告警不能因为「没查」就被当成恢复
     bad=1
   fi
-  for k in status-web status-account status-cert status-public; do
+  for k in status-web status-account status-cert status-public status-edge-ttfb status-edge-ttfb-alert; do
     [ -f "$STATE_DIR/alert-$k" ] && had=1
   done
   if [ "$bad" = 0 ] && [ "$had" = 1 ]; then
     rm -f "$STATE_DIR"/alert-status-* 2>/dev/null
     log "运行巡检恢复正常"
-    notify "樱时信笺·运行恢复" "站点、账号与公网访问已恢复正常"
+    notify "樱时信笺·运行恢复" "站点、账号、公网访问与边缘延迟已恢复正常"
   fi
 }
 
