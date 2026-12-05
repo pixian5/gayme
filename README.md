@@ -175,7 +175,7 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.5.38（2026-12-06 00:55 CST 完成，静态缓存头与预连接）**：静态 JS/CSS/图片保持 `Cache-Control: public, max-age=31536000, immutable`；HTML 从 `no-store` 改为 `no-cache` + ETag，二次访问走 304（浏览器导航实测 `383ms -> 372ms`，正文传输 `6,229B -> 300B`）；`/VERSION` 也改为 `no-cache`；nginx 显式 `etag on`、`keepalive_timeout 65s`，HTTP/1.1 实测 `Connection: keep-alive`；首页加自身域名 `preconnect` + `dns-prefetch`。箱内直连 200→304：`0.27ms → 0.27ms`、正文 `18,063B -> 0B`，耗时差异不可测，省的是正文。产品版本保持 `3.5.34`（只改响应头与首页提示）。
+**v3.5.38（2026-12-06 00:55 CST 完成，静态缓存头与预连接）**：静态 JS/CSS/图片保持 `Cache-Control: public, max-age=31536000, immutable`；HTML 从 `no-store` 改为 `no-cache` + ETag，二次访问走 304（浏览器导航实测 `383ms -> 363ms`，正文传输 `6,229B -> 300B`）；`/VERSION` 也改为 `no-cache`；nginx 显式 `etag on`、`keepalive_timeout 65s`，HTTP/1.1 实测 `Connection: keep-alive`；首页加自身域名 `preconnect` + `dns-prefetch`。箱内直连 200→304：`0.27ms → 0.27ms`、正文 `18,063B -> 0B`，耗时差异不可测，省的是正文。产品版本保持 `3.5.34`（只改响应头与首页提示）。
 
 **v3.5.37（2026-12-06 00:35 CST 完成，线上延迟拆解）**：新增 `tools/online-latency.sh`，对 `/VERSION`、`/`、主 JS、CSS、`/api/health` 各采样 3 次，拆 DNS/TCP/TLS/TTFB/total，并用 `127.0.0.1:8090` 同服务对照。箱内实测：DNS `17.6ms`、TCP `0.2ms`、TLS `187.9ms`、TTFB `205.4ms`、total `444.9ms`、local `0.6ms`；localhost 5 项均 `0.5–1.3ms`，说明应用本身不慢，瓶颈在公网边缘路径（TLS+TTFB 占约 88%），不是盒子 CPU/应用。产品版本保持 `3.5.34`（仅诊断工具）。
 
