@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.33**（内部技术测试版；selfcheck 5 项业务可用性）
+- 当前版本：**v3.5.34**（内部技术测试版；selfcheck 失败自动回滚）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -169,6 +169,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.34（2026-12-05 20:40 CST 完成，selfcheck 自动回滚）**：`tools/box_cron_deploy.sh` 的 selfcheck 非 OK（业务失败或超时）时自动回滚到部署前提交：`git reset` → 同步站点与账号 → 重启账号容器 → 再跑 selfcheck。输出 `AUTO ROLLBACK START | from <v> to <prev>`；成功 `AUTO ROLLBACK OK | selfcheck 5/5` 且 `result=ROLLED_BACK`；失败 `AUTO ROLLBACK FAIL | <item>` 且 `result=FAIL` 并保留现场日志。坏提交写入 `failed.sha`，避免 cron 重复部署。测试情形 23（主 JS 始终 404）验证回滚失败；情形 24（仅新版本 404）验证自动滚回上一版本；情形 19 验证超时也进入回滚。`npm test` 87/87、`test:syntax` 1/1、`test_verify_release.sh` 6/6，构建指纹 `3.5.34-39e50aa9`。专项报告：[selfcheck 自动回滚](docs/20261205-2040-selfcheck自动回滚-v3.5.34-Doubao.md)、[当前开发进度](docs/20261205-2040-当前开发进度-Doubao.md)、[下一步待实现](docs/20261205-2040-下一步待实现-Doubao.md)。
 
 **v3.5.33（2026-12-05 20:04 CST 完成，selfcheck 业务可用性）**：`selfcheck` 从 HTTP/版本 2 项扩为 5 项：首页 `id="game"` 根节点、主 JS 200 且解码后 >2KB、主 JS/CSS `content-type` 正确；成功输出 `SELFCHECK 5/5 OK`，任一失败输出 `SELFCHECK FAIL at <item>` 并置 `selfcheck=FAIL`、`result=FAIL`。主 JS 路径从首页解析，大小按解码文件计算，避免压缩字节误判。测试场景 23 用主 JS 404 验证 `SELFCHECK FAIL at main-js` 与 `result FAIL`；`npm test` 87/87、`test:syntax` 1/1、`test_verify_release.sh` 6/6，构建指纹 `3.5.33-7621ba0c`。专项报告：[SELFCHECK 业务可用性](docs/20261205-2004-SELFCHECK业务可用性-v3.5.33-Doubao.md)、[当前开发进度](docs/20261205-2004-当前开发进度-Doubao.md)、[下一步待实现](docs/20261205-2004-下一步待实现-Doubao.md)。
 
@@ -1050,7 +1052,7 @@ docs/               版本记录与规划文档（多模型分析文档在 docs/
 
 ## 约定
 
-- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.33）
+- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.34）
 - 版本同步：`python3 tools/bump_version.py <新版本>` 一键同步 `VERSION` / `package.json` /
   `package-lock.json`（v3.3.4 起）/ `index.html`（`?v=` 与标题页）/ `sw.js`（PWA 缓存版本）/
   `js/engine.js`（GAME_VERSION 常量）；

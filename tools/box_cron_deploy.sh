@@ -11,7 +11,8 @@
 #
 # 流程：GitCode 拉取 → 部署前备份数据库 → 同步站点（并打开账号功能开关）→ 同步账号服务（代码有变才重启）
 #       → 网页 / 账号服务 / 账号开关 / 站点文件完整性 健康检查
-#       → 公网首页 selfcheck（HTTP/版本/根节点/主 JS 大小/MIME 共 5 项，失败 exit 1）
+#       → 公网首页 selfcheck（HTTP/版本/根节点/主 JS 大小/MIME 共 5 项）
+#       → selfcheck 非 OK 自动回滚：上一提交 → 同步 → 重启账号 → 复检；成功/失败打印 AUTO ROLLBACK
 #       → selfcheck 结果写入 logs/selfcheck-history.tsv；--selfcheck-history 可查看最近 10 条
 #       → 部署汇总写入 logs/deploy-history.tsv；连续 3 次 FAIL/TIMEOUT 打印 ALERT（不阻断）
 #       → 失败时抓本次日志尾部 40 行到 logs/deploy-fail-<分钟>.log（最多保留 20 份）
@@ -46,8 +47,10 @@ PHASE_BEAT="$STATE_DIR/deploy.phase.beat"   # 阶段心跳：锁开始时间、�
 HEARTBEAT_SECONDS="${SAKURA_HEARTBEAT_SECONDS:-5}"   # 心跳间隔；测试可调小
 case "$HEARTBEAT_SECONDS" in ''|*[!0-9]*|0) HEARTBEAT_SECONDS=5 ;; esac
 DEPLOY_START=$(date +%s)             # 汇总行 elapsed 的起点
-DEPLOY_RESULT=""                     # OK / FAIL / TIMEOUT / SKIP；空值由退出码兜底
+DEPLOY_RESULT=""                     # OK / FAIL / TIMEOUT / SKIP / ROLLED_BACK；空值由退出码兜底
 SELFCHECK_STATUS="SKIPPED"           # OK / FAIL / TIMEOUT / SKIPPED
+SELFCHECK_FAIL_ITEM=""               # 最近一次 selfcheck 失败项，自动回滚失败时输出
+ROLLED_BACK_VER=""                   # 自动回滚成功后实际恢复到的版本
 LOCK_STUCK_SECONDS="${SAKURA_LOCK_STUCK_SECONDS:-600}"   # 超过 10 分钟视为疑似卡死
 SELF=/root/sakura-deploy.sh          # 本脚本在盒子上的安装位置（自更新的目标）
 PUBLIC_URL="${SAKURA_PUBLIC_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
@@ -412,10 +415,12 @@ show_deploy_history() {
 
 # 部署后 5 项自检（v3.5.21 起 HTTP/版本；v3.5.33 起加业务可用性）：
 #   1 HTTP 200；2 页面版本；3 应用根节点；4 主 JS 200 且足够大；5 主 JS/CSS content-type。
-# 任一失败只返回 1 并置 result=FAIL，由调用方决定退出；不回滚（公网/CDN/缓存问题回滚代码无效）。
+# 任一业务失败或超时都返回 1，由调用方自动回滚（v3.5.34）；
+# 超时仍打印 DEPLOY TIMEOUT: selfcheck，保留原可观测性，但不再直接退出。
 selfcheck_fail() {
   local item="$1" http="${2:-N/A}" page="${3:-N/A}" expected="${4:-N/A}"
   SELFCHECK_STATUS="FAIL"
+  SELFCHECK_FAIL_ITEM="$item"
   DEPLOY_RESULT="FAIL"
   printf 'SELFCHECK FAIL at %s\n' "$item"
   log "SELFCHECK FAIL at ${item} (http=$http page_version=$page expected=$expected)"
@@ -436,6 +441,7 @@ selfcheck() {
   local main_js main_css js_url css_url js_meta js_code js_size js_type
   local css_meta css_code css_type min_js
   expected="${VER:-N/A}"
+  SELFCHECK_FAIL_ITEM=""
   min_js="${SELFCHECK_MAIN_JS_MIN_BYTES:-2048}"
   case "$min_js" in ''|*[!0-9]*|0) min_js=2048 ;; esac
   tmp=$(mktemp "${TMPDIR:-/tmp}/sakura-selfcheck.XXXXXX") || {
@@ -446,10 +452,14 @@ selfcheck() {
     -o "$tmp" -w '%{http_code}' "$PUBLIC_URL/" 2>/dev/null) || rc=$?
   if [ "$rc" -eq 28 ]; then
     SELFCHECK_STATUS="TIMEOUT"
+    SELFCHECK_FAIL_ITEM="timeout"
     DEPLOY_RESULT="TIMEOUT"
     record_selfcheck "TIMEOUT" "N/A" "$expected" "FAIL"
     rm -f "$tmp"
-    deploy_timeout "selfcheck"
+    # 不在这里直接退出：交给调用方自动回滚，失败时会输出 AUTO ROLLBACK FAIL | timeout。
+    printf 'DEPLOY TIMEOUT: selfcheck\n' >&2
+    log "DEPLOY TIMEOUT: selfcheck"
+    return 1
   fi
   [ -n "$code" ] || code="000"
   page_ver=$(sed -n 's/.*name="gayme-version"[^>]*content="\([^"]*\)".*/\1/p' "$tmp" 2>/dev/null | head -n1)
@@ -515,12 +525,65 @@ selfcheck() {
   fi
 
   SELFCHECK_STATUS="OK"
+  SELFCHECK_FAIL_ITEM=""
   msg="SELFCHECK 5/5 OK"
   printf '%s\n' "$msg"
   log "$msg"
   record_selfcheck "$code" "$page_ver" "$expected" "OK"
   rm -f "$tmp" "$js_tmp" "$css_tmp"
   return 0
+}
+
+# 自动回滚（v3.5.34）：selfcheck 非 OK（业务失败或超时）时回到上一提交，同步、重启、再自检。
+auto_rollback() {
+  local from_ver prev_ver item
+  from_ver="${VER:-N/A}"
+  prev_ver=$(git show "${PREV}:VERSION" 2>/dev/null | head -n1)
+  [ -n "$prev_ver" ] || prev_ver="${PREV:0:7}"
+  printf 'AUTO ROLLBACK START | from %s to %s\n' "$from_ver" "$prev_ver"
+  log "AUTO ROLLBACK START | from ${from_ver} to ${prev_ver}"
+  phase rollback "自动回滚 ${CUR:0:7}→${PREV:0:7}"
+  if ! git reset -q --hard "$PREV"; then
+    printf 'AUTO ROLLBACK FAIL | git-reset\n'
+    log "AUTO ROLLBACK FAIL | git-reset"
+    echo "$CUR" > "$FAILED_SHA" 2>/dev/null || true
+    DEPLOY_RESULT="FAIL"
+    return 1
+  fi
+  sync_all
+  restart_account
+  # 回滚也要做完整性核对；同步被打断时留下标记，下一轮自愈继续补。
+  if ! site_in_sync; then
+    sync_all
+    if ! site_in_sync; then
+      touch "$INCOMPLETE"
+      printf 'AUTO ROLLBACK FAIL | sync\n'
+      log "AUTO ROLLBACK FAIL | sync（站点文件仍与仓库不一致，需要人工检查：${WEB}）"
+      echo "$CUR" > "$FAILED_SHA" 2>/dev/null || true
+      DEPLOY_RESULT="FAIL"
+      VER="$from_ver"
+      return 1
+    fi
+  fi
+  VER=$(cat "$WEB/VERSION" 2>/dev/null)
+  [ -n "$VER" ] || VER="N/A"
+  if selfcheck; then
+    printf 'AUTO ROLLBACK OK | selfcheck 5/5\n'
+    log "AUTO ROLLBACK OK | selfcheck 5/5"
+    echo "$CUR" > "$FAILED_SHA"
+    DEPLOY_RESULT="ROLLED_BACK"
+    ROLLED_BACK_VER="$VER"
+    VER="$from_ver"
+    return 0
+  fi
+  item="${SELFCHECK_FAIL_ITEM:-unknown}"
+  printf 'AUTO ROLLBACK FAIL | %s\n' "$item"
+  log "AUTO ROLLBACK FAIL | ${item}"
+  # 回滚后仍坏：记下坏提交，避免 cron 每 3 分钟重复部署；现场日志由 EXIT 汇总统一保存。
+  echo "$CUR" > "$FAILED_SHA"
+  DEPLOY_RESULT="FAIL"
+  VER="$from_ver"
+  return 1
 }
 
 # 阶段进度（v3.4.69，v3.4.70 扩为四列）：值写成「本轮锁开始时间 阶段开始时间 阶段名 具体命令」。
@@ -1092,10 +1155,15 @@ if [ -f "$REPO/tools/box_cron_deploy.sh" ] && ! cmp -s "$REPO/tools/box_cron_dep
       "提交 ${CUR:0:7} 部署脚本自更新失败，盒子仍在用旧脚本；下次运行会再试"
   fi
 fi
-# 部署后公网首页自检：HTTP 200 且页面版本与线上版本一致；失败直接 exit 1。
+# 部署后公网首页自检：HTTP 200 + 版本 + 业务可用性；FAIL 自动回滚并复检。
 phase selfcheck "公网首页自检"
+ROLLBACK_OK=0
 if ! selfcheck; then
-  exit 1
+  if auto_rollback; then
+    ROLLBACK_OK=1
+  else
+    exit 1
+  fi
 fi
 
 phase probe-after "部署后 TTFB/VERSION 探针"
@@ -1104,5 +1172,10 @@ PROBE_AFTER_MS=${probe_after_values%%|*}
 PROBE_AFTER_SAMPLES=${probe_after_values#*|}
 log "box-probe once after: ${PROBE_AFTER_MS}ms (${PROBE_AFTER_SAMPLES})"
 
-phase done "部署完成"
-DEPLOY_RESULT="OK"
+if [ "$ROLLBACK_OK" -eq 1 ]; then
+  phase done "自动回滚完成"
+  log "自动回滚完成，线上保持上一版本 ${ROLLED_BACK_VER:-N/A}"
+else
+  phase done "部署完成"
+  DEPLOY_RESULT="OK"
+fi

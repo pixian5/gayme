@@ -52,7 +52,8 @@ fi
 if [ -f "$FAKE/selfcheck_timeout" ] && [[ "$*" == *"http://site.test/"* && "$*" != *"/VERSION"* ]]; then exit 28; fi
 # 模拟部署后 selfcheck：首页带应用根节点、主 JS、CSS；资源分别返回业务标记。
 if [[ "$*" == *"http://site.test/js/main.bundle.js"* ]]; then
-  if [ -f "$FAKE/main_js_404" ]; then
+  bad_ver=$(cat "$FAKE/main_js_404" 2>/dev/null)
+  if [ -n "$bad_ver" ] && { [ "$bad_ver" = "*" ] || [[ "$*" == *"v=$bad_ver"* ]]; }; then
     printf '404 0 text/html'
     exit 0
   fi
@@ -690,7 +691,9 @@ for i in $(seq -w 1 25); do touch "$DEPLOY_FAIL_DIR/deploy-fail-20260101-00$i.lo
 touch "$FAKE/selfcheck_timeout"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "1"
 has "日志：selfcheck 超时" "DEPLOY TIMEOUT: selfcheck" "$LOG"
-has "日志：TIMEOUT 汇总" "DEPLOY SUMMARY | version 3.4.63 | selfcheck TIMEOUT | elapsed [0-9][0-9]*s | result TIMEOUT" "$LOG"
+has "日志：超时也自动回滚" "AUTO ROLLBACK START | from 3.4.63 to 3.4.62" "$LOG"
+has "日志：回滚复检仍超时" "AUTO ROLLBACK FAIL | timeout" "$LOG"
+has "日志：TIMEOUT 汇总" "DEPLOY SUMMARY | version 3.4.63 | selfcheck TIMEOUT | elapsed [0-9][0-9]*s | result FAIL" "$LOG"
 TIMEOUT_SNAPSHOT=$(ls -1t "$DEPLOY_FAIL_DIR"/deploy-fail-*.log | head -1)
 check "TIMEOUT 现场文件存在" "$([ -f "$TIMEOUT_SNAPSHOT" ] && echo yes)" "yes"
 check "TIMEOUT 现场不超过 40 行" "$([ "$(wc -l < "$TIMEOUT_SNAPSHOT" | tr -d ' ')" -le 40 ] && echo yes)" "yes"
@@ -733,14 +736,32 @@ has "日志：PROBE 过高中位" "PROBE: before 100.0ms (100.0/100.0/100.0) / a
 has "日志：TTFB 过高告警" "WARN: TTFB 过高" "$LOG"
 rm -f "$FAKE/degrade_ttfb_high" "$FAKE/ttfb_high"
 
-echo "情形 23：主 JS 返回 404——selfcheck 业务可用性必须 FAIL"
+echo "情形 23：主 JS 始终 404——自动回滚也失败，必须保留 FAIL"
 echo "3.5.33" > VERSION
 commit_and_push "C18 主 JS 404"
 C18=$($G rev-parse HEAD)
-touch "$FAKE/main_js_404"; : > "$FAKE/calls"
+echo '*' > "$FAKE/main_js_404"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "1"
 has "日志：selfcheck 主 JS 失败" "SELFCHECK FAIL at main-js" "$LOG"
+has "日志：自动回滚启动" "AUTO ROLLBACK START | from 3.5.33 to 3.5.32" "$LOG"
+has "日志：自动回滚复检失败" "AUTO ROLLBACK FAIL | main-js" "$LOG"
 has "日志：selfcheck FAIL 汇总" "DEPLOY SUMMARY | version 3.5.33 | selfcheck FAIL .*result FAIL" "$LOG"
+rm -f "$FAKE/main_js_404"
+
+echo "情形 24：主 JS 仅坏在新版本——selfcheck 触发自动回滚并恢复上一版本"
+echo "3.5.34" > VERSION
+commit_and_push "C19 主 JS 仅新版本 404"
+C19=$($G rev-parse HEAD)
+echo "3.5.34" > "$FAKE/main_js_404"; : > "$FAKE/calls"
+run; check "退出码" "$(cat "$W/exit")" "0"
+check "回滚后的站点版本" "$(webver)" "3.5.32"
+check "部署克隆回到上一提交" "$($R rev-parse HEAD)" "$C17"
+check "记住坏提交" "$(cat "$W/state/failed.sha")" "$C19"
+has "日志：自动回滚启动行" "AUTO ROLLBACK START | from 3.5.34 to 3.5.32" "$LOG"
+has "日志：自动回滚成功行" "AUTO ROLLBACK OK | selfcheck 5/5" "$LOG"
+has "日志：回滚完成版本" "自动回滚完成，线上保持上一版本 3.5.32" "$LOG"
+has "日志：自动回滚后汇总" "DEPLOY SUMMARY | version 3.5.34 | selfcheck OK .*result ROLLED_BACK" "$LOG"
+has "回滚时重启账号容器" "^docker restart sakura-account" "$FAKE/calls"
 rm -f "$FAKE/main_js_404"
 
 echo
