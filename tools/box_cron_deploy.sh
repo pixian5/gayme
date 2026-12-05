@@ -41,6 +41,9 @@ PHASE_FILE="$STATE_DIR/deploy.phase"        # 当前阶段：锁开始时间、�
 PHASE_BEAT="$STATE_DIR/deploy.phase.beat"   # 阶段心跳：锁开始时间、最近一次心跳时间、本轮写入次数（证明进程还在动）
 HEARTBEAT_SECONDS="${SAKURA_HEARTBEAT_SECONDS:-5}"   # 心跳间隔；测试可调小
 case "$HEARTBEAT_SECONDS" in ''|*[!0-9]*|0) HEARTBEAT_SECONDS=5 ;; esac
+DEPLOY_START=$(date +%s)             # 汇总行 elapsed 的起点
+DEPLOY_RESULT=""                     # OK / FAIL / TIMEOUT / SKIP；空值由退出码兜底
+SELFCHECK_STATUS="SKIPPED"           # OK / FAIL / TIMEOUT / SKIPPED
 LOCK_STUCK_SECONDS="${SAKURA_LOCK_STUCK_SECONDS:-600}"   # 超过 10 分钟视为疑似卡死
 SELF=/root/sakura-deploy.sh          # 本脚本在盒子上的安装位置（自更新的目标）
 PUBLIC_URL="${SAKURA_PUBLIC_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
@@ -66,6 +69,7 @@ log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 deploy_timeout() {
   local step="$1"
   local msg="DEPLOY TIMEOUT: $step"
+  DEPLOY_RESULT="TIMEOUT"
   printf '%s\n' "$msg" >&2
   log "$msg"
   exit 1
@@ -80,6 +84,25 @@ run_with_timeout() {
   else
     "$@"
   fi
+}
+
+# 退出时统一打印部署汇总；正常、失败、超时、跳过都只有这一行。
+deploy_summary() {
+  local rc="$1" elapsed version selfcheck result line
+  elapsed=$(( $(date +%s) - DEPLOY_START ))
+  [ "$elapsed" -ge 0 ] || elapsed=0
+  version="${VER:-}"
+  [ -n "$version" ] || version=$(cat "$WEB/VERSION" 2>/dev/null)
+  [ -n "$version" ] || version=$(cat "$REPO/VERSION" 2>/dev/null)
+  [ -n "$version" ] || version="N/A"
+  selfcheck="${SELFCHECK_STATUS:-SKIPPED}"
+  result="${DEPLOY_RESULT:-}"
+  if [ -z "$result" ]; then
+    if [ "$rc" -eq 0 ]; then result="SKIP"; else result="FAIL"; fi
+  fi
+  line="DEPLOY SUMMARY | version $version | selfcheck $selfcheck | elapsed ${elapsed}s | result $result"
+  printf '%s\n' "$line"
+  log "$line"
 }
 
 # 部署后探针：只记录结果，不改变本次部署的退出码。
@@ -152,6 +175,8 @@ selfcheck() {
   local tmp code page_ver expected msg rc=0
   expected="${VER:-N/A}"
   tmp=$(mktemp "${TMPDIR:-/tmp}/sakura-selfcheck.XXXXXX") || {
+    SELFCHECK_STATUS="FAIL"
+    DEPLOY_RESULT="FAIL"
     msg="SELFCHECK FAIL http=N/A page_version=N/A expected=${VER:-N/A}"
     printf '%s\n' "$msg"
     log "$msg"
@@ -161,12 +186,16 @@ selfcheck() {
   code=$(curl -sS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time "$SELFCHECK_MAX_TIME" \
     -o "$tmp" -w '%{http_code}' "$PUBLIC_URL/" 2>/dev/null) || rc=$?
   if [ "$rc" -eq 28 ]; then
+    SELFCHECK_STATUS="TIMEOUT"
+    DEPLOY_RESULT="TIMEOUT"
     record_selfcheck "TIMEOUT" "N/A" "$expected" "FAIL"
     deploy_timeout "selfcheck"
   fi
   [ -n "$code" ] || code="000"
   page_ver=$(sed -n 's/.*name="gayme-version"[^>]*content="\([^"]*\)".*/\1/p' "$tmp" 2>/dev/null | head -n1)
   if [ "$code" != "200" ] || [ -z "$page_ver" ] || [ "$page_ver" != "$expected" ]; then
+    SELFCHECK_STATUS="FAIL"
+    DEPLOY_RESULT="FAIL"
     msg="SELFCHECK FAIL http=$code page_version=${page_ver:-N/A} expected=$expected"
     printf '%s\n' "$msg"
     log "$msg"
@@ -174,6 +203,7 @@ selfcheck() {
     rm -f "$tmp"
     return 1
   fi
+  SELFCHECK_STATUS="OK"
   msg="SELFCHECK OK v$expected"
   printf '%s\n' "$msg"
   log "$msg"
@@ -226,8 +256,8 @@ start_heartbeat() {
     rm -f "$PHASE_BEAT.hb.tmp" 2>/dev/null || true
   ) </dev/null >/dev/null 2>&1 &
   HB_PID=$!
-  # 正常退出时收掉心跳；被 kill -9 时由循环里的 kill -0 自行退出（最多多活一个心跳间隔）。
-  trap finish_heartbeat EXIT
+  # 正常退出时收掉心跳并打印汇总；被 kill -9 时由循环里的 kill -0 自行退出（最多多活一个心跳间隔）。
+  trap 'rc=$?; finish_heartbeat; deploy_summary "$rc"' EXIT
 }
 
 # 退出时把本轮实际写入次数与收尾阶段写进部署日志，供 tools/heartbeat_stats.sh 汇总长期开销。
@@ -606,6 +636,8 @@ if [ "${1:-}" = "--selfcheck-history" ]; then
   exit $?
 fi
 
+trap 'rc=$?; deploy_summary "$rc"' EXIT
+
 mkdir -p "$STATE_DIR"
 # 并发锁：cron 每 3 分钟拉起一次，而「拉取 + 备份 + 同步 + 重启 + 自检」可能超过 3 分钟。
 # 没有锁时两个实例会同时 rsync 同一个站点目录、重复重启容器、争抢 failed.sha，
@@ -744,3 +776,4 @@ if ! selfcheck; then
 fi
 
 phase done "部署完成"
+DEPLOY_RESULT="OK"

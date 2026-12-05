@@ -24,7 +24,7 @@ yesno() { if eval "$1"; then echo 有; else echo 无; fi; }
 # 读取最近一次 Bark 载荷里的字段（title / body），用于断言告警内容
 bark_field() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))[sys.argv[2]])' "$FAKE/bark_payload" "$1" 2>/dev/null; }
 # 日志哈希忽略 v3.4.72 的每轮心跳统计行：空闲巡检没有业务日志，但会记录本轮心跳次数。
-log_hash() { grep -v '本轮心跳写入' "$LOG" 2>/dev/null | { if command -v md5 >/dev/null 2>&1; then md5 -q; else md5sum | cut -d' ' -f1; fi; }; }
+log_hash() { grep -v '本轮心跳写入\|DEPLOY SUMMARY' "$LOG" 2>/dev/null | { if command -v md5 >/dev/null 2>&1; then md5 -q; else md5sum | cut -d' ' -f1; fi; }; }
 
 # ---------- 假的 docker / curl ----------
 cat > "$W/bin/docker" << 'SH'
@@ -240,6 +240,7 @@ has "日志：探针原文已写入" "PROBE_WARN ttfb" "$LOG"
 has "日志：发版自检通过" "发版自检通过：通过 20 项，失败 0 项" "$LOG"
 has "日志：部署后公网 selfcheck 通过" "SELFCHECK OK v3.4.55" "$LOG"
 hasnot "日志：selfcheck 未误报失败" "SELFCHECK FAIL" "$LOG"
+has "日志：部署汇总行" "DEPLOY SUMMARY | version 3.4.55 | selfcheck OK | elapsed [0-9][0-9]*s | result OK" "$LOG"
 has "selfcheck 历史表头" "time	http	page_version	expected	result" "$SELFCHECK_HISTORY_FILE"
 has "selfcheck 历史记录" "3.4.55	3.4.55	OK" "$SELFCHECK_HISTORY_FILE"
 check "selfcheck 历史最近 10 条读取" \
