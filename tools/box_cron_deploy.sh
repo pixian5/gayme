@@ -28,6 +28,7 @@
 #       ③ 账号开关是关的 → 补打开
 #       修不好的（磁盘满、文件缺失）一律留下 incomplete 标记：之后每次运行静默重试，补齐后才写一行日志
 # v3.4.67 起加并发锁：一次部署可能超过 cron 的 3 分钟间隔，后一次运行直接跳过，避免两个实例同时同步/重启/写失败记录。
+# v3.5.35 起部署前探测公网 409/machine_cooldown：只记 COOLDOWN until 并跳过，不告警、不回滚；冷却结束下一轮自动恢复。
 # v3.4.68 起锁持有超过 10 分钟会在「拿不到锁」的那一轮推一次告警，避免部署卡死后只留一行日志没人发现。
 # v3.4.72 起心跳文件增加第三列「本轮心跳写入次数」，部署退出时写一行统计日志；
 #             只增列不改变前两列的含义，旧读者仍按第一、二列判断。
@@ -66,6 +67,7 @@ if [ -f "$LOG" ]; then
 fi
 CURL_CONNECT_TIMEOUT="${SAKURA_CURL_CONNECT_TIMEOUT:-5}"
 SELFCHECK_MAX_TIME="${SAKURA_SELFCHECK_MAX_TIME:-20}"
+COOLDOWN_MAX_TIME="${SAKURA_COOLDOWN_MAX_TIME:-8}"   # 409 冷却预检只做一次短请求，不拖慢 cron
 # 主 JS 小于该字节数视为白屏/截断；当前 main.bundle.js raw≈3.7KB，阈值取 2KB。
 SELFCHECK_MAIN_JS_MIN_BYTES="${SAKURA_MAIN_JS_MIN_BYTES:-${SELFCHECK_MAIN_JS_MIN_BYTES:-2048}}"
 GIT_FETCH_TIMEOUT="${SAKURA_GIT_FETCH_TIMEOUT:-90}"
@@ -91,6 +93,79 @@ deploy_timeout() {
   printf '%s\n' "$msg" >&2
   log "$msg"
   exit 1
+}
+
+# InstaBox 免费计划 max-run 冷却（v3.5.35）：公网/接口会返回 HTTP 409，
+# 响应体含 code=machine_cooldown 与 retryAfterSeconds。冷却不是站点故障，
+# 不能走 selfcheck 失败自动回滚；本轮只记一行 COOLDOWN until，下一轮 cron 自动恢复。
+is_cooldown_response() {
+  local code="${1:-}" body="${2:-}" headers="${3:-}"
+  [ "$code" = "409" ] && return 0
+  [ -s "$body" ] && grep -qE 'machine_cooldown|retryAfter|retry-after' "$body" 2>/dev/null && return 0
+  [ -s "$headers" ] && grep -qiE '^HTTP/[0-9.]+ 409|^Retry-After:' "$headers" 2>/dev/null && return 0
+  return 1
+}
+
+# epoch 秒转 UTC ISO；兼容 GNU date 与 BSD/macOS date。
+cooldown_epoch_to_iso() {
+  local epoch="$1"
+  date -u -d "@$epoch" '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null \
+    || date -u -r "$epoch" '+%Y-%m-%dT%H:%M:%SZ' 2>/dev/null \
+    || printf 'unknown\n'
+}
+
+# 从响应体或 Retry-After 头取冷却截止时间；优先用服务端返回的 until 原值。
+cooldown_timestamp_from_body() {
+  local body="${1:-}" headers="${2:-}" ts="" secs=""
+  if [ -s "$body" ]; then
+    ts=$(sed -n 's/.*until[[:space:]]\{1,\}\([0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9]Z\).*/\1/p' "$body" 2>/dev/null | head -n1)
+  fi
+  if [ -z "$ts" ] && [ -s "$body" ]; then
+    secs=$(sed -n 's/.*"retryAfterSeconds"[[:space:]]*:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$body" 2>/dev/null | head -n1)
+  fi
+  if [ -z "$ts" ] && [ -s "$headers" ]; then
+    secs=$(awk 'BEGIN{IGNORECASE=1} /^Retry-After:/ {gsub("\r",""); print $2; exit}' "$headers" 2>/dev/null)
+    case "$secs" in ''|*[!0-9]*) secs="" ;; esac
+  fi
+  if [ -z "$ts" ] && [ -n "$secs" ]; then
+    ts=$(cooldown_epoch_to_iso "$(( $(date +%s) + secs ))")
+  fi
+  printf '%s\n' "${ts:-unknown}"
+}
+
+# 冷却时统一出口：只写一行，退出 0，不告警、不回滚、不写 failed.sha。
+cooldown_skip() {
+  local until="${1:-unknown}"
+  [ -n "$until" ] || until="unknown"
+  DEPLOY_RESULT="SKIP"
+  printf 'COOLDOWN until %s\n' "$until"
+  log "COOLDOWN until ${until}"
+  exit 0
+}
+
+# 部署前冷却预检：正常返回 0 继续部署；409/retryAfter 直接跳过；
+# curl 超时按本轮失败退出 1（不重试），避免把网络超时误当成冷却。
+cooldown_preflight() {
+  local body headers code rc=0 until
+  body=$(mktemp "${TMPDIR:-/tmp}/sakura-cooldown-body.XXXXXX") || return 0
+  headers=$(mktemp "${TMPDIR:-/tmp}/sakura-cooldown-headers.XXXXXX") || {
+    rm -f "$body"
+    return 0
+  }
+  code=$(curl -sS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time "$COOLDOWN_MAX_TIME" \
+    -D "$headers" -o "$body" -w '%{http_code}' "$PUBLIC_URL/VERSION" 2>/dev/null) || rc=$?
+  if [ "$rc" -eq 28 ]; then
+    rm -f "$body" "$headers"
+    deploy_timeout "cooldown 预检"
+  fi
+  [ -n "$code" ] || code="000"
+  if is_cooldown_response "$code" "$body" "$headers"; then
+    until=$(cooldown_timestamp_from_body "$body" "$headers")
+    rm -f "$body" "$headers"
+    cooldown_skip "$until"
+  fi
+  rm -f "$body" "$headers"
+  return 0
 }
 
 # 有 coreutils timeout 就用它；没有时退回直接执行（盒子 Ubuntu 自带 timeout）。
@@ -437,7 +512,7 @@ selfcheck_url() {
 }
 
 selfcheck() {
-  local tmp js_tmp css_tmp code page_ver expected msg rc=0
+  local tmp js_tmp css_tmp code page_ver expected msg rc=0 until
   local main_js main_css js_url css_url js_meta js_code js_size js_type
   local css_meta css_code css_type min_js
   expected="${VER:-N/A}"
@@ -462,6 +537,12 @@ selfcheck() {
     return 1
   fi
   [ -n "$code" ] || code="000"
+  # 冷却期间公网返回 409：这是平台暂停，不是新版本坏了，绝不能触发自动回滚。
+  if is_cooldown_response "$code" "$tmp"; then
+    until=$(cooldown_timestamp_from_body "$tmp")
+    rm -f "$tmp"
+    cooldown_skip "$until"
+  fi
   page_ver=$(sed -n 's/.*name="gayme-version"[^>]*content="\([^"]*\)".*/\1/p' "$tmp" 2>/dev/null | head -n1)
 
   # 1/5 HTTP；2/5 版本；3/5 应用根节点。
@@ -487,6 +568,11 @@ selfcheck() {
   read -r js_code js_type <<< "$js_meta"
   js_code="${js_code:-000}"
   js_type="${js_type:-}"
+  if is_cooldown_response "$js_code" "$js_tmp"; then
+    until=$(cooldown_timestamp_from_body "$js_tmp")
+    rm -f "$tmp" "$js_tmp"
+    cooldown_skip "$until"
+  fi
   # 用解码后的文件本体计大小，避免 gzip/br 的传输字节小于阈值造成误判。
   js_size=$(wc -c < "$js_tmp" 2>/dev/null | tr -d ' ')
   case "$js_size" in ''|*[!0-9]*) js_size=0 ;; esac
@@ -518,6 +604,11 @@ selfcheck() {
   css_type="${css_type:-}"
   css_type="${css_type%%;*}"
   css_type=$(printf '%s' "$css_type" | tr '[:upper:]' '[:lower:]')
+  if is_cooldown_response "$css_code" "$css_tmp"; then
+    until=$(cooldown_timestamp_from_body "$css_tmp")
+    rm -f "$tmp" "$js_tmp" "$css_tmp"
+    cooldown_skip "$until"
+  fi
   if [ "$css_code" != "200" ] || [ "$css_type" != "text/css" ]; then
     rm -f "$tmp" "$js_tmp" "$css_tmp"
     selfcheck_fail "content-type" "$css_code" "$page_ver" "$expected"
@@ -657,6 +748,7 @@ finish_heartbeat() {
 phase_label() {
   case "$1" in
     start)          echo "启动" ;;
+    cooldown)       echo "冷却预检" ;;
     fetch)          echo "拉取 GitCode" ;;
     self-heal)      echo "站点自愈检查" ;;
     checkout)       echo "切换到目标提交" ;;
@@ -901,7 +993,7 @@ lock_stuck_check() {
 # 2096 连不上就跳过证书项（可能没开 TLS）；恢复后清掉三个标记并推一条「运行恢复」。
 runtime_check() {
   phase runtime "请求 8090 首页"
-  local code out end left bad=0 had=0 k last now pver rc=0
+  local code out end left bad=0 had=0 k last now pver rc=0 pbody pcode prc=0 until
   code=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 5 http://127.0.0.1:8090/ 2>/dev/null)
   if [ "$code" != "200" ]; then
     bad=1
@@ -947,11 +1039,27 @@ runtime_check() {
   if [ $((now - last)) -ge 1800 ]; then
     phase runtime "核对公网 /VERSION"
     echo "$now" > "$STATE_DIR/public-probe.last"
-    pver=$(curl -fsS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 8 "$PUBLIC_URL/VERSION" 2>/dev/null) || rc=$?
-    if [ "$rc" -eq 28 ]; then
-      deploy_timeout "runtime 公网 /VERSION"
+    pbody=$(mktemp "${TMPDIR:-/tmp}/sakura-runtime-version.XXXXXX") || pbody=""
+    if [ -n "$pbody" ]; then
+      pcode=$(curl -sS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 8 \
+        -o "$pbody" -w '%{http_code}' "$PUBLIC_URL/VERSION" 2>/dev/null) || prc=$?
+      if [ "$prc" -eq 28 ]; then
+        rm -f "$pbody"
+        deploy_timeout "runtime 公网 /VERSION"
+      fi
+      [ -n "$pcode" ] || pcode="000"
+      if is_cooldown_response "$pcode" "$pbody"; then
+        until=$(cooldown_timestamp_from_body "$pbody")
+        rm -f "$pbody"
+        cooldown_skip "$until"
+      fi
+      pver=$(tr -d '\r\n' < "$pbody" 2>/dev/null)
+      rm -f "$pbody"
+    else
+      pcode="000"
+      pver=""
     fi
-    if [ "$pver" != "$(cat "$WEB/VERSION" 2>/dev/null)" ]; then
+    if [ "$pcode" != "200" ] || [ "$pver" != "$(cat "$WEB/VERSION" 2>/dev/null)" ]; then
       bad=1
       if alert_once "status-public" "樱时信笺·运行告警" \
         "公网版本异常：${pver:-无响应}（本机 $(cat "$WEB/VERSION" 2>/dev/null)）"; then
@@ -986,6 +1094,8 @@ public_verify() {
     log "仓库里没有发版自检脚本，跳过"
     return 0
   fi
+  # 冷却开始后 verify_release 会把 409 当成发版失败并推 Bark；先探一次，冷却就整轮跳过。
+  cooldown_preflight
   out=$(run_with_timeout "$VERIFY_TIMEOUT" env GAYME_SITE_URL="$PUBLIC_URL" GAYME_EXPECTED_VERSION="$VER" \
         bash "$REPO/tools/verify_release.sh" 2>&1)
   rc=$?
@@ -1036,6 +1146,9 @@ if command -v flock >/dev/null 2>&1; then
   start_heartbeat
 fi
 cd "$REPO" 2>/dev/null || { log "仓库目录缺失：$REPO"; exit 1; }
+
+phase cooldown "公网 409 冷却预检"
+cooldown_preflight
 
 phase fetch "git fetch origin main"
 run_with_timeout "$GIT_FETCH_TIMEOUT" env GIT_TERMINAL_PROMPT=0 \

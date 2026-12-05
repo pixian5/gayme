@@ -104,7 +104,26 @@ if [[ "$*" == *"http://site.test/"* && "$*" != *"/VERSION"* ]]; then
 fi
 case "$*" in
   *"/VERSION"*)
-    if [ -f "$FAKE/public_bad" ]; then exit 22; else cat "$FAKE_WEB/VERSION" 2>/dev/null; fi ;;
+    out=""; write=""; prev=""
+    for arg in "$@"; do
+      case "$prev" in
+        -o) out="$arg" ;;
+        -w) write="$arg" ;;
+      esac
+      prev="$arg"
+    done
+    if [ -f "$FAKE/cooldown_timeout" ]; then exit 28; fi
+    if [ -f "$FAKE/cooldown_409" ]; then
+      body='{"error":{"code":"machine_cooldown","message":"machine is cooling down until 2026-12-05T15:58:06Z","retryAfterSeconds":1773}}'
+      if [ -n "$out" ]; then printf '%s' "$body" > "$out"; else printf '%s' "$body"; fi
+      [ -n "$write" ] && printf '409'
+      exit 0
+    fi
+    if [ -f "$FAKE/public_bad" ]; then exit 22; else
+      body=$(cat "$FAKE_WEB/VERSION" 2>/dev/null)
+      if [ -n "$out" ]; then printf '%s' "$body" > "$out"; else printf '%s' "$body"; fi
+      [ -n "$write" ] && printf '200'
+    fi ;;
   *"-X POST"*)
     echo "bark $*" >> "$FAKE/calls"
     # 记下 -d 的载荷，后面断言它是合法 JSON
@@ -248,6 +267,57 @@ run() {
   cp "$W/reference.sh" "$W/root/sakura-deploy.sh"
 }
 webver() { cat "$W/web/VERSION" 2>/dev/null; }
+
+
+# ---------- 冷却守卫三例（v3.5.35）：供 tools/test_cooldown_guard.sh 调用 ----------
+# 复用完整测试的假仓库、假 curl、路径改写与 run()，只验证 409 跳过 / 正常部署 / 超时失败。
+if [ "${COOLDOWN_ONLY:-}" = "1" ]; then
+  echo "===== 冷却守卫三例（COOLDOWN_ONLY=1）====="
+  # 先做一次正常基线部署，确保后续 409 用例有“本来可以部署”的现场。
+  : > "$LOG"
+  run
+  check "基线部署退出码" "$(cat "$W/exit")" "0"
+  check "基线站点版本" "$(webver)" "3.4.54"
+
+  echo "3.4.55" > VERSION
+  commit_and_push "C_COOL 冷却测试提交"
+  COOL_SHA=$($G rev-parse HEAD)
+  touch "$FAKE/cooldown_409"
+  : > "$FAKE/calls"; : > "$LOG"
+  run
+  check "409：退出码为 0（本轮跳过，不是失败）" "$(cat "$W/exit")" "0"
+  has "409：日志写 COOLDOWN until" "COOLDOWN until 2026-12-05T15:58:06Z" "$LOG"
+  check "409：站点版本未变" "$(webver)" "3.4.54"
+  check "409：部署克隆 HEAD 未动" "$($R rev-parse HEAD)" "$C1"
+  hasnot "409：没有做部署前备份" "^backup " "$FAKE/calls"
+  check "409：没有 Bark 告警" "$(grep -c '^bark ' "$FAKE/calls")" "0"
+  rm -f "$FAKE/cooldown_409"
+
+  : > "$FAKE/calls"; : > "$LOG"
+  run
+  check "正常：退出码 0" "$(cat "$W/exit")" "0"
+  check "正常：站点已部署到新提交" "$(webver)" "3.4.55"
+  has "正常：走到部署备份" "^backup --backup-only" "$FAKE/calls"
+  has "正常：日志有部署成功" "部署成功" "$LOG"
+
+  echo "3.4.56" > VERSION
+  commit_and_push "C_COOL 超时测试提交"
+  touch "$FAKE/cooldown_timeout"
+  : > "$FAKE/calls"; : > "$LOG"
+  run
+  check "超时：退出码 1" "$(cat "$W/exit")" "1"
+  has "超时：日志写 cooldown 预检超时" "DEPLOY TIMEOUT: cooldown 预检" "$LOG"
+  check "超时：站点版本未变" "$(webver)" "3.4.55"
+  hasnot "超时：没有做部署前备份" "^backup " "$FAKE/calls"
+  rm -f "$FAKE/cooldown_timeout"
+
+  if [ "$fail" = 0 ]; then
+    echo "COOLDOWN GUARD | 409 skip ok | normal ok | timeout ok"
+    exit 0
+  fi
+  echo "COOLDOWN GUARD | FAIL"
+  exit 1
+fi
 
 
 # ---------- 自动回滚负例快跑（v3.5.34 工具）：供 tools/test-auto-rollback.sh 调用 ----------

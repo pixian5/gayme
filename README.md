@@ -73,6 +73,7 @@ npm run test:account:e2e    # 账号 UI 浏览器 e2e（注册/上传/换设备�
 npm run test:cloud          # 云存档数据安全浏览器 e2e（7 项：空存档不覆盖云端、换账号不串号、历史版本、自动同步…）
 bash tools/test_box_cron_deploy.sh   # 盒子部署脚本的离线流程测试（25 个情形 0–24；不碰线上文件；需要 git / rsync / python3）
 bash tools/test-auto-rollback.sh      # 自动回滚三负例回归（result / exit code / failed.sha；输出 ROLLBACK TEST n/3）
+bash tools/test_cooldown_guard.sh      # 部署冷却守卫三例（409 跳过 / 正常部署 / 超时失败；输出 COOLDOWN GUARD 行）
 bash tools/test_heartbeat_stats.sh    # 心跳写入统计工具的离线测试（3 个情形；纯日志解析）
 bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试（9 个情形；不碰线上配置）
 ```
@@ -170,6 +171,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.35（2026-12-05 23:55 CST 完成，部署冷却守卫）**：`tools/box_cron_deploy.sh` 部署前探测公网 `/VERSION`，识别 HTTP 409 或 `machine_cooldown/retryAfter` 后只写 `COOLDOWN until <ts>`，本轮 exit 0 跳过，不重试、不告警、不回滚、不写 `failed.sha`；selfcheck 首页/主 JS/CSS 与运行巡检命中 409 也走同一出口，避免冷却被误判成新版本故障。curl 预检超时仍 exit 1，不伪装成冷却。新增 `tools/test_cooldown_guard.sh` 三例（409 跳过 / 正常部署 / 超时失败），输出 `COOLDOWN GUARD | 409 skip ok | normal ok | timeout ok`；专项报告：[部署冷却守卫](docs/20261205-2355-部署冷却守卫-v3.5.35-Doubao.md)。产品版本保持 `3.5.34`（仅部署工具改动）。
 
 **v3.5.34（2026-12-05 20:40 CST 完成，selfcheck 自动回滚）**：`tools/box_cron_deploy.sh` 的 selfcheck 非 OK（业务失败或超时）时自动回滚到部署前提交：`git reset` → 同步站点与账号 → 重启账号容器 → 再跑 selfcheck。输出 `AUTO ROLLBACK START | from <v> to <prev>`；成功 `AUTO ROLLBACK OK | selfcheck 5/5` 且 `result=ROLLED_BACK`；失败 `AUTO ROLLBACK FAIL | <item>` 且 `result=FAIL` 并保留现场日志。坏提交写入 `failed.sha`，避免 cron 重复部署。测试情形 23（主 JS 始终 404）验证回滚失败；情形 24（仅新版本 404）验证自动滚回上一版本；情形 19 验证超时也进入回滚。`npm test` 87/87、`test:syntax` 1/1、`test_verify_release.sh` 6/6，构建指纹 `3.5.34-39e50aa9`。提交 `b7d9b22`，盒子 cron 于 2026-12-05 12:48:16 UTC 部署上线，`SELFCHECK 5/5 OK`、`result OK`，`/VERSION=3.5.34`；首次部署运行时仍是 3.5.33 旧安装脚本，部署末尾自更新后新脚本生效；13:18:20 UTC 同版本重推 `36f10d6` 由新脚本部署，`SELFCHECK 5/5 OK`、无回滚，脚本 SHA-256 部署前后一致（`917be434...`）。专项报告：[selfcheck 自动回滚](docs/20261205-2040-selfcheck自动回滚-v3.5.34-Doubao.md)、[当前开发进度](docs/20261205-2040-当前开发进度-Doubao.md)、[下一步待实现](docs/20261205-2040-下一步待实现-Doubao.md)。
 
