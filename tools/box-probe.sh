@@ -13,6 +13,7 @@
 #   BASE_URL=https://example.com SAMPLES=7 bash tools/box-probe.sh
 #   bash tools/box-probe.sh https://example.com
 #   bash tools/box-probe.sh --history    # 读最近 20 条趋势，不追加新记录
+#   bash tools/box-probe.sh --once       # 只测一次 TTFB 与 /VERSION
 #
 # 注意：拿不到的值一律输出 N/A 或 ERR，不补数、不猜测。
 
@@ -21,6 +22,24 @@ set -u
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 ROOT_DIR=$(dirname "$SCRIPT_DIR")
 HISTORY_FILE="${PROBE_HISTORY_FILE:-$ROOT_DIR/logs/probe-history.tsv}"
+
+# 部署前后轻量探针：不测静态资源/CDN/趋势，也不写历史，避免影响部署窗口。
+if [ "${1:-}" = "--once" ]; then
+  once_base="${BASE_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
+  once_base="${once_base%/}"
+  once_sec=$(curl -sS --connect-timeout 5 --max-time 20 -o /dev/null \
+    -w '%{time_starttransfer}' "$once_base/?once=1" 2>/dev/null) || once_sec=""
+  case "$once_sec" in
+    ''|*[!0-9.]*) once_ms="ERR" ;;
+    *) once_ms=$(awk -v v="$once_sec" 'BEGIN { printf "%.1f", v * 1000 }') ;;
+  esac
+  once_version=$(curl -fsS --connect-timeout 5 --max-time 8 \
+    "$once_base/VERSION" 2>/dev/null | tr -d '\r\n') || once_version=""
+  [ -n "$once_version" ] || once_version="ERR"
+  printf 'PROBE_ONCE ttfb_ms=%s version=%s\n' "$once_ms" "$once_version"
+  [ "$once_ms" != "ERR" ] && [ "$once_version" != "ERR" ]
+  exit $?
+fi
 
 # 读最近 20 条历史，输出 "samples median min max"。
 # extra 非空时把它当作本次样本追加到末尾（用于追加后的趋势判断）。

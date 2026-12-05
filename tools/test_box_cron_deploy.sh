@@ -38,6 +38,15 @@ SH
 cat > "$W/bin/curl" << 'SH'
 #!/bin/bash
 echo "curl $*" >> "$FAKE/calls"
+# --once 的 TTFB 探针：测试用固定值；degrade_ttfb 让同步后变慢。
+if [[ "$*" == *"time_starttransfer"* ]]; then
+  if [[ "$*" == *"once=1"* ]]; then
+    if [ -f "$FAKE/ttfb_slow" ]; then printf '0.300'; else printf '0.100'; fi
+  else
+    printf '200'
+  fi
+  exit 0
+fi
 if [ -f "$FAKE/selfcheck_timeout" ] && [[ "$*" == *"http://site.test/"* && "$*" != *"/VERSION"* ]]; then exit 28; fi
 # 模拟部署后 selfcheck 拉取公网首页：一次请求同时给 body 和状态码。
 if [[ "$*" == *"http://site.test/"* && "$*" != *"/VERSION"* ]]; then
@@ -80,6 +89,7 @@ cat > "$W/bin/rsync" << SH
 #!/bin/bash
 # 情形 18 用它模拟慢同步；--dry-run 是核对，不应被拖慢
 if [ -f "$FAKE/slow_rsync" ] && [[ " \$* " != *"--dry-run"* ]]; then sleep 3; fi
+if [ -f "$FAKE/degrade_ttfb" ] && [[ " \$* " != *"--dry-run"* ]]; then touch "$FAKE/ttfb_slow"; fi
 if [ -f "$FAKE/partial" ] && [[ " \$* " != *"--dry-run"* ]]; then set -- "\$@" --exclude=js/a.js; fi
 exec $REAL_RSYNC "\$@"
 SH
@@ -661,6 +671,18 @@ run; check "退出码" "$(cat "$W/exit")" "1"
 has "日志：连续失败告警" "ALERT: 连续失败 [0-9][0-9]* 次" "$LOG"
 check "告警后紧跟 LASTFAIL" "$(grep -A1 'ALERT: 连续失败 [0-9][0-9]* 次' "$LOG" | tail -1 | grep -c 'LASTFAIL: .*deploy-fail-.*\.log ([0-9]* lines)')" "1"
 touch "$FAKE/api_ok"
+
+echo "情形 21：部署后 TTFB 人为劣化——SUMMARY 标记 PROBE 并 WARN"
+echo "3.5.31" > VERSION
+commit_and_push "C16 TTFB 劣化"
+C16=$($G rev-parse HEAD)
+rm -f "$FAKE/ttfb_slow"
+touch "$FAKE/degrade_ttfb"; : > "$FAKE/calls"
+run; check "退出码" "$(cat "$W/exit")" "0"
+has "日志：PROBE 前后值" "PROBE: before 100.0ms / after 300.0ms / delta +200.0%" "$LOG"
+has "日志：PROBE 汇总版本" "DEPLOY SUMMARY | version 3.5.31" "$LOG"
+has "日志：TTFB 劣化告警" "WARN: TTFB 劣化" "$LOG"
+rm -f "$FAKE/degrade_ttfb" "$FAKE/ttfb_slow"
 
 echo
 echo "===== 部署日志全文 ====="
