@@ -14,6 +14,7 @@
 #       → 公网首页 selfcheck（HTTP 200 + 页面版本等于线上 VERSION，失败 exit 1）
 #       → selfcheck 结果写入 logs/selfcheck-history.tsv；--selfcheck-history 可查看最近 10 条
 #       → 部署汇总写入 logs/deploy-history.tsv；连续 3 次 FAIL/TIMEOUT 打印 ALERT（不阻断）
+#       → 失败时抓本次日志尾部 40 行到 logs/deploy-fail-<分钟>.log（最多保留 20 份）
 #       → --deploy-history [N] 查看最近 N 条（默认 10）及 DEPLOY STATS
 #       → 失败则整体回滚并记住该提交（不再反复重试）；拉取/备份/回滚/自更新失败都会推送 Bark
 #          （同一故障只推一次，见 alert_once）
@@ -51,6 +52,14 @@ SELF=/root/sakura-deploy.sh          # 本脚本在盒子上的安装位置（�
 PUBLIC_URL="${SAKURA_PUBLIC_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
 SELFCHECK_HISTORY="${SELFCHECK_HISTORY_FILE:-$REPO/logs/selfcheck-history.tsv}"
 DEPLOY_HISTORY="${DEPLOY_HISTORY_FILE:-$REPO/logs/deploy-history.tsv}"
+DEPLOY_FAIL_DIR="${DEPLOY_FAIL_DIR:-$REPO/logs}"
+DEPLOY_FAIL_KEEP="${DEPLOY_FAIL_KEEP:-20}"
+case "$DEPLOY_FAIL_KEEP" in ''|*[!0-9]*|0) DEPLOY_FAIL_KEEP=20 ;; esac
+LOG_START_LINES=0
+if [ -f "$LOG" ]; then
+  LOG_START_LINES=$(wc -l < "$LOG" 2>/dev/null | tr -d ' ')
+  case "$LOG_START_LINES" in ''|*[!0-9]*) LOG_START_LINES=0 ;; esac
+fi
 CURL_CONNECT_TIMEOUT="${SAKURA_CURL_CONNECT_TIMEOUT:-5}"
 SELFCHECK_MAX_TIME="${SAKURA_SELFCHECK_MAX_TIME:-20}"
 GIT_FETCH_TIMEOUT="${SAKURA_GIT_FETCH_TIMEOUT:-90}"
@@ -125,6 +134,56 @@ deploy_failure_streak() {
   ' "$DEPLOY_HISTORY"
 }
 
+# 失败现场保留策略（v3.5.29）：文件名只到分钟，同一分钟重复失败复用第一份；
+# 超过 20 份按修改时间从旧到新清理，只保留最近 20 份。
+prune_deploy_fail_logs() {
+  local dir="$1" old
+  set -- "$dir"/deploy-fail-*.log
+  [ -e "$1" ] || return 0
+  [ "$#" -le "$DEPLOY_FAIL_KEEP" ] && return 0
+  ls -1t "$dir"/deploy-fail-*.log 2>/dev/null \
+    | tail -n +"$((DEPLOY_FAIL_KEEP + 1))" \
+    | while IFS= read -r old; do
+        rm -f -- "$old"
+      done
+}
+
+# 部署失败留现场：只抓本次运行（LOG_START_LINES 之后）的最后 40 行。
+# SKIP 表示没有新提交，不是部署失败，不抓现场；写入失败只记日志，不影响部署结果。
+save_deploy_failure_log() {
+  local result="$1" dir stamp file tmp lines
+  case "$result" in
+    FAIL|TIMEOUT) ;;
+    *) return 0 ;;
+  esac
+  dir="${DEPLOY_FAIL_DIR:-$REPO/logs}"
+  if ! mkdir -p "$dir" 2>/dev/null; then
+    log "deploy-fail: 无法创建目录 $dir"
+    return 0
+  fi
+  stamp=$(date '+%Y%m%d-%H%M')
+  file="$dir/deploy-fail-$stamp.log"
+  if [ -e "$file" ]; then
+    # 同一分钟已经留过一份：不覆盖，也不重复占用保留名额。
+    prune_deploy_fail_logs "$dir"
+    return 0
+  fi
+  tmp=$(mktemp "$dir/.deploy-fail.XXXXXX") || {
+    log "deploy-fail: 无法创建临时文件 $dir"
+    return 0
+  }
+  tail -n +"$((LOG_START_LINES + 1))" "$LOG" 2>/dev/null | tail -n 40 > "$tmp"
+  if ! mv -f "$tmp" "$file" 2>/dev/null; then
+    rm -f "$tmp"
+    log "deploy-fail: 无法写入 $file"
+    return 0
+  fi
+  lines=$(wc -l < "$file" 2>/dev/null | tr -d ' ')
+  log "部署失败现场已保存：$file（${lines:-0} 行）"
+  prune_deploy_fail_logs "$dir"
+  return 0
+}
+
 # 退出时统一打印部署汇总；正常、失败、超时、跳过都只有这一行。
 deploy_summary() {
   local rc="$1" elapsed version selfcheck result line streak
@@ -149,6 +208,7 @@ deploy_summary() {
       log "ALERT: 连续失败 ${streak} 次"
     fi
   fi
+  save_deploy_failure_log "$result"
 }
 
 # 部署后探针：只记录结果，不改变本次部署的退出码。

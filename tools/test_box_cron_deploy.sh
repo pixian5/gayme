@@ -38,6 +38,7 @@ SH
 cat > "$W/bin/curl" << 'SH'
 #!/bin/bash
 echo "curl $*" >> "$FAKE/calls"
+if [ -f "$FAKE/selfcheck_timeout" ] && [[ "$*" == *"http://site.test/"* && "$*" != *"/VERSION"* ]]; then exit 28; fi
 # 模拟部署后 selfcheck 拉取公网首页：一次请求同时给 body 和状态码。
 if [[ "$*" == *"http://site.test/"* && "$*" != *"/VERSION"* ]]; then
   body='<!doctype html><html><head><meta name="gayme-version" content="'"$(cat "$FAKE_WEB/VERSION" 2>/dev/null)"'"></head><body>test</body></html>'
@@ -97,6 +98,7 @@ export SAKURA_BARK_FILE="$W/bark"
 export PROBE_HISTORY_FILE="$W/logdir/probe-history.tsv"
 export SELFCHECK_HISTORY_FILE="$W/logdir/selfcheck-history.tsv"
 export DEPLOY_HISTORY_FILE="$W/logdir/deploy-history.tsv"
+export DEPLOY_FAIL_DIR="$W/logdir/deploy-fails"
 echo "http://bark.test/push" > "$SAKURA_BARK_FILE"
 
 # ---------- 模拟仓库：origin.git 扮演 GitCode；work 是开发者目录；repo 是盒子上的部署克隆 ----------
@@ -278,6 +280,9 @@ check "部署克隆回到上一提交" "$($R rev-parse HEAD)" "$C2"
 check "记住的失败提交" "$(cat "$W/state/failed.sha")" "$C3"
 has "日志：回滚" "健康检查失败（账号服务未就绪），回滚到 ${C2:0:7}" "$LOG"
 has "回滚后开关仍是打开的" "$FLAG_ON" "$W/web/index.html"
+check "失败现场文件数" "$(ls -1 "$DEPLOY_FAIL_DIR"/deploy-fail-*.log 2>/dev/null | wc -l | tr -d ' ')" "1"
+check "失败现场不超过 40 行" "$([ "$(wc -l < "$(ls -1t "$DEPLOY_FAIL_DIR"/deploy-fail-*.log | head -1)" | tr -d ' ')" -le 40 ] && echo yes)" "yes"
+has "失败现场含回滚原因" "健康检查失败" "$(ls -1t "$DEPLOY_FAIL_DIR"/deploy-fail-*.log | head -1)"
 check "Bark 标题：部署告警" "$(bark_field title)" "樱时信笺·部署告警"
 check "Bark 正文：回滚原因" "$(bark_field body)" "v3.4.56（${C3:0:7}）健康检查失败：账号服务未就绪；已回滚到 ${C2:0:7}，该提交不再自动重试"
 echo "  —— 再跑一次：失败提交不再重试"
@@ -623,6 +628,27 @@ has "日志：部署成功" "部署成功 ${C12:0:7}→${C13:0:7} v3.4.62" "$LOG
 check "阶段文件最后为收尾" "$(awk '{print $3}' "$W/state/deploy.phase")" "done"
 check "心跳文件属于本轮锁" "$(awk '{print $1}' "$W/state/deploy.phase.beat")" "$(cat "$W/state/deploy.lock.start")"
 rm -f "$FAKE/slow_rsync" "$FAKE/slow_health"
+
+echo "情形 19：selfcheck 超时——TIMEOUT 也要留现场"
+echo "3.4.63" > VERSION
+commit_and_push "C14 selfcheck 超时"
+C14=$($G rev-parse HEAD)
+OLD_FAIL_DIR="$DEPLOY_FAIL_DIR"
+export DEPLOY_FAIL_DIR="$W/logdir/deploy-fails-timeout"
+mkdir -p "$DEPLOY_FAIL_DIR"
+# 预置 25 份旧现场，超时运行后应只保留最近 20 份
+for i in $(seq -w 1 25); do touch "$DEPLOY_FAIL_DIR/deploy-fail-20260101-00$i.log"; done
+touch "$FAKE/selfcheck_timeout"; : > "$FAKE/calls"
+run; check "退出码" "$(cat "$W/exit")" "1"
+has "日志：selfcheck 超时" "DEPLOY TIMEOUT: selfcheck" "$LOG"
+has "日志：TIMEOUT 汇总" "DEPLOY SUMMARY | version 3.4.63 | selfcheck TIMEOUT | elapsed [0-9][0-9]*s | result TIMEOUT" "$LOG"
+TIMEOUT_SNAPSHOT=$(ls -1t "$DEPLOY_FAIL_DIR"/deploy-fail-*.log | head -1)
+check "TIMEOUT 现场文件存在" "$([ -f "$TIMEOUT_SNAPSHOT" ] && echo yes)" "yes"
+check "TIMEOUT 现场不超过 40 行" "$([ "$(wc -l < "$TIMEOUT_SNAPSHOT" | tr -d ' ')" -le 40 ] && echo yes)" "yes"
+has "TIMEOUT 现场含超时行" "DEPLOY TIMEOUT: selfcheck" "$TIMEOUT_SNAPSHOT"
+check "失败现场最多保留 20 份" "$(ls -1 "$DEPLOY_FAIL_DIR"/deploy-fail-*.log | wc -l | tr -d ' ')" "20"
+export DEPLOY_FAIL_DIR="$OLD_FAIL_DIR"
+rm -f "$FAKE/selfcheck_timeout"
 
 echo
 echo "===== 部署日志全文 ====="
