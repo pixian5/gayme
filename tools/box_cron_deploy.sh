@@ -11,6 +11,7 @@
 #
 # 流程：GitCode 拉取 → 部署前备份数据库 → 同步站点（并打开账号功能开关）→ 同步账号服务（代码有变才重启）
 #       → 网页 / 账号服务 / 账号开关 / 站点文件完整性 健康检查
+#       → 公网首页 selfcheck（HTTP 200 + 页面版本等于线上 VERSION，失败 exit 1）
 #       → 失败则整体回滚并记住该提交（不再反复重试）；拉取/备份/回滚/自更新失败都会推送 Bark
 #          （同一故障只推一次，见 alert_once）
 #       → 刷新备份计划任务 → 部署脚本自更新（仓库里的版本与本文件不同时，下次运行起用新版）
@@ -67,6 +68,34 @@ run_box_probe() {
   else
     log "box-probe| (无输出)"
   fi
+  return 0
+}
+
+# 部署后最小自检（v3.5.21）：只拉一次公网首页，校验 HTTP 200 与页面版本。
+# 失败只返回 1，由调用方决定退出；不回滚（公网/CDN/缓存问题回滚代码无效）。
+selfcheck() {
+  local tmp code page_ver expected msg
+  tmp=$(mktemp "${TMPDIR:-/tmp}/sakura-selfcheck.XXXXXX") || {
+    msg="SELFCHECK FAIL http=N/A page_version=N/A expected=${VER:-N/A}"
+    printf '%s\n' "$msg"
+    log "$msg"
+    return 1
+  }
+  code=$(curl -sS --max-time 20 -o "$tmp" -w '%{http_code}' "$PUBLIC_URL/" 2>/dev/null) || code="${code:-000}"
+  [ -n "$code" ] || code="000"
+  page_ver=$(sed -n 's/.*name="gayme-version"[^>]*content="\([^"]*\)".*/\1/p' "$tmp" 2>/dev/null | head -n1)
+  expected="${VER:-N/A}"
+  if [ "$code" != "200" ] || [ -z "$page_ver" ] || [ "$page_ver" != "$expected" ]; then
+    msg="SELFCHECK FAIL http=$code page_version=${page_ver:-N/A} expected=$expected"
+    printf '%s\n' "$msg"
+    log "$msg"
+    rm -f "$tmp"
+    return 1
+  fi
+  msg="SELFCHECK OK v$expected"
+  printf '%s\n' "$msg"
+  log "$msg"
+  rm -f "$tmp"
   return 0
 }
 
@@ -608,4 +637,10 @@ if [ -f "$REPO/tools/box_cron_deploy.sh" ] && ! cmp -s "$REPO/tools/box_cron_dep
       "提交 ${CUR:0:7} 部署脚本自更新失败，盒子仍在用旧脚本；下次运行会再试"
   fi
 fi
+# 部署后公网首页自检：HTTP 200 且页面版本与线上版本一致；失败直接 exit 1。
+phase selfcheck "公网首页自检"
+if ! selfcheck; then
+  exit 1
+fi
+
 phase done "部署完成"

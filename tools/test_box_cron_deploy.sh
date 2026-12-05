@@ -38,6 +38,21 @@ SH
 cat > "$W/bin/curl" << 'SH'
 #!/bin/bash
 echo "curl $*" >> "$FAKE/calls"
+# 模拟部署后 selfcheck 拉取公网首页：一次请求同时给 body 和状态码。
+if [[ "$*" == *"http://site.test/"* && "$*" != *"/VERSION"* ]]; then
+  body='<!doctype html><html><head><meta name="gayme-version" content="'"$(cat "$FAKE_WEB/VERSION" 2>/dev/null)"'"></head><body>test</body></html>'
+  out=""; write=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      -o) out="$2"; shift 2 ;;
+      -w) write="$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+  if [ -n "$out" ]; then printf '%s' "$body" > "$out"; else printf '%s' "$body"; fi
+  [ -n "$write" ] && printf '200'
+  exit 0
+fi
 case "$*" in
   *"/VERSION"*)
     if [ -f "$FAKE/public_bad" ]; then exit 22; else cat "$FAKE_WEB/VERSION" 2>/dev/null; fi ;;
@@ -222,6 +237,8 @@ has "部署后调用了发版自检（带站点地址）" "verify http://site.te
 has "部署后自动跑探针（失败只记录、不阻断）" "box-probe: exit 1（仅记录，不影响部署）" "$LOG"
 has "日志：探针原文已写入" "PROBE_WARN ttfb" "$LOG"
 has "日志：发版自检通过" "发版自检通过：通过 20 项，失败 0 项" "$LOG"
+has "日志：部署后公网 selfcheck 通过" "SELFCHECK OK v3.4.55" "$LOG"
+hasnot "日志：selfcheck 未误报失败" "SELFCHECK FAIL" "$LOG"
 check "自检通过不发 Bark 告警" "$(yesno 'grep -q bark "$FAKE/calls"')" "无"
 check "失败记录已清除" "$(yesno '[ -f "$W/state/failed.sha" ]')" "无"
 check "站点根文件清单（不出现 tools / server / tests）" "$(ls "$W/web" | tr '\n' ' ')" "VERSION index.html js "
