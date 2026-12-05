@@ -5,6 +5,7 @@
 #       「GitCode」用本地裸仓库模拟；每日备份脚本用桩（stub）顶替。
 #       work 目录扮演开发者（提交代码），repo 目录扮演盒子上的部署克隆（只有被测脚本会动它）。
 # 用法：bash tools/test_box_cron_deploy.sh        （排错：KEEP=1 保留工作目录，TRACE=1 记录执行轨迹）
+#       ROLLBACK_ONLY=1 bash tools/test_box_cron_deploy.sh 只跑三条自动回滚负例（供 test-auto-rollback.sh 调用）
 set -u
 # 统一排序与输出规则：本机（macOS）与盒子（Ubuntu）的默认区域设置不同，文件清单类断言要可复现
 export LC_ALL=C
@@ -247,6 +248,83 @@ run() {
   cp "$W/reference.sh" "$W/root/sakura-deploy.sh"
 }
 webver() { cat "$W/web/VERSION" 2>/dev/null; }
+
+
+# ---------- 自动回滚负例快跑（v3.5.34 工具）：供 tools/test-auto-rollback.sh 调用 ----------
+# 复用完整测试的假仓库、假 curl、路径改写与 run()，只保留三条自动回滚负例，避免两套脚手架漂移。
+if [ "${ROLLBACK_ONLY:-}" = "1" ]; then
+  echo "===== 自动回滚负例（ROLLBACK_ONLY=1）====="
+  rollback_result() {
+    local name="$1" want_exit="$2" want_result="$3" bad="$4" prev="$5" want_web="$6"
+    local ec result failed head web status
+    : > "$LOG"
+    run
+    ec=$(cat "$W/exit")
+    result=$(grep -o 'result [A-Z_]*' "$LOG" | tail -1 | awk '{print $2}')
+    failed=$(cat "$W/state/failed.sha" 2>/dev/null || echo none)
+    head=$($R rev-parse HEAD)
+    web=$(webver)
+    status=OK
+    [ "$ec" = "$want_exit" ] || status=FAIL
+    [ "$result" = "$want_result" ] || status=FAIL
+    [ "$failed" = "$bad" ] || status=FAIL
+    [ "$head" = "$prev" ] || status=FAIL
+    [ "$web" = "$want_web" ] || status=FAIL
+    printf 'ROLLBACK_RESULT|%s|exit=%s|result=%s|failed=%s|head=%s|prev=%s|bad=%s|web=%s|status=%s\n' \
+      "$name" "$ec" "$result" "$failed" "$head" "$prev" "$bad" "$web" "$status"
+    [ "$status" = "OK" ] || fail=1
+  }
+
+  # 基线 3.4.62：超时回滚要回到这个提交。
+  echo "3.4.62" > VERSION
+  commit_and_push "R1 自动回滚基线 3.4.62"
+  R_BASE=$($G rev-parse HEAD)
+  : > "$LOG"
+  run
+  check "R1 基线部署退出码" "$(cat "$W/exit")" "0"
+  check "R1 基线站点版本" "$(webver)" "3.4.62"
+
+  # 负例 1/3：selfcheck 超时，回滚复检仍超时，应 FAIL timeout。
+  echo "3.4.63" > VERSION
+  commit_and_push "R2 超时 3.4.63"
+  R_TIMEOUT=$($G rev-parse HEAD)
+  touch "$FAKE/selfcheck_timeout"
+  rollback_result timeout 1 FAIL "$R_TIMEOUT" "$R_BASE" "3.4.62"
+  has "超时：启动回滚" "AUTO ROLLBACK START | from 3.4.63 to 3.4.62" "$LOG"
+  has "超时：回滚失败项" "AUTO ROLLBACK FAIL | timeout" "$LOG"
+  rm -f "$FAKE/selfcheck_timeout"
+
+  # 上一版本 3.5.32：后两条负例都应回滚到这里。
+  echo "3.5.32" > VERSION
+  commit_and_push "R3 上一版本 3.5.32"
+  R_PREV=$($G rev-parse HEAD)
+  : > "$LOG"
+  run
+  check "R3 上一版本部署退出码" "$(cat "$W/exit")" "0"
+  check "R3 上一版本站点版本" "$(webver)" "3.5.32"
+
+  # 负例 2/3：主 JS 始终 404，回滚复检仍失败，应 FAIL main-js。
+  echo "3.5.33" > VERSION
+  commit_and_push "R4 主 JS 始终 404 3.5.33"
+  R_ALWAYS=$($G rev-parse HEAD)
+  echo '*' > "$FAKE/main_js_404"
+  rollback_result always 1 FAIL "$R_ALWAYS" "$R_PREV" "3.5.32"
+  has "始终 404：启动回滚" "AUTO ROLLBACK START | from 3.5.33 to 3.5.32" "$LOG"
+  has "始终 404：回滚失败项" "AUTO ROLLBACK FAIL | main-js" "$LOG"
+  rm -f "$FAKE/main_js_404"
+
+  # 负例 3/3：主 JS 仅坏在 3.5.34，回滚到 3.5.32 后应恢复 5/5，result=ROLLED_BACK。
+  echo "3.5.34" > VERSION
+  commit_and_push "R5 主 JS 仅新版本 404 3.5.34"
+  R_NEW=$($G rev-parse HEAD)
+  echo "3.5.34" > "$FAKE/main_js_404"
+  rollback_result newonly 0 ROLLED_BACK "$R_NEW" "$R_PREV" "3.5.32"
+  has "仅新版本 404：启动回滚" "AUTO ROLLBACK START | from 3.5.34 to 3.5.32" "$LOG"
+  has "仅新版本 404：回滚成功" "AUTO ROLLBACK OK | selfcheck 5/5" "$LOG"
+  rm -f "$FAKE/main_js_404"
+
+  [ "$fail" = 0 ] && exit 0 || exit 1
+fi
 
 echo "情形 0：首次运行——没有新提交，但站点根是空的：把已检出的提交同步到位"
 : > "$FAKE/calls"

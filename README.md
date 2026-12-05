@@ -71,7 +71,8 @@ npm run test:e2e:firefox    # 同上换 Firefox 内核（首次需 npx playwrigh
 npm run test:account        # 账号 API 集成测试（36 项，临时 SQLite；含老库迁移、覆盖保护、历史版本、哈希不阻塞、地址取法、文件权限、孤儿审计清扫）
 npm run test:account:e2e    # 账号 UI 浏览器 e2e（注册/上传/换设备恢复）
 npm run test:cloud          # 云存档数据安全浏览器 e2e（7 项：空存档不覆盖云端、换账号不串号、历史版本、自动同步…）
-bash tools/test_box_cron_deploy.sh   # 盒子部署脚本的离线流程测试（20 个情形 0–19；不碰线上文件；需要 git / rsync / python3）
+bash tools/test_box_cron_deploy.sh   # 盒子部署脚本的离线流程测试（25 个情形 0–24；不碰线上文件；需要 git / rsync / python3）
+bash tools/test-auto-rollback.sh      # 自动回滚三负例回归（result / exit code / failed.sha；输出 ROLLBACK TEST n/3）
 bash tools/test_heartbeat_stats.sh    # 心跳写入统计工具的离线测试（3 个情形；纯日志解析）
 bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试（9 个情形；不碰线上配置）
 ```
