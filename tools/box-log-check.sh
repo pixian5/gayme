@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # 从盒子部署日志抓 `should-restart:` 观测行，做最小可用性校验。
 # 用法：tools/box-log-check.sh <日志文件>
+# 匹配规则：行首直接是 `should-restart:`（旧版裸行），或仅允许真实 log() 前缀
+#           `YYYY-MM-DD HH:MM:SS ` 后再接 `should-restart:`；前缀与关键字之间
+#           不允许夹说明文字，避免把中文正文误抓成观测行。
 # 找到时输出三行：观测行：有 / 最后判定：skip|restart / 短 SHA：合法|不合法（旧→新）
 # 找不到时输出三行并 exit 1。
 set -u
@@ -11,7 +14,9 @@ if [ -z "$LOG" ] || [ ! -f "$LOG" ] || [ ! -r "$LOG" ]; then
   exit 2
 fi
 
-line=$(grep -E 'should-restart: (skip|restart)' "$LOG" 2>/dev/null | tail -n1)
+# 真实 log()：echo "$(date '+%F %T') $*"；因此只接受时间戳前缀或裸行。
+OBS_RE='^([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}:[0-9]{2} )?should-restart: (skip|restart)( |$)'
+line=$(grep -E -- "$OBS_RE" "$LOG" 2>/dev/null | tail -n1)
 if [ -z "$line" ]; then
   echo "观测行：无"
   echo "最后判定：-"
