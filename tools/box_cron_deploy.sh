@@ -533,6 +533,9 @@ if [ -f "$REPO/tools/box_backup.sh" ]; then
 fi
 
 sync_all
+# 观测：只记录门禁判断，不改变下面实际是否重启的行为（skip 也照旧按 server/ 变更重启）
+SR=$(bash tools/should-restart.sh "$PREV" "$CUR" 2>/dev/null | head -n1)
+log "should-restart: ${SR:-unknown} (${PREV:0:7}→${CUR:0:7})"
 # v3.4.55：只有 server/ 有变化才重启账号容器（重启会中断在途请求、清空限流计数）
 if ! git diff --quiet "$PREV" "$CUR" -- server/; then
   restart_account
