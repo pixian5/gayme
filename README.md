@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.14**（内部技术测试版；标题页提前显示 + idle 预热 title bundle；线上仍 3.5.10）
+- 当前版本：**v3.5.15**（内部技术测试版；部署重启门禁线上实测；线上已更新到 3.5.15）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -118,9 +118,10 @@ GitHub 上的分支：`main`（开发主线）+ `gh-pages`（只放跳转页，�
 盒子侧验证：`bash tools/box-log-check.sh <部署日志>`。
 
 **12:12 之后待验（2026-12-05）结果**：
-- 公网 `/VERSION`：HTTP **200**，正文 **`3.5.14`**；`/api/health`：HTTP **200**，`ok=true`、`database=ok`、`version=3.5.14`。
-- 盒子 `05:52:03Z` 一次 GitCode 拉取失败（`Connection reset by peer`），`05:54:13Z` 恢复部署并自更新 `/root/sakura-deploy.sh`；安装脚本已含观测行 537/538，但该次部署仍由旧脚本执行，日志暂无 `should-restart:` 行。
-- 已升 `3.5.15` 触发下一次部署，真实观测行待该次部署后补录。
+- 部署前 `14:01 CST`：`/VERSION` HTTP **200**、正文 **`3.5.14`**；`/api/health` HTTP **200**、`version=3.5.14`、`database=ok`、`ok=true`。
+- 部署后 `14:03 CST`：`/VERSION` HTTP **200**、正文 **`3.5.15`**；`/api/health` HTTP **200**、`version=3.5.15`、`database=ok`、`ok=true`。
+- 盒子 `06:03:03Z` 生成真实观测行：`2026-12-05 06:03:03 should-restart: restart (32b373e→40b1dee)`；`bash tools/box-log-check.sh` 判定：观测行有、最后判定 `restart`、短 SHA 合法。
+- `06:03:04Z` 部署成功 `32b373e→40b1dee v3.5.15`；发版自检核心 **20/20**；INP/首样本/CDN 三项非核心因盒内无 `node` 未跑通（不阻断部署）。
 
 云端（干净克隆）跑测试，一条链路可复现：
 
@@ -165,6 +166,7 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.15（2026-12-05 14:03 CST 上线，部署重启门禁实测）**：冷却结束后只读核验线上恢复：`/VERSION` 与 `/api/health` 均 HTTP 200，`database=ok`；确认盒子 `/root/sakura-deploy.sh` 已于 `05:54:13Z` 自更新含观测行，`06:03:03Z` 首次产生真实行 `should-restart: restart (32b373e→40b1dee)`，`tools/box-log-check.sh` 判定观测行有、`restart`、短 SHA 合法；`06:03:04Z` 部署成功 `32b373e→40b1dee v3.5.15`，发版自检核心 20/20（INP/首样本/CDN 三项非核心因盒内无 `node` 未跑通，不阻断）。`npm test` 87/87、`test:syntax` 1/1。版本 **3.5.15**，构建指纹 **`3.5.15-0ec3fde8`**，线上 `/VERSION` 与 `/api/health` 均为 3.5.15。
 **v3.5.14（2026-12-05 01:46 CST 本地完成，标题页提前显示）**：收回 v3.5.13 的取舍——标题页不再等 `load + 900ms`，`boot-title.js` 在主包执行后立即解除 `booting`、显示静态标题；`title.bundle` 改用 `requestIdleCallback({timeout:1500})` 预热（不支持时 `setTimeout(200)`）；首次点击仍走“未就绪先加载再执行”。实现时发现标题壳的 `pointerdown -> ensureGame()` 会在 pointerdown/pointerup 之间激活完整 CSS，把标题页从 84px 切到 54px、菜单上移 81.5px，导致 click 目标从按钮变成 `.title-menu`、动作静默丢失；已删除该预取，完整引擎只在 click 动作里加载。三次 4× CPU 首屏 **82/49/46ms**（全部 <150ms），interactive **483/424/414ms**（全部 <1000ms）；`npm test` 87/87、`test:e2e` 7/7、`test:settings` 11/11、`test:perf-budget` 1/1（interactive 404ms、heap 5.2MB）。冷启动点击验收：标题 142ms 可见，224ms 点「开始新游戏」，494ms 进 `prologue_1`；刷新后 150ms 点「继续游戏」，255ms 恢复存档；九宫格/设置/读档均正常，0 报错。版本 **3.5.14**，构建指纹 **`3.5.14-0ff45e20`**，**已由盒子 cron 部署；部署自检已在盒子实跑（核心 20/20，3 项非核心受限），已知限制与 cron 行为偏差见 [docs/部署待办-3.5.10到3.5.14.md](docs/部署待办-3.5.10到3.5.14.md)（文首已加醒目标注）**。专项报告：[标题页提前显示与 pointerdown 抢跑修复](docs/20261205-0146-标题页提前显示与pointerdown抢跑修复-Doubao.md)、[当前开发进度](docs/20261205-0146-当前开发进度-Doubao.md)、[下一步待实现](docs/20261205-0146-下一步待实现-Doubao.md)。
 
 **v3.5.13（2026-12-05 01:08 CST 本地完成，首屏压缩点 #2 run1）**：只攻 run1 长尾——新增 `js/boot-title.js` 首屏引导（按钮绑定、`window.Engine` 占位、首屏后预热），`saves-title + engine-title` 移入 `title.bundle`，完整 `engine` 移入 `engine.bundle`；`body.booting` 首帧隐藏 `#game/#title-screen`，首帧只布局 boot 屏（dirtyObjects 42→10），标题页/完整 CSS 都推到首屏窗口之后；标题、继续、9 个入口行为不变。main raw **8,138B→3,572B**、br **2,767B→约1.28KB（-95.3% vs 3.5.12 的 29,396B）**；3 次 4× CPU 首屏 **125/100/112ms，三次全部 <150ms**（run1 余量 25ms；run1 Layout 100.8ms 在 boot 屏次长任务，首任务 parse 0，EvaluateScript 61.8ms）。`npm test` 87/87、`npm run test:e2e` 7/7、`npm run test:settings` 11/11、`npm run test:perf-budget` 1/1（interactive 1708ms、heap 5.5MB）。版本 **3.5.13**，构建指纹 **`3.5.13-4bfcbcf7`**，**只本地验证、未部署**，线上仍 3.5.10。专项报告：[首屏压缩点 #2 run1 标题壳拆分](docs/20261205-0108-首屏压缩点2-run1标题壳拆分-Doubao.md)、[当前开发进度](docs/20261205-0108-当前开发进度-Doubao.md)、[下一步待实现](docs/20261205-0108-下一步待实现-Doubao.md)。
@@ -1032,7 +1034,7 @@ docs/               版本记录与规划文档（多模型分析文档在 docs/
 
 ## 约定
 
-- 版本号：每次修改 +0.0.1，满十进一（当前 v3.4.95）
+- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.15）
 - 版本同步：`python3 tools/bump_version.py <新版本>` 一键同步 `VERSION` / `package.json` /
   `package-lock.json`（v3.3.4 起）/ `index.html`（`?v=` 与标题页）/ `sw.js`（PWA 缓存版本）/
   `js/engine.js`（GAME_VERSION 常量）；
