@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.17：盒内探针加门限——TTFB 中位 >1200ms 打印 PROBE_WARN ttfb 并 exit 1；
+            content-encoding 非 gzip/br 打印 PROBE_WARN encoding；CDN 头仅记录不阻断。
    v3.5.16：盒内非核心测法改用 tools/box-probe.sh——TTFB 多次取中位、静态资源
             content-encoding、CDN 命中三项；不再依赖盒内 node，INP 仍由真实浏览器测。
    v3.5.15：部署重启门禁线上实测——冷却结束后只读核验 /VERSION 与 /api/health；
@@ -430,10 +432,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.16";
+  const GAME_VERSION = "3.5.17";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.17", note: "盒内探针加门限：TTFB 中位 >1200ms 打印 PROBE_WARN ttfb 并 exit 1；content-encoding 非 gzip/br 打印 PROBE_WARN encoding；CDN 头仅记录不阻断" },
     { ver: "3.5.16", note: "盒内非核心测法改用 tools/box-probe.sh：TTFB 多次取中位、静态资源 content-encoding、CDN 命中（cf-cache-status/x-cache）；不依赖盒内 node，INP 仍由真实浏览器测" },
     { ver: "3.5.15", note: "部署重启门禁线上实测：冷却结束后 /VERSION 与 /api/health 恢复 200；确认盒子安装脚本已自更新含 should-restart 观测行，box-log-check 正则收紧为真实时间戳前缀" },
     { ver: "3.5.14", note: "标题页 DOM 就绪即显示，title.bundle 改 requestIdleCallback 预热；取消标题页等待 load+900ms，interactive 目标 <1000ms，标题/继续/9 入口行为不变" },
