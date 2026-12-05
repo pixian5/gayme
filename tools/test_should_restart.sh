@@ -23,7 +23,7 @@ BASE=$(git rev-parse HEAD)
 
 fail=0
 run_case() {
-  local name="$1" base="$2" target="$3" want_first="$4" want_rc="$5" want_line="${6:-}"
+  local name="$1" base="$2" target="$3" want_first="$4" want_rc="$5" want_line="${6:-}" want_absent="${7:-}"
   local out rc first
   out=$(bash tools/should-restart.sh "$base" "$target" 2>&1)
   rc=$?
@@ -39,6 +39,10 @@ run_case() {
   fi
   if [ -n "$want_line" ] && ! printf '%s\n' "$out" | grep -Fqx -- "$want_line"; then
     echo "  失败：输出里找不到「$want_line」"
+    fail=1
+  fi
+  if [ -n "$want_absent" ] && printf '%s\n' "$out" | grep -Fqx -- "$want_absent"; then
+    echo "  失败：输出里不应出现「$want_absent」"
     fail=1
   fi
 }
@@ -70,6 +74,36 @@ git add -- 'server/中文.js'
 git commit -q -m "case server/中文.js"
 C4=$(git rev-parse HEAD)
 run_case "中文运行时路径 server/中文.js" "$C3" "$C4" "restart" 1 "server/中文.js"
+
+# 例 5：同一区间 docs/x.md + server/y.js → 运行时优先，restart，只列运行时文件
+printf 'doc\n' > docs/x.md
+printf 'y\n' > server/y.js
+git add docs/x.md server/y.js
+git commit -q -m "case docs + server"
+C5=$(git rev-parse HEAD)
+run_case "混合 docs/x.md + server/y.js" "$C4" "$C5" "restart" 1 "server/y.js" "docs/x.md"
+
+# 例 6：同一区间 docs/x.md + tools/z.sh → 全部非运行时，skip
+printf 'doc changed\n' >> docs/x.md
+printf 'z\n' > tools/z.sh
+git add docs/x.md tools/z.sh
+git commit -q -m "case docs + tools"
+C6=$(git rev-parse HEAD)
+run_case "混合 docs/x.md + tools/z.sh" "$C5" "$C6" "skip" 0
+
+# 例 7：VERSION 单独改 → 站点可见版本号，restart
+printf '9.9.9\n' > VERSION
+git add VERSION
+git commit -q -m "case VERSION"
+C7=$(git rev-parse HEAD)
+run_case "只改 VERSION" "$C6" "$C7" "restart" 1 "VERSION"
+
+# 例 8：package.json 单独改 → 只影响本地构建/工具链，cron 不构建，skip
+printf '{"name":"test"}\n' > package.json
+git add package.json
+git commit -q -m "case package.json"
+C8=$(git rev-parse HEAD)
+run_case "只改 package.json" "$C7" "$C8" "skip" 0
 
 echo
 if [ "$fail" -eq 0 ]; then

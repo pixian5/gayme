@@ -34,6 +34,8 @@ while IFS= read -r path; do
     # 非运行时：工具、CI、文档、测试、构建输入、仓库元数据
     tools/*|.github/*|docs/*|tests/*|scripts/*|dist/*|qa-results/*|经验/*|会话备份/*|.githooks/*|node_modules/*|.venv/*)
       ;;
+    # package.json/package-lock 只影响本地构建与工具链；cron 不构建，单独改不会改变线上产物。
+    # 构建产物本身（js/、css/、assets/ 等）有变化时会走下面的运行时 allowlist，所以这里保持 skip。
     README*|*.md|.gitignore|.nojekyll|LICENSE|NOTICE*|PRIVACY*|FIRST-SCREEN-BUDGET*|INSTALL-VERIFY*|package.json|package-lock.json)
       ;;
     # 运行时：账号服务、客户端、站点资源与构建产物
