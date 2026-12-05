@@ -119,6 +119,7 @@ GitHub 上的分支：`main`（开发主线）+ `gh-pages`（只放跳转页，�
 盒内探针：`bash tools/box-probe.sh`——INP 需真实浏览器、盒内不测，改用 TTFB（多次取中位）+ 静态资源 `content-encoding` + CDN 命中（`cf-cache-status`/`x-cache`）三项替代。
 盒内探针门限：TTFB 中位 >1200ms 打印 `PROBE_WARN ttfb` 并 exit 1；`content-encoding` 非 gzip/br 打印 `PROBE_WARN encoding`；无告警打印 `PROBE OK`。
 部署后自检：`tools/box_cron_deploy.sh` 在部署成功后自动执行 `bash tools/box-probe.sh`，把 `PROBE OK`/`PROBE_WARN` 原文写入部署日志；探针失败只告警，不阻止部署。
+生效说明：3.5.18 起探针接入部署成功路径；首次由安装脚本自更新后的下一轮部署开始实际执行。
 
 **12:12 之后待验（2026-12-05）结果**：
 - 部署前 `14:01 CST`：`/VERSION` HTTP **200**、正文 **`3.5.14`**；`/api/health` HTTP **200**、`version=3.5.14`、`database=ok`、`ok=true`。
