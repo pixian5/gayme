@@ -175,6 +175,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.40（2026-12-06 07:24 CST 完成，TLS 成本测量）**：新增 `tools/tls-cost.sh`，固定 TLS 1.3，成对测量 full→resume，输出 `TLS COST | version 1.3 | rtt 2 | chain 3 | resumption y | 2nd-conn 195.8ms | save 0.0ms`。默认协商 `TLS_AES_128_GCM_SHA256` + ECDH P-256 + RSA 2048；客户端默认只带 X25519 key share，触发 HelloRetryRequest，实际 **2-RTT**，full 197.1ms；强制 P-256 后 124.5ms（省约 72.6ms），但这是客户端/边缘控制，不是会话复用。证书链 3 级 3,770B（1,474+1,122+1,174），去掉根证书省 1,174B（约 16ms），由 InstaBox 边缘控制。同 IP 复用 7/7、跨 IP 0/7；0-RTT `Max Early Data: 0` 不支持；TLS 1.3 复用成对中位收益 **0.0ms**。TLS 1.2 resume 可省 67.3ms，但不建议降级。产品版本保持 3.5.34（只加诊断脚本）。专项报告：[TLS 成本测量](docs/20261206-0724-TLS成本测量-v3.5.40-Doubao.md)。
+
 **v3.5.39（2026-12-06 06:38 CST 完成，边缘基线复测）**：新增 `tools/edge-baseline.sh`，对同一 `/` 同时测公网边缘、箱内 `127.0.0.1:8090`、容器 nginx 80、Node `/api/health`，记录状态码、DNS/TCP/TLS/TTFB/total、字节数，并用 `cmp` 校验公网/源站正文一致。6 次快采（50s 间隔）中位：`EDGE BASELINE | edge 509.9ms | origin 0.6ms | delta 509.3ms | samples 6 | verdict normal`；edge TTFB 209.8ms（基线 209ms，+0.4%）、TLS 199.3ms、DNS 35.5ms、origin 0.6ms、nginx 0.2ms、upstream 0.5ms、正文 18,314B、状态 200/200、body_match 6/6。结论：209ms 是 TLS 后 TTFB 不是 total；483ms 落在 464.6–523.7ms 常态区间，未发现节点退化。小时级 cron 已安装（每小时 `--once`）。产品版本保持 3.5.34（只加诊断脚本）。专项报告：[边缘基线复测](docs/20261206-0638-边缘基线复测-v3.5.39-Doubao.md)。
 
 **v3.5.38（2026-12-06 00:55 CST 完成，静态缓存头与预连接）**：静态 JS/CSS/图片保持 `Cache-Control: public, max-age=31536000, immutable`；HTML 从 `no-store` 改为 `no-cache` + ETag，二次访问走 304（浏览器导航实测 `383ms -> 363ms`，正文传输 `6,229B -> 300B`）；`/VERSION` 也改为 `no-cache`；nginx 显式 `etag on`、`keepalive_timeout 65s`，HTTP/1.1 实测 `Connection: keep-alive`；首页加自身域名 `preconnect` + `dns-prefetch`。箱内直连 200→304：`0.27ms → 0.27ms`、正文 `18,063B -> 0B`，耗时差异不可测，省的是正文。产品版本保持 `3.5.34`（只改响应头与首页提示）。
