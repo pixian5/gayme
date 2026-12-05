@@ -50,9 +50,44 @@ if [[ "$*" == *"time_starttransfer"* ]]; then
   exit 0
 fi
 if [ -f "$FAKE/selfcheck_timeout" ] && [[ "$*" == *"http://site.test/"* && "$*" != *"/VERSION"* ]]; then exit 28; fi
+# 模拟部署后 selfcheck：首页带应用根节点、主 JS、CSS；资源分别返回业务标记。
+if [[ "$*" == *"http://site.test/js/main.bundle.js"* ]]; then
+  if [ -f "$FAKE/main_js_404" ]; then
+    printf '404 0 text/html'
+    exit 0
+  fi
+  out=""; write=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      -o) out="$2"; shift 2 ;;
+      -w) write="$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+  body='A%.0s'
+  body=$(printf "$body" $(seq 1 4096) 2>/dev/null)
+  if [ -n "$out" ]; then printf '%s' "$body" > "$out"; fi
+  if [[ "$write" == *"content_type"* ]]; then printf '200 application/javascript'; else printf '200'; fi
+  exit 0
+fi
+if [[ "$*" == *"http://site.test/css/style.min.css"* ]]; then
+  out=""; write=""
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      -o) out="$2"; shift 2 ;;
+      -w) write="$2"; shift 2 ;;
+      *) shift ;;
+    esac
+  done
+  body='/* test css */'
+  if [ -n "$out" ]; then printf '%s' "$body" > "$out"; fi
+  if [[ "$write" == *"content_type"* ]]; then printf '200 text/css'; else printf '200'; fi
+  exit 0
+fi
 # 模拟部署后 selfcheck 拉取公网首页：一次请求同时给 body 和状态码。
 if [[ "$*" == *"http://site.test/"* && "$*" != *"/VERSION"* ]]; then
-  body='<!doctype html><html><head><meta name="gayme-version" content="'"$(cat "$FAKE_WEB/VERSION" 2>/dev/null)"'"></head><body>test</body></html>'
+  ver=$(cat "$FAKE_WEB/VERSION" 2>/dev/null)
+  body='<!doctype html><html><head><meta name="gayme-version" content="'"$ver"'"><link rel="stylesheet" href="css/style.min.css?v='"$ver"'"></head><body><div id="game" role="main">test</div><script defer src="js/main.bundle.js?v='"$ver"'"></script></body></html>'
   out=""; write=""
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -254,7 +289,7 @@ has "部署后调用了发版自检（带站点地址）" "verify http://site.te
 has "部署后自动跑探针（失败只记录、不阻断）" "box-probe: exit 1（仅记录，不影响部署）" "$LOG"
 has "日志：探针原文已写入" "PROBE_WARN ttfb" "$LOG"
 has "日志：发版自检通过" "发版自检通过：通过 20 项，失败 0 项" "$LOG"
-has "日志：部署后公网 selfcheck 通过" "SELFCHECK OK v3.4.55" "$LOG"
+has "日志：部署后公网 selfcheck 通过" "SELFCHECK 5/5 OK" "$LOG"
 hasnot "日志：selfcheck 未误报失败" "SELFCHECK FAIL" "$LOG"
 has "日志：部署汇总行" "DEPLOY SUMMARY | version 3.4.55 | selfcheck OK | elapsed [0-9][0-9]*s | result OK" "$LOG"
 has "部署历史表头" "time	version	selfcheck	elapsed	result" "$DEPLOY_HISTORY_FILE"
@@ -697,6 +732,16 @@ run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：PROBE 过高中位" "PROBE: before 100.0ms (100.0/100.0/100.0) / after 1000.0ms (1000.0/1000.0/1000.0) / delta +900.0%" "$LOG"
 has "日志：TTFB 过高告警" "WARN: TTFB 过高" "$LOG"
 rm -f "$FAKE/degrade_ttfb_high" "$FAKE/ttfb_high"
+
+echo "情形 23：主 JS 返回 404——selfcheck 业务可用性必须 FAIL"
+echo "3.5.33" > VERSION
+commit_and_push "C18 主 JS 404"
+C18=$($G rev-parse HEAD)
+touch "$FAKE/main_js_404"; : > "$FAKE/calls"
+run; check "退出码" "$(cat "$W/exit")" "1"
+has "日志：selfcheck 主 JS 失败" "SELFCHECK FAIL at main-js" "$LOG"
+has "日志：selfcheck FAIL 汇总" "DEPLOY SUMMARY | version 3.5.33 | selfcheck FAIL .*result FAIL" "$LOG"
+rm -f "$FAKE/main_js_404"
 
 echo
 echo "===== 部署日志全文 ====="

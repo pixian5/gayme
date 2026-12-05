@@ -11,7 +11,7 @@
 #
 # 流程：GitCode 拉取 → 部署前备份数据库 → 同步站点（并打开账号功能开关）→ 同步账号服务（代码有变才重启）
 #       → 网页 / 账号服务 / 账号开关 / 站点文件完整性 健康检查
-#       → 公网首页 selfcheck（HTTP 200 + 页面版本等于线上 VERSION，失败 exit 1）
+#       → 公网首页 selfcheck（HTTP/版本/根节点/主 JS 大小/MIME 共 5 项，失败 exit 1）
 #       → selfcheck 结果写入 logs/selfcheck-history.tsv；--selfcheck-history 可查看最近 10 条
 #       → 部署汇总写入 logs/deploy-history.tsv；连续 3 次 FAIL/TIMEOUT 打印 ALERT（不阻断）
 #       → 失败时抓本次日志尾部 40 行到 logs/deploy-fail-<分钟>.log（最多保留 20 份）
@@ -63,6 +63,8 @@ if [ -f "$LOG" ]; then
 fi
 CURL_CONNECT_TIMEOUT="${SAKURA_CURL_CONNECT_TIMEOUT:-5}"
 SELFCHECK_MAX_TIME="${SAKURA_SELFCHECK_MAX_TIME:-20}"
+# 主 JS 小于该字节数视为白屏/截断；当前 main.bundle.js raw≈3.7KB，阈值取 2KB。
+SELFCHECK_MAIN_JS_MIN_BYTES="${SAKURA_MAIN_JS_MIN_BYTES:-${SELFCHECK_MAIN_JS_MIN_BYTES:-2048}}"
 GIT_FETCH_TIMEOUT="${SAKURA_GIT_FETCH_TIMEOUT:-90}"
 VERIFY_TIMEOUT="${SAKURA_VERIFY_TIMEOUT:-300}"
 SSH_CONNECT_TIMEOUT="${SAKURA_SSH_CONNECT_TIMEOUT:-10}"
@@ -408,18 +410,36 @@ show_deploy_history() {
   return 0
 }
 
-# 部署后最小自检（v3.5.21）：只拉一次公网首页，校验 HTTP 200 与页面版本。
-# 失败只返回 1，由调用方决定退出；不回滚（公网/CDN/缓存问题回滚代码无效）。
+# 部署后 5 项自检（v3.5.21 起 HTTP/版本；v3.5.33 起加业务可用性）：
+#   1 HTTP 200；2 页面版本；3 应用根节点；4 主 JS 200 且足够大；5 主 JS/CSS content-type。
+# 任一失败只返回 1 并置 result=FAIL，由调用方决定退出；不回滚（公网/CDN/缓存问题回滚代码无效）。
+selfcheck_fail() {
+  local item="$1" http="${2:-N/A}" page="${3:-N/A}" expected="${4:-N/A}"
+  SELFCHECK_STATUS="FAIL"
+  DEPLOY_RESULT="FAIL"
+  printf 'SELFCHECK FAIL at %s\n' "$item"
+  log "SELFCHECK FAIL at ${item} (http=$http page_version=$page expected=$expected)"
+  record_selfcheck "$http" "$page" "$expected" "FAIL"
+  return 1
+}
+
+selfcheck_url() {
+  case "$1" in
+    http://*|https://*) printf '%s\n' "$1" ;;
+    /*) printf '%s%s\n' "${PUBLIC_URL%/}" "$1" ;;
+    *) printf '%s/%s\n' "${PUBLIC_URL%/}" "$1" ;;
+  esac
+}
+
 selfcheck() {
-  local tmp code page_ver expected msg rc=0
+  local tmp js_tmp css_tmp code page_ver expected msg rc=0
+  local main_js main_css js_url css_url js_meta js_code js_size js_type
+  local css_meta css_code css_type min_js
   expected="${VER:-N/A}"
+  min_js="${SELFCHECK_MAIN_JS_MIN_BYTES:-2048}"
+  case "$min_js" in ''|*[!0-9]*|0) min_js=2048 ;; esac
   tmp=$(mktemp "${TMPDIR:-/tmp}/sakura-selfcheck.XXXXXX") || {
-    SELFCHECK_STATUS="FAIL"
-    DEPLOY_RESULT="FAIL"
-    msg="SELFCHECK FAIL http=N/A page_version=N/A expected=${VER:-N/A}"
-    printf '%s\n' "$msg"
-    log "$msg"
-    record_selfcheck "N/A" "N/A" "${VER:-N/A}" "FAIL"
+    selfcheck_fail "tmp" "N/A" "N/A" "$expected"
     return 1
   }
   code=$(curl -sS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time "$SELFCHECK_MAX_TIME" \
@@ -428,26 +448,78 @@ selfcheck() {
     SELFCHECK_STATUS="TIMEOUT"
     DEPLOY_RESULT="TIMEOUT"
     record_selfcheck "TIMEOUT" "N/A" "$expected" "FAIL"
+    rm -f "$tmp"
     deploy_timeout "selfcheck"
   fi
   [ -n "$code" ] || code="000"
   page_ver=$(sed -n 's/.*name="gayme-version"[^>]*content="\([^"]*\)".*/\1/p' "$tmp" 2>/dev/null | head -n1)
-  if [ "$code" != "200" ] || [ -z "$page_ver" ] || [ "$page_ver" != "$expected" ]; then
-    SELFCHECK_STATUS="FAIL"
-    DEPLOY_RESULT="FAIL"
-    msg="SELFCHECK FAIL http=$code page_version=${page_ver:-N/A} expected=$expected"
-    printf '%s\n' "$msg"
-    log "$msg"
-    record_selfcheck "$code" "${page_ver:-N/A}" "$expected" "FAIL"
-    rm -f "$tmp"
+
+  # 1/5 HTTP；2/5 版本；3/5 应用根节点。
+  [ "$code" = "200" ] || { rm -f "$tmp"; selfcheck_fail "http" "$code" "${page_ver:-N/A}" "$expected"; return 1; }
+  [ -n "$page_ver" ] && [ "$page_ver" = "$expected" ] || {
+    rm -f "$tmp"; selfcheck_fail "version" "$code" "${page_ver:-N/A}" "$expected"; return 1;
+  }
+  grep -q 'id="game"' "$tmp" || {
+    rm -f "$tmp"; selfcheck_fail "root-marker" "$code" "$page_ver" "$expected"; return 1;
+  }
+
+  # 4/5 主 JS：从首页解析路径，HTTP 200 且 raw 大小 > 阈值。
+  main_js=$(sed -n 's/.*<script[^>]*src="\([^"]*main\.bundle\.js[^"]*\)".*/\1/p' "$tmp" 2>/dev/null | head -n1)
+  [ -n "$main_js" ] || {
+    rm -f "$tmp"; selfcheck_fail "main-js" "$code" "$page_ver" "$expected"; return 1;
+  }
+  js_url=$(selfcheck_url "$main_js")
+  js_tmp=$(mktemp "${TMPDIR:-/tmp}/sakura-selfcheck-js.XXXXXX") || {
+    rm -f "$tmp"; selfcheck_fail "main-js" "$code" "$page_ver" "$expected"; return 1;
+  }
+  js_meta=$(curl -sS --compressed --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time "$SELFCHECK_MAX_TIME" \
+    -o "$js_tmp" -w '%{http_code} %{content_type}' "$js_url" 2>/dev/null) || true
+  read -r js_code js_type <<< "$js_meta"
+  js_code="${js_code:-000}"
+  js_type="${js_type:-}"
+  # 用解码后的文件本体计大小，避免 gzip/br 的传输字节小于阈值造成误判。
+  js_size=$(wc -c < "$js_tmp" 2>/dev/null | tr -d ' ')
+  case "$js_size" in ''|*[!0-9]*) js_size=0 ;; esac
+  js_type="${js_type%%;*}"
+  if [ "$js_code" != "200" ] || [ "$js_size" -le "$min_js" ]; then
+    rm -f "$tmp" "$js_tmp"
+    selfcheck_fail "main-js" "$js_code" "$page_ver" "$expected"
     return 1
   fi
+
+  # 5/5 关键静态资源 content-type：主 JS 与主 CSS。
+  js_type=$(printf '%s' "$js_type" | tr '[:upper:]' '[:lower:]')
+  case "$js_type" in
+    application/javascript|text/javascript|application/x-javascript) ;;
+    *) rm -f "$tmp" "$js_tmp"; selfcheck_fail "content-type" "$js_code" "$page_ver" "$expected"; return 1 ;;
+  esac
+  main_css=$(sed -n 's/.*<link[^>]*href="\([^"]*style\.min\.css[^"]*\)".*/\1/p' "$tmp" 2>/dev/null | head -n1)
+  [ -n "$main_css" ] || {
+    rm -f "$tmp" "$js_tmp"; selfcheck_fail "content-type" "$js_code" "$page_ver" "$expected"; return 1;
+  }
+  css_url=$(selfcheck_url "$main_css")
+  css_tmp=$(mktemp "${TMPDIR:-/tmp}/sakura-selfcheck-css.XXXXXX") || {
+    rm -f "$tmp" "$js_tmp"; selfcheck_fail "content-type" "$js_code" "$page_ver" "$expected"; return 1;
+  }
+  css_meta=$(curl -sS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time "$SELFCHECK_MAX_TIME" \
+    -o "$css_tmp" -w '%{http_code} %{content_type}' "$css_url" 2>/dev/null) || true
+  read -r css_code css_type <<< "$css_meta"
+  css_code="${css_code:-000}"
+  css_type="${css_type:-}"
+  css_type="${css_type%%;*}"
+  css_type=$(printf '%s' "$css_type" | tr '[:upper:]' '[:lower:]')
+  if [ "$css_code" != "200" ] || [ "$css_type" != "text/css" ]; then
+    rm -f "$tmp" "$js_tmp" "$css_tmp"
+    selfcheck_fail "content-type" "$css_code" "$page_ver" "$expected"
+    return 1
+  fi
+
   SELFCHECK_STATUS="OK"
-  msg="SELFCHECK OK v$expected"
+  msg="SELFCHECK 5/5 OK"
   printf '%s\n' "$msg"
   log "$msg"
   record_selfcheck "$code" "$page_ver" "$expected" "OK"
-  rm -f "$tmp"
+  rm -f "$tmp" "$js_tmp" "$css_tmp"
   return 0
 }
 
