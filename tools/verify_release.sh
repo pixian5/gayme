@@ -9,7 +9,7 @@
 #   bash tools/verify_release.sh --with-box         # 额外核盒内 2096 的响应头（需要 INSTABOX_API_KEY）
 #   GAYME_EXPECTED_VERSION=3.4.60 bash ...          # 临时改期望版本（离线测试用）
 #   GAYME_SITE_URL=... bash ...                     # 环境变量指定网址
-# 已知告警：盒子无 node、当前构建 assetBase 为空；打印 WARN(known)，不计失败。
+# 已知告警：盒子无 node/Playwright、当前构建 assetBase 为空；打印 WARN(known)，不计失败。
 # 退出码：0 全部通过；1 有问题；2 用法/环境错误。
 set -u
 export LC_ALL=C
@@ -70,9 +70,19 @@ headers_of() { # headers_of <路径> <输出文件>
 echo "发版自检：$SITE（本地 VERSION $LOCAL_VER，期望 $EXPECT_VER）"
 
 HAVE_NODE=0
+PERF_ENV_OK=0
 command -v node >/dev/null 2>&1 && HAVE_NODE=1
-if [ "$HAVE_NODE" -ne 1 ]; then
-  known "node 缺失，跳过 INP、首样本与 check_headers"
+if [ "$HAVE_NODE" -eq 1 ]; then
+  # 盒子可能装了 node 却没有 playwright；INP/首样本都会直接 ERR_MODULE_NOT_FOUND。
+  if [ "${GAYME_SKIP_PERF_GATES:-0}" = "1" ] \
+     || node -e "import('playwright').then(()=>process.exit(0),()=>process.exit(1))" >/dev/null 2>&1; then
+    PERF_ENV_OK=1
+  fi
+elif [ "${GAYME_SKIP_PERF_GATES:-0}" = "1" ]; then
+  PERF_ENV_OK=1
+fi
+if [ "$PERF_ENV_OK" -ne 1 ]; then
+  known "node/Playwright 环境缺失，跳过 INP 与首样本性能门"
 fi
 
 # ---------- 1. 站点版本 ----------
@@ -168,8 +178,8 @@ fi
 inp_ok=1
 if [ "${GAYME_SKIP_PERF_GATES:-0}" = "1" ]; then
   echo "[INP] 跳过（GAYME_SKIP_PERF_GATES=1；离线假站点测试用）"
-elif [ "$HAVE_NODE" -ne 1 ]; then
-  echo "[INP] 跳过（node 缺失，已记 known）"
+elif [ "$PERF_ENV_OK" -ne 1 ]; then
+  echo "[INP] 跳过（node/Playwright 缺失，已记 known）"
 else
 echo "[INP] 4× CPU INP 回归门（最大值 >180ms 直接 fail）"
 INP_BASE="${SITE%/}/"
@@ -205,8 +215,8 @@ fi
 first_ok=1
 if [ "${GAYME_SKIP_PERF_GATES:-0}" = "1" ]; then
   echo "[FIRST] 跳过（GAYME_SKIP_PERF_GATES=1；离线假站点测试用）"
-elif [ "$HAVE_NODE" -ne 1 ]; then
-  echo "[FIRST] 跳过（node 缺失，已记 known）"
+elif [ "$PERF_ENV_OK" -ne 1 ]; then
+  echo "[FIRST] 跳过（node/Playwright 缺失，已记 known）"
 else
 echo "[FIRST] 全新 profile 首样本（main-start → first-screen-js，4× CPU，3 个新进程）"
 FIRST_BASE="${GAYME_FIRST_SAMPLE_BASE:-http://127.0.0.1:8098/}"
