@@ -24,11 +24,37 @@ GZIP = '''    gzip on;
 s = open(CONF, encoding="utf-8").read()
 bak = CONF + ".bak"
 orig = s
+# v3.5.38：HTML 用 no-cache + ETag（可 304），静态资源继续 immutable；显式 keep-alive。
+# 不用 no-store：浏览器连 ETag 都不存，每次二次访问都只能整页重下。
+if "etag on;" not in s:
+    s = s.replace("server {", "server {\n    etag on;", 1)
+if "keepalive_timeout" not in s:
+    s = s.replace("server {", "server {\n    keepalive_timeout 65s;\n    keepalive_requests 1000;", 1)
+# HTML 精确 location：no-store -> no-cache；只改这一个块，sw.js 的 no-store 保留
+s = re.sub(
+    r'(location = /index\.html \{(?:(?!\}).)*?add_header Cache-Control ")[^"]+(")',
+    r'\1no-cache\2',
+    s,
+    count=1,
+    flags=re.S,
+)
+# /VERSION 保持可 304：健康检查不带条件请求仍是 200，浏览器二次访问可省正文
+VERSION_BLOCK = '''    location = /VERSION {
+        include /etc/nginx/conf.d/security_headers.conf;
+        default_type text/plain;
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+'''
+if "location = /VERSION" not in s:
+    s = s.replace("    location = /sw.js {", VERSION_BLOCK + "    location = /sw.js {", 1)
 if "try_files $uri =404;" not in s:
     s2, n = re.subn(r"location ~\* \\\.\([^)]*\)\s*\{[^}]*\}", NEW_LOC, s, count=1)
     if n == 0:
         s2 = s.replace("    location / {", NEW_LOC + "\n    location / {", 1)
     s = s2
+# v3.5.38：图片补充 avif，避免新格式落到默认无缓存
+s = s.replace("|svg|woff2", "|svg|avif|woff2")
 # v3.4.50：测试产物不对外（qa-results 含完整测试报告与缺陷清单）
 if "/qa-results/" not in s:
     s = s.replace("    location / {", "    location ^~ /qa-results/ { return 404; }\n    location / {", 1)
