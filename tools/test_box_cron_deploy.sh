@@ -244,6 +244,9 @@ hasnot "日志：selfcheck 未误报失败" "SELFCHECK FAIL" "$LOG"
 has "日志：部署汇总行" "DEPLOY SUMMARY | version 3.4.55 | selfcheck OK | elapsed [0-9][0-9]*s | result OK" "$LOG"
 has "部署历史表头" "time	version	selfcheck	elapsed	result" "$DEPLOY_HISTORY_FILE"
 has "部署历史记录" "3.4.55	OK	[0-9][0-9]*	OK" "$DEPLOY_HISTORY_FILE"
+check "deploy-history 输出 STATS" \
+  "$(DEPLOY_HISTORY_FILE="$DEPLOY_HISTORY_FILE" bash "$W/repo/tools/box_cron_deploy.sh" --deploy-history 1 | tail -n1)" \
+  "DEPLOY STATS: total=1 ok=1 fail=0 timeout=0 skip=0 last=OK"
 has "selfcheck 历史表头" "time	http	page_version	expected	result" "$SELFCHECK_HISTORY_FILE"
 has "selfcheck 历史记录" "3.4.55	3.4.55	OK" "$SELFCHECK_HISTORY_FILE"
 check "selfcheck 历史最近 10 条读取" \

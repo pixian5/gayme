@@ -14,6 +14,7 @@
 #       → 公网首页 selfcheck（HTTP 200 + 页面版本等于线上 VERSION，失败 exit 1）
 #       → selfcheck 结果写入 logs/selfcheck-history.tsv；--selfcheck-history 可查看最近 10 条
 #       → 部署汇总写入 logs/deploy-history.tsv；连续 3 次 FAIL/TIMEOUT 打印 ALERT（不阻断）
+#       → --deploy-history [N] 查看最近 N 条（默认 10）及 DEPLOY STATS
 #       → 失败则整体回滚并记住该提交（不再反复重试）；拉取/备份/回滚/自更新失败都会推送 Bark
 #          （同一故障只推一次，见 alert_once）
 #       → 刷新备份计划任务 → 部署脚本自更新（仓库里的版本与本文件不同时，下次运行起用新版）
@@ -210,6 +211,37 @@ show_selfcheck_history() {
   fail=$((n - ok))
   printf 'SELFCHECK_HISTORY samples=%s ok=%s fail=%s\n' "$n" "$ok" "$fail"
   awk -F '\t' '{ printf "%s http=%s page_version=%s expected=%s result=%s\n", $1, $2, $3, $4, $5 }' "$tmp"
+  rm -f "$tmp"
+  return 0
+}
+
+# 只读展示最近 N 条部署历史（默认 10）；文件缺失按 0 条处理，不报错。
+show_deploy_history() {
+  local n="${1:-10}" tmp
+  case "$n" in ''|*[!0-9]*) n=10 ;; esac
+  [ "$n" -gt 0 ] || n=10
+  if [ ! -s "$DEPLOY_HISTORY" ]; then
+    printf 'DEPLOY STATS: total=0 ok=0 fail=0 timeout=0 skip=0 last=N/A\n'
+    return 0
+  fi
+  tmp=$(mktemp "${TMPDIR:-/tmp}/sakura-deploy-history.XXXXXX") || return 1
+  awk -F '\t' 'NR == 1 && $1 == "time" { next } NF >= 5 { print }' "$DEPLOY_HISTORY" \
+    | tail -n "$n" > "$tmp"
+  cat "$tmp"
+  awk -F '\t' '
+    {
+      total++
+      if ($5 == "OK") ok++
+      else if ($5 == "FAIL") fail++
+      else if ($5 == "TIMEOUT") timeout++
+      else if ($5 == "SKIP") skip++
+      last = $5
+    }
+    END {
+      printf "DEPLOY STATS: total=%d ok=%d fail=%d timeout=%d skip=%d last=%s\n", \
+        total, ok, fail, timeout, skip, (total ? last : "N/A")
+    }
+  ' "$tmp"
   rm -f "$tmp"
   return 0
 }
@@ -678,6 +710,11 @@ public_verify() {
 
 if [ "${1:-}" = "--selfcheck-history" ]; then
   show_selfcheck_history
+  exit $?
+fi
+
+if [ "${1:-}" = "--deploy-history" ]; then
+  show_deploy_history "${2:-10}"
   exit $?
 fi
 
