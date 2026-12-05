@@ -45,6 +45,15 @@ LOCK_STUCK_SECONDS="${SAKURA_LOCK_STUCK_SECONDS:-600}"   # 超过 10 分钟视�
 SELF=/root/sakura-deploy.sh          # 本脚本在盒子上的安装位置（自更新的目标）
 PUBLIC_URL="${SAKURA_PUBLIC_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
 SELFCHECK_HISTORY="${SELFCHECK_HISTORY_FILE:-$REPO/logs/selfcheck-history.tsv}"
+CURL_CONNECT_TIMEOUT="${SAKURA_CURL_CONNECT_TIMEOUT:-5}"
+SELFCHECK_MAX_TIME="${SAKURA_SELFCHECK_MAX_TIME:-20}"
+GIT_FETCH_TIMEOUT="${SAKURA_GIT_FETCH_TIMEOUT:-90}"
+VERIFY_TIMEOUT="${SAKURA_VERIFY_TIMEOUT:-300}"
+SSH_CONNECT_TIMEOUT="${SAKURA_SSH_CONNECT_TIMEOUT:-10}"
+SSH_ALIVE_INTERVAL="${SAKURA_SSH_ALIVE_INTERVAL:-5}"
+SSH_ALIVE_COUNT="${SAKURA_SSH_ALIVE_COUNT:-2}"
+# Git 走 SSH 时也受超时约束；GitCode 走 HTTPS 时该变量不参与，由 git 自身超时兜底。
+export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o ConnectTimeout=$SSH_CONNECT_TIMEOUT -o ServerAliveInterval=$SSH_ALIVE_INTERVAL -o ServerAliveCountMax=$SSH_ALIVE_COUNT -o BatchMode=yes}"
 BARK_FILE="${SAKURA_BARK_FILE:-/root/.sakura-bark}"   # 一行推送地址（Bark）；没有就只写日志
 # 站点根只放运行文件：server/ 源码、开发资料、构建产物、仓库配置一律不进公开目录。
 # 配合 --delete-excluded：线上站点根里已有的这些文件会在下次部署时被清掉。
@@ -52,6 +61,26 @@ BARK_FILE="${SAKURA_BARK_FILE:-/root/.sakura-bark}"   # 一行推送地址（Bar
 EX="--exclude .git --exclude .DS_Store --exclude .github --exclude .githooks --exclude .gitignore --exclude .nojekyll --exclude docs --exclude tests --exclude tools --exclude 经验 --exclude 会话备份 --exclude .workbuddy --exclude qa-results --exclude server --exclude scripts --exclude dist --exclude logs --exclude package.json --exclude package-lock.json --exclude README.md --exclude 文档索引.md --exclude integrity.json"
 
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
+
+# 网络步骤超时：统一打印一行并退出，避免 cron 下一轮叠上来继续写。
+deploy_timeout() {
+  local step="$1"
+  local msg="DEPLOY TIMEOUT: $step"
+  printf '%s\n' "$msg" >&2
+  log "$msg"
+  exit 1
+}
+
+# 有 coreutils timeout 就用它；没有时退回直接执行（盒子 Ubuntu 自带 timeout）。
+run_with_timeout() {
+  local secs="$1"
+  shift
+  if command -v timeout >/dev/null 2>&1; then
+    timeout "$secs" "$@"
+  else
+    "$@"
+  fi
+}
 
 # 部署后探针：只记录结果，不改变本次部署的退出码。
 # 探针自身失败（PROBE_WARN / curl 不可用 / 脚本缺失）都必须继续往下走。
@@ -120,7 +149,8 @@ show_selfcheck_history() {
 # 部署后最小自检（v3.5.21）：只拉一次公网首页，校验 HTTP 200 与页面版本。
 # 失败只返回 1，由调用方决定退出；不回滚（公网/CDN/缓存问题回滚代码无效）。
 selfcheck() {
-  local tmp code page_ver expected msg
+  local tmp code page_ver expected msg rc=0
+  expected="${VER:-N/A}"
   tmp=$(mktemp "${TMPDIR:-/tmp}/sakura-selfcheck.XXXXXX") || {
     msg="SELFCHECK FAIL http=N/A page_version=N/A expected=${VER:-N/A}"
     printf '%s\n' "$msg"
@@ -128,10 +158,14 @@ selfcheck() {
     record_selfcheck "N/A" "N/A" "${VER:-N/A}" "FAIL"
     return 1
   }
-  code=$(curl -sS --max-time 20 -o "$tmp" -w '%{http_code}' "$PUBLIC_URL/" 2>/dev/null) || code="${code:-000}"
+  code=$(curl -sS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time "$SELFCHECK_MAX_TIME" \
+    -o "$tmp" -w '%{http_code}' "$PUBLIC_URL/" 2>/dev/null) || rc=$?
+  if [ "$rc" -eq 28 ]; then
+    record_selfcheck "TIMEOUT" "N/A" "$expected" "FAIL"
+    deploy_timeout "selfcheck"
+  fi
   [ -n "$code" ] || code="000"
   page_ver=$(sed -n 's/.*name="gayme-version"[^>]*content="\([^"]*\)".*/\1/p' "$tmp" 2>/dev/null | head -n1)
-  expected="${VER:-N/A}"
   if [ "$code" != "200" ] || [ -z "$page_ver" ] || [ "$page_ver" != "$expected" ]; then
     msg="SELFCHECK FAIL http=$code page_version=${page_ver:-N/A} expected=$expected"
     printf '%s\n' "$msg"
@@ -349,7 +383,7 @@ restart_account() {
 health_check() {
   phase health "请求 8090 首页"
   local code i out
-  code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 8 http://127.0.0.1:8090/)
+  code=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 8 http://127.0.0.1:8090/)
   if [ "$code" != "200" ]; then echo "网页=$code"; return 1; fi
   # 同步必须完整：站点文件要与仓库逐文件一致（磁盘写满、同步被打断会留下新旧混杂的文件）
   phase health "逐文件核对站点完整性"
@@ -358,7 +392,7 @@ health_check() {
     phase health "等待账号 /api/health 就绪"
     out=""
     for i in $(seq 1 15); do
-      out=$(curl -fsS --max-time 3 http://127.0.0.1:8090/api/health 2>/dev/null) && break
+      out=$(curl -fsS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 3 http://127.0.0.1:8090/api/health 2>/dev/null) && break
       sleep 1
     done
     if ! echo "$out" | grep -q '"database":"ok"'; then echo "账号服务未就绪"; return 1; fi
@@ -379,7 +413,7 @@ notify() {
   # 手工拼 JSON 会变成非法载荷（2026-11-28 演练实测 Bark 返回 400）。
   payload=$(python3 -c 'import json,sys; print(json.dumps({"title":sys.argv[1],"body":sys.argv[2]}, ensure_ascii=False))' "$1" "$2" 2>/dev/null) || return 0
   [ -n "$payload" ] || return 0
-  curl -s --max-time 10 -X POST "$url" -H "Content-Type: application/json; charset=utf-8" \
+  curl -s --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 10 -X POST "$url" -H "Content-Type: application/json; charset=utf-8" \
     -d "$payload" >/dev/null 2>&1 || true
 }
 
@@ -463,8 +497,8 @@ lock_stuck_check() {
 # 2096 连不上就跳过证书项（可能没开 TLS）；恢复后清掉三个标记并推一条「运行恢复」。
 runtime_check() {
   phase runtime "请求 8090 首页"
-  local code out end left bad=0 had=0 k last now pver
-  code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 5 http://127.0.0.1:8090/ 2>/dev/null)
+  local code out end left bad=0 had=0 k last now pver rc=0
+  code=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 5 http://127.0.0.1:8090/ 2>/dev/null)
   if [ "$code" != "200" ]; then
     bad=1
     if alert_once "status-web" "樱时信笺·运行告警" "站点 8090 无法访问（HTTP ${code:-000}）"; then
@@ -473,7 +507,7 @@ runtime_check() {
   fi
   if account_container_exists; then
     phase runtime "请求账号 /api/health"
-    out=$(curl -fsS --max-time 5 http://127.0.0.1:8090/api/health 2>/dev/null)
+    out=$(curl -fsS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 5 http://127.0.0.1:8090/api/health 2>/dev/null)
     if ! printf '%s' "$out" | grep -q '"database":"ok"'; then
       bad=1
       if alert_once "status-account" "樱时信笺·运行告警" "账号服务异常：/api/health 不可用或 database 不为 ok"; then
@@ -509,7 +543,10 @@ runtime_check() {
   if [ $((now - last)) -ge 1800 ]; then
     phase runtime "核对公网 /VERSION"
     echo "$now" > "$STATE_DIR/public-probe.last"
-    pver=$(curl -fsS --max-time 8 "$PUBLIC_URL/VERSION" 2>/dev/null)
+    pver=$(curl -fsS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 8 "$PUBLIC_URL/VERSION" 2>/dev/null) || rc=$?
+    if [ "$rc" -eq 28 ]; then
+      deploy_timeout "runtime 公网 /VERSION"
+    fi
     if [ "$pver" != "$(cat "$WEB/VERSION" 2>/dev/null)" ]; then
       bad=1
       if alert_once "status-public" "樱时信笺·运行告警" \
@@ -545,9 +582,12 @@ public_verify() {
     log "仓库里没有发版自检脚本，跳过"
     return 0
   fi
-  out=$(GAYME_SITE_URL="$PUBLIC_URL" GAYME_EXPECTED_VERSION="$VER" \
+  out=$(run_with_timeout "$VERIFY_TIMEOUT" env GAYME_SITE_URL="$PUBLIC_URL" GAYME_EXPECTED_VERSION="$VER" \
         bash "$REPO/tools/verify_release.sh" 2>&1)
   rc=$?
+  if [ "$rc" -eq 124 ]; then
+    deploy_timeout "public_verify"
+  fi
   printf '%s\n' "$out" >> "$LOG"
   if [ "$rc" -ne 0 ]; then
     # 用 awk 拼多条失败原因：BSD 的 tr 处理多字节分隔符会截断，macOS 上曾写出乱码
@@ -587,7 +627,13 @@ fi
 cd "$REPO" 2>/dev/null || { log "仓库目录缺失：$REPO"; exit 1; }
 
 phase fetch "git fetch origin main"
-if ! git fetch -q origin main 2>>"$LOG"; then
+run_with_timeout "$GIT_FETCH_TIMEOUT" env GIT_TERMINAL_PROMPT=0 \
+  git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 fetch -q origin main 2>>"$LOG"
+fetch_rc=$?
+if [ "$fetch_rc" -eq 124 ]; then
+  deploy_timeout "git fetch"
+fi
+if [ "$fetch_rc" -ne 0 ]; then
   log "GitCode 拉取失败，保持现状（下次重试）"
   alert_once "fetch" "樱时信笺·部署告警" "GitCode 拉取失败，部署暂停（恢复后自动继续）"
   exit 1

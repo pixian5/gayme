@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.25：部署网络步骤防卡死：curl 连接/总超时、git fetch 超时、Git SSH 保活；
+            超时打印 DEPLOY TIMEOUT: <步骤> 并 exit 1。
    v3.5.24：部署 selfcheck 每次写入 logs/selfcheck-history.tsv（时间、HTTP、页面版本、
             期望版本、结果），--selfcheck-history 输出最近 10 条摘要。
    v3.5.23：盒内探针历史轮转：数据超过 1000 条只保留最近 1000 条（表头保留），
@@ -446,10 +448,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.24";
+  const GAME_VERSION = "3.5.25";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.25", note: "部署网络步骤防卡死：curl 连接/总超时、git fetch 超时、Git SSH 保活；超时打印 DEPLOY TIMEOUT: <步骤> 并 exit 1" },
     { ver: "3.5.24", note: "部署 selfcheck 每次写入 logs/selfcheck-history.tsv（时间、HTTP、页面版本、期望版本、结果），--selfcheck-history 输出最近 10 条摘要" },
     { ver: "3.5.23", note: "盒内探针历史轮转：数据超过 1000 条只保留最近 1000 条（表头保留），轮转时打印 ROTATED old=... new=..." },
     { ver: "3.5.22", note: "verify_release 增加已知告警白名单：node/Playwright 缺失、assetBase 空值打印 WARN(known)，不计失败；非白名单告警仍按原逻辑失败" },

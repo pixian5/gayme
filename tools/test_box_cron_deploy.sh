@@ -344,7 +344,7 @@ check "站点版本" "$(webver)" "3.4.59"
 has "日志：发版自检未通过（最多 3 条）" '发版自检未通过（失败: 假"引号"失败；失败: 第二条；失败: 第三条）' "$LOG"
 check "Bark 载荷是合法 JSON" "$(python3 -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8")); print(0)' "$FAKE/bark_payload" 2>/dev/null || echo 1)" "0"
 check "Bark 载荷正文正确（引号保留、只 3 条）" "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["body"])' "$FAKE/bark_payload" 2>/dev/null)" 'v3.4.59 发版自检未通过：失败: 假"引号"失败；失败: 第二条；失败: 第三条'
-has "Bark 收到告警" "bark -s --max-time 10 -X POST http://bark.test/push" "$FAKE/calls"
+has "Bark 收到告警" "bark -s --connect-timeout 5 --max-time 10 -X POST http://bark.test/push" "$FAKE/calls"
 check "失败提交记录没有被写" "$(yesno '[ -f "$W/state/failed.sha" ]')" "无"
 rm -f "$FAKE/verify_fail"
 
