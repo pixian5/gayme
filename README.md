@@ -75,6 +75,7 @@ bash tools/test_box_cron_deploy.sh   # 盒子部署脚本的离线流程测试�
 bash tools/test-auto-rollback.sh      # 自动回滚三负例回归（result / exit code / failed.sha；输出 ROLLBACK TEST n/3）
 bash tools/test_cooldown_guard.sh      # 部署冷却守卫三例（409 跳过 / 正常部署 / 超时失败；输出 COOLDOWN GUARD 行）
 bash tools/online-health.sh            # 线上健康巡检：/VERSION、/、主 JS、CSS、/api/health；输出 ONLINE HEALTH 行，任一 fail exit 1
+bash tools/online-latency.sh           # 箱内拆延迟：5 项各 3 次，DNS/TCP/TLS/TTFB/total + localhost 对照；输出 ONLINE LATENCY 行
 bash tools/test_heartbeat_stats.sh    # 心跳写入统计工具的离线测试（3 个情形；纯日志解析）
 bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试（9 个情形；不碰线上配置）
 ```
@@ -172,6 +173,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.37（2026-12-06 00:35 CST 完成，线上延迟拆解）**：新增 `tools/online-latency.sh`，对 `/VERSION`、`/`、主 JS、CSS、`/api/health` 各采样 3 次，拆 DNS/TCP/TLS/TTFB/total，并用 `127.0.0.1:8090` 同服务对照。箱内实测：DNS `17.6ms`、TCP `0.2ms`、TLS `187.9ms`、TTFB `205.4ms`、total `444.9ms`、local `0.6ms`；localhost 5 项均 `0.5–1.3ms`，说明应用本身不慢，瓶颈在公网边缘路径（TLS+TTFB 占约 88%），不是盒子 CPU/应用。产品版本保持 `3.5.34`（仅诊断工具）。
 
 **v3.5.36（2026-12-06 00:15 CST 完成，线上健康巡检）**：新增 `tools/online-health.sh`，检查公网 `/VERSION`、`/`、主 JS、CSS、`/api/health` 五项；逐项输出状态码、耗时、字节数，任一非 200、空响应或超时 exit 1；末行 `ONLINE HEALTH | version <v> | checks <n>/5 | p95 <ms> | fail <n>`。实测线上 `5/5`，p95 `1697ms`；把 URL 改成不存在路径后 `0/5`、exit 1。产品版本保持 `3.5.34`（仅巡检工具）。
 
