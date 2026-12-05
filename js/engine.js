@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.32：部署前/后探针改为预热 2 次丢弃 + 连测 3 次取中位，
+            SUMMARY 附 3 个样本；新增绝对门槛 after>800ms 的
+            WARN: TTFB 过高，与相对门槛并存。
    v3.5.31：部署前后各跑一次 box-probe.sh --once（首页 TTFB 与 /VERSION），
             在 DEPLOY SUMMARY 追加 PROBE 字段；after > before×1.5 时打印
             WARN: TTFB 劣化，失败只记录不阻断部署。
@@ -461,10 +464,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.31";
+  const GAME_VERSION = "3.5.32";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.32", note: "部署前后探针改为预热 2 次丢弃 + 连测 3 次取中位，SUMMARY 附 3 个样本；after 中位>800ms 打印 WARN: TTFB 过高，相对门槛保留" },
     { ver: "3.5.31", note: "部署前后各跑一次 box-probe.sh --once（首页 TTFB 与 /VERSION）；SUMMARY 追加 PROBE 字段，after > before×1.5 打印 WARN: TTFB 劣化" },
     { ver: "3.5.30", note: "DEPLOY STATS 末尾输出 LASTFAIL；连续失败 ALERT 后追加同一 LASTFAIL 行；无失败现场时输出 none" },
     { ver: "3.5.29", note: "部署 FAIL/TIMEOUT 时抓本次日志尾部 40 行到 logs/deploy-fail-<分钟>.log；同分钟单份、最多保留 20 份" },

@@ -41,7 +41,9 @@ echo "curl $*" >> "$FAKE/calls"
 # --once 的 TTFB 探针：测试用固定值；degrade_ttfb 让同步后变慢。
 if [[ "$*" == *"time_starttransfer"* ]]; then
   if [[ "$*" == *"once=1"* ]]; then
-    if [ -f "$FAKE/ttfb_slow" ]; then printf '0.300'; else printf '0.100'; fi
+    if [ -f "$FAKE/ttfb_high" ]; then printf '1.000'
+    elif [ -f "$FAKE/ttfb_slow" ]; then printf '0.300'
+    else printf '0.100'; fi
   else
     printf '200'
   fi
@@ -90,6 +92,7 @@ cat > "$W/bin/rsync" << SH
 # 情形 18 用它模拟慢同步；--dry-run 是核对，不应被拖慢
 if [ -f "$FAKE/slow_rsync" ] && [[ " \$* " != *"--dry-run"* ]]; then sleep 3; fi
 if [ -f "$FAKE/degrade_ttfb" ] && [[ " \$* " != *"--dry-run"* ]]; then touch "$FAKE/ttfb_slow"; fi
+if [ -f "$FAKE/degrade_ttfb_high" ] && [[ " \$* " != *"--dry-run"* ]]; then touch "$FAKE/ttfb_high"; fi
 if [ -f "$FAKE/partial" ] && [[ " \$* " != *"--dry-run"* ]]; then set -- "\$@" --exclude=js/a.js; fi
 exec $REAL_RSYNC "\$@"
 SH
@@ -679,10 +682,21 @@ C16=$($G rev-parse HEAD)
 rm -f "$FAKE/ttfb_slow"
 touch "$FAKE/degrade_ttfb"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
-has "日志：PROBE 前后值" "PROBE: before 100.0ms / after 300.0ms / delta +200.0%" "$LOG"
+has "日志：PROBE 前后中位与样本" "PROBE: before 100.0ms (100.0/100.0/100.0) / after 300.0ms (300.0/300.0/300.0) / delta +200.0%" "$LOG"
 has "日志：PROBE 汇总版本" "DEPLOY SUMMARY | version 3.5.31" "$LOG"
 has "日志：TTFB 劣化告警" "WARN: TTFB 劣化" "$LOG"
 rm -f "$FAKE/degrade_ttfb" "$FAKE/ttfb_slow"
+
+echo "情形 22：部署后 TTFB 人为 +900ms——绝对门槛触发 WARN: TTFB 过高"
+echo "3.5.32" > VERSION
+commit_and_push "C17 TTFB 过高"
+C17=$($G rev-parse HEAD)
+rm -f "$FAKE/ttfb_high" "$FAKE/ttfb_slow"
+touch "$FAKE/degrade_ttfb_high"; : > "$FAKE/calls"
+run; check "退出码" "$(cat "$W/exit")" "0"
+has "日志：PROBE 过高中位" "PROBE: before 100.0ms (100.0/100.0/100.0) / after 1000.0ms (1000.0/1000.0/1000.0) / delta +900.0%" "$LOG"
+has "日志：TTFB 过高告警" "WARN: TTFB 过高" "$LOG"
+rm -f "$FAKE/degrade_ttfb_high" "$FAKE/ttfb_high"
 
 echo
 echo "===== 部署日志全文 ====="

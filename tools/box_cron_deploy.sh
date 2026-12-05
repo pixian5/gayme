@@ -185,26 +185,28 @@ save_deploy_failure_log() {
   return 0
 }
 
-# 部署前后轻量探针：只取 box-probe.sh --once 的 TTFB；失败只返回 ERR，不阻断部署。
-probe_once_ms() {
-  local out ttfb
+# 部署前后轻量探针：取 box-probe.sh --once 的中位 TTFB 与 3 个样本；失败只返回 ERR，不阻断部署。
+probe_once_values() {
+  local out values
   if [ ! -f "$REPO/tools/box-probe.sh" ]; then
-    printf 'ERR\n'
+    printf 'ERR|ERR\n'
     return 0
   fi
   out=$(BASE_URL="$PUBLIC_URL" bash "$REPO/tools/box-probe.sh" --once 2>/dev/null) || true
-  ttfb=$(printf '%s\n' "$out" | awk '
+  values=$(printf '%s\n' "$out" | awk '
     /^PROBE_ONCE / {
+      ms = "ERR"; samples = "ERR"
       for (i = 2; i <= NF; i++) {
         split($i, a, "=")
-        if (a[1] == "ttfb_ms") { print a[2]; exit }
+        if (a[1] == "ttfb_ms") ms = a[2]
+        if (a[1] == "ttfb_samples_ms") samples = a[2]
       }
+      print ms "|" samples
+      exit
     }
   ')
-  case "$ttfb" in
-    ''|*[!0-9.]*) ttfb="ERR" ;;
-  esac
-  printf '%s\n' "$ttfb"
+  [ -n "$values" ] || values="ERR|ERR"
+  printf '%s\n' "$values"
 }
 
 # 把毫秒值格式化成 SUMMARY 展示值；ERR/空值统一 N/A。
@@ -215,15 +217,26 @@ probe_display_ms() {
   esac
 }
 
+# 把 3 个样本格式化成 SUMMARY 括号里的 s1/s2/s3；ERR/空值统一 N/A。
+probe_display_samples() {
+  case "${1:-}" in
+    ''|*[!0-9.,]*) printf 'N/A\n' ;;
+    *) printf '%s\n' "$1" | tr ',' '/' ;;
+  esac
+}
+
 # 退出时统一打印部署汇总；正常、失败、超时、跳过都只有这一行。
 deploy_summary() {
   local rc="$1" elapsed version selfcheck result line streak history_ok=0 lastfail
-  local probe_before probe_after probe_delta probe_warn=0
+  local probe_before probe_after probe_delta probe_before_samples probe_after_samples
+  local probe_warn_rel=0 probe_warn_high=0
   # 部署成功、失败、回滚都会走到 EXIT；有 before 时补一次 after，
   # 测的是当前线上（成功时新版本，失败时已回滚的版本）。
   if [ -n "${PROBE_BEFORE_MS:-}" ] && [ -z "${PROBE_AFTER_MS:-}" ]; then
-    PROBE_AFTER_MS=$(probe_once_ms)
-    log "box-probe once after: ${PROBE_AFTER_MS}ms"
+    probe_after_values=$(probe_once_values)
+    PROBE_AFTER_MS=${probe_after_values%%|*}
+    PROBE_AFTER_SAMPLES=${probe_after_values#*|}
+    log "box-probe once after: ${PROBE_AFTER_MS}ms (${PROBE_AFTER_SAMPLES})"
   fi
   elapsed=$(( $(date +%s) - DEPLOY_START ))
   [ "$elapsed" -ge 0 ] || elapsed=0
@@ -238,20 +251,31 @@ deploy_summary() {
   fi
   probe_before=$(probe_display_ms "${PROBE_BEFORE_MS:-}")
   probe_after=$(probe_display_ms "${PROBE_AFTER_MS:-}")
+  probe_before_samples=$(probe_display_samples "${PROBE_BEFORE_SAMPLES:-}")
+  probe_after_samples=$(probe_display_samples "${PROBE_AFTER_SAMPLES:-}")
   probe_delta="N/A"
   if [ "$probe_before" != "N/A" ] && [ "$probe_after" != "N/A" ]; then
     probe_delta=$(awk -v b="$probe_before" -v a="$probe_after" \
       'BEGIN { if (b + 0 > 0) printf "%+.1f%%", (a - b) / b * 100; else print "N/A" }')
     if awk -v b="$probe_before" -v a="$probe_after" 'BEGIN { exit !(a + 0 > b * 1.5) }'; then
-      probe_warn=1
+      probe_warn_rel=1
     fi
   fi
-  line="DEPLOY SUMMARY | version $version | selfcheck $selfcheck | elapsed ${elapsed}s | result $result | PROBE: before ${probe_before}ms / after ${probe_after}ms / delta ${probe_delta}"
+  # 绝对门槛独立于相对门槛：after 中位超过 800ms 即告警，避免冷/热偏差漏报。
+  if [ "$probe_after" != "N/A" ] && \
+     awk -v a="$probe_after" 'BEGIN { exit !(a + 0 > 800) }'; then
+    probe_warn_high=1
+  fi
+  line="DEPLOY SUMMARY | version $version | selfcheck $selfcheck | elapsed ${elapsed}s | result $result | PROBE: before ${probe_before}ms (${probe_before_samples}) / after ${probe_after}ms (${probe_after_samples}) / delta ${probe_delta}"
   printf '%s\n' "$line"
   log "$line"
-  if [ "$probe_warn" -eq 1 ]; then
+  if [ "$probe_warn_rel" -eq 1 ]; then
     printf 'WARN: TTFB 劣化\n'
     log "WARN: TTFB 劣化"
+  fi
+  if [ "$probe_warn_high" -eq 1 ]; then
+    printf 'WARN: TTFB 过高\n'
+    log "WARN: TTFB 过高"
   fi
   if record_deploy_history "$version" "$selfcheck" "$elapsed" "$result"; then
     history_ok=1
@@ -917,8 +941,10 @@ git reset -q --hard "$CUR"
 
 # 部署前轻量探针：此时站点还是旧版本，仓库已切到新提交（探针脚本用新版本）。
 phase probe-before "部署前 TTFB/VERSION 探针"
-PROBE_BEFORE_MS=$(probe_once_ms)
-log "box-probe once before: ${PROBE_BEFORE_MS}ms"
+probe_before_values=$(probe_once_values)
+PROBE_BEFORE_MS=${probe_before_values%%|*}
+PROBE_BEFORE_SAMPLES=${probe_before_values#*|}
+log "box-probe once before: ${PROBE_BEFORE_MS}ms (${PROBE_BEFORE_SAMPLES})"
 
 # v3.4.55：动线上文件之前先备份数据库（新版本可能带表结构迁移）；备份失败则本次不部署
 phase backup "检查部署前备份"
@@ -1001,8 +1027,10 @@ if ! selfcheck; then
 fi
 
 phase probe-after "部署后 TTFB/VERSION 探针"
-PROBE_AFTER_MS=$(probe_once_ms)
-log "box-probe once after: ${PROBE_AFTER_MS}ms"
+probe_after_values=$(probe_once_values)
+PROBE_AFTER_MS=${probe_after_values%%|*}
+PROBE_AFTER_SAMPLES=${probe_after_values#*|}
+log "box-probe once after: ${PROBE_AFTER_MS}ms (${PROBE_AFTER_SAMPLES})"
 
 phase done "部署完成"
 DEPLOY_RESULT="OK"

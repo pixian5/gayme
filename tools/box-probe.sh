@@ -13,7 +13,7 @@
 #   BASE_URL=https://example.com SAMPLES=7 bash tools/box-probe.sh
 #   bash tools/box-probe.sh https://example.com
 #   bash tools/box-probe.sh --history    # 读最近 20 条趋势，不追加新记录
-#   bash tools/box-probe.sh --once       # 只测一次 TTFB 与 /VERSION
+#   bash tools/box-probe.sh --once       # 预热 2 次丢弃 + 连测 3 次 TTFB 取中位，并读 /VERSION
 #
 # 注意：拿不到的值一律输出 N/A 或 ERR，不补数、不猜测。
 
@@ -27,16 +27,51 @@ HISTORY_FILE="${PROBE_HISTORY_FILE:-$ROOT_DIR/logs/probe-history.tsv}"
 if [ "${1:-}" = "--once" ]; then
   once_base="${BASE_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
   once_base="${once_base%/}"
-  once_sec=$(curl -sS --connect-timeout 5 --max-time 20 -o /dev/null \
-    -w '%{time_starttransfer}' "$once_base/?once=1" 2>/dev/null) || once_sec=""
-  case "$once_sec" in
-    ''|*[!0-9.]*) once_ms="ERR" ;;
-    *) once_ms=$(awk -v v="$once_sec" 'BEGIN { printf "%.1f", v * 1000 }') ;;
-  esac
+  once_url="$once_base/?once=1"
+  # 单次请求 TTFB；输出毫秒，失败返回非 0。
+  once_fetch_ms() {
+    local sec
+    sec=$(curl -sS --connect-timeout 5 --max-time 20 -o /dev/null \
+      -w '%{time_starttransfer}' "$once_url" 2>/dev/null) || return 1
+    case "$sec" in
+      ''|*[!0-9.]*) return 1 ;;
+    esac
+    awk -v v="$sec" 'BEGIN { printf "%.1f", v * 1000 }'
+  }
+  # 前两次只负责把连接/边缘缓存打热，结果丢弃；后三次才是样本。
+  i=0
+  while [ "$i" -lt 2 ]; do
+    once_fetch_ms >/dev/null 2>&1 || true
+    i=$((i + 1))
+  done
+  once_samples=""
+  once_ok=1
+  i=0
+  while [ "$i" -lt 3 ]; do
+    sample=$(once_fetch_ms) || { once_ok=0; break; }
+    once_samples="${once_samples:+$once_samples,}$sample"
+    i=$((i + 1))
+  done
+  if [ "$once_ok" -eq 1 ]; then
+    once_ms=$(awk -v s="$once_samples" 'BEGIN {
+      n = split(s, a, ",")
+      if (n != 3) { print "ERR"; exit }
+      for (i = 2; i <= n; i++) {
+        v = a[i]; j = i - 1
+        while (j >= 1 && a[j] > v) { a[j + 1] = a[j]; j-- }
+        a[j + 1] = v
+      }
+      printf "%.1f", a[2]
+    }')
+  else
+    once_ms="ERR"
+    once_samples="ERR"
+  fi
   once_version=$(curl -fsS --connect-timeout 5 --max-time 8 \
     "$once_base/VERSION" 2>/dev/null | tr -d '\r\n') || once_version=""
   [ -n "$once_version" ] || once_version="ERR"
-  printf 'PROBE_ONCE ttfb_ms=%s version=%s\n' "$once_ms" "$once_version"
+  printf 'PROBE_ONCE ttfb_ms=%s ttfb_samples_ms=%s version=%s\n' \
+    "$once_ms" "$once_samples" "$once_version"
   [ "$once_ms" != "ERR" ] && [ "$once_version" != "ERR" ]
   exit $?
 fi
