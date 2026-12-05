@@ -74,6 +74,7 @@ npm run test:cloud          # 云存档数据安全浏览器 e2e（7 项：空�
 bash tools/test_box_cron_deploy.sh   # 盒子部署脚本的离线流程测试（25 个情形 0–24；不碰线上文件；需要 git / rsync / python3）
 bash tools/test-auto-rollback.sh      # 自动回滚三负例回归（result / exit code / failed.sha；输出 ROLLBACK TEST n/3）
 bash tools/test_cooldown_guard.sh      # 部署冷却守卫三例（409 跳过 / 正常部署 / 超时失败；输出 COOLDOWN GUARD 行）
+bash tools/online-health.sh            # 线上健康巡检：/VERSION、/、主 JS、CSS、/api/health；输出 ONLINE HEALTH 行，任一 fail exit 1
 bash tools/test_heartbeat_stats.sh    # 心跳写入统计工具的离线测试（3 个情形；纯日志解析）
 bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试（9 个情形；不碰线上配置）
 ```
@@ -171,6 +172,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.36（2026-12-06 00:15 CST 完成，线上健康巡检）**：新增 `tools/online-health.sh`，检查公网 `/VERSION`、`/`、主 JS、CSS、`/api/health` 五项；逐项输出状态码、耗时、字节数，任一非 200、空响应或超时 exit 1；末行 `ONLINE HEALTH | version <v> | checks <n>/5 | p95 <ms> | fail <n>`。实测线上 `5/5`，p95 `1697ms`；把 URL 改成不存在路径后 `0/5`、exit 1。产品版本保持 `3.5.34`（仅巡检工具）。
 
 **v3.5.35（2026-12-05 23:55 CST 完成，部署冷却守卫）**：`tools/box_cron_deploy.sh` 部署前探测公网 `/VERSION`，识别 HTTP 409 或 `machine_cooldown/retryAfter` 后只写 `COOLDOWN until <ts>`，本轮 exit 0 跳过，不重试、不告警、不回滚、不写 `failed.sha`；selfcheck 首页/主 JS/CSS 与运行巡检命中 409 也走同一出口，避免冷却被误判成新版本故障。curl 预检超时仍 exit 1，不伪装成冷却。新增 `tools/test_cooldown_guard.sh` 三例（409 跳过 / 正常部署 / 超时失败），输出 `COOLDOWN GUARD | 409 skip ok | normal ok | timeout ok`；专项报告：[部署冷却守卫](docs/20261205-2355-部署冷却守卫-v3.5.35-Doubao.md)。产品版本保持 `3.5.34`（仅部署工具改动）。
 
