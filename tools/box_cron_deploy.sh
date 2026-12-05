@@ -13,6 +13,7 @@
 #       → 网页 / 账号服务 / 账号开关 / 站点文件完整性 健康检查
 #       → 公网首页 selfcheck（HTTP 200 + 页面版本等于线上 VERSION，失败 exit 1）
 #       → selfcheck 结果写入 logs/selfcheck-history.tsv；--selfcheck-history 可查看最近 10 条
+#       → 部署汇总写入 logs/deploy-history.tsv；连续 3 次 FAIL/TIMEOUT 打印 ALERT（不阻断）
 #       → 失败则整体回滚并记住该提交（不再反复重试）；拉取/备份/回滚/自更新失败都会推送 Bark
 #          （同一故障只推一次，见 alert_once）
 #       → 刷新备份计划任务 → 部署脚本自更新（仓库里的版本与本文件不同时，下次运行起用新版）
@@ -48,6 +49,7 @@ LOCK_STUCK_SECONDS="${SAKURA_LOCK_STUCK_SECONDS:-600}"   # 超过 10 分钟视�
 SELF=/root/sakura-deploy.sh          # 本脚本在盒子上的安装位置（自更新的目标）
 PUBLIC_URL="${SAKURA_PUBLIC_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
 SELFCHECK_HISTORY="${SELFCHECK_HISTORY_FILE:-$REPO/logs/selfcheck-history.tsv}"
+DEPLOY_HISTORY="${DEPLOY_HISTORY_FILE:-$REPO/logs/deploy-history.tsv}"
 CURL_CONNECT_TIMEOUT="${SAKURA_CURL_CONNECT_TIMEOUT:-5}"
 SELFCHECK_MAX_TIME="${SAKURA_SELFCHECK_MAX_TIME:-20}"
 GIT_FETCH_TIMEOUT="${SAKURA_GIT_FETCH_TIMEOUT:-90}"
@@ -86,9 +88,45 @@ run_with_timeout() {
   fi
 }
 
+# 部署历史：每次汇总追加一行；写入失败只记日志，不影响部署退出码。
+record_deploy_history() {
+  local version="$1" selfcheck="$2" elapsed="$3" result="$4" dir
+  dir="${DEPLOY_HISTORY%/*}"
+  [ "$dir" = "$DEPLOY_HISTORY" ] && dir="."
+  if ! mkdir -p "$dir" 2>/dev/null; then
+    log "deploy-history: 无法创建目录 $dir"
+    return 1
+  fi
+  if [ ! -s "$DEPLOY_HISTORY" ]; then
+    printf 'time\tversion\tselfcheck\telapsed\tresult\n' >> "$DEPLOY_HISTORY" 2>/dev/null \
+      || { log "deploy-history: 无法写入表头 $DEPLOY_HISTORY"; return 1; }
+  fi
+  printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" "$version" "$selfcheck" "$elapsed" "$result" \
+    >> "$DEPLOY_HISTORY" 2>/dev/null \
+    || { log "deploy-history: 无法追加 $DEPLOY_HISTORY"; return 1; }
+  return 0
+}
+
+# 统计 history 末尾连续 FAIL/TIMEOUT 次数；SKIP 不是失败，遇到即归零。
+deploy_failure_streak() {
+  [ -s "$DEPLOY_HISTORY" ] || { echo 0; return 0; }
+  awk -F '\t' '
+    NR == 1 && $1 == "time" { next }
+    NF >= 5 { result[++n] = $5 }
+    END {
+      count = 0
+      for (i = n; i >= 1; i--) {
+        if (result[i] == "FAIL" || result[i] == "TIMEOUT") count++
+        else break
+      }
+      print count
+    }
+  ' "$DEPLOY_HISTORY"
+}
+
 # 退出时统一打印部署汇总；正常、失败、超时、跳过都只有这一行。
 deploy_summary() {
-  local rc="$1" elapsed version selfcheck result line
+  local rc="$1" elapsed version selfcheck result line streak
   elapsed=$(( $(date +%s) - DEPLOY_START ))
   [ "$elapsed" -ge 0 ] || elapsed=0
   version="${VER:-}"
@@ -103,6 +141,13 @@ deploy_summary() {
   line="DEPLOY SUMMARY | version $version | selfcheck $selfcheck | elapsed ${elapsed}s | result $result"
   printf '%s\n' "$line"
   log "$line"
+  if record_deploy_history "$version" "$selfcheck" "$elapsed" "$result"; then
+    streak=$(deploy_failure_streak)
+    if [ "$streak" -ge 3 ]; then
+      printf 'ALERT: 连续失败 %s 次\n' "$streak"
+      log "ALERT: 连续失败 ${streak} 次"
+    fi
+  fi
 }
 
 # 部署后探针：只记录结果，不改变本次部署的退出码。

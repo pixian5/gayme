@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.27：部署汇总写入 logs/deploy-history.tsv（时间、版本、selfcheck、elapsed、result），
+            连续 3 次 FAIL/TIMEOUT 额外打印 ALERT；SKIP 不计入失败。
    v3.5.26：部署结束统一打印 DEPLOY SUMMARY（version / selfcheck / elapsed / result），
             正常、失败、超时、跳过都只留一行汇总。
    v3.5.25：部署网络步骤防卡死：curl 连接/总超时、git fetch 超时、Git SSH 保活；
@@ -450,10 +452,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.26";
+  const GAME_VERSION = "3.5.27";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.27", note: "部署汇总写入 logs/deploy-history.tsv（时间、版本、selfcheck、elapsed、result），连续 3 次 FAIL/TIMEOUT 额外打印 ALERT；SKIP 不计入失败" },
     { ver: "3.5.26", note: "部署结束统一打印 DEPLOY SUMMARY（version / selfcheck / elapsed / result），正常、失败、超时、跳过都只留一行汇总" },
     { ver: "3.5.25", note: "部署网络步骤防卡死：curl 连接/总超时、git fetch 超时、Git SSH 保活；超时打印 DEPLOY TIMEOUT: <步骤> 并 exit 1" },
     { ver: "3.5.24", note: "部署 selfcheck 每次写入 logs/selfcheck-history.tsv（时间、HTTP、页面版本、期望版本、结果），--selfcheck-history 输出最近 10 条摘要" },
