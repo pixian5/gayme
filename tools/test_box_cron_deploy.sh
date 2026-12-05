@@ -104,6 +104,7 @@ echo "export const a = 1;" > server/a.mjs
 echo "console.log('账号服务入口');" > server/index.mjs
 cp "$HERE/patch_account_flag.py" tools/
 cp "$HERE/box_cron_deploy.sh" tools/
+cp "$HERE/box-probe.sh" tools/
 # 仓库里的非运行文件：绝不进站点根
 mkdir -p dist/itch scripts .github/workflows
 echo "截图" > dist/itch/cover.png
@@ -217,6 +218,8 @@ has "server/ 有变化所以重启账号容器" "^docker restart sakura-account"
 check "重启标记" "$(yesno '[ -f "$FAKE/restarted" ]')" "有"
 has "日志：部署成功" "部署成功 ${C1:0:7}→${C2:0:7} v3.4.55" "$LOG"
 has "部署后调用了发版自检（带站点地址）" "verify http://site.test" "$FAKE/calls"
+has "部署后自动跑探针（失败只记录、不阻断）" "box-probe: exit 1（仅记录，不影响部署）" "$LOG"
+has "日志：探针原文已写入" "PROBE_WARN ttfb" "$LOG"
 has "日志：发版自检通过" "发版自检通过：通过 20 项，失败 0 项" "$LOG"
 check "自检通过不发 Bark 告警" "$(yesno 'grep -q bark "$FAKE/calls"')" "无"
 check "失败记录已清除" "$(yesno '[ -f "$W/state/failed.sha" ]')" "无"

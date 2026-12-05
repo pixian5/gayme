@@ -50,6 +50,26 @@ EX="--exclude .git --exclude .DS_Store --exclude .github --exclude .githooks --e
 
 log() { echo "$(date '+%F %T') $*" >> "$LOG"; }
 
+# 部署后探针：只记录结果，不改变本次部署的退出码。
+# 探针自身失败（PROBE_WARN / curl 不可用 / 脚本缺失）都必须继续往下走。
+run_box_probe() {
+  local out rc=0
+  if [ ! -f "$REPO/tools/box-probe.sh" ]; then
+    log "box-probe: 脚本不存在，跳过"
+    return 0
+  fi
+  out=$(BASE_URL="$PUBLIC_URL" bash "$REPO/tools/box-probe.sh" 2>&1) || rc=$?
+  log "box-probe: exit ${rc}（仅记录，不影响部署）"
+  if [ -n "$out" ]; then
+    while IFS= read -r line; do
+      log "box-probe| $line"
+    done <<< "$out"
+  else
+    log "box-probe| (无输出)"
+  fi
+  return 0
+}
+
 # 阶段进度（v3.4.69，v3.4.70 扩为四列）：值写成「本轮锁开始时间 阶段开始时间 阶段名 具体命令」。
 # 带锁开始时间是为了让超时告警能确认这条进度属于当前持锁实例，不会误读上一轮残留的阶段。
 # 具体命令是给人看的短描述（不是 shell 原文），卡住时能直接指出是哪一步；
@@ -545,6 +565,8 @@ VER=$(cat "$WEB/VERSION" 2>/dev/null)
 if RESULT=$(health_check) && [ -n "$VER" ]; then
   rm -f "$FAILED_SHA" "$INCOMPLETE"
   log "部署成功 ${PREV:0:7}→${CUR:0:7} v$VER"
+  # 部署后探针：TTFB / content-encoding / CDN 只记录，失败不阻断本次部署。
+  run_box_probe
   # 站点与账号已经可用；公网自检再核一遍（失败只告警，不影响本次部署结果）
   public_verify || true
 else
