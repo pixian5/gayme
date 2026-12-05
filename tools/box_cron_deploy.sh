@@ -12,6 +12,7 @@
 # 流程：GitCode 拉取 → 部署前备份数据库 → 同步站点（并打开账号功能开关）→ 同步账号服务（代码有变才重启）
 #       → 网页 / 账号服务 / 账号开关 / 站点文件完整性 健康检查
 #       → 公网首页 selfcheck（HTTP 200 + 页面版本等于线上 VERSION，失败 exit 1）
+#       → selfcheck 结果写入 logs/selfcheck-history.tsv；--selfcheck-history 可查看最近 10 条
 #       → 失败则整体回滚并记住该提交（不再反复重试）；拉取/备份/回滚/自更新失败都会推送 Bark
 #          （同一故障只推一次，见 alert_once）
 #       → 刷新备份计划任务 → 部署脚本自更新（仓库里的版本与本文件不同时，下次运行起用新版）
@@ -43,6 +44,7 @@ case "$HEARTBEAT_SECONDS" in ''|*[!0-9]*|0) HEARTBEAT_SECONDS=5 ;; esac
 LOCK_STUCK_SECONDS="${SAKURA_LOCK_STUCK_SECONDS:-600}"   # 超过 10 分钟视为疑似卡死
 SELF=/root/sakura-deploy.sh          # 本脚本在盒子上的安装位置（自更新的目标）
 PUBLIC_URL="${SAKURA_PUBLIC_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
+SELFCHECK_HISTORY="${SELFCHECK_HISTORY_FILE:-$REPO/logs/selfcheck-history.tsv}"
 BARK_FILE="${SAKURA_BARK_FILE:-/root/.sakura-bark}"   # 一行推送地址（Bark）；没有就只写日志
 # 站点根只放运行文件：server/ 源码、开发资料、构建产物、仓库配置一律不进公开目录。
 # 配合 --delete-excluded：线上站点根里已有的这些文件会在下次部署时被清掉。
@@ -71,6 +73,50 @@ run_box_probe() {
   return 0
 }
 
+# selfcheck 历史（v3.5.24）：每次公网自检追加一行，字段固定为
+# time / http / page_version / expected / result；写入失败只记日志，不改变自检结果。
+record_selfcheck() {
+  local http="$1" page="$2" expected="$3" result="$4" dir
+  dir="${SELFCHECK_HISTORY%/*}"
+  [ "$dir" = "$SELFCHECK_HISTORY" ] && dir="."
+  if ! mkdir -p "$dir" 2>/dev/null; then
+    log "selfcheck-history: 无法创建目录 $dir"
+    return 0
+  fi
+  if [ ! -s "$SELFCHECK_HISTORY" ]; then
+    printf 'time\thttp\tpage_version\texpected\tresult\n' >> "$SELFCHECK_HISTORY" 2>/dev/null \
+      || log "selfcheck-history: 无法写入表头 $SELFCHECK_HISTORY"
+  fi
+  printf '%s\t%s\t%s\t%s\t%s\n' "$(date '+%F %T')" "$http" "$page" "$expected" "$result" \
+    >> "$SELFCHECK_HISTORY" 2>/dev/null \
+    || log "selfcheck-history: 无法追加 $SELFCHECK_HISTORY"
+  return 0
+}
+
+# 只读展示最近 10 条 selfcheck 历史；文件缺失/无有效记录时返回 1。
+show_selfcheck_history() {
+  local tmp n ok fail
+  if [ ! -s "$SELFCHECK_HISTORY" ]; then
+    printf 'SELFCHECK_HISTORY_ERROR: 历史文件不存在或为空: %s\n' "$SELFCHECK_HISTORY" >&2
+    return 1
+  fi
+  tmp=$(mktemp "${TMPDIR:-/tmp}/sakura-selfcheck-history.XXXXXX") || return 1
+  awk -F '\t' 'NR == 1 && $1 == "time" { next } NF >= 5 { print }' "$SELFCHECK_HISTORY" \
+    | tail -n 10 > "$tmp"
+  n=$(wc -l < "$tmp" | tr -d ' ')
+  if [ "$n" -eq 0 ]; then
+    rm -f "$tmp"
+    printf 'SELFCHECK_HISTORY_ERROR: 没有有效记录: %s\n' "$SELFCHECK_HISTORY" >&2
+    return 1
+  fi
+  ok=$(awk -F '\t' '$5 == "OK" { n++ } END { print n + 0 }' "$tmp")
+  fail=$((n - ok))
+  printf 'SELFCHECK_HISTORY samples=%s ok=%s fail=%s\n' "$n" "$ok" "$fail"
+  awk -F '\t' '{ printf "%s http=%s page_version=%s expected=%s result=%s\n", $1, $2, $3, $4, $5 }' "$tmp"
+  rm -f "$tmp"
+  return 0
+}
+
 # 部署后最小自检（v3.5.21）：只拉一次公网首页，校验 HTTP 200 与页面版本。
 # 失败只返回 1，由调用方决定退出；不回滚（公网/CDN/缓存问题回滚代码无效）。
 selfcheck() {
@@ -79,6 +125,7 @@ selfcheck() {
     msg="SELFCHECK FAIL http=N/A page_version=N/A expected=${VER:-N/A}"
     printf '%s\n' "$msg"
     log "$msg"
+    record_selfcheck "N/A" "N/A" "${VER:-N/A}" "FAIL"
     return 1
   }
   code=$(curl -sS --max-time 20 -o "$tmp" -w '%{http_code}' "$PUBLIC_URL/" 2>/dev/null) || code="${code:-000}"
@@ -89,12 +136,14 @@ selfcheck() {
     msg="SELFCHECK FAIL http=$code page_version=${page_ver:-N/A} expected=$expected"
     printf '%s\n' "$msg"
     log "$msg"
+    record_selfcheck "$code" "${page_ver:-N/A}" "$expected" "FAIL"
     rm -f "$tmp"
     return 1
   fi
   msg="SELFCHECK OK v$expected"
   printf '%s\n' "$msg"
   log "$msg"
+  record_selfcheck "$code" "$page_ver" "$expected" "OK"
   rm -f "$tmp"
   return 0
 }
@@ -511,6 +560,11 @@ public_verify() {
   log "发版自检通过：$(printf '%s\n' "$out" | grep '通过 [0-9]* 项' | tail -1)"
   return 0
 }
+
+if [ "${1:-}" = "--selfcheck-history" ]; then
+  show_selfcheck_history
+  exit $?
+fi
 
 mkdir -p "$STATE_DIR"
 # 并发锁：cron 每 3 分钟拉起一次，而「拉取 + 备份 + 同步 + 重启 + 自检」可能超过 3 分钟。

@@ -95,6 +95,7 @@ touch "$FAKE/container" "$FAKE/api_ok" "$FAKE/web_ok"
 export SAKURA_PUBLIC_URL="http://site.test"
 export SAKURA_BARK_FILE="$W/bark"
 export PROBE_HISTORY_FILE="$W/logdir/probe-history.tsv"
+export SELFCHECK_HISTORY_FILE="$W/logdir/selfcheck-history.tsv"
 echo "http://bark.test/push" > "$SAKURA_BARK_FILE"
 
 # ---------- 模拟仓库：origin.git 扮演 GitCode；work 是开发者目录；repo 是盒子上的部署克隆 ----------
@@ -239,6 +240,11 @@ has "日志：探针原文已写入" "PROBE_WARN ttfb" "$LOG"
 has "日志：发版自检通过" "发版自检通过：通过 20 项，失败 0 项" "$LOG"
 has "日志：部署后公网 selfcheck 通过" "SELFCHECK OK v3.4.55" "$LOG"
 hasnot "日志：selfcheck 未误报失败" "SELFCHECK FAIL" "$LOG"
+has "selfcheck 历史表头" "time	http	page_version	expected	result" "$SELFCHECK_HISTORY_FILE"
+has "selfcheck 历史记录" "3.4.55	3.4.55	OK" "$SELFCHECK_HISTORY_FILE"
+check "selfcheck 历史最近 10 条读取" \
+  "$(SELFCHECK_HISTORY_FILE="$SELFCHECK_HISTORY_FILE" bash "$W/repo/tools/box_cron_deploy.sh" --selfcheck-history | head -n1)" \
+  "SELFCHECK_HISTORY samples=1 ok=1 fail=0"
 check "自检通过不发 Bark 告警" "$(yesno 'grep -q bark "$FAKE/calls"')" "无"
 check "失败记录已清除" "$(yesno '[ -f "$W/state/failed.sha" ]')" "无"
 check "站点根文件清单（不出现 tools / server / tests）" "$(ls "$W/web" | tr '\n' ' ')" "VERSION index.html js "
