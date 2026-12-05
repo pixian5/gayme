@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.15：部署重启门禁线上实测——冷却结束后只读核验 /VERSION 与 /api/health；
+            确认盒子安装脚本已自更新含 should-restart 观测行，日志检查正则收紧为真实时间戳前缀。
    v3.5.14：标题页在 boot-title DOM 执行后立即显示（body.booting 解除），
             title.bundle 改用 requestIdleCallback 预热；engine.bundle 仍由标题壳
             load+900ms 或首次点击加载，首屏不再解析完整引擎。
@@ -426,10 +428,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.14";
+  const GAME_VERSION = "3.5.15";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.15", note: "部署重启门禁线上实测：冷却结束后 /VERSION 与 /api/health 恢复 200；确认盒子安装脚本已自更新含 should-restart 观测行，box-log-check 正则收紧为真实时间戳前缀" },
     { ver: "3.5.14", note: "标题页 DOM 就绪即显示，title.bundle 改 requestIdleCallback 预热；取消标题页等待 load+900ms，interactive 目标 <1000ms，标题/继续/9 入口行为不变" },
     { ver: "3.5.13", note: "首屏压缩点 #2 续：boot-title 只绑按钮/占位，title.bundle 在首屏后 load+900ms 加载，engine.bundle 再由标题壳预热或首次点击加载；title-screen 首帧隐藏，标题/继续/9 入口行为不变" },
     { ver: "3.5.12", note: "启动脚本拆分（#2）：完整存档系统、生命周期与媒体缓存移入 post.bundle，主包只留标题门面；首屏同步解析缩小，标题/继续/9 入口行为不变" },

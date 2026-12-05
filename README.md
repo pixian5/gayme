@@ -117,6 +117,11 @@ GitHub 上的分支：`main`（开发主线）+ `gh-pages`（只放跳转页，�
 
 盒子侧验证：`bash tools/box-log-check.sh <部署日志>`。
 
+**12:12 之后待验（2026-12-05）结果**：
+- 公网 `/VERSION`：HTTP **200**，正文 **`3.5.14`**；`/api/health`：HTTP **200**，`ok=true`、`database=ok`、`version=3.5.14`。
+- 盒子 `05:52:03Z` 一次 GitCode 拉取失败（`Connection reset by peer`），`05:54:13Z` 恢复部署并自更新 `/root/sakura-deploy.sh`；安装脚本已含观测行 537/538，但该次部署仍由旧脚本执行，日志暂无 `should-restart:` 行。
+- 已升 `3.5.15` 触发下一次部署，真实观测行待该次部署后补录。
+
 云端（干净克隆）跑测试，一条链路可复现：
 
 ```bash
