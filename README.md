@@ -115,6 +115,8 @@ GitHub 上的分支：`main`（开发主线）+ `gh-pages`（只放跳转页，�
 - `tools/` 与 `.github/` 改动不会再误报 `restart`，按非运行时变更 `skip`。
 - cron 只做 `git fetch` + `reset --hard` + 按需重启，不构建、不测试。
 
+盒子侧验证：`bash tools/box-log-check.sh <部署日志>`。
+
 云端（干净克隆）跑测试，一条链路可复现：
 
 ```bash
