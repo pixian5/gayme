@@ -5,6 +5,7 @@
 #   2) 静态资源 content-encoding（是否为 gzip / br；非 gzip/br 判失败）
 #   3) CDN 命中头（cf-cache-status 或 x-cache；没有就明确 N/A，不计失败）
 #   4) TTFB 趋势告警（含本次样本≥5 且本次中位 > 最近 20 次中位 ×1.5；只告警，不改退出码）
+#   5) 历史趋势轮转：超过 1000 条数据只保留最近 1000 条（表头保留），并打印 ROTATED
 #
 # 退出码：0 = PROBE OK；1 = 有 PROBE_WARN。
 # 用法：
@@ -71,6 +72,31 @@ history_summary() {
       printf "%d %.1f %.1f %.1f\n", m, med, a[1], a[m]
     }
   ' "$1"
+}
+
+# 数据行数（不含表头）。
+history_data_count() {
+  awk -F '\t' 'NR == 1 && $1 == "time" { next } NF { n++ } END { print n + 0 }' "$1"
+}
+
+# 轮转：保留表头 + 最近 1000 条数据行；失败不破坏原文件。
+history_rotate() {
+  local tmp
+  tmp=$(mktemp "${HISTORY_FILE}.tmp.XXXXXX") || return 1
+  if awk -F '\t' '
+    NR == 1 && $1 == "time" { header = $0; next }
+    { rows[++n] = $0 }
+    END {
+      if (header != "") print header
+      start = n - 999
+      if (start < 1) start = 1
+      for (i = start; i <= n; i++) print rows[i]
+    }
+  ' "$HISTORY_FILE" > "$tmp"; then
+    mv -f "$tmp" "$HISTORY_FILE" && return 0
+  fi
+  rm -f "$tmp"
+  return 1
 }
 
 # 打印一行趋势摘要；只读，不追加。
@@ -291,8 +317,20 @@ else
   history_time=$(date '+%F %T')
   history_encoding="${encoding:-N/A}"
   [ -n "$history_encoding" ] || history_encoding="N/A"
-  printf '%s\t%s\t%s\t%s\n' "$history_time" "$median" "$history_encoding" "$history_result" >> "$HISTORY_FILE" 2>/dev/null \
-    || printf 'PROBE_WARN history: 无法追加 %s\n' "$HISTORY_FILE" >&2
+  history_before=$(history_data_count "$HISTORY_FILE" 2>/dev/null || echo 0)
+  if printf '%s\t%s\t%s\t%s\n' "$history_time" "$median" "$history_encoding" "$history_result" >> "$HISTORY_FILE" 2>/dev/null; then
+    history_after=$(history_data_count "$HISTORY_FILE" 2>/dev/null || echo 0)
+    if [ "$history_after" -gt 1000 ]; then
+      if history_rotate; then
+        history_new=$(history_data_count "$HISTORY_FILE" 2>/dev/null || echo 0)
+        printf 'ROTATED old=%s new=%s\n' "$history_before" "$history_new"
+      else
+        printf 'PROBE_WARN history: 轮转失败 %s\n' "$HISTORY_FILE" >&2
+      fi
+    fi
+  else
+    printf 'PROBE_WARN history: 无法追加 %s\n' "$HISTORY_FILE" >&2
+  fi
 fi
 
 exit "$probe_warn"
