@@ -1,0 +1,13 @@
+{
+  "sw": {
+    "controlled": true,
+    "controller": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/sw.js",
+    "caches": [
+      "sakura-v3.5.40"
+    ]
+  },
+  "first": "四月，樱海学园。连风都染着粉白，从校门口一路铺到教学楼，像有人提",
+  "second": "我，沈屿。两周前父亲说工作调动，母亲说随你便。两个人已经冷战三个月。我选了住校。",
+  "errors": [],
+  "bad": []
+}

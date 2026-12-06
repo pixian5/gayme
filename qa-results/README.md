@@ -1,8 +1,8 @@
 # QA 证据索引
 
 - 整理时间：2026-12-07 06:00 CST
-- 范围：`qa-results/` 下 24 个目录；整理时既有 248 个顶层文件（加本索引后 249），合计既有 421 个文件（加本索引后 422）
-- 当前版本：`3.5.40`；主站仍在冷却，fallback `200/3.5.40`
+- 范围：`qa-results/` 下 24 个目录；整理时既有 248 个顶层文件（加本索引后 249），合计既有 421 个文件（加本索引后 422）；06:42 恢复核验后又新增 `header-check-3.5.40.md/.json` 与 recovery 证据，当前顶层 251、合计 445
+- 当前版本：`3.5.40`；主站已于 2026-12-07 06:34 恢复 `200/3.5.40`，fallback `200/3.5.40`；`verify_release` 核心 20/20，默认本地 FIRST `184.8ms > 180ms` 未过，首样本切主站后 `125.2ms` PASS
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
@@ -13,12 +13,11 @@
 |---|---|---|---|
 | `fallback-3.5.40-20261207/` | fallback 3.5.40 本地冒烟 + 线上发布验证 | `PASS 5/5`；本地开局到第二句 | [README](fallback-3.5.40-20261207/README.md)、[verify](fallback-3.5.40-20261207/verify-fallback.txt) |
 | `sw-409-auto-3.5.40-20261207/` | 409 自动 302、fallback 不可达 503、硬断回归 | 302→200；fallback `v3.5.40` 可玩；503 留在主站 | [result.json](sw-409-auto-3.5.40-20261207/result.json)、[result-nofallback.json](sw-409-auto-3.5.40-20261207/result-nofallback.json) |
-| `cooldown-recovery-20261207/` | 本次真实 409 冷却基线；恢复清单证据入口 | 409 `machine_cooldown`；fallback `200/3.5.40` | [README](cooldown-recovery-20261207/README.md)、[pre-cooldown.body.json](cooldown-recovery-20261207/pre-cooldown.body.json) |
+| `cooldown-recovery-20261207/` | 本次真实 409 冷却基线 + 06:34 恢复核验 | 409 `machine_cooldown`；恢复 `200/3.5.40`、health 5/5、fallback 5/5、浏览器到第二句；FIRST 本地 184.8 FAIL / 主站 125.2 PASS | [README](cooldown-recovery-20261207/README.md)、[health](cooldown-recovery-20261207/recovery.health.json) |
 
 ### 还没拿到的证据
 
-- **真实线上 409 的 SW 302**：本次冷却前没有留下已接管 SW 的持久化浏览器 profile；目前只有本地模拟，不能冒充线上证据。等下一次冷却，用 `docs/20261207-0549-三端复测流程-Doubao.md` 第 5 节执行。
-- **主站恢复后的版本/健康**：等冷却结束，按 `docs/20261207-0529-冷却恢复清单-Doubao.md` 执行。
+- **真实线上 409 的 SW 302**：本次冷却前没有留下已接管 SW 的持久化浏览器 profile；目前只有本地模拟，不能冒充线上证据。主站已恢复 200，先新建持久化 profile 预装 SW，等下一次冷却，用 `docs/20261207-0549-三端复测流程-Doubao.md` 第 5 节执行。
 
 ## 2. 目录索引
 
@@ -51,11 +50,11 @@
 
 ## 3. 顶层文件族
 
-> 顶层 248 个文件按前缀分组；版本号相同的 `.json`/`.md` 通常是一组（原始数据 + 摘要）。
+> 顶层既有 248 个文件按前缀分组（当前 251，新增 2 个 header-check 与 1 个索引）；版本号相同的 `.json`/`.md` 通常是一组（原始数据 + 摘要）。
 
 | 文件族 | 数量 | 内容 | 入口/备注 |
 |---|---:|---|---|
-| `header-check-*` | 56 | 各版本缓存/安全头检查（3.4.91–3.5.34） | 最新 [header-check-3.5.34.md](header-check-3.5.34.md) |
+| `header-check-*` | 58 | 各版本缓存/安全头检查（3.4.91–3.5.40） | 最新 [header-check-3.5.40.md](header-check-3.5.40.md)（本地生成，已 `.gitignore`） |
 | `soak-*` | 34 | 长稳原始样本与 summary（3.5.8–3.5.10） | 最新 [soak-3.5.10-online-10m-30s-summary.json](soak-3.5.10-online-10m-30s-summary.json) |
 | `cold-connection-*` + `cold-waterfall-*` | 37 | 冷连接、瀑布图、Mac/VM 对照 | 最新 3.4.90 跨浏览器组 |
 | `first-screen-*` / `first-sample-*` | 15 | 首屏、首样本、4× CPU | 版本 3.4.94–3.5.2 |

@@ -1,0 +1,62 @@
+发版自检：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech（本地 VERSION 3.5.40，期望 3.5.40）
+[1/6] 站点版本
+  通过: GET /VERSION 返回 200
+  通过: /VERSION 与本地一致
+[2/6] 账号健康检查
+  通过: GET /api/health 返回 200
+  通过: ok 为 true
+  通过: database 为 ok
+  通过: 版本号与本地一致
+[3/6] 首页响应头
+  通过: X-Frame-Options: SAMEORIGIN
+  通过: CSP 含 frame-ancestors 'self'
+[4/6] 首页与缓存标记
+  通过: GET /index.html 返回 200
+  通过: index.html 带当前版本参数
+  通过: 账号开关为同源（content 为空）
+  通过: GET /sw.js 返回 200
+  通过: sw.js 缓存仓版本正确
+[5/6] 敏感路径应 404
+  通过: /server/api.mjs 不可访问
+  通过: /tests/static.test.mjs 不可访问
+  通过: /tools/box_cron_deploy.sh 不可访问
+  通过: /docs/发版流程.md 不可访问
+  通过: /经验/ 不可访问
+  通过: /文档索引.md 不可访问
+  通过: /.github/workflows/test.yml 不可访问
+[6/6] 盒内 2096 响应头
+  跳过: 默认不查盒内 2096（需要时加 --with-box）
+[INP] 4× CPU INP 回归门（最大值 >180ms 直接 fail）
+  INP 4× 最大值 88ms，门限 180ms
+  通过: INP 回归门
+[FIRST] 全新 profile 首样本（main-start → first-screen-js，4× CPU，3 个新进程）
+  失败: 首样本测量命令未跑通（见下）
+    node:internal/modules/run_main:123
+        triggerUncaughtException(
+        ^
+    
+    page.goto: net::ERR_CONNECTION_REFUSED at http://127.0.0.1:8098/
+    Call log:
+      - navigating to "http://127.0.0.1:8098/", waiting until "load"
+    
+        at /home/user/gayme-v3470/tools/first_sample_budget.mjs:91:18 {
+      log: [
+        '  - navigating to "http://127.0.0.1:8098/", waiting until "load"'
+      ],
+      name: 'Error'
+    }
+    
+    Node.js v22.23.4
+[CDN] chunk 发布一致性（硬校验，不计入核心 20 项）
+  WARN(known): assetBase 为空（相对路径），跳过 CDN chunk 硬校验
+[HEADERS] 缓存与安全头（可控项缺失告警，不阻断发布）
+CHECK_HEADERS version=3.5.40 site=https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech
+CHECK_HEADERS controllable=6/6 missing=0 unavailable=0
+CHECK_HEADERS platform=7 missing=7 present=0 unavailable=0 (warn only)
+CHECK_HEADERS sri=0/0 missing=0 mismatch=0 issues=0
+CHECK_HEADERS csp=12 directives required=6/6 missing=none broad=none
+CHECK_HEADERS pages_headers_file=ok status=200 unavailable_pages_assets=2
+CHECK_HEADERS result=pass warn_only=true
+CHECK_HEADERS report=/home/user/gayme-v3470/qa-results/header-check-3.5.40.json /home/user/gayme-v3470/qa-results/header-check-3.5.40.md
+-----
+通过 20 项，失败 0 项（核心 20 项；已知告警 1 项）

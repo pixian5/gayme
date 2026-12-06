@@ -1,0 +1,61 @@
+{
+  "summary": {
+    "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+    "version": "3.5.40",
+    "cpuThrottle": 4,
+    "runs": 3,
+    "valuesMs": [
+      141.1,
+      137.8,
+      131.1
+    ],
+    "firstSampleP95Ms": 141.1,
+    "firstSampleMaxMs": 141.1,
+    "target150": true,
+    "gateMs": 180,
+    "passFirstSampleGate": true,
+    "passFirstSampleGate180": true,
+    "passFirstSampleGate220": true,
+    "segments": {
+      "downloadMs": {
+        "median": 352.2,
+        "max": 367.1
+      },
+      "parseCompileMs": {
+        "median": null,
+        "max": null
+      },
+      "engineTopMs": {
+        "median": null,
+        "max": null
+      },
+      "initMs": {
+        "median": null,
+        "max": null
+      }
+    }
+  },
+  "samples": [
+    {
+      "firstSampleMs": 141.1,
+      "downloadMs": 367.1,
+      "parseCompileMs": null,
+      "engineTopMs": null,
+      "initMs": null
+    },
+    {
+      "firstSampleMs": 137.8,
+      "downloadMs": 348.3,
+      "parseCompileMs": null,
+      "engineTopMs": null,
+      "initMs": null
+    },
+    {
+      "firstSampleMs": 131.1,
+      "downloadMs": 352.2,
+      "parseCompileMs": null,
+      "engineTopMs": null,
+      "initMs": null
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+[
+  {
+    "label": "first-load",
+    "controlled": false,
+    "controller": null,
+    "regs": [],
+    "caches": []
+  },
+  {
+    "label": "reload-2",
+    "controlled": false,
+    "controller": null,
+    "regs": [
+      {
+        "scope": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+        "active": null,
+        "waiting": false,
+        "installing": true
+      }
+    ],
+    "caches": [
+      "sakura-v3.5.40"
+    ]
+  },
+  {
+    "label": "reload-3",
+    "controlled": true,
+    "controller": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/sw.js",
+    "regs": [
+      {
+        "scope": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+        "active": "activated",
+        "waiting": false,
+        "installing": false
+      }
+    ],
+    "caches": [
+      "sakura-v3.5.40"
+    ]
+  }
+]

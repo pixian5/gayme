@@ -1,0 +1,16 @@
+{
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "http": 200,
+  "title": "樱时信笺 · Sakura Letters",
+  "versionMeta": "3.5.40",
+  "titleVisible": true,
+  "sw": {
+    "controlled": false,
+    "scope": null,
+    "caches": []
+  },
+  "inGame": true,
+  "dialogue": "四月，樱海学园。连风都染着粉白，从校门口一路铺到教学",
+  "errors": [],
+  "badResponses": []
+}
