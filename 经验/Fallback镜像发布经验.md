@@ -22,8 +22,10 @@
 ## SW 302 / 409 验证
 
 - 本地模拟主站：Node 静态服务器分三阶段 `ok` / `cooldown`（HTML 导航 409 JSON + `retry-after`）/ `down`（`req.socket.destroy()` 销毁导航连接）；先在线安装 SW，确认 `navigator.serviceWorker.controller=true` 再切阶段。
-- **409 当前不是 302**：`sw.js` 的 409 分支走 `cooldownDocument(res)`，返回 503 冷却页 + 手动“打开备用页”；只有导航 `fetch` 抛异常才走 `fallbackDocument()` 的 302。要 409 自动跳 fallback，必须改 409 分支，不能只看硬断测试。
+- **409 自 v3.5.40 起优先 302**：`sw.js` 的 409 分支先 `fallbackDocument()` HEAD 探活；可达返回 302 跳 fallback，不可达才回退 `cooldownDocument(res)` 的 503 冷却页。改 409 行为时必须同时验证“fallback 可达”和“fallback 不可达”两条路径，不能只测硬断。
 - CDP 抓 SW 302：`Network.responseReceived` 的 `Document` 有时只看到最终 200；`Network.requestWillBeSent.redirectResponse` 才是 SW 生成的 302 证据。同时把同源/兜底页的 3xx 纳入采集，记录 `fromServiceWorker`、`Location`、`redirectCount`。
 - 硬断链断言：302 的 `Location` 指向 fallback，随后 fallback 200，链长 2、无循环；不要只断言最终 URL。
 - fallback 首次开局有教程层：点“开始新游戏”后要等 `button.tutorial-ok`（“开始故事”）可见并点击，再点对话框；否则第二句不会出现。标题按钮偶尔只获焦点，坐标点击或 Enter 更稳。
+- 判定 fallback 标题页时不要等连续字符串 `Sakura Letters`：实际 body 是 `Sakura · Letters`，中间有点号；等“开始新游戏”更稳。
+- 验证“409 但 fallback 不可达”时，可在测试进程内把 `sw.js` 的 `COOLDOWN_PAGE` 替换成本地 404 路径再注册 SW；不要改仓库源文件，也不要依赖 `route.abort()` 一定拦得到 SW 的 HEAD。
 - 测试脚本/结果/截图落在 `qa-results/<任务日期>/`，不要只放 `/tmp`；本文环境会清理 `/tmp`，事后无法复核。

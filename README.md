@@ -175,6 +175,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.40（2026-12-07 04:05 CST 完成，409 自动 302）**：`SW 409 AUTO | 302 y | fallback 200 y | play y | 503 fallback-unavailable y | harddown regression y`。`sw.js` 导航 409 先 `fallbackDocument()` HEAD 探活：可达则 302 跳 `https://pixian5.github.io/gayme/fallback/`，fallback 返回 200 并可实际开局、推进到第二句；不可达才回退 503 冷却页，保留“重新打开/打开备用页”。硬断 302 未回归，链长仍为 302→200、`redirectCount=1`、无循环；`npm test` 87/87、`test:syntax` 1/1、`test:offline:sw` 7/7。版本 3.5.40，指纹 `3.5.40-995b69b9`；提交 `6c971ee`；推送后盒子 cron 于 04:09 CST 部署，线上 `/VERSION=3.5.40`、标题页 `v3.5.40 · Demo`、`sw.js` 已含 409 分支。fallback 镜像仍为 3.5.39，功能可用但版本未对齐。详见 [专项报告](docs/20261207-0405-SW-409自动302-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0405-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0405-下一步待实现-Doubao.md)、[证据](qa-results/sw-409-auto-20261207/result.json)。
+
 **v3.5.39（2026-12-07 01:16 CST 完成，fallback 镜像上线）**：`FALLBACK LIVE | gh-pages 624542e→51733c1 | files 217 | bytes 22074007 | verify 0/5→5/5 | main 9a8c328`。`fallback/` 已推 GitHub Pages，`VERSION=3.5.39`、指纹 `3.5.39-dec9119c`、SW 302 与预取门均在；`tools/verify-fallback.sh --wait 12` 首轮识别旧页/404，15 秒后 PASS。三远端 main 与 gh-pages 已同步。详见 [上线验证](docs/20261207-0116-FALLBACK-3.5.39上线验证-Doubao.md)、[当前开发进度](docs/20261207-0116-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0116-下一步待实现-Doubao.md)。
 
 **v3.5.39 验证（2026-12-07 03:37 CST，SW 409 / 硬断 302 复测）**：`SW 302 PASS | 409 503 manual | redirects 1 | play 2/2`。主站硬断时 SW 返回 302（`fromServiceWorker=true`，`Location` 指向 fallback），fallback 随后 200，导航链只有 302→200，无循环；409 不自动 302，返回 503 冷却页，点“打开备用页”可进入 fallback。两条路径都实际开局并推进到第二句对白；`pageErrors=[]`。本轮未改源码，版本仍 3.5.39。详见 [复测](docs/20261207-0337-SW-409与硬断302复测-Doubao.md)、[当前开发进度](docs/20261207-0337-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0337-下一步待实现-Doubao.md)、[证据](qa-results/sw-302-409-20261207/result.json)。
@@ -999,7 +1001,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.39，2026-12-07 01:16 CST）**：`FALLBACK LIVE | gh-pages 51733c1 | files 217 | bytes 22074007 | verify 5/5`。已真实推送 GitHub Pages，验证脚本首轮识别旧页/404、15 秒后 PASS；下一步做真实浏览器 SW 302 硬断复测与 fallback 可玩性冒烟。详见 [上线验证](docs/20261207-0116-FALLBACK-3.5.39上线验证-Doubao.md)、[下一步待实现](docs/20261207-0116-下一步待实现-Doubao.md)。
+**当前状态（v3.5.40，2026-12-07 04:05 CST）**：`SW 409 AUTO | 302 y | fallback 200 y | play y | 503 fallback-unavailable y | harddown regression y`。线上已部署 3.5.40；下一步优先把 fallback 镜像对齐 3.5.40，再做真实 InstaBox 409、首访无 SW、fallback 整局通关/存档/音频验证。详见 [SW 409 自动 302](docs/20261207-0405-SW-409自动302-v3.5.40-Doubao.md)、[下一步待实现](docs/20261207-0405-下一步待实现-Doubao.md)。
+
+**上一状态（v3.5.39，2026-12-07 01:16 CST）**：`FALLBACK LIVE | gh-pages 51733c1 | files 217 | bytes 22074007 | verify 5/5`。已真实推送 GitHub Pages，验证脚本首轮识别旧页/404、15 秒后 PASS；下一步做真实浏览器 SW 302 硬断复测与 fallback 可玩性冒烟。详见 [上线验证](docs/20261207-0116-FALLBACK-3.5.39上线验证-Doubao.md)、[下一步待实现](docs/20261207-0116-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.38，2026-12-06 19:43 CST）**：`MIRROR C SW | line 179 | mode 302 | loop-guard y | local-ok y | cycles 3/0`。`fallbackDocument()` 改为 302 跳独立兜底页（先 HEAD 探活），COOLDOWN_PAGE 自身直通防环；真实 Pages 3 轮、同源模拟 3 轮、离线回归 7/7。未部署、未推 gh-pages；C staging 仍是 3.5.37 快照。详见 [MIRROR C SW](docs/20261206-1943-MIRROR-C-SW-302防环-v3.5.38-Doubao.md)。
 
