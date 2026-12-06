@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.34**（内部技术测试版；selfcheck 失败自动回滚）
+- 当前版本：**v3.5.35**（内部技术测试版；selfcheck 失败自动回滚）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -14,7 +14,7 @@
   **只在此部署与测试**）
 - 历史静态镜像（已停更，仅技术存档）：
   https://xbzsb-sakura-letters.static.hf.space/index.html
-- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支只放跳转页，v3.3.18）
+- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页，并新增 `fallback/` 冷却兜底页，v3.5.55）
 
 ## 运行方式
 
@@ -174,6 +174,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.55（2026-12-06 15:16 CST 完成，409 冷却兜底页）**：`FALLBACK PAGE | page-ok y | 409-ux text | url https://pixian5.github.io/gayme/fallback/ | path /home/user/gayme-v3470/fallback/index.html`。`sw.js` 导航分支新增 409 `machine_cooldown` 处理：读取 `Retry-After`，返回“信笺暂时合上了 / 服务暂时休息，最多几小时回来”的站点兜底页，附预计恢复时间、重新打开与打开备用页；不再原样透传平台错误页。独立静态页 `fallback/index.html` 已部署 GitHub Pages（`gh-pages` 提交 `b09f898`），纯 HTML/CSS/JS、无 API、无外部资源；线上 200，390×844 只请求文档本身。改前本地 409 模拟为平台页原样透传；改后文案通过断言。`npm test` 87/87、`test:syntax` 1/1。边界：首访没有 SW 仍会看到平台 409，若平台返回空白仍可能空白；真实线上 409 尚未复现。产品版本升 3.5.35。专项报告：[409 冷却兜底页](docs/20261206-1516-409冷却兜底页-v3.5.55-Doubao.md)、[当前开发进度](docs/20261206-1516-当前开发进度-Doubao.md)、[下一步待实现](docs/20261206-1516-下一步待实现-Doubao.md)、[证据](qa-results/fallback-page-20261206/README.md)。
 
 **v3.5.53（2026-12-06 13:35 CST 完成，GitHub cron 真实延迟与外部 cron 选型）**：`CRON REALITY | runs 3 | delay-p50 403m | delay-p90 927m | delay-max 927m | over5m 100% | pick uptimerobot | path docs/external-cron-setup.md`。GitHub 最近 30 天只有 3 条 schedule run（`soak`，计划 18:10Z），实际 23:58Z/00:52Z/09:37Z，延迟 **348.6/402.6/927.3 分钟**，3/3 超 5 分钟；`uptime-probe` 的 `*/5` 在 05:00–05:16Z 三个窗口 0 条 schedule。对比 cron-job.org（1m、邮件/webhook、无自动重试）、Cloudflare Worker Cron（1m、5 trigger/账户、需自己写告警）、UptimeRobot（5m、50 monitors、自动 3 次重试、邮件、无信用卡），选 UptimeRobot；配置见 [external-cron-setup](docs/external-cron-setup.md)。它仍不能阻止 409，只能在到期后叫醒。产品版本保持 3.5.34（只加测量/选型/配置文档）。专项报告：[GitHub cron 延迟与外部 cron](docs/20261206-1335-GitHub-cron延迟与外部cron-v3.5.53-Doubao.md)、[当前开发进度](docs/20261206-1335-当前开发进度-Doubao.md)、[下一步待实现](docs/20261206-1335-下一步待实现-Doubao.md)、[证据](qa-results/github-cron-20261206/README.md)。
 
@@ -987,7 +989,7 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.54，2026-12-06 14:35 CST）**：`WAKE LOOP | cron-kind systemd-timer | exists y | fires-per-hr 12 | wakes-409 n | path /etc/systemd/system/gayme-wake-check.timer`。安装前盒内没有自定义 timer，站点探针全在 root cron；最近冷却 watchdog 空窗 145m35s，`cooldownUntil 02:13:48Z` 后 9m48s 才恢复，确认是整机暂停而不是 409 失败退出。已补 5 分钟盒内 `gayme-wake-check.timer` 作恢复后诊断；它不能自唤醒 409，外部 monitor 仍首选 UptimeRobot（账号待注册）。详见 [盒内定时器与唤醒审计](docs/20261206-1435-盒内定时器与唤醒审计-v3.5.54-Doubao.md) 与 [下一步待实现](docs/20261206-1435-下一步待实现-Doubao.md)。
+**当前状态（v3.5.55，2026-12-06 15:16 CST）**：`FALLBACK PAGE | page-ok y | 409-ux text | url https://pixian5.github.io/gayme/fallback/ | path /home/user/gayme-v3470/fallback/index.html`。已安装 SW 的复访用户遇到 409 时看到站点兜底文案与预计恢复时间；首访没有 SW 仍会看到平台 409，平台若空白则首访仍可能空白。详见 [409 冷却兜底页](docs/20261206-1516-409冷却兜底页-v3.5.55-Doubao.md) 与 [下一步待实现](docs/20261206-1516-下一步待实现-Doubao.md)；外部 monitor 仍首选 UptimeRobot（账号待注册）。
 iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），不冒充真机。
 - **部署自检已知限制**：盒子只做部署核验，INP/首样本留在本地或 CI 测；补 node 仅为备选方案，详见 [部署待办（已知限制）](docs/部署待办-3.5.10到3.5.14.md)。
 - 评估在盒子 cron 拉取后、部署前插入 `npm test` 门禁（当前任何提交含 docs-only 都会直接上线）；见 [部署待办（已知限制）](docs/部署待办-3.5.10到3.5.14.md)。

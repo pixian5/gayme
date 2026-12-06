@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.35：Service Worker 导航遇到 InstaBox 409 冷却时返回
+            “信笺暂时合上了”兜底页，附预计恢复时间与独立静态备用页，
+            不再把平台错误页原样交给玩家；首访无 SW 仍受平台层限制。
    v3.5.34：selfcheck 非 OK 时自动回滚上一提交（git reset → 同步 →
             重启账号 → 复检），输出 AUTO ROLLBACK START/OK/FAIL；
             成功 result=ROLLED_BACK，失败 result=FAIL 并保留现场。
@@ -470,10 +473,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.34";
+  const GAME_VERSION = "3.5.35";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.35", note: "InstaBox 409 冷却时返回「信笺暂时合上了」兜底页：明确休息文案、预计恢复时间、重试与独立静态备用页，不再原样显示平台错误页" },
     { ver: "3.5.34", note: "selfcheck 非 OK 自动回滚上一提交：同步、重启、复检；输出 AUTO ROLLBACK START/OK/FAIL，成功 result=ROLLED_BACK，失败 result=FAIL 并留现场" },
     { ver: "3.5.33", note: "selfcheck 扩为 5 项：HTTP、版本、应用根节点、主 JS 200 且 >2KB、主 JS/CSS content-type；失败输出 SELFCHECK FAIL at <item> 并置 result=FAIL" },
     { ver: "3.5.32", note: "部署前后探针改为预热 2 次丢弃 + 连测 3 次取中位，SUMMARY 附 3 个样本；after 中位>800ms 打印 WARN: TTFB 过高，相对门槛保留" },

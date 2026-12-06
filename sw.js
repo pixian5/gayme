@@ -4,8 +4,11 @@
    应用代码（js/、css/）条目必须带与 index.html 相同的 `?v=<VERSION>-<内容指纹>`，
    否则 SW 安装会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。
    指纹由 tools/asset_fingerprint.py 计算（v3.4.83 起）。 */
-const CACHE_VERSION = "sakura-v3.5.34";   // 核心层缓存（bump 工具自动同步）
+const CACHE_VERSION = "sakura-v3.5.35";   // 核心层缓存（bump 工具自动同步）
 const MEDIA_CACHE = "sakura-media";        // 媒体层缓存：跨版本沿用，不随发版清空
+// 免费 InstaBox 盒 max-run 冷却时返回 409；这是独立于主站的纯静态兜底页。
+// 只在 SW 已接管后生效；首访没有 SW 时仍会看到平台自己的 409 响应。
+const COOLDOWN_PAGE = "https://pixian5.github.io/gayme/fallback/";
 // 首装只预缓存启动必需的 HTML/CSS/JS；字体与图标体积大且不阻塞离线启动，
 // 放到 activate 之后后台预热，避免首访 SW 接管被 700KB+ 资源拖慢。
 const DEFERRED_PRECACHE = [
@@ -22,24 +25,24 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "favicon.svg",
-  "css/style.min.css?v=3.5.34-39e50aa9",
-  "css/fonts-core.css?v=3.5.34",
-  "css/games.css?v=3.5.34-39e50aa9",
-  "css/fonts-extra.css?v=3.5.34",
-  "js/main.bundle.js?v=3.5.34-39e50aa9",
-  "js/post.bundle.js?v=3.5.34-39e50aa9",
-  "js/title.bundle.js?v=3.5.34-39e50aa9",
-  "js/engine.bundle.js?v=3.5.34-39e50aa9",
-  "js/story.bundle.js?v=3.5.34-39e50aa9",
-  "js/ui/about-route.js?v=3.5.34-39e50aa9",
-  "js/games/afterword.js?v=3.5.34-39e50aa9",
-  "js/games/senses.js?v=3.5.34-39e50aa9",
-  "js/games/craft.js?v=3.5.34-39e50aa9",
-  "js/games/nature.js?v=3.5.34-39e50aa9",
-  "js/games/perception.js?v=3.5.34-39e50aa9",
-  "js/games/mechanism.js?v=3.5.34-39e50aa9",
-  "js/games/imagery.js?v=3.5.34-39e50aa9",
-  "js/games/direct.js?v=3.5.34-39e50aa9",
+  "css/style.min.css?v=3.5.35-ff416f58",
+  "css/fonts-core.css?v=3.5.35",
+  "css/games.css?v=3.5.35-ff416f58",
+  "css/fonts-extra.css?v=3.5.35",
+  "js/main.bundle.js?v=3.5.35-ff416f58",
+  "js/post.bundle.js?v=3.5.35-ff416f58",
+  "js/title.bundle.js?v=3.5.35-ff416f58",
+  "js/engine.bundle.js?v=3.5.35-ff416f58",
+  "js/story.bundle.js?v=3.5.35-ff416f58",
+  "js/ui/about-route.js?v=3.5.35-ff416f58",
+  "js/games/afterword.js?v=3.5.35-ff416f58",
+  "js/games/senses.js?v=3.5.35-ff416f58",
+  "js/games/craft.js?v=3.5.35-ff416f58",
+  "js/games/nature.js?v=3.5.35-ff416f58",
+  "js/games/perception.js?v=3.5.35-ff416f58",
+  "js/games/mechanism.js?v=3.5.35-ff416f58",
+  "js/games/imagery.js?v=3.5.35-ff416f58",
+  "js/games/direct.js?v=3.5.35-ff416f58",
 ];
 
 // v3.4.93：CDN 构建下 4 个 app bundle 的 PRECACHE 是绝对 jsDelivr URL。
@@ -113,6 +116,52 @@ function offlineDocument() {
   );
 }
 
+// v3.5.55：把免费盒的 409 machine_cooldown 变成用户能读懂的一页，
+// 不再把平台错误页原样交给玩家；同时带上独立静态兜底页入口。
+function cooldownUntil(res) {
+  const raw = res.headers.get("retry-after");
+  if (!raw) return "";
+  const seconds = Number(raw);
+  if (Number.isFinite(seconds) && seconds > 0) {
+    return new Date(Date.now() + seconds * 1000).toISOString();
+  }
+  const timestamp = Date.parse(raw);
+  return Number.isNaN(timestamp) ? "" : new Date(timestamp).toISOString();
+}
+
+function cooldownDocument(res) {
+  const until = cooldownUntil(res);
+  const fallbackUrl = COOLDOWN_PAGE + (until ? "?until=" + encodeURIComponent(until) : "");
+  let untilText = "预计恢复：稍后（最多几小时）";
+  if (until) {
+    try {
+      const date = new Date(until);
+      const pad = (n) => String(n).padStart(2, "0");
+      untilText = "预计恢复：" + (date.getMonth() + 1) + "月" + date.getDate() + "日 " +
+        pad(date.getHours()) + ":" + pad(date.getMinutes());
+    } catch {
+      untilText = "预计恢复：" + until.slice(0, 16).replace("T", " ") + " UTC";
+    }
+  }
+  const retryAfter = until ? Math.max(60, Math.ceil((Date.parse(until) - Date.now()) / 1000)) : 7200;
+  return new Response(
+    '<!doctype html><html lang="zh-CN"><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="theme-color" content="#171221"><title>樱时信笺 · 稍后再会</title>' +
+    '<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 18% 12%,rgba(243,168,189,.16),transparent 32rem),linear-gradient(145deg,#120f1b,#1d1528 52%,#171221);color:#fff7f2;font-family:"Songti SC","Noto Serif SC",serif}main{width:min(38rem,100%);padding:clamp(28px,7vw,56px);border:1px solid rgba(255,232,239,.18);border-radius:28px;background:rgba(32,24,44,.82);box-shadow:0 30px 90px rgba(0,0,0,.42);text-align:center}.seal{display:inline-grid;place-items:center;width:52px;height:52px;margin-bottom:22px;border:1px solid rgba(243,168,189,.45);border-radius:50%;color:#f3a8bd;font-size:20px}.eyebrow{margin:0 0 12px;color:#f6d39a;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase}h1{margin:0;font-size:clamp(2rem,8vw,3.25rem);font-weight:600;line-height:1.28}.lead{max-width:26rem;margin:18px auto 0;color:#cbbfd4;font-size:clamp(15px,2.4vw,17px);line-height:1.9}.until{margin:22px 0 0;color:#f6d39a;font:13px/1.6 system-ui,sans-serif}.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}.actions a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:1px solid rgba(255,218,228,.55);border-radius:999px;background:linear-gradient(135deg,#f4b0c4,#efc6a0);color:#2a1620;font:600 15px/1 system-ui,sans-serif;text-decoration:none}.actions a.secondary{border-color:rgba(255,232,239,.22);background:transparent;color:#fff7f2;font-weight:400}.note{margin:24px 0 0;color:#9e91a8;font:12px/1.7 system-ui,sans-serif}@media(max-width:480px){body{padding:16px}main{border-radius:22px}.actions{flex-direction:column}.actions a{width:100%}}</style>' +
+    '<main aria-labelledby="title"><div class="seal" aria-hidden="true">樱</div><p class="eyebrow">Sakura Letters</p><h1 id="title">信笺暂时合上了</h1><p class="lead">服务暂时休息，最多几小时回来。<br>你的本地存档不会丢失，稍后再来就好。</p><p class="until">' + untilText + '</p><div class="actions"><a href="' + self.registration.scope + '">重新打开</a><a class="secondary" href="' + fallbackUrl + '">打开备用页</a></div><p class="note">如果仍然打不开，说明还在短暂冷却，请过一会儿再试。</p></main></html>',
+    {
+      status: 503,
+      statusText: "Service Cooldown",
+      headers: {
+        "content-type": "text/html; charset=utf-8",
+        "cache-control": "no-store",
+        "retry-after": String(retryAfter),
+      },
+    }
+  );
+}
+
 async function cachedIndex() {
   try {
     // v3.4.94：PWA shortcuts 会带 ?action= 打开 index.html；缓存命中必须忽略查询串，
@@ -177,6 +226,8 @@ self.addEventListener("fetch", (event) => {
           const res = await fetch(req);
           // 不在导航路径写运行时缓存：HTML 只来自安装成功的预缓存，
           // 避免出现「新版 HTML + 旧版 JS」的离线组合；也不缓存 4xx/5xx 页面。
+          // v3.5.55：免费盒 max-run 冷却统一返回人话兜底页，不让玩家看到平台 409。
+          if (res && res.status === 409) return cooldownDocument(res);
           // v3.4.93：服务端 5xx 时若本地有旧 index，先让用户回到可用的离线页。
           if (res && res.status >= 500) {
             const cached = await cachedIndex();
