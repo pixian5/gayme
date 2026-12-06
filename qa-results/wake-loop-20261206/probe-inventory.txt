@@ -1,0 +1,12 @@
+# 站点探针清单（采集 2026-12-06T06:35Z，盒内 UTC）
+# 只列“打 gayme 自己的站点”的定时探针；手动诊断脚本不算定时器
+
+kind            频率        目标                                             上次触发                 下次触发
+sakura-deploy   */3 min     公网 /VERSION（30 分钟节流）                      06:09:03Z（public）      06:39Z 左右
+sakura-deploy   */3 min     本地 127.0.0.1:8090/ 与 /api/health               06:33:04Z                06:36Z
+edge-watch      */10 min    公网 https://...instabox.tech/                    06:30:03Z                06:40Z
+edge-baseline   17 * * * *  公网 /、origin、nginx、upstream /api/health      06:17:02Z                07:17Z
+box-probe       部署时       公网 /、/VERSION、主 JS/CSS                     05:36:24Z（上次实际部署）  下次实际部署
+box_ip_sync     */5 min     Cloudflare DNS，不探站点                        06:35Z 左右              06:40Z
+watchdog        */1 min     bz/xbz 两个服务，不探站点                       06:35:01Z                06:36Z
+user x probe    */1 min     127.0.0.1:28964（xxsy 项目）                     06:35Z 左右              06:36Z

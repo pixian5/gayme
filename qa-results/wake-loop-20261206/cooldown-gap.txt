@@ -1,0 +1,16 @@
+# 2026-12-06 冷却：cooldownUntil 2026-12-06T02:13:48Z
+# 日志均为盒内 UTC
+
+[box_service_watchdog.log]
+LAST_BEFORE: 2026-12-05 23:58:01 [watchdog] run
+FIRST_AFTER: 2026-12-06 02:23:36 [watchdog] run
+GAP: 145m35s；到期后 9m48s 才有第一条
+
+[sakura-deploy.log]
+LAST_BEFORE: 2026-12-05 23:57:03 DEPLOY SUMMARY ... result SKIP
+FIRST_AFTER: 2026-12-06 02:24:08 box-probe once before: 473.5ms
+GAP: 147m05s；不是 cron 自己 409 退出，而是整段没有 cron 进程
+
+[结论]
+冷却期间盒内 cron 全部停摆；没有任何盒内 timer 在 02:13:48 触发。
+外部 connect 在 02:23:36 左右把盒子唤醒后，cron 才恢复。

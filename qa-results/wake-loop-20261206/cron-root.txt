@@ -1,0 +1,7 @@
+# 采集时间：2026-12-06T06:35Z；仅保留与站点/定时器相关行
+*/5 * * * * /root/box_ip_sync.sh
+*/1 * * * * /root/box_service_watchdog.sh
+*/3 * * * * /root/sakura-deploy.sh >/dev/null 2>&1
+*/10 * * * * /data/home/gayme-deploy/tools/edge-watch.sh >> /var/log/sakura-edge-watch.log 2>&1 # sakura-edge-ttfb
+17 * * * * EDGE_BASELINE_INTERVAL=3600 /data/home/gayme-deploy/tools/edge-baseline.sh --once >> /var/log/sakura-edge-baseline.log 2>&1 # sakura-edge-baseline
+# 另有 acme / bz-update / xbz-update / 备份 / 备份校验，与站点探针无关，省略

@@ -1,0 +1,10 @@
+# 安装前（2026-12-06T06:32Z）：只有系统自带 timer，没有任何 gayme/sakura/wake/probe timer
+NEXT                            LEFT LAST                             PASSED UNIT
+Sun 2026-12-06 08:56:29 UTC 2h 24min Sat 2026-12-05 00:33:01 UTC 21h ago systemd-tmpfiles-clean.timer
+Mon 2026-12-07 00:36:07 UTC 18h Sun 2026-12-06 02:23:36 UTC 4h 8min ago logrotate.timer
+- apt-daily-upgrade.timer
+- apt-daily.timer
+- dpkg-db-backup.timer
+- e2scrub_all.timer
+- fstrim.timer
+# systemctl list-timers --all 共 7 个，全部为系统 timer

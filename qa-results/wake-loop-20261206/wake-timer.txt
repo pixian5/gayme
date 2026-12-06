@@ -1,0 +1,5 @@
+# 安装后（2026-12-06T06:38:50Z）
+NEXT                            LEFT     LAST                        PASSED UNIT
+Sun 2026-12-06 06:43:44 UTC     4min 54s Sun 2026-12-06 06:38:44 UTC 5s ago gayme-wake-check.timer
+# enabled: yes；service: inactive（oneshot 已成功结束）
+# 间隔：06:33:39 → 06:38:44，5m05s；下一次 06:43:44

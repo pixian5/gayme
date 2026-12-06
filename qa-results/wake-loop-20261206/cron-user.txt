@@ -1,0 +1,5 @@
+# 用户 x 的 crontab；采集时间 2026-12-06T06:35Z
+* * * * * PROBE_BASE_URL=http://127.0.0.1:28964 PROBE_ONCE=1 ... /data/home/xxsy/scripts/external-probe.sh
+# 目标 127.0.0.1:28964 是另一个项目（xxsy），不是 gayme 域名；不计入站点探针
+17 3 1 * * /data/home/xxsy/scripts/cron/restore-verify-monthly.sh
+17 4 1 1,4,7,10 * /data/home/xxsy/scripts/cron/alert-drill-quarterly.sh

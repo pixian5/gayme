@@ -1,0 +1,8 @@
+[Unit]
+Description=gayme 盒内本地 wake check（每 5 分钟探活）
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/data/home/gayme-deploy/tools/box_wake_check.sh
+Nice=10
