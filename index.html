@@ -58,6 +58,8 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 .title-menu button{width:280px;padding:14px 28px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,200,220,0.3);border-radius:30px;color:#fff;font-size:17px;font-family:inherit;letter-spacing:4px;cursor:pointer}
 .title-version{position:absolute;bottom:16px;right:20px;font-size:11px;color:rgba(255,255,255,0.62);letter-spacing:2px}
 @media (max-width:768px){
+  /* v3.5.42：与 style.min.css 手机端保持一致，避免异步 CSS 切 all 时标题 84→54px 跳变 */
+  .title-cn{font-size:54px;letter-spacing:14px}
   .title-main{margin-bottom:22px}
   .title-menu{gap:8px}
   .title-menu button{width:min(280px,78vw);padding:10px 20px;min-height:44px}
