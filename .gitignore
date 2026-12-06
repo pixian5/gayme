@@ -43,6 +43,9 @@ htmlcov/
 # 首访冷启动临时采集脚本（结果 JSON/SVG 入库，tmp 脚本不入库）
 /qa-results/tmp-*
 
+# 首屏 FCP→LCP 帧截图（由 tools/test-fill-gap.mjs 生成，体积大，不入库）
+/qa-results/fill-gap/
+
 # 发版自检临时头检查报告（每次 verify 重新生成，不入库）
 /qa-results/header-check-*.json
 /qa-results/header-check-*.md

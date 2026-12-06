@@ -175,6 +175,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.44（2026-12-06 09:32 CST 完成，首屏 2.4 秒帧分析）**：新增 `tools/test-fill-gap.mjs`，CDP 逐帧抓 FCP→LCP（延迟 main bundle 2300ms）。100–2300ms 是 boot 加载屏（标题+流动条+提示，无菜单）；2500ms 标题页出现，但 boot 的 250ms 淡出仍叠在菜单上，形成双曝光；2800ms 才干净。修复：`#boot-screen.is-done` 立即 `visibility:hidden`，并把提示补成“首次加载稍慢，请稍候”。修复后 `CLEAN_AT 2500ms`（`NO_FIX` 对照 2800ms），感知可用 2760→2500ms，省约 260ms；LCP 仍 2500ms、FCP 仍 104ms。`FILL GAP | fcp 104 | lcp 2500 | blank 2396ms | worst-missing clean-title-menu | fix instant-hide-boot`。未选骨架/提前标题/延迟标题。产品版本保持 3.5.34（只改 critical CSS/提示与测试工具）。专项报告：[首屏 2.4 秒帧分析](docs/20261206-0932-首屏2.4秒帧分析-v3.5.44-Doubao.md)。
+
 **v3.5.43（2026-12-06 09:12 CST 完成，内联 main JS 取舍）**：新增 `tools/test-inline-tradeoff.mjs`，production-like `no-cache + ETag` / immutable JS、390×844、65ms JS/CSS 延迟、9 轮中位，对比 `preload + defer` 外链与 3,749B 内联。首访 external FCP 112ms / LCP 260ms / 可交互 166.7ms，inline FCP 200ms / LCP 200ms / 可交互 99.9ms；**LCP 省 60ms、可交互省 66.8ms，但 FCP 倒退 88ms**。复访两边 main JS transfer 均 0B，HTML 304 约 300B，**内联缓存损失 0ms**——用户原先“每次重下 3.7KB”的前提不成立；只有 HTML 200 时才付 +1,546B gzip（约 5.5ms）。509ms 是 HTML 首包总耗时，不是 3.7KB 传输时间（raw 约 13ms / gzip 约 6ms）。当前 CSP `script-src 'self'` 会直接拦截内联脚本，放开 `'unsafe-inline'` 或改 hash/SRI 门禁的代价大于 60ms，故 **keep**。`INLINE TRADEOFF | first 60ms | repeat 0ms | cache-loss 0ms | breakeven never(304) | verdict keep`。产品版本保持 3.5.34（只加测试工具/文档）。专项报告：[内联 mainJS 取舍](docs/20261206-0912-内联mainJS取舍-v3.5.43-Doubao.md)。
 
 **v3.5.42（2026-12-06 08:37 CST 完成，CSS 非阻塞实测）**：确认 `style.min.css` 已是 `preload + media=print + noscript` 非阻塞；本轮补手机端 critical CSS `.title-cn{font-size:54px;letter-spacing:14px}`，消除切 `all` 时 84→54 跳变。390×844、65ms CSS 延迟、5 次中位：blocking FCP 240ms / LCP 240ms / 可交互 162ms，async FCP 104ms / LCP 184ms / 可交互 99ms；`CSS UNBLOCK | fcp 240ms→104ms | lcp 240ms→184ms | fouc n | save 56ms`。FOUC 修复前 y（84→54，CLS 0.0885），修复后 n（54→54，CLS 0.0101，与 blocking 相同）。新增 `tools/test-css-unblock.mjs` 可复现。产品版本保持 3.5.34（只改 critical CSS/测试脚本）。专项报告：[CSS 非阻塞实测](docs/20261206-0837-CSS非阻塞实测-v3.5.42-Doubao.md)。
@@ -965,7 +967,7 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.43，2026-12-06 09:12 CST）**：内联 main JS 实测首访 LCP 省 60ms、可交互省 66.8ms，但 FCP 倒退 88ms；复访 HTML 304，缓存损失 0ms；当前 CSP 会拦截内联，判定 **keep**。下一步不内联；盒子恢复后线上复测 304/CSS FOUC；详见 [下一步待实现](docs/20261206-0912-下一步待实现-Doubao.md)。
+**当前状态（v3.5.44，2026-12-06 09:32 CST）**：首屏 2.4s 是 boot 加载屏；LCP 帧被 boot 淡出叠层 260ms，已用 `visibility:hidden` 修掉，干净标题页 2760→2500ms，LCP 不变。下一步：线上复测 2500ms 帧、CSS FOUC/CLS；不内联 main JS、不做骨架。详见 [下一步待实现](docs/20261206-0932-下一步待实现-Doubao.md)。
 iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），不冒充真机。
 - **部署自检已知限制**：盒子只做部署核验，INP/首样本留在本地或 CI 测；补 node 仅为备选方案，详见 [部署待办（已知限制）](docs/部署待办-3.5.10到3.5.14.md)。
 - 评估在盒子 cron 拉取后、部署前插入 `npm test` 门禁（当前任何提交含 docs-only 都会直接上线）；见 [部署待办（已知限制）](docs/部署待办-3.5.10到3.5.14.md)。
