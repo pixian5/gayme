@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.35**（内部技术测试版；selfcheck 失败自动回滚）
+- 当前版本：**v3.5.36**（内部技术测试版；selfcheck 失败自动回滚）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -174,6 +174,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.36（2026-12-06 15:44 CST 完成，主站硬断导航回落）**：`OFFLINE UX | harddown text | online-ok y | nav-fallback y | path /home/user/gayme-v3470/qa-results/offline-ux-20261206`。`sw.js` 导航 catch 改为先 `fallbackDocument()`：主站连接被拒/中止时返回独立兜底页正文（200，`no-store`），不再显示缓存游戏标题页；兜底页也取不到时才回退 `cachedIndex()`，真离线仍可玩。409 分支与缓存策略未改。本地三态：在线 200 真实标题页、409 503 站点兜底页、硬断 200 兜底页（重试按钮在）；断后恢复 200 真实页、真离线 200 缓存游戏。`npm test` 87/87、`test:syntax` 1/1。产品版本升 3.5.36，构建指纹 `3.5.36-bccc579b`；本轮未手动部署。专项报告：[主站硬断导航回落](docs/20261206-1544-硬断导航回落-v3.5.36-Doubao.md)、[当前开发进度](docs/20261206-1544-当前开发进度-Doubao.md)、[下一步待实现](docs/20261206-1544-下一步待实现-Doubao.md)、[证据](qa-results/offline-ux-20261206/result.txt)。
 
 **v3.5.55（2026-12-06 15:16 CST 完成，409 冷却兜底页）**：`FALLBACK PAGE | page-ok y | 409-ux text | url https://pixian5.github.io/gayme/fallback/ | path /home/user/gayme-v3470/fallback/index.html`。`sw.js` 导航分支新增 409 `machine_cooldown` 处理：读取 `Retry-After`，返回“信笺暂时合上了 / 服务暂时休息，最多几小时回来”的站点兜底页，附预计恢复时间、重新打开与打开备用页；不再原样透传平台错误页。独立静态页 `fallback/index.html` 已部署 GitHub Pages（`gh-pages` 提交 `b09f898`），纯 HTML/CSS/JS、无 API、无外部资源；线上 200，390×844 只请求文档本身。改前本地 409 模拟为平台页原样透传；改后文案通过断言。`npm test` 87/87、`test:syntax` 1/1。边界：首访没有 SW 仍会看到平台 409，若平台返回空白仍可能空白；真实线上 409 尚未复现。产品版本升 3.5.35；推送后线上 `/VERSION=3.5.35`，线上 `sw.js` 已含 409 分支且 SW active。专项报告：[409 冷却兜底页](docs/20261206-1516-409冷却兜底页-v3.5.55-Doubao.md)、[当前开发进度](docs/20261206-1516-当前开发进度-Doubao.md)、[下一步待实现](docs/20261206-1516-下一步待实现-Doubao.md)、[证据](qa-results/fallback-page-20261206/README.md)。
 
@@ -989,7 +991,8 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.55，2026-12-06 15:16 CST）**：`FALLBACK PAGE | page-ok y | 409-ux text | url https://pixian5.github.io/gayme/fallback/ | path /home/user/gayme-v3470/fallback/index.html`。已安装 SW 的复访用户遇到 409 时看到站点兜底文案与预计恢复时间；首访没有 SW 仍会看到平台 409，平台若空白则首访仍可能空白。详见 [409 冷却兜底页](docs/20261206-1516-409冷却兜底页-v3.5.55-Doubao.md) 与 [下一步待实现](docs/20261206-1516-下一步待实现-Doubao.md)；外部 monitor 仍首选 UptimeRobot（账号待注册）。
+**当前状态（v3.5.36，2026-12-06 15:44 CST）**：`OFFLINE UX | harddown text | online-ok y | nav-fallback y | path /home/user/gayme-v3470/qa-results/offline-ux-20261206`。主站硬断时 SW 优先返回独立兜底页正文，不再显示缓存标题页；兜底页不可达才回退缓存 index，真离线仍可玩。409 分支与缓存策略未改。详见 [主站硬断导航回落](docs/20261206-1544-硬断导航回落-v3.5.36-Doubao.md) 与 [下一步待实现](docs/20261206-1544-下一步待实现-Doubao.md)。
+**上一状态（v3.5.55，2026-12-06 15:16 CST）**：`FALLBACK PAGE | page-ok y | 409-ux text | url https://pixian5.github.io/gayme/fallback/ | path /home/user/gayme-v3470/fallback/index.html`。已安装 SW 的复访用户遇到 409 时看到站点兜底文案与预计恢复时间；首访没有 SW 仍会看到平台 409，平台若空白则首访仍可能空白。详见 [409 冷却兜底页](docs/20261206-1516-409冷却兜底页-v3.5.55-Doubao.md) 与 [下一步待实现](docs/20261206-1516-下一步待实现-Doubao.md)；外部 monitor 仍首选 UptimeRobot（账号待注册）。
 iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），不冒充真机。
 - **部署自检已知限制**：盒子只做部署核验，INP/首样本留在本地或 CI 测；补 node 仅为备选方案，详见 [部署待办（已知限制）](docs/部署待办-3.5.10到3.5.14.md)。
 - 评估在盒子 cron 拉取后、部署前插入 `npm test` 门禁（当前任何提交含 docs-only 都会直接上线）；见 [部署待办（已知限制）](docs/部署待办-3.5.10到3.5.14.md)。

@@ -648,7 +648,7 @@ test("仓库根目录的每个条目都已归类：站点运行文件，或明�
   const runtime = [
     "VERSION", "LICENSE", "NOTICE.md", "PRIVACY.md", "favicon.svg", "index.html", "manifest.webmanifest",
     "robots.txt", "sitemap.xml", "sw.js", "assets", "audio", "css", "fonts", "icons", "js",
-    "FIRST-SCREEN-BUDGET.md", "INSTALL-VERIFY.md",
+    "fallback", "FIRST-SCREEN-BUDGET.md", "INSTALL-VERIFY.md",
   ];
   for (const name of runtime) {
     assert.ok(!excluded.has(name), `运行文件 ${name} 不该出现在排除名单里`);

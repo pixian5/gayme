@@ -1,0 +1,5 @@
+online: status=200; title=樱时信笺 · Sakura Letters; text=樱时信笺 | Sakura · Letters · in · Cherry · Time | 在樱花开落的季节，写下属于你的回信 | 开始新游戏 | 继续游戏 | 读取存档 | 结局图鉴 | CG 图鉴 | 关键词收集 | 流程图 | 数据统计 | 关于 | v3.5.36 · Demo; controller=true
+cooldown_409: status=503; title=樱时信笺 · 稍后再会; text=樱 | SAKURA LETTERS | 信笺暂时合上了 | 服务暂时休息，最多几小时回来。 | 你的本地存档不会丢失，稍后再来就好。 | 预计恢复：12月6日 17:43 | 重新打开 | 打开备用页 | 如果仍然打不开，说明还在短暂冷却，请过一会儿再试。; retry=1
+harddown: status=200; title=樱时信笺 · 稍后再会; text=樱 | SAKURA LETTERS | 信笺暂时合上了 | 服务暂时休息，最多几小时回来。 | 你的本地存档不会丢失，稍后再来就好。 | 正在短暂歇息 | 预计恢复：稍后（最多几小时） | 重新打开 | 如果按钮没有反应，请过一会儿再试。 | 本页没有接口依赖，网络恢复后可直接刷新。; retry=1
+recovered_online: status=200; title=樱时信笺 · Sakura Letters; text=樱时信笺 | Sakura · Letters · in · Cherry · Time | 在樱花开落的季节，写下属于你的回信 | 开始新游戏 | 继续游戏 | 读取存档 | 结局图鉴 | CG 图鉴 | 关键词收集 | 流程图 | 数据统计 | 关于 | v3.5.36 · Demo
+true_offline: status=200; title=樱时信笺 · Sakura Letters; text=樱时信笺 | Sakura · Letters · in · Cherry · Time | 在樱花开落的季节，写下属于你的回信 | 开始新游戏 | 继续游戏 | 读取存档 | 结局图鉴 | CG 图鉴 | 关键词收集 | 流程图 | 数据统计 | 关于 | v3.5.36 · Demo
