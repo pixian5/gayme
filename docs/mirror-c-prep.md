@@ -1,6 +1,8 @@
 # MIRROR C PREP：fallback 可玩版发布包（2026-12-06）
 
 > 2026-12-07 01:16 更新：3.5.39 已上线 `gh-pages`（`51733c1`），本文仍是 3.5.37 的备料记录；最终发布结果与验证见 [FALLBACK 3.5.39 上线验证](20261207-0116-FALLBACK-3.5.39上线验证-Doubao.md)。
+>
+> 2026-12-07 04:44 更新：3.5.40 已重建并发布 `gh-pages` `6888dea`，`fallback/VERSION=3.5.40`，验证 `PASS 5/5`；本文仅作历史备料记录，重建请以 [FALLBACK 3.5.40 上线验证](20261207-0444-FALLBACK-3.5.40上线验证-Doubao.md) 与当前 `dist/mirror-c/` 为准。
 
 - 结论行：`MIRROR C PREP | files 217 | bytes 22071456 | sw-line "sw.js:179" | abs-refs 0 | ready y`
 - 待发布目录：`/home/user/gayme-v3470/dist/mirror-c/`（`dist/` 已被 `.gitignore` 忽略，本轮不提交发布包）。

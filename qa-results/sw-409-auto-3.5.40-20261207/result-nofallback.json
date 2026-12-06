@@ -1,0 +1,32 @@
+{
+  "base": "http://127.0.0.1:43111",
+  "cooldownPage": "http://127.0.0.1:43111/missing-fallback/",
+  "version": "3.5.40",
+  "online": {
+    "status": 200,
+    "title": "樱时信笺 · Sakura Letters",
+    "controlled": true
+  },
+  "cooldown409": {
+    "navResponses": [
+      {
+        "status": 503,
+        "fromServiceWorker": true,
+        "url": "http://127.0.0.1:43111/",
+        "resourceType": "Document"
+      }
+    ],
+    "finalUrl": "http://127.0.0.1:43111/",
+    "finalStatus": 503,
+    "title": "樱时信笺 · 稍后再会",
+    "body": "樱 | SAKURA LETTERS | 信笺暂时合上了 | 服务暂时休息，最多几小时回来。 | 你的本地存档不会丢失，稍后再来就好。 | 预计恢复：12月7日 06:44 | 重新打开 | 打开备用页 | 如果仍然打不开，说明还在短暂冷却，请过一会儿再试。",
+    "stayedOnMain": true,
+    "is503Page": true,
+    "hasFallbackUrl": false
+  },
+  "pageErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 503 (Service Cooldown)",
+    "Failed to load resource: the server responded with a status of 404 (Not Found)"
+  ]
+}

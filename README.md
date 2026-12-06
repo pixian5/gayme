@@ -175,7 +175,7 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.5.40（2026-12-07 04:05 CST 完成，409 自动 302）**：`SW 409 AUTO | 302 y | fallback 200 y | play y | 503 fallback-unavailable y | harddown regression y`。`sw.js` 导航 409 先 `fallbackDocument()` HEAD 探活：可达则 302 跳 `https://pixian5.github.io/gayme/fallback/`，fallback 返回 200 并可实际开局、推进到第二句；不可达才回退 503 冷却页，保留“重新打开/打开备用页”。硬断 302 未回归，链长仍为 302→200、`redirectCount=1`、无循环；`npm test` 87/87、`test:syntax` 1/1、`test:offline:sw` 7/7。版本 3.5.40，指纹 `3.5.40-995b69b9`；提交 `6c971ee`；推送后盒子 cron 于 04:09 CST 部署，线上 `/VERSION=3.5.40`、标题页 `v3.5.40 · Demo`、`sw.js` 已含 409 分支。fallback 镜像仍为 3.5.39，功能可用但版本未对齐。详见 [专项报告](docs/20261207-0405-SW-409自动302-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0405-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0405-下一步待实现-Doubao.md)、[证据](qa-results/sw-409-auto-20261207/result.json)。
+**v3.5.40（2026-12-07 04:44 CST 完成，409 自动 302 + fallback 3.5.40 上线）**：`SW 409 AUTO | 302 y | fallback 3.5.40 y | play y | 503 fallback-unavailable y | harddown y | fallback verify 5/5`。`sw.js` 导航 409 先 `fallbackDocument()` HEAD 探活：可达则 302 跳 `https://pixian5.github.io/gayme/fallback/`，fallback 返回 200 并可实际开局、推进到第二句；不可达才回退 503 冷却页。硬断 302 未回归，链长 302→200、`redirectCount=1`、无循环。fallback 已重建：`gh-pages 51733c1→6888dea`、217 文件 / 22,128,050 bytes、`VERSION=3.5.40`，`tools/verify-fallback.sh` 改为读取当前版本/指纹后 `PASS 5/5`，409 自动 302 实测落到 `v3.5.40 · Demo` 并开局。`npm test` 87/87、`test:syntax` 1/1、`test:offline:sw` 7/7。版本 3.5.40，指纹 `3.5.40-995b69b9`；提交 `6c971ee`、工具修复 `a6e1225`；线上 `/VERSION=3.5.40`。详见 [FALLBACK 3.5.40 上线验证](docs/20261207-0444-FALLBACK-3.5.40上线验证-Doubao.md)、[SW 409 自动 302](docs/20261207-0405-SW-409自动302-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0405-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0405-下一步待实现-Doubao.md)、[证据](qa-results/sw-409-auto-3.5.40-20261207/result.json)。
 
 **v3.5.39（2026-12-07 01:16 CST 完成，fallback 镜像上线）**：`FALLBACK LIVE | gh-pages 624542e→51733c1 | files 217 | bytes 22074007 | verify 0/5→5/5 | main 9a8c328`。`fallback/` 已推 GitHub Pages，`VERSION=3.5.39`、指纹 `3.5.39-dec9119c`、SW 302 与预取门均在；`tools/verify-fallback.sh --wait 12` 首轮识别旧页/404，15 秒后 PASS。三远端 main 与 gh-pages 已同步。详见 [上线验证](docs/20261207-0116-FALLBACK-3.5.39上线验证-Doubao.md)、[当前开发进度](docs/20261207-0116-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0116-下一步待实现-Doubao.md)。
 
@@ -1001,7 +1001,7 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.40，2026-12-07 04:05 CST）**：`SW 409 AUTO | 302 y | fallback 200 y | play y | 503 fallback-unavailable y | harddown regression y`。线上已部署 3.5.40；下一步优先把 fallback 镜像对齐 3.5.40，再做真实 InstaBox 409、首访无 SW、fallback 整局通关/存档/音频验证。详见 [SW 409 自动 302](docs/20261207-0405-SW-409自动302-v3.5.40-Doubao.md)、[下一步待实现](docs/20261207-0405-下一步待实现-Doubao.md)。
+**当前状态（v3.5.40，2026-12-07 04:44 CST）**：`SW 409 AUTO | 302 y | fallback 3.5.40 y | play y | 503 fallback-unavailable y | harddown y | fallback verify 5/5`。主站与 fallback 均已到 3.5.40；下一步做真实 InstaBox 409、首访无 SW、fallback 整局通关/存档/音频与 60 秒自恢复验证。详见 [FALLBACK 3.5.40 上线验证](docs/20261207-0444-FALLBACK-3.5.40上线验证-Doubao.md)、[下一步待实现](docs/20261207-0405-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.39，2026-12-07 01:16 CST）**：`FALLBACK LIVE | gh-pages 51733c1 | files 217 | bytes 22074007 | verify 5/5`。已真实推送 GitHub Pages，验证脚本首轮识别旧页/404、15 秒后 PASS；下一步做真实浏览器 SW 302 硬断复测与 fallback 可玩性冒烟。详见 [上线验证](docs/20261207-0116-FALLBACK-3.5.39上线验证-Doubao.md)、[下一步待实现](docs/20261207-0116-下一步待实现-Doubao.md)。
 

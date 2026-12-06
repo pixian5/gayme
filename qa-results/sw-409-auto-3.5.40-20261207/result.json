@@ -1,0 +1,94 @@
+{
+  "base": "http://127.0.0.1:41855",
+  "fallback": "https://pixian5.github.io/gayme/fallback/",
+  "version": "3.5.40",
+  "online": {
+    "status": 200,
+    "title": "樱时信笺 · Sakura Letters",
+    "version": "3.5.40",
+    "controlled": true
+  },
+  "cooldown409": {
+    "finalUrl": "https://pixian5.github.io/gayme/fallback/",
+    "finalStatus": 200,
+    "title": "樱时信笺 · Sakura Letters",
+    "autoRedirectedToFallback": true,
+    "redirect302": true,
+    "redirectFromServiceWorker": true,
+    "redirectLocation": "https://pixian5.github.io/gayme/fallback/",
+    "navResponses": [
+      {
+        "url": "http://127.0.0.1:41855/",
+        "status": 302,
+        "fromServiceWorker": true,
+        "location": "https://pixian5.github.io/gayme/fallback/",
+        "resourceType": "redirectResponse",
+        "nextUrl": "https://pixian5.github.io/gayme/fallback/"
+      },
+      {
+        "url": "https://pixian5.github.io/gayme/fallback/",
+        "status": 200,
+        "fromServiceWorker": false,
+        "location": null,
+        "resourceType": "Document"
+      }
+    ]
+  },
+  "fallbackAfter409": {
+    "label": "fallback-after-409",
+    "url": "https://pixian5.github.io/gayme/fallback/",
+    "title": "樱时信笺 · Sakura Letters",
+    "versionText": "v3.5.40 · Demo",
+    "started": true,
+    "advanced": true,
+    "firstLine": "💾 | ⚙️ | 🏠 | ▶▶ | ⏩ | ☰ | 第 1 日 · 上午 | 诗雨 | ♡♡♡♡♡ | 夏织 | ♡♡♡♡♡ | 苏念 | ♡♡♡♡♡ | 四月，樱海学园。连风都染着粉白，从校门口一 | ▼ | 正在展开信笺…",
+    "secondLine": "💾 | ⚙️ | 🏠 | ▶▶ | ⏩ | ☰ | 第 1 日 · 上午 | 诗雨 | ♡♡♡♡♡ | 夏织 | ♡♡♡♡♡ | 苏念 | ♡♡♡♡♡ | 我，沈屿。两周前父 | ▼ | 正在展开信笺…",
+    "screenshot": "/home/user/gayme-v3470/qa-results/sw-409-auto-3.5.40-20261207/409-auto-fallback-play.png"
+  },
+  "hardDown": {
+    "finalUrl": "https://pixian5.github.io/gayme/fallback/",
+    "finalStatus": 200,
+    "title": "樱时信笺 · Sakura Letters",
+    "redirect302": true,
+    "redirectFromServiceWorker": true,
+    "redirectLocation": "https://pixian5.github.io/gayme/fallback/",
+    "redirectCount": 1,
+    "finalIsFallback": true,
+    "navResponses": [
+      {
+        "url": "http://127.0.0.1:41855/",
+        "status": 302,
+        "fromServiceWorker": true,
+        "location": "https://pixian5.github.io/gayme/fallback/",
+        "resourceType": "redirectResponse",
+        "nextUrl": "https://pixian5.github.io/gayme/fallback/"
+      },
+      {
+        "url": "https://pixian5.github.io/gayme/fallback/",
+        "status": 200,
+        "fromServiceWorker": false,
+        "location": null,
+        "resourceType": "Document"
+      }
+    ]
+  },
+  "fallbackAfterHardDown": {
+    "label": "fallback-after-harddown",
+    "url": "https://pixian5.github.io/gayme/fallback/",
+    "title": "樱时信笺 · Sakura Letters",
+    "versionText": "v3.5.40 · Demo",
+    "started": true,
+    "advanced": true,
+    "firstLine": "💾 | ⚙️ | 🏠 | ▶▶ | ⏩ | ☰ | 第 1 日 · 上午 | 诗雨 | ♡♡♡♡♡ | 夏织 | ♡♡♡♡♡ | 苏念 | ♡♡♡♡♡ | 四月，樱海学园。连风都染着粉白，从校门口一路铺到教学楼，像有人提前替我铺好了红毯。 | ▼ | 正在展开信笺…",
+    "secondLine": "💾 | ⚙️ | 🏠 | ▶▶ | ⏩ | ☰ | 第 1 日 · 上午 | 诗雨 | ♡♡♡♡♡ | 夏织 | ♡♡♡♡♡ | 苏念 | ♡♡♡♡♡ | 我，沈屿。两周前 | ▼ | 正在展开信笺…",
+    "screenshot": "/home/user/gayme-v3470/qa-results/sw-409-auto-3.5.40-20261207/harddown-fallback-play.png"
+  },
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedRequests": [
+    {
+      "url": "https://pixian5.github.io/gayme/fallback/audio/bgm/bright.ogg",
+      "error": "net::ERR_ABORTED"
+    }
+  ]
+}
