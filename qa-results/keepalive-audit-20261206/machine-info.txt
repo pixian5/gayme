@@ -1,0 +1,4 @@
+state=running
+cooldownUntil=2026-12-06T02:13:48.088582Z
+tier=free
+maxMachines=1
