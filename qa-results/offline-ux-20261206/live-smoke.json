@@ -1,0 +1,11 @@
+{
+  "controlled": true,
+  "title": "樱时信笺 · Sakura Letters",
+  "versionText": "v3.5.36 · Demo",
+  "sw": {
+    "status": 200,
+    "fallback": true,
+    "version": "3.5.36"
+  },
+  "errors": []
+}
