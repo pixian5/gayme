@@ -1,0 +1,8 @@
+=== fallback verify attempt 1 ===
+base: https://pixian5.github.io/gayme/fallback/
+base       HTTP 200  fp:?v=3.5.40-995b69b9=y            PASS
+VERSION    HTTP 200  body=3.5.40=y                      PASS
+sw.js      HTTP 200  302=y 409=y cache=y                PASS
+js         HTTP 200  nonempty=y                         PASS
+image      HTTP 200  nonempty=y                         PASS
+RESULT: PASS (5/5)

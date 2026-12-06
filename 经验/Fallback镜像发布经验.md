@@ -31,3 +31,10 @@
 - 判定 fallback 标题页时不要等连续字符串 `Sakura Letters`：实际 body 是 `Sakura · Letters`，中间有点号；等“开始新游戏”更稳。
 - 验证“409 但 fallback 不可达”时，可在测试进程内把 `sw.js` 的 `COOLDOWN_PAGE` 替换成本地 404 路径再注册 SW；不要改仓库源文件，也不要依赖 `route.abort()` 一定拦得到 SW 的 HEAD。
 - 测试脚本/结果/截图落在 `qa-results/<任务日期>/`，不要只放 `/tmp`；本文环境会清理 `/tmp`，事后无法复核。
+
+## 冷却恢复与证据边界
+
+- 免费盒 `machine_cooldown` 到期前，公网、SSH、exec 全部 409；探测按 2–5 分钟一次，循环猛打不会缩短冷却。恢复先看 `/VERSION` 与 `/api/health`，不要只看首页 200。
+- 线上 `gh-pages/fallback/` 是完整游戏镜像，不是仓库 `fallback/index.html` 那个静态“稍后再会”页；完整镜像目前没有 60 秒 `/VERSION` 自动回跳，旧文档该条不可当恢复判据。
+- 真实 409 的 SW 302 证据必须在冷却前已有“已接管 SW”的浏览器 profile；冷启动首访没有 SW，只会看到平台 409。没有这样的 profile 就明确写“本次未完成，待下一次冷却”，不能用本地 409 模拟冒充线上证据。
+- 恢复后若要为下一次冷却留证：用持久化 Chromium profile 打开主站，等 `navigator.serviceWorker.controller === true`，记录 `sakura-v<版本>` 缓存后再关闭；不要每次都用全新无痕窗口。
