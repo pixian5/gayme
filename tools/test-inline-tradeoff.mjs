@@ -57,15 +57,15 @@ async function run(browser, mode) {
   let firstJsHit = 0;
   page.on('request', req => { if (req.url().includes('main.bundle.js')) firstJsHit++; });
   await page.addInitScript(() => {
-    window.__lcp = 0;
-    new PerformanceObserver(l => { for (const e of l.getEntries()) window.__lcp = Math.max(window.__lcp, e.startTime); }).observe({ type: 'largest-contentful-paint', buffered: true });
+    window.__lcp = 0; window.__lcpEl = null;
+    new PerformanceObserver(l => { for (const e of l.getEntries()) { window.__lcp = Math.max(window.__lcp, e.startTime); const el = e.element; window.__lcpEl = el ? { tag: el.tagName, id: el.id, cls: el.className, text: (el.textContent||'').trim().slice(0,30) } : null; } }).observe({ type: 'largest-contentful-paint', buffered: true });
   });
   const url = `http://127.0.0.1:${PORT}/${mode === 'inline' ? 'inline.html' : 'index.html'}`;
   await page.goto(url, { waitUntil: 'load', timeout: 30000 });
   await page.waitForTimeout(2200);
   const m = () => page.evaluate(() => ({
     fcp: performance.getEntriesByName('first-contentful-paint')[0]?.startTime || null,
-    lcp: window.__lcp || null,
+    lcp: window.__lcp || null, lcpEl: window.__lcpEl || null,
     interactive: performance.getEntriesByName('gayme:interactive')[0]?.startTime || null,
     jsTransfer: performance.getEntriesByType('resource').filter(e => e.name.includes('main.bundle.js')).reduce((s, e) => s + (e.transferSize || 0), 0),
   }));
@@ -96,6 +96,8 @@ server.listen(PORT, '127.0.0.1', async () => {
   console.log(`runs=${RUNS} delay=${DELAY}ms viewport=390x844`);
   console.log(`external first fcp=${obj(ext,'first','fcp')} lcp=${lcpExt} interactive=${firstExt} js=${obj(ext,'first','jsTransfer')}B second interactive=${repExt} js=${obj(ext,'second','jsTransfer')}B`);
   console.log(`inline   first fcp=${obj(inl,'first','fcp')} lcp=${lcpInl} interactive=${firstInl} js=${obj(inl,'first','jsTransfer')}B second interactive=${repInl} js=${obj(inl,'second','jsTransfer')}B`);
+  console.log('ext lcpEl', JSON.stringify(ext.map(r=>r.first.lcpEl)));
+  console.log('inl lcpEl', JSON.stringify(inl.map(r=>r.first.lcpEl)));
   const repeatMs = Math.abs(repInl - repExt) < 5 ? 0 : Math.round(repInl - repExt);
   console.log(`if HTML 200 every repeat: inline +3573B raw / +1546B gzip; at 281KB/s = 12.7ms / 5.5ms; breakeven ~${Math.round((lcpExt-lcpInl)/5.5)} visits`);
   console.log(`INLINE TRADEOFF | first ${Math.round(lcpExt - lcpInl)}ms | repeat ${repeatMs}ms | cache-loss 0ms | breakeven never(304) | verdict keep`);
