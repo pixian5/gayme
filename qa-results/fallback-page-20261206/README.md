@@ -9,6 +9,7 @@
 - `static-fallback-live.png`：线上 `https://pixian5.github.io/gayme/fallback/?until=2026-12-06T09:01:00Z`，390×844。
 - `fallback-headers.txt`：线上响应头，HTTP/2 200，GitHub Pages。
 - `main-status.txt`：验证时主站状态，`code=200`（未处于 409，所以无法直接触发真实平台 409）。
+- `live-deploy.txt`：推送后核对，主站 `/VERSION=3.5.35`、线上 `sw.js` 含 `COOLDOWN_PAGE` 与 409 分支、Pages 兜底页 200。
 
 ## 复现方式
 

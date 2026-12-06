@@ -1,0 +1,5 @@
+checked_at=2026-12-06T07:22:01Z
+version=3.5.35
+sw_has_COOLDOWN_PAGE=2
+sw_has_409_branch=1
+fallback_http=200
