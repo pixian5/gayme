@@ -175,6 +175,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.38（2026-12-06 19:43 CST 完成，MIRROR C SW 302 防环）**：`MIRROR C SW | line 179 | mode 302 | loop-guard y | local-ok y | cycles 3/0`。`fallbackDocument()` 改为 302 跳独立兜底页，先 HEAD 探活；兜底页不可达仍回退缓存 index。`isCooldownPage()` 让 COOLDOWN_PAGE 自身直通网络防环。本地真实 Pages 3 轮、同源模拟 3 轮、`test:offline:sw` 7/7、`test:syntax` 1/1；版本 3.5.38，指纹 `3.5.38-7875cc59`；未部署、未推 gh-pages。详见 [MIRROR C SW](docs/20261206-1943-MIRROR-C-SW-302防环-v3.5.38-Doubao.md)、[当前开发进度](docs/20261206-1943-当前开发进度-Doubao.md)、[下一步待实现](docs/20261206-1943-下一步待实现-Doubao.md)。
+
 **v3.5.37（2026-12-06 16:11 CST 完成，兜底页自恢复）**：`RECOVER AUTO | probe y | auto-jump y | quiet-fail y | path /home/user/gayme-v3470/qa-results/recover-auto-20261206`。`fallback/index.html` 每 60 秒 GET 主站 `/VERSION`，只有 200 且正文为 `x.y.z` 才 `location.replace` 回主站；503、socket 中断、CORS 失败、200 脏正文全部静默重试，「重新打开」保留。`/VERSION` 增加 ACAO `*`（只暴露公开版本号），`tools/patch_nginx.py` 与 `nginx-sakura.conf` 同步；盒子 cron 不跑该补丁，已手动执行并 reload。本地四场景：503 停留、abort 停留、恢复自动跳、坏正文不跳，均 `pageerror=0`/`dialog=0`；线上 Pages 兜底页实测自动跳到主站，`/VERSION=3.5.37`、ACAO 存在。`npm test` 87/87、`test:syntax` 1/1。构建指纹 `3.5.37-4f4d8860`；代码提交 `1d1900d`，`gh-pages` 提交 `624542e`。专项报告：[兜底页自恢复](docs/20261206-1611-兜底页自恢复-v3.5.37-Doubao.md)、[当前开发进度](docs/20261206-1611-当前开发进度-Doubao.md)、[下一步待实现](docs/20261206-1611-下一步待实现-Doubao.md)、[可用性汇总](docs/availability-rollup-2026-12-06.md)、[证据](qa-results/recover-auto-20261206/result.txt)。
 
 **v3.5.36（2026-12-06 15:44 CST 完成，主站硬断导航回落）**：`OFFLINE UX | harddown text | online-ok y | nav-fallback y | path /home/user/gayme-v3470/qa-results/offline-ux-20261206`。`sw.js` 导航 catch 改为先 `fallbackDocument()`：主站连接被拒/中止时返回独立兜底页正文（200，`no-store`），不再显示缓存游戏标题页；兜底页也取不到时才回退 `cachedIndex()`，真离线仍可玩。409 分支与缓存策略未改。本地三态：在线 200 真实标题页、409 503 站点兜底页、硬断 200 兜底页（重试按钮在）；断后恢复 200 真实页、真离线 200 缓存游戏。`npm test` 87/87、`test:syntax` 1/1。产品版本升 3.5.36，构建指纹 `3.5.36-bccc579b`；推送后盒子 cron 自动部署，线上 `/VERSION=3.5.36`、SW active，未手动执行 deploy。专项报告：[主站硬断导航回落](docs/20261206-1544-硬断导航回落-v3.5.36-Doubao.md)、[当前开发进度](docs/20261206-1544-当前开发进度-Doubao.md)、[下一步待实现](docs/20261206-1544-下一步待实现-Doubao.md)、[证据](qa-results/offline-ux-20261206/result.txt)。
@@ -993,7 +995,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.37，2026-12-06 16:11 CST）**：`RECOVER AUTO | probe y | auto-jump y | quiet-fail y | path /home/user/gayme-v3470/qa-results/recover-auto-20261206`。兜底页每 60 秒探 `/VERSION`，恢复后自动跳；503/断网/CORS/脏正文均静默；线上已实测自动回跳。详见 [兜底页自恢复](docs/20261206-1611-兜底页自恢复-v3.5.37-Doubao.md)。
+**当前状态（v3.5.38，2026-12-06 19:43 CST）**：`MIRROR C SW | line 179 | mode 302 | loop-guard y | local-ok y | cycles 3/0`。`fallbackDocument()` 改为 302 跳独立兜底页（先 HEAD 探活），COOLDOWN_PAGE 自身直通防环；真实 Pages 3 轮、同源模拟 3 轮、离线回归 7/7。未部署、未推 gh-pages；C staging 仍是 3.5.37 快照。详见 [MIRROR C SW](docs/20261206-1943-MIRROR-C-SW-302防环-v3.5.38-Doubao.md)。
+
+**上一状态（v3.5.37，2026-12-06 16:11 CST）**：`RECOVER AUTO | probe y | auto-jump y | quiet-fail y | path /home/user/gayme-v3470/qa-results/recover-auto-20261206`。兜底页每 60 秒探 `/VERSION`，恢复后自动跳；503/断网/CORS/脏正文均静默；线上已实测自动回跳。详见 [兜底页自恢复](docs/20261206-1611-兜底页自恢复-v3.5.37-Doubao.md)。
 
 **上一状态（v3.5.36，2026-12-06 15:44 CST）**：`OFFLINE UX | harddown text | online-ok y | nav-fallback y | path /home/user/gayme-v3470/qa-results/offline-ux-20261206`。主站硬断时 SW 优先返回独立兜底页正文，不再显示缓存标题页；兜底页不可达才回退缓存 index，真离线仍可玩。409 分支与缓存策略未改。详见 [主站硬断导航回落](docs/20261206-1544-硬断导航回落-v3.5.36-Doubao.md) 与 [下一步待实现](docs/20261206-1544-下一步待实现-Doubao.md)；线上已核对 `/VERSION=3.5.36`、SW active、页面 `v3.5.36 · Demo`。
 **更早状态（v3.5.55，2026-12-06 15:16 CST）**：`FALLBACK PAGE | page-ok y | 409-ux text | url https://pixian5.github.io/gayme/fallback/ | path /home/user/gayme-v3470/fallback/index.html`。已安装 SW 的复访用户遇到 409 时看到站点兜底文案与预计恢复时间；首访没有 SW 仍会看到平台 409，平台若空白则首访仍可能空白。详见 [409 冷却兜底页](docs/20261206-1516-409冷却兜底页-v3.5.55-Doubao.md) 与 [下一步待实现](docs/20261206-1516-下一步待实现-Doubao.md)；外部 monitor 仍首选 UptimeRobot（账号待注册）。

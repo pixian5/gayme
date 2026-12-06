@@ -4,7 +4,7 @@
    应用代码（js/、css/）条目必须带与 index.html 相同的 `?v=<VERSION>-<内容指纹>`，
    否则 SW 安装会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。
    指纹由 tools/asset_fingerprint.py 计算（v3.4.83 起）。 */
-const CACHE_VERSION = "sakura-v3.5.37";   // 核心层缓存（bump 工具自动同步）
+const CACHE_VERSION = "sakura-v3.5.38";   // 核心层缓存（bump 工具自动同步）
 const MEDIA_CACHE = "sakura-media";        // 媒体层缓存：跨版本沿用，不随发版清空
 // 免费 InstaBox 盒 max-run 冷却时返回 409；这是独立于主站的纯静态兜底页。
 // 只在 SW 已接管后生效；首访没有 SW 时仍会看到平台自己的 409 响应。
@@ -25,24 +25,24 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "favicon.svg",
-  "css/style.min.css?v=3.5.37-4f4d8860",
-  "css/fonts-core.css?v=3.5.37",
-  "css/games.css?v=3.5.37-4f4d8860",
-  "css/fonts-extra.css?v=3.5.37",
-  "js/main.bundle.js?v=3.5.37-4f4d8860",
-  "js/post.bundle.js?v=3.5.37-4f4d8860",
-  "js/title.bundle.js?v=3.5.37-4f4d8860",
-  "js/engine.bundle.js?v=3.5.37-4f4d8860",
-  "js/story.bundle.js?v=3.5.37-4f4d8860",
-  "js/ui/about-route.js?v=3.5.37-4f4d8860",
-  "js/games/afterword.js?v=3.5.37-4f4d8860",
-  "js/games/senses.js?v=3.5.37-4f4d8860",
-  "js/games/craft.js?v=3.5.37-4f4d8860",
-  "js/games/nature.js?v=3.5.37-4f4d8860",
-  "js/games/perception.js?v=3.5.37-4f4d8860",
-  "js/games/mechanism.js?v=3.5.37-4f4d8860",
-  "js/games/imagery.js?v=3.5.37-4f4d8860",
-  "js/games/direct.js?v=3.5.37-4f4d8860",
+  "css/style.min.css?v=3.5.38-7875cc59",
+  "css/fonts-core.css?v=3.5.38",
+  "css/games.css?v=3.5.38-7875cc59",
+  "css/fonts-extra.css?v=3.5.38",
+  "js/main.bundle.js?v=3.5.38-7875cc59",
+  "js/post.bundle.js?v=3.5.38-7875cc59",
+  "js/title.bundle.js?v=3.5.38-7875cc59",
+  "js/engine.bundle.js?v=3.5.38-7875cc59",
+  "js/story.bundle.js?v=3.5.38-7875cc59",
+  "js/ui/about-route.js?v=3.5.38-7875cc59",
+  "js/games/afterword.js?v=3.5.38-7875cc59",
+  "js/games/senses.js?v=3.5.38-7875cc59",
+  "js/games/craft.js?v=3.5.38-7875cc59",
+  "js/games/nature.js?v=3.5.38-7875cc59",
+  "js/games/perception.js?v=3.5.38-7875cc59",
+  "js/games/mechanism.js?v=3.5.38-7875cc59",
+  "js/games/imagery.js?v=3.5.38-7875cc59",
+  "js/games/direct.js?v=3.5.38-7875cc59",
 ];
 
 // v3.4.93：CDN 构建下 4 个 app bundle 的 PRECACHE 是绝对 jsDelivr URL。
@@ -173,25 +173,27 @@ async function cachedIndex() {
   }
 }
 
-// v3.5.36：主站硬断（连接被拒/中止）时，优先返回独立兜底页的正文，
-// 不再把缓存里的游戏标题页当成“服务不可用”的回应。
-// 只负责导航回落，不写缓存；兜底页取不到时仍由调用方回退 cachedIndex()。
+// v3.5.38：主站硬断时改为 302 跳到独立兜底页，不再内联兜底页 HTML。
+// 完整游戏 HTML 含相对 js/css/assets；以主站 origin 返回会白屏，302 后由兜底页 origin 解析。
+// 先 HEAD 探活：兜底页可用才 302；整机离线/兜底页不可用时返回 null，调用方回退 cachedIndex()。
 async function fallbackDocument() {
   try {
-    const res = await fetch(COOLDOWN_PAGE, { cache: "no-store" });
-    if (!res || !res.ok) return null;
-    const html = await res.text();
-    return new Response(html, {
-      status: 200,
-      statusText: "OK",
-      headers: {
-        "content-type": "text/html; charset=utf-8",
-        "cache-control": "no-store",
-      },
-    });
+    const probe = await fetch(COOLDOWN_PAGE, { method: "HEAD", cache: "no-store" });
+    if (!probe || !probe.ok) return null;
+    return Response.redirect(COOLDOWN_PAGE, 302);
   } catch {
     return null;
   }
+}
+
+const COOLDOWN_PAGE_URL = new URL(COOLDOWN_PAGE);
+
+// v3.5.38：防环。COOLDOWN_PAGE 自身（含查询串/尾部无斜杠变体）必须直通网络；
+// 否则若它落回本 SW 的 scope，会被导航分支再次 302，形成重定向循环。
+function isCooldownPage(url) {
+  const path = COOLDOWN_PAGE_URL.pathname;
+  return url.origin === COOLDOWN_PAGE_URL.origin
+    && (url.pathname === path || url.pathname === path.replace(/\/$/, ""));
 }
 
 // 按路径回退：新版 HTML 可能请求带新查询串的 chunk，而旧 SW 缓存里只有旧查询串。
@@ -228,6 +230,8 @@ self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  // v3.5.38：COOLDOWN_PAGE 自身必须直通，避免重定向到它以后又被本 SW 拦成 302。
+  if (isCooldownPage(url)) return;
   // 跨源只放行 PRECACHE 里真实存在的 CDN 资源；其它跨源请求不拦截（API/统计/媒体等）。
   if (url.origin !== self.location.origin) {
     if (!EXTERNAL_ASSET_PATHS.has(url.origin + url.pathname)) return;
