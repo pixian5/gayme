@@ -6,3 +6,5 @@ gayme-wake-check.service: Unable to locate executable '/data/home/gayme-deploy/t
 # 修复：unit 改为 /bin/bash <script>；仓库脚本 git mode 100755
 # 修复后手动触发：
 2026-12-06T06:44:28Z	200	0.000642	ok
+# 部署 e1f6451 后自动触发：
+2026-12-06T06:49:34Z	200	0.000712	ok

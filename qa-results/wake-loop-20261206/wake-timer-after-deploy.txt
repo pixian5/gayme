@@ -1,0 +1,5 @@
+# 2026-12-06T06:49:37Z，盒子已部署 e1f6451
+NEXT                            LEFT     LAST                        PASSED UNIT
+Sun 2026-12-06 06:54:34 UTC     4min 56s Sun 2026-12-06 06:49:34 UTC 3s ago gayme-wake-check.timer
+# script mode 755；service ExecStart=/bin/bash ...；status=0/SUCCESS
+# 06:49:34 自动触发并写入 wake.log 200
