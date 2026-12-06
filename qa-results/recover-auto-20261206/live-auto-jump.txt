@@ -1,0 +1,2 @@
+before=樱时信笺 · 稍后再会 | fallback="樱 SAKURA LETTERS 信笺暂时合上了 服务暂时休息，最多几小时回来。 你的本地存档不会丢失，稍后再来就好。 正在短暂歇息 预计恢复：稍后（最多几小时"
+after=https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/ | title=樱时信笺 · Sakura Letters | pageerrors=0 | dialogs=0
