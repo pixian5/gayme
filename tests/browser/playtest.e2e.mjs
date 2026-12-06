@@ -13,6 +13,7 @@
 
    用法：npm run test:play                （chromium，五画像全跑，约 3-6 分钟）
         PERSONA=careful npm run test:play （只跑一个画像，排查用）
+        PLAY_BASE_URL=https://... PERSONA=lazy npm run test:play（对主站跑单画像整局）
         BROWSER=firefox npm run test:play
    不进 pre-push 默认集（耗时）；内容/玩法大改后必跑。PREPUSH_PLAY=1 可并入。 */
 import { createServer } from "node:http";
@@ -24,6 +25,8 @@ import assert from "node:assert/strict";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const PORT = 41792;   // 与 engine.e2e / graph.e2e 错开，避免并行跑时端口打架
+// 默认跑仓库本地构建；PLAY_BASE_URL 可指向主站/fallback，复用同一套真人点击逻辑做线上整局冒烟
+const BASE_URL = process.env.PLAY_BASE_URL || `http://localhost:${PORT}/`;
 const MIME = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
   ".json": "application/json", ".svg": "image/svg+xml", ".woff2": "font/woff2",
@@ -263,6 +266,13 @@ async function setup(page, persona) {
     Saves.updateSetting("textSpeed", 5);         // 打字机拉到最快，缩短试玩耗时
     window.__game.newGame();
   });
+  // v3.5.40 test fix：newGame 在 story 未就绪时会异步加载后再次进入，
+  // 若此时先点 #btn-skip，异步 newGame 完成会把 skipMode 重置为 false。
+  // 先等 currentNode 真正落到序章，再注入已读/循环与开快进。
+  await page.waitForFunction(() => {
+    const g = window.__game;
+    return !!g && !!g.state.currentNode && !document.body.classList.contains("title-mode");
+  }, null, { timeout: 15000 });
   // 新手引导（新档首次必现）会盖住顶栏按钮，真人的第一件事就是点「开始故事」
   await page.waitForTimeout(150);
   await page.locator("#tutorial-layer .tutorial-ok").click({ timeout: 2000 }).catch(() => {});
@@ -425,7 +435,7 @@ test(`五画像真人试玩（${engineName}：${ONLY.join("/")}）`, { timeout: 
       if (m.text().includes("Navigated away from page")) return;   // Firefox 刷新良性噪音
       errors.push("console: " + m.text());
     });
-    await page.goto(`http://localhost:${PORT}/`);
+    await page.goto(BASE_URL);
     await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 15000 });
     const r = await runPersona(page, persona);
     r.errors = errors.slice(0, 5);

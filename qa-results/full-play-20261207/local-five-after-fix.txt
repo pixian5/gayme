@@ -1,0 +1,27 @@
+
+> sakura-letters@3.5.40 test:play
+> node tests/browser/playtest.e2e.mjs
+
+TAP version 13
+[play] fast    → shiyu_good | 135 步 / 80.2s | 玩法 跳过0 完成0 兜底2 快通32 | 选项9 回信0 | 浮层节点 34 | 控制台错误 0
+       未自动收尾的浮层：echo-layer，dream-layer
+[play] lazy    → shiyu_good | 261 步 / 84.2s | 玩法 跳过85 完成0 兜底0 快通0 | 选项9 回信0 | 浮层节点 85 | 控制台错误 0
+[play] loop    → shiyu_good | 289 步 / 90.0s | 玩法 跳过84 完成0 兜底0 快通0 | 选项9 回信0 | 浮层节点 84 | 学姐线已进入 | 控制台错误 0
+[play] careful → shiyu_good | 297 步 / 208.5s | 玩法 跳过0 完成45 兜底40 快通0 | 选项9 回信0 | 浮层节点 85 | 控制台错误 0
+[play] explore → sunian_good | 312 步 / 215.7s | 玩法 跳过0 完成45 兜底40 快通0 | 选项9 回信0 | 浮层节点 85 | 控制台错误 0
+[play] 全部到达结局：lazy=shiyu_good，careful=shiyu_good，explore=sunian_good，fast=shiyu_good，loop=shiyu_good | 快通自动收尾 32 次 | 学姐线入口 已进入
+# Subtest: 五画像真人试玩（chromium：lazy/careful/explore/fast/loop）
+ok 1 - 五画像真人试玩（chromium：lazy/careful/explore/fast/loop）
+  ---
+  duration_ms: 220907.041339
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 220915.903349

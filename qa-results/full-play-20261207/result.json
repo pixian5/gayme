@@ -1,0 +1,63 @@
+{
+  "task": "整局试玩（本地五画像 + 主站单画像/认真画像）",
+  "date": "2026-12-07T07:19:13+08:00",
+  "product": {
+    "version": "3.5.40",
+    "fingerprint": "3.5.40-995b69b9",
+    "cache_version": "sakura-v3.5.40",
+    "main": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/"
+  },
+  "test_harness": {
+    "file": "tests/browser/playtest.e2e.mjs",
+    "command_local": "CHROME_PATH=/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome npm run test:play",
+    "command_main": "CHROME_PATH=/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome PERSONA=<persona> PLAY_BASE_URL=https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/ npm run test:play",
+    "viewport": "390x844",
+    "headless": true
+  },
+  "local_five_personas": {
+    "status": "PASS",
+    "ending_summary": "lazy=shiyu_good, careful=shiyu_good, explore=sunian_good, fast=shiyu_good, loop=shiyu_good",
+    "fast_auto_finish": 32,
+    "senior_line_entered": true,
+    "console_errors": 0,
+    "personas": [
+      { "persona": "fast", "ending": "shiyu_good", "steps": 135, "seconds": 80.2, "played": 0, "fallback": 2, "fast_auto": 32, "layer_nodes": 34, "errors": 0 },
+      { "persona": "lazy", "ending": "shiyu_good", "steps": 261, "seconds": 84.2, "skipped": 85, "errors": 0 },
+      { "persona": "loop", "ending": "shiyu_good", "steps": 289, "seconds": 90.0, "skipped": 84, "senior_line": true, "errors": 0 },
+      { "persona": "careful", "ending": "shiyu_good", "steps": 297, "seconds": 208.5, "played": 45, "fallback": 40, "errors": 0 },
+      { "persona": "explore", "ending": "sunian_good", "steps": 312, "seconds": 215.7, "played": 45, "fallback": 40, "errors": 0 }
+    ]
+  },
+  "main_site": {
+    "version_probe": { "http": 200, "body": "3.5.40" },
+    "health_probe": { "http": 200, "ok": true, "database": "ok", "version": "3.5.40" },
+    "lazy": { "status": "PASS", "ending": "shiyu_good", "steps": 299, "seconds": 49.1, "skipped": 85, "layer_nodes": 85, "console_errors": 0 },
+    "careful": { "status": "PASS", "ending": "shiyu_good", "steps": 338, "seconds": 166.3, "played": 45, "fallback": 40, "layer_nodes": 85, "console_errors": 0 },
+    "independent_full_run": {
+      "status": "PASS",
+      "iterations": 300,
+      "node_steps": 209,
+      "ending": "shiyu_good",
+      "ending_visible": true,
+      "ending_text": "GOOD ENDING 回头 她终于敢回头，看见自己开始活下去。",
+      "console_errors": 0,
+      "http_errors": 0
+    }
+  },
+  "regression": {
+    "npm_test": { "status": "PASS", "passed": 87, "failed": 0 },
+    "test_syntax": { "status": "PASS", "passed": 1, "failed": 0 }
+  },
+  "fix": {
+    "scope": "tests/browser/playtest.e2e.mjs only; product source unchanged",
+    "race": "setup() 在 newGame() 异步加载剧情完成前就点 #btn-skip，异步 newGame() 再次 startNewGameState() 把 skipMode 重置为 false",
+    "change": "setup() 先等 window.__game.state.currentNode 非空且 body 退出 title-mode，再点教程、注入已读/循环并开快进；另加 PLAY_BASE_URL 以复用同一套点击逻辑跑主站",
+    "before_fix_result": "五画像均到结局，但 fast 的 skipMode 断言失败（AssertionError）"
+  },
+  "coverage_boundaries": [
+    "本轮主站只跑 lazy 与 careful 两条；主站 explore/loop/fast 未单跑",
+    "五画像只到 shiyu_good 与 sunian_good；true_end、后日谈、完整学姐线结局、存档写入/读取、全部音频/CG 未单独覆盖",
+    "fallback 整局未重跑，沿用 04:44 的第二句级证据",
+    "playtest 为真人点击模拟，不是真人主观体验；不能替代视觉/文本审校"
+  ]
+}

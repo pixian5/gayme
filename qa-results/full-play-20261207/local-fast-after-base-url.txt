@@ -1,0 +1,23 @@
+
+> sakura-letters@3.5.40 test:play
+> node tests/browser/playtest.e2e.mjs
+
+TAP version 13
+[play] fast    → shiyu_good | 170 步 / 56.9s | 玩法 跳过0 完成0 兜底2 快通37 | 选项9 回信0 | 浮层节点 39 | 控制台错误 0
+       未自动收尾的浮层：echo-layer，dream-layer
+[play] 全部到达结局：fast=shiyu_good | 快通自动收尾 37 次
+# Subtest: 五画像真人试玩（chromium：fast）
+ok 1 - 五画像真人试玩（chromium：fast）
+  ---
+  duration_ms: 59429.964465
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 59437.316363

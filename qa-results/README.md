@@ -1,8 +1,8 @@
 # QA 证据索引
 
-- 整理时间：2026-12-07 06:00 CST
-- 范围：`qa-results/` 下 24 个目录；整理时既有 248 个顶层文件（加本索引后 249），合计既有 421 个文件（加本索引后 422）；06:42 恢复核验后又新增 `header-check-3.5.40.md/.json` 与 recovery 证据，当前顶层 251、合计 445
-- 当前版本：`3.5.40`；主站已于 2026-12-07 06:34 恢复 `200/3.5.40`，fallback `200/3.5.40`；`verify_release` 核心 20/20，默认本地 FIRST `184.8ms > 180ms` 未过，首样本切主站后 `125.2ms` PASS
+- 整理时间：2026-12-07 06:00 CST（07:19 追加整局证据）
+- 范围：`qa-results/` 下 25 个目录、251 个顶层文件、459 个文件（含本索引）；其中 `full-play-20261207/` 新增 14 个文件
+- 当前版本：`3.5.40`；主站已于 2026-12-07 06:34 恢复 `200/3.5.40`，fallback `200/3.5.40`；`verify_release` 核心 20/20，默认本地 FIRST `184.8ms > 180ms` 未过，首样本切主站后 `125.2ms` PASS；07:19 主站 `lazy/careful` 整局均通关
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
@@ -14,10 +14,12 @@
 | `fallback-3.5.40-20261207/` | fallback 3.5.40 本地冒烟 + 线上发布验证 | `PASS 5/5`；本地开局到第二句 | [README](fallback-3.5.40-20261207/README.md)、[verify](fallback-3.5.40-20261207/verify-fallback.txt) |
 | `sw-409-auto-3.5.40-20261207/` | 409 自动 302、fallback 不可达 503、硬断回归 | 302→200；fallback `v3.5.40` 可玩；503 留在主站 | [result.json](sw-409-auto-3.5.40-20261207/result.json)、[result-nofallback.json](sw-409-auto-3.5.40-20261207/result-nofallback.json) |
 | `cooldown-recovery-20261207/` | 本次真实 409 冷却基线 + 06:34 恢复核验 | 409 `machine_cooldown`；恢复 `200/3.5.40`、health 5/5、fallback 5/5、浏览器到第二句；FIRST 本地 184.8 FAIL / 主站 125.2 PASS | [README](cooldown-recovery-20261207/README.md)、[health](cooldown-recovery-20261207/recovery.health.json) |
+| `full-play-20261207/` | v3.5.40 整局试玩：本地五画像 + 主站 `lazy/careful` | 本地 5/5 PASS；主站 2/2 PASS；结局 `shiyu_good/sunian_good`；控制台错误 0 | [README](full-play-20261207/README.md)、[result](full-play-20261207/result.json)、[结局截图](full-play-20261207/main-full-ending.png) |
 
 ### 还没拿到的证据
 
 - **真实线上 409 的 SW 302**：本次冷却前没有留下已接管 SW 的持久化浏览器 profile；目前只有本地模拟，不能冒充线上证据。主站已恢复 200，先新建持久化 profile 预装 SW，等下一次冷却，用 `docs/20261207-0549-三端复测流程-Doubao.md` 第 5 节执行。
+- **主站多结局/后日谈与 fallback 整局**：本轮主站只跑 `lazy` 与 `careful` 到 `shiyu_good`；`true_end`、后日谈、完整学姐线结局、fallback 整局、存档写入/读取与全部音频/CG 仍未单独覆盖。
 
 ## 2. 目录索引
 
@@ -28,6 +30,7 @@
 | `android-acceptance-dry-run-template/` | 模板 | 空模板/演练 | TEMPLATE，不作验收 |
 | `android-emulator-20261202-1323/` | 移动端冒烟 | 模拟器 `FAIL`，非真机 | FAIL，不能引用为通过 |
 | `cooldown-recovery-20261207/` | 冷却恢复 | 本次 409 基线 + fallback 基线 | CURRENT |
+| `full-play-20261207/` | 整局试玩 | 本地五画像 + 主站 `lazy/careful`；到 `shiyu_good/sunian_good`，控制台错误 0 | CURRENT |
 | `fallback-3.5.40-20261207/` | fallback 发布 | 本地冒烟、`verify 5/5`、截图 | CURRENT |
 | `fallback-page-20261206/` | 409 页面 UX（旧） | 改前平台 409 透传 vs 改后站点兜底页 | 历史；当前 fallback 已是完整游戏镜像 |
 | `fill-gap/` | 视觉序列 | 多个时间点截图 | 辅助，无 README，引用前先核对上下文 |

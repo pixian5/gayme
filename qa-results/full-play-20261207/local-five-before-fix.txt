@@ -1,0 +1,43 @@
+
+> sakura-letters@3.5.40 test:play
+> node tests/browser/playtest.e2e.mjs
+
+TAP version 13
+[play] lazy    → shiyu_good | 260 步 / 83.6s | 玩法 跳过85 完成0 兜底0 快通0 | 选项9 回信0 | 浮层节点 85 | 控制台错误 0
+[play] loop    → shiyu_good | 282 步 / 88.4s | 玩法 跳过84 完成0 兜底0 快通0 | 选项9 回信0 | 浮层节点 84 | 学姐线已进入 | 控制台错误 0
+[play] fast    → shiyu_good | 288 步 / 142.8s | 玩法 跳过0 完成0 兜底85 快通0 | 选项9 回信0 | 浮层节点 85 | 控制台错误 0
+       未自动收尾的浮层：constellation-layer，doodle-layer，dreamweave-layer，tarot-layer，spectrum-layer，stethoscope-layer，echo-layer，season-layer，dream-layer，rubbing-layer，collect-layer，focus-layer，scentmem-layer，mg-overlay，collage-layer，puzzle-layer，scent-layer，silenceChoice-layer，touch-layer，temperature-layer
+[play] careful → shiyu_good | 310 步 / 221.4s | 玩法 跳过0 完成45 兜底40 快通0 | 选项9 回信0 | 浮层节点 85 | 控制台错误 0
+[play] explore → sunian_good | 307 步 / 223.7s | 玩法 跳过0 完成45 兜底40 快通0 | 选项9 回信0 | 浮层节点 85 | 控制台错误 0
+# Subtest: 五画像真人试玩（chromium：lazy/careful/explore/fast/loop）
+not ok 1 - 五画像真人试玩（chromium：lazy/careful/explore/fast/loop）
+  ---
+  duration_ms: 231211.539772
+  type: 'test'
+  location: '/home/user/gayme-v3470/tests/browser/playtest.e2e.mjs:411:1'
+  failureType: 'testCodeFailure'
+  error: '快通画像结局时 skipMode 被关掉——「已读快通」覆盖不成立（setup 顺序是否又被改回去了？）'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/gayme-v3470/tests/browser/playtest.e2e.mjs:462:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 231220.57923
+npm notice
+npm notice New major version of npm available! 10.9.9 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

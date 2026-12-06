@@ -1,0 +1,22 @@
+
+> sakura-letters@3.5.40 test:play
+> node tests/browser/playtest.e2e.mjs
+
+TAP version 13
+[play] lazy    → shiyu_good | 299 步 / 49.1s | 玩法 跳过85 完成0 兜底0 快通0 | 选项9 回信0 | 浮层节点 85 | 控制台错误 0
+[play] 全部到达结局：lazy=shiyu_good
+# Subtest: 五画像真人试玩（chromium：lazy）
+ok 1 - 五画像真人试玩（chromium：lazy）
+  ---
+  duration_ms: 54907.406072
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54925.717952

@@ -63,7 +63,7 @@ bash server/ctl.sh stop
 ## 测试
 
 ```bash
-npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（79 项）
+npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（87 项）
 npm run test:syntax         # 全部 JS 语法检查
 npm run test:e2e            # 真实浏览器运行时回归（chromium；首次需 npx playwright install chromium）
 npm run test:mobile         # 移动端触控回归（390×844 / hasTouch / isMobile，~5s）
@@ -174,6 +174,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.40 整局试玩（2026-12-07 07:19 CST）**：`FULL PLAY | local 5/5 PASS | main lazy PASS | main careful PASS | endings shiyu_good/sunian_good | console errors 0`。本地五画像 `lazy/careful/explore/fast/loop` 全部到结局，快通自动收尾 32 次、学姐线入口已进入；主站 `lazy` 299 步 / 49.1s、`careful` 338 步 / 166.3s 均到 `shiyu_good`，其中 `careful` 实际完成 45 个玩法、兜底 40 个，控制台错误 0。修复了 `playtest.e2e.mjs` 在 `newGame()` 异步加载完成前开快进、导致 `skipMode` 被重置的测试竞态，并新增 `PLAY_BASE_URL` 支持主站/fallback 单画像整局。`npm test` 87/87、`test:syntax` 1/1；只改测试脚本，产品版本仍 `3.5.40`。详见 [五画像整局与主站通关](docs/20261207-0719-五画像整局与主站通关-Doubao.md)、[当前开发进度](docs/20261207-0719-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0719-下一步待实现-Doubao.md)、[证据](qa-results/full-play-20261207/README.md)。
 
 **v3.5.40 冷却恢复（2026-12-07 06:42 CST）**：`COOLDOWN RECOVERY | until 06:34:16 | main 200/3.5.40 | health 5/5 | fallback 5/5 | core 20/20 | FIRST local 184.8 FAIL / main 125.2 PASS`。到点后 `/VERSION` 三次 `200/3.5.40`，`/api/health` 为 `ok=true / database=ok / version=3.5.40`，`online-health 5/5 / fail 0`，fallback `PASS 5/5`；主站浏览器标题正常、可开局并推进到第二句“我，沈屿……”，SW 已接管 `sakura-v3.5.40`，`pageErrors=[]`。默认本地 8098 的 FIRST 为 `184.8ms > 180ms`、整体 exit 1；同一自检把首样本切到主站后为 `125.2ms` PASS、整体 exit 0，单独主站 3 次 P95 `141.1ms`，线上首屏通过。真实线上 409 的 SW 302 仍待下一次冷却的持久化 profile。详见 [冷却后主站恢复实测](docs/20261207-0642-冷却后主站恢复实测-Doubao.md)、[冷却恢复清单](docs/20261207-0529-冷却恢复清单-Doubao.md)、[证据](qa-results/cooldown-recovery-20261207/README.md)。
 
@@ -1003,7 +1005,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.40，2026-12-07 04:44 CST）**：`SW 409 AUTO | 302 y | fallback 3.5.40 y | play y | 503 fallback-unavailable y | harddown y | fallback verify 5/5`。主站与 fallback 均已到 3.5.40；下一步做真实 InstaBox 409、首访无 SW、fallback 整局通关/存档/音频与 60 秒自恢复验证。详见 [FALLBACK 3.5.40 上线验证](docs/20261207-0444-FALLBACK-3.5.40上线验证-Doubao.md)、[下一步待实现](docs/20261207-0405-下一步待实现-Doubao.md)。
+**当前状态（v3.5.40，2026-12-07 07:19 CST）**：`FULL PLAY | local 5/5 PASS | main lazy PASS | main careful PASS | endings shiyu_good/sunian_good | console errors 0`。本地五画像全部到结局；主站 `lazy` 与 `careful` 均到 `shiyu_good`，`careful` 实际完成 45 个玩法。下一步补主站 `explore/loop/fast`、`true_end`/后日谈、fallback 整局与存档、真实 409 的 SW 302。详见 [五画像整局与主站通关](docs/20261207-0719-五画像整局与主站通关-Doubao.md)、[当前开发进度](docs/20261207-0719-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0719-下一步待实现-Doubao.md)、[证据](qa-results/full-play-20261207/README.md)。
+
+**上一状态（v3.5.40，2026-12-07 04:44 CST）**：`SW 409 AUTO | 302 y | fallback 3.5.40 y | play y | 503 fallback-unavailable y | harddown y | fallback verify 5/5`。主站与 fallback 均已到 3.5.40；下一步做真实 InstaBox 409、首访无 SW、fallback 整局通关/存档/音频与 60 秒自恢复验证。详见 [FALLBACK 3.5.40 上线验证](docs/20261207-0444-FALLBACK-3.5.40上线验证-Doubao.md)、[下一步待实现](docs/20261207-0405-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.39，2026-12-07 01:16 CST）**：`FALLBACK LIVE | gh-pages 51733c1 | files 217 | bytes 22074007 | verify 5/5`。已真实推送 GitHub Pages，验证脚本首轮识别旧页/404、15 秒后 PASS；下一步做真实浏览器 SW 302 硬断复测与 fallback 可玩性冒烟。详见 [上线验证](docs/20261207-0116-FALLBACK-3.5.39上线验证-Doubao.md)、[下一步待实现](docs/20261207-0116-下一步待实现-Doubao.md)。
 
