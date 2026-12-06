@@ -8,6 +8,8 @@
             兜底页自身直通网络防 302 重定向环；整机离线仍回退缓存 index。
    v3.5.39：媒体预热改为首屏可交互 + 至少 8 秒 + 用户已交互后才开始；
             saveData/2G 永不预热，避免兜底站首访被后台流量拖慢。
+   v3.5.40：409 冷却优先 302 跳独立兜底页；HEAD 探活失败才回退 503 冷却页；
+            与硬断共用 fallbackDocument，保留手动“重新打开/打开备用页”。
    v3.5.36：主站硬断导航优先返回独立兜底页，避免缓存标题页；
             兜底页不可达时仍回退缓存 index，保留离线可玩。
    v3.5.35：Service Worker 导航遇到 InstaBox 409 冷却时返回
@@ -481,10 +483,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.39";
+  const GAME_VERSION = "3.5.40";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.40", note: "409 冷却优先 302 跳独立兜底页（先 HEAD 探活），兜底页不可达才回退 503 冷却页；硬断链路不变" },
     { ver: "3.5.38", note: "SW 导航硬断改 302 跳独立兜底页（先 HEAD 探活），COOLDOWN_PAGE 自身直通防 302 环；整机离线仍回退缓存 index" },
     { ver: "3.5.37", note: "兜底页每 60 秒轻探测 /VERSION，主站恢复后自动回跳；/VERSION 增加跨源只读头；失败静默重试，手动重试保留" },
     { ver: "3.5.36", note: "主站硬断导航优先返回独立兜底页，不再显示缓存标题页；兜底页不可达时仍回退缓存 index，保留离线可玩" },
