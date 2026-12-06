@@ -11,6 +11,15 @@ WAIT_MAX=0
 TOTAL=5
 PASS_COUNT=0
 
+# 期望版本与指纹从当前仓库读取，避免每次发版手改脚本。
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+EXPECTED_VERSION="$(tr -d '\r\n' < "$ROOT/VERSION" 2>/dev/null || true)"
+EXPECTED_FP="$(grep -oE '\?v=[0-9]+\.[0-9]+\.[0-9]+-[0-9a-f]+' "$ROOT/index.html" 2>/dev/null | head -1 | sed 's/^?v=//')"
+if [ -z "$EXPECTED_VERSION" ] || [ -z "$EXPECTED_FP" ]; then
+  echo "无法从仓库读取 VERSION 或构建指纹" >&2
+  exit 2
+fi
+
 usage() {
   cat <<'EOF'
 用法: tools/verify-fallback.sh [--base URL] [--wait N]
@@ -102,14 +111,14 @@ run_checks() {
   local code h ok
   code="$(fetch "$BASE" "$TMP/base.html")"
   h="n"
-  if grep -Fq '?v=3.5.39-dec9119c' "$TMP/base.html" 2>/dev/null; then
+  if grep -Fq "?v=${EXPECTED_FP}" "$TMP/base.html" 2>/dev/null; then
     h="y"
   fi
   ok=0
   [ "$code" = "200" ] && [ "$h" = "y" ] && ok=1
-  report "base" "$code" "fp:?v=3.5.39-dec9119c=$h" "$ok"
+  report "base" "$code" "fp:?v=${EXPECTED_FP}=$h" "$ok"
 
-  # 2) VERSION：HTTP 200 且正文精确等于 3.5.39。
+  # 2) VERSION：HTTP 200 且正文精确等于当前仓库版本。
   local version h ok
   code="$(fetch "${BASE}VERSION" "$TMP/version")"
   version=""
@@ -117,25 +126,29 @@ run_checks() {
     version="$(tr -d '\r\n' < "$TMP/version" 2>/dev/null || true)"
   fi
   h="n"
-  [ "$version" = "3.5.39" ] && h="y"
+  [ "$version" = "$EXPECTED_VERSION" ] && h="y"
   ok=0
   [ "$code" = "200" ] && [ "$h" = "y" ] && ok=1
-  report "VERSION" "$code" "body=3.5.39=$h" "$ok"
+  report "VERSION" "$code" "body=${EXPECTED_VERSION}=$h" "$ok"
 
-  # 3) sw.js：HTTP 200，且同时含 302 跳转和 3.5.39 缓存版本。
-  local h302 hcache ok
+  # 3) sw.js：HTTP 200，且同时含 302 跳转、409 分支和当前缓存版本。
+  local h302 h409 hcache ok
   code="$(fetch "${BASE}sw.js" "$TMP/sw.js")"
   h302="n"
+  h409="n"
   hcache="n"
   if grep -Fq '302' "$TMP/sw.js" 2>/dev/null; then
     h302="y"
   fi
-  if grep -Fq 'sakura-v3.5.39' "$TMP/sw.js" 2>/dev/null; then
+  if grep -Fq 'status === 409' "$TMP/sw.js" 2>/dev/null; then
+    h409="y"
+  fi
+  if grep -Fq "sakura-v${EXPECTED_VERSION}" "$TMP/sw.js" 2>/dev/null; then
     hcache="y"
   fi
   ok=0
-  [ "$code" = "200" ] && [ "$h302" = "y" ] && [ "$hcache" = "y" ] && ok=1
-  report "sw.js" "$code" "302=$h302 cache=$hcache" "$ok"
+  [ "$code" = "200" ] && [ "$h302" = "y" ] && [ "$h409" = "y" ] && [ "$hcache" = "y" ] && ok=1
+  report "sw.js" "$code" "302=$h302 409=$h409 cache=$hcache" "$ok"
 
   # 4) 任取一个 JS：HTTP 200 且非空。
   local size
