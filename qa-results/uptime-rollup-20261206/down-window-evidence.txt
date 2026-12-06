@@ -1,0 +1,22 @@
+# 两段空窗证据（2026-12-06 16:49 CST 只读）
+
+## 1 分钟 watchdog 空窗
+2026-12-05 13:52:01 -> 2026-12-05 15:58:46 gap 126m
+2026-12-05 23:58:01 -> 2026-12-06 02:23:36 gap 145m
+
+## 3 分钟部署空窗
+2026-12-05 13:51:04 -> 2026-12-05 16:00:09 gap 129m
+2026-12-05 23:57:03 -> 2026-12-06 02:24:08 gap 147m
+
+## W2 恢复首段（sakura-deploy.log）
+2026-12-05 16:00:09 box-probe once before: 518.5ms
+2026-12-05 16:00:10 部署成功 538bd41→e533e51 v3.5.34
+2026-12-05 16:00:23 DEPLOY SUMMARY | version 3.5.34 | selfcheck OK | elapsed 22s | result OK
+
+## W1 恢复首段（sakura-deploy.log）
+2026-12-06 02:24:08 box-probe once before: 473.5ms
+2026-12-06 02:24:09 部署成功 eacc682→40f1cfe v3.5.34
+2026-12-06 02:24:22 DEPLOY SUMMARY | version 3.5.34 | selfcheck OK | elapsed 20s | result OK
+
+## 盒内 uptime（只读）
+2026-12-06 08:49:19 UTC up 6 days, 9 min
