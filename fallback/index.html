@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171221">
+<meta name="robots" content="noindex">
+<title>樱时信笺 · 稍后再会</title>
+<!-- 纯静态兜底页：不请求字体、图片、脚本或任何 API；断网时已加载的页面仍可正常显示。 -->
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #fff7f2;
+    --muted: #cbbfd4;
+    --pink: #f3a8bd;
+    --gold: #f6d39a;
+    --line: rgba(255, 232, 239, .18);
+    --card: rgba(32, 24, 44, .82);
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    overflow-x: hidden;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(243, 168, 189, .16), transparent 32rem),
+      radial-gradient(circle at 86% 88%, rgba(246, 211, 154, .10), transparent 30rem),
+      linear-gradient(145deg, #120f1b 0%, #1d1528 52%, #171221 100%);
+    color: var(--ink);
+    font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", serif;
+  }
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    width: 34vmax;
+    height: 34vmax;
+    border: 1px solid rgba(243, 168, 189, .10);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  body::before { top: -18vmax; right: -10vmax; }
+  body::after { bottom: -20vmax; left: -14vmax; border-color: rgba(246, 211, 154, .08); }
+  main {
+    position: relative;
+    z-index: 1;
+    width: min(38rem, 100%);
+    padding: clamp(28px, 7vw, 56px);
+    border: 1px solid var(--line);
+    border-radius: 28px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, .07), transparent 44%), var(--card);
+    box-shadow: 0 30px 90px rgba(0, 0, 0, .42), inset 0 1px rgba(255, 255, 255, .08);
+    backdrop-filter: blur(18px);
+    text-align: center;
+  }
+  .seal {
+    display: inline-grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    margin-bottom: 22px;
+    border: 1px solid rgba(243, 168, 189, .45);
+    border-radius: 50%;
+    color: var(--pink);
+    font: 20px/1 "Songti SC", serif;
+    box-shadow: 0 0 0 7px rgba(243, 168, 189, .05);
+  }
+  .eyebrow {
+    margin: 0 0 12px;
+    color: var(--gold);
+    font: 600 11px/1.4 ui-sans-serif, system-ui, sans-serif;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(2rem, 8vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.28;
+    letter-spacing: .04em;
+  }
+  .lead {
+    max-width: 26rem;
+    margin: 18px auto 0;
+    color: var(--muted);
+    font-size: clamp(15px, 2.4vw, 17px);
+    line-height: 1.9;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 26px auto 0;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, .16);
+    color: var(--ink);
+    font: 13px/1.4 ui-sans-serif, system-ui, sans-serif;
+  }
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pink);
+    box-shadow: 0 0 0 0 rgba(243, 168, 189, .55);
+    animation: breathe 2.4s ease-out infinite;
+  }
+  @keyframes breathe {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(243, 168, 189, .5); }
+    55% { box-shadow: 0 0 0 7px rgba(243, 168, 189, 0); }
+  }
+  .until {
+    margin: 14px 0 0;
+    color: var(--gold);
+    font: 13px/1.6 ui-sans-serif, system-ui, sans-serif;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+  }
+  .retry {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 1px solid rgba(255, 218, 228, .55);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f4b0c4, #efc6a0);
+    color: #2a1620;
+    font: 600 15px/1 ui-sans-serif, system-ui, sans-serif;
+    text-decoration: none;
+    box-shadow: 0 12px 28px rgba(243, 168, 189, .18);
+    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+  }
+  .retry:hover, .retry:focus-visible {
+    transform: translateY(-2px);
+    filter: brightness(1.04);
+    box-shadow: 0 16px 34px rgba(243, 168, 189, .26);
+    outline: none;
+  }
+  .retry:active { transform: translateY(0); }
+  .note {
+    margin: 24px 0 0;
+    color: #9e91a8;
+    font: 12px/1.7 ui-sans-serif, system-ui, sans-serif;
+  }
+  .note a { color: #d8c7df; text-underline-offset: 3px; }
+  @media (max-width: 480px) {
+    body { padding: 16px; }
+    main { border-radius: 22px; }
+    .actions { flex-direction: column; }
+    .retry { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; }
+    .retry { transition: none; }
+  }
+</style>
+</head>
+<body>
+<main aria-labelledby="title">
+  <div class="seal" aria-hidden="true">樱</div>
+  <p class="eyebrow">Sakura Letters</p>
+  <h1 id="title">信笺暂时合上了</h1>
+  <p class="lead">服务暂时休息，最多几小时回来。<br>你的本地存档不会丢失，稍后再来就好。</p>
+  <p class="status"><span class="dot" aria-hidden="true"></span><span>正在短暂歇息</span></p>
+  <p class="until" id="until">预计恢复：稍后（最多几小时）</p>
+  <div class="actions">
+    <a class="retry" id="retry" href="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/">重新打开</a>
+  </div>
+  <p class="note">如果按钮没有反应，请过一会儿再试。<br>本页没有接口依赖，网络恢复后可直接刷新。</p>
+</main>
+<script>
+  // 只读取 URL 中的 until 参数并本地格式化；不请求任何接口。
+  (function () {
+    var el = document.getElementById("until");
+    var raw = new URLSearchParams(location.search).get("until");
+    if (!raw) return;
+    var date = new Date(raw);
+    if (isNaN(date.getTime())) return;
+    if (date.getTime() <= Date.now()) {
+      el.textContent = "预计恢复：马上就好";
+      return;
+    }
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    el.textContent = "预计恢复：" + (date.getMonth() + 1) + "月" + date.getDate() + "日 " +
+      pad(date.getHours()) + ":" + pad(date.getMinutes());
+  })();
+</script>
+</body>
+</html>
