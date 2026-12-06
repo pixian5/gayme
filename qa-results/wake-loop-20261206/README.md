@@ -10,3 +10,5 @@
 - `wake-timer.txt`：timer 安装状态与 NEXT/LAST。
 
 结论：盒内只有 cron；cron 在 `machine_cooldown` 期间不会运行，补盒内 timer 也不能自唤醒。
+
+附加：`wake-203-fix.txt` 记录 06:43:54 的 203/EXEC（rsync 覆盖执行位），以及改为 `/bin/bash` + 100755 后的 06:44:28 成功记录。

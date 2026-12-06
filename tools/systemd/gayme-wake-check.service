@@ -4,5 +4,5 @@ After=network.target
 
 [Service]
 Type=oneshot
-ExecStart=/data/home/gayme-deploy/tools/box_wake_check.sh
+ExecStart=/bin/bash /data/home/gayme-deploy/tools/box_wake_check.sh
 Nice=10

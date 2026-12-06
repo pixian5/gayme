@@ -1,0 +1,8 @@
+# 2026-12-06T06:43:54Z 第三次 timer 触发失败
+gayme-wake-check.service: Main process exited, code=exited, status=203/EXEC
+gayme-wake-check.service: Unable to locate executable '/data/home/gayme-deploy/tools/box_wake_check.sh': Permission denied
+
+# 根因：box_cron_deploy.sh 的 rsync 覆盖后，脚本从 755 变 644
+# 修复：unit 改为 /bin/bash <script>；仓库脚本 git mode 100755
+# 修复后手动触发：
+2026-12-06T06:44:28Z	200	0.000642	ok
