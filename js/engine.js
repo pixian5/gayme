@@ -6,6 +6,8 @@
             /VERSION 增加跨源只读头；失败静默重试，手动重试保留。
    v3.5.38：Service Worker 导航硬断改为 302 跳独立兜底页（先 HEAD 探活），
             兜底页自身直通网络防 302 重定向环；整机离线仍回退缓存 index。
+   v3.5.39：媒体预热改为首屏可交互 + 至少 8 秒 + 用户已交互后才开始；
+            saveData/2G 永不预热，避免兜底站首访被后台流量拖慢。
    v3.5.36：主站硬断导航优先返回独立兜底页，避免缓存标题页；
             兜底页不可达时仍回退缓存 index，保留离线可玩。
    v3.5.35：Service Worker 导航遇到 InstaBox 409 冷却时返回
@@ -479,7 +481,7 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.38";
+  const GAME_VERSION = "3.5.39";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
@@ -3584,13 +3586,27 @@
     // 在 4× CPU 上可占 200ms+，会直接顶高「首屏 JS 冷启动」；标题页不依赖探测结果。
     // v3.4.97：标题页空闲后才预取剧本，不占首屏请求；用户点「新游戏」时若还没到，入口会等待加载。
     window.__gaymeMark?.("init-prefetch");
-    // v3.4.41：媒体离线缓存预热——BGM×5 + CG×11 + 立绘×5（约 15MB，并发 2 顺序拉）
-    // 仅在线且未开「省流模式」时执行；网络恢复事件补一轮（warm 内部有去重）
-    const warmMedia = () => {
-      if (!navigator.onLine) return;
+    // 预取门（PREFETCH GATE）：媒体预热需首屏已可交互、至少 8 秒、用户已有过点击/按键/滚动；
+    // saveData 或 2G 省流连接永不预热。避免兜底站首访被约 11.4MB 后台流量拖慢。
+    let mediaWarmStarted = false;
+    let userInteracted = false;
+    const firstScreenInteractive = () => {
+      try {
+        return performance.getEntriesByName("gayme:interactive").length > 0;
+      } catch (_) {
+        return !document.body.classList.contains("booting");
+      }
+    };
+    const isSaverConnection = () => {
       const conn = navigator.connection || {};
-      if (conn.saveData) return;
-      if (!window.MediaCache) return;
+      return !!conn.saveData || /^(slow-)?2g$/.test(String(conn.effectiveType || ""));
+    };
+    const warmMedia = () => {
+      if (mediaWarmStarted) return;
+      if (!navigator.onLine || isSaverConnection() || !window.MediaCache) return;
+      if (performance.now() < 8000) return;
+      if (!firstScreenInteractive() || !userInteracted) return;
+      mediaWarmStarted = true;
       const list = [
         ...Object.values(BGM_TRACKS),
         ...(window.CGS || []).filter((cg) => cg.img).map((cg) => cg.img),
@@ -3598,7 +3614,14 @@
       ];
       MediaCache.warm(list);
     };
-    setTimeout(warmMedia, 5000);
+    const markUserInteraction = () => {
+      userInteracted = true;
+      warmMedia();
+    };
+    ["pointerdown", "keydown", "scroll", "touchstart"].forEach((type) => {
+      window.addEventListener(type, markUserInteraction, { once: true, passive: true, capture: true });
+    });
+    setTimeout(warmMedia, Math.max(0, 8000 - performance.now()) + 50);
     window.addEventListener("online", warmMedia);
 
     // 备份导出/导入下沉到存档层：任何调用路径都带当前会话，导入后统一切换会话
