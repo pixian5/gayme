@@ -4,7 +4,7 @@
    应用代码（js/、css/）条目必须带与 index.html 相同的 `?v=<VERSION>-<内容指纹>`，
    否则 SW 安装会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。
    指纹由 tools/asset_fingerprint.py 计算（v3.4.83 起）。 */
-const CACHE_VERSION = "sakura-v3.5.39";   // 核心层缓存（bump 工具自动同步）
+const CACHE_VERSION = "sakura-v3.5.40";   // 核心层缓存（bump 工具自动同步）
 const MEDIA_CACHE = "sakura-media";        // 媒体层缓存：跨版本沿用，不随发版清空
 // 免费 InstaBox 盒 max-run 冷却时返回 409；这是独立于主站的纯静态兜底页。
 // 只在 SW 已接管后生效；首访没有 SW 时仍会看到平台自己的 409 响应。
@@ -25,24 +25,24 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "favicon.svg",
-  "css/style.min.css?v=3.5.39-dec9119c",
-  "css/fonts-core.css?v=3.5.39",
-  "css/games.css?v=3.5.39-dec9119c",
-  "css/fonts-extra.css?v=3.5.39",
-  "js/main.bundle.js?v=3.5.39-dec9119c",
-  "js/post.bundle.js?v=3.5.39-dec9119c",
-  "js/title.bundle.js?v=3.5.39-dec9119c",
-  "js/engine.bundle.js?v=3.5.39-dec9119c",
-  "js/story.bundle.js?v=3.5.39-dec9119c",
-  "js/ui/about-route.js?v=3.5.39-dec9119c",
-  "js/games/afterword.js?v=3.5.39-dec9119c",
-  "js/games/senses.js?v=3.5.39-dec9119c",
-  "js/games/craft.js?v=3.5.39-dec9119c",
-  "js/games/nature.js?v=3.5.39-dec9119c",
-  "js/games/perception.js?v=3.5.39-dec9119c",
-  "js/games/mechanism.js?v=3.5.39-dec9119c",
-  "js/games/imagery.js?v=3.5.39-dec9119c",
-  "js/games/direct.js?v=3.5.39-dec9119c",
+  "css/style.min.css?v=3.5.40-995b69b9",
+  "css/fonts-core.css?v=3.5.40",
+  "css/games.css?v=3.5.40-995b69b9",
+  "css/fonts-extra.css?v=3.5.40",
+  "js/main.bundle.js?v=3.5.40-995b69b9",
+  "js/post.bundle.js?v=3.5.40-995b69b9",
+  "js/title.bundle.js?v=3.5.40-995b69b9",
+  "js/engine.bundle.js?v=3.5.40-995b69b9",
+  "js/story.bundle.js?v=3.5.40-995b69b9",
+  "js/ui/about-route.js?v=3.5.40-995b69b9",
+  "js/games/afterword.js?v=3.5.40-995b69b9",
+  "js/games/senses.js?v=3.5.40-995b69b9",
+  "js/games/craft.js?v=3.5.40-995b69b9",
+  "js/games/nature.js?v=3.5.40-995b69b9",
+  "js/games/perception.js?v=3.5.40-995b69b9",
+  "js/games/mechanism.js?v=3.5.40-995b69b9",
+  "js/games/imagery.js?v=3.5.40-995b69b9",
+  "js/games/direct.js?v=3.5.40-995b69b9",
 ];
 
 // v3.4.93：CDN 构建下 4 个 app bundle 的 PRECACHE 是绝对 jsDelivr URL。
@@ -252,7 +252,12 @@ self.addEventListener("fetch", (event) => {
           // 不在导航路径写运行时缓存：HTML 只来自安装成功的预缓存，
           // 避免出现「新版 HTML + 旧版 JS」的离线组合；也不缓存 4xx/5xx 页面。
           // v3.5.55：免费盒 max-run 冷却统一返回人话兜底页，不让玩家看到平台 409。
-          if (res && res.status === 409) return cooldownDocument(res);
+          // v3.5.40：409 优先尝试 302 跳独立兜底页；HEAD 探活失败（整机离线/
+          // Pages 不可达）才回退 503 冷却页，保留“重新打开/打开备用页”。
+          if (res && res.status === 409) {
+            const fallback = await fallbackDocument();
+            return fallback || cooldownDocument(res);
+          }
           // v3.4.93：服务端 5xx 时若本地有旧 index，先让用户回到可用的离线页。
           if (res && res.status >= 500) {
             const cached = await cachedIndex();
