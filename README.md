@@ -175,6 +175,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.39（2026-12-07 01:16 CST 完成，fallback 镜像上线）**：`FALLBACK LIVE | gh-pages 624542e→51733c1 | files 217 | bytes 22074007 | verify 0/5→5/5 | main 9a8c328`。`fallback/` 已推 GitHub Pages，`VERSION=3.5.39`、指纹 `3.5.39-dec9119c`、SW 302 与预取门均在；`tools/verify-fallback.sh --wait 12` 首轮识别旧页/404，15 秒后 PASS。三远端 main 与 gh-pages 已同步。详见 [上线验证](docs/20261207-0116-FALLBACK-3.5.39上线验证-Doubao.md)、[当前开发进度](docs/20261207-0116-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0116-下一步待实现-Doubao.md)。
+
 **v3.5.38（2026-12-06 19:43 CST 完成，MIRROR C SW 302 防环）**：`MIRROR C SW | line 179 | mode 302 | loop-guard y | local-ok y | cycles 3/0`。`fallbackDocument()` 改为 302 跳独立兜底页，先 HEAD 探活；兜底页不可达仍回退缓存 index。`isCooldownPage()` 让 COOLDOWN_PAGE 自身直通网络防环。本地真实 Pages 3 轮、同源模拟 3 轮、`test:offline:sw` 7/7、`test:syntax` 1/1；版本 3.5.38，指纹 `3.5.38-7875cc59`；未部署、未推 gh-pages。详见 [MIRROR C SW](docs/20261206-1943-MIRROR-C-SW-302防环-v3.5.38-Doubao.md)、[当前开发进度](docs/20261206-1943-当前开发进度-Doubao.md)、[下一步待实现](docs/20261206-1943-下一步待实现-Doubao.md)。
 
 **v3.5.37（2026-12-06 16:11 CST 完成，兜底页自恢复）**：`RECOVER AUTO | probe y | auto-jump y | quiet-fail y | path /home/user/gayme-v3470/qa-results/recover-auto-20261206`。`fallback/index.html` 每 60 秒 GET 主站 `/VERSION`，只有 200 且正文为 `x.y.z` 才 `location.replace` 回主站；503、socket 中断、CORS 失败、200 脏正文全部静默重试，「重新打开」保留。`/VERSION` 增加 ACAO `*`（只暴露公开版本号），`tools/patch_nginx.py` 与 `nginx-sakura.conf` 同步；盒子 cron 不跑该补丁，已手动执行并 reload。本地四场景：503 停留、abort 停留、恢复自动跳、坏正文不跳，均 `pageerror=0`/`dialog=0`；线上 Pages 兜底页实测自动跳到主站，`/VERSION=3.5.37`、ACAO 存在。`npm test` 87/87、`test:syntax` 1/1。构建指纹 `3.5.37-4f4d8860`；代码提交 `1d1900d`，`gh-pages` 提交 `624542e`。专项报告：[兜底页自恢复](docs/20261206-1611-兜底页自恢复-v3.5.37-Doubao.md)、[当前开发进度](docs/20261206-1611-当前开发进度-Doubao.md)、[下一步待实现](docs/20261206-1611-下一步待实现-Doubao.md)、[可用性汇总](docs/availability-rollup-2026-12-06.md)、[证据](qa-results/recover-auto-20261206/result.txt)。
@@ -995,7 +997,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.38，2026-12-06 19:43 CST）**：`MIRROR C SW | line 179 | mode 302 | loop-guard y | local-ok y | cycles 3/0`。`fallbackDocument()` 改为 302 跳独立兜底页（先 HEAD 探活），COOLDOWN_PAGE 自身直通防环；真实 Pages 3 轮、同源模拟 3 轮、离线回归 7/7。未部署、未推 gh-pages；C staging 仍是 3.5.37 快照。详见 [MIRROR C SW](docs/20261206-1943-MIRROR-C-SW-302防环-v3.5.38-Doubao.md)。
+**当前状态（v3.5.39，2026-12-07 01:16 CST）**：`FALLBACK LIVE | gh-pages 51733c1 | files 217 | bytes 22074007 | verify 5/5`。已真实推送 GitHub Pages，验证脚本首轮识别旧页/404、15 秒后 PASS；下一步做真实浏览器 SW 302 硬断复测与 fallback 可玩性冒烟。详见 [上线验证](docs/20261207-0116-FALLBACK-3.5.39上线验证-Doubao.md)、[下一步待实现](docs/20261207-0116-下一步待实现-Doubao.md)。
+
+**上一状态（v3.5.38，2026-12-06 19:43 CST）**：`MIRROR C SW | line 179 | mode 302 | loop-guard y | local-ok y | cycles 3/0`。`fallbackDocument()` 改为 302 跳独立兜底页（先 HEAD 探活），COOLDOWN_PAGE 自身直通防环；真实 Pages 3 轮、同源模拟 3 轮、离线回归 7/7。未部署、未推 gh-pages；C staging 仍是 3.5.37 快照。详见 [MIRROR C SW](docs/20261206-1943-MIRROR-C-SW-302防环-v3.5.38-Doubao.md)。
 
 **上一状态（v3.5.37，2026-12-06 16:11 CST）**：`RECOVER AUTO | probe y | auto-jump y | quiet-fail y | path /home/user/gayme-v3470/qa-results/recover-auto-20261206`。兜底页每 60 秒探 `/VERSION`，恢复后自动跳；503/断网/CORS/脏正文均静默；线上已实测自动回跳。详见 [兜底页自恢复](docs/20261206-1611-兜底页自恢复-v3.5.37-Doubao.md)。
 

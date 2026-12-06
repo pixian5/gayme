@@ -1,0 +1,20 @@
+# Fallback 镜像发布经验
+
+## 发布前
+
+- `gh-pages` 的 `fallback/` 是独立目录，根 `index.html`、`_headers`、`.nojekyll`、`ab-3.4.84/` 不要动；只替换 `fallback/`。
+- 用临时 worktree 从 `origin/gh-pages` 或本地 `gh-pages` 建，`rsync -a --delete dist/mirror-c/ fallback/`，再 `git add -A -- fallback`；用 `git diff --cached --name-only` 确认非 `fallback/` 路径为 0。
+- `/tmp` 可能被环境清理，worktree 记录会变 `prunable`；重进前先 `git worktree prune`，再从本地 `gh-pages` 分支 `git worktree add`。
+- 发布包版本、指纹、`CACHE_VERSION`、SW 302、预取门要一起核对；内容指纹变了但 `CACHE_VERSION` 不变，老客户端不会拿新 engine。
+
+## 推送与验证
+
+- `git push --dry-run origin gh-pages` 先确认 fast-forward；真实推送是 `624542e..51733c1` 这类普通快进，不需要 force。
+- GitHub Pages 构建有延迟：推完立即请求常常还是旧页，`VERSION`/`sw.js`/资源 404 是正常过渡，不是发布失败。
+- 用 `tools/verify-fallback.sh --wait N` 轮询：首次失败后再等 15 秒，PASS 即退出；不要拿首轮 404 写失败结论。
+- 验证脚本只查 HTTP 与关键字符串，不等于真实浏览器里的 SW 302 硬断链路；后者要单独模拟连接拒绝/中止与 409。
+
+## 回滚
+
+- 先记录推送前的 `gh-pages` SHA（本次 `624542e`）。
+- 回滚用 `git push origin <old_sha>:gh-pages --force-with-lease=gh-pages:<new_sha>`，lease 必须指向当前远端新 SHA，避免覆盖别人后续提交。
