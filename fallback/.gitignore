@@ -1,0 +1,83 @@
+.DS_Store
+*.log
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+build/
+# dist 为构建/发行产物目录；仅 itch 上架物料（封面/截图/文案）入库，zip 与临时包不入库
+dist/*
+!dist/itch/
+!dist/itch/**
+dist/*.zip
+.env
+.env.*
+.playwright-mcp/
+
+# 根目录下的浏览器回归临时产物（截图 / 控制台验证输出），不入库
+/*.png
+/verification-console-errors.txt
+
+# WorkBuddy 工作目录（项目记忆等，不入库）
+.workbuddy/
+Thumbs.db
+.idea/
+.vscode/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Trae 分享包临时产物，不入库
+.trae-html-share-packages/
+
+# 试玩诊断脚本（本地工作工具，不入库）
+.playtest.mjs
+.playtest-hf.mjs
+.probe*.mjs
+
+# 首访冷启动临时采集脚本（结果 JSON/SVG 入库，tmp 脚本不入库）
+/qa-results/tmp-*
+
+# 首屏 FCP→LCP 帧截图（由 tools/test-fill-gap.mjs 生成，体积大，不入库）
+/qa-results/fill-gap/
+
+# 发版自检临时头检查报告（每次 verify 重新生成，不入库）
+/qa-results/header-check-*.json
+/qa-results/header-check-*.md
+
+# 美术交付 zip（根目录临时交付包，不入库）
+豆包重新写-*.zip
+
+# 立绘生图源文件（中间产物；入库仅保留 assets/portraits/*.webp 成品）
+/assets/portraits/*.jpg
+
+# 账号服务本地运行数据与密钥（SQLite / 日志 / 备份 / 环境变量）
+/server/data/
+/server/.env
+server/*.db
+server/*.db-wal
+server/*.db-shm
+server/*.log
+server/*.pid
+
+# v3.5.5 标题页 INP 诊断临时脚本（仅本地测量，不入库）
+/tools/dbg*.mjs
+/tools/measure_title*.mjs
+/tools/profile_*.mjs
+/tools/trace_*.mjs
+/tools/check_particles_*.mjs
+
+# v3.5.6 字体/首帧临时诊断脚本（仅本地测量，不入库）
+/tools/measure_back_font_*.mjs
+
+# v3.5.11 首屏临时诊断脚本与本地 soak 结果（仅本地测量，不入库）
+/tools/tmp-*.mjs
+/qa-results/soak-*.json
+
+# 盒内探针趋势历史（运行时生成，不入库；部署时排除，避免进公开站点）
+/logs/

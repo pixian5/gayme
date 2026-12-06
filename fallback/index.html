@@ -1,241 +1,246 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#171221">
-<meta name="robots" content="noindex">
-<title>樱时信笺 · 稍后再会</title>
-<!-- 纯静态兜底页：不请求字体、图片、脚本或任何 API；断网时已加载的页面仍可正常显示。 -->
+<meta charset="UTF-8">
+  <meta name="gayme-version" content="3.5.39">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>樱时信笺 · Sakura Letters</title>
+<!-- v3.4.48 CSP：内联脚本已全部外置（sw-register.js）；v3.4.85 静态 JS 切 jsDelivr，script/connect 放行该源。
+     v3.4.92：meta CSP 固定列 default-src/script-src/style-src/img-src/connect-src/font-src，
+     外加 media/worker/manifest/object/base/form 六条本站必需约束；不放行任意第三方域。
+     style-src 保留 'unsafe-inline'：首屏关键 CSS 与玩法浮层的内联样式依赖它；
+     blob: 供页面侧媒体缓存（CG/立绘/BGM 的 blob URL 直供）与导出下载使用；
+     frame-ancestors 无法经 meta 生效（规范不支持），由 nginx 的 Content-Security-Policy
+     响应头承担；verify_release 会单独核对该响应头，不能写成已由 meta 修复。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self' blob: https://cdn.jsdelivr.net; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
-  :root {
-    color-scheme: dark;
-    --ink: #fff7f2;
-    --muted: #cbbfd4;
-    --pink: #f3a8bd;
-    --gold: #f6d39a;
-    --line: rgba(255, 232, 239, .18);
-    --card: rgba(32, 24, 44, .82);
-  }
-  * { box-sizing: border-box; }
-  html, body { min-height: 100%; }
-  body {
-    margin: 0;
-    min-height: 100svh;
-    display: grid;
-    place-items: center;
-    padding: 24px;
-    overflow-x: hidden;
-    background:
-      radial-gradient(circle at 18% 12%, rgba(243, 168, 189, .16), transparent 32rem),
-      radial-gradient(circle at 86% 88%, rgba(246, 211, 154, .10), transparent 30rem),
-      linear-gradient(145deg, #120f1b 0%, #1d1528 52%, #171221 100%);
-    color: var(--ink);
-    font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", serif;
-  }
-  body::before,
-  body::after {
-    content: "";
-    position: fixed;
-    z-index: 0;
-    width: 34vmax;
-    height: 34vmax;
-    border: 1px solid rgba(243, 168, 189, .10);
-    border-radius: 50%;
-    pointer-events: none;
-  }
-  body::before { top: -18vmax; right: -10vmax; }
-  body::after { bottom: -20vmax; left: -14vmax; border-color: rgba(246, 211, 154, .08); }
-  main {
-    position: relative;
-    z-index: 1;
-    width: min(38rem, 100%);
-    padding: clamp(28px, 7vw, 56px);
-    border: 1px solid var(--line);
-    border-radius: 28px;
-    background: linear-gradient(160deg, rgba(255, 255, 255, .07), transparent 44%), var(--card);
-    box-shadow: 0 30px 90px rgba(0, 0, 0, .42), inset 0 1px rgba(255, 255, 255, .08);
-    backdrop-filter: blur(18px);
-    text-align: center;
-  }
-  .seal {
-    display: inline-grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    margin-bottom: 22px;
-    border: 1px solid rgba(243, 168, 189, .45);
-    border-radius: 50%;
-    color: var(--pink);
-    font: 20px/1 "Songti SC", serif;
-    box-shadow: 0 0 0 7px rgba(243, 168, 189, .05);
-  }
-  .eyebrow {
-    margin: 0 0 12px;
-    color: var(--gold);
-    font: 600 11px/1.4 ui-sans-serif, system-ui, sans-serif;
-    letter-spacing: .24em;
-    text-transform: uppercase;
-  }
-  h1 {
-    margin: 0;
-    font-size: clamp(2rem, 8vw, 3.25rem);
-    font-weight: 600;
-    line-height: 1.28;
-    letter-spacing: .04em;
-  }
-  .lead {
-    max-width: 26rem;
-    margin: 18px auto 0;
-    color: var(--muted);
-    font-size: clamp(15px, 2.4vw, 17px);
-    line-height: 1.9;
-  }
-  .status {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 26px auto 0;
-    padding: 10px 16px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgba(0, 0, 0, .16);
-    color: var(--ink);
-    font: 13px/1.4 ui-sans-serif, system-ui, sans-serif;
-  }
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--pink);
-    box-shadow: 0 0 0 0 rgba(243, 168, 189, .55);
-    animation: breathe 2.4s ease-out infinite;
-  }
-  @keyframes breathe {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(243, 168, 189, .5); }
-    55% { box-shadow: 0 0 0 7px rgba(243, 168, 189, 0); }
-  }
-  .until {
-    margin: 14px 0 0;
-    color: var(--gold);
-    font: 13px/1.6 ui-sans-serif, system-ui, sans-serif;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
-    margin-top: 30px;
-  }
-  .retry {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 48px;
-    padding: 0 24px;
-    border: 1px solid rgba(255, 218, 228, .55);
-    border-radius: 999px;
-    background: linear-gradient(135deg, #f4b0c4, #efc6a0);
-    color: #2a1620;
-    font: 600 15px/1 ui-sans-serif, system-ui, sans-serif;
-    text-decoration: none;
-    box-shadow: 0 12px 28px rgba(243, 168, 189, .18);
-    transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
-  }
-  .retry:hover, .retry:focus-visible {
-    transform: translateY(-2px);
-    filter: brightness(1.04);
-    box-shadow: 0 16px 34px rgba(243, 168, 189, .26);
-    outline: none;
-  }
-  .retry:active { transform: translateY(0); }
-  .note {
-    margin: 24px 0 0;
-    color: #9e91a8;
-    font: 12px/1.7 ui-sans-serif, system-ui, sans-serif;
-  }
-  .note a { color: #d8c7df; text-underline-offset: 3px; }
-  @media (max-width: 480px) {
-    body { padding: 16px; }
-    main { border-radius: 22px; }
-    .actions { flex-direction: column; }
-    .retry { width: 100%; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .dot { animation: none; }
-    .retry { transition: none; }
-  }
+/* v3.5.11：首帧只让标题页参与布局。完整 style.min.css 是 media="print" 异步加载的，
+   在它切回 all 之前，内联 critical CSS 必须自己兜住 .hidden 与未进入游戏的顶栏，
+   否则对话框/选项/浮层/结局层/14 个顶栏按钮都会先按 display:block 排一遍。 */
+.hidden{display:none!important}
+#top-bar:not(.show){display:none}
+/* v3.5.11：把完整 style.min.css 里会影响标题布局的基础规则镜像到 critical CSS，
+   避免异步 CSS 从 media=print 切回 all 时整页重排。 */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+#game{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#000}
+.screen{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center}
+/* v3.5.11：标题页不渲染被不透明标题渐变遮住的游戏态层。 */
+body.booting #game{display:none}
+body.booting #title-screen{display:none}
+body.title-mode #bg-layer,
+body.title-mode #bg-overlay,
+body.title-mode #char-layer,
+body.title-mode #clue-layer,
+body.title-mode #day-bar,
+body.title-mode #heart-bar{display:none}
+/* 首屏加载反馈：脚本/CSS 到位前先给可感知画面，避免长时间白屏 */
+#boot-screen{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(80% 60% at 50% 40%,#4a3458,#241e38 70%,#1a1428);color:#fff;font-family:"Songti SC","Noto Serif SC",serif;transition:opacity .25s ease}
+/* v3.5.44：boot 淡出与标题页显示同帧会双曝光；is-done 立即隐藏，避免 LCP 帧被加载层盖住 */
+#boot-screen.is-done{opacity:0;pointer-events:none;visibility:hidden}
+#boot-screen .boot-title{font-size:30px;letter-spacing:8px}
+#boot-screen .boot-bar{width:180px;height:3px;background:rgba(255,255,255,.15);border-radius:2px;overflow:hidden}
+#boot-screen .boot-bar i{display:block;width:40%;height:100%;background:#ffb8c8;border-radius:2px;animation:bootslide 1.1s ease-in-out infinite}
+@keyframes bootslide{0%{transform:translateX(-100%)}100%{transform:translateX(350%)}}
+#boot-screen .boot-tip{font-size:12px;letter-spacing:3px;color:rgba(255,255,255,.65)}
+@media (prefers-reduced-motion: reduce){#boot-screen .boot-bar i{animation:none;width:100%}}
+/* v3.4.36 P1 首屏关键样式：boot 屏移除后、style.css 生效前的间隙里，
+   标题页按此内联样式渲染（与 style.css 同值），不再出现"按钮竖条/大标题消失"的裸奔帧。
+   style.css 到位后同名规则以完整版接管（含 hover/动画/响应式）。 */
+body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",serif;background:#000;color:#fff;user-select:none;-webkit-user-select:none}
+#title-screen{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:100vh;background:radial-gradient(80% 60% at 50% 40%,rgba(255,200,220,0.3),transparent 70%),linear-gradient(180deg,#3a2a48 0%,#5a3a5a 50%,#2a1a38 100%);contain:layout paint;text-rendering:optimizeSpeed;font-kerning:none}
+.title-main{text-align:center;margin-bottom:50px}
+.title-cn{font-size:84px;letter-spacing:24px;font-weight:300;background:linear-gradient(180deg,#ffe8f0,#ffb8c8 50%,#d87090);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px}
+.title-en{font-size:13px;letter-spacing:6px;color:rgba(255,225,238,0.75);margin-bottom:16px}
+.title-sub{font-size:16px;letter-spacing:4px;color:rgba(255,235,245,0.8)}
+.title-menu{display:flex;flex-direction:column;gap:12px;align-items:center}
+.title-menu button{width:280px;padding:14px 28px;background:rgba(255,255,255,0.06);border:1px solid rgba(255,200,220,0.3);border-radius:30px;color:#fff;font-size:17px;font-family:inherit;letter-spacing:4px;cursor:pointer}
+.title-version{position:absolute;bottom:16px;right:20px;font-size:11px;color:rgba(255,255,255,0.62);letter-spacing:2px}
+@media (max-width:768px){
+  /* v3.5.42：与 style.min.css 手机端保持一致，避免异步 CSS 切 all 时标题 84→54px 跳变 */
+  .title-cn{font-size:54px;letter-spacing:14px}
+  .title-main{margin-bottom:22px}
+  .title-menu{gap:8px}
+  .title-menu button{width:min(280px,78vw);padding:10px 20px;min-height:44px}
+  .title-version{position:static;margin-top:10px}
+}
 </style>
+<!-- v3.4.97 首屏预算：critical CSS 内联，完整 style.min.css 异步，JS 只保留单 main 包。
+     相对同源 preconnect；字体走 font-display:swap，并由 SW activate 后预热，不阻塞首屏。 -->
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="dns-prefetch" href="https://cdn.jsdelivr.net">
+<!-- v3.5.38：自身域名预连接；当前部署入口。迁移盒子时同步替换此 URL。 -->
+<link rel="preconnect" href="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech" crossorigin>
+<link rel="dns-prefetch" href="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech">
+<!-- build:preload:start -->
+<link rel="preload" href="js/main.bundle.js?v=3.5.39-dec9119c" as="script" crossorigin="anonymous" fetchpriority="high">
+<!-- build:preload:end -->
+<meta name="gayme-max-parallel" content="4">
+<meta name="theme-color" content="#241e38">
+<!-- 账号服务地址：留空 = 与游戏同源（Node 账号服务会同时托管静态页）；独立后端可填完整 URL。 -->
+<!-- 账号与云存档开关（v3.4.55）：由部署决定，仓库默认 off。
+     off = 本部署不含账号服务：账号模块不发任何请求，设置页不显示账号区块
+           （纯静态托管、安装包、测试环境都是这种）。
+     空  = 同源提供 /api/，账号功能开启。两种部署会把它改成空：
+           ① server/index.mjs 自带账号接口，提供首页时自动打开；
+           ② 部署到盒子的脚本执行 tools/patch_account_flag.py on。 -->
+<meta name="gayme-account-api" content="off">
+<!-- v3.4.94：iOS 添加到主屏图标与启动图（24 张，覆盖常见 iPhone/iPad 竖横屏） -->
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-startup-image" href="icons/splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-2796x1290.png" media="(device-width: 932px) and (device-height: 430px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-2556x1179.png" media="(device-width: 852px) and (device-height: 393px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-2532x1170.png" media="(device-width: 844px) and (device-height: 390px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-2778x1284.png" media="(device-width: 926px) and (device-height: 428px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-2436x1125.png" media="(device-width: 812px) and (device-height: 375px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-2688x1242.png" media="(device-width: 896px) and (device-height: 414px) and (-webkit-device-pixel-ratio: 3) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1792x828.png" media="(device-width: 896px) and (device-height: 414px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-1334x750.png" media="(device-width: 667px) and (device-height: 375px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-2732x2048.png" media="(device-width: 1366px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-2388x1668.png" media="(device-width: 1194px) and (device-height: 834px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-1620x2160.png" media="(device-width: 810px) and (device-height: 1080px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-2160x1620.png" media="(device-width: 1080px) and (device-height: 810px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<link rel="apple-touch-startup-image" href="icons/splash-1536x2048.png" media="(device-width: 768px) and (device-height: 1024px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
+<link rel="apple-touch-startup-image" href="icons/splash-2048x1536.png" media="(device-width: 1024px) and (device-height: 768px) and (-webkit-device-pixel-ratio: 2) and (orientation: landscape)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="樱时信笺">
+<meta property="og:type" content="website">
+<meta property="og:title" content="樱时信笺 · Sakura Letters">
+<meta property="og:description" content="以「写信 / 回信」为核心交互的视觉小说：校园群像 + 时间循环 + 多结局。在樱花开落的季节，写下属于你的回信。">
+<meta property="og:image" content="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/og-cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/">
+<meta property="og:site_name" content="樱时信笺">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/og-cover.jpg">
+<!-- build:css:start -->
+<link rel="preload" href="css/style.min.css?v=3.5.39-dec9119c" as="style">
+<link rel="stylesheet" href="css/style.min.css?v=3.5.39-dec9119c" media="print" data-async-css>
+<noscript><link rel="stylesheet" href="css/style.min.css?v=3.5.39-dec9119c"></noscript>
+<!-- build:css:end -->
 </head>
-<body>
-<main aria-labelledby="title">
-  <div class="seal" aria-hidden="true">樱</div>
-  <p class="eyebrow">Sakura Letters</p>
-  <h1 id="title">信笺暂时合上了</h1>
-  <p class="lead">服务暂时休息，最多几小时回来。<br>你的本地存档不会丢失，稍后再来就好。</p>
-  <p class="status"><span class="dot" aria-hidden="true"></span><span>正在短暂歇息</span></p>
-  <p class="until" id="until">预计恢复：稍后（最多几小时）</p>
-  <div class="actions">
-    <a class="retry" id="retry" href="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/">重新打开</a>
+<body class="title-mode booting">
+<div id="boot-screen" role="status" aria-live="polite">
+  <div class="boot-title">樱时信笺</div>
+  <div class="boot-bar"><i></i></div>
+  <div class="boot-tip">正在展开信笺… 首次加载稍慢，请稍候</div>
+</div>
+<div id="game" role="main" aria-label="樱时信笺视觉小说">
+
+  <!-- 背景层 -->
+  <div id="bg-layer" class="bg-scene scene-cherry_full"></div>
+  <div id="bg-overlay"></div>
+
+  <!-- 粒子层（樱花/雨/雪） -->
+  <canvas id="particles"></canvas>
+
+  <!-- 立绘层 -->
+  <div id="char-layer"></div>
+
+  <!-- 顶部菜单条 -->
+  <div id="top-bar" role="navigation" aria-label="游戏菜单">
+    <button data-menu="inbox" title="消息" aria-label="消息" id="btn-inbox">📩<span id="inbox-badge" class="hidden"></span></button>
+    <button data-menu="moments" title="朋友圈" aria-label="朋友圈" id="btn-moments">🌸</button>
+    <button data-menu="history" title="历史" aria-label="历史">📜</button>
+    <button data-menu="save" title="存档" aria-label="存档">💾</button>
+    <button data-menu="load" title="读档" aria-label="读档">📂</button>
+    <button data-menu="config" title="设置" aria-label="设置">⚙️</button>
+    <button data-menu="keywords" title="关键词" aria-label="关键词">🔑</button>
+    <button data-menu="cg" title="CG图鉴" aria-label="CG图鉴">🖼️</button>
+    <button data-menu="flowchart" title="流程图" aria-label="流程图">🗺️</button>
+    <button data-menu="stats" title="数据统计" aria-label="数据统计">📊</button>
+    <button data-menu="title" title="返回标题" aria-label="返回标题">🏠</button>
+    <button id="btn-auto" title="自动" aria-label="自动模式">▶▶</button>
+    <button id="btn-skip" title="快进" aria-label="快进模式">⏩</button>
+    <button id="btn-more" title="更多菜单" aria-label="更多菜单">☰</button>
   </div>
-  <p class="note">页面会每 60 秒轻量检查一次主站，恢复后自动打开。<br>检查失败不会提示；也可以点上面按钮手动重试。</p>
-</main>
-<script>
-  // 只读取 URL 中的 until 参数并本地格式化；不请求任何接口。
-  (function () {
-    var el = document.getElementById("until");
-    var raw = new URLSearchParams(location.search).get("until");
-    if (!raw) return;
-    var date = new Date(raw);
-    if (isNaN(date.getTime())) return;
-    if (date.getTime() <= Date.now()) {
-      el.textContent = "预计恢复：马上就好";
-      return;
-    }
-    var pad = function (n) { return String(n).padStart(2, "0"); };
-    el.textContent = "预计恢复：" + (date.getMonth() + 1) + "月" + date.getDate() + "日 " +
-      pad(date.getHours()) + ":" + pad(date.getMinutes());
-  })();
 
-  // RECOVER AUTO：每 60 秒 GET 主站 /VERSION；只有 200 且正文是 x.y.z 才跳回。
-  // 任何网络/CORS/非 200/脏正文都静默重试，不弹窗、不改页面文案、不刷屏。
-  (function () {
-    var retry = document.getElementById("retry");
-    var mainUrl = retry ? retry.href : "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/";
-    var versionUrl = new URL("VERSION", mainUrl).href;
-    var interval = 60000;
-    var probing = false;
-    var leaving = false;
+  <!-- 环境线索层 -->
+  <div id="clue-layer"></div>
 
-    function schedule() {
-      if (!leaving) setTimeout(probe, interval);
-    }
+  <!-- 日程条（左上） -->
+  <div id="day-bar" aria-live="polite"></div>
 
-    function probe() {
-      if (probing || leaving) return;
-      probing = true;
-      fetch(versionUrl + "?t=" + Date.now(), {
-        cache: "no-store",
-        mode: "cors",
-        credentials: "omit"
-      }).then(function (res) {
-        if (res.status !== 200) return null;
-        return res.text();
-      }).then(function (text) {
-        if (text && /^\d+\.\d+\.\d+$/.test(text.trim())) {
-          leaving = true;
-          location.replace(mainUrl);
-        }
-      }).catch(function () {
-        // 冷却/断网/CORS 失败：静默等下一轮
-      }).then(function () {
-        probing = false;
-        if (!leaving) schedule();
-      });
-    }
+  <!-- 好感度心条（右上） -->
+  <div id="heart-bar" aria-live="polite"></div>
 
-    schedule();
-  })();
-</script>
+  <!-- 对话框 -->
+  <div id="dialog-box" class="hidden" role="dialog" aria-label="剧情对白">
+    <div id="speaker" aria-label="说话者"></div>
+    <div id="dialog-text" aria-live="polite" tabindex="0"></div>
+    <div id="click-hint" aria-hidden="true">▼</div>
+  </div>
+
+  <!-- 选项层 -->
+  <div id="choices" class="hidden" role="group" aria-live="polite" aria-label="剧情选项"></div>
+
+  <!-- 标题画面 -->
+  <div id="title-screen" class="screen" role="region" aria-label="标题画面">
+    <div class="title-main">
+      <h1 class="title-cn">樱时信笺</h1>
+      <p class="title-en">Sakura · Letters · in · Cherry · Time</p>
+      <p class="title-sub">在樱花开落的季节，写下属于你的回信</p>
+    </div>
+    <div class="title-menu" role="group" aria-label="标题菜单">
+      <button data-action="new">开始新游戏</button>
+      <button data-action="continue">继续游戏</button>
+      <button data-action="load">读取存档</button>
+      <button data-action="gallery">结局图鉴</button>
+      <button data-action="cg">CG 图鉴</button>
+      <button data-action="keywords">关键词收集</button>
+      <button data-action="flowchart">流程图</button>
+      <button data-action="stats">数据统计</button>
+      <button data-action="trueend" class="hidden">★ 真结局 ★</button>
+      <button data-action="afterword" class="hidden">樱海后日谈</button>
+      <button data-action="about">关于</button>
+    </div>
+    <div class="title-version">v3.5.39 · Demo</div>
+  </div>
+
+  <!-- v3.5.11：通用菜单浮层不参与首帧 DOM/布局；首次打开时再从数据块克隆。 -->
+  <script type="text/html" id="tpl-overlay">
+  <div id="overlay" class="screen hidden" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+    <div class="overlay-panel">
+      <div class="overlay-header">
+        <h2 id="overlay-title">存档</h2>
+        <button class="overlay-close" data-close aria-label="关闭浮层" title="关闭">✕</button>
+      </div>
+      <div id="overlay-body" class="overlay-body" tabindex="-1"></div>
+    </div>
+  </div>
+  </script>
+
+  <!-- 结局画面 -->
+  <div id="ending-screen" class="screen hidden" role="region" aria-labelledby="ending-title">
+    <div class="ending-content">
+      <div id="ending-type"></div>
+      <h2 id="ending-title"></h2>
+      <p id="ending-text"></p>
+      <div class="ending-actions">
+        <button data-action="title">返回标题</button>
+        <button data-action="gallery">结局图鉴</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- build:scripts:start -->
+<script defer src="js/main.bundle.js?v=3.5.39-dec9119c" crossorigin="anonymous"></script>
+<!-- build:scripts:end -->
 </body>
 </html>

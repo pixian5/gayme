@@ -1,0 +1,19 @@
+/* v3.4.96：核心字体改为非首屏加载（首屏不请求 woff2）。
+   由 js/sw-register.js 在首次交互或 idle 时插入；font-display: swap 保证回退不阻塞。
+   正文分片见 fonts-extra.css，同样首次交互后按需加载。 */
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/NotoSerifSC-Regular.woff2?v=3.4.96") format("woff2");
+  unicode-range: U+A, U+20-7E, U+B0-B1, U+B7, U+D7, U+F7, U+3B1-3B5, U+3C0, U+2013-2014, U+2018-2019, U+201C-201D, U+2026, U+2039-203A, U+2103, U+2190-2193, U+2208, U+2248, U+2264-2265, U+22EF, U+23CE, U+23E9, U+23F1, U+23F3, U+2460-2467, U+25A0-25A1, U+25B2-25B3, U+25B6, U+25BC-25BD, U+25C6-25C7, U+25CB, U+25CE-25CF, U+2605-2606, U+2630, U+2661, U+2665, U+266A, U+2699, U+2709, U+2712-2713, U+2715, U+2717, U+2726-2727, U+2749, U+275D-275E, U+2764, U+27F2, U+3000-3002, U+3008-3011, U+3014-3017, U+4E0B, U+4E8E, U+4F60, U+4FE1, U+5173, U+5199, U+53D6, U+540E, U+56DE, U+56FE, U+5728, U+59CB, U+5B58, U+5B63, U+5C40, U+5C55, U+5C5E, U+5F00, U+620F, U+636E, U+6536, U+6570, U+65B0, U+65E5, U+65F6, U+6863, U+6A31, U+6B63, U+6D41, U+6D77, U+6E38, U+7684, U+771F, U+7A0B, U+7B3A, U+7ED3, U+7EDF, U+7EE7, U+7EED, U+8282, U+82B1, U+843D, U+8BA1, U+8BCD, U+8BFB, U+8C08, U+9274, U+952E, U+96C6, U+FE0F, U+FF01, U+FF05, U+FF08-FF09, U+FF0B-FF0E, U+FF10, U+FF15, U+FF1A-FF1B, U+FF1D, U+FF1F, U+FFE5, U+1F30A, U+1F321, U+1F338, U+1F33F, U+1F343, U+1F3A8, U+1F3C3, U+1F3E0, U+1F441, U+1F4A7, U+1F4BE, U+1F4C2, U+1F4CA, U+1F4D6, U+1F4DA, U+1F4DC, U+1F4E9, U+1F4F8, U+1F50D, U+1F511-1F512, U+1F525, U+1F5BC, U+1F5FA, U+1F90D;
+}
+@font-face {
+  font-family: "Noto Serif SC";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/NotoSerifSC-Bold.woff2?v=3.4.96") format("woff2");
+  unicode-range: U+0020-007E, U+00A0-00FF, U+0370-03FF, U+2000-206F, U+2100-214F, U+2200-22FF, U+2460-24FF, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+}
