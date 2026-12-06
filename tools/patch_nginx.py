@@ -43,11 +43,19 @@ VERSION_BLOCK = '''    location = /VERSION {
         include /etc/nginx/conf.d/security_headers.conf;
         default_type text/plain;
         add_header Cache-Control "no-cache";
+        add_header Access-Control-Allow-Origin "*" always;
         try_files $uri =404;
     }
 '''
 if "location = /VERSION" not in s:
     s = s.replace("    location = /sw.js {", VERSION_BLOCK + "    location = /sw.js {", 1)
+# v3.5.37：兜底页跨源轻探测 /VERSION，需允许读取公开版本号；已有 VERSION 块也要补。
+if "Access-Control-Allow-Origin" not in s:
+    s = s.replace(
+        "    location = /VERSION {\n",
+        '    location = /VERSION {\n        add_header Access-Control-Allow-Origin "*" always;\n',
+        1,
+    )
 if "try_files $uri =404;" not in s:
     s2, n = re.subn(r"location ~\* \\\.\([^)]*\)\s*\{[^}]*\}", NEW_LOC, s, count=1)
     if n == 0:

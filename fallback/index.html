@@ -178,7 +178,7 @@
   <div class="actions">
     <a class="retry" id="retry" href="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/">重新打开</a>
   </div>
-  <p class="note">如果按钮没有反应，请过一会儿再试。<br>本页没有接口依赖，网络恢复后可直接刷新。</p>
+  <p class="note">页面会每 60 秒轻量检查一次主站，恢复后自动打开。<br>检查失败不会提示；也可以点上面按钮手动重试。</p>
 </main>
 <script>
   // 只读取 URL 中的 until 参数并本地格式化；不请求任何接口。
@@ -195,6 +195,46 @@
     var pad = function (n) { return String(n).padStart(2, "0"); };
     el.textContent = "预计恢复：" + (date.getMonth() + 1) + "月" + date.getDate() + "日 " +
       pad(date.getHours()) + ":" + pad(date.getMinutes());
+  })();
+
+  // RECOVER AUTO：每 60 秒 GET 主站 /VERSION；只有 200 且正文是 x.y.z 才跳回。
+  // 任何网络/CORS/非 200/脏正文都静默重试，不弹窗、不改页面文案、不刷屏。
+  (function () {
+    var retry = document.getElementById("retry");
+    var mainUrl = retry ? retry.href : "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/";
+    var versionUrl = new URL("VERSION", mainUrl).href;
+    var interval = 60000;
+    var probing = false;
+    var leaving = false;
+
+    function schedule() {
+      if (!leaving) setTimeout(probe, interval);
+    }
+
+    function probe() {
+      if (probing || leaving) return;
+      probing = true;
+      fetch(versionUrl + "?t=" + Date.now(), {
+        cache: "no-store",
+        mode: "cors",
+        credentials: "omit"
+      }).then(function (res) {
+        if (res.status !== 200) return null;
+        return res.text();
+      }).then(function (text) {
+        if (text && /^\d+\.\d+\.\d+$/.test(text.trim())) {
+          leaving = true;
+          location.replace(mainUrl);
+        }
+      }).catch(function () {
+        // 冷却/断网/CORS 失败：静默等下一轮
+      }).then(function () {
+        probing = false;
+        if (!leaving) schedule();
+      });
+    }
+
+    schedule();
   })();
 </script>
 </body>

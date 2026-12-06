@@ -1,0 +1,4 @@
+outage: url=http://127.0.0.1:35599/fallback/; retry=1; text_same=true; pageerrors=0; dialogs=0
+abort: url=http://127.0.0.1:35599/fallback/; pageerrors=0; dialogs=0
+recovery: url=http://127.0.0.1:40053/; title=主站已恢复; pageerrors=0; dialogs=0
+bad-body: url=http://127.0.0.1:35599/fallback/; pageerrors=0; dialogs=0
