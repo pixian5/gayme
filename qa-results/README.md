@@ -1,0 +1,102 @@
+# QA 证据索引
+
+- 整理时间：2026-12-07 06:00 CST
+- 范围：`qa-results/` 下 24 个目录、248 个顶层文件、合计 421 个文件
+- 当前版本：`3.5.40`；主站仍在冷却，fallback `200/3.5.40`
+- 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
+
+> 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
+
+## 1. 当前优先（v3.5.40）
+
+| 目录/文件 | 证明什么 | 结论 | 入口 |
+|---|---|---|---|
+| `fallback-3.5.40-20261207/` | fallback 3.5.40 本地冒烟 + 线上发布验证 | `PASS 5/5`；本地开局到第二句 | [README](fallback-3.5.40-20261207/README.md)、[verify](fallback-3.5.40-20261207/verify-fallback.txt) |
+| `sw-409-auto-3.5.40-20261207/` | 409 自动 302、fallback 不可达 503、硬断回归 | 302→200；fallback `v3.5.40` 可玩；503 留在主站 | [result.json](sw-409-auto-3.5.40-20261207/result.json)、[result-nofallback.json](sw-409-auto-3.5.40-20261207/result-nofallback.json) |
+| `cooldown-recovery-20261207/` | 本次真实 409 冷却基线；恢复清单证据入口 | 409 `machine_cooldown`；fallback `200/3.5.40` | [README](cooldown-recovery-20261207/README.md)、[pre-cooldown.body.json](cooldown-recovery-20261207/pre-cooldown.body.json) |
+
+### 还没拿到的证据
+
+- **真实线上 409 的 SW 302**：本次冷却前没有留下已接管 SW 的持久化浏览器 profile；目前只有本地模拟，不能冒充线上证据。等下一次冷却，用 `docs/20261207-0549-三端复测流程-Doubao.md` 第 5 节执行。
+- **主站恢复后的版本/健康**：等冷却结束，按 `docs/20261207-0529-冷却恢复清单-Doubao.md` 执行。
+
+## 2. 目录索引
+
+| 目录 | 类别 | 内容/结论 | 状态 |
+|---|---|---|---|
+| `409-proof-20261206/` | 409 真实证据（旧） | 首访 409 平台 JSON；已接管 SW 返回 503 兜底页；硬断 200 兜底页；v3.5.35 | 历史，不能代表 3.5.40 自动 302 |
+| `android-acceptance-20261202-1307-blocked/` | 移动端验收 | 模拟器被阻塞，只有 checklist/报告 | BLOCKED，不能当真机通过 |
+| `android-acceptance-dry-run-template/` | 模板 | 空模板/演练 | TEMPLATE，不作验收 |
+| `android-emulator-20261202-1323/` | 移动端冒烟 | 模拟器 `FAIL`，非真机 | FAIL，不能引用为通过 |
+| `cooldown-recovery-20261207/` | 冷却恢复 | 本次 409 基线 + fallback 基线 | CURRENT |
+| `fallback-3.5.40-20261207/` | fallback 发布 | 本地冒烟、`verify 5/5`、截图 | CURRENT |
+| `fallback-page-20261206/` | 409 页面 UX（旧） | 改前平台 409 透传 vs 改后站点兜底页 | 历史；当前 fallback 已是完整游戏镜像 |
+| `fill-gap/` | 视觉序列 | 多个时间点截图 | 辅助，无 README，引用前先核对上下文 |
+| `github-cron-20261206/` | 定时任务 | GitHub schedule 延迟原始响应与 `delay.tsv` | 历史测量 |
+| `keepalive-audit-20261206/` | 保活审计 | root crontab、watchdog 空窗、机器信息 | 历史测量 |
+| `lighthouse/` | 性能 | Lighthouse mobile/PWA JSON | 历史，无摘要 |
+| `network-background-20261202-1454/` | 弱网/后台 | CDP 近似，4G 冷启动/后台用例 | PASS，但不是真机 |
+| `offline-ux-20261206/` | 离线/硬断 | 在线、409、硬断、恢复、真离线五态；v3.5.36 | 历史 |
+| `recover-auto-20261206/` | 兜底页自恢复（旧） | 静态兜底页 60 秒探活自动回跳 | 历史；不适用于当前 gh-pages 完整游戏镜像 |
+| `save-compat/` | 存档兼容 | 兼容矩阵脚本、fixtures、latest | 工具/历史数据 |
+| `screen-matrix-20261202-1230/` | 屏幕矩阵 | 桌面 Chromium 视口矩阵 | PASS，但不是真机 |
+| `sw-302-409-20261207/` | SW 302/409（3.5.39） | 硬断 302→200；409 返回 503 不自动跳；fallback 可玩 | 历史基线 |
+| `sw-409-auto-20261207/` | SW 409 自动 302（首轮） | 409→302，fallback 当时 `v3.5.39`；503 回退 | 历史；3.5.40 复测见上一节 |
+| `sw-409-auto-3.5.40-20261207/` | SW 409 自动 302（3.5.40） | 409→302→fallback `v3.5.40`；硬断、503 回退 | CURRENT |
+| `sw-update/` | SW 更新 | 更新 banner 截图与验证脚本 | 历史 |
+| `uptime-audit-20261206/` | 可用性审计 | edge/selfcheck/probe 原始 tsv、在线健康 | 历史，样本覆盖有限 |
+| `uptime-probe-20261206/` | 外部探针 | GitHub Actions 外探两轮 200、TTFB | 历史 |
+| `uptime-rollup-20261206/` | 可用性汇总 | deploy/edge/probe/selfcheck/wake 汇总 | 历史 |
+| `wake-loop-20261206/` | 冷却唤醒 | cron/timer/409 唤醒审计 | 历史 |
+
+## 3. 顶层文件族
+
+> 顶层 248 个文件按前缀分组；版本号相同的 `.json`/`.md` 通常是一组（原始数据 + 摘要）。
+
+| 文件族 | 数量 | 内容 | 入口/备注 |
+|---|---:|---|---|
+| `header-check-*` | 56 | 各版本缓存/安全头检查（3.4.91–3.5.34） | 最新 [header-check-3.5.34.md](header-check-3.5.34.md) |
+| `soak-*` | 34 | 长稳原始样本与 summary（3.5.8–3.5.10） | 最新 [soak-3.5.10-online-10m-30s-summary.json](soak-3.5.10-online-10m-30s-summary.json) |
+| `cold-connection-*` + `cold-waterfall-*` | 37 | 冷连接、瀑布图、Mac/VM 对照 | 最新 3.4.90 跨浏览器组 |
+| `first-screen-*` / `first-sample-*` | 15 | 首屏、首样本、4× CPU | 版本 3.4.94–3.5.2 |
+| `inp-*` | 15 | INP/交互长任务 | 最新 3.5.10 CPU4 |
+| `leak-*` | 9 | listener/observer/heap 泄漏 | 3.5.7–3.5.9 |
+| `4g-*` | 14 | 4G/弱网首屏与冷启动 | 历史移动端近似 |
+| `cdn-probe-*` | 4 | CDN 探测历史/趋势 | [cdn-probe-trend.md](cdn-probe-trend.md) |
+| `cross-browser-*` / `desktop-compat-*` | 5 | Chromium/Firefox/WebKit、桌面兼容 | 3.4.90 |
+| `deploy-*` / `smoke-*` | 2 | 3.5.10 上线部署与 2 分钟冒烟 | 历史 |
+| `header-control-matrix-*` / `cache-headers-*` | 4 | 缓存头可控性/矩阵 | 3.4.90–3.4.91 |
+| `image-budget-*` / `static-source-ab-*` / `concurrency-*` | 3 | 图片预算、静态源 A/B、并发 | 3.4.84–3.4.96 |
+| `pwa-*` | 5 | PWA 检查、离线截图、更新检查 | 历史 |
+| `tmp-*` | 27 | 临时脚本/中间数据 | **不作验收依据**，引用前先确认是否已被正式证据取代 |
+| 其他 | 约 20 | 账号破坏性检查、弱网、低配、屏幕矩阵脚本、旧技术报告 | 见文件本身；`技术测试报告-20261117-v3.4.47-48.md` 为历史报告 |
+
+## 4. 引用规则
+
+1. **优先级**：`result.json` / `summary.json` / `README.md` > 原始日志 > 截图。截图只证明“当时看到了”，不证明全链路。
+2. **写全路径**：例如 `qa-results/sw-409-auto-3.5.40-20261207/result.json`，不要只写“测试通过”。
+3. **状态要带**：`PASS` / `FAIL` / `BLOCKED` / `TEMPLATE` / `历史`；不能把历史 3.5.39 的结果写成当前 3.5.40 的结果。
+4. **边界要带**：模拟器/桌面视口/CDP 近似不能写成真机；本地 409 模拟不能写成线上真实 409。
+5. **旧结论先核对**：`409-proof-20261206`、`fallback-page-20261206`、`recover-auto-20261206` 都是旧架构证据；其中“静态兜底页 60 秒自动回跳”不适用于当前 `gh-pages/fallback/` 的完整游戏镜像。
+6. **凭证不落盘**：证据目录不得放 API key、Cloudflare token、cookie、账号密码；已有目录里也不要新增。
+
+## 5. 新增证据约定
+
+```text
+qa-results/<任务名>-<YYYYMMDD>/
+  README.md        # 目标、环境、结论、边界
+  result.json      # 机器可读结果
+  *.png            # 关键截图
+  *.log            # 原始日志（如被 .gitignore 忽略，记录生成命令）
+```
+
+- 目录名用“任务-日期”，不要用 agent id / session id。
+- `README.md` 必须写：对象版本、环境、执行命令、通过/失败项、未覆盖边界。
+- 新目录完成后，在本文第 2 节加一行；如果是当前版本的关键证据，同时加到第 1 节。
+- 只改文档/证据不升版本；改源码才按项目规则 `+0.0.1`。
+
+## 6. 已知缺口
+
+- `409-proof-20261206/`、`fill-gap/`、`lighthouse/`、`network-background-20261202-1454/`、`offline-ux-20261206/`、`recover-auto-20261206/`、`save-compat/`、`screen-matrix-20261202-1230/`、`sw-update/`、`uptime-rollup-20261206/` 没有 README；引用前先补上下文，别把目录名当结论。
+- `android-*` 全部是模拟器/阻塞/模板，不是真机验收。
+- 真实线上 409 的 SW 302 仍缺证据；`qa-results/retest-20261207/` 尚未生成，等按三端复测流程执行后补。
