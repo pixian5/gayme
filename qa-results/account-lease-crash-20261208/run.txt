@@ -1,0 +1,12 @@
+CASE health PASS version=3.5.57 database=ok
+CASE register PASS user=lc66281410
+CASE baseline PASS rev=1 status=200
+CASE crash-lease-acquired PASS puts=1 held=1 owner=357bbe21 ttlLeft=119914ms
+CASE crash-event PASS crashed=true puts=1 held=1
+CASE crash-lease-survives PASS ownerSame=true expiresSame=true dirty=true
+CASE crash-immediate-timeout PASS timeout=45146ms puts=0 owner=357bbe21
+CASE crash-no-heartbeat PASS ownerSame=true expiresSame=true expired=true
+CASE crash-takeover PASS retry=413ms puts=1 afterLease=removed rev=2 base=1
+CASE page-errors PASS
+CASE cleanup-delete PASS DELETE HTTP 200
+RESULT PASS 11/11 user=lc66281410

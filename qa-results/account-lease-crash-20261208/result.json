@@ -1,0 +1,71 @@
+{
+  "ok": true,
+  "base": "http://127.0.0.1:19406",
+  "version": "3.5.57",
+  "user": "lc66281410",
+  "timing": {
+    "leaseTtlMs": 119914,
+    "immediateTimeoutMs": 45146,
+    "waitedForExpiryMs": 70786,
+    "retryMs": 413
+  },
+  "cases": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "version=3.5.57 database=ok"
+    },
+    {
+      "name": "register",
+      "ok": true,
+      "detail": "user=lc66281410"
+    },
+    {
+      "name": "baseline",
+      "ok": true,
+      "detail": "rev=1 status=200"
+    },
+    {
+      "name": "crash-lease-acquired",
+      "ok": true,
+      "detail": "puts=1 held=1 owner=357bbe21 ttlLeft=119914ms"
+    },
+    {
+      "name": "crash-event",
+      "ok": true,
+      "detail": "crashed=true puts=1 held=1"
+    },
+    {
+      "name": "crash-lease-survives",
+      "ok": true,
+      "detail": "ownerSame=true expiresSame=true dirty=true"
+    },
+    {
+      "name": "crash-immediate-timeout",
+      "ok": true,
+      "detail": "timeout=45146ms puts=0 owner=357bbe21"
+    },
+    {
+      "name": "crash-no-heartbeat",
+      "ok": true,
+      "detail": "ownerSame=true expiresSame=true expired=true"
+    },
+    {
+      "name": "crash-takeover",
+      "ok": true,
+      "detail": "retry=413ms puts=1 afterLease=removed rev=2 base=1"
+    },
+    {
+      "name": "page-errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cleanup-delete",
+      "ok": true,
+      "detail": "DELETE HTTP 200"
+    }
+  ],
+  "errors": [],
+  "finishedAt": "2026-12-07T18:00:05.038Z"
+}
