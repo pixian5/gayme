@@ -1085,7 +1085,7 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.59，2026-12-08 04:15 CST）**：兜底页、`test-auto-rollback` 3/3、部署流程测试全绿；下一步部署 v3.5.59，在盒子确认脚本自更新到含 `serve_emergency_page`，线上 `/VERSION=3.5.59`、health 正常；可选补 `git reset` 失败负例。详见 [下一步待实现](docs/20261208-0415-下一步待实现-Doubao.md)。
+**当前状态（v3.5.59，2026-12-08 04:30 CST）**：兜底页已上线；`test-auto-rollback` 3/3、部署流程测试 242 条全过；04:27 CST 部署，线上 `/VERSION=3.5.59`、health 3.5.59、`SELFCHECK 5/5`、`result=OK`；04:30 CST 下一轮用新脚本执行仍 `result=OK`。剩余可选：补 `git reset` 失败负例、备用站地址配置化、评估最近成功站点快照。详见 [下一步待实现](docs/20261208-0415-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.49，2026-12-07 18:34 CST 线上验收）**：`MULTI TAB | 本地 1/1 + 线上 1/1 | dirty=true | dirtyGen+ | 待同步 | cloud restore dirty=false | npm 91/91`。账号模块新增 `storage` 监听；另一标签写 `gayme_cloud_dirty=1` 后，本标签补 `dirty=true`、`dirtyGen` 前进、提示「本机存档已变化，待上传到云端」，面板已挂载时立即重绘；接收标签不重复排自动上传，避免两个标签并发 PUT。本地 e2e 同一浏览器上下文第二标签验证；18:34 CST 线上真实临时账号重跑：A 导入 `dirty=true`/`dirtyGen=2`，B `dirty=true`/`dirtyGen=1`/面板「待同步」，第二设备恢复 `dirty=false`，注销 200、旧会话 `user=null`、控制台错误 0，账号已清理。版本 `3.5.49`、指纹 `3.5.49-1ec98087`；下一步：跨标签上传锁、导入标签提前关闭时的自动补传。详见 [多标签待同步](docs/20261207-1821-多标签待同步-v3.5.49-Doubao.md)、[当前开发进度](docs/20261207-1821-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1821-下一步待实现-Doubao.md)、[证据](qa-results/local-import-dirty-20261207/README.md)。
 
