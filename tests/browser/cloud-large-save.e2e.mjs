@@ -1,8 +1,9 @@
-/* 云存档超大与请求体上限 · 浏览器端到端（v3.5.40 测试补洞）
+/* 云存档超大与请求体上限 · 浏览器端到端（v3.5.41 测试补洞）
    目标：验证 9 槽全部填满长历史时的三层边界——
    1) 序列化后正好 6 MiB：服务端接受，云端字节数精确等于 6 MiB；
    2) 6 MiB + 1 字节：413 saves_too_large，面板给出可见提示，云端保持上一版；
    3) 约 9 MiB 请求体：413 request_too_large，服务端仍存活，云端仍保持上一版；
+      同一包再走真实上传按钮，面板必须显示“上传内容过大”，不能回落成网络错误；
    最后再用小存档恢复一次，确认超限拒绝没有把账号/数据库写坏。
    使用真实 Node 账号服务 + 临时 SQLite + Chromium，不碰线上库。
    运行：npm run test:cloud:large */
@@ -323,6 +324,16 @@ test("超大存档：6 MiB 边界、6 MiB+1 提示、9 MiB 请求体 413 后恢�
   assert.equal(healthAfter.body.ok, true, "超限后服务应仍健康");
   assert.equal(healthAfter.body.database, "ok", "超限后数据库应仍 ok");
 
+  // 3.2) 9 MiB 请求体走真实上传按钮：文案必须明确是“上传内容过大”，不能回落成网络错误
+  await A.page.click('[data-acct-action="upload"]');
+  await A.page.waitForFunction(() => {
+    const text = document.querySelector("#cfg-account")?.innerText || "";
+    return text.includes("上传内容过大");
+  }, null, { timeout: 60000 });
+  const afterUiHuge = await cloudMeta(A.page);
+  assert.equal(afterUiHuge.revision, 2, "UI 9 MiB 请求体超限后云端应保持 rev2");
+  assert.equal(afterUiHuge.bytes, SAVE_LIMIT, "UI 9 MiB 请求体超限后云端字节数不应变化");
+
   // 3.5) 本机配额：模拟 setItem 抛 QuotaExceededError，Saves.save 必须回滚并记录错误
   const quota = await A.page.evaluate(() => {
     const original = Storage.prototype.setItem;
@@ -349,8 +360,8 @@ test("超大存档：6 MiB 边界、6 MiB+1 提示、9 MiB 请求体 413 后恢�
   assert.equal(recovered.revision, 3, "超限后小存档应能恢复上传为 rev3");
   assert.ok(recovered.bytes < 1024 * 1024, "恢复后云端应回到小存档");
 
-  assert.deepEqual(A.savesStatuses, [200, 200, 413, 413, 200],
-    "PUT 顺序应为：小存档 200 / 6 MiB 200 / 6 MiB+1 413 / 9 MiB 413 / 恢复 200");
+  assert.deepEqual(A.savesStatuses, [200, 200, 413, 413, 413, 200],
+    "PUT 顺序应为：小存档 200 / 6 MiB 200 / 6 MiB+1 413 / 9 MiB 直接请求 413 / 9 MiB UI 413 / 恢复 200");
   assert.deepEqual(A.errors, [], "页面不应有非预期错误");
 
   console.log("# LARGE_SAVE_RESULT " + JSON.stringify({
@@ -366,6 +377,7 @@ test("超大存档：6 MiB 边界、6 MiB+1 提示、9 MiB 请求体 413 后恢�
     health: healthAfter.status,
     localQuotaSave: quota.ok,
     recoveredRevision: recovered.revision,
+    uiBodyText: true,
     savesStatuses: A.savesStatuses,
     pageErrors: A.errors.length,
   }));

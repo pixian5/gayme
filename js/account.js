@@ -93,6 +93,7 @@
     empty_overwrite: "本机没有存档，不能覆盖云端已有的存档",
     progress_shrink: "本机的收集进度比云端少，不能直接覆盖云端",
     saves_too_large: "存档超过云端大小上限，无法上传",
+    request_too_large: "上传内容过大，无法上传",
     invalid_saves: "存档格式异常，无法上传",
     save_corrupted: "云端存档损坏，请联系管理员",
     csrf_blocked: "请求被安全策略拦截，请刷新页面重试",

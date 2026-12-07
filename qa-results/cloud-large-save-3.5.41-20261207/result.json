@@ -1,0 +1,39 @@
+{
+  "suite": "test:cloud:large",
+  "version": "3.5.41",
+  "command": "npm run test:cloud:large",
+  "testFile": "tests/browser/cloud-large-save.e2e.mjs",
+  "result": {
+    "tests": 1,
+    "pass": 1,
+    "fail": 0,
+    "duration_ms": 16773.337722
+  },
+  "summary": {
+    "saveLimit": 6291456,
+    "jsonLimit": 8388608,
+    "exactBytes": 6291456,
+    "exactRevision": 2,
+    "overBytes": 6291457,
+    "overRevision": 2,
+    "hugeBodyBytes": 9437224,
+    "hugeStatus": 413,
+    "hugeCode": "request_too_large",
+    "health": 200,
+    "localQuotaSave": false,
+    "recoveredRevision": 3,
+    "uiBodyText": true,
+    "savesStatuses": [
+      200,
+      200,
+      413,
+      413,
+      413,
+      200
+    ],
+    "pageErrors": 0
+  },
+  "environment": "real Node account service + temp SQLite + Chromium",
+  "productionData": false,
+  "buildFingerprint": "3.5.41-a68351fe"
+}
