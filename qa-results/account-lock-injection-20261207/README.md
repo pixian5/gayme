@@ -58,4 +58,16 @@ CHROME_PATH=/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome \
 node qa-results/account-lock-injection-20261207/run.mjs
 ```
 
+## 保守校验（v3.5.56）
+
+`conservative-unverified.mjs` 验证锁后 GET 失败时本次不 PUT：
+
+1. 注册临时账号并上传 rev1。
+2. `page.route("**/api/saves")` 只 abort GET，PUT 放行。
+3. 本地 `Saves.save()` 写一槽，点手动上传。
+4. 断言提示「云端状态未确认，本次未上传；本地存档不受影响」、PUT 计数仍为 1、`dirty=true`、云端仍 rev1。
+5. 解除拦截再上传，PUT=2、rev2，证明不是永久卡死。
+
+本地与线上结果：`putsBefore=1 / putsAfterBlocked=1 / dirty=true / cloudRev=1 / putsAfterRetry=2 / revAfterRetry=2 / deleteStatus=200`。
+
 `EXPECT_PUTS` 不填时按旧规则：`INJECT_MS<=50` 期望 1，否则期望 2。验证修复后必须显式传 `EXPECT_PUTS=1`。

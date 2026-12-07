@@ -1,0 +1,14 @@
+{
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "username": "inj_unverified_659015983",
+  "putsBefore": 1,
+  "putsAfterBlocked": 1,
+  "putsAfterRetry": 2,
+  "errors": [],
+  "message": "云端状态未确认，本次未上传；本地存档不受影响",
+  "dirty": true,
+  "cloudRev": 1,
+  "revAfterRetry": 2,
+  "ok": true,
+  "deleteStatus": 200
+}

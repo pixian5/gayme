@@ -1,0 +1,27 @@
+
+> sakura-letters@3.5.56 test:account:e2e
+> node tests/browser/account.e2e.mjs
+
+TAP version 13
+[account-server] (node:3995) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+MULTI_TAB_LOCK_MESSAGES ["已上传到云端","本机存档已是最新，无需重复上传",2]
+MULTI_TAB_LOCK | puts=1 | maxActive=1 | skipped=1
+MULTI_TAB_LOCK_FALLBACK_MESSAGES ["本机存档已是最新，无需重复上传","已上传到云端"]
+MULTI_TAB_LOCK_FALLBACK | puts=1 | maxActive=1 | skipped=1
+AUTO_CATCHUP | puts=1 | revision=4 | dirty=false
+# Subtest: 账号注册、云存档上传、换设备恢复与退出
+ok 1 - 账号注册、云存档上传、换设备恢复与退出
+  ---
+  duration_ms: 23374.814709
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 26385.441607
