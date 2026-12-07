@@ -296,9 +296,11 @@ def main():
     # v3.5.64：标题包提前预下载。它仍由 main 在 boot 后动态插入执行，preload 只负责
     # 把 16KB 网络传输与 main/CSS 并行，不改变执行时机；crossorigin 必须与动态脚本的
     # crossOrigin="anonymous" 一致，否则浏览器会把同一 URL 当成两种请求重复下载。
+    # v3.5.65：title preload 用 low 优先级，避免 16KB 标题包抢 main/CSS 的首屏带宽；
+    # A/B 实测 low 比默认 auto 的 bootHidden 中位数更早，titleReady 基本不变。
     preloads = [
         f'<link rel="preload" href="{main_url}" as="script" crossorigin="anonymous" fetchpriority="high">',
-        f'<link rel="preload" href="{title_url}" as="script" crossorigin="anonymous">',
+        f'<link rel="preload" href="{title_url}" as="script" crossorigin="anonymous" fetchpriority="low">',
     ]
     html = replace_block(html, "preload", "\n".join(preloads))
     html = replace_block(

@@ -114,7 +114,7 @@ test("标题包预加载，且不保留 jsDelivr 死预连接", () => {
   const v = version.replaceAll(".", "\\.");
   assert.match(
     block,
-    new RegExp(`<link rel="preload" href="js/title\\.bundle\\.js\\?v=${v}(?:-[0-9a-f]{8})?" as="script" crossorigin="anonymous">`),
+    new RegExp(`<link rel="preload" href="js/title\\.bundle\\.js\\?v=${v}(?:-[0-9a-f]{8})?" as="script" crossorigin="anonymous" fetchpriority="low">`),
     "缺少 title.bundle.js 的匹配 preload",
   );
   assert.match(block, /js\/main\.bundle\.js\?v=/, "main preload 不应被 title preload 替换");
