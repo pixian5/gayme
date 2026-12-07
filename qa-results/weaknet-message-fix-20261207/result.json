@@ -1,0 +1,57 @@
+{
+  "checkedAt": "2026-12-07T13:16:05.490Z",
+  "startedAt": "2026-12-07T13:14:37.718Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "version": "3.5.52",
+  "health": {
+    "ok": true,
+    "service": "gayme-account",
+    "version": "3.5.52",
+    "time": "2026-12-07T13:14:42.540Z",
+    "database": "ok"
+  },
+  "username": "e2e_weak_649277718",
+  "weak": {
+    "latency": 600,
+    "downloadThroughput": 12800,
+    "uploadThroughput": 3072,
+    "connectionType": "cellular3g"
+  },
+  "revision1": 1,
+  "catchUp": {
+    "puts": 1,
+    "revisionBefore": 1,
+    "revisionAfter": 2,
+    "closedToDoneMs": 24156,
+    "uploadMs": 16120,
+    "message": "已自动补传另一标签的存档",
+    "dirty": false
+  },
+  "sourceOpen": {
+    "puts": 1,
+    "revisionBefore": 2,
+    "revisionAfter": 3,
+    "uploadMs": 30840,
+    "sourceToDoneMs": 40072,
+    "receiverDoneMs": 40076,
+    "sourceMessage": "",
+    "receiverMessage": "另一标签已上传到云端",
+    "receiverAutoError": null,
+    "dirty": false
+  },
+  "accountDeleted": true,
+  "afterDelete": {
+    "status": 200,
+    "body": {
+      "user": null,
+      "session": null,
+      "save": null
+    }
+  },
+  "errors": [],
+  "screenshots": [
+    "01-weaknet-catchup.png",
+    "02-weaknet-source-open.png",
+    "03-weaknet-receiver-synced.png"
+  ]
+}

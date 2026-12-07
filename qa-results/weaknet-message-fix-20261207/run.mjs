@@ -296,6 +296,7 @@ try {
     "场景2：上传完成后应清掉待同步键");
   assert.ok(done2 - t2 < 60000, "场景2：弱网上传总耗时超时");
   await shotAccount(pageC, "02-weaknet-source-open.png");
+  await shotAccount(tabB, "03-weaknet-receiver-synced.png");
 
   const sourceOpen = {
     puts: track2.requests.length,
@@ -346,7 +347,7 @@ try {
     accountDeleted,
     afterDelete,
     errors,
-    screenshots: ["01-weaknet-catchup.png", "02-weaknet-source-open.png"],
+    screenshots: ["01-weaknet-catchup.png", "02-weaknet-source-open.png", "03-weaknet-receiver-synced.png"],
   };
   await writeFile(join(OUT, "result.json"), JSON.stringify(result, null, 2) + "\n");
   console.log("WEAKNET_AUTO_CATCHUP_OK");
