@@ -1,0 +1,18 @@
+checked_at=2026-12-07T21:57:37Z
+target=https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/api/auth/login
+username=rta055729 (随机不存在账号，不写入数据库)
+attempt_1=401
+attempt_2=401
+attempt_3=401
+attempt_4=401
+attempt_5=401
+attempt_6=429
+--- RESPONSE HEADERS ---
+HTTP/1.1 200 Connection Established
+HTTP/2 429 
+content-type: application/json; charset=utf-8
+retry-after: 899
+x-content-type-options: nosniff
+--- RESPONSE BODY ---
+{"error":{"code":"locked_out","message":"失败次数过多，请稍后再试","data":{"retryAfter":899}}}
+VALIDATION=ONLINE_HEADER_MATCH retryAfter=899

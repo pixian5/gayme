@@ -186,6 +186,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.62 429 标准退避头（2026-12-08 05:54 CST 完成，05:57 CST 部署）**：限流与登录锁定原先只在 JSON 里给 `retryAfter`，nginx、CDN、监控和通用 HTTP 客户端读不到标准退避时间。`server/api.mjs` 统一错误出口现在仅对 429 读取 `error.data.retryAfter`，写入正整数秒 `Retry-After`，JSON 体保持原样；非 429 不加。`server/test_api.mjs` 第 21 项（5 次失败锁定）与第 28 项（按账号上传限流）都断言 `Retry-After` 存在、在 1–900 秒内且与 JSON 同值。本地第 6 次错误密码返回 `429 locked_out / Retry-After: 900 / retryAfter=900`。回归 `test:account` 36/36、`npm test` 91/91、`test:syntax` 1/1、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.62`、指纹 `3.5.62-90fa7e5d`；提交 `1dd32db`，05:57 CST 部署，线上 `/VERSION=3.5.62`、health 3.5.62、首页 200，盒内 `result=OK`、`SELFCHECK 5/5`；线上随机不存在账号 5 次 401 后第 6 次 `429 locked_out / Retry-After: 899`，未创建账号。详见 [补 429 退避头](docs/20261208-0554-补429退避头-v3.5.62-Doubao.md)、[当前开发进度](docs/20261208-0554-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0554-下一步待实现-Doubao.md)、[证据](qa-results/retry-after-header-20261208/README.md)。
+
 **v3.5.61 reset 失败负例并入主流程（2026-12-08 05:12 CST 完成）**：v3.5.60 的 reset 失败负例只在 `ROLLBACK_ONLY=1` / `test-auto-rollback.sh` 快跑路径，默认全量 242 条不覆盖。v3.5.61 在默认流程末尾加“情形 25”：C19 正常回滚到 `3.5.32` 后创建 `3.5.35` 坏提交，假 git 只拒绝 `git reset --hard 3.5.32`，让 `3.5.35` 主 JS 404 触发自动回滚；断言坏 HEAD、`failed.sha`、兜底页，以及同一失败提交再跑退出 0、跳过自愈、兜底页仍在。全量默认断言从 242 增至 **254 通过 / 0 失败**；`test-auto-rollback` 仍 **4/4**；`npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.61`、指纹 `3.5.61-cad02197`；05:15 CST 已部署，线上 `/VERSION=3.5.61`、health 3.5.61、首页无兜底标记，盒内 `result=OK`、`SELFCHECK 5/5`。详见 [reset 失败负例并入主流程](docs/20261208-0512-reset失败负例并入主流程-v3.5.61-Doubao.md)、[当前开发进度](docs/20261208-0512-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0512-下一步待实现-Doubao.md)、[证据](qa-results/rollback-reset-fail-main-20261208/README.md)。
 
 **v3.5.60 回滚 reset 失败负例（2026-12-08 04:44 CST 完成）**：v3.5.59 的 `test-auto-rollback` 仍只有 3/3，`git reset --hard PREV` 失败与 `FAILED_SHA == HEAD` 自愈保护主要靠代码审查。v3.5.60 在部署测试里加假 git 包装器：只拒绝回滚目标 `PREV`，部署前的 `git reset --hard CUR` 仍成功；新增负例 4/4，断言 HEAD 留在坏提交、`failed.sha` 记录坏提交、站点仍坏版本、`index.html` 写兜底页，并再跑一轮验证“同一失败提交直接退出、保留兜底页、不自愈覆盖”。`test-auto-rollback` **4/4**（`resetfail`：`FAIL`、`fallback=yes`、`head=坏提交`）；部署流程测试 **242 通过 / 0 失败**；`npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.60`、指纹 `3.5.60-ab73d1ac`；04:48 CST 已部署，线上 `/VERSION=3.5.60`、health 3.5.60、首页无兜底标记，盒内 `result=OK`、`SELFCHECK 5/5`。详见 [回滚 reset 失败负例](docs/20261208-0444-回滚reset失败负例-v3.5.60-Doubao.md)、[当前开发进度](docs/20261208-0444-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0444-下一步待实现-Doubao.md)、[证据](qa-results/rollback-reset-fail-20261208/README.md)。
@@ -1091,7 +1093,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.61，2026-12-08 05:15 CST）**：reset 失败负例已并入默认全量主流程，**254 通过 / 0 失败**；`test-auto-rollback` 4/4；05:15 CST 已部署，线上 `/VERSION=3.5.61`、health 3.5.61、首页无兜底标记，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：共用 reset 断言函数、同步中断/磁盘满故障注入、备用站配置化。详见 [下一步待实现](docs/20261208-0512-下一步待实现-Doubao.md)。
+**当前状态（v3.5.62，2026-12-08 05:57 CST）**：429 已补标准 `Retry-After`（秒），登录锁定与上传限流响应头均与 JSON `retryAfter` 同值；本地 900、线上 899；05:57 CST 已部署，线上 `/VERSION=3.5.62`、health 3.5.62、首页 200，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：跨源 expose、`RateLimit-*` 配额头；限流持久化仍按原拍板不做。详见 [下一步待实现](docs/20261208-0554-下一步待实现-Doubao.md)。
+
+**上一状态（v3.5.61，2026-12-08 05:15 CST）**：reset 失败负例已并入默认全量主流程，**254 通过 / 0 失败**；`test-auto-rollback` 4/4；05:15 CST 已部署，线上 `/VERSION=3.5.61`、health 3.5.61、首页无兜底标记，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：共用 reset 断言函数、同步中断/磁盘满故障注入、备用站配置化。详见 [下一步待实现](docs/20261208-0512-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.49，2026-12-07 18:34 CST 线上验收）**：`MULTI TAB | 本地 1/1 + 线上 1/1 | dirty=true | dirtyGen+ | 待同步 | cloud restore dirty=false | npm 91/91`。账号模块新增 `storage` 监听；另一标签写 `gayme_cloud_dirty=1` 后，本标签补 `dirty=true`、`dirtyGen` 前进、提示「本机存档已变化，待上传到云端」，面板已挂载时立即重绘；接收标签不重复排自动上传，避免两个标签并发 PUT。本地 e2e 同一浏览器上下文第二标签验证；18:34 CST 线上真实临时账号重跑：A 导入 `dirty=true`/`dirtyGen=2`，B `dirty=true`/`dirtyGen=1`/面板「待同步」，第二设备恢复 `dirty=false`，注销 200、旧会话 `user=null`、控制台错误 0，账号已清理。版本 `3.5.49`、指纹 `3.5.49-1ec98087`；下一步：跨标签上传锁、导入标签提前关闭时的自动补传。详见 [多标签待同步](docs/20261207-1821-多标签待同步-v3.5.49-Doubao.md)、[当前开发进度](docs/20261207-1821-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1821-下一步待实现-Doubao.md)、[证据](qa-results/local-import-dirty-20261207/README.md)。
 
@@ -1254,7 +1258,7 @@ docs/               版本记录与规划文档（多模型分析文档在 docs/
 
 ## 约定
 
-- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.51）
+- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.62）
 - 版本同步：`python3 tools/bump_version.py <新版本>` 一键同步 `VERSION` / `package.json` /
   `package-lock.json`（v3.3.4 起）/ `index.html`（`?v=` 与标题页）/ `sw.js`（PWA 缓存版本）/
   `js/engine.js`（GAME_VERSION 常量）；

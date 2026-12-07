@@ -1,0 +1,12 @@
+2026-12-07 21:57:13 box-probe| ttfb_warn_ms: 1200
+2026-12-07 21:57:13 box-probe| ttfb_samples_ms: 488.5 456.8 424.4 422.0 482.2
+2026-12-07 21:57:13 box-probe| ttfb_median_ms: 456.8
+2026-12-07 21:57:13 box-probe| content-encoding: gzip (命中 gzip/br)
+2026-12-07 21:57:13 box-probe| cdn_cache: N/A
+2026-12-07 21:57:13 box-probe| PROBE OK
+通过 20 项，失败 0 项（核心 20 项；已知告警 2 项）
+2026-12-07 21:57:19 发版自检通过：通过 20 项，失败 0 项（核心 20 项；已知告警 2 项）
+2026-12-07 21:57:20 SELFCHECK 5/5 OK
+2026-12-07 21:57:23 box-probe once after: 429.1ms (429.1,421.6,459.9)
+2026-12-07 21:57:23 本轮心跳写入 5 次（间隔 5 秒）；阶段 done
+2026-12-07 21:57:23 DEPLOY SUMMARY | version 3.5.62 | selfcheck OK | elapsed 22s | result OK | PROBE: before 435.9ms (435.9/557.9/400.5) / after 429.1ms (429.1/421.6/459.9) / delta -1.6%

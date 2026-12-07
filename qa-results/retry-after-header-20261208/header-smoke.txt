@@ -1,0 +1,9 @@
+checked_at=2026-12-07T21:54:01Z
+target=local server/index.mjs port=18099
+case=5 次错误密码后第 6 次登录
+--- RESPONSE HEADERS ---
+HTTP/1.1 429 Too Many Requests
+Content-Type: application/json; charset=utf-8
+Retry-After: 900
+--- RESPONSE BODY ---
+{"error":{"code":"locked_out","message":"失败次数过多，请稍后再试","data":{"retryAfter":900}}}

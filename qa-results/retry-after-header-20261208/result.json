@@ -1,0 +1,32 @@
+{
+  "checked_at": "2026-12-07T21:57:37Z",
+  "local_time": "2026-12-08 05:57 CST",
+  "version": "3.5.62",
+  "fingerprint": "3.5.62-90fa7e5d",
+  "commit": "1dd32db",
+  "change": "429 responses add standard HTTP Retry-After seconds, equal to JSON error.data.retryAfter",
+  "local_smoke": {"status": 429, "code": "locked_out", "retry_after_header": 900, "json_retry_after": 900},
+  "online_smoke": {"status": 429, "code": "locked_out", "retry_after_header": 899, "json_retry_after": 899, "username_created": false},
+  "tests": {
+    "test:account": "36 passed / 0 failed",
+    "npm_test": "91 passed / 0 failed",
+    "test:syntax": "1 passed / 0 failed",
+    "test:account:e2e": "1 passed / 0 failed",
+    "test:cloud": "7 passed / 0 failed",
+    "test:cloud:large": "1 passed / 0 failed"
+  },
+  "deployment": {
+    "version": "3.5.62",
+    "selfcheck": "5/5 OK",
+    "result": "OK",
+    "elapsed": "22s",
+    "online_version": "3.5.62",
+    "health": "3.5.62/database ok",
+    "home": 200
+  },
+  "boundaries": [
+    "no Access-Control-Expose-Headers yet because frontend is same-origin",
+    "no RateLimit-* headers added",
+    "rate limiter remains in-process memory and resets on restart"
+  ]
+}
