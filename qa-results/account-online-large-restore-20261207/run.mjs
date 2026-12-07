@@ -278,7 +278,11 @@ async function main() {
   await pageB.waitForTimeout(3000);
   await pageB.waitForFunction(() => (Saves.data.slots || []).filter(Boolean).length === 9, null, { timeout: 30000 });
   const after4 = await localSummary(pageB);
+  await pageB.evaluate(() => window.__game.openOverlay("load"));
+  await pageB.waitForSelector(".save-slot", { timeout: 10000 });
+  await pageB.evaluate(() => { const body = document.querySelector("#overlay-body"); if (body) body.scrollTop = body.scrollHeight; });
   await shot(pageB, "02-second-device-restore-4mib.png");
+  await pageB.evaluate(() => window.__game.closeOverlay());
   addCase("restore-4mib", "第二设备恢复 4 MiB 对照", after4.slots === 9 && after4.totalHistory === 1800 && meta4.revision === 2,
     `rev ${meta4.revision}；${meta4.bytes} bytes；恢复后 ${after4.slots} 槽/${after4.totalHistory} 条；localStorage ${after4.localStorageBytes} B`,
     { meta4, after4 });

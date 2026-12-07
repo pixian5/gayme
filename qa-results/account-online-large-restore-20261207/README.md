@@ -11,9 +11,9 @@
 | 用例 | 结果 |
 |---|---|
 | health | `/VERSION=3.5.45`、`/api/health version=3.5.45/database=ok` |
-| upload-6mib | PUT 200，`rev1`，`bytes=6291456`，9 槽，`sha256=35eb1f28b85815da6f53e6e986ec1922cb6f9424ea6b796fcd1446eefa76e96a` |
-| restore-6mib | 恢复前 0 槽；恢复后 9 槽/1800 条；`localStorageBytes=29313`；`storedPrefix=ZL1:`；`storedLength=19047`；`exportBytes≈6288794`；`rev1` 未变 |
-| restore-4mib | 上传 `rev2`、`bytes=4194304`；第二设备恢复后 9 槽/1800 条；`localStorageBytes=25947`；`storedPrefix=ZL1:`；`exportBytes≈4191642` |
+| upload-6mib | PUT 200，`rev1`，`bytes=6291456`，9 槽，`sha256=d2306f8ee5e2f4a74c57f86675c6801ea3a0df8448f29f0f1a3c597fdfeb013b` |
+| restore-6mib | 恢复前 0 槽；恢复后 9 槽/1800 条；`localStorageBytes=29193`；`storedPrefix=ZL1:`；`storedLength=19045`；`exportBytes≈6288794`；`rev1` 未变 |
+| restore-4mib | 上传 `rev2`、`bytes=4194304`；第二设备恢复后 9 槽/1800 条；`localStorageBytes=25871`；`storedPrefix=ZL1:`；`exportBytes≈4191642` |
 | delete-account | 注销确认 1 次；注销后 `/api/saves=401`；`deleted=true` |
 
 ## 根因证据
@@ -57,7 +57,7 @@ CHROME_PATH=/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome \
 
 ## 边界
 
-- 6 MiB 是页面内构造的协议压力包，历史文本高度重复，压缩率极高（落盘 19,047 字符）；真实剧情文本压缩率会低一些。
+- 6 MiB 是页面内构造的协议压力包，历史文本高度重复，压缩率极高（落盘 19,045 字符）；真实剧情文本压缩率会低一些。
 - 没有改云端 6 MiB 上限，也没有改 IndexedDB；只是 localStorage 写入层适配。
 - 不是真机 iPhone/Android/微信内置浏览器。
 - `npm run test:persistence` 未纳入：Playwright 缺 `chromium_headless_shell-1248`，启动失败，属测试环境问题。

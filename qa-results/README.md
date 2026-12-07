@@ -2,7 +2,7 @@
 
 - 整理时间：2026-12-07 14:05 CST（13:26 追加 v3.5.44 线上 9 槽 6 MiB 大包；14:05 追加 v3.5.45 第二设备恢复与压缩存储）
 - 范围：`qa-results/` 下 45 个目录、251 个顶层文件、634 个文件（含本索引）；`account-online-large-restore-20261207/` 新增 13 个文件，记录 6 MiB 第二设备恢复、4 MiB 对照、配额探测、注销与 91/91 回归
-- 当前版本：`3.5.45`；构建指纹 `3.5.45-1b03897b`，6 MiB 大包写入 localStorage 时以 `ZL1:` + fflate zlib 压缩，第二设备恢复 9 槽/1800 条、落盘 29,313 B；主站 14:00 CST 左右自动部署，`/VERSION=3.5.45`、`/api/health version=3.5.45/database=ok`；`test:cloud:slots` 1/1、`test:cloud:large` 1/1、`test:cloud:timeout` 1/1、`test:account:e2e` 1/1、`test:defects` 1/1、`npm test` 91/91；6 MiB 恢复 5/5、4 MiB 对照 9/9（均 `deleted=true`）
+- 当前版本：`3.5.45`；构建指纹 `3.5.45-1b03897b`，6 MiB 大包写入 localStorage 时以 `ZL1:` + fflate zlib 压缩，第二设备恢复 9 槽/1800 条、落盘 29,193 B；主站 14:00 CST 左右自动部署，`/VERSION=3.5.45`、`/api/health version=3.5.45/database=ok`；`test:cloud:slots` 1/1、`test:cloud:large` 1/1、`test:cloud:timeout` 1/1、`test:account:e2e` 1/1、`test:defects` 1/1、`npm test` 91/91；6 MiB 恢复 5/5、4 MiB 对照 9 槽/1800 条（均 `deleted=true`）
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
@@ -11,7 +11,7 @@
 
 | 目录/文件 | 证明什么 | 结论 | 入口 |
 |---|---|---|---|
-| `account-online-large-restore-20261207/` | v3.5.45 线上 6 MiB 第二设备恢复：配额探测→6 MiB 上传→第二设备恢复→4 MiB 对照→注销 | 5/5 PASS；4 MiB 可写、5/5.5/6 MiB `QuotaExceededError`；6 MiB 恢复 9 槽/1800 条、localStorage 29,313 B、`ZL1:`、storedLength 19,047；4 MiB 恢复 9 槽/1800 条、25,947 B；注销 401；`pageErrors/consoleErrors/httpErrors=0` | [README](account-online-large-restore-20261207/README.md)、[result](account-online-large-restore-20261207/result.json)、[6 MiB 截图](account-online-large-restore-20261207/01-second-device-restore-6mib.png) |
+| `account-online-large-restore-20261207/` | v3.5.45 线上 6 MiB 第二设备恢复：配额探测→6 MiB 上传→第二设备恢复→4 MiB 对照→注销 | 5/5 PASS；4 MiB 可写、5/5.5/6 MiB `QuotaExceededError`；6 MiB 恢复 9 槽/1800 条、localStorage 29,193 B、`ZL1:`、storedLength 19,045；4 MiB 恢复 9 槽/1800 条、25,871 B；注销 401；`pageErrors/consoleErrors/httpErrors=0` | [README](account-online-large-restore-20261207/README.md)、[result](account-online-large-restore-20261207/result.json)、[6 MiB 截图](account-online-large-restore-20261207/01-second-device-restore-6mib.png) |
 | `account-online-large-20261207/` | v3.5.44 线上正式账号 9 槽 6 MiB 大包：注册→精确 6 MiB 上传→云端读回→6 MiB+1 拒绝→注销 | 4/4 PASS；PUT `[200,413]`；6 MiB 上传 2645ms、rev1、6291456 bytes、9 槽/1800 条；6 MiB+1 提示 `y=497-534/844` 且云端不变；注销后 401；`pageErrors/consoleErrors/httpErrors=0` | [README](account-online-large-20261207/README.md)、[result](account-online-large-20261207/result.json)、[6 MiB 截图](account-online-large-20261207/01-9slot-6mib-upload.png) |
 | `cloud-timeout-20261207/` | v3.5.44 上传超时：服务端已提交但响应丢失 → 哈希核对成功；请求未达服务端 → 未确认提示；恢复后重试 | PASS；1274ms/1258ms 两条超时；响应丢失 rev2、`conflict=false`；未确认 rev2 不动、本机 1 槽；重试 rev3；提示 `y=497-534 / 524-561`；`pageErrors/consoleErrors/httpErrors=0` | [README](cloud-timeout-20261207/README.md)、[result](cloud-timeout-20261207/result.json)、[未确认截图](cloud-timeout-20261207/02-timeout-unconfirmed.png) |
 | `account-online-loop-20261207/` | v3.5.43 真实主站临时账号闭环：注册→rev1→断网失败→rev2→注销 | 5/5 PASS；提示 `y=524-561 / 视口 844`；rev 断网不前进；注销后 `/api/saves/data=401`、再登录 401；`pageErrors/consoleErrors/httpErrors=0` | [README](account-online-loop-20261207/README.md)、[result](account-online-loop-20261207/result.json)、[断网截图](account-online-loop-20261207/02-offline-upload-failed.png) |

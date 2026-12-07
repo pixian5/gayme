@@ -2,7 +2,7 @@
   "version": "3.5.45",
   "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
   "viewport": "390x844",
-  "user": "rst23468346",
+  "user": "rst23988535",
   "registered": true,
   "deleted": true,
   "saveLimit": 6291456,
@@ -24,7 +24,7 @@
         "revision": 1,
         "bytes": 6291456,
         "slots": 9,
-        "sha256": "35eb1f28b85815da6f53e6e986ec1922cb6f9424ea6b796fcd1446eefa76e96a"
+        "sha256": "d2306f8ee5e2f4a74c57f86675c6801ea3a0df8448f29f0f1a3c597fdfeb013b"
       },
       "exact": {
         "bytes": 6291456,
@@ -36,7 +36,7 @@
       "id": "restore-6mib",
       "name": "第二设备恢复 6 MiB",
       "pass": true,
-      "detail": "恢复前 0 槽；恢复后 9 槽/1800 条；localStorage 29313 B；提示“”；rev 1",
+      "detail": "恢复前 0 槽；恢复后 9 槽/1800 条；localStorage 29193 B；提示“”；rev 1",
       "before6": {
         "slots": 0,
         "histories": [],
@@ -63,9 +63,9 @@
           200
         ],
         "totalHistory": 1800,
-        "localStorageBytes": 29313,
+        "localStorageBytes": 29193,
         "storedPrefix": "ZL1:",
-        "storedLength": 19047,
+        "storedLength": 19045,
         "exportBytes": 6288794,
         "message": "",
         "busy": false,
@@ -76,20 +76,20 @@
         "revision": 1,
         "bytes": 6291456,
         "slots": 9,
-        "sha256": "35eb1f28b85815da6f53e6e986ec1922cb6f9424ea6b796fcd1446eefa76e96a"
+        "sha256": "d2306f8ee5e2f4a74c57f86675c6801ea3a0df8448f29f0f1a3c597fdfeb013b"
       }
     },
     {
       "id": "restore-4mib",
       "name": "第二设备恢复 4 MiB 对照",
       "pass": true,
-      "detail": "rev 2；4194304 bytes；恢复后 9 槽/1800 条；localStorage 25947 B",
+      "detail": "rev 2；4194304 bytes；恢复后 9 槽/1800 条；localStorage 25871 B",
       "meta4": {
         "status": 200,
         "revision": 2,
         "bytes": 4194304,
         "slots": 9,
-        "sha256": "f66b71f5b5ce1ded6c7baac0a0548a2f07c11b26ebb89e00178779b195929397"
+        "sha256": "802c5c42f9013ef24fae4dbab7c375b1e37f870e3a3247f7098aa42203d481c4"
       },
       "after4": {
         "slots": 9,
@@ -105,9 +105,9 @@
           200
         ],
         "totalHistory": 1800,
-        "localStorageBytes": 25947,
+        "localStorageBytes": 25871,
         "storedPrefix": "ZL1:",
-        "storedLength": 15919,
+        "storedLength": 15913,
         "exportBytes": 4191642,
         "message": "",
         "busy": false,
