@@ -20,3 +20,6 @@ $ tail /var/log/sakura-deploy.log
 2026-12-07 20:27:17 部署脚本已自更新为仓库版本（下次运行生效）
 2026-12-07 20:27:18 SELFCHECK 5/5 OK
 2026-12-07 20:27:21 DEPLOY SUMMARY | version 3.5.59 | selfcheck OK | elapsed 20s | result OK | PROBE: before 422.3ms (422.3/505.1/419.5) / after 405.5ms (475.7/394.2/405.5) / delta -4.0%
+$ tail /var/log/sakura-deploy.log（04:30 下一轮，使用新安装脚本）
+2026-12-07 20:30:17 SELFCHECK 5/5 OK
+2026-12-07 20:30:20 DEPLOY SUMMARY | version 3.5.59 | selfcheck OK | elapsed 19s | result OK | PROBE: before 403.3ms (403.3/461.2/398.2) / after 489.4ms (489.4/501.9/411.8) / delta +21.3%
