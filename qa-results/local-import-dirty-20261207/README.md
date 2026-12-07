@@ -1,4 +1,4 @@
-# 本地备份导入标脏验收（v3.5.48）
+# 本地备份导入标脏 + 多标签验收（v3.5.49）
 
 ## 结论
 
@@ -9,6 +9,8 @@
 - `dirtyGen` 前进
 - 账号面板显示「待同步 / 本机存档有变化，尚未上传」
 - 提示「备份已导入，待上传到云端」
+
+第二个标签共享同一份 localStorage，但收不到 `sakura:saved` 内存事件；它现在通过 `storage` 事件补上 `dirty=true`、`dirtyGen` 前进，并显示「待同步 / 本机存档有变化，尚未上传」，提示「本机存档已变化，待上传到云端」。
 
 同一用例继续换第二设备从云端恢复，恢复后 `dirty=false`，没有把云恢复误标成本地改动。
 
@@ -21,21 +23,24 @@ GAYME_QA_SHOT_DIR=/home/user/gayme-v3470/qa-results/local-import-dirty-20261207 
 npm run test:account:e2e
 ```
 
-`run.txt` 是本次 TAP 输出，`01-local-import-dirty.png` 是导入后重新打开账号面板的截图。
+`run.txt` 是本次 TAP 输出；`01-local-import-dirty.png` 是导入标签重新打开账号面板的截图；`02-multitab-import-dirty.png` 是第二标签收到 storage 事件后的截图。
 
 ## 文件
 
 - `result.json`：结构化结果（版本、指纹、断言、测试）
 - `run.txt`：e2e 运行输出（1/1 PASS）
-- `deploy.txt`：线上部署核对（`/VERSION=3.5.48`、`/api/health` 的 `version=3.5.48`、`database=ok`）
-- `01-local-import-dirty.png`：账号面板「待同步」与导入提示
+- `deploy.txt`：v3.5.48 线上部署核对（v3.5.49 待部署）
+- `01-local-import-dirty.png`：导入标签的账号面板「待同步」
+- `02-multitab-import-dirty.png`：第二标签的账号面板「待同步」
 
 ## 线上
 
-2026-12-07 18:12 CST 主站已由盒子 cron 自动部署到 `3.5.48`；`/VERSION=3.5.48`，`/api/health` 返回 `ok=true`、`version=3.5.48`、`database=ok`，且线上 `js/account.js` 已包含 `detail?.imported` 与「备份已导入，待上传到云端」。本轮尚未用线上真实临时账号重跑完整导入流程，只有本地同代码 1/1。
+2026-12-07 18:12 CST 主站由盒子 cron 自动部署到 `3.5.48`；`/VERSION=3.5.48`，`/api/health` 返回 `ok=true`、`version=3.5.48`、`database=ok`，线上 `js/account.js` 已包含 `detail?.imported` 与「备份已导入，待上传到云端」。v3.5.49 的多标签 storage 监听尚未部署；线上真实临时账号的完整导入流程也尚未重跑。
 
 ## 边界
 
 - 本轮是本地同代码 + 临时 SQLite + Chromium，不是线上主站证据。
-- 自动同步默认关闭；导入事件会调用 `scheduleAutoUpload()`。开启自动同步时，导入内容会进入自动上传候选，并可能在退避窗口后自动上传。
+- 接收 `storage` 事件的标签只同步状态，不重复 `scheduleAutoUpload()`；导入标签已经排过一次，两个标签都排会造成并发 PUT，一个成功、另一个 409。
+- 因此如果导入标签在 5 秒 debounce 内立刻关闭，第二标签不会自动补传；下次普通存档、手动上传或刷新仍会重新发现 `dirty`。
+- 自动同步默认关闭；导入标签的 `sakura:saved` 会调用 `scheduleAutoUpload()`，开启自动同步时进入自动上传候选。
 - 云端恢复路径仍由 `AccountUI.state.suppressSync` 跳过标脏，成功后 `clearDirty()`。

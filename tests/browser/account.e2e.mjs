@@ -116,6 +116,25 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
     const revision1 = await page.evaluate(() => window.AccountUI?.state?.cloud?.revision ?? null);
     assert.ok(revision1 === null || revision1 >= 1, "上传后应有云端修订号");
 
+    // v3.5.49：同一浏览器上下文开第二个标签（共享 localStorage，不共享内存事件）。
+    // 第一标签导入后，第二标签只能靠 storage 事件知道本机变了；必须同步显示“待同步”。
+    const tabB = await ctx1.newPage();
+    tabB.on("pageerror", (e) => errors.push("tabB pageerror: " + e.message));
+    tabB.on("console", (m) => {
+      if (m.type() !== "error") return;
+      if (m.text().includes("Navigated away from page")) return;
+      errors.push("tabB console: " + m.text());
+    });
+    await tabB.goto(BASE, { waitUntil: "load" });
+    await tabB.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 20000 });
+    await tabB.evaluate(() => window.__game.openOverlay("config"));
+    await tabB.waitForSelector("#cfg-account .acct-card", { timeout: 10000 });
+    const tabBBefore = await tabB.evaluate(() => ({
+      dirty: Boolean(window.AccountUI?.state?.dirty),
+      gen: Number(window.AccountUI?.state?.dirtyGen || 0),
+    }));
+    assert.equal(tabBBefore.dirty, false, "第二标签初始不应显示待同步");
+
     // v3.5.48：本地备份导入成功必须立即标脏，显示“待同步”并进入自动同步候选。
     // 此前 importData 期间为防半成品上传关闭了逐键广播，导入成功后也没有补发，
     // 账号模块一直 dirty=false；只能等下一次普通存档或刷新后才被 hasUnsyncedLocal 发现。
@@ -137,6 +156,25 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
       && localStorage.getItem("gayme_cloud_dirty") === "1", null, { timeout: 8000 });
     assert.ok(await page.evaluate((gen) => Number(window.AccountUI.state.dirtyGen) > gen, importProbe.gen),
       "本地导入后 dirtyGen 应前进，刷新后才不会被当成旧同步状态");
+
+    // 第二标签没有收到 sakura:saved，只能靠 storage 事件补标脏。
+    await tabB.waitForFunction(() => Boolean(window.AccountUI?.state?.dirty)
+      && localStorage.getItem("gayme_cloud_dirty") === "1", null, { timeout: 8000 });
+    assert.ok(await tabB.evaluate((gen) => Number(window.AccountUI.state.dirtyGen) > gen, tabBBefore.gen),
+      "第二标签收到 storage 事件后 dirtyGen 也应前进");
+    const tabBAccountText = await tabB.locator("#cfg-account").innerText();
+    assert.match(tabBAccountText, /待同步/, "第二标签账号面板应显示待同步");
+    if (process.env.GAYME_QA_SHOT_DIR) {
+      await mkdir(process.env.GAYME_QA_SHOT_DIR, { recursive: true });
+      await tabB.locator("#cfg-account .acct-kv", { hasText: "待同步" }).first().scrollIntoViewIfNeeded();
+      await tabB.waitForTimeout(300);
+      await tabB.screenshot({
+        path: join(process.env.GAYME_QA_SHOT_DIR, "02-multitab-import-dirty.png"),
+        fullPage: false,
+      });
+    }
+    await tabB.close();
+
     // 导入时若在游戏中，panels.js 会关闭设置页并回标题；重新打开账号面板继续退出流程。
     await page.evaluate(() => window.__game.openOverlay("config"));
     await page.waitForSelector("#cfg-account .acct-card", { timeout: 8000 });

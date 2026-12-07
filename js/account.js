@@ -1741,6 +1741,37 @@
     }
     scheduleAutoUpload();
   });
+
+  /* v3.5.49：多标签页同步。
+     storage 事件只在“其它标签”里触发；本标签自己的写入不会回放。
+     另一个标签导入本地备份或普通存档后，会先写存档键，再由账号模块写 DIRTY_KEY。
+     Saves 的 storage 监听会先重载存档聚合对象；这里再补上账号层的「待同步」状态，
+     避免玩家必须切回原标签或刷新才能看到本机已变化。
+     不在这里 scheduleAutoUpload()：导入标签已经排过一次；每个标签都排会制造并发 PUT，
+     一个成功、另一个 409，反而把自动同步暂停。收到事件的标签只负责显示与代数失效。 */
+  window.addEventListener("storage", (event) => {
+    if (!ACCOUNT_ENABLED || !state.me) return;
+    const isDirtyKey = event.key === DIRTY_KEY;
+    const isAccountKey = event.key === null || event.key === OWNER_KEY
+      || event.key === AUTOSYNC_KEY || event.key === UNCERTAIN_KEY
+      || (event.key && event.key.startsWith("gayme_cloud_meta:"));
+    if (!isDirtyKey && !isAccountKey) return;
+    state.localMeta = loadLocalMeta();
+    state.autoSync = autoSyncEnabled();
+    state.uploadUncertain = loadUploadUncertain();
+    if (isDirtyKey && event.newValue === "1") {
+      // 另一个标签确实写了本机存档：标脏，并让本标签正在上传的任务失效。
+      state.dirty = true;
+      state.dirtyGen += 1;
+      state.message = { type: "ok", text: "本机存档已变化，待上传到云端" };
+    } else {
+      // DIRTY_KEY 被清掉或账号元信息变化：用本机指纹重算，不能盲目信 localStorage，
+      // 因为另一个标签可能刚上传完，而本标签的旧上传任务还没收尾。
+      state.dirty = hasUnsyncedLocal();
+    }
+    if (state.root && state.root.isConnected) render();
+  });
+
   window.addEventListener("i18nchange", () => { if (state.root && state.root.isConnected) render(); });
 
   // 页面转后台 / 关闭时补传。等页面脚本都跑完再注册：
