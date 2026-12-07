@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.57**（内部技术测试版；本机云端包缓存：`buildCloudPayload()` 与 `localFingerprint()` 按本机数据代复用，`sakura:saved`、`sakura:local-changed`、跨标签 dirty/清空、退出清空、设置页清空都会失效。6 MiB 五场景扩为 14/14，本地/线上均 PASS；hash-noop 本地 1528→852ms、线上 1986→1419ms；`npm test` 91/91、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7；构建指纹 `3.5.57-843f9690`；00:37 CST 已部署 InstaBox）
+- 当前版本：**v3.5.57**（内部技术测试版；本机云端包缓存：`buildCloudPayload()` 与 `localFingerprint()` 按本机数据代复用，`sakura:saved`、`sakura:local-changed`、跨标签 dirty/清空、退出清空、设置页清空都会失效。6 MiB 五场景扩为 14/14，本地/线上均 PASS；hash-noop 本地 1528→852ms、线上 1986→1419ms；`npm test` 91/91、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7；租约专项本地 14/14 PASS（TTL 119,993ms、过期接管、15,169ms 超时、双标签 PUT=1）；构建指纹 `3.5.57-843f9690`；00:37 CST 已部署 InstaBox）
 - 上一版本 v3.5.52（内部技术测试版；跨标签补传文案收尾：接收标签等锁重读发现已同步时，把残留「待上传」改为「另一标签已上传到云端」；21:12 CST 已部署，真实主站弱网 2/2 PASS）
 - 上一版本 v3.5.51（内部技术测试版；跨标签自动补传：接收标签在源标签 5 秒防抖窗口后自动接手，源标签在防抖内关闭也能补传；仍尊重自动同步开关；19:59 CST 已部署，线上真实临时账号两次 PASS，弱网 2/2 PASS）
 - 上一版本 v3.5.50（内部技术测试版；跨标签上传锁：Web Locks 账号级互斥 + localStorage 租约锁降级；两个标签同时上传 `PUT=1 / maxActive=1 / skipped=1`；19:15 CST 已部署，线上真实临时账号两路径各 1/1）

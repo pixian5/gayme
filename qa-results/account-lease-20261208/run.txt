@@ -1,0 +1,15 @@
+CASE health PASS version=3.5.57 database=ok
+CASE register PASS user=lg64924505
+CASE baseline PASS rev=1 status=200
+CASE lease-normal PASS owner=e305fdef ttlLeft=119993ms after=removed puts=1
+CASE lease-normal-rev PASS rev=2 base=1
+CASE lease-expired-takeover PASS owner=d10a1979 after=removed puts=1 rev=3
+CASE lease-wait-expiry PASS waited=1622ms after=removed puts=1 rev=4
+CASE lease-timeout PASS timeout=15169ms puts=0 afterOwner=held-tab
+CASE lease-release-owner-guard PASS old=a11b6bd8 after=new-owner puts=1 rev=5
+CASE lease-corrupt PASS key=gayme_cloud_upload_lock:gayme_cloud_upload:lg64924505 after=removed puts=1 rev=6
+CASE lease-write-fallback PASS after=removed puts=1 rev=7 base=1
+CASE lease-two-tabs PASS puts=1 maxActive=1 after=removed msgs=["已上传到云端","本机存档已是最新，无需重复上传"]
+CASE page-errors PASS
+CASE cleanup-delete PASS DELETE HTTP 200
+RESULT PASS 14/14 user=lg64924505

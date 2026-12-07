@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "base": "http://127.0.0.1:19404",
+  "version": "3.5.57",
+  "user": "lg64924505",
+  "cases": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "version=3.5.57 database=ok"
+    },
+    {
+      "name": "register",
+      "ok": true,
+      "detail": "user=lg64924505"
+    },
+    {
+      "name": "baseline",
+      "ok": true,
+      "detail": "rev=1 status=200"
+    },
+    {
+      "name": "lease-normal",
+      "ok": true,
+      "detail": "owner=e305fdef ttlLeft=119993ms after=removed puts=1"
+    },
+    {
+      "name": "lease-normal-rev",
+      "ok": true,
+      "detail": "rev=2 base=1"
+    },
+    {
+      "name": "lease-expired-takeover",
+      "ok": true,
+      "detail": "owner=d10a1979 after=removed puts=1 rev=3"
+    },
+    {
+      "name": "lease-wait-expiry",
+      "ok": true,
+      "detail": "waited=1622ms after=removed puts=1 rev=4"
+    },
+    {
+      "name": "lease-timeout",
+      "ok": true,
+      "detail": "timeout=15169ms puts=0 afterOwner=held-tab"
+    },
+    {
+      "name": "lease-release-owner-guard",
+      "ok": true,
+      "detail": "old=a11b6bd8 after=new-owner puts=1 rev=5"
+    },
+    {
+      "name": "lease-corrupt",
+      "ok": true,
+      "detail": "key=gayme_cloud_upload_lock:gayme_cloud_upload:lg64924505 after=removed puts=1 rev=6"
+    },
+    {
+      "name": "lease-write-fallback",
+      "ok": true,
+      "detail": "after=removed puts=1 rev=7 base=1"
+    },
+    {
+      "name": "lease-two-tabs",
+      "ok": true,
+      "detail": "puts=1 maxActive=1 after=removed msgs=[\"已上传到云端\",\"本机存档已是最新，无需重复上传\"]"
+    },
+    {
+      "name": "page-errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cleanup-delete",
+      "ok": true,
+      "detail": "DELETE HTTP 200"
+    }
+  ],
+  "errors": [],
+  "finishedAt": "2026-12-07T17:35:52.388Z"
+}
