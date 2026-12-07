@@ -1,0 +1,39 @@
+{
+  "ok": true,
+  "version": "3.5.42",
+  "testedAt": "2026-12-07T12:33:00+08:00",
+  "test": "tests/server/cloud-multiprocess.test.mjs",
+  "method": "two Node server processes sharing one temporary SQLite; third connection holds BEGIN IMMEDIATE to force overlapping PUTs at the same baseRevision",
+  "oldCommit": "259184f",
+  "oldResult": {
+    "statuses": [200, 200],
+    "ok": false,
+    "note": "后写覆盖先写，丢更新"
+  },
+  "newResult": {
+    "statuses": [200, 409],
+    "winnerRevision": 2,
+    "loserCode": "save_conflict",
+    "loserServerRevision": 2,
+    "historyRevisions": [1],
+    "retryRevision": 3
+  },
+  "regression": {
+    "npmTest": "87/87",
+    "syntax": "1/1",
+    "account": "36/36",
+    "cloud": "7/7",
+    "accountE2E": "1/1",
+    "singleProcessConcurrent": "6/6"
+  },
+  "nodeVersions": ["22.23.4", "24"],
+  "evidence": [
+    "multiprocess-v3.5.41-old.txt",
+    "multiprocess-v3.5.42.txt",
+    "npm-test.txt",
+    "test-account.txt",
+    "test-cloud.txt",
+    "test-account-e2e.txt",
+    "old-concurrent-qa-v3.5.42.txt"
+  ]
+}

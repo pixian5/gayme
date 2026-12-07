@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.41**（内部技术测试版；409 自动 302 + fallback 3.5.41；弱网 6/6 + 云存档弱网 4/4 + 空槽 11/11 + 并发 6/6；selfcheck 失败自动回滚）
+- 当前版本：**v3.5.42**（内部技术测试版；409 自动 302 + fallback 3.5.42；弱网 6/6 + 云存档弱网 4/4 + 空槽 11/11 + 并发 6/6；多进程云存档原子修订号已修；selfcheck 失败自动回滚）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -14,7 +14,7 @@
   **只在此部署与测试**）
 - 历史静态镜像（已停更，仅技术存档）：
   https://xbzsb-sakura-letters.static.hf.space/index.html
-- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页；`fallback/` 已是 v3.5.41 完整游戏镜像，不再只是冷却兜底页）
+- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页；`fallback/` 已是 v3.5.42 完整游戏镜像，不再只是冷却兜底页）
 
 ## 运行方式
 
@@ -73,6 +73,7 @@ npm run test:account:e2e    # 账号 UI 浏览器 e2e（注册/上传/换设备�
 npm run test:cloud          # 云存档数据安全浏览器 e2e（7 项：空存档不覆盖云端、换账号不串号、历史版本、自动同步…）
 npm run test:cloud:slots    # 云存档 9 槽全量（9 槽写入/上传/跨设备恢复/逐槽读回/单槽更新不影响其余 8 槽）
 npm run test:cloud:large    # 云存档超大与请求体上限（6 MiB 精确边界 / 6 MiB+1 提示 / 约 9 MiB 请求体 413 / 本机配额回滚）
+npm run test:cloud:multiprocess # 云存档双进程原子性（两个 Node 进程共享 SQLite；第三个连接锁写事务，断言 1×200 + 1×409）
 bash tools/test_box_cron_deploy.sh   # 盒子部署脚本的离线流程测试（25 个情形 0–24；不碰线上文件；需要 git / rsync / python3）
 bash tools/test-auto-rollback.sh      # 自动回滚三负例回归（result / exit code / failed.sha；输出 ROLLBACK TEST n/3）
 bash tools/test_cooldown_guard.sh      # 部署冷却守卫三例（409 跳过 / 正常部署 / 超时失败；输出 COOLDOWN GUARD 行）
@@ -176,6 +177,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.42 修并发（2026-12-07 12:33 CST）**：`CONCURRENCY FIX | atomic CAS | old 200/200 → new 1×200 + 1×409 | account 36/36 | cloud 7/7 | concurrent 6/6 | npm 87/87`。根因：`saveByUser()` 在 `replaceSave()` 的 `BEGIN IMMEDIATE` 之前，单 Node 进程靠事件循环串行才安全；两个进程共享 SQLite 时会同时读 revN、都写 revN+1。改为 `server/db.mjs` 的 `replaceSaveAtomic()`：在同一个 `BEGIN IMMEDIATE` 内重读当前行、比对 `baseRevision`、重跑 `empty_overwrite`/`progress_shrink` 覆盖保护、归档真正的旧版、写入 `currentRevision+1`、裁剪历史。`force` 只豁免修订号冲突，不豁免两道覆盖保护。新增 `tests/server/cloud-multiprocess.test.mjs`：第三个 SQLite 连接先锁写事务，让两个 Node 进程的请求同时卡在 `BEGIN IMMEDIATE`；旧版 `259184f` 实测 `200/200` 丢更新，新版 `1×200 + 1×409`、最终 rev2、历史仅 rev1、409 方 rev2 重试 rev3；Node 22/24 均 PASS。该测试已接入 `npm run test:cloud:multiprocess` 与 CI。回归 `test:account 36/36`、`test:cloud 7/7`、`test:account:e2e 1/1`、单进程并发验收 6/6、`npm test 87/87`、`test:syntax 1/1`。版本 `3.5.42`，指纹 `3.5.42-02cdc074`；提交 `53e2199`（修复）、`8879d2b`（补指纹），12:30/12:33 自动部署，线上 `/VERSION=3.5.42`、`/api/health` 返回 `version=3.5.42`、`database=ok`；备用站 `55921c3`/`7bb7914`，`verify-fallback 5/5`。详见 [修并发](docs/20261207-1233-修并发原子修订号-v3.5.42-Doubao.md)、[当前开发进度](docs/20261207-1233-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1233-下一步待实现-Doubao.md)、[证据](qa-results/cloud-multiprocess-20261207/README.md)。
 
 **v3.5.41 并发验收（2026-12-07 11:09 CST）**：`CONCURRENCY | cases 6/6 | api 1×200 + 5×409 | read 20/20 | ui 1 win 1 conflict | force rev5 | auto rev6 | pageErrors 0`。6 个客户端同一 `baseRevision=1` 同时 PUT：1 个 200、5 个 409 `save_conflict`，云端只到 rev2，胜者 `并发-0`，历史仅 rev1；1 个 PUT 与 20 个 GET 并发，20/20 读到完整 rev2/rev3，无半包/串槽；两台真实浏览器同时手动上传 1 成功 1 冲突，冲突方显式“用本机覆盖云端”后 rev4→rev5；两台设备自动同步同时触发只推进 rev6，另一台 `autoPaused=true` 并显示冲突选择。回归 `npm test` 87/87、`test:syntax` 1/1；产品源码未改，版本仍 `3.5.41`。风险：并发安全依赖单 Node 进程，`saveByUser()` 在 `BEGIN IMMEDIATE` 之前，多 worker/多容器共享 SQLite 可能同写 revN+1，需拍板是否改事务内比对。详见 [并发验收](docs/20261207-1109-并发验收-v3.5.41-Doubao.md)、[当前开发进度](docs/20261207-1109-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1109-下一步待实现-Doubao.md)、[证据](qa-results/cloud-concurrent-20261207/README.md)。
 

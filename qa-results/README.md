@@ -1,16 +1,17 @@
 # QA 证据索引
 
-- 整理时间：2026-12-07 06:00 CST（07:19 追加整局证据，08:00 追加真结局证据，08:10 追加后日谈证据，08:20 追加普通分支证据，08:29 追加本地构建证据，08:47 追加备用站实跑证据，08:58 追加云存档证据，09:09 追加 9 槽云存档证据，09:26 追加超大存档证据，09:45 追加 v3.5.41 文案证据，09:51 追加线上部署核对，10:09 追加备用站 3.5.41 证据，10:31 追加弱网/云存档弱网证据，10:54 追加空槽证据，11:09 追加并发证据）
-- 范围：`qa-results/` 下 39 个目录、251 个顶层文件、581 个文件（含本索引）；其中 `full-play-20261207/` 新增 14 个文件、`true-end-20261207/` 新增 8 个文件、`afterword-20261207/` 新增 12 个文件、`normal-branch-20261207/` 新增 9 个文件、`local-build-20261207/` 新增 15 个文件、`fallback-run-20261207/` 新增 14 个文件、`cloud-save-20261207/` 新增 7 个文件、`cloud-nine-slots-20261207/` 新增 3 个文件、`cloud-large-save-20261207/` 新增 3 个文件、`cloud-large-save-3.5.41-20261207/` 新增 3 个文件、`fallback-3.5.41-20261207/` 新增 12 个文件、`cloud-weaknet-20261207/` 新增 8 个文件、`network-background-20261207-1023/` 新增 8 个文件、`cloud-empty-slot-20261207/` 新增 10 个文件、`cloud-concurrent-20261207/` 新增 10 个文件
-- 当前版本：`3.5.41`；主站 2026-12-07 06:34 恢复 `200/3.5.40`，09:51 自动部署 `3.5.41`，`/VERSION`、health、`js/account.js` 文案已核对；fallback `200/3.5.41`（10:09 备用站增量发布，`verify 5/5`、本地/线上开局到 `prologue_2`）；`verify_release` 核心 20/20，默认本地 FIRST `184.8ms > 180ms` 未过，首样本切主站后 `125.2ms` PASS；07:19 主站 `lazy/careful` 整局均通关；08:00 主站真结局夹具到 `true_end`；08:10 主站后日谈夹具到 `afterword`；08:20 主站普通分支到 `true_unbroken`；08:29 隔离本地构建与入库逐字节一致，本地普通分支到 `true_unbroken`；08:47 备用站 `verify 5/5`、普通分支到 `true_unbroken`、SW 首访后第 2 次刷新接管、槽位 0 存读档通过；08:58 `test:cloud` 7/7、`test:account` 36/36、线上 health 200/3.5.40/db ok、未登录 `/api/saves` 401；09:09 `test:cloud:slots` 1/1，9 槽 rev1 → 跨设备恢复 9/9 → 逐槽读回 9/9 → 单槽更新 rev2；09:26 `test:cloud:large` 1/1，6 MiB 边界 200 → 6 MiB+1 413 → 约 9 MiB 请求体 413 → 恢复 rev3；09:45 v3.5.41 补 `request_too_large` UI 文案，`test:cloud:large` 1/1，9 MiB UI 提示通过；09:51 自动部署 3.5.41，线上 `/VERSION=3.5.41`、health 3.5.41、account.js 文案已核对；10:31 主站弱网 6/6、云存档单槽弱网 4/4，上传失败提示位置待拍板；10:54 空槽 11/11，带洞 4/9 上传/恢复、删槽 rev2、全空 rev3、空槽导入均保持位置；11:09 并发 6/6，6 并发同 base 只 1 成功、20 GET 无半包、双浏览器 1 成功 1 冲突、自动同步 rev6
+- 整理时间：2026-12-07 12:33 CST（此前 11:09 并发验收；12:33 追加 v3.5.42 多进程原子修复证据）
+- 范围：`qa-results/` 下 40 个目录、251 个顶层文件、590 个文件（含本索引）；`cloud-multiprocess-20261207/` 新增 9 个文件，记录旧版双进程 200/200 丢更新与新版 1×200+1×409
+- 当前版本：`3.5.42`；主站 12:30/12:33 自动部署，`/VERSION=3.5.42`、`/api/health version=3.5.42/database=ok`、构建指纹 `3.5.42-02cdc074`；备用站 `55921c3`/`7bb7914`，`verify-fallback 5/5`；12:33 双进程回归：旧版 `259184f` 为 200/200，新版为 1×200+1×409、rev2、历史 [1]；`test:account` 36/36、`test:cloud` 7/7、单进程并发 6/6、`npm test` 87/87
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
 
-## 1. 当前优先（v3.5.41）
+## 1. 当前优先（v3.5.42）
 
 | 目录/文件 | 证明什么 | 结论 | 入口 |
 |---|---|---|---|
+| `cloud-multiprocess-20261207/` | v3.5.42 双进程原子修订号：两个 Node 进程共享 SQLite，第三个连接锁写事务，强制同 base 请求重叠 | PASS；旧版 200/200 丢更新 → 新版 1×200+1×409、rev2、历史 [1]、409 方 rev2 重试 rev3；Node 22/24；临时 SQLite | [README](cloud-multiprocess-20261207/README.md)、[旧版失败](cloud-multiprocess-20261207/multiprocess-v3.5.41-old.txt)、[新版通过](cloud-multiprocess-20261207/multiprocess-v3.5.42.txt) |
 | `cloud-concurrent-20261207/` | v3.5.41 云存档并发：6 同 base PUT、20 GET 一致性、双浏览器冲突、force、自动同步 | 6/6；1×200+5×409、rev2；20/20 完整 GET；rev4 冲突→rev5 force；rev6 自动同步；`pageErrors=0`；临时 SQLite | [README](cloud-concurrent-20261207/README.md)、[result](cloud-concurrent-20261207/result.json)、[截屏](cloud-concurrent-20261207/01-ui-conflict.png) |
 | `cloud-empty-slot-20261207/` | v3.5.41 空槽：UI/删除/存档/读档/导入/上传/恢复 | 11/11；4/9 空位上传 rev1→恢复 4/9→删槽 rev2→恢复 3/9→全空 rev3→恢复 0/9；`pageErrors=0`；临时 SQLite | [README](cloud-empty-slot-20261207/README.md)、[result](cloud-empty-slot-20261207/result.json)、[截屏](cloud-empty-slot-20261207/01-empty-slots.png) |
 | `network-background-20261207-1023/` | v3.5.41 主站弱网/后台 | 4G 6/6；首屏 5895ms、到 `prologue_1` 12114ms；后台 5 分钟存档/音频；离线 SW `sakura-v3.5.41`；`pageErrors=0` | [report](network-background-20261207-1023/report.md)、[result](network-background-20261207-1023/result.json) |
@@ -38,7 +39,7 @@
 - **`true_unbroken` 已跑，但只覆盖普通分支第一个文案**：`normal-branch-20261207/` 只预置三线 GOOD、未合成“樱花信”，实跑 `true_unbroken`；另外两个普通文案未单独点击。后日谈明信片另外三组、落款/规则另外选项、triage/wall/proofread 的 retry 分支均未跑。
 - **本地构建只跑了普通分支**：`local-build-20261207/` 证明构建与入库逐字节一致、本地普通分支到 `true_unbroken`；本地后日谈/完整整局未跑，不能写成三端通过。
 - **备用站已跑普通分支与槽位 0 存读档**：`fallback-run-20261207/` 证明线上备用站 `verify 5/5`、普通分支 11 节点、SW 首访后第 2 次刷新接管、槽位 0 单次往返；备用站 `true_end`/`afterword`、完整整局、9 槽/自动存档/云存档、全部音频/CG 未覆盖。
-- **云存档已覆盖 9 槽、空槽与超大隔离库**：`cloud-save-20261207/` 的 `test:cloud` 7/7 与 `test:account` 36/36，`cloud-nine-slots-20261207/` 的 `test:cloud:slots` 1/1，`cloud-empty-slot-20261207/` 的空槽脚本 11/11，`cloud-large-save-20261207/` 的 `test:cloud:large` 1/1，`cloud-large-save-3.5.41-20261207/` 的 `test:cloud:large` 1/1（9 MiB UI 文案），均用临时 SQLite；未在线上注册账号、上传或删除真实云存档。线上真实“注册→上传 9 槽/空槽/超大存档→第二设备恢复→注销”闭环、真实 9 槽 localStorage 容量、30 秒上传超时、自动同步弱网退避、9 槽/6 MiB 弱网、并发删除/冲突仍未覆盖；本地单槽弱网/断网/重试见 `cloud-weaknet-20261207/`。空槽的“全手动槽空且无自动进度”UI 确认、损坏导入也未覆盖；并发只证明单 Node 进程，多 worker/多容器共享 SQLite 未覆盖。
+- **云存档已覆盖 9 槽、空槽与超大隔离库**：`cloud-save-20261207/` 的 `test:cloud` 7/7 与 `test:account` 36/36，`cloud-nine-slots-20261207/` 的 `test:cloud:slots` 1/1，`cloud-empty-slot-20261207/` 的空槽脚本 11/11，`cloud-large-save-20261207/` 的 `test:cloud:large` 1/1，`cloud-large-save-3.5.41-20261207/` 的 `test:cloud:large` 1/1（9 MiB UI 文案），均用临时 SQLite；未在线上注册账号、上传或删除真实云存档。线上真实“注册→上传 9 槽/空槽/超大存档→第二设备恢复→注销”闭环、真实 9 槽 localStorage 容量、30 秒上传超时、自动同步弱网退避、9 槽/6 MiB 弱网、并发删除/冲突仍未覆盖；本地单槽弱网/断网/重试见 `cloud-weaknet-20261207/`。空槽的“全手动槽空且无自动进度”UI 确认、损坏导入也未覆盖；并发此前只证明单 Node 进程；`cloud-multiprocess-20261207/` 已补双进程共享 SQLite 的原子性回归，但生产仍是单 Node 进程，多容器/NFS 等不推荐部署形态未验证。
 - **备用站 3.5.41 只做冒烟**：`fallback-3.5.41-20261207/` 证明发布面、本地/线上开局到第二句、`account.js` 文案；未跑完整整局、真结局/后日谈、9 槽/自动存档/云存档、全部音频/CG。
 - **主站多结局/后日谈与 fallback 整局**：本轮主站只跑 `lazy` 与 `careful` 到 `shiyu_good`；`true_end` 与 `afterword` 已由夹具跑到，但完整学姐线结局、fallback 完整整局、9 槽存读档与全部音频/CG 仍未单独覆盖。
 
