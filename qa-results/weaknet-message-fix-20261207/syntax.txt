@@ -1,0 +1,20 @@
+
+> sakura-letters@3.5.52 test:syntax
+> node tests/syntax.test.mjs
+
+TAP version 13
+# Subtest: 所有 JavaScript 文件语法正确
+ok 1 - 所有 JavaScript 文件语法正确
+  ---
+  duration_ms: 1266.724537
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1274.012221

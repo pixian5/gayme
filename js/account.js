@@ -547,6 +547,20 @@
     if (text && type === "ok" && typeof window.flashHint === "function") window.flashHint(text);
   }
 
+  /* v3.5.52：接收标签的「待上传」文案收尾。
+     源标签先上传成功时，接收标签可能已经在等上传锁；等它拿到锁再重读共享键，
+     数据已经同步，但 storage 事件可能晚于这次重读，面板会停在「待上传」。
+     这里只在确实还挂着「待上传」时改文案，不覆盖上传失败、冲突或其它提示。 */
+  function settleCatchUpMessage() {
+    const text = String(state.message && state.message.text || "");
+    if (!text.includes("待上传")) return;
+    state.message = { type: "ok", text: "另一标签已上传到云端" };
+    if (state.root && state.root.isConnected) {
+      if (state.root.querySelector(".acct-message")) paintMessage();
+      else render();
+    }
+  }
+
   function setBusy(busy) {
     state.busy = busy;
     render();
@@ -1665,6 +1679,7 @@
     // v3.5.47：有待核对上传时即使 dirty 已被刷新流程清掉，也要先把云端状态确认完。
     if (!state.dirty && !state.uploadUncertain) {
       state.catchUpPending = false;
+      settleCatchUpMessage();
       return;
     }
     // v3.5.51：这次上传是不是替另一个标签补传；成功后给玩家一个明确提示。
@@ -1680,13 +1695,17 @@
       if (pending.status === "conflict") return;
       if (pending.status === "matched") {
         if (state.dirty) scheduleAutoUpload();
+        else settleCatchUpMessage();
         return;
       }
     }
     const lockResult = await withUploadLock(async () => {
       // 等锁期间另一个标签可能已上传成功；必须重读共享键再决定要不要 PUT。
       refreshUploadStateFromStorage();
-      if (!state.dirty && !state.uploadUncertain) return;
+      if (!state.dirty && !state.uploadUncertain) {
+        settleCatchUpMessage();
+        return;
+      }
       if (state.uploadUncertain) {
         const pending = await resolveUncertainUpload();
         if (pending.status === "unreachable") {
@@ -1696,9 +1715,13 @@
         if (pending.status === "conflict") return;
         if (pending.status === "matched") {
           if (state.dirty) scheduleAutoUpload();
+          else settleCatchUpMessage();
           return;
         }
-        if (!state.dirty) return;
+        if (!state.dirty) {
+          settleCatchUpMessage();
+          return;
+        }
       }
       // 数据保护先行在本机判断，省一次注定被拒的请求（服务端还有同样的检查兜底）
       const blocked = localBlocked(localProgress());
@@ -1962,10 +1985,7 @@
       state.dirty = hasUnsyncedLocal();
       if (!state.dirty) {
         state.catchUpPending = false;
-        // 另一个标签已经把这份内容传上去了，别让面板一直停在「待上传」。
-        if (isDirtyKey && state.message && String(state.message.text || "").includes("待上传")) {
-          state.message = { type: "ok", text: "另一标签已上传到云端" };
-        }
+        settleCatchUpMessage();
       }
     }
     // 本标签是接收方时也排一次；自动同步关闭、归属冲突或已暂停时 schedule 会自行返回。
