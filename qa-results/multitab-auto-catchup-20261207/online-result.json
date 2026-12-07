@@ -1,0 +1,53 @@
+{
+  "checkedAt": "2026-12-07T12:01:15.539Z",
+  "startedAt": "2026-12-07T12:00:45.636Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "version": "3.5.51",
+  "health": {
+    "ok": true,
+    "service": "gayme-account",
+    "version": "3.5.51",
+    "time": "2026-12-07T12:00:47.341Z",
+    "database": "ok"
+  },
+  "username": "e2e_lock_644845636",
+  "accountDeleted": true,
+  "afterDelete": {
+    "status": 200,
+    "body": {
+      "user": null,
+      "session": null,
+      "save": null
+    }
+  },
+  "revision1": 1,
+  "webLocks": {
+    "phase": "web-locks",
+    "puts": 1,
+    "maxActive": 1,
+    "msgA": "已上传到云端",
+    "msgB": "本机存档已是最新，无需重复上传"
+  },
+  "fallback": {
+    "phase": "localstorage-fallback",
+    "puts": 1,
+    "maxActive": 1,
+    "msgA": "本机存档已是最新，无需重复上传",
+    "msgB": "已上传到云端"
+  },
+  "catchUp": {
+    "puts": 1,
+    "revisionBefore": 3,
+    "revisionAfter": 4,
+    "message": "已自动补传另一标签的存档",
+    "dirty": false
+  },
+  "errors": [],
+  "screenshots": [
+    "05-online-lock-web-locks-a.png",
+    "05-online-lock-web-locks-b.png",
+    "06-online-lock-fallback-a.png",
+    "06-online-lock-fallback-b.png",
+    "07-online-auto-catchup.png"
+  ]
+}

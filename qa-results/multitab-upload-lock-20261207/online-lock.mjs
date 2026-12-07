@@ -184,52 +184,8 @@ try {
   await page.screenshot({ path: join(OUT, "06-online-lock-fallback-a.png"), fullPage: false });
   await tabB.screenshot({ path: join(OUT, "06-online-lock-fallback-b.png"), fullPage: false });
 
-  // 第三段：源标签在 5s 防抖内关闭，第二标签自动补传。
-  // 两个标签的 Web Locks 已在上一段被禁用，这里顺带验证 localStorage 降级锁下的补传。
-  await page.evaluate(() => window.AccountUI._tune({ minUploadIntervalMs: 0 }));
-  await tabB.evaluate(() => window.AccountUI._tune({ minUploadIntervalMs: 0 }));
-  await page.evaluate(() => {
-    const box = document.querySelector("[data-acct-auto]");
-    if (!box) throw new Error("找不到自动同步开关");
-    if (!box.checked) {
-      box.checked = true;
-      box.dispatchEvent(new Event("change", { bubbles: true }));
-    }
-  });
-  await tabB.waitForFunction(() => Boolean(window.AccountUI?.state?.autoSync), null, { timeout: 10000 });
-  const catchupRevision = await tabB.evaluate(() => Number(window.AccountUI?.state?.cloud?.revision || 0));
-  let catchupPuts = 0;
-  await ctx1.route("**/api/saves", async (route) => {
-    if (route.request().method() !== "PUT") return route.continue();
-    catchupPuts += 1;
-    await route.continue();
-  });
-  await page.evaluate(() => { window.AccountUI.state.autoPaused = true; });
-  await makeDirty(page, "auto-catchup");
-  await tabB.waitForFunction(() => Boolean(window.AccountUI?.state?.dirty), null, { timeout: 10000 });
-  await page.close();
-  await tabB.waitForFunction((rev) => {
-    const s = window.AccountUI?.state;
-    return Boolean(s) && !s.dirty && Number(s.cloud?.revision || 0) > rev;
-  }, catchupRevision, { timeout: 45000 });
-  await ctx1.unroute("**/api/saves");
-  const catchupMessage = await tabB.evaluate(() => window.AccountUI?.state?.message?.text || "");
-  assert.equal(catchupPuts, 1, "源标签关闭后，第二标签应只补传一次");
-  assert.match(catchupMessage, /已自动补传另一标签的存档/, "自动补传成功后应给出提示");
-  assert.equal(await tabB.evaluate(() => localStorage.getItem("gayme_cloud_dirty")), null,
-    "自动补传后应清掉待同步键");
-  await blurForShot(tabB);
-  await tabB.screenshot({ path: join(OUT, "07-online-auto-catchup.png"), fullPage: false });
-  const catchUp = {
-    puts: catchupPuts,
-    revisionBefore: catchupRevision,
-    revisionAfter: await tabB.evaluate(() => Number(window.AccountUI?.state?.cloud?.revision || 0)),
-    message: catchupMessage,
-    dirty: false,
-  };
-
-  // 清理临时账号（源标签已关闭，用仍在的第二标签）。
-  const del = await tabB.evaluate(async (pwd) => {
+  // 清理临时账号。
+  const del = await page.evaluate(async (pwd) => {
     const r = await fetch("/api/account", {
       method: "DELETE",
       credentials: "same-origin",
@@ -240,7 +196,7 @@ try {
   }, password);
   assert.equal(del.status, 200, "临时账号注销失败: " + del.text);
   accountDeleted = true;
-  const afterDelete = await tabB.evaluate(async () => {
+  const afterDelete = await page.evaluate(async () => {
     const r = await fetch("/api/auth/me", { credentials: "same-origin" });
     return { status: r.status, body: await r.json() };
   });
@@ -260,14 +216,12 @@ try {
     revision1,
     webLocks,
     fallback,
-    catchUp,
     errors,
     screenshots: [
       "05-online-lock-web-locks-a.png",
       "05-online-lock-web-locks-b.png",
       "06-online-lock-fallback-a.png",
       "06-online-lock-fallback-b.png",
-      "07-online-auto-catchup.png",
     ],
   };
   await writeFile(join(OUT, "online-result.json"), JSON.stringify(result, null, 2) + "\n");
@@ -287,10 +241,9 @@ try {
   await writeFile(join(OUT, "online-result.json"), JSON.stringify(result, null, 2) + "\n");
   console.error("ONLINE_UPLOAD_LOCK_FAIL");
   console.error(result.failure);
-  // 尽量清理临时账号，避免线上残留。源标签可能已在自动补传阶段关闭。
-  const cleanupPage = (page && !page.isClosed()) ? page : (tabB && !tabB.isClosed() ? tabB : null);
-  if (!accountDeleted && cleanupPage) {
-    await cleanupPage.evaluate(async (pwd) => {
+  // 尽量清理临时账号，避免线上残留。
+  if (!accountDeleted && page) {
+    await page.evaluate(async (pwd) => {
       try {
         await fetch("/api/account", {
           method: "DELETE",
