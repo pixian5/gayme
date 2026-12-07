@@ -978,6 +978,29 @@ has "日志：自动回滚后汇总" "DEPLOY SUMMARY | version 3.5.34 | selfchec
 has "回滚时重启账号容器" "^docker restart sakura-account" "$FAKE/calls"
 rm -f "$FAKE/main_js_404"
 
+echo "情形 25：自动回滚 git reset --hard PREV 失败——HEAD 留在坏提交并保留兜底页"
+echo "3.5.35" > VERSION
+commit_and_push "C20 回滚 reset 失败"
+C20=$($G rev-parse HEAD)
+echo "$C17" > "$FAKE/git_reset_fail_sha"
+touch "$FAKE/git_reset_fail"
+echo "3.5.35" > "$FAKE/main_js_404"; : > "$FAKE/calls"
+run; check "reset 失败：退出码" "$(cat "$W/exit")" "1"
+check "reset 失败：站点仍是坏版本" "$(webver)" "3.5.35"
+check "reset 失败：HEAD 留在坏提交" "$($R rev-parse HEAD)" "$C20"
+check "reset 失败：记住坏提交" "$(cat "$W/state/failed.sha")" "$C20"
+has "reset 失败：启动回滚" "AUTO ROLLBACK START | from 3.5.35 to 3.5.32" "$LOG"
+has "reset 失败：回滚失败项" "AUTO ROLLBACK FAIL | git-reset" "$LOG"
+has "reset 失败：写兜底页" "EMERGENCY FALLBACK | reason=git-reset" "$LOG"
+has "reset 失败：兜底页标记" 'data-sakura-emergency="1"' "$W/web/index.html"
+has "reset 失败：兜底页含备用站入口" "打开备用站" "$W/web/index.html"
+: > "$LOG"
+run; check "reset 失败后同一提交再跑退出码" "$(cat "$W/exit")" "0"
+has "reset 失败后同一提交再跑跳过自愈" "HEAD 是已标记失败提交 ${C20:0:7}，跳过自愈同步，保留线上兜底页" "$LOG"
+check "reset 失败后同一提交再跑 HEAD 未动" "$($R rev-parse HEAD)" "$C20"
+has "reset 失败后同一提交再跑兜底页仍在" 'data-sakura-emergency="1"' "$W/web/index.html"
+rm -f "$FAKE/git_reset_fail" "$FAKE/git_reset_fail_sha" "$FAKE/main_js_404"
+
 echo
 echo "===== 部署日志全文 ====="
 cat "$LOG"

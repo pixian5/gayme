@@ -1,0 +1,32 @@
+{
+  "version": "3.5.61",
+  "fingerprint": "3.5.61-cad02197",
+  "date": "2026-12-08T05:12:00+08:00",
+  "focus": "reset 失败负例并入默认全量流程",
+  "full_suite": {
+    "assertions_passed": 254,
+    "assertions_failed": 0,
+    "scenario": "情形 25：自动回滚 git reset --hard PREV 失败",
+    "assertions": [
+      "退出码 1",
+      "站点仍是坏版本 3.5.35",
+      "HEAD 留在坏提交",
+      "failed.sha 记录坏提交",
+      "AUTO ROLLBACK FAIL | git-reset",
+      "EMERGENCY FALLBACK | reason=git-reset",
+      "兜底页标记与备用站入口",
+      "同一失败提交再跑退出 0",
+      "跳过自愈同步，保留线上兜底页",
+      "HEAD 未动、兜底页仍在"
+    ]
+  },
+  "auto_rollback": "4/4 OK",
+  "npm": {
+    "test": "91/91",
+    "account": "36/36",
+    "account_e2e": "1/1",
+    "cloud": "7/7",
+    "cloud_large": "1/1"
+  },
+  "online": "pending deploy"
+}

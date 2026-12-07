@@ -2,6 +2,10 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.61：reset 失败负例并入全量主流程。默认部署流程测试也模拟
+            git reset --hard PREV 失败，断言坏 HEAD、failed.sha、兜底页，
+            以及同一失败提交再跑跳过自愈；test-auto-rollback 4/4 保留。
+            只改测试，无玩法改动。
    v3.5.60：自动回滚 reset 失败负例。模拟 git reset --hard PREV 失败，断言 HEAD
             留在坏提交、failed.sha 记录坏提交、写兜底页；同一失败提交再跑直接退出，
             验证 FAILED_SHA == HEAD 守卫不会被自愈同步覆盖。只改测试，无玩法改动。
@@ -539,10 +543,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.60";
+  const GAME_VERSION = "3.5.61";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.61", note: "reset 失败负例并入全量主流程：默认部署流程测试也验证坏 HEAD、failed.sha、兜底页与同一失败提交跳过自愈；test-auto-rollback 4/4 保留（无玩法改动）" },
     { ver: "3.5.60", note: "自动回滚 reset 失败负例：模拟 git reset --hard PREV 失败时保留坏 HEAD 与兜底页，同一失败提交再跑直接退出，验证自愈保护不被覆盖（无玩法改动）" },
     { ver: "3.5.59", note: "部署兜底页：自动回滚也失败时切到自包含静态页，提供备用站与重试入口；不依赖主站 JS/接口（无玩法改动）" },
     { ver: "3.5.58", note: "跨标签缓存失效补全：其它标签写设置/图鉴/旗标等云端记录键或清空本机时，本标签也失效包与指纹缓存；只失效、不标脏，避免改设置被误当待上传存档，手动上传不再丢设置" },
