@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.56**（内部技术测试版；锁后校验保守模式：GET 云端失败时本次不 PUT，返回 `unverified` 并保留 dirty；本机没有同步锚点但云端已有存档时也先比对，内容不同进入冲突，不再直接覆盖。新增 `conservative-unverified` 用例，本地/线上均 `putsBefore=1 / putsAfterBlocked=1 / dirty=true / 重试 rev2`；注入 400ms `puts=1 / revA=revB=2`；`npm test` 91/91、`test:account` 36/36、`test:account:e2e` 连续 20/20、`test:cloud` 7/7；构建指纹 `3.5.56-69aad9cf`；23:56 CST 已部署 InstaBox）
+- 当前版本：**v3.5.57**（内部技术测试版；本机云端包缓存：`buildCloudPayload()` 与 `localFingerprint()` 按本机数据代复用，`sakura:saved`、`sakura:local-changed`、跨标签 dirty/清空、退出清空、设置页清空都会失效。6 MiB 五场景扩为 14/14，本地/线上均 PASS；hash-noop 本地 1528→852ms、线上 1986→1288ms；`npm test` 91/91、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7；构建指纹 `3.5.57-843f9690`；00:37 CST 已部署 InstaBox）
 - 上一版本 v3.5.52（内部技术测试版；跨标签补传文案收尾：接收标签等锁重读发现已同步时，把残留「待上传」改为「另一标签已上传到云端」；21:12 CST 已部署，真实主站弱网 2/2 PASS）
 - 上一版本 v3.5.51（内部技术测试版；跨标签自动补传：接收标签在源标签 5 秒防抖窗口后自动接手，源标签在防抖内关闭也能补传；仍尊重自动同步开关；19:59 CST 已部署，线上真实临时账号两次 PASS，弱网 2/2 PASS）
 - 上一版本 v3.5.50（内部技术测试版；跨标签上传锁：Web Locks 账号级互斥 + localStorage 租约锁降级；两个标签同时上传 `PUT=1 / maxActive=1 / skipped=1`；19:15 CST 已部署，线上真实临时账号两路径各 1/1）
@@ -183,6 +183,7 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.57 本机云端包缓存（2026-12-08 00:40 CST 完成，00:37 CST 部署）**：6 MiB 测试已证明 SHA-256 只有 38–58ms，一次上传里多次 `Saves.exportData()` / `localFingerprint()` 才是剩余开销。v3.5.57 按本机数据代缓存基础 payload 与 FNV 指纹；每次返回新的顶层对象和 `exportedAt`，`records` 只读共享，不污染 `reconcileCloudAhead()` 的对齐。失效覆盖 `sakura:saved`、新增的 `sakura:local-changed`（设置/图鉴/结局/信件等非存档键，只失效不标脏）、跨标签 `dirty=1`/清空、`doLogout(clearLocal)`、设置页 `onLocalCleared()`、标题页占位 `setFlag()`。6 MiB 五场景扩展为 **14/14**：新增 `cache-hit`、设置只失效不标脏、清空继续失效；本地与线上均 PASS，`PUT=2`、`errors=[]`、注销 200。hash-noop 本地 **1528→852ms（-44%）**、线上 **1986→1288ms（-35%）**；baseline/incremental 的 PUT 有 100ms 级波动，不能全归缓存。回归 `npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7。版本 `3.5.57`、指纹 `3.5.57-843f9690`；提交 `3986c26`，00:37 CST 部署，`/VERSION=3.5.57`、health 正常、自检 5/5。详见 [本机包缓存](docs/20261208-0040-本机包缓存-v3.5.57-Doubao.md)、[当前开发进度](docs/20261208-0040-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0040-下一步待实现-Doubao.md)、[证据](qa-results/account-large-conservative-20261208/README.md)。
 **v3.5.56 锁后校验保守模式（2026-12-07 23:56 CST 完成，23:56 CST 部署）**：v3.5.54 在锁后 `GET /api/saves` 失败时直接按本机锚点继续 PUT，网络抖动时仍可能拿旧 revision 撞 409；本机没有锚点但云端已有存档时也可能直接覆盖。v3.5.56 改保守：`reconcileCloudAhead()` GET 失败或哈希失败返回 `unverified`，本次不 PUT、保留 dirty；本机无锚点但云端有存档时也先比对，内容不同进入冲突。手动提示「云端状态未确认，本次未上传；本地存档不受影响」，自动同步记录 `cloud_unverified` 并 10 秒后重排。新增 `conservative-unverified.mjs`：本地与线上均 `putsBefore=1 / putsAfterBlocked=1 / dirty=true / cloudRev=1 / 重试 puts=2 / rev=2`，GET 失败时没有第二次 PUT。回归 `npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7；连续 20 次 e2e **20/20 PASS**。版本 `3.5.56`、指纹 `3.5.56-69aad9cf`；提交 `57b9e89`，23:56 CST 部署，`/VERSION=3.5.56`、health 正常；线上注入 400ms PASS。详见 [锁后校验保守模式](docs/20261207-2356-锁后校验保守模式-v3.5.56-Doubao.md)、[当前开发进度](docs/20261207-2356-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-2356-下一步待实现-Doubao.md)、[保守校验证据](qa-results/account-lock-injection-20261207/conservative-unverified/result.json)。
 
 **6 MiB 大包保守校验补记（2026-12-08 00:12 CST，产品版本仍 v3.5.56）**：精确 6,291,456 B、9 槽/1800 条。本地与线上均 **11/11 PASS**：baseline `PUT=1/rev1`；hash-noop `PUT=0/rev1`；incremental `PUT=1/rev2`；unverified `PUT=0`、533–623ms 返回；conflict `PUT=0/rev2`。6 MiB SHA-256 仅 **38–58ms**，整步 1.0–2.0s 的主要开销是多次整包 `exportData()/localFingerprint()` 与重绘；正常上传 PUT 仍是大头（线上 1.8–2.6s）。未改产品源码。详见 [6 MiB 大包保守校验](docs/20261208-0012-6MiB大包保守校验-v3.5.56-Doubao.md)、[证据](qa-results/account-large-conservative-20261208/README.md)。
@@ -1163,8 +1164,8 @@ iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），
 | 长时游玩 | 已结案：五画像 + 2205 节点 + 60 分钟完整挂机通过；119/108/91 分钟旁证堆恒定，不宣称 2 小时通过 |
 
 - **技术测试计划（以此为准）** → [docs/20261129-1459-技术测试计划-Doubao.md](docs/20261129-1459-技术测试计划-Doubao.md)
-- **当前进度（首选）** → [docs/20261207-1405-当前开发进度-Doubao.md](docs/20261207-1405-当前开发进度-Doubao.md)
-- **下一步待实现（首选）** → [docs/20261207-1405-下一步待实现-Doubao.md](docs/20261207-1405-下一步待实现-Doubao.md)
+- **当前进度（首选）** → [docs/20261208-0040-当前开发进度-Doubao.md](docs/20261208-0040-当前开发进度-Doubao.md)
+- **下一步待实现（首选）** → [docs/20261208-0040-下一步待实现-Doubao.md](docs/20261208-0040-下一步待实现-Doubao.md)
 - **v3.4.95 字体预算/首屏 4 请求** → [docs/20261203-1257-v3.4.95-字体预算与首屏四分请求-Doubao.md](docs/20261203-1257-v3.4.95-字体预算与首屏四分请求-Doubao.md)
 - **v3.4.82 首屏按需加载/4G P95** → [docs/20261202-1809-v3.4.82-首屏按需加载与4G-P95-Doubao.md](docs/20261202-1809-v3.4.82-首屏按需加载与4G-P95-Doubao.md)
 - **v3.4.81 旧档门禁/SW 稍后/4G 后台** → [docs/20261202-1647-v3.4.81-旧档门禁与SW稍后-4G后台-Doubao.md](docs/20261202-1647-v3.4.81-旧档门禁与SW稍后-4G后台-Doubao.md)

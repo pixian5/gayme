@@ -1,0 +1,225 @@
+{
+  "ok": true,
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "version": "3.5.57",
+  "user": "lg61438204",
+  "payload": {
+    "imported": true,
+    "bytes": 6291456,
+    "slots": 9,
+    "historyEntries": 1800,
+    "compressedLength": 18450
+  },
+  "metrics": {
+    "baseline": {
+      "totalMs": 4937,
+      "net": [
+        {
+          "method": "GET",
+          "ms": 873.3,
+          "status": 200
+        },
+        {
+          "method": "PUT",
+          "ms": 2975.9,
+          "status": 200
+        }
+      ],
+      "digest": [],
+      "digestError": "",
+      "puts": 1,
+      "gets": 1
+    },
+    "hashNoop": {
+      "totalMs": 1288,
+      "net": [
+        {
+          "method": "GET",
+          "ms": 409.3,
+          "status": 200
+        }
+      ],
+      "digest": [
+        {
+          "ms": 42.4,
+          "bytes": 6291456
+        }
+      ],
+      "digestError": "",
+      "puts": 0,
+      "gets": 1
+    },
+    "incremental": {
+      "totalMs": 3416,
+      "net": [
+        {
+          "method": "GET",
+          "ms": 392,
+          "status": 200
+        },
+        {
+          "method": "PUT",
+          "ms": 1765.9,
+          "status": 200
+        }
+      ],
+      "digest": [],
+      "digestError": "",
+      "puts": 1,
+      "gets": 1
+    },
+    "unverified": {
+      "totalMs": 565,
+      "net": [
+        {
+          "method": "GET",
+          "ms": 7.4,
+          "error": "TypeError"
+        }
+      ],
+      "digest": [],
+      "digestError": "",
+      "puts": 0,
+      "gets": 1
+    },
+    "conflict": {
+      "totalMs": 1279,
+      "net": [
+        {
+          "method": "GET",
+          "ms": 389.6,
+          "status": 200
+        }
+      ],
+      "digest": [
+        {
+          "ms": 48.7,
+          "bytes": 6291456
+        }
+      ],
+      "digestError": "",
+      "puts": 0,
+      "gets": 1
+    }
+  },
+  "cache": {
+    "epoch": 106,
+    "payloadHit": 2,
+    "payloadMiss": 1,
+    "fingerprintHit": 1,
+    "fingerprintMiss": 1,
+    "invalidations": 106
+  },
+  "server": {
+    "baseline": {
+      "status": 200,
+      "revision": 1,
+      "bytes": 6291456,
+      "slots": 9,
+      "sha256": "f812bcc057da96997970cb7846c30635dcec40bea61e455fca5e1d57de82a948"
+    },
+    "noop": {
+      "status": 200,
+      "revision": 1,
+      "bytes": 6291456,
+      "slots": 9,
+      "sha256": "f812bcc057da96997970cb7846c30635dcec40bea61e455fca5e1d57de82a948"
+    },
+    "incremental": {
+      "status": 200,
+      "revision": 2,
+      "bytes": 6291456,
+      "slots": 9,
+      "sha256": "6436cf665671256f3f98757e906b1fbb78b90eb7d3a127cea7a01bdd5df54686"
+    },
+    "unverified": {
+      "status": 200,
+      "revision": 2,
+      "bytes": 6291456,
+      "slots": 9,
+      "sha256": "6436cf665671256f3f98757e906b1fbb78b90eb7d3a127cea7a01bdd5df54686"
+    },
+    "conflict": {
+      "status": 200,
+      "revision": 2,
+      "bytes": 6291456,
+      "slots": 9,
+      "sha256": "6436cf665671256f3f98757e906b1fbb78b90eb7d3a127cea7a01bdd5df54686"
+    }
+  },
+  "putCount": 2,
+  "cases": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "version=3.5.57 database=ok"
+    },
+    {
+      "name": "register",
+      "ok": true,
+      "detail": "user=lg61438204"
+    },
+    {
+      "name": "payload-6mib",
+      "ok": true,
+      "detail": "bytes=6291456 slots=9 entries=1800 compressed=18450"
+    },
+    {
+      "name": "baseline-6mib",
+      "ok": true,
+      "detail": "rev=1 bytes=6291456 puts=1"
+    },
+    {
+      "name": "hash-noop-6mib",
+      "ok": true,
+      "detail": "puts=0 gets=1 rev=1 bytes=6291456"
+    },
+    {
+      "name": "cache-hit-6mib",
+      "ok": true,
+      "detail": "payloadHit=2 fingerprintHit=1 misses=1/1"
+    },
+    {
+      "name": "incremental-6mib",
+      "ok": true,
+      "detail": "rev=2 bytes=6291456 puts=1"
+    },
+    {
+      "name": "unverified-6mib",
+      "ok": true,
+      "detail": "puts=0 gets=1 rev=2 bytes=6291456"
+    },
+    {
+      "name": "conflict-6mib",
+      "ok": true,
+      "detail": "puts=0 gets=1 rev=2 bytes=6291456"
+    },
+    {
+      "name": "put-count-total",
+      "ok": true,
+      "detail": "PUT=2"
+    },
+    {
+      "name": "cache-invalidate-settings",
+      "ok": true,
+      "detail": "invalidations 109->110 dirtyGen 4->4"
+    },
+    {
+      "name": "cache-invalidate-clear",
+      "ok": true,
+      "detail": "invalidations 110->220"
+    },
+    {
+      "name": "page-errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cleanup-delete",
+      "ok": true,
+      "detail": "DELETE HTTP 200"
+    }
+  ],
+  "errors": [],
+  "finishedAt": "2026-12-07T16:37:46.467Z"
+}
