@@ -3,10 +3,17 @@
   "fingerprint": "3.5.48-57e33fde",
   "generatedAt": "2026-12-07T18:06:54+08:00",
   "environment": {
-    "kind": "本地同代码",
+    "kind": "本地同代码 + 线上部署核对",
     "server": "server/index.mjs + 临时 SQLite",
     "browser": "Chromium 1169 (Playwright)",
     "viewport": "390x844"
+  },
+  "deployment": {
+    "checkedAt": "2026-12-07T18:12:47+08:00",
+    "version": "3.5.48",
+    "healthOk": true,
+    "database": "ok",
+    "accountModuleServed": true
   },
   "cases": {
     "localImportMarksDirty": true,

@@ -27,7 +27,12 @@ npm run test:account:e2e
 
 - `result.json`：结构化结果（版本、指纹、断言、测试）
 - `run.txt`：e2e 运行输出（1/1 PASS）
+- `deploy.txt`：线上部署核对（`/VERSION=3.5.48`、`/api/health` 的 `version=3.5.48`、`database=ok`）
 - `01-local-import-dirty.png`：账号面板「待同步」与导入提示
+
+## 线上
+
+2026-12-07 18:12 CST 主站已由盒子 cron 自动部署到 `3.5.48`；`/VERSION=3.5.48`，`/api/health` 返回 `ok=true`、`version=3.5.48`、`database=ok`，且线上 `js/account.js` 已包含 `detail?.imported` 与「备份已导入，待上传到云端」。本轮尚未用线上真实临时账号重跑完整导入流程，只有本地同代码 1/1。
 
 ## 边界
 
