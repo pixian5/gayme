@@ -1,0 +1,46 @@
+ONLINE_UPLOAD_LOCK_OK
+{
+  "checkedAt": "2026-12-07T11:17:36.394Z",
+  "startedAt": "2026-12-07T11:17:15.195Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "version": "3.5.50",
+  "health": {
+    "ok": true,
+    "service": "gayme-account",
+    "version": "3.5.50",
+    "time": "2026-12-07T11:17:17.200Z",
+    "database": "ok"
+  },
+  "username": "e2e_lock_642235195",
+  "accountDeleted": true,
+  "afterDelete": {
+    "status": 200,
+    "body": {
+      "user": null,
+      "session": null,
+      "save": null
+    }
+  },
+  "revision1": 1,
+  "webLocks": {
+    "phase": "web-locks",
+    "puts": 1,
+    "maxActive": 1,
+    "msgA": "已上传到云端",
+    "msgB": "本机存档已是最新，无需重复上传"
+  },
+  "fallback": {
+    "phase": "localstorage-fallback",
+    "puts": 1,
+    "maxActive": 1,
+    "msgA": "已上传到云端",
+    "msgB": "本机存档已是最新，无需重复上传"
+  },
+  "errors": [],
+  "screenshots": [
+    "05-online-lock-web-locks-a.png",
+    "05-online-lock-web-locks-b.png",
+    "06-online-lock-fallback-a.png",
+    "06-online-lock-fallback-b.png"
+  ]
+}

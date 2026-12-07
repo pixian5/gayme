@@ -3,8 +3,8 @@
   "fingerprint": "3.5.50-dfd99319",
   "generatedAt": "2026-12-07T19:09:00+08:00",
   "environment": {
-    "kind": "本地同代码",
-    "server": "server/index.mjs + 临时 SQLite",
+    "kind": "本地同代码 + 线上真实临时账号",
+    "server": "本地 server/index.mjs + 临时 SQLite；线上 InstaBox 主站",
     "browser": "Chromium 1169 (Playwright)",
     "viewport": "390x844"
   },
@@ -31,6 +31,30 @@
       "afterFix": "test:cloud 7/7"
     }
   },
+  "online": {
+    "checkedAt": "2026-12-07T19:17:36+08:00",
+    "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+    "username": "e2e_lock_642235195",
+    "accountDeleted": true,
+    "afterDelete": {
+      "status": 200,
+      "user": null
+    },
+    "webLocks": {
+      "puts": 1,
+      "maxActive": 1,
+      "messageA": "已上传到云端",
+      "messageB": "本机存档已是最新，无需重复上传"
+    },
+    "localStorageFallback": {
+      "puts": 1,
+      "maxActive": 1,
+      "messageA": "已上传到云端",
+      "messageB": "本机存档已是最新，无需重复上传"
+    },
+    "pageErrors": 0,
+    "consoleErrors": 0
+  },
   "tests": {
     "npmTest": "91/91",
     "testSyntax": "1/1",
@@ -47,17 +71,35 @@
     "cloud-slots.txt",
     "cloud-large.txt",
     "npm-test.txt",
+    "online-run.txt",
+    "online-result.json",
+    "online-lock.mjs",
     "01-local-import-dirty.png",
     "02-multitab-import-dirty.png",
     "03-multitab-lock-web-locks-a.png",
     "03-multitab-lock-web-locks-b.png",
     "04-multitab-lock-fallback-a.png",
-    "04-multitab-lock-fallback-b.png"
+    "04-multitab-lock-fallback-b.png",
+    "05-online-lock-web-locks-a.png",
+    "05-online-lock-web-locks-b.png",
+    "06-online-lock-fallback-a.png",
+    "06-online-lock-fallback-b.png"
   ],
   "deployment": {
-    "status": "pending",
+    "status": "deployed",
+    "sourceCommit": "99ed908",
     "onlineVersionBefore": "3.5.49",
-    "note": "v3.5.50 尚未提交/推送/部署；部署后补线上真实临时账号两标签同时上传验收"
+    "onlineVersionAfter": "3.5.50",
+    "deployedAt": "2026-12-07T19:15:15+08:00",
+    "automation": "GitCode 推送后盒子 root 计划任务自动拉取部署",
+    "health": {
+      "ok": true,
+      "version": "3.5.50",
+      "database": "ok"
+    },
+    "onlineAccountFlag": "content=\"\"（账号区块开启）",
+    "onlineBundleContainsLock": true,
+    "note": "线上真实临时账号两标签同时上传验收通过；Web Locks 与 localStorage 降级锁各 PUT=1 / maxActive=1 / skipped=1，账号注销后 user=null。"
   },
   "notes": [
     "锁是账号级：Web Locks 名称 gayme_cloud_upload:<username>，localStorage 键 gayme_cloud_upload_lock:<name>。",

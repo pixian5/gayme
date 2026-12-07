@@ -35,6 +35,20 @@ async function clearMessage(target) {
   });
 }
 
+// 截图前把焦点移出输入框，并点一下面板内非输入区域，避免浏览器自动填充气泡挡住标题。
+async function blurForShot(target) {
+  const title = target.locator("#cfg-account .acct-block-title").first();
+  if (await title.count()) await title.click({ force: true }).catch(() => {});
+  await target.evaluate(() => {
+    if (document.activeElement && typeof document.activeElement.blur === "function") {
+      document.activeElement.blur();
+    }
+  });
+  // 鼠标移到面板外，原生 title 提示会自动消失；等待其淡出后再截图。
+  await target.mouse.move(2, 838);
+  await target.waitForTimeout(600);
+}
+
 async function makeDirty(target, tag) {
   await target.evaluate((t) => {
     const slot = Saves.getQuickSave();
@@ -152,6 +166,7 @@ try {
   await makeDirty(page, "lock-weblocks");
   await tabB.waitForFunction(() => Boolean(window.AccountUI?.state?.dirty), null, { timeout: 10000 });
   const webLocks = await runLockPhase(ctx1, "web-locks");
+  await Promise.all([blurForShot(page), blurForShot(tabB)]);
   await page.screenshot({ path: join(OUT, "05-online-lock-web-locks-a.png"), fullPage: false });
   await tabB.screenshot({ path: join(OUT, "05-online-lock-web-locks-b.png"), fullPage: false });
 
@@ -165,6 +180,7 @@ try {
   await makeDirty(tabB, "lock-fallback");
   await page.waitForFunction(() => Boolean(window.AccountUI?.state?.dirty), null, { timeout: 10000 });
   const fallback = await runLockPhase(ctx1, "localstorage-fallback");
+  await Promise.all([blurForShot(page), blurForShot(tabB)]);
   await page.screenshot({ path: join(OUT, "06-online-lock-fallback-a.png"), fullPage: false });
   await tabB.screenshot({ path: join(OUT, "06-online-lock-fallback-b.png"), fullPage: false });
 
