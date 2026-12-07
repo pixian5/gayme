@@ -29,13 +29,13 @@ npm run test:account:e2e
 
 - `result.json`：结构化结果（版本、指纹、断言、测试）
 - `run.txt`：e2e 运行输出（1/1 PASS）
-- `deploy.txt`：v3.5.48 线上部署核对（v3.5.49 待部署）
+- `deploy.txt`：v3.5.49 线上部署核对（18:24 CST 已部署；线上 `account.js` 含 storage 监听）
 - `01-local-import-dirty.png`：导入标签的账号面板「待同步」
 - `02-multitab-import-dirty.png`：第二标签的账号面板「待同步」
 
 ## 线上
 
-2026-12-07 18:12 CST 主站由盒子 cron 自动部署到 `3.5.48`；`/VERSION=3.5.48`，`/api/health` 返回 `ok=true`、`version=3.5.48`、`database=ok`，线上 `js/account.js` 已包含 `detail?.imported` 与「备份已导入，待上传到云端」。v3.5.49 的多标签 storage 监听尚未部署；线上真实临时账号的完整导入流程也尚未重跑。
+2026-12-07 18:12 CST 主站由盒子 cron 自动部署到 `3.5.48`；18:24 CST 自动部署到 `3.5.49`，`/VERSION=3.5.49`，`/api/health` 返回 `ok=true`、`version=3.5.49`、`database=ok`，线上 `js/account.js` 已包含 `window.addEventListener("storage"` 与多标签提示文案。线上真实临时账号的多标签流程仍未重跑，功能证据为本地同代码 e2e。
 
 ## 边界
 

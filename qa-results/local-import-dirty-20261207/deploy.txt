@@ -1,3 +1,6 @@
-checked_at=2026-12-07T18:12:47+08:00
-VERSION=3.5.48
-HEALTH={"ok":true,"service":"gayme-account","version":"3.5.48","time":"2026-12-07T10:12:49.764Z","database":"ok"}
+checked_at=2026-12-07T18:24:35+08:00
+VERSION=3.5.49
+HEALTH={"ok":true,"service":"gayme-account","version":"3.5.49","time":"2026-12-07T10:24:35.518Z","database":"ok"}
+ACCOUNT_JS_STORAGE_LISTENER=1
+ACCOUNT_JS_MULTITAB_TEXT=1
+NOTE=v3.5.49 已于 18:24 CST 自动部署；线上 account.js 含 storage 监听与多标签提示；线上真实临时账号多标签流程未跑

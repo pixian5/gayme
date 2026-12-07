@@ -9,12 +9,13 @@
     "viewport": "390x844"
   },
   "deployment": {
-    "checkedAt": "2026-12-07T18:12:47+08:00",
-    "version": "3.5.48",
+    "checkedAt": "2026-12-07T18:24:35+08:00",
+    "version": "3.5.49",
     "healthOk": true,
     "database": "ok",
     "accountModuleServed": true,
-    "note": "v3.5.49 尚未部署；本地功能证据在此版本上重跑"
+    "accountStorageListener": true,
+    "note": "v3.5.49 已于 18:24 CST 自动部署；线上 /js/account.js 含 storage 监听与多标签提示文案；线上真实临时账号多标签流程未跑，功能证据为本地同代码 e2e"
   },
   "cases": {
     "localImportMarksDirty": true,
