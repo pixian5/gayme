@@ -1,0 +1,58 @@
+{
+  "version": "3.5.47",
+  "fingerprint": "3.5.47-3db8543d",
+  "createdAt": "2026-12-07T16:35:00+08:00",
+  "command": "GAYME_QA_OUT=qa-results/cloud-offline-persist-20261207 npm run test:cloud:timeout",
+  "environment": {
+    "viewport": "390x844",
+    "chromium": "1169",
+    "timeoutMs": 1200,
+    "server": "local Node + temp SQLite"
+  },
+  "cases": [
+    {
+      "name": "timeout-commit",
+      "ok": true,
+      "revision": 2,
+      "elapsedMs": 1283
+    },
+    {
+      "name": "timeout-unconfirmed",
+      "ok": true,
+      "revision": 2,
+      "elapsedMs": 1277
+    },
+    {
+      "name": "timeout-retry",
+      "ok": true,
+      "revision": 3
+    },
+    {
+      "name": "long-offline-refresh-auto-resolve",
+      "ok": true,
+      "revision": 4,
+      "putCount": 1,
+      "conflict": false,
+      "uncertain": false,
+      "dirty": false,
+      "localSlots": 1
+    },
+    {
+      "name": "long-offline-stale-conflict",
+      "ok": true,
+      "revision": 5,
+      "putCount": 1,
+      "conflict": true,
+      "uncertain": false,
+      "localSlots": 1
+    }
+  ],
+  "passed": 5,
+  "total": 5,
+  "ok": true,
+  "evidence": [
+    "run.txt",
+    "04-long-offline-resolved.png",
+    "05-stale-conflict.png"
+  ]
+}

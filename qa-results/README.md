@@ -1,16 +1,17 @@
 # QA 证据索引
 
-- 整理时间：2026-12-07 15:36 CST（13:26 追加 v3.5.44 线上 9 槽 6 MiB 大包；14:05 追加 v3.5.45 第二设备恢复与压缩存储；14:44 追加 v3.5.45 高熵恢复失败路径；15:16 追加 6 MiB 断网/长断网验收；15:36 追加 v3.5.46 长断网自动核对）
-- 范围：`qa-results/` 下 48 个目录；`account-online-large-restore-20261207/` 记录 6 MiB 第二设备恢复、4 MiB 对照、配额探测、注销与 91/91 回归；`account-online-high-entropy-20261207/` 记录高熵 6 MiB 有本机数据失败 7/7 + 空设备 5/5（本地同代码证据）；`cloud-offline-reconcile-20261207/` 记录 v3.5.46 长断网自动核对 9/9×2
-- 当前版本：`3.5.46`；构建指纹 `3.5.46-7dd3a3a6`，6 MiB 大包写入 localStorage 时以 `ZL1:` + fflate zlib 压缩，第二设备恢复 9 槽/1800 条、落盘 29,193 B；高熵包压缩后约 5.13M 字符、空设备 5/5 可恢复、已有 1.57MB 本机数据时 7/7 安全失败；**按配额验收通过（2026-12-07 14:58 总输g拍板，不要求任何 6 MiB 包必然失败）**；主站 14:00 CST 左右自动部署 v3.5.45，15:16 后仍 `machine_cooldown`，v3.5.46 待冷却后部署；`test:cloud:slots` 1/1、`test:cloud:large` 1/1、`test:cloud:timeout` 1/1、`test:account:e2e` 1/1、`test:defects` 1/1、`npm test` 91/91；6 MiB 恢复 5/5、4 MiB 对照 9 槽/1800 条（均 `deleted=true`）；6 MiB 断网/长断网旧版 10/10×2；v3.5.46 长断网自动核对 9/9×2（本地同代码：离线上传 rev 不动、重试 rev2、超时 sha256 核对 rev3、长断网恢复后比对 rev4 不重复 PUT、第二设备离线旧档不变）
+- 整理时间：2026-12-07 16:35 CST（13:26 追加 v3.5.44 线上 9 槽 6 MiB 大包；14:05 追加 v3.5.45 第二设备恢复与压缩存储；14:44 追加 v3.5.45 高熵恢复失败路径；15:16 追加 6 MiB 断网/长断网验收；15:36 追加 v3.5.46 长断网自动核对；16:35 追加 v3.5.47 待核对跨刷新 5/5）
+- 范围：`qa-results/` 下 49 个目录；`cloud-offline-persist-20261207/` 记录 v3.5.47 待核对跨刷新 5/5；`account-online-large-restore-20261207/` 记录 6 MiB 第二设备恢复、4 MiB 对照、配额探测、注销与 91/91 回归；`account-online-high-entropy-20261207/` 记录高熵 6 MiB 有本机数据失败 7/7 + 空设备 5/5（本地同代码证据）；`cloud-offline-reconcile-20261207/` 记录 v3.5.46 长断网自动核对 9/9×2
+- 当前版本：`3.5.47`；构建指纹 `3.5.47-3db8543d`，6 MiB 大包写入 localStorage 时以 `ZL1:` + fflate zlib 压缩，第二设备恢复 9 槽/1800 条、落盘 29,193 B；高熵包压缩后约 5.13M 字符、空设备 5/5 可恢复、已有 1.57MB 本机数据时 7/7 安全失败；**按配额验收通过（2026-12-07 14:58 总输g拍板，不要求任何 6 MiB 包必然失败）**；主站仍 `machine_cooldown`，v3.5.47 待冷却后部署；`test:cloud:slots` 1/1、`test:cloud:large` 1/1、`test:cloud:timeout` 1/1、`test:account:e2e` 1/1、`test:defects` 1/1、`npm test` 91/91；v3.5.47 待核对跨刷新 5/5（刷新后启动自动比对 rev4、PUT 仍 1、无冲突；本机换档后 rev5 冲突、PUT 仍 1）；6 MiB 恢复 5/5、4 MiB 对照 9 槽/1800 条（均 `deleted=true`）；6 MiB 断网/长断网旧版 10/10×2；v3.5.46 长断网自动核对 9/9×2（本地同代码：离线上传 rev 不动、重试 rev2、超时 sha256 核对 rev3、长断网恢复后比对 rev4 不重复 PUT、第二设备离线旧档不变）
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
 
-## 1. 当前优先（v3.5.46）
+## 1. 当前优先（v3.5.47）
 
 | 目录/文件 | 证明什么 | 结论 | 入口 |
 |---|---|---|---|
+| `cloud-offline-persist-20261207/` | v3.5.47 待核对跨刷新：长断网后写入 localStorage，刷新启动用 `/me` rev4+sha256 自动比对；另测待核对期间本机换档 | **5/5 PASS**；刷新自动收尾 `uncertain=false`、`conflict=false`、rev4、`PUT` 仍 1；换档后 `conflict=true`、rev5、`PUT` 仍 1、旧待核对键删除 | [README](cloud-offline-persist-20261207/README.md)、[result](cloud-offline-persist-20261207/result.json)、[自动收尾截图](cloud-offline-persist-20261207/04-long-offline-resolved.png)、[换档冲突截图](cloud-offline-persist-20261207/05-stale-conflict.png) |
 | `cloud-offline-reconcile-20261207/` | v3.5.46 6 MiB 长断网：服务端已提交、超时核对 GET 也失败；恢复后重试先比对 sha256 | **9/9 PASS ×2**；长断网后 rev4 保持、未再 PUT、无冲突；6 MiB 离线 rev 不动、重试 rev2、超时核对 rev3；第二设备离线 2 槽不变、联网恢复 9 槽；注销 401；`pageErrors/consoleErrors/unexpectedHttp=0`；本地同代码 | [README](cloud-offline-reconcile-20261207/README.md)、[result](cloud-offline-reconcile-20261207/result.json)、[核对截图](cloud-offline-reconcile-20261207/05-long-offline-reconcile.png) |
 | `cloud-offline-large-20261207/` | v3.5.45 6 MiB 断网/超时/长断网/第二设备恢复（旧版长断网走 409，已被 v3.5.46 自动核对替代） | **10/10 PASS ×2**；6 MiB 离线 rev 不动、本机 9 槽不丢；重试 rev2；超时 sha256 核对 rev3；长断网后重试 409、rev 仍 4；force rev5；第二设备离线 2 槽不变、联网恢复 9 槽；注销 401；`pageErrors/consoleErrors/unexpectedHttp=0`；本地同代码 | [README](cloud-offline-large-20261207/README.md)、[result](cloud-offline-large-20261207/result.json)、[断网截图](cloud-offline-large-20261207/01-offline-upload-6mib.png) |
 | `account-online-high-entropy-20261207/` | v3.5.45 高熵 6 MiB 恢复：接近不可压缩的随机 ASCII 包；有本机数据失败组 + 空设备对照组 | **有本机数据 7/7 PASS**：压缩后约 5.13M 字符（ratio 0.816），配额失败提示正确，本机 2 槽与 localStorage 各键长度/SHA-256 不变，云端 rev1 不变；**空设备 5/5 PASS**：同一包可恢复 9 槽/1800 条，证明单包未超 5 MiB 单键上限；**按配额验收通过**（不要求单包必然失败）；本地 Node + 临时 SQLite，非线上 | [README](account-online-high-entropy-20261207/README.md)、[失败 result](account-online-high-entropy-20261207/result.json)、[空设备 result](account-online-high-entropy-20261207/result-empty.json)、[失败截图](account-online-high-entropy-20261207/01-high-entropy-restore-failed.png) |

@@ -7,6 +7,9 @@
    3) 冲突必须由用户选择：云端覆盖本机 / 本机覆盖云端，不做静默覆盖；
    4) 所有请求同源 Cookie（HttpOnly），非 GET 带 X-Requested-With。
 
+   v3.5.47 待核对上传跨刷新保留：
+   11) 超时且核对失败时，把 sha256、修订号和稳定的本机内容指纹按账号写入 localStorage；
+       刷新/重开页面后重试仍先比对，内容一致直接收尾，不重复 PUT；本机已换档则旧状态作废。
    v3.5.46 长断网自动核对：
    10) 上传超时、且超时后的 GET 核对也失败时，记住本次 payload 的 sha256；
        恢复网络后重试前先再拉一次云端元信息，哈希一致则直接按成功收尾，不再撞 409 冲突。
@@ -36,6 +39,8 @@
   const AUTOSYNC_KEY = "gayme_account_autosync";
   const OWNER_KEY = "gayme_local_owner";       // v3.4.55：本机存档属于哪个账号（用户名小写）
   const DIRTY_KEY = "gayme_cloud_dirty";       // v3.4.55：本机存档自上次成功同步后有没有变化
+  // v3.5.47：待核对上传跨刷新保留。只存哈希与修订号，按账号绑定，不存 6 MiB 整包。
+  const UNCERTAIN_KEY = "gayme_upload_uncertain";
   const REQUEST_TIMEOUT = 15000;
   const UPLOAD_TIMEOUT = 30000;
   const DEBOUNCE_MS = 5000;                    // 存档变化后等多久上传
@@ -80,6 +85,7 @@
     uploadInFlight: false,
     // v3.5.46：超时且核对失败的上传。只记哈希，不保留整包，避免 6 MiB payload 长期占内存。
     // 恢复网络后重试前先拉云端元信息比对：哈希一致说明服务端其实已经写入，直接按成功收尾。
+    // v3.5.47：同时写入 localStorage（按账号绑定），刷新/重开页面后仍能先核对再重传。
     uploadUncertain: null,
     lastUploadAt: 0,
     clearedLocally: false,      // 设置页点过「清空」：自动同步暂停，直到玩家上传或恢复
@@ -301,6 +307,56 @@
     try { localStorage.removeItem(DIRTY_KEY); } catch (_) {}
   }
 
+  /* ---------- v3.5.47 待核对上传：刷新 / 重开页面后仍能先比对再重传 ----------
+     只存 sha256、baseRevision、变化代数和稳定的本机内容指纹，不存整包。
+     账号名一起写入，换账号后不会把别人的待核对状态套过来。 */
+  function dropSavedUploadUncertain() {
+    try { localStorage.removeItem(UNCERTAIN_KEY); } catch (_) {}
+  }
+
+  function clearUploadUncertain() {
+    state.uploadUncertain = null;
+    dropSavedUploadUncertain();
+  }
+
+  function saveUploadUncertain(pending) {
+    state.uploadUncertain = pending;
+    const username = currentUsername();
+    if (!username || !pending || !pending.sha256 || !pending.localKey) return;
+    try {
+      localStorage.setItem(UNCERTAIN_KEY, JSON.stringify({ ...pending, username }));
+    } catch (_) {
+      // 私密模式/配额满时退化为仅内存状态，不阻断上传
+    }
+  }
+
+  function loadUploadUncertain() {
+    let data;
+    try {
+      const raw = localStorage.getItem(UNCERTAIN_KEY);
+      if (!raw) return null;
+      data = JSON.parse(raw);
+    } catch (_) { return null; }
+    const valid = data
+      && data.username === currentUsername()
+      && /^[a-f0-9]{64}$/.test(String(data.sha256 || ""))
+      && /^[a-f0-9]{64}$/.test(String(data.localKey || ""))
+      && Number.isInteger(data.baseRevision) && data.baseRevision >= 0
+      && Number.isInteger(data.gen) && data.gen >= 0;
+    if (!valid) {
+      // 结构坏了、或是另一个账号留下的，直接清掉，避免下次上传误用
+      dropSavedUploadUncertain();
+      return null;
+    }
+    return {
+      sha256: data.sha256,
+      localKey: data.localKey,
+      baseRevision: data.baseRevision,
+      gen: data.gen,
+      at: Number(data.at) || 0,
+    };
+  }
+
   /* ---------- v3.4.55 本机存档归属 ---------- */
   function currentUsername() {
     return state.me && state.me.username ? String(state.me.username).toLowerCase() : "";
@@ -399,6 +455,10 @@
 
   // 登录后发现云端比本机锚点新、且本机有存档 → 修订号冲突，让玩家二选一
   function detectConflict() {
+    // v3.5.47：有待核对的超时上传时先不要弹冲突；重试会先比对哈希，
+    // 一致就是“其实已成功”，不一致才由 resolveUncertainUpload 进入冲突。
+    // 否则刷新后会被这里抢先判成冲突，待核对状态就永远用不上。
+    if (state.uploadUncertain) return;
     const cloud = state.cloud;
     if (!(cloud && (!state.localMeta || cloud.revision > state.localMeta.revision))) return;
     if (localSaveInfo().count === 0) return;
@@ -440,9 +500,13 @@
         state.localMeta = loadLocalMeta();
         state.autoSync = autoSyncEnabled();
         state.dirty = hasUnsyncedLocal();
+        // v3.5.47：刷新/重开页面后恢复待核对上传；只恢复哈希，不重放整包。
+        state.uploadUncertain = loadUploadUncertain();
         state.view = "account";
-        detectConflict();
         applyOwnerPolicy();
+        if (state.ownerMismatch) clearUploadUncertain();
+        else await resolveBootUncertain();
+        detectConflict();
         await refreshSessions();
       }
     } catch (e) {
@@ -557,8 +621,26 @@
     }
   }
 
+  /* 本机内容指纹：去掉每次打包都会变的 exportedAt。
+     v3.5.47 刷新后 dirtyGen 会从 0 重新开始，不能再用它判断“本机是否还是待核对的那份内容”；
+     这个指纹在两个页面生命周期之间稳定，用来防止把过期的待核对状态套到新存档上。
+     自动进度和统计会在页面加载/卸载时自行变化，不属于玩家主动推进，比较时排除；
+     真正的槽位/收集/设置变化仍会让指纹不同。 */
+  const VOLATILE_CONTENT_KEYS = new Set(["sakura_letters_autosave_v2", "sakura_letters_stats_v2"]);
+  async function payloadContentSha256(payload) {
+    if (!payload || typeof payload !== "object") return "";
+    const stable = { ...payload };
+    delete stable.exportedAt;
+    if (stable.records && typeof stable.records === "object") {
+      stable.records = { ...stable.records };
+      for (const key of VOLATILE_CONTENT_KEYS) delete stable.records[key];
+    }
+    return payloadSha256(stable);
+  }
+
   async function reconcileTimedOutUpload(payload, baseRevision, gen) {
     const hash = await payloadSha256(payload);
+    const localKey = await payloadContentSha256(payload);
     let save = null;
     try {
       const data = await request("/api/saves", { timeout: 8000 });
@@ -566,15 +648,17 @@
     } catch (_) {
       // v3.5.46：核对 GET 也失败，说明现在没法判断服务端有没有写入。
       // 记住这份 payload 的哈希，恢复网络后的下一次上传先比对，避免直接撞 409。
-      if (hash) state.uploadUncertain = { sha256: hash, baseRevision, gen, at: Date.now() };
+      // v3.5.47：同时记本地内容指纹并落盘，刷新/重开后仍能先核对。
+      if (hash && localKey) saveUploadUncertain({ sha256: hash, localKey, baseRevision, gen, at: Date.now() });
+      else if (hash) state.uploadUncertain = { sha256: hash, baseRevision, gen, at: Date.now() };
       return false;
     }
     if (!save || Number(save.revision) <= baseRevision) {
-      state.uploadUncertain = null;
+      clearUploadUncertain();
       return false;
     }
     if (hash && save.sha256 === hash) {
-      state.uploadUncertain = null;
+      clearUploadUncertain();
       afterUpload(save, gen);
       state.lastUploadAt = Date.now();
       state.history = null;
@@ -584,7 +668,7 @@
       return true;
     }
     // 云端确实前进了，但不是这份内容：把最新元信息交给冲突块，让玩家选择保留哪一份。
-    state.uploadUncertain = null;
+    clearUploadUncertain();
     state.cloud = save;
     state.conflict = { serverRevision: save.revision, serverUpdatedAt: save.updatedAt, serverBytes: save.bytes };
     state.autoPaused = true;
@@ -593,10 +677,13 @@
     return true;
   }
 
-  /* v3.5.46：长断网恢复后，重试前先确认云端是不是已经有了这份内容。
+  /* v3.5.47：长断网恢复后，重试前先确认云端是不是已经有了这份内容。
      只在上一次上传“超时且核对失败”时触发；正常上传不会额外发 GET。
+     待核对状态可能来自刷新前的 localStorage，所以先用稳定的本机内容指纹确认：
+     本机已经换成另一份存档时，旧状态直接作废，按正常上传走，不能拿旧哈希去套新内容。
      返回：
        none         没有待核对上传，继续正常上传
+       stale        本机内容已变化，旧待核对状态作废，继续正常上传
        not_advanced 云端修订号没前进，上次确实没写进去，继续正常上传
        matched      云端哈希与本机 payload 一致，按成功收尾（不重复 PUT）
        conflict     云端前进了但内容不同，进入冲突选择
@@ -604,6 +691,13 @@
   async function resolveUncertainUpload({ announce = true } = {}) {
     const pending = state.uploadUncertain;
     if (!pending || !pending.sha256) return { status: "none" };
+    if (pending.localKey) {
+      const currentKey = await payloadContentSha256(buildCloudPayload());
+      if (!currentKey || currentKey !== pending.localKey) {
+        clearUploadUncertain();
+        return { status: "stale" };
+      }
+    }
     let save = null;
     try {
       const data = await request("/api/saves", { timeout: 8000 });
@@ -612,12 +706,19 @@
       return { status: "unreachable", pending };
     }
     if (!save || Number(save.revision) <= pending.baseRevision) {
-      state.uploadUncertain = null;
+      clearUploadUncertain();
       return { status: "not_advanced" };
     }
     if (save.sha256 === pending.sha256) {
-      state.uploadUncertain = null;
-      afterUpload(save, pending.gen);
+      // 刷新后 dirtyGen 会重置。内容指纹一致时，以当前代数收尾；若等待 GET 期间
+      // 本机又写入了新存档，则传 null，让 afterUpload 明确保留「待同步」。
+      let syncedGen = pending.gen;
+      if (pending.localKey) {
+        const afterKey = await payloadContentSha256(buildCloudPayload());
+        syncedGen = afterKey && afterKey === pending.localKey ? state.dirtyGen : null;
+      }
+      clearUploadUncertain();
+      afterUpload(save, syncedGen);
       state.lastUploadAt = Date.now();
       state.history = null;
       if (state.showHistory) loadHistory();
@@ -625,13 +726,39 @@
       else render();
       return { status: "matched", sha256: pending.sha256, save };
     }
-    state.uploadUncertain = null;
+    clearUploadUncertain();
     state.cloud = save;
     state.conflict = { serverRevision: save.revision, serverUpdatedAt: save.updatedAt, serverBytes: save.bytes };
     state.autoPaused = true;
     render();
     setMessage("上传超时，云端已有更新，请选择保留哪一份");
     return { status: "conflict", save };
+  }
+
+  /* v3.5.47：启动/登录后先用 `/me` 已返回的云端元信息解析待核对，不额外发 GET。
+     只有本机内容仍是当时那份才允许自动收尾；本机已换档就清掉旧状态，让 detectConflict
+     重新按“云端比本机锚点新”判断，避免借待核对状态绕过真正的多设备冲突。
+     云端 hash 与本机待核对 hash 一致 → 直接成功；云端前进了但内容不同 → 清掉待核对，
+     交给 detectConflict 弹冲突；云端没前进 → 保留待核对，等重试时再 GET。 */
+  async function resolveBootUncertain() {
+    const pending = state.uploadUncertain;
+    if (!pending || !pending.localKey) return;
+    const currentKey = await payloadContentSha256(buildCloudPayload());
+    if (!currentKey || currentKey !== pending.localKey) {
+      clearUploadUncertain();
+      return;
+    }
+    const cloud = state.cloud;
+    if (!cloud || Number(cloud.revision) <= pending.baseRevision) return;
+    if (cloud.sha256 === pending.sha256) {
+      clearUploadUncertain();
+      afterUpload(cloud, state.dirtyGen);
+      state.lastUploadAt = Date.now();
+      setMessage("已上传到云端（断网恢复后确认）", "ok");
+      return;
+    }
+    // 云端有了别的内容：不能自动覆盖，也不能拿旧待核对状态挡住冲突选择。
+    clearUploadUncertain();
   }
 
   function hasUnsyncedLocal() {
@@ -885,9 +1012,12 @@
     state.dirty = hasUnsyncedLocal();
     state.lastUploadAt = 0;
     state.view = "account";
+    state.uploadUncertain = loadUploadUncertain();
+    applyOwnerPolicy();
+    if (state.ownerMismatch) clearUploadUncertain();
+    else await resolveBootUncertain();
     await refreshSessions();
     detectConflict();
-    applyOwnerPolicy();
     // 原实现在这里排定一次自动上传，但此时界面仍是「忙碌」，排定函数一进门就返回，
     // 等于从未执行。v3.4.55：改到登录流程收尾之后（见 doLogin）。
   }
@@ -973,7 +1103,7 @@
   // 上传进行中本机又有新存档的话（代数已变），这次上传的内容里没有它，「待同步」标记必须保留。
   function afterUpload(save, gen) {
     state.cloud = save;
-    state.uploadUncertain = null;
+    clearUploadUncertain();
     state.conflict = null;
     state.guard = null;
     state.confirmGuard = null;
@@ -1258,12 +1388,12 @@
 
   function resetAuthState() {
     clearTimeout(state.autoTimer); state.autoTimer = null;
+    clearUploadUncertain();
     state.me = null;
     state.session = null;
     state.cloud = null;
     state.sessions = [];
     state.localMeta = null;
-    state.uploadUncertain = null;
     state.conflict = null;
     state.guard = null;
     state.confirmGuard = null;
@@ -1296,7 +1426,7 @@
       // 账号模块自己的标记一并清掉：归属、待同步、各账号的同步锚点、自动同步偏好
       try {
         for (const key of Object.keys(localStorage)) {
-          if (key === OWNER_KEY || key === DIRTY_KEY || key === AUTOSYNC_KEY || key.startsWith("gayme_cloud_meta:")) {
+          if (key === OWNER_KEY || key === DIRTY_KEY || key === AUTOSYNC_KEY || key === UNCERTAIN_KEY || key.startsWith("gayme_cloud_meta:")) {
             localStorage.removeItem(key);
           }
         }
@@ -1372,7 +1502,8 @@
   async function autoUpload({ keepalive = false } = {}) {
     if (autoSyncBlocker()) return;
     // v3.4.55：没有变化就不上传。原先每次排定都会整包上传，修订号与限流额度被白白消耗。
-    if (!state.dirty) return;
+    // v3.5.47：有待核对上传时即使 dirty 已被刷新流程清掉，也要先把云端状态确认完。
+    if (!state.dirty && !state.uploadUncertain) return;
     // v3.5.46：上一次上传超时且核对失败，先看云端是否其实已经写入；一致就不再重复 PUT。
     if (state.uploadUncertain) {
       const pending = await resolveUncertainUpload();

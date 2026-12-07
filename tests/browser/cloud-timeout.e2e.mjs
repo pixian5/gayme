@@ -1,10 +1,11 @@
-/* 云存档上传超时 · 浏览器端到端（v3.5.46）
+/* 云存档上传超时 · 浏览器端到端（v3.5.47）
    目标：验证客户端 30s 超时不会把“服务端已写入、响应丢失”误报成失败：
    1) 服务端已提交但响应被拖过超时：客户端超时后核对云端 sha256，按成功收尾，修订号只前进一次；
    2) 请求未到服务端就超时：提示“上传超时，云端状态未确认”，修订号不动、本机存档不丢；
       恢复网络后重试同一份存档成功，修订号只前进一次；
-   3) 长断网：服务端已提交、超时后的核对 GET 也失败；恢复网络后重试前先比对 sha256，
-      一致则直接按成功收尾，不再撞 409、也不再发第二次 PUT。
+   3) 长断网：服务端已提交、超时后的核对 GET 也失败；刷新页面后待核对状态仍在，
+      启动时用 /me 带回的 rev4+sha256 直接比对，一致则按成功收尾，不再撞 409、也不再发第二次 PUT；
+   4) 若待核对期间本机换了另一份内容，刷新后旧状态必须作废并进入冲突选择，不能静默覆盖。
    使用真实 Node 账号服务 + 临时 SQLite + Chromium，不碰线上库。
    运行：npm run test:cloud:timeout（可加 GAYME_QA_OUT=qa-results/cloud-timeout-20261207 存截图） */
 import { spawn } from "node:child_process";
@@ -322,23 +323,135 @@ test("上传超时：响应丢失可核对，未达服务端可重试", { timeou
   const longCloud = await cloudInfo(A.page);
   assert.equal(longCloud.revision, 4, "服务端应已提交 rev4");
 
-  // 恢复网络后重试：先 GET 比对，哈希一致直接成功；不应再发 PUT，也不应弹冲突
-  await A.page.click('[data-acct-action="upload"]');
-  await A.page.waitForFunction(() => (document.querySelector("#cfg-account")?.innerText || "").includes("已上传到云端（断网恢复后确认）"), null, { timeout: 15000 });
+  // v3.5.47：待核对状态必须跨刷新保留；否则刷新后会被云端 rev4 抢先判成冲突。
+  const savedPending = await A.page.evaluate(() => {
+    try { return JSON.parse(localStorage.getItem("gayme_upload_uncertain") || "null"); }
+    catch (_) { return null; }
+  });
+  assert.ok(savedPending, "待核对上传应写入 localStorage");
+  assert.equal(savedPending.username, user, "待核对状态应按账号绑定");
+  assert.match(String(savedPending.sha256 || ""), /^[a-f0-9]{64}$/, "待核对应保存 payload sha256");
+  assert.match(String(savedPending.localKey || ""), /^[a-f0-9]{64}$/, "待核对应保存稳定内容指纹");
+
+  await A.page.reload({ waitUntil: "load" });
+  await A.page.waitForFunction(() => typeof Saves !== "undefined" && window.__game
+    && document.getElementById("title-screen") && !document.getElementById("title-screen").classList.contains("hidden"),
+  null, { timeout: 20000 });
+  // 刷新后模块状态重置为产品默认 30s；账号模块按需加载，先打开账号面板再调回 1.2s
+  await openAccount(A.page);
+  await A.page.waitForFunction(() => typeof window.AccountUI?._tune === "function", null, { timeout: 15000 });
+  await A.page.evaluate((ms) => window.AccountUI._tune({ uploadTimeoutMs: ms }), TIMEOUT_MS);
+  // 启动时 /me 已经带回 rev4 与 sha256，resolveBootUncertain 会直接按成功收尾，不额外发 GET。
+  await A.page.waitForFunction(() => (document.querySelector("#cfg-account")?.innerText || "").includes("已上传到云端（断网恢复后确认）"), null, { timeout: 20000 });
   const resolved = await A.page.evaluate(() => ({
     revision: Number(window.AccountUI?.state?.cloud?.revision || 0),
     conflict: Boolean(window.AccountUI?.state?.conflict),
     uncertain: Boolean(window.AccountUI?.state?.uploadUncertain),
     dirty: Boolean(window.AccountUI?.state?.dirty),
     slots: Saves.exportData().records.sakura_letters_saves_v2?.slots.filter(Boolean).length || 0,
+    savedPending: localStorage.getItem("gayme_upload_uncertain"),
   }));
   assert.equal(longPut, 1, "哈希一致时不应再发第二次 PUT");
   assert.equal(resolved.revision, 4, "自动核对成功后 revision 应保持 4");
   assert.equal(resolved.conflict, false, "哈希一致时不应进入冲突");
   assert.equal(resolved.uncertain, false, "核对成功后应清掉待核对状态");
   assert.equal(resolved.dirty, false, "核对成功后不应仍待同步");
+  assert.equal(resolved.savedPending, null, "核对成功后应删除持久化待核对键");
   assert.equal(resolved.slots, pendingSave2.filledSlots, "本机槽位应保持");
+  await shot(A.page, "04-long-offline-resolved.png");
   console.log(`CASE timeout-long-offline resolve rev=${resolved.revision} put=${longPut} localSlots=${resolved.slots}`);
+
+  // 4) 待核对期间本机换了内容：刷新后不能拿旧哈希按成功收尾，也不能静默覆盖，
+  //    必须清掉旧待核对状态并回到冲突选择。
+  const firstChange = await A.page.evaluate(() => {
+    const snapshot = Saves.exportData();
+    const slots = snapshot.records["sakura_letters_saves_v2"]?.slots || [];
+    if (!slots[0]) throw new Error("前置：应有槽位");
+    slots[0].nodeId = `${slots[0].nodeId || "x"}_pending_v5`;
+    const ok = Saves.importData(snapshot);
+    if (ok) {
+      localStorage.setItem("gayme_cloud_dirty", "1");
+      window.AccountUI.state.dirty = true;
+    }
+    return { ok, nodeId: slots[0].nodeId };
+  });
+  assert.equal(firstChange.ok, true, "本机应能写入第一份新内容");
+  await openAccount(A.page);
+  let stalePut = 0;
+  let staleCommitted = false;
+  let staleGetBlocked = false;
+  const staleHandler = async (route) => {
+    if (route.request().method() === "PUT") {
+      stalePut += 1;
+      const response = await route.fetch();
+      staleCommitted = true;
+      await sleep(TIMEOUT_MS + 1200);
+      await route.fulfill({ response }).catch(() => {});
+      return;
+    }
+    if (route.request().method() === "GET" && staleCommitted && !staleGetBlocked) {
+      staleGetBlocked = true;
+      await route.abort("failed").catch(() => {});
+      return;
+    }
+    return route.continue();
+  };
+  await A.page.route("**/api/saves", staleHandler);
+  await A.page.click('[data-acct-action="upload"]');
+  await A.page.waitForFunction(() => (document.querySelector("#cfg-account")?.innerText || "").includes("上传超时，云端状态未确认"), null, { timeout: 15000 });
+  for (let i = 0; i < 40 && !staleGetBlocked; i += 1) await sleep(100);
+  assert.equal(staleGetBlocked, true, "第二次长断网的核对 GET 应被掐掉");
+  const stalePending = await A.page.evaluate(() => {
+    try { return JSON.parse(localStorage.getItem("gayme_upload_uncertain") || "null"); }
+    catch (_) { return null; }
+  });
+  assert.match(String(stalePending?.sha256 || ""), /^[a-f0-9]{64}$/, "待核对应记录第二次上传的 sha256");
+  assert.equal(stalePending?.baseRevision, 4, "第二次待核对应以 rev4 为锚点");
+  await sleep(TIMEOUT_MS + 1200);
+  await A.page.unroute("**/api/saves", staleHandler);
+  const staleCloud = await cloudInfo(A.page);
+  assert.equal(staleCommitted, true, "第二次长断网服务端应已提交");
+  assert.equal(staleCloud.revision, 5, "服务端应到 rev5");
+
+  const mutated = await A.page.evaluate(() => {
+    const snapshot = Saves.exportData();
+    const slots = snapshot.records["sakura_letters_saves_v2"]?.slots || [];
+    if (!slots[0]) throw new Error("前置：应有槽位");
+    slots[0].nodeId = `${slots[0].nodeId || "x"}_stale_change`;
+    const ok = Saves.importData(snapshot);
+    // 让刷新后的 hasUnsyncedLocal 也认为本机有变化
+    if (ok) {
+      localStorage.setItem("gayme_cloud_dirty", "1");
+      window.AccountUI.state.dirty = true;
+    }
+    return { ok, nodeId: slots[0].nodeId };
+  });
+  assert.equal(mutated.ok, true, "本机应能写入一份不同内容的存档");
+
+  await A.page.reload({ waitUntil: "load" });
+  await A.page.waitForFunction(() => typeof Saves !== "undefined" && window.__game
+    && document.getElementById("title-screen") && !document.getElementById("title-screen").classList.contains("hidden"),
+  null, { timeout: 20000 });
+  // 刷新后模块状态重置为产品默认 30s；账号模块按需加载，先打开账号面板再调回 1.2s
+  await openAccount(A.page);
+  await A.page.waitForFunction(() => typeof window.AccountUI?._tune === "function", null, { timeout: 15000 });
+  await A.page.evaluate((ms) => window.AccountUI._tune({ uploadTimeoutMs: ms }), TIMEOUT_MS);
+  await A.page.waitForFunction(() => Boolean(window.AccountUI?.state?.conflict), null, { timeout: 15000 });
+  const staleResolved = await A.page.evaluate(() => ({
+    conflict: Boolean(window.AccountUI?.state?.conflict),
+    uncertain: Boolean(window.AccountUI?.state?.uploadUncertain),
+    revision: Number(window.AccountUI?.state?.cloud?.revision || 0),
+    savedPending: localStorage.getItem("gayme_upload_uncertain"),
+    slots: Saves.exportData().records.sakura_letters_saves_v2?.slots.filter(Boolean).length || 0,
+  }));
+  assert.equal(stalePut, 1, "内容不同时不应在核对阶段再发 PUT");
+  assert.equal(staleResolved.conflict, true, "本机换了内容后刷新应进入冲突选择");
+  assert.equal(staleResolved.uncertain, false, "过期待核对状态应被清掉");
+  assert.equal(staleResolved.revision, 5, "冲突时应看到云端 rev5");
+  assert.equal(staleResolved.savedPending, null, "过期待核对键应被删除");
+  assert.equal(staleResolved.slots, 1, "本机不同内容应保留");
+  await shot(A.page, "05-stale-conflict.png");
+  console.log(`CASE timeout-long-offline-stale conflict=${staleResolved.conflict} rev=${staleResolved.revision} put=${stalePut}`);
 
   assert.deepEqual(A.errors, [], "长断网自动核对不应有页面/控制台/HTTP 异常");
   assert.ok(A.saveStatuses.every((s) => s === 200), `PUT 不应出现非 200：${A.saveStatuses.join(",")}`);
