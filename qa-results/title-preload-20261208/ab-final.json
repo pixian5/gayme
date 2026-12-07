@@ -1,0 +1,319 @@
+{
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "runs": [
+    {
+      "variant": "before",
+      "wall": 2791,
+      "ttfb": 1067.3999999985099,
+      "domContentLoaded": 1659.5999999977648,
+      "load": 1687.199999999255,
+      "lcp": 1716,
+      "bootHidden": 1687.5,
+      "titleReadyAt": 2161.199999999255,
+      "marks": {
+        "mainStart": 1657.5999999977648,
+        "firstScreenJs": 1685.8999999985099,
+        "interactive": 1685.8999999985099,
+        "engineStart": null
+      },
+      "titleCount": 1,
+      "titleResources": [
+        {
+          "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.65-8e57375e",
+          "start": 1700.5999999977648,
+          "end": 2148.699999999255,
+          "duration": 448.1000000014901,
+          "transfer": 16122
+        }
+      ],
+      "resourceCount": 4
+    },
+    {
+      "variant": "after",
+      "wall": 2303,
+      "ttfb": 1021.5,
+      "domContentLoaded": 1441.2999999970198,
+      "load": 1662.5999999977648,
+      "lcp": 1476,
+      "bootHidden": 1458.699999999255,
+      "titleReadyAt": 1661.699999999255,
+      "marks": {
+        "mainStart": 1439.5999999977648,
+        "firstScreenJs": 1448.199999999255,
+        "interactive": 1448.199999999255,
+        "engineStart": null
+      },
+      "titleCount": 1,
+      "titleResources": [
+        {
+          "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.65-8e57375e",
+          "start": 1079.0999999977648,
+          "end": 1648.199999999255,
+          "duration": 569.1000000014901,
+          "transfer": 16122
+        }
+      ],
+      "resourceCount": 4
+    },
+    {
+      "variant": "after",
+      "wall": 2302,
+      "ttfb": 976.5,
+      "domContentLoaded": 1446.800000000745,
+      "load": 1654.699999999255,
+      "lcp": 1488,
+      "bootHidden": 1468.800000000745,
+      "titleReadyAt": 1654.1000000014901,
+      "marks": {
+        "mainStart": 1445.199999999255,
+        "firstScreenJs": 1457.9000000022352,
+        "interactive": 1457.800000000745,
+        "engineStart": null
+      },
+      "titleCount": 1,
+      "titleResources": [
+        {
+          "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.65-8e57375e",
+          "start": 1032.199999999255,
+          "end": 1641.5,
+          "duration": 609.3000000007451,
+          "transfer": 16122
+        }
+      ],
+      "resourceCount": 4
+    },
+    {
+      "variant": "before",
+      "wall": 2588,
+      "ttfb": 1025.0999999977648,
+      "domContentLoaded": 1537.7999999970198,
+      "load": 1544.7999999970198,
+      "lcp": 1572,
+      "bootHidden": 1557,
+      "titleReadyAt": 1974.5,
+      "marks": {
+        "mainStart": 1536.7999999970198,
+        "firstScreenJs": 1543.8999999985099,
+        "interactive": 1543.8999999985099,
+        "engineStart": null
+      },
+      "titleCount": 1,
+      "titleResources": [
+        {
+          "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.65-8e57375e",
+          "start": 1546.0999999977648,
+          "end": 1965,
+          "duration": 418.9000000022352,
+          "transfer": 16122
+        }
+      ],
+      "resourceCount": 4
+    },
+    {
+      "variant": "before",
+      "wall": 2506,
+      "ttfb": 968.5,
+      "domContentLoaded": 1495.7999999970198,
+      "load": 1496.3999999985099,
+      "lcp": 1536,
+      "bootHidden": 1529.699999999255,
+      "titleReadyAt": 1883.8999999985099,
+      "marks": {
+        "mainStart": 1494,
+        "firstScreenJs": 1508.5,
+        "interactive": 1508.5,
+        "engineStart": null
+      },
+      "titleCount": 1,
+      "titleResources": [
+        {
+          "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.65-8e57375e",
+          "start": 1516.0999999977648,
+          "end": 1871.7999999970198,
+          "duration": 355.69999999925494,
+          "transfer": 16122
+        }
+      ],
+      "resourceCount": 4
+    },
+    {
+      "variant": "after",
+      "wall": 2227,
+      "ttfb": 953.6999999992549,
+      "domContentLoaded": 1571,
+      "load": 1571.5999999977648,
+      "lcp": 1616,
+      "bootHidden": 1602.699999999255,
+      "titleReadyAt": 1613.0999999977648,
+      "marks": {
+        "mainStart": 1569.199999999255,
+        "firstScreenJs": 1588.7999999970198,
+        "interactive": 1588.7999999970198,
+        "engineStart": null
+      },
+      "titleCount": 1,
+      "titleResources": [
+        {
+          "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.65-8e57375e",
+          "start": 1005.8999999985099,
+          "end": 1565.699999999255,
+          "duration": 559.8000000007451,
+          "transfer": 16122
+        }
+      ],
+      "resourceCount": 4
+    },
+    {
+      "variant": "after",
+      "wall": 2236,
+      "ttfb": 977,
+      "domContentLoaded": 1387.7999999970198,
+      "load": 1595.7999999970198,
+      "lcp": 1420,
+      "bootHidden": 1406.199999999255,
+      "titleReadyAt": 1601.199999999255,
+      "marks": {
+        "mainStart": 1385.7999999970198,
+        "firstScreenJs": 1396.0999999977648,
+        "interactive": 1396,
+        "engineStart": null
+      },
+      "titleCount": 1,
+      "titleResources": [
+        {
+          "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.65-8e57375e",
+          "start": 1040.7999999970198,
+          "end": 1585.0999999977648,
+          "duration": 544.3000000007451,
+          "transfer": 16122
+        }
+      ],
+      "resourceCount": 4
+    },
+    {
+      "variant": "before",
+      "wall": 2574,
+      "ttfb": 956.2999999970198,
+      "domContentLoaded": 1477,
+      "load": 1477.7999999970198,
+      "lcp": 1528,
+      "bootHidden": 1510.199999999255,
+      "titleReadyAt": 1958.2999999970198,
+      "marks": {
+        "mainStart": 1476,
+        "firstScreenJs": 1508.199999999255,
+        "interactive": 1508.0999999977648,
+        "engineStart": null
+      },
+      "titleCount": 1,
+      "titleResources": [
+        {
+          "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.65-8e57375e",
+          "start": 1513.0999999977648,
+          "end": 1941.199999999255,
+          "duration": 428.1000000014901,
+          "transfer": 16122
+        }
+      ],
+      "resourceCount": 4
+    },
+    {
+      "variant": "before",
+      "wall": 2381,
+      "ttfb": 935,
+      "domContentLoaded": 1360.199999999255,
+      "load": 1734.5,
+      "lcp": 1392,
+      "bootHidden": 1378.699999999255,
+      "titleReadyAt": 1740.0999999977648,
+      "marks": {
+        "mainStart": 1358.5999999977648,
+        "firstScreenJs": 1366.2999999970198,
+        "interactive": 1366.2999999970198,
+        "engineStart": null
+      },
+      "titleCount": 1,
+      "titleResources": [
+        {
+          "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.65-8e57375e",
+          "start": 1367.5999999977648,
+          "end": 1724.7999999970198,
+          "duration": 357.19999999925494,
+          "transfer": 16122
+        }
+      ],
+      "resourceCount": 4
+    },
+    {
+      "variant": "after",
+      "wall": 2261,
+      "ttfb": 978.8999999985099,
+      "domContentLoaded": 1401.199999999255,
+      "load": 1623,
+      "lcp": 1428,
+      "bootHidden": 1428.3999999985099,
+      "titleReadyAt": 1628.7999999970198,
+      "marks": {
+        "mainStart": 1400,
+        "firstScreenJs": 1417.199999999255,
+        "interactive": 1417.199999999255,
+        "engineStart": null
+      },
+      "titleCount": 1,
+      "titleResources": [
+        {
+          "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.65-8e57375e",
+          "start": 1029.8999999985099,
+          "end": 1611.3999999985099,
+          "duration": 581.5,
+          "transfer": 16122
+        }
+      ],
+      "resourceCount": 4
+    }
+  ],
+  "summary": {
+    "before": {
+      "runs": 5,
+      "ttfbMedian": 968.5,
+      "bootHiddenMedian": 1529.699999999255,
+      "titleStartMedian": 1516.0999999977648,
+      "titleEndMedian": 1941.199999999255,
+      "titleReadyMedian": 1958.2999999970198,
+      "bootOffsetMedian": 553.9000000022352,
+      "titleAfterBootMedian": 417.5,
+      "titleCounts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "after": {
+      "runs": 5,
+      "ttfbMedian": 977,
+      "bootHiddenMedian": 1458.699999999255,
+      "titleStartMedian": 1032.199999999255,
+      "titleEndMedian": 1611.3999999985099,
+      "titleReadyMedian": 1628.7999999970198,
+      "bootOffsetMedian": 449.5,
+      "titleAfterBootMedian": 195,
+      "titleCounts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "delta": {
+      "titleStartMs": 483.8999999985099,
+      "titleEndMs": 329.80000000074506,
+      "titleReadyMs": 329.5,
+      "bootHiddenMs": 71,
+      "bootOffsetMs": 104.40000000223517,
+      "titleAfterBootMs": 222.5
+    }
+  }
+}

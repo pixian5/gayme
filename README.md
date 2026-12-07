@@ -3,7 +3,9 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.63**（内部技术测试版；前端按 429 `Retry-After` 退避：标准头优先、JSON 兜底，按登录/注册/找回/账号/上传分作用域倒计时与禁用；e2e 2/2，`npm test` 91/91、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.63-15e15631`；06:38 CST 已部署，线上 `/VERSION=3.5.63`）
+- 当前版本：**v3.5.65**（内部技术测试版；标题包 `preload` 使用 `fetchpriority="low"`：`titleReady` 中位数提前约 330ms、`bootHidden` 提前约 71ms；`npm test` 92/92、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.65-8e57375e`；07:33 CST 已部署，线上 `/VERSION=3.5.65`）
+- 上一版本 v3.5.64（标题包预加载默认 `auto` 优先级；同日被 v3.5.65 的 `low` 优先级取代）
+- 上一版本 v3.5.63（前端按 429 `Retry-After` 退避：标准头优先、JSON 兜底，分作用域倒计时；e2e 2/2、`npm test` 91/91；06:38 CST 已部署）
 - 上一版本 v3.5.62（429 响应补标准 `Retry-After`，与 JSON `retryAfter` 同值；05:57 CST 已部署）
 - 上一版本 v3.5.61（reset 失败负例并入默认全量主流程：情形 25 验证坏 HEAD、`failed.sha`、兜底页与同一失败提交跳过自愈；只改测试，无玩法改动；`test-auto-rollback` 4/4、部署流程测试 254 条全过、`npm test` 91/91、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.61-cad02197`；05:15 CST 已部署，线上 `/VERSION=3.5.61`）
 - 上一版本 v3.5.60（自动回滚 `git reset --hard PREV` 失败负例快跑 4/4，部署流程 242 条；已部署）
@@ -187,6 +189,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.65 标题预加载降为 low 优先级（2026-12-08 07:35 CST 完成，07:33 CST 部署）**：v3.5.64 已把 `title.bundle.js` 的 16KB 传输提前到首屏 preload，但默认 `auto` 会与 main/CSS 争带宽。v3.5.65 改为 `fetchpriority="low"`，`crossorigin="anonymous"` 与动态脚本一致，查询参数带当前构建指纹；标题包仍由 main 在 boot 后动态插入执行，不改玩法、接口和主包优先级。A/B（线上同条件，5×2，`before` 只删 title preload）：title 开始 **1516.1→1032.2ms**、title 结束 **1941.2→1611.4ms**、`Engine._titleReady` **1958.3→1628.8ms（提前 329.5ms）**、bootHidden **1529.7→1458.7ms（提前 71ms）**、点开后的 `titleReady−bootHidden` **417.5→195.0ms**；两边 title 资源均 **1 条**，无重复下载。`interactive` mark 在标题壳可见时就写入，早于 title 脚本执行，不能拿它判断真正可点。同时移除 `index.html` 指向 jsDelivr 的死 `preconnect`/`dns-prefetch`；`firstScreenRequests` 由 3 改 4（HTML+main+异步 CSS+title），实际首屏资源仍 10 个。回归 `npm test` **92/92**、`test:e2e` **1/1**、`test:lazy:csp` **3/3**、4G 预算 **PASS**（interactive 420ms、heap 4.8MB）、`test:account` **36/36**、`test:cloud` **7/7**。版本 `3.5.65`、指纹 `3.5.65-8e57375e`；提交 `456294e`，07:33:23 CST 部署 `result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.65`、health 3.5.65/database ok、盒内 HEAD `456294e`。详见 [标题预加载](docs/20261208-0735-标题预加载-v3.5.65-Doubao.md)、[当前进度](docs/20261208-0735-当前开发进度-Doubao.md)、[下一步](docs/20261208-0735-下一步待实现-Doubao.md)、[证据](qa-results/title-preload-20261208/README.md)。
 
 **v3.5.63 前端按 Retry-After 退避（2026-12-08 06:39 CST 完成，06:38 CST 部署）**：v3.5.62 已让账号服务在 429 写标准 `Retry-After`，但前端仍只读 JSON、失败后可立即再点。`js/account.js` 现在优先读标准头，缺失时回退 JSON `error.data.retryAfter`，结果挂到 `err.retryAfter`；上限 `RETRY_MAX_SECONDS=900`，完全没有退避信息时保守 60 秒。退避按作用域分开：`login`、`login:<username>`、`register`、`recover`、`account`、`upload`，登录锁定不连坐注册、上传限流不误伤资料操作。退避期内显示动态倒计时并禁用对应按钮，到期清空恢复；登录用户名变化会重新计算锁定状态。`setBusy()` 不再重绘访客登录/注册/找回表单，避免发请求前清空输入。自动上传优先用 `e.retryAfter`，`scheduleAutoUpload()` / `autoUpload()` 都检查退避，存档变化触发的 5 秒防抖不会继续撞 429。e2e 第二项用 `Retry-After: 3` + JSON `99` 断言标准头优先、按钮禁用、输入保留、倒计时正常，再用只有 JSON `retryAfter: 2` 的响应验证兜底；输出 `FRONTEND_BACKOFF | header=3 | jsonFallback=2 | buttonDisabled=true | countdown=ok | inputsKept=true`。回归 `npm test` 91/91、`test:account` 36/36、`test:syntax` 1/1、`test:account:e2e` 2/2、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.63`、指纹 `3.5.63-15e15631`；提交 `af45427`，06:38:53 CST 部署，`result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.63`、health 3.5.63、盒内 HEAD `af45427`。详见 [前端退避](docs/20261208-0639-前端退避-v3.5.63-Doubao.md)、[当前开发进度](docs/20261208-0639-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0639-下一步待实现-Doubao.md)、[证据](qa-results/frontend-retry-backoff-20261208/README.md)。
 
@@ -1097,7 +1101,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.63，2026-12-08 06:38 CST）**：前端已按 429 退避：标准 `Retry-After` 优先、JSON `retryAfter` 兜底；按 `login`/`login:<username>`/`register`/`recover`/`account`/`upload` 分作用域；倒计时、按钮禁用、访客输入保留、自动上传顺延；e2e 2/2、`npm test` 91/91、`test:account` 36/36；06:38:53 CST 已部署，线上 `/VERSION=3.5.63`、health 3.5.63，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：退避常量统一来源、用户名级锁定精确化、退避持久化、跨源 expose。
+**当前状态（v3.5.65，2026-12-08 07:35 CST）**：title preload 已上线，`fetchpriority="low"`；A/B title 就绪提前约 330ms、bootHidden 提前约 71ms；`npm test 92/92`、`test:e2e 1/1`、`test:lazy:csp 3/3`、4G 预算 PASS、`test:account 36/36`、`test:cloud 7/7`；07:33:23 CST 部署 `result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.65`、health 3.5.65。下一步主项是跨太平洋边缘（香港/新加坡或 Cloudflare），需拍板；可选补 Safari/iOS 与带 SW 二次访问。详见 [下一步待实现](docs/20261208-0735-下一步待实现-Doubao.md)。
+
+**上一状态（v3.5.63，2026-12-08 06:38 CST）**：前端已按 429 退避：标准 `Retry-After` 优先、JSON `retryAfter` 兜底；按 `login`/`login:<username>`/`register`/`recover`/`account`/`upload` 分作用域；倒计时、按钮禁用、访客输入保留、自动上传顺延；e2e 2/2、`npm test` 91/91、`test:account` 36/36；06:38:53 CST 已部署，线上 `/VERSION=3.5.63`、health 3.5.63，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：退避常量统一来源、用户名级锁定精确化、退避持久化、跨源 expose。
 
 **上一状态（v3.5.62，2026-12-08 05:57 CST）**：429 已补标准 `Retry-After`（秒），登录锁定与上传限流响应头均与 JSON `retryAfter` 同值；本地 900、线上 899；05:57 CST 已部署，线上 `/VERSION=3.5.62`、health 3.5.62、首页 200，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：跨源 expose、`RateLimit-*` 配额头；限流持久化仍按原拍板不做。详见 [下一步待实现](docs/20261208-0554-下一步待实现-Doubao.md)。
 
@@ -1189,9 +1195,9 @@ iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），
 | 长时游玩 | 已结案：五画像 + 2205 节点 + 60 分钟完整挂机通过；119/108/91 分钟旁证堆恒定，不宣称 2 小时通过 |
 
 - **技术测试计划（以此为准）** → [docs/20261129-1459-技术测试计划-Doubao.md](docs/20261129-1459-技术测试计划-Doubao.md)
-- **当前进度（首选）** → [docs/20261208-0704-当前开发进度-Doubao.md](docs/20261208-0704-当前开发进度-Doubao.md)
-- **下一步待实现（首选）** → [docs/20261208-0704-下一步待实现-Doubao.md](docs/20261208-0704-下一步待实现-Doubao.md)
-- **v3.5.63 慢请求检查（本轮）** → [docs/20261208-0704-慢请求检查-v3.5.63-Doubao.md](docs/20261208-0704-慢请求检查-v3.5.63-Doubao.md)
+- **当前进度（首选）** → [docs/20261208-0735-当前开发进度-Doubao.md](docs/20261208-0735-当前开发进度-Doubao.md)
+- **下一步待实现（首选）** → [docs/20261208-0735-下一步待实现-Doubao.md](docs/20261208-0735-下一步待实现-Doubao.md)
+- **v3.5.65 标题预加载（本轮）** → [docs/20261208-0735-标题预加载-v3.5.65-Doubao.md](docs/20261208-0735-标题预加载-v3.5.65-Doubao.md)
 - **v3.4.95 字体预算/首屏 4 请求** → [docs/20261203-1257-v3.4.95-字体预算与首屏四分请求-Doubao.md](docs/20261203-1257-v3.4.95-字体预算与首屏四分请求-Doubao.md)
 - **v3.4.82 首屏按需加载/4G P95** → [docs/20261202-1809-v3.4.82-首屏按需加载与4G-P95-Doubao.md](docs/20261202-1809-v3.4.82-首屏按需加载与4G-P95-Doubao.md)
 - **v3.4.81 旧档门禁/SW 稍后/4G 后台** → [docs/20261202-1647-v3.4.81-旧档门禁与SW稍后-4G后台-Doubao.md](docs/20261202-1647-v3.4.81-旧档门禁与SW稍后-4G后台-Doubao.md)
@@ -1265,7 +1271,7 @@ docs/               版本记录与规划文档（多模型分析文档在 docs/
 
 ## 约定
 
-- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.63）
+- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.65）
 - 版本同步：`python3 tools/bump_version.py <新版本>` 一键同步 `VERSION` / `package.json` /
   `package-lock.json`（v3.3.4 起）/ `index.html`（`?v=` 与标题页）/ `sw.js`（PWA 缓存版本）/
   `js/engine.js`（GAME_VERSION 常量）；

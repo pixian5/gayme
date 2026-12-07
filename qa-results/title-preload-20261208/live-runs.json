@@ -1,0 +1,69 @@
+{
+  "version": "3.5.65",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "runs": [
+    {
+      "run": 1,
+      "ttfb": 1266.6,
+      "lcp": 1760,
+      "bootHidden": 1740.6,
+      "interactive": 1736.9,
+      "titleStart": 1334.8,
+      "titleEnd": 1893.7,
+      "titleDuration": 558.9,
+      "titleTransfer": 16122,
+      "mainStart": 1334.4,
+      "mainEnd": 1696.1,
+      "cssEnd": 1686.4,
+      "titleCount": 1,
+      "resourceCount": 10,
+      "titleAfterBoot": 153.1
+    },
+    {
+      "run": 2,
+      "ttfb": 1244.7,
+      "lcp": 1708,
+      "bootHidden": 1688.3,
+      "interactive": 1682.8,
+      "titleStart": 1307.5,
+      "titleEnd": 1848,
+      "titleDuration": 540.5,
+      "titleTransfer": 16122,
+      "mainStart": 1306,
+      "mainEnd": 1651.4,
+      "cssEnd": 1682.3,
+      "titleCount": 1,
+      "resourceCount": 10,
+      "titleAfterBoot": 159.7
+    },
+    {
+      "run": 3,
+      "ttfb": 1341.6,
+      "lcp": 1820,
+      "bootHidden": 1799.6,
+      "interactive": 1796.2,
+      "titleStart": 1394.4,
+      "titleEnd": 1970.8,
+      "titleDuration": 576.4,
+      "titleTransfer": 16122,
+      "mainStart": 1392.8,
+      "mainEnd": 1752.1,
+      "cssEnd": 1769.8,
+      "titleCount": 1,
+      "resourceCount": 10,
+      "titleAfterBoot": 171.2
+    }
+  ],
+  "medians": {
+    "ttfb": 1266.6,
+    "lcp": 1760,
+    "bootHidden": 1740.6,
+    "interactive": 1736.9,
+    "titleStart": 1334.8,
+    "titleEnd": 1893.7,
+    "titleDuration": 558.9,
+    "mainEnd": 1696.1,
+    "cssEnd": 1686.4,
+    "titleAfterBoot": 159.7
+  }
+}
