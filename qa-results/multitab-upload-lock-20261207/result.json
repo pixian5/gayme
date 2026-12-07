@@ -88,6 +88,7 @@
   "deployment": {
     "status": "deployed",
     "sourceCommit": "99ed908",
+    "evidenceCommit": "632f3fe",
     "onlineVersionBefore": "3.5.49",
     "onlineVersionAfter": "3.5.50",
     "deployedAt": "2026-12-07T19:15:15+08:00",

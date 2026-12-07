@@ -7,7 +7,7 @@
 - Web Locks 路径：`PUT=1`、`maxActive=1`、后拿到锁的标签显示「本机存档已是最新，无需重复上传」；
 - 禁用 `navigator.locks` 的 localStorage 租约锁路径：同样 `PUT=1`、`maxActive=1`、后拿到锁的标签跳过；
 - 两条路径都没有出现第二个 409，也没有两个标签同时上传。
-- 19:15 CST 已部署到 InstaBox 主站（`/VERSION=3.5.50`、`/api/health` 的 `ok=true/version=3.5.50/database=ok`）；19:17 CST 用真实临时账号 `e2e_lock_642235195` 在线上重跑，两条路径同样 `PUT=1 / maxActive=1 / skipped=1`，注销后 `user=null`，pageerror/console error 0。
+- 19:15 CST 已部署到 InstaBox 主站（`/VERSION=3.5.50`、`/api/health` 的 `ok=true/version=3.5.50/database=ok`）；19:17 CST 用真实临时账号 `e2e_lock_642235195` 在线上重跑，两条路径同样 `PUT=1 / maxActive=1 / skipped=1`，注销后 `user=null`，pageerror/console error 0。源码提交 `99ed908`，证据提交 `632f3fe`；19:25 CST 复查线上仍 `3.5.50`、首页 200。
 
 本地 e2e 输出：
 
