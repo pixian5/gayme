@@ -1,0 +1,202 @@
+{
+  "ok": true,
+  "base": "http://127.0.0.1:19403",
+  "version": "3.5.56",
+  "user": "lg59865394",
+  "payload": {
+    "imported": true,
+    "bytes": 6291456,
+    "slots": 9,
+    "historyEntries": 1800,
+    "compressedLength": 18659
+  },
+  "metrics": {
+    "baseline": {
+      "totalMs": 2293,
+      "net": [
+        {
+          "method": "GET",
+          "ms": 6.7,
+          "status": 200
+        },
+        {
+          "method": "PUT",
+          "ms": 974,
+          "status": 200
+        }
+      ],
+      "digest": [],
+      "digestError": "",
+      "puts": 1,
+      "gets": 1
+    },
+    "hashNoop": {
+      "totalMs": 1528,
+      "net": [
+        {
+          "method": "GET",
+          "ms": 89.4,
+          "status": 200
+        }
+      ],
+      "digest": [
+        {
+          "ms": 57.9,
+          "bytes": 6291456
+        }
+      ],
+      "digestError": "",
+      "puts": 0,
+      "gets": 1
+    },
+    "incremental": {
+      "totalMs": 2479,
+      "net": [
+        {
+          "method": "GET",
+          "ms": 54.6,
+          "status": 200
+        },
+        {
+          "method": "PUT",
+          "ms": 996.2,
+          "status": 200
+        }
+      ],
+      "digest": [],
+      "digestError": "",
+      "puts": 1,
+      "gets": 1
+    },
+    "unverified": {
+      "totalMs": 533,
+      "net": [
+        {
+          "method": "GET",
+          "ms": 6.5,
+          "error": "TypeError"
+        }
+      ],
+      "digest": [],
+      "digestError": "",
+      "puts": 0,
+      "gets": 1
+    },
+    "conflict": {
+      "totalMs": 1020,
+      "net": [
+        {
+          "method": "GET",
+          "ms": 51.2,
+          "status": 200
+        }
+      ],
+      "digest": [
+        {
+          "ms": 38.1,
+          "bytes": 6291456
+        }
+      ],
+      "digestError": "",
+      "puts": 0,
+      "gets": 1
+    }
+  },
+  "server": {
+    "baseline": {
+      "status": 200,
+      "revision": 1,
+      "bytes": 6291456,
+      "slots": 9,
+      "sha256": "81f40d3a73757c578d00ddbaa76e2f9a3ab3c4bbf7f1fbb5908bc818d0997d85"
+    },
+    "noop": {
+      "status": 200,
+      "revision": 1,
+      "bytes": 6291456,
+      "slots": 9,
+      "sha256": "81f40d3a73757c578d00ddbaa76e2f9a3ab3c4bbf7f1fbb5908bc818d0997d85"
+    },
+    "incremental": {
+      "status": 200,
+      "revision": 2,
+      "bytes": 6291456,
+      "slots": 9,
+      "sha256": "84bf6d648dfd62ff35312de03822afb2388000fcc12ea4d46c05e307832212e0"
+    },
+    "unverified": {
+      "status": 200,
+      "revision": 2,
+      "bytes": 6291456,
+      "slots": 9,
+      "sha256": "84bf6d648dfd62ff35312de03822afb2388000fcc12ea4d46c05e307832212e0"
+    },
+    "conflict": {
+      "status": 200,
+      "revision": 2,
+      "bytes": 6291456,
+      "slots": 9,
+      "sha256": "84bf6d648dfd62ff35312de03822afb2388000fcc12ea4d46c05e307832212e0"
+    }
+  },
+  "putCount": 2,
+  "cases": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "version=3.5.56 database=ok"
+    },
+    {
+      "name": "register",
+      "ok": true,
+      "detail": "user=lg59865394"
+    },
+    {
+      "name": "payload-6mib",
+      "ok": true,
+      "detail": "bytes=6291456 slots=9 entries=1800 compressed=18659"
+    },
+    {
+      "name": "baseline-6mib",
+      "ok": true,
+      "detail": "rev=1 bytes=6291456 puts=1"
+    },
+    {
+      "name": "hash-noop-6mib",
+      "ok": true,
+      "detail": "puts=0 gets=1 rev=1 bytes=6291456"
+    },
+    {
+      "name": "incremental-6mib",
+      "ok": true,
+      "detail": "rev=2 bytes=6291456 puts=1"
+    },
+    {
+      "name": "unverified-6mib",
+      "ok": true,
+      "detail": "puts=0 gets=1 rev=2 bytes=6291456"
+    },
+    {
+      "name": "conflict-6mib",
+      "ok": true,
+      "detail": "puts=0 gets=1 rev=2 bytes=6291456"
+    },
+    {
+      "name": "put-count-total",
+      "ok": true,
+      "detail": "PUT=2"
+    },
+    {
+      "name": "page-errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cleanup-delete",
+      "ok": true,
+      "detail": "DELETE HTTP 200"
+    }
+  ],
+  "errors": [],
+  "finishedAt": "2026-12-07T16:11:21.855Z"
+}

@@ -1,0 +1,12 @@
+CASE health PASS version=3.5.56 database=ok
+CASE register PASS user=lg59865394
+CASE payload-6mib PASS bytes=6291456 slots=9 entries=1800 compressed=18659
+CASE baseline-6mib PASS rev=1 bytes=6291456 puts=1
+CASE hash-noop-6mib PASS puts=0 gets=1 rev=1 bytes=6291456
+CASE incremental-6mib PASS rev=2 bytes=6291456 puts=1
+CASE unverified-6mib PASS puts=0 gets=1 rev=2 bytes=6291456
+CASE conflict-6mib PASS puts=0 gets=1 rev=2 bytes=6291456
+CASE put-count-total PASS PUT=2
+CASE page-errors PASS
+CASE cleanup-delete PASS DELETE HTTP 200
+RESULT PASS 11/11 user=lg59865394
