@@ -193,6 +193,9 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
     let putCount = 0;
     let activePuts = 0;
     let maxActivePuts = 0;
+    // v3.5.53：先清掉上一段留下的提示，避免 waitForFunction 被旧文案立即满足。
+    await page.evaluate(() => { window.AccountUI.state.message = null; window.AccountUI.render(); });
+    await tabB.evaluate(() => { window.AccountUI.state.message = null; window.AccountUI.render(); });
     await ctx1.route("**/api/saves", async (route) => {
       if (route.request().method() !== "PUT") return route.continue();
       putCount += 1;
@@ -209,14 +212,39 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
       page.click('[data-acct-action="upload"]'),
       tabB.click('[data-acct-action="upload"]'),
     ]);
-    const waitUploadMessage = (target) => target.waitForFunction(() => {
-      const text = document.querySelector("#cfg-account")?.innerText || "";
-      return /已上传到云端|本机存档已是最新/.test(text);
-    }, null, { timeout: 15000 });
-    await Promise.all([waitUploadMessage(page), waitUploadMessage(tabB)]);
+    // v3.5.53：用固定间隔轮询，并同时看 state.message 与面板文本。
+    // rAF 轮询在后台标签可能被节流；DOM 文本又可能因为重绘短暂缺失，
+    // 两者任一命中即可，避免把“已经出结果”误判成超时。
+    const waitUploadMessage = async (target, label) => {
+      try {
+        await target.waitForFunction(() => {
+          const stateText = window.AccountUI?.state?.message?.text || "";
+          const panelText = document.querySelector("#cfg-account")?.innerText || "";
+          return /已上传到云端|本机存档已是最新/.test(stateText + "\n" + panelText);
+        }, null, { timeout: 20000, polling: 50 });
+      } catch (e) {
+        const debug = await target.evaluate(() => ({
+          visibility: document.visibilityState,
+          message: window.AccountUI?.state?.message?.text || "",
+          busy: Boolean(window.AccountUI?.state?.busy),
+          dirty: Boolean(window.AccountUI?.state?.dirty),
+          inFlight: Boolean(window.AccountUI?.state?.uploadInFlight),
+          catchUpPending: Boolean(window.AccountUI?.state?.catchUpPending),
+          autoError: window.AccountUI?.state?.autoError || null,
+          panel: (document.querySelector("#cfg-account")?.innerText || "").slice(-400),
+        }));
+        console.error(`UPLOAD_WAIT_TIMEOUT | ${label} | ${JSON.stringify(debug)}`);
+        throw e;
+      }
+    };
+    await Promise.all([waitUploadMessage(page, "A"), waitUploadMessage(tabB, "B")]);
     const [lockMessageA, lockMessageB] = await Promise.all([
-      page.locator("#cfg-account").innerText(),
-      tabB.locator("#cfg-account").innerText(),
+      page.evaluate(() => window.AccountUI?.state?.message?.text || ""),
+      tabB.evaluate(() => window.AccountUI?.state?.message?.text || ""),
+    ]);
+    const [lockRevisionA, lockRevisionB] = await Promise.all([
+      page.evaluate(() => window.AccountUI?.state?.cloud?.revision ?? null),
+      tabB.evaluate(() => window.AccountUI?.state?.cloud?.revision ?? null),
     ]);
     await ctx1.unroute("**/api/saves");
     assert.equal(putCount, 1, "两个标签同时上传时只能发一个 PUT");
@@ -225,6 +253,8 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
       "应有一个标签完成上传");
     assert.ok([lockMessageA, lockMessageB].some((text) => text.includes("本机存档已是最新")),
       "后拿到锁的标签应跳过重复上传");
+    assert.equal(lockRevisionA, lockRevisionB, "跳过上传的标签也应显示同一个云端 revision");
+    console.log("MULTI_TAB_LOCK_MESSAGES", JSON.stringify([lockMessageA, lockMessageB, lockRevisionA]));
     console.log(`MULTI_TAB_LOCK | puts=${putCount} | maxActive=${maxActivePuts} | skipped=1`);
     if (process.env.GAYME_QA_SHOT_DIR) {
       await mkdir(process.env.GAYME_QA_SHOT_DIR, { recursive: true });
@@ -278,7 +308,7 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
     const waitFallbackMessage = (target) => target.waitForFunction(() => {
       const text = window.AccountUI?.state?.message?.text || "";
       return /已上传到云端|本机存档已是最新|另一个标签正在上传/.test(text);
-    }, null, { timeout: 15000 });
+    }, null, { timeout: 20000, polling: 50 });
     await Promise.all([waitFallbackMessage(page), waitFallbackMessage(tabB)]);
     const [fallbackMessageA, fallbackMessageB] = await Promise.all([
       page.evaluate(() => window.AccountUI?.state?.message?.text || ""),

@@ -49,6 +49,10 @@
   // 自动同步或手动上传同时触发时，必须让同账号的 PUT 串行化。
   const UPLOAD_LOCK_KEY = "gayme_cloud_upload_lock";
   const UPLOAD_LOCK_TTL = 120000;              // localStorage 降级锁租约，覆盖 30s 上传超时
+  // v3.5.53：拿到跨标签锁后再让出一个短窗口。localStorage 跨渲染进程同步不是瞬时的，
+  // 上一个标签刚写完云存档元信息就释放锁时，后一个标签可能读到旧 revision，
+  // 于是拿旧 baseRevision 再发一次 PUT，撞 409。50ms 足够让存储同步落地。
+  const UPLOAD_LOCK_SETTLE_MS = 50;
   const UPLOAD_LOCK_TIMEOUT = Symbol("upload-lock-timeout");
   const REQUEST_TIMEOUT = 15000;
   const UPLOAD_TIMEOUT = 30000;
@@ -432,6 +436,7 @@
             }
           }, Math.max(1000, Math.floor(UPLOAD_LOCK_TTL / 3)));
           try {
+            await sleep(UPLOAD_LOCK_SETTLE_MS);
             return await task();
           } finally {
             clearInterval(heartbeat);
@@ -457,6 +462,7 @@
       try {
         return await navigator.locks.request(name, options, async () => {
           started = true;
+          await sleep(UPLOAD_LOCK_SETTLE_MS);
           return task();
         });
       } catch (e) {
@@ -1340,6 +1346,11 @@
       refreshUploadStateFromStorage();
       if (localAlreadySynced()) {
         setBusy(false);
+        // v3.5.53：另一个标签已经传完时，本标签的 state.cloud 可能还停在旧 revision。
+        // 面板会显示「本机存档已是最新」却仍写旧云端版本，容易让玩家以为没同步。
+        // 这里补一次云端元信息刷新；失败也不影响“已同步”的判断。
+        await refreshCloud().catch(() => null);
+        render();
         setMessage("本机存档已是最新，无需重复上传", "ok");
         return;
       }
