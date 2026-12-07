@@ -1,16 +1,17 @@
 # QA 证据索引
 
-- 整理时间：2026-12-07 13:05 CST（此前 12:55 v3.5.43 提示上移；13:05 追加线上正式账号闭环）
-- 范围：`qa-results/` 下 42 个目录、251 个顶层文件、606 个文件（含本索引）；`account-online-loop-20261207/` 新增 11 个文件，记录真实主站临时账号闭环
-- 当前版本：`3.5.43`；构建指纹 `3.5.43-37879adb`，账号面板提示已移到云存档按钮下方，390×844 首屏可见；主站 12:54 CST 自动部署，`/VERSION=3.5.43`、`/api/health version=3.5.43/database=ok`；备用站 `8a166ef`，`verify-fallback 5/5`；`test:account` 36/36、`test:cloud` 7/7、`test:cloud:multiprocess` PASS、`test:account:e2e` 1/1、`npm test` 87/87；线上临时账号闭环 5/5（`deleted=true`）
+- 整理时间：2026-12-07 13:20 CST（此前 13:05 线上正式账号闭环；13:20 追加 v3.5.44 上传超时）
+- 范围：`qa-results/` 下 43 个目录、251 个顶层文件、612 个文件（含本索引）；`cloud-timeout-20261207/` 新增 6 个文件，记录上传超时与重试
+- 当前版本：`3.5.44`；构建指纹 `3.5.44-dd67122f`，上传超时后按 `sha256` 核对云端写入，390×844 提示首屏可见；主站 13:18 CST 自动部署，`/VERSION=3.5.44`、`/api/health version=3.5.44/database=ok`；备用站 `c07fa17`，`verify-fallback 5/5`；`test:account` 36/36、`test:cloud` 7/7、`test:cloud:multiprocess` PASS、`test:cloud:timeout` 1/1、`test:account:e2e` 1/1、`npm test` 87/87；线上临时账号闭环 5/5（`deleted=true`）
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
 
-## 1. 当前优先（v3.5.43）
+## 1. 当前优先（v3.5.44）
 
 | 目录/文件 | 证明什么 | 结论 | 入口 |
 |---|---|---|---|
+| `cloud-timeout-20261207/` | v3.5.44 上传超时：服务端已提交但响应丢失 → 哈希核对成功；请求未达服务端 → 未确认提示；恢复后重试 | PASS；1274ms/1258ms 两条超时；响应丢失 rev2、`conflict=false`；未确认 rev2 不动、本机 1 槽；重试 rev3；提示 `y=497-534 / 524-561`；`pageErrors/consoleErrors/httpErrors=0` | [README](cloud-timeout-20261207/README.md)、[result](cloud-timeout-20261207/result.json)、[未确认截图](cloud-timeout-20261207/02-timeout-unconfirmed.png) |
 | `account-online-loop-20261207/` | v3.5.43 真实主站临时账号闭环：注册→rev1→断网失败→rev2→注销 | 5/5 PASS；提示 `y=524-561 / 视口 844`；rev 断网不前进；注销后 `/api/saves/data=401`、再登录 401；`pageErrors/consoleErrors/httpErrors=0` | [README](account-online-loop-20261207/README.md)、[result](account-online-loop-20261207/result.json)、[断网截图](account-online-loop-20261207/02-offline-upload-failed.png) |
 | `account-message-move-20261207/` | v3.5.43 账号提示位置：旧版 `y=1639.78` 首屏不可见，新版 `y=524-561 / 视口 844`；手机 e2e 断言；离线失败截图 | PASS；account e2e 1/1；弱网 4/4；截图提示紧贴云存档按钮 | [README](account-message-move-20261207/README.md)、[result](account-message-move-20261207/result.json)、[截图](account-message-move-20261207/01-offline-message-visible.png) |
 | `cloud-weaknet-20261207/` | v3.5.43 云存档弱网/断网：600ms/100kbps/24kbps；离线失败提示首屏可见；恢复网络重试 | 4/4 PASS；离线失败 `y=524-561`、rev 保持 2、本机槽不丢；重试 rev3；`pageErrors=0` | [README](cloud-weaknet-20261207/README.md)、[result](cloud-weaknet-20261207/result.json)、[离线截图](cloud-weaknet-20261207/02-offline-upload-failed.png) |

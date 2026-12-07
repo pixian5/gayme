@@ -1,0 +1,50 @@
+{
+  "version": "3.5.44",
+  "fingerprint": "3.5.44-dd67122f",
+  "test": "tests/browser/cloud-timeout.e2e.mjs",
+  "timeoutMs": 1200,
+  "viewport": "390x844",
+  "cases": [
+    {
+      "id": "timeout-commit",
+      "name": "服务端已提交但响应丢失",
+      "pass": true,
+      "elapsedMs": 1274,
+      "revision": 2,
+      "localSlots": 1,
+      "conflict": false,
+      "messageY": "497-534/844",
+      "message": "已上传到云端（超时后确认）"
+    },
+    {
+      "id": "timeout-unconfirmed",
+      "name": "请求未达服务端即超时",
+      "pass": true,
+      "elapsedMs": 1258,
+      "revisionBefore": 2,
+      "revisionAfter": 2,
+      "localSlots": 1,
+      "messageY": "524-561/844",
+      "message": "上传超时，云端状态未确认；本地存档不受影响"
+    },
+    {
+      "id": "timeout-retry",
+      "name": "恢复网络后重试成功",
+      "pass": true,
+      "revision": 3,
+      "localSlots": 1,
+      "putStatuses": [
+        200,
+        200
+      ],
+      "pageErrors": 0,
+      "consoleErrors": 0,
+      "httpErrors": 0
+    }
+  ],
+  "passed": 3,
+  "total": 3,
+  "ok": true,
+  "testPassed": 1,
+  "testTotal": 1
+}

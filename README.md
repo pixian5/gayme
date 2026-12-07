@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.43**（内部技术测试版；409 自动 302 + fallback 3.5.43；弱网 6/6 + 云存档弱网 4/4 + 空槽 11/11 + 并发 6/6 + 线上正式账号闭环 5/5；多进程云存档原子修订号已修；账号面板上传提示已移到云存档按钮下方，390×844 首屏可见；selfcheck 失败自动回滚）
+- 当前版本：**v3.5.44**（内部技术测试版；409 自动 302 + fallback 3.5.44；弱网 6/6 + 云存档弱网 4/4 + 空槽 11/11 + 并发 6/6 + 线上正式账号闭环 5/5 + 上传超时 3/3；多进程云存档原子修订号已修；账号面板上传提示已移到云存档按钮下方，390×844 首屏可见；上传超时按 sha256 核对云端写入；selfcheck 失败自动回滚）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -177,6 +177,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.44 上传超时核对（2026-12-07 13:16 CST）**：`TIMEOUT | cases 3/3 | commit 8074030 | lost-response rev2 reconciled | no-commit rev2 | retry rev3 | msg 524-561 | errors 0`。`js/account.js` 现在区分 `timeout` 与 `network`：超时后拉 `GET /api/saves`，用 payload `sha256` 核对云端是否已写入。服务端已提交但响应丢失 → 按成功收尾，提示“已上传到云端（超时后确认）”；未写入 → 提示“上传超时，云端状态未确认；本地存档不受影响”，恢复网络可直接重试，不再误报网络失败后撞 revision 冲突。测试用 1.2s 短超时跑两条路径：响应丢失 1274ms、rev2、哈希一致、`conflict=false`；请求未达服务端 1258ms、rev2 不动、本机 1 槽不丢、提示 `y=524-561 / 视口 844`；重试 rev3，PUT 200/200，`pageErrors=0`、`consoleErrors=0`、`httpErrors=0`。回归 `npm test 87/87`、`test:syntax 1/1`、`test:account 36/36`、`test:cloud 7/7`、`test:account:e2e 1/1`、`test:cloud:multiprocess PASS`、`test:cloud:timeout 1/1`。版本 `3.5.44`、指纹 `3.5.44-dd67122f`；提交 `8074030`，主站 13:18 CST 自动部署，备用站 `gh-pages c07fa17`、`verify-fallback 5/5`。详见 [上传超时核对](docs/20261207-1316-上传超时核对-v3.5.44-Doubao.md)、[当前开发进度](docs/20261207-1316-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1316-下一步待实现-Doubao.md)、[证据](qa-results/cloud-timeout-20261207/README.md)。
 
 **v3.5.43 线上正式账号闭环（2026-12-07 13:02 CST）**：`ONLINE LOOP | cases 5/5 | rev1 → offline no-rev → rev2 | msg y=524-561 | deleted=true | pageErrors 0`。在主站真实账号服务新建一次性账号 `loop19695430`，390×844 走完注册 → 首次上传 rev1 → 断网推进到 `prologue_19` 后上传失败（提示“账号服务连接失败，本地存档不受影响”，`y=524-561 / 视口 844`，云端 rev 保持 1，本机槽不丢）→ 恢复网络重试 rev2 → 注销账号并清云端。注销后 `/api/saves/data=401`，该账号再登录返回 `401 invalid_credentials`；`pageErrors=0`、`consoleErrors=0`、`httpErrors=0`、`deleted=true`。本轮只跑线上验收脚本/证据/文档，产品源码未改，版本仍 `3.5.43`。详见 [线上正式账号闭环](docs/20261207-1305-线上正式账号闭环-v3.5.43-Doubao.md)、[当前开发进度](docs/20261207-1305-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1305-下一步待实现-Doubao.md)、[证据](qa-results/account-online-loop-20261207/README.md)。
 
@@ -1040,7 +1042,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.43，2026-12-07 13:02 CST）**：`ONLINE LOOP | cases 5/5 | rev1 → offline no-rev → rev2 | msg y=524-561 | deleted=true`。线上正式账号闭环已补：真实主站注册临时账号、上传 rev1、断网失败提示首屏可见、恢复网络 rev2、注销清云端；`pageErrors=0`、`consoleErrors=0`、`httpErrors=0`。临时账号 `loop19695430` 已删除。下一步补真机/微信内置浏览器、9 槽/6 MiB 大包与上传超时重试，并继续拍板旧空槽语义。详见 [线上正式账号闭环](docs/20261207-1305-线上正式账号闭环-v3.5.43-Doubao.md)、[当前开发进度](docs/20261207-1305-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1305-下一步待实现-Doubao.md)、[证据](qa-results/account-online-loop-20261207/README.md)。
+**当前状态（v3.5.44，2026-12-07 13:16 CST）**：`TIMEOUT | cases 3/3 | lost-response rev2 reconciled | no-commit rev2 | retry rev3 | msg 524-561 | errors 0`。上传超时已单独识别并核对云端写入；`test:cloud:timeout` 已进 CI。下一步补真机/微信内置浏览器、9 槽/6 MiB 大包超时和自动同步退避，并继续拍板旧空槽语义。详见 [上传超时核对](docs/20261207-1316-上传超时核对-v3.5.44-Doubao.md)、[当前开发进度](docs/20261207-1316-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1316-下一步待实现-Doubao.md)、[证据](qa-results/cloud-timeout-20261207/README.md)。
+
+**上一状态（v3.5.43，2026-12-07 13:02 CST）**：`ONLINE LOOP | cases 5/5 | rev1 → offline no-rev → rev2 | msg y=524-561 | deleted=true`。线上正式账号闭环已补：真实主站注册临时账号、上传 rev1、断网失败提示首屏可见、恢复网络 rev2、注销清云端；`pageErrors=0`、`consoleErrors=0`、`httpErrors=0`。临时账号 `loop19695430` 已删除。下一步补真机/微信内置浏览器、9 槽/6 MiB 大包与上传超时重试，并继续拍板旧空槽语义。详见 [线上正式账号闭环](docs/20261207-1305-线上正式账号闭环-v3.5.43-Doubao.md)、[当前开发进度](docs/20261207-1305-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1305-下一步待实现-Doubao.md)、[证据](qa-results/account-online-loop-20261207/README.md)。
 
 **上一状态（v3.5.43，2026-12-07 12:55 CST）**：`MESSAGE MOVE | old y=1639.78 → new y=524-561 | viewport 844 | account e2e 1/1 | weaknet 4/4`。已登录账号面板的上传/恢复提示已紧贴云存档操作按钮，390×844 首屏无需滚动；登录/注册/找回码页提示仍在表单底部，是否统一上移待拍板。下一步补真机/微信内置浏览器复测、线上正式账号离线上传失败闭环，并继续拍板“全手动槽删光但自动进度仍在时上传清空云端手动槽”的旧语义。详见 [提示上移](docs/20261207-1255-提示上移到云存档操作区-v3.5.43-Doubao.md)、[当前开发进度](docs/20261207-1255-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1255-下一步待实现-Doubao.md)、[证据](qa-results/account-message-move-20261207/README.md)。
 
