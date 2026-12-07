@@ -1,0 +1,7 @@
+ROLLBACK CASE 1/3 OK | newonly | result=ROLLED_BACK exit=0 failed=bf7a695 head=a3fd441 web=3.5.32
+ROLLBACK CASE 2/3 OK | always | result=FAIL exit=1 failed=aab8b6e head=a3fd441 web=3.5.32
+ROLLBACK CASE 3/3 OK | timeout | result=FAIL exit=1 failed=fb2f60c head=a410087 web=3.4.62
+ROLLBACK TEST 3/3 OK
+version=3.5.58
+health={"ok":true,"service":"gayme-account","version":"3.5.58","time":"2026-12-07T19:34:59.267Z","database":"ok"}
+home=200

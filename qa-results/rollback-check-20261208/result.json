@@ -1,0 +1,56 @@
+{
+  "checkedAt": "2026-12-08T03:35:00+08:00",
+  "command": "bash tools/test-auto-rollback.sh",
+  "ok": true,
+  "cases": [
+    {
+      "name": "newonly",
+      "ok": true,
+      "exit": 0,
+      "result": "ROLLED_BACK",
+      "failed": "bf7a695",
+      "head": "a3fd441",
+      "web": "3.5.32"
+    },
+    {
+      "name": "always",
+      "ok": true,
+      "exit": 1,
+      "result": "FAIL",
+      "failed": "aab8b6e",
+      "head": "a3fd441",
+      "web": "3.5.32"
+    },
+    {
+      "name": "timeout",
+      "ok": true,
+      "exit": 1,
+      "result": "FAIL",
+      "failed": "fb2f60c",
+      "head": "a410087",
+      "web": "3.4.62"
+    }
+  ],
+  "online": {
+    "version": "3.5.58",
+    "healthVersion": "3.5.58",
+    "home": 200
+  },
+  "deployHistory": {
+    "dataRows": 910,
+    "OK": 121,
+    "SKIP": 789,
+    "FAIL": 0,
+    "TIMEOUT": 0,
+    "ROLLED_BACK": 0,
+    "latest": "2026-12-07 19:33:04 UTC 3.5.58 SKIPPED 3 SKIP"
+  },
+  "lastRealRollback": {
+    "at": "2026-11-29 07:51:05 UTC",
+    "from": "a4de358",
+    "to": "664fb4e",
+    "reason": "index.html 账号开关 meta 数量异常（找到 2 处，应为 1 处），健康检查失败",
+    "nextSuccess": "2026-11-29 08:03:05 UTC 8ba7706 v3.4.74",
+    "stamp": "/var/lib/sakura-deploy/alert-rollback-a4de358"
+  }
+}
