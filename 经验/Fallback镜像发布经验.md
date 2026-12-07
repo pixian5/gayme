@@ -39,3 +39,13 @@
 - 真实 409 的 SW 302 证据必须在冷却前已有“已接管 SW”的浏览器 profile；冷启动首访没有 SW，只会看到平台 409。没有这样的 profile 就明确写“本次未完成，待下一次冷却”，不能用本地 409 模拟冒充线上证据。
 - 恢复后若要为下一次冷却留证：用持久化 Chromium profile 打开主站，等 `navigator.serviceWorker.controller === true`，记录 `sakura-v<版本>` 缓存后再关闭；不要每次都用全新无痕窗口。
 - 复测顺序固定为：本地静态/单元回归 → 本地 409/硬断模拟 → 主站版本与健康 → fallback `5/5` 与开局 → 真实线上 409。真实 409 放最后，因为它依赖冷却窗口与既有 SW profile，不能为了它阻塞前三项。
+
+## 备用站实跑（2026-12-07）
+
+- 线上 fallback 可直接用 `PLAY_BASE_URL=https://pixian5.github.io/gayme/fallback/` 复用主站脚本跑普通分支，不必另写一套；`Saves`、`__game` 与剧情链在子路径下都正常。
+- 登录/账号/云存档不是 fallback 的必测前提：本轮只验证本地存档；账号 API 在静态镜像不可用，不要因账号不可达判 fallback 失败。
+- SW 接管不要只看首访：首访后第 1 次刷新可能已写入 `sakura-v3.5.40` 缓存但 `navigator.serviceWorker.controller === false`，第 2 次刷新才变 `true`。测试要循环到 `controller=true` 或明确记录“第 N 次刷新才接管”，不能把首个 `false` 写成“SW 未生效”。
+- `page.on('requestfailed')` 在刷新/导航时会把 `story.bundle.js`、字体、BGM 记成 `ERR_ABORTED`；这不是 404，也不等于资源缺失。判定资源缺失看 HTTP 状态与 `verify-fallback.sh`，不要把导航中断计入失败。
+- `window.__game.saveToSlot(slot)` 依赖存档面板已渲染；面板未打开时直接调用会在 `renderSaveSlots` 里空引用。测试写档用 `Saves.save(slot, window.__game.snapshot())`，或先打开存档面板再点槽位；这是调试接口的调用前提，不是玩家路径 bug。
+- 存读档最小闭环：在 `prologue_2` 写槽位 0 → 刷新（标题态、`inGame=false`）→ `Saves.load(0).nodeId` 仍为 `prologue_2` → `loadFromSlot(0)` 回到同节点。只证明单槽往返，不要写成 9 槽/自动存档/云存档已覆盖。
+- fallback 的 `manifest.webmanifest`、图标在 GitHub Pages 子路径下用相对地址；偶发 `ERR_ABORTED`/SSL 断点先重试，不要用一次失败判资源缺失。

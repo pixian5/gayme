@@ -1,0 +1,64 @@
+{
+  "base": "https://pixian5.github.io/gayme/fallback/",
+  "sw": {
+    "load": 2,
+    "controller": true,
+    "caches": [
+      "sakura-v3.5.40"
+    ]
+  },
+  "swStates": [
+    {
+      "load": 1,
+      "controller": false,
+      "caches": [
+        "sakura-v3.5.40"
+      ]
+    },
+    {
+      "load": 2,
+      "controller": true,
+      "caches": [
+        "sakura-v3.5.40"
+      ]
+    }
+  ],
+  "swControlPass": true,
+  "before": {
+    "node": "prologue_2",
+    "inGame": true,
+    "body": "💾 | ⚙️ | 🏠 | ▶▶ | ⏩ | ☰ | 第 1 日 · 上午 | 诗雨 | ♡♡♡♡♡ | 夏织 | ♡♡♡♡♡ | 苏念 | ♡♡♡♡♡ | 我，沈屿。两周前父 | ▼"
+  },
+  "slot": {
+    "nodeId": "prologue_2",
+    "sceneLabel": "樱花大道",
+    "playCount": 0
+  },
+  "afterReload": {
+    "inGame": false,
+    "node": null,
+    "slot": "prologue_2"
+  },
+  "afterLoad": {
+    "inGame": true,
+    "node": "prologue_2",
+    "body": "💾 | ⚙️ | 🏠 | ▶▶ | ⏩ | ☰ | 第 1 日 · 上午 | 诗雨 | ♡♡♡♡♡ | 夏织 | ♡♡♡♡♡ | 苏念 | ♡♡♡♡♡ | 我，沈屿。两周前父亲说工作调动，母亲说随你便。 | ▼"
+  },
+  "saveLoadPass": true,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedRequests": [
+    {
+      "url": "https://pixian5.github.io/gayme/fallback/fonts/NotoSerifSC-Regular.woff2?v=3.4.96",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://pixian5.github.io/gayme/fallback/audio/bgm/bright.ogg",
+      "error": "net::ERR_ABORTED"
+    },
+    {
+      "url": "https://pixian5.github.io/gayme/fallback/audio/bgm/bright.ogg",
+      "error": "net::ERR_ABORTED"
+    }
+  ]
+}

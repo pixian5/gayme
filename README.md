@@ -14,7 +14,7 @@
   **只在此部署与测试**）
 - 历史静态镜像（已停更，仅技术存档）：
   https://xbzsb-sakura-letters.static.hf.space/index.html
-- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页，并新增 `fallback/` 冷却兜底页，v3.5.37）
+- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页；`fallback/` 已是 v3.5.40 完整游戏镜像，不再只是冷却兜底页）
 
 ## 运行方式
 
@@ -174,6 +174,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.40 备用站实跑（2026-12-07 08:47 CST）**：`FALLBACK RUN | verify 5/5 | version 3.5.40 | sw controller refresh2 | save/load pass | true_unbroken 11 | pageerror 0 | http>=400 0`。线上 `https://pixian5.github.io/gayme/fallback/` 首轮 `verify 5/5`（base 指纹 / VERSION / SW 302+409+cache / JS / 图片）；只预置三线 GOOD、不预置 `true_end`、不合成“樱花信”，`true_choice` 仅 3 个普通项，选择第一项后 11 节点到 `true_unbroken`（“未 破 环”），结局后 `true_end=false`、`afterword=false`，返回标题“樱海后日谈”未出现。备用站 SW 首访后第 1 次刷新已写 `sakura-v3.5.40` 缓存但 `controller=false`，第 2 次刷新接管；在 `prologue_2` 写槽位 0，刷新后读档回到同节点，`pageErrors=[]`、`consoleErrors=[]`。三线 GOOD 仍是夹具预置；产品源码未改，版本仍 `3.5.40`。详见 [备用站实跑](docs/20261207-0847-备用站实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0847-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0847-下一步待实现-Doubao.md)、[证据](qa-results/fallback-run-20261207/README.md)。
 
 **v3.5.40 本地构建验证（2026-12-07 08:29 CST）**：`LOCAL BUILD | version 3.5.40 | fingerprint 3.5.40-995b69b9 | tracked-diff 0 | normal true_unbroken 11 | pageerror 0 | http>=400 0`。用隔离 `git worktree` 从 `5c4d42e` 执行 `build_bundles.py` + `bump_version.py 3.5.40`，构建后对 HEAD 的 `git diff` 为空，产物与入库 v3.5.40 逐字节一致；本地静态服务实跑普通分支，11 节点到 `true_unbroken`（“未 破 环”），`true_choice` 仅 3 个普通项、无“樱花信”。回归 `npm test` 87/87、`test:syntax` 1/1、`test:e2e` 7/7。三线 GOOD 仍是夹具预置；产品源码未改，版本仍 `3.5.40`。详见 [本地构建验证](docs/20261207-0829-本地构建验证-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0829-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0829-下一步待实现-Doubao.md)、[证据](qa-results/local-build-20261207/README.md)。
 
@@ -1013,7 +1015,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.40，2026-12-07 08:29 CST）**：`LOCAL BUILD | fingerprint 3.5.40-995b69b9 | tracked-diff 0 | true_unbroken 11 | pageerror 0`。隔离本地构建与入库 v3.5.40 逐字节一致，普通分支在本地到“未 破 环”；三线 GOOD 仍是夹具预置。下一步补自然三线同档 → 真结局、普通分支另外两个文案、后日谈其余选项/retry、fallback。详见 [本地构建验证](docs/20261207-0829-本地构建验证-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0829-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0829-下一步待实现-Doubao.md)、[证据](qa-results/local-build-20261207/README.md)。
+**当前状态（v3.5.40，2026-12-07 08:47 CST）**：`FALLBACK RUN | verify 5/5 | version 3.5.40 | sw controller refresh2 | save/load pass | true_unbroken 11 | pageerror 0`。线上备用站已从只做冒烟提升到普通分支 + 槽位 0 存读档实跑；三线 GOOD 仍是夹具预置。下一步补自然三线同档 → 真结局 → 后日谈、普通分支另外两个文案、备用站 `true_end`/`afterword`/完整整局与 9 槽存读档。详见 [备用站实跑](docs/20261207-0847-备用站实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0847-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0847-下一步待实现-Doubao.md)、[证据](qa-results/fallback-run-20261207/README.md)。
+
+**上一状态（v3.5.40，2026-12-07 08:29 CST）**：`LOCAL BUILD | fingerprint 3.5.40-995b69b9 | tracked-diff 0 | true_unbroken 11 | pageerror 0`。隔离本地构建与入库 v3.5.40 逐字节一致，普通分支在本地到“未 破 环”；三线 GOOD 仍是夹具预置。下一步补自然三线同档 → 真结局、普通分支另外两个文案、后日谈其余选项/retry、fallback。详见 [本地构建验证](docs/20261207-0829-本地构建验证-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0829-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0829-下一步待实现-Doubao.md)、[证据](qa-results/local-build-20261207/README.md)。
 
 **上一状态（v3.5.40，2026-12-07 08:20 CST）**：`TRUE_UNBROKEN | id true_unbroken | type LOOP ENDING | nodes 11 | pageerror 0`。主站已从“★ 真结局 ★”入口走普通选项到“未 破 环”；三线 GOOD 是夹具预置，且普通分支不会解锁 `true_end`/后日谈。下一步补自然三线同档 → 真结局、普通分支另外两个文案、后日谈其余选项/retry 分支、本地/fallback。详见 [普通分支实跑](docs/20261207-0820-普通分支实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0820-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0820-下一步待实现-Doubao.md)、[证据](qa-results/normal-branch-20261207/README.md)。
 
