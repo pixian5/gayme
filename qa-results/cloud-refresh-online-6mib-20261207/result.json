@@ -1,0 +1,132 @@
+{
+  "ok": true,
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "version": "3.5.47",
+  "user": "r636671165",
+  "payload": {
+    "imported": true,
+    "attempts": 1,
+    "bytes": 6291456,
+    "exportBytes": 6293487,
+    "target": 6291456,
+    "slots": 9,
+    "historyEntries": 1800,
+    "saveRawBytes": 6288794,
+    "compressedLength": 19012,
+    "compressedPrefix": "ZL1:"
+  },
+  "startedAt": "2026-12-07T09:44:31.165Z",
+  "finishedAt": "2026-12-07T09:45:11.117Z",
+  "cases": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "version=3.5.47 health=200/3.5.47/ok"
+    },
+    {
+      "name": "register",
+      "ok": true,
+      "detail": "user=r636671165"
+    },
+    {
+      "name": "baseline",
+      "ok": true,
+      "detail": "rev=1 slots=9 bytes=21551"
+    },
+    {
+      "name": "payload-6mib",
+      "ok": true,
+      "detail": "cloudBytes=6291456 exportBytes=6293487 slots=9 entries=1800 attempts=1 compressed=19012"
+    },
+    {
+      "name": "pending-put-count",
+      "ok": true,
+      "detail": "PUT=1"
+    },
+    {
+      "name": "pending-get-blocked",
+      "ok": true,
+      "detail": "GET blocked=true"
+    },
+    {
+      "name": "pending-state",
+      "ok": true,
+      "detail": "rev=1 uncertain=true dirty=false"
+    },
+    {
+      "name": "pending-storage",
+      "ok": true,
+      "detail": "user=r636671165 base=1"
+    },
+    {
+      "name": "pending-local",
+      "ok": true,
+      "detail": "slots=9 histories=1800"
+    },
+    {
+      "name": "server-committed",
+      "ok": true,
+      "detail": "rev=2 bytes=6291456 committed=true"
+    },
+    {
+      "name": "server-sha",
+      "ok": true,
+      "detail": "cloud=c23bb7e8bf97… pending=c23bb7e8bf97…"
+    },
+    {
+      "name": "refresh-put-count",
+      "ok": true,
+      "detail": "PUT=1"
+    },
+    {
+      "name": "refresh-revision",
+      "ok": true,
+      "detail": "rev=2"
+    },
+    {
+      "name": "refresh-no-conflict",
+      "ok": true,
+      "detail": "conflict=false"
+    },
+    {
+      "name": "refresh-cleared",
+      "ok": true,
+      "detail": "uncertain=false dirty=false pending=null"
+    },
+    {
+      "name": "refresh-local",
+      "ok": true,
+      "detail": "slots=9 histories=1800"
+    },
+    {
+      "name": "refresh-message",
+      "ok": true,
+      "detail": "已上传到云端（断网恢复后确认）"
+    },
+    {
+      "name": "page-errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "final-cloud",
+      "ok": true,
+      "detail": "rev=2 bytes=6291456"
+    },
+    {
+      "name": "cleanup-delete",
+      "ok": true,
+      "detail": "DELETE HTTP 200"
+    },
+    {
+      "name": "cleanup-session-401",
+      "ok": true,
+      "detail": "旧会话 /api/saves HTTP 401"
+    },
+    {
+      "name": "cleanup-relogin-401",
+      "ok": true,
+      "detail": "重新登录 HTTP 401"
+    }
+  ]
+}

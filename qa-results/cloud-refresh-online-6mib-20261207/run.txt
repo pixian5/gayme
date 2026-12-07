@@ -1,0 +1,23 @@
+CASE health PASS version=3.5.47 health=200/3.5.47/ok
+CASE register PASS user=r636671165
+CASE baseline PASS rev=1 slots=9 bytes=21551
+CASE payload-6mib PASS cloudBytes=6291456 exportBytes=6293487 slots=9 entries=1800 attempts=1 compressed=19012
+CASE pending-put-count PASS PUT=1
+CASE pending-get-blocked PASS GET blocked=true
+CASE pending-state PASS rev=1 uncertain=true dirty=false
+CASE pending-storage PASS user=r636671165 base=1
+CASE pending-local PASS slots=9 histories=1800
+CASE server-committed PASS rev=2 bytes=6291456 committed=true
+CASE server-sha PASS cloud=c23bb7e8bf97… pending=c23bb7e8bf97…
+CASE refresh-put-count PASS PUT=1
+CASE refresh-revision PASS rev=2
+CASE refresh-no-conflict PASS conflict=false
+CASE refresh-cleared PASS uncertain=false dirty=false pending=null
+CASE refresh-local PASS slots=9 histories=1800
+CASE refresh-message PASS 已上传到云端（断网恢复后确认）
+CASE page-errors PASS
+CASE final-cloud PASS rev=2 bytes=6291456
+CASE cleanup-delete PASS DELETE HTTP 200
+CASE cleanup-session-401 PASS 旧会话 /api/saves HTTP 401
+CASE cleanup-relogin-401 PASS 重新登录 HTTP 401
+RESULT PASS 22/22 user=r636671165 version=3.5.47
