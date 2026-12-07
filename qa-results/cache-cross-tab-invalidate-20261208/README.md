@@ -3,7 +3,7 @@
 - 时间：2026-12-08 02:58 CST
 - 版本：`3.5.58`，构建指纹 `3.5.58-9f601cdf`
 - 环境：真实 Node 账号服务 + 临时 SQLite + Playwright Chromium 1169，390×844
-- 结论：**9/9 PASS**，`errors=[]`，临时账号 `DELETE 200`
+- 结论：**本地 9/9 PASS、线上 9/9 PASS**，`errors=[]`，临时账号均 `DELETE 200`
 
 ## 证明什么
 
@@ -19,15 +19,15 @@ v3.5.57 的包缓存只在同一标签监听 `sakura:local-changed`；A 标签�
 | cross-tab-not-dirty | B `dirtyGen 0→0`、`dirty=false` |
 | rebuild-after-invalidate | B 再传 `payloadMiss 1→2`，确实重新打包 |
 | remote-settings-updated | 云端 rev3、`textSpeed=43` |
-| cross-tab-clear-invalidate | A `Saves.clearAll()`，B `invalidations 1→6` |
+| cross-tab-clear-invalidate | A `Saves.clearAll()`，B `invalidations 1→6`（线上 1→5） |
 | cleanup-delete | 临时账号注销 200 |
 | page-errors | 0 |
 
 ## 文件
 
-- `run.mjs`：专项脚本，自带临时服务与账号清理
-- `result.json`：机器可读结果
-- `run.txt`：本次运行日志
+- `run.mjs`：专项脚本，自带临时服务与账号清理；`BASE` 可指向线上
+- `result.json` / `run.txt`：本地结果与日志
+- `online/result.json` / `online-run.txt`：2026-12-08 03:01 CST 线上主站复跑结果
 
 ## 复跑
 

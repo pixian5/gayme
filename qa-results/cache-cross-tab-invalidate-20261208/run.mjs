@@ -10,8 +10,8 @@ import { chromium } from "playwright";
 
 const ROOT = new URL("../..", import.meta.url).pathname;
 const PORT = 19410 + Math.floor(Math.random() * 40);
-const BASE = `http://127.0.0.1:${PORT}`;
-const OUT = new URL(".", import.meta.url).pathname;
+const BASE = process.env.BASE || `http://127.0.0.1:${PORT}`;
+const OUT = process.env.GAYME_OUT || new URL(".", import.meta.url).pathname;
 const USER = `ci${Date.now().toString().slice(-8)}`;
 const PASSWORD = "Passw0rd!";
 const cases = [];
@@ -68,13 +68,15 @@ async function cloudSetting(p) {
 
 async function main() {
   await mkdir(OUT, { recursive: true });
-  tmpDir = await mkdtemp(join(tmpdir(), "gayme-cache-inv-"));
-  server = spawn(process.execPath, ["server/index.mjs"], {
-    cwd: ROOT,
-    env: { ...process.env, GAYME_ACCOUNT_PORT: String(PORT), GAYME_DB_PATH: join(tmpDir, "qa.db"), GAYME_LOG_LEVEL: "warn" },
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  server.stderr.on("data", (c) => { const t = String(c || "").trim(); if (t) console.error("[server]", t); });
+  if (!process.env.BASE) {
+    tmpDir = await mkdtemp(join(tmpdir(), "gayme-cache-inv-"));
+    server = spawn(process.execPath, ["server/index.mjs"], {
+      cwd: ROOT,
+      env: { ...process.env, GAYME_ACCOUNT_PORT: String(PORT), GAYME_DB_PATH: join(tmpDir, "qa.db"), GAYME_LOG_LEVEL: "warn" },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    server.stderr.on("data", (c) => { const t = String(c || "").trim(); if (t) console.error("[server]", t); });
+  }
   await waitHealth();
 
   browser = await chromium.launch({
