@@ -1,0 +1,6 @@
+/ n=12 status=200 p50=0.5ms p95=0.6ms min=0.5ms max=2.1ms bytes=6158
+/VERSION n=12 status=200 p50=0.2ms p95=0.2ms min=0.1ms max=0.2ms bytes=7
+/api/health n=12 status=200 p50=0.5ms p95=0.9ms min=0.4ms max=1.1ms bytes=106
+/js/account.js n=12 status=200 p50=1.9ms p95=2.0ms min=1.8ms max=2.0ms bytes=32874
+/js/engine.bundle.js n=12 status=200 p50=1.9ms p95=1.9ms min=1.8ms max=1.9ms bytes=35455
+/assets/cg/cg_festival-800.webp n=12 status=200 p50=0.2ms p95=0.2ms min=0.1ms max=0.3ms bytes=83730

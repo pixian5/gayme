@@ -1,0 +1,12 @@
+ONLINE LATENCY | dns 29.8ms | tcp 0.2ms | tls 188.1ms | ttfb 200.8ms | total 453.5ms | local 0.4ms | bottleneck public-tls+ttfb
+SAMPLES | public=5x3 local=5x3 | totals by item (ms):
+  local/api-health        1.1
+  local/css               0.5
+  local/index             0.3
+  local/main-js           0.4
+  local/version           1.3
+  public/api-health     419.5
+  public/css            501.4
+  public/index          504.0
+  public/main-js        410.0
+  public/version        447.2

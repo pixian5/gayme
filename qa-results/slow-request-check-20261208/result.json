@@ -1,0 +1,214 @@
+{
+  "version": "3.5.63",
+  "build": "3.5.63-15e15631",
+  "checkedAt": "2026-12-08T07:04:00+08:00",
+  "scope": "只读慢请求分层排查；不改源码、不升版本、不重启容器",
+  "result": "PASS",
+  "verdict": "NO_APP_SLOW_REQUEST",
+  "bottleneck": {
+    "primary": "北京到美西的跨太平洋 RTT + InstaBox 边缘固定开销",
+    "notCulprit": [
+      "账号接口",
+      "盒内源站静态文件",
+      "盒子唤醒",
+      "数据库查询"
+    ],
+    "numbers": {
+      "beijingToEdgeTcpSeconds": 0.205,
+      "beijingToEdgeTlsDeltaSeconds": 0.428,
+      "beijingToEdgeTtfbSecondsP50": 0.979,
+      "edgeSameRegionTlsMsP50": 189.9,
+      "edgeSameRegionTtfbMsP50": 259.8,
+      "originLocalP50Ms": 0.5,
+      "originLocalMaxMs": 2.1
+    }
+  },
+  "account24h": {
+    "rawLines": 1454,
+    "parsedRequests": 1450,
+    "status": {
+      "200": 1342,
+      "201": 59,
+      "401": 36,
+      "403": 6,
+      "413": 2,
+      "404": 2,
+      "409": 2,
+      "429": 1
+    },
+    "methods": {
+      "GET": 1158,
+      "PUT": 129,
+      "POST": 100,
+      "DELETE": 62,
+      "HEAD": 1
+    },
+    "latencyMs": {
+      "p50": 1.0,
+      "p95": 47.0,
+      "p99": 81.5,
+      "max": 313,
+      "mean": 7.48
+    },
+    "thresholds": {
+      "gte500": 0,
+      "gte100": 11,
+      "gte50": 55,
+      "gte10": 248
+    },
+    "slowest": [
+      {"time": "2026-12-07T09:43:12.302Z", "request": "PUT /api/saves", "status": 200, "ms": 313},
+      {"time": "2026-12-07T09:32:02.822Z", "request": "POST /api/auth/register", "status": 201, "ms": 176},
+      {"time": "2026-12-07T16:37:34.669Z", "request": "PUT /api/saves", "status": 200, "ms": 152},
+      {"time": "2026-12-07T16:10:34.907Z", "request": "PUT /api/saves", "status": 200, "ms": 150},
+      {"time": "2026-12-07T16:11:55.763Z", "request": "PUT /api/saves", "status": 200, "ms": 140},
+      {"time": "2026-12-07T06:00:55.634Z", "request": "PUT /api/saves", "status": 200, "ms": 139},
+      {"time": "2026-12-07T16:10:28.094Z", "request": "PUT /api/saves", "status": 200, "ms": 134},
+      {"time": "2026-12-07T21:57:30.935Z", "request": "POST /api/auth/login", "status": 401, "ms": 130},
+      {"time": "2026-12-07T06:00:40.115Z", "request": "PUT /api/saves", "status": 200, "ms": 117},
+      {"time": "2026-12-07T16:37:41.211Z", "request": "PUT /api/saves", "status": 200, "ms": 103}
+    ],
+    "saveEndpoint": {"count": 129, "p50": 3, "p95": 117, "max": 313}
+  },
+  "boxLocal": {
+    "runsPerPath": 12,
+    "paths": {
+      "/": {"p50": 0.5, "p95": 0.6, "max": 2.1, "bytes": 6158},
+      "/VERSION": {"p50": 0.2, "p95": 0.2, "max": 0.2, "bytes": 7},
+      "/api/health": {"p50": 0.5, "p95": 0.9, "max": 1.1, "bytes": 106},
+      "/js/account.js": {"p50": 1.9, "p95": 2.0, "max": 2.0, "bytes": 32874},
+      "/js/engine.bundle.js": {"p50": 1.9, "p95": 1.9, "max": 1.9, "bytes": 35455},
+      "/assets/cg/cg_festival-800.webp": {"p50": 0.2, "p95": 0.2, "max": 0.3, "bytes": 83730}
+    }
+  },
+  "boxEdge": {
+    "onlineLatency": {
+      "dnsMs": 29.8,
+      "tcpMs": 0.2,
+      "tlsMs": 188.1,
+      "ttfbMs": 200.8,
+      "totalMs": 453.5,
+      "localMs": 0.4,
+      "bottleneck": "public-tls+ttfb"
+    },
+    "publicTotalsMs": {
+      "apiHealth": 419.5,
+      "css": 501.4,
+      "index": 504.0,
+      "mainJs": 410.0,
+      "version": 447.2
+    },
+    "history235": {
+      "timeRange": ["2026-12-05T21:49:30Z", "2026-12-07T23:00:03Z"],
+      "tcpP50": 0.2,
+      "tlsP50": 189.9,
+      "tlsP95": 212.2,
+      "ttfbP50": 259.8,
+      "ttfbP95": 771.4,
+      "ttfbMax": 900.2,
+      "totalP50": 508.7,
+      "totalP95": 1037.2,
+      "totalMax": 1191.8
+    },
+    "wake379": {"p50Ms": 0.61, "p95Ms": 1.6, "maxMs": 4.51}
+  },
+  "beijingDirect": {
+    "proxyNote": "默认 HTTPS_PROXY 下首页 TTFB p50 1.32s；所有结论使用 curl --noproxy '*'",
+    "runsPerPath": 10,
+    "paths": {
+      "/": {"ttfbP50": 0.979, "ttfbP95": 1.175, "totalP50": 0.981, "totalP95": 1.178, "bytes": 6158},
+      "/VERSION": {"ttfbP50": 0.986, "ttfbP95": 1.099, "totalP50": 0.986, "totalP95": 1.099, "bytes": 7},
+      "/api/health": {"ttfbP50": 1.029, "ttfbP95": 1.173, "totalP50": 1.029, "totalP95": 1.173, "bytes": 106},
+      "/js/account.js": {"ttfbP50": 1.108, "ttfbP95": 1.186, "totalP50": 1.309, "totalP95": 1.387, "bytes": 32874},
+      "/js/engine.bundle.js": {"ttfbP50": 1.110, "ttfbP95": 1.285, "totalP50": 1.268, "totalP95": 1.378, "bytes": 35455},
+      "/assets/cg/cg_festival-800.webp": {"ttfbP50": 1.107, "ttfbP95": 1.307, "totalP50": 1.550, "totalP95": 1.752, "bytes": 83730},
+      "/assets/cg/cg_festival-1600.webp": {"ttfbP50": 1.086, "ttfbP95": 1.236, "totalP50": 1.807, "totalP95": 2.040, "bytes": 241072}
+    },
+    "singleConnection": {
+      "ip": "54.244.18.208",
+      "alternateIp": "44.225.133.123",
+      "reverseDns": "ec2-*.us-west-2.compute.amazonaws.com",
+      "connectSeconds": 0.205,
+      "appconnectSeconds": 0.633,
+      "ttfbSeconds": 0.974,
+      "tls": "TLS 1.3 / TLS_AES_128_GCM_SHA256",
+      "certificate": "*.instabox.tech / Amazon RSA 2048 M04"
+    }
+  },
+  "realBoot": {
+    "runs": [
+      {"ttfb": 1199, "js": 360, "lcp": 1680},
+      {"ttfb": 1074, "js": 354, "lcp": 1548},
+      {"ttfb": 1103, "js": 354, "lcp": 1576}
+    ],
+    "fullJson": {
+      "ttfb": 1038,
+      "html": 6,
+      "js": 335,
+      "lcp": 1496,
+      "bootHidden": 1474,
+      "resourceCount": 10
+    },
+    "firstScreenResources": [
+      {"name": "main.bundle.js", "start": 1103.5, "duration": 334.7, "transfer": 2003},
+      {"name": "style.min.css", "start": 1108.7, "duration": 341.4, "transfer": 8916},
+      {"name": "title.bundle.js", "start": 1474.9, "duration": 397.2, "transfer": 16122},
+      {"name": "favicon.svg", "start": 1479.2, "duration": 337.2, "transfer": 694},
+      {"name": "post.bundle.js", "start": 2784.7, "duration": 664.8, "transfer": 67355},
+      {"name": "engine.bundle.js", "start": 3459.5, "duration": 527.2, "transfer": 35755},
+      {"name": "story.bundle.js", "start": 3998.2, "duration": 475.3, "transfer": 87700}
+    ]
+  },
+  "bgm": {
+    "active": {"bytes": 1960338, "ttfbSeconds": [1.063, 1.039, 1.047], "totalSeconds": [2.306, 2.424, 2.465]},
+    "bright": {"bytes": 1705684, "ttfbSeconds": [1.326, 1.205, 1.041], "totalSeconds": [2.749, 2.381, 2.254]}
+  },
+  "webRecent": {
+    "rows": 4972,
+    "timeRange": ["07/Dec/2026:12:30:25 +0000", "07/Dec/2026:23:03:27 +0000"],
+    "status": {"200": 4548, "206": 82, "304": 58, "201": 26, "401": 11, "400": 2, "409": 2, "404": 241, "429": 1, "502": 1},
+    "only502": {
+      "time": "2026-12-07T21:57:09Z",
+      "path": "GET /api/health",
+      "cause": "nginx recv() failed (104: Connection reset by peer) while reading response header from upstream",
+      "interpretation": "账号容器重启窗口，不是慢请求，不是当前 3.5.63 持续故障"
+    }
+  },
+  "configFindings": [
+    {
+      "item": "dead preconnect",
+      "location": "index.html 第 72-73 行",
+      "detail": "preconnect/dns-prefetch 指向 https://cdn.jsdelivr.net，但真实浏览器 10 个资源均未请求 jsDelivr",
+      "impact": "浪费一次无效预热，不是首屏慢主因",
+      "changed": false
+    },
+    {
+      "item": "README 与构建不一致",
+      "location": "README 顶部技术形态；index.html 第 243 行",
+      "detail": "README 称首屏 JS 走 jsDelivr 固定 commit；实际加载同源 js/main.bundle.js",
+      "impact": "文档口径不一致；不能据此推断历史版本",
+      "changed": false
+    }
+  ],
+  "artifacts": [
+    "account-24h.txt",
+    "direct.csv",
+    "raw.csv",
+    "box-local.txt",
+    "online-latency.txt",
+    "edge-ttfb.tsv",
+    "probe-history.tsv",
+    "selfcheck-history.tsv",
+    "deploy-history.tsv",
+    "wake.txt",
+    "web-summary.json",
+    "real-boot.txt",
+    "real-boot.json",
+    "bgm-direct.txt",
+    "analyze.py",
+    "analysis.txt",
+    "summary.json",
+    "README.md",
+    "result.json"
+  ]
+}

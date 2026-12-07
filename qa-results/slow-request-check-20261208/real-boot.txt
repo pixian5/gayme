@@ -1,0 +1,6 @@
+=== run 1
+REAL BOOT | ttfb 1199 | html 4 | js 360 | lcp 1680 | source edge
+=== run 2
+REAL BOOT | ttfb 1074 | html 4 | js 354 | lcp 1548 | source edge
+=== run 3
+REAL BOOT | ttfb 1103 | html 4 | js 354 | lcp 1576 | source edge

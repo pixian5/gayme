@@ -1,0 +1,766 @@
+{
+  "version": "3.5.63",
+  "build": "3.5.63-15e15631",
+  "verdict": "NO_APP_SLOW_REQUEST",
+  "bottleneckLayer": "trans-pacific-network + instabox-edge",
+  "account": {
+    "count": 1450,
+    "timeRange": [
+      "2026-12-06T23:03:03.690Z",
+      "2026-12-07T23:00:14.851Z"
+    ],
+    "status": {
+      "200": 1342,
+      "401": 36,
+      "201": 59,
+      "403": 6,
+      "413": 2,
+      "404": 2,
+      "409": 2,
+      "429": 1
+    },
+    "methods": {
+      "GET": 1158,
+      "POST": 100,
+      "PUT": 129,
+      "DELETE": 62,
+      "HEAD": 1
+    },
+    "latencyMs": {
+      "p50": 1.0,
+      "p95": 47.0,
+      "p99": 81.5,
+      "max": 313,
+      "mean": 7.5
+    },
+    "thresholds": {
+      "gte500": 0,
+      "gte100": 11,
+      "gte50": 55,
+      "gte10": 248
+    },
+    "top": [
+      {
+        "time": "2026-12-07T09:43:12.302Z",
+        "method": "PUT",
+        "path": "/api/saves",
+        "status": 200,
+        "ms": 313
+      },
+      {
+        "time": "2026-12-07T09:32:02.822Z",
+        "method": "POST",
+        "path": "/api/auth/register",
+        "status": 201,
+        "ms": 176
+      },
+      {
+        "time": "2026-12-07T16:37:34.669Z",
+        "method": "PUT",
+        "path": "/api/saves",
+        "status": 200,
+        "ms": 152
+      },
+      {
+        "time": "2026-12-07T16:10:34.907Z",
+        "method": "PUT",
+        "path": "/api/saves",
+        "status": 200,
+        "ms": 150
+      },
+      {
+        "time": "2026-12-07T16:11:55.763Z",
+        "method": "PUT",
+        "path": "/api/saves",
+        "status": 200,
+        "ms": 140
+      },
+      {
+        "time": "2026-12-07T06:00:55.634Z",
+        "method": "PUT",
+        "path": "/api/saves",
+        "status": 200,
+        "ms": 139
+      },
+      {
+        "time": "2026-12-07T16:10:28.094Z",
+        "method": "PUT",
+        "path": "/api/saves",
+        "status": 200,
+        "ms": 134
+      },
+      {
+        "time": "2026-12-07T21:57:30.935Z",
+        "method": "POST",
+        "path": "/api/auth/login",
+        "status": 401,
+        "ms": 130
+      },
+      {
+        "time": "2026-12-07T06:00:40.115Z",
+        "method": "PUT",
+        "path": "/api/saves",
+        "status": 200,
+        "ms": 117
+      },
+      {
+        "time": "2026-12-07T16:37:41.211Z",
+        "method": "PUT",
+        "path": "/api/saves",
+        "status": 200,
+        "ms": 103
+      }
+    ],
+    "endpoints": [
+      {
+        "method": "DELETE",
+        "path": "/api/account",
+        "count": 62,
+        "p50": 25.0,
+        "p95": 30.9,
+        "max": 46
+      },
+      {
+        "method": "GET",
+        "path": "/api/account",
+        "count": 1,
+        "p50": 0,
+        "p95": 0,
+        "max": 0
+      },
+      {
+        "method": "GET",
+        "path": "/api/account/sessions",
+        "count": 60,
+        "p50": 0.0,
+        "p95": 1.0,
+        "max": 1
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/config",
+        "count": 1,
+        "p50": 3,
+        "p95": 3,
+        "max": 3
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "count": 136,
+        "p50": 0.0,
+        "p95": 1.0,
+        "max": 11
+      },
+      {
+        "method": "GET",
+        "path": "/api/health",
+        "count": 810,
+        "p50": 0.0,
+        "p95": 1.0,
+        "max": 10
+      },
+      {
+        "method": "GET",
+        "path": "/api/saves",
+        "count": 119,
+        "p50": 9,
+        "p95": 11.0,
+        "max": 17
+      },
+      {
+        "method": "GET",
+        "path": "/api/saves/data",
+        "count": 31,
+        "p50": 24,
+        "p95": 37.5,
+        "max": 39
+      },
+      {
+        "method": "HEAD",
+        "path": "/api/health",
+        "count": 1,
+        "p50": 9,
+        "p95": 9,
+        "max": 9
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/login",
+        "count": 37,
+        "p50": 27,
+        "p95": 58.4,
+        "max": 130
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/logout",
+        "count": 4,
+        "p50": 2.5,
+        "p95": 3.8,
+        "max": 4
+      },
+      {
+        "method": "POST",
+        "path": "/api/auth/register",
+        "count": 59,
+        "p50": 47,
+        "p95": 79.5,
+        "max": 176
+      },
+      {
+        "method": "PUT",
+        "path": "/api/saves",
+        "count": 129,
+        "p50": 3,
+        "p95": 111.4,
+        "max": 313
+      }
+    ]
+  },
+  "beijingDirect": {
+    "count": 70,
+    "paths": [
+      {
+        "path": "/",
+        "count": 10,
+        "code": {
+          "200": 10
+        },
+        "dnsP50": 0.003,
+        "connectP50": 0.207,
+        "appconnectP50": 0.637,
+        "tlsDeltaP50": 0.429,
+        "ttfbP50": 0.979,
+        "ttfbP95": 1.163,
+        "totalP50": 0.981,
+        "totalP95": 1.166,
+        "bytes": 6158
+      },
+      {
+        "path": "/VERSION",
+        "count": 10,
+        "code": {
+          "200": 10
+        },
+        "dnsP50": 0.003,
+        "connectP50": 0.209,
+        "appconnectP50": 0.644,
+        "tlsDeltaP50": 0.435,
+        "ttfbP50": 0.986,
+        "ttfbP95": 1.077,
+        "totalP50": 0.986,
+        "totalP95": 1.077,
+        "bytes": 7
+      },
+      {
+        "path": "/api/health",
+        "count": 10,
+        "code": {
+          "200": 10
+        },
+        "dnsP50": 0.003,
+        "connectP50": 0.218,
+        "appconnectP50": 0.672,
+        "tlsDeltaP50": 0.444,
+        "ttfbP50": 1.029,
+        "ttfbP95": 1.134,
+        "totalP50": 1.029,
+        "totalP95": 1.134,
+        "bytes": 106
+      },
+      {
+        "path": "/assets/cg/cg_festival-1600.webp",
+        "count": 10,
+        "code": {
+          "200": 10
+        },
+        "dnsP50": 0.003,
+        "connectP50": 0.206,
+        "appconnectP50": 0.635,
+        "tlsDeltaP50": 0.429,
+        "ttfbP50": 1.086,
+        "ttfbP95": 1.23,
+        "totalP50": 1.807,
+        "totalP95": 2.005,
+        "bytes": 241072
+      },
+      {
+        "path": "/assets/cg/cg_festival-800.webp",
+        "count": 10,
+        "code": {
+          "200": 10
+        },
+        "dnsP50": 0.003,
+        "connectP50": 0.225,
+        "appconnectP50": 0.692,
+        "tlsDeltaP50": 0.461,
+        "ttfbP50": 1.107,
+        "ttfbP95": 1.289,
+        "totalP50": 1.55,
+        "totalP95": 1.728,
+        "bytes": 83730
+      },
+      {
+        "path": "/js/account.js",
+        "count": 10,
+        "code": {
+          "200": 10
+        },
+        "dnsP50": 0.003,
+        "connectP50": 0.22,
+        "appconnectP50": 0.676,
+        "tlsDeltaP50": 0.446,
+        "ttfbP50": 1.108,
+        "ttfbP95": 1.162,
+        "totalP50": 1.309,
+        "totalP95": 1.366,
+        "bytes": 32874
+      },
+      {
+        "path": "/js/engine.bundle.js",
+        "count": 10,
+        "code": {
+          "200": 10
+        },
+        "dnsP50": 0.003,
+        "connectP50": 0.209,
+        "appconnectP50": 0.646,
+        "tlsDeltaP50": 0.436,
+        "ttfbP50": 1.11,
+        "ttfbP95": 1.273,
+        "totalP50": 1.268,
+        "totalP95": 1.364,
+        "bytes": 35455
+      }
+    ]
+  },
+  "boxEdgeHistory": {
+    "count": 235,
+    "timeRange": [
+      "2026-12-05T21:49:30Z",
+      "2026-12-07T23:00:03Z"
+    ],
+    "dns": {
+      "p50": 30.8,
+      "p95": 68.9,
+      "max": 117.7
+    },
+    "tcp": {
+      "p50": 0.2,
+      "p95": 0.3,
+      "max": 2.0
+    },
+    "tls": {
+      "p50": 189.9,
+      "p95": 212.3,
+      "max": 245.1
+    },
+    "ttfb": {
+      "p50": 259.8,
+      "p95": 771.4,
+      "max": 900.2
+    },
+    "total": {
+      "p50": 508.7,
+      "p95": 1037.2,
+      "max": 1191.8
+    },
+    "top": [
+      {
+        "time": "2026-12-06T14:40:04Z",
+        "dns": 29.5,
+        "tcp": 0.2,
+        "tls": 245.1,
+        "ttfb": 900.2,
+        "total": 1175.2
+      },
+      {
+        "time": "2026-12-06T16:50:04Z",
+        "dns": 42.9,
+        "tcp": 0.3,
+        "tls": 213.1,
+        "ttfb": 880.1,
+        "total": 1136.6
+      },
+      {
+        "time": "2026-12-06T15:20:04Z",
+        "dns": 46.6,
+        "tcp": 0.2,
+        "tls": 242.7,
+        "ttfb": 822.8,
+        "total": 1191.8
+      },
+      {
+        "time": "2026-12-06T16:20:04Z",
+        "dns": 29.2,
+        "tcp": 0.2,
+        "tls": 216.1,
+        "ttfb": 811.0,
+        "total": 1127.3
+      },
+      {
+        "time": "2026-12-06T16:30:04Z",
+        "dns": 18.8,
+        "tcp": 1.3,
+        "tls": 212.2,
+        "ttfb": 811.0,
+        "total": 1112.7
+      },
+      {
+        "time": "2026-12-06T14:50:03Z",
+        "dns": 68.9,
+        "tcp": 0.2,
+        "tls": 215.2,
+        "ttfb": 810.6,
+        "total": 1165.1
+      },
+      {
+        "time": "2026-12-06T16:00:04Z",
+        "dns": 100.5,
+        "tcp": 0.2,
+        "tls": 240.8,
+        "ttfb": 796.7,
+        "total": 1138.3
+      },
+      {
+        "time": "2026-12-07T10:20:03Z",
+        "dns": 59.9,
+        "tcp": 0.4,
+        "tls": 191.2,
+        "ttfb": 788.4,
+        "total": 1040.0
+      },
+      {
+        "time": "2026-12-07T22:20:03Z",
+        "dns": 56.9,
+        "tcp": 0.2,
+        "tls": 198.6,
+        "ttfb": 781.3,
+        "total": 1037.1
+      },
+      {
+        "time": "2026-12-06T09:50:03Z",
+        "dns": 56.3,
+        "tcp": 0.3,
+        "tls": 188.4,
+        "ttfb": 773.4,
+        "total": 1018.5
+      },
+      {
+        "time": "2026-12-06T12:50:04Z",
+        "dns": 40.5,
+        "tcp": 0.2,
+        "tls": 184.6,
+        "ttfb": 772.4,
+        "total": 997.8
+      },
+      {
+        "time": "2026-12-06T10:20:03Z",
+        "dns": 40.9,
+        "tcp": 0.2,
+        "tls": 185.6,
+        "ttfb": 772.2,
+        "total": 999.1
+      },
+      {
+        "time": "2026-12-06T04:30:03Z",
+        "dns": 59.7,
+        "tcp": 0.2,
+        "tls": 186.0,
+        "ttfb": 771.0,
+        "total": 1017.0
+      },
+      {
+        "time": "2026-12-06T05:50:04Z",
+        "dns": 24.1,
+        "tcp": 0.2,
+        "tls": 189.9,
+        "ttfb": 728.0,
+        "total": 1003.5
+      },
+      {
+        "time": "2026-12-07T13:50:04Z",
+        "dns": 41.4,
+        "tcp": 2.0,
+        "tls": 204.7,
+        "ttfb": 722.7,
+        "total": 1036.1
+      }
+    ]
+  },
+  "boxProbe": {
+    "count": 146,
+    "p50": 435.2,
+    "p95": 492.3,
+    "max": 524.5,
+    "results": {
+      "PROBE OK": 146
+    },
+    "last": [
+      {
+        "time": "2026-12-07 21:45:12",
+        "ttfb": 425.8,
+        "result": "PROBE OK"
+      },
+      {
+        "time": "2026-12-07 21:57:13",
+        "ttfb": 456.8,
+        "result": "PROBE OK"
+      },
+      {
+        "time": "2026-12-07 22:00:10",
+        "ttfb": 415.3,
+        "result": "PROBE OK"
+      },
+      {
+        "time": "2026-12-07 22:38:46",
+        "ttfb": 428.2,
+        "result": "PROBE OK"
+      },
+      {
+        "time": "2026-12-07 22:45:08",
+        "ttfb": 437.3,
+        "result": "PROBE OK"
+      }
+    ]
+  },
+  "boxWake": {
+    "count": 379,
+    "p50ms": 0.61,
+    "p95ms": 1.6,
+    "maxms": 4.51
+  },
+  "webRecent": {
+    "accessRows": 4972,
+    "timeRange": [
+      "07/Dec/2026:12:30:25 +0000",
+      "07/Dec/2026:23:03:27 +0000"
+    ],
+    "status": {
+      "200": 4548,
+      "304": 58,
+      "400": 2,
+      "206": 82,
+      "201": 26,
+      "401": 11,
+      "404": 241,
+      "409": 2,
+      "502": 1,
+      "429": 1
+    },
+    "topPaths": [
+      {
+        "method": "GET",
+        "path": "/",
+        "count": 1065
+      },
+      {
+        "method": "GET",
+        "path": "/VERSION",
+        "count": 544
+      },
+      {
+        "method": "GET",
+        "path": "/api/health",
+        "count": 378
+      },
+      {
+        "method": "GET",
+        "path": "/?once=1",
+        "count": 340
+      },
+      {
+        "method": "GET",
+        "path": "/sw.js",
+        "count": 97
+      },
+      {
+        "method": "GET",
+        "path": "/audio/bgm/bright.ogg",
+        "count": 83
+      },
+      {
+        "method": "PUT",
+        "path": "/api/saves",
+        "count": 67
+      },
+      {
+        "method": "GET",
+        "path": "/index.html",
+        "count": 65
+      },
+      {
+        "method": "GET",
+        "path": "/api/auth/me",
+        "count": 63
+      },
+      {
+        "method": "GET",
+        "path": "/api/saves",
+        "count": 59
+      },
+      {
+        "method": "GET",
+        "path": "/js/account.js",
+        "count": 40
+      },
+      {
+        "method": "GET",
+        "path": "/js/engine.bundle.js",
+        "count": 40
+      }
+    ],
+    "largest": [
+      {
+        "time": "07/Dec/2026:12:35:34 +0000",
+        "method": "GET",
+        "path": "/audio/bgm/active.ogg",
+        "status": 200,
+        "bytes": 1960338
+      },
+      {
+        "time": "07/Dec/2026:12:38:32 +0000",
+        "method": "GET",
+        "path": "/audio/bgm/active.ogg",
+        "status": 200,
+        "bytes": 1960338
+      },
+      {
+        "time": "07/Dec/2026:12:40:15 +0000",
+        "method": "GET",
+        "path": "/audio/bgm/active.ogg",
+        "status": 200,
+        "bytes": 1960338
+      },
+      {
+        "time": "07/Dec/2026:12:42:29 +0000",
+        "method": "GET",
+        "path": "/audio/bgm/active.ogg",
+        "status": 200,
+        "bytes": 1960338
+      },
+      {
+        "time": "07/Dec/2026:12:44:32 +0000",
+        "method": "GET",
+        "path": "/audio/bgm/active.ogg",
+        "status": 200,
+        "bytes": 1960338
+      },
+      {
+        "time": "07/Dec/2026:12:46:55 +0000",
+        "method": "GET",
+        "path": "/audio/bgm/active.ogg",
+        "status": 200,
+        "bytes": 1960338
+      },
+      {
+        "time": "07/Dec/2026:12:47:22 +0000",
+        "method": "GET",
+        "path": "/audio/bgm/active.ogg",
+        "status": 200,
+        "bytes": 1960338
+      },
+      {
+        "time": "07/Dec/2026:13:13:04 +0000",
+        "method": "GET",
+        "path": "/audio/bgm/active.ogg",
+        "status": 200,
+        "bytes": 1960338
+      },
+      {
+        "time": "07/Dec/2026:13:14:52 +0000",
+        "method": "GET",
+        "path": "/audio/bgm/active.ogg",
+        "status": 200,
+        "bytes": 1960338
+      },
+      {
+        "time": "07/Dec/2026:14:29:05 +0000",
+        "method": "GET",
+        "path": "/audio/bgm/active.ogg",
+        "status": 200,
+        "bytes": 1960338
+      }
+    ],
+    "serverErrors": [
+      {
+        "time": "07/Dec/2026:21:57:09 +0000",
+        "method": "GET",
+        "path": "/api/health",
+        "status": 502,
+        "bytes": 150
+      }
+    ]
+  },
+  "realBoot": {
+    "ttfb": 1037.5,
+    "html": 5.5,
+    "js": 334.7,
+    "lcp": 1496,
+    "bootHidden": 1473.7,
+    "resourceCount": 10,
+    "resources": [
+      {
+        "name": "main.bundle.js?v=3.5.63-15e15631",
+        "start": 1103.5,
+        "duration": 334.7,
+        "transfer": 2003
+      },
+      {
+        "name": "style.min.css?v=3.5.63-15e15631",
+        "start": 1108.7,
+        "duration": 341.4,
+        "transfer": 8916
+      },
+      {
+        "name": "title.bundle.js?v=3.5.63-15e15631",
+        "start": 1474.9,
+        "duration": 397.2,
+        "transfer": 16122
+      },
+      {
+        "name": "favicon.svg",
+        "start": 1479.2,
+        "duration": 337.2,
+        "transfer": 694
+      },
+      {
+        "name": "post.bundle.js?v=3.5.63-15e15631",
+        "start": 2784.7,
+        "duration": 664.8,
+        "transfer": 67355
+      },
+      {
+        "name": "engine.bundle.js?v=3.5.63-15e15631",
+        "start": 3459.5,
+        "duration": 527.2,
+        "transfer": 35755
+      },
+      {
+        "name": "about-route.js?v=3.5.63",
+        "start": 3461.1,
+        "duration": 334.6,
+        "transfer": 4073
+      },
+      {
+        "name": "fonts-core.css?v=3.5.63",
+        "start": 3461.9,
+        "duration": 339.8,
+        "transfer": 1242
+      },
+      {
+        "name": "NotoSerifSC-Regular.woff2?v=3.4.96",
+        "start": 3810.4,
+        "duration": 425.1,
+        "transfer": 55784
+      },
+      {
+        "name": "story.bundle.js?v=3.5.63",
+        "start": 3998.2,
+        "duration": 475.3,
+        "transfer": 87700
+      }
+    ]
+  }
+}

@@ -1,0 +1,162 @@
+{
+  "accessRows": 4972,
+  "timeRange": [
+    "07/Dec/2026:12:30:25 +0000",
+    "07/Dec/2026:23:03:27 +0000"
+  ],
+  "status": {
+    "200": 4548,
+    "304": 58,
+    "400": 2,
+    "206": 82,
+    "201": 26,
+    "401": 11,
+    "404": 241,
+    "409": 2,
+    "502": 1,
+    "429": 1
+  },
+  "topPaths": [
+    {
+      "method": "GET",
+      "path": "/",
+      "count": 1065
+    },
+    {
+      "method": "GET",
+      "path": "/VERSION",
+      "count": 544
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "count": 378
+    },
+    {
+      "method": "GET",
+      "path": "/?once=1",
+      "count": 340
+    },
+    {
+      "method": "GET",
+      "path": "/sw.js",
+      "count": 97
+    },
+    {
+      "method": "GET",
+      "path": "/audio/bgm/bright.ogg",
+      "count": 83
+    },
+    {
+      "method": "PUT",
+      "path": "/api/saves",
+      "count": 67
+    },
+    {
+      "method": "GET",
+      "path": "/index.html",
+      "count": 65
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/me",
+      "count": 63
+    },
+    {
+      "method": "GET",
+      "path": "/api/saves",
+      "count": 59
+    },
+    {
+      "method": "GET",
+      "path": "/js/account.js",
+      "count": 40
+    },
+    {
+      "method": "GET",
+      "path": "/js/engine.bundle.js",
+      "count": 40
+    }
+  ],
+  "largest": [
+    {
+      "time": "07/Dec/2026:12:35:34 +0000",
+      "method": "GET",
+      "path": "/audio/bgm/active.ogg",
+      "status": 200,
+      "bytes": 1960338
+    },
+    {
+      "time": "07/Dec/2026:12:38:32 +0000",
+      "method": "GET",
+      "path": "/audio/bgm/active.ogg",
+      "status": 200,
+      "bytes": 1960338
+    },
+    {
+      "time": "07/Dec/2026:12:40:15 +0000",
+      "method": "GET",
+      "path": "/audio/bgm/active.ogg",
+      "status": 200,
+      "bytes": 1960338
+    },
+    {
+      "time": "07/Dec/2026:12:42:29 +0000",
+      "method": "GET",
+      "path": "/audio/bgm/active.ogg",
+      "status": 200,
+      "bytes": 1960338
+    },
+    {
+      "time": "07/Dec/2026:12:44:32 +0000",
+      "method": "GET",
+      "path": "/audio/bgm/active.ogg",
+      "status": 200,
+      "bytes": 1960338
+    },
+    {
+      "time": "07/Dec/2026:12:46:55 +0000",
+      "method": "GET",
+      "path": "/audio/bgm/active.ogg",
+      "status": 200,
+      "bytes": 1960338
+    },
+    {
+      "time": "07/Dec/2026:12:47:22 +0000",
+      "method": "GET",
+      "path": "/audio/bgm/active.ogg",
+      "status": 200,
+      "bytes": 1960338
+    },
+    {
+      "time": "07/Dec/2026:13:13:04 +0000",
+      "method": "GET",
+      "path": "/audio/bgm/active.ogg",
+      "status": 200,
+      "bytes": 1960338
+    },
+    {
+      "time": "07/Dec/2026:13:14:52 +0000",
+      "method": "GET",
+      "path": "/audio/bgm/active.ogg",
+      "status": 200,
+      "bytes": 1960338
+    },
+    {
+      "time": "07/Dec/2026:14:29:05 +0000",
+      "method": "GET",
+      "path": "/audio/bgm/active.ogg",
+      "status": 200,
+      "bytes": 1960338
+    }
+  ],
+  "serverErrors": [
+    {
+      "time": "07/Dec/2026:21:57:09 +0000",
+      "method": "GET",
+      "path": "/api/health",
+      "status": 502,
+      "bytes": 150
+    }
+  ]
+}

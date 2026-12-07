@@ -1,0 +1,11 @@
+SLOW REQUEST SUMMARY | v3.5.63
+account | n=1450 | p50=1.0ms | p95=47.0ms | p99=81.5ms | max=313ms | gte500=0
+account status | 200=1342 201=59 401=36 403=6 404=2 409=2 413=2 429=1
+account slowest | 2026-12-07T09:43:12.302Z PUT /api/saves 200 313ms
+beijing direct | / ttfb=0.979s total=0.981s | /VERSION ttfb=0.986s total=0.986s | /api/health ttfb=1.029s total=1.029s | /assets/cg/cg_festival-1600.webp ttfb=1.086s total=1.807s | /assets/cg/cg_festival-800.webp ttfb=1.107s total=1.55s | /js/account.js ttfb=1.108s total=1.309s | /js/engine.bundle.js ttfb=1.11s total=1.268s
+box edge | n=235 | tcp=0.2ms | tls=189.9ms | ttfb p50=259.8ms p95=771.4ms max=900.2ms | total p50=508.7ms p95=1037.2ms
+box probe | n=146 | ttfb p50=435.2ms p95=492.3ms max=524.5ms | {'PROBE OK': 146}
+box wake | n=379 | p50=0.61ms p95=1.6ms max=4.51ms
+web recent | n=4972 | status={'200': 4548, '304': 58, '400': 2, '206': 82, '201': 26, '401': 11, '404': 241, '409': 2, '502': 1, '429': 1}
+real boot | ttfb=1037.5ms js=334.7ms lcp=1496ms bootHidden=1473.7ms resources=10
+real boot resources | main.bundle.js?v=3.5.63-15e15631 start=1103.5 dur=334.7 | style.min.css?v=3.5.63-15e15631 start=1108.7 dur=341.4 | title.bundle.js?v=3.5.63-15e15631 start=1474.9 dur=397.2 | favicon.svg start=1479.2 dur=337.2 | post.bundle.js?v=3.5.63-15e15631 start=2784.7 dur=664.8 | engine.bundle.js?v=3.5.63-15e15631 start=3459.5 dur=527.2 | about-route.js?v=3.5.63 start=3461.1 dur=334.6 | fonts-core.css?v=3.5.63 start=3461.9 dur=339.8 | NotoSerifSC-Regular.woff2?v=3.4.96 start=3810.4 dur=425.1 | story.bundle.js?v=3.5.63 start=3998.2 dur=475.3

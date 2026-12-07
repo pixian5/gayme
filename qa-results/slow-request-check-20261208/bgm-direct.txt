@@ -1,0 +1,8 @@
+=== /audio/bgm/active.ogg
+code=200 ttfb=1.062967s total=2.305962s bytes=1960338
+code=200 ttfb=1.039275s total=2.424117s bytes=1960338
+code=200 ttfb=1.046775s total=2.465159s bytes=1960338
+=== /audio/bgm/bright.ogg
+code=200 ttfb=1.326032s total=2.748567s bytes=1705684
+code=200 ttfb=1.204720s total=2.380792s bytes=1705684
+code=200 ttfb=1.040927s total=2.254039s bytes=1705684

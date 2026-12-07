@@ -3,7 +3,9 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.61**（内部技术测试版；reset 失败负例并入默认全量主流程：情形 25 验证坏 HEAD、`failed.sha`、兜底页与同一失败提交跳过自愈；只改测试，无玩法改动；`test-auto-rollback` 4/4、部署流程测试 254 条全过、`npm test` 91/91、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.61-cad02197`；05:15 CST 已部署，线上 `/VERSION=3.5.61`）
+- 当前版本：**v3.5.63**（内部技术测试版；前端按 429 `Retry-After` 退避：标准头优先、JSON 兜底，按登录/注册/找回/账号/上传分作用域倒计时与禁用；e2e 2/2，`npm test` 91/91、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.63-15e15631`；06:38 CST 已部署，线上 `/VERSION=3.5.63`）
+- 上一版本 v3.5.62（429 响应补标准 `Retry-After`，与 JSON `retryAfter` 同值；05:57 CST 已部署）
+- 上一版本 v3.5.61（reset 失败负例并入默认全量主流程：情形 25 验证坏 HEAD、`failed.sha`、兜底页与同一失败提交跳过自愈；只改测试，无玩法改动；`test-auto-rollback` 4/4、部署流程测试 254 条全过、`npm test` 91/91、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.61-cad02197`；05:15 CST 已部署，线上 `/VERSION=3.5.61`）
 - 上一版本 v3.5.60（自动回滚 `git reset --hard PREV` 失败负例快跑 4/4，部署流程 242 条；已部署）
 - 上一版本 v3.5.59（部署兜底页：自动回滚也失败时切到自包含静态页，提供 GitHub Pages 完整镜像与重试主站入口；只改部署脚本；04:27 CST 已部署）
 - 上一版本 v3.5.58（跨标签缓存失效补全：其它标签写设置/图鉴/旗标等云端记录键或清空本机时，本标签也失效 payload/指纹缓存，只失效、不标脏；专项 9/9 PASS，03:00 CST 已部署 InstaBox）
@@ -12,7 +14,7 @@
 - 上一版本 v3.5.50（内部技术测试版；跨标签上传锁：Web Locks 账号级互斥 + localStorage 租约锁降级；两个标签同时上传 `PUT=1 / maxActive=1 / skipped=1`；19:15 CST 已部署，线上真实临时账号两路径各 1/1）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
-  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
+  仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 当前为同源 `js/main.bundle.js`（v3.4.85 曾评估/使用 jsDelivr，当前构建未启用；真实浏览器 10 个首屏资源无 jsDelivr 请求），完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
 - 存档方式：localStorage（schema v3，9 个槽位，槽位 1 为快存槽；快捷键 S 快存）；可选整包云同步
 - 自动进度：推进剧情即自动记录最后位置（防刷新 / 关页丢失），标题页「继续游戏」一键恢复
 - 线上测试环境（内部测试入口；唯一部署目标 · InstaBox 盒子）：https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
@@ -1187,8 +1189,9 @@ iPhone 仍锁屏 **0/11**，Android 真机 **0/8**（无 KVM、adb offline），
 | 长时游玩 | 已结案：五画像 + 2205 节点 + 60 分钟完整挂机通过；119/108/91 分钟旁证堆恒定，不宣称 2 小时通过 |
 
 - **技术测试计划（以此为准）** → [docs/20261129-1459-技术测试计划-Doubao.md](docs/20261129-1459-技术测试计划-Doubao.md)
-- **当前进度（首选）** → [docs/20261208-0040-当前开发进度-Doubao.md](docs/20261208-0040-当前开发进度-Doubao.md)
-- **下一步待实现（首选）** → [docs/20261208-0040-下一步待实现-Doubao.md](docs/20261208-0040-下一步待实现-Doubao.md)
+- **当前进度（首选）** → [docs/20261208-0704-当前开发进度-Doubao.md](docs/20261208-0704-当前开发进度-Doubao.md)
+- **下一步待实现（首选）** → [docs/20261208-0704-下一步待实现-Doubao.md](docs/20261208-0704-下一步待实现-Doubao.md)
+- **v3.5.63 慢请求检查（本轮）** → [docs/20261208-0704-慢请求检查-v3.5.63-Doubao.md](docs/20261208-0704-慢请求检查-v3.5.63-Doubao.md)
 - **v3.4.95 字体预算/首屏 4 请求** → [docs/20261203-1257-v3.4.95-字体预算与首屏四分请求-Doubao.md](docs/20261203-1257-v3.4.95-字体预算与首屏四分请求-Doubao.md)
 - **v3.4.82 首屏按需加载/4G P95** → [docs/20261202-1809-v3.4.82-首屏按需加载与4G-P95-Doubao.md](docs/20261202-1809-v3.4.82-首屏按需加载与4G-P95-Doubao.md)
 - **v3.4.81 旧档门禁/SW 稍后/4G 后台** → [docs/20261202-1647-v3.4.81-旧档门禁与SW稍后-4G后台-Doubao.md](docs/20261202-1647-v3.4.81-旧档门禁与SW稍后-4G后台-Doubao.md)
