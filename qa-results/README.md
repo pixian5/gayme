@@ -1,8 +1,8 @@
 # QA 证据索引
 
-- 整理时间：2026-12-07 13:20 CST（此前 13:05 线上正式账号闭环；13:20 追加 v3.5.44 上传超时）
-- 范围：`qa-results/` 下 43 个目录、251 个顶层文件、612 个文件（含本索引）；`cloud-timeout-20261207/` 新增 6 个文件，记录上传超时与重试
-- 当前版本：`3.5.44`；构建指纹 `3.5.44-dd67122f`，上传超时后按 `sha256` 核对云端写入，390×844 提示首屏可见；主站 13:18 CST 自动部署，`/VERSION=3.5.44`、`/api/health version=3.5.44/database=ok`；备用站 `c07fa17`，`verify-fallback 5/5`；`test:account` 36/36、`test:cloud` 7/7、`test:cloud:multiprocess` PASS、`test:cloud:timeout` 1/1、`test:account:e2e` 1/1、`npm test` 87/87；线上临时账号闭环 5/5（`deleted=true`）
+- 整理时间：2026-12-07 13:26 CST（此前 13:20 追加 v3.5.44 上传超时；13:26 追加线上 9 槽 6 MiB 大包）
+- 范围：`qa-results/` 下 44 个目录、251 个顶层文件、621 个文件（含本索引）；`account-online-large-20261207/` 新增 9 个文件，记录线上 6 MiB 上传、6 MiB+1 拒绝、注销与 87/87 回归
+- 当前版本：`3.5.44`；构建指纹 `3.5.44-dd67122f`，上传超时后按 `sha256` 核对云端写入，390×844 提示首屏可见；主站 13:18 CST 自动部署，`/VERSION=3.5.44`、`/api/health version=3.5.44/database=ok`；备用站 `c07fa17`，`verify-fallback 5/5`；`test:account` 36/36、`test:cloud` 7/7、`test:cloud:multiprocess` PASS、`test:cloud:timeout` 1/1、`test:account:e2e` 1/1、`npm test` 87/87；线上临时账号闭环 5/5，线上 9 槽 6 MiB 大包 4/4（均 `deleted=true`）
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
@@ -11,6 +11,7 @@
 
 | 目录/文件 | 证明什么 | 结论 | 入口 |
 |---|---|---|---|
+| `account-online-large-20261207/` | v3.5.44 线上正式账号 9 槽 6 MiB 大包：注册→精确 6 MiB 上传→云端读回→6 MiB+1 拒绝→注销 | 4/4 PASS；PUT `[200,413]`；6 MiB 上传 2645ms、rev1、6291456 bytes、9 槽/1800 条；6 MiB+1 提示 `y=497-534/844` 且云端不变；注销后 401；`pageErrors/consoleErrors/httpErrors=0` | [README](account-online-large-20261207/README.md)、[result](account-online-large-20261207/result.json)、[6 MiB 截图](account-online-large-20261207/01-9slot-6mib-upload.png) |
 | `cloud-timeout-20261207/` | v3.5.44 上传超时：服务端已提交但响应丢失 → 哈希核对成功；请求未达服务端 → 未确认提示；恢复后重试 | PASS；1274ms/1258ms 两条超时；响应丢失 rev2、`conflict=false`；未确认 rev2 不动、本机 1 槽；重试 rev3；提示 `y=497-534 / 524-561`；`pageErrors/consoleErrors/httpErrors=0` | [README](cloud-timeout-20261207/README.md)、[result](cloud-timeout-20261207/result.json)、[未确认截图](cloud-timeout-20261207/02-timeout-unconfirmed.png) |
 | `account-online-loop-20261207/` | v3.5.43 真实主站临时账号闭环：注册→rev1→断网失败→rev2→注销 | 5/5 PASS；提示 `y=524-561 / 视口 844`；rev 断网不前进；注销后 `/api/saves/data=401`、再登录 401；`pageErrors/consoleErrors/httpErrors=0` | [README](account-online-loop-20261207/README.md)、[result](account-online-loop-20261207/result.json)、[断网截图](account-online-loop-20261207/02-offline-upload-failed.png) |
 | `account-message-move-20261207/` | v3.5.43 账号提示位置：旧版 `y=1639.78` 首屏不可见，新版 `y=524-561 / 视口 844`；手机 e2e 断言；离线失败截图 | PASS；account e2e 1/1；弱网 4/4；截图提示紧贴云存档按钮 | [README](account-message-move-20261207/README.md)、[result](account-message-move-20261207/result.json)、[截图](account-message-move-20261207/01-offline-message-visible.png) |
@@ -43,7 +44,7 @@
 - **`true_unbroken` 已跑，但只覆盖普通分支第一个文案**：`normal-branch-20261207/` 只预置三线 GOOD、未合成“樱花信”，实跑 `true_unbroken`；另外两个普通文案未单独点击。后日谈明信片另外三组、落款/规则另外选项、triage/wall/proofread 的 retry 分支均未跑。
 - **本地构建只跑了普通分支**：`local-build-20261207/` 证明构建与入库逐字节一致、本地普通分支到 `true_unbroken`；本地后日谈/完整整局未跑，不能写成三端通过。
 - **备用站已跑普通分支与槽位 0 存读档**：`fallback-run-20261207/` 证明线上备用站 `verify 5/5`、普通分支 11 节点、SW 首访后第 2 次刷新接管、槽位 0 单次往返；备用站 `true_end`/`afterword`、完整整局、9 槽/自动存档/云存档、全部音频/CG 未覆盖。
-- **云存档已覆盖 9 槽、空槽与超大隔离库**：`cloud-save-20261207/` 的 `test:cloud` 7/7 与 `test:account` 36/36，`cloud-nine-slots-20261207/` 的 `test:cloud:slots` 1/1，`cloud-empty-slot-20261207/` 的空槽脚本 11/11，`cloud-large-save-20261207/` 的 `test:cloud:large` 1/1，`cloud-large-save-3.5.41-20261207/` 的 `test:cloud:large` 1/1（9 MiB UI 文案），均用临时 SQLite；未在线上注册账号、上传或删除真实云存档。线上真实“注册→上传 9 槽/空槽/超大存档→第二设备恢复→注销”闭环、真实 9 槽 localStorage 容量、30 秒上传超时、自动同步弱网退避、9 槽/6 MiB 弱网、并发删除/冲突仍未覆盖；本地单槽弱网/断网/重试见 `cloud-weaknet-20261207/`。空槽的“全手动槽空且无自动进度”UI 确认、损坏导入也未覆盖；并发此前只证明单 Node 进程；`cloud-multiprocess-20261207/` 已补双进程共享 SQLite 的原子性回归，但生产仍是单 Node 进程，多容器/NFS 等不推荐部署形态未验证。
+- **云存档已覆盖 9 槽、空槽、超大隔离库与线上大包**：`cloud-save-20261207/` 的 `test:cloud` 7/7 与 `test:account` 36/36，`cloud-nine-slots-20261207/` 的 `test:cloud:slots` 1/1，`cloud-empty-slot-20261207/` 的空槽脚本 11/11，`cloud-large-save-20261207/` 与 `cloud-large-save-3.5.41-20261207/` 的 `test:cloud:large` 各 1/1（均用临时 SQLite）；线上真实账号已覆盖单槽断网/重试（`account-online-loop-20261207/` 5/5）与 9 槽 6 MiB 上传/6 MiB+1 拒绝/注销（`account-online-large-20261207/` 4/4）。仍未覆盖：第二设备恢复 6 MiB、真实 9 槽 localStorage 容量、6 MiB 上传超时/长断网、自动同步弱网退避、9 槽/6 MiB 弱网、并发删除/冲突。本地单槽弱网/断网/重试见 `cloud-weaknet-20261207/`；空槽的“全手动槽空且无自动进度”UI 确认、损坏导入也未覆盖；并发此前只证明单 Node 进程，`cloud-multiprocess-20261207/` 已补双进程共享 SQLite 的原子性回归，但生产仍是单 Node 进程，多容器/NFS 等不推荐部署形态未验证。
 - **备用站 3.5.41 只做冒烟**：`fallback-3.5.41-20261207/` 证明发布面、本地/线上开局到第二句、`account.js` 文案；未跑完整整局、真结局/后日谈、9 槽/自动存档/云存档、全部音频/CG。
 - **主站多结局/后日谈与 fallback 整局**：本轮主站只跑 `lazy` 与 `careful` 到 `shiyu_good`；`true_end` 与 `afterword` 已由夹具跑到，但完整学姐线结局、fallback 完整整局、9 槽存读档与全部音频/CG 仍未单独覆盖。
 
@@ -51,6 +52,7 @@
 
 | 目录 | 类别 | 内容/结论 | 状态 |
 |---|---|---|---|
+| `account-online-large-20261207/` | 线上大包 | 真实临时账号上传 9 槽 6 MiB（6291456B、rev1、1800 条），6 MiB+1 PUT 413，注销 401；4/4 | CURRENT |
 | `409-proof-20261206/` | 409 真实证据（旧） | 首访 409 平台 JSON；已接管 SW 返回 503 兜底页；硬断 200 兜底页；v3.5.35 | 历史，不能代表 3.5.40 自动 302 |
 | `android-acceptance-20261202-1307-blocked/` | 移动端验收 | 模拟器被阻塞，只有 checklist/报告 | BLOCKED，不能当真机通过 |
 | `android-acceptance-dry-run-template/` | 模板 | 空模板/演练 | TEMPLATE，不作验收 |

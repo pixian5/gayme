@@ -1,0 +1,100 @@
+{
+  "version": "3.5.44",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "viewport": "390x844",
+  "user": "big21313879",
+  "registered": true,
+  "deleted": true,
+  "saveLimit": 6291456,
+  "cases": [
+    {
+      "id": "health",
+      "name": "主站健康与版本",
+      "pass": true,
+      "detail": "version=3.5.44；health.version=3.5.44；database=ok"
+    },
+    {
+      "id": "large-upload",
+      "name": "9 槽 6 MiB 上传成功",
+      "pass": true,
+      "detail": "PUT 200；耗时 2645ms；rev 1；bytes 6291456（目标 6291456）；云端 9 槽；历史 1800 条",
+      "exactStatus": 200,
+      "elapsed": 2645,
+      "meta": {
+        "status": 200,
+        "revision": 1,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "950d29c0709e4acbf2e1532d8171e77b29b8c74044b8f24d687bc737fbb9488d"
+      },
+      "cloud": {
+        "status": 200,
+        "revision": 1,
+        "slots": 9,
+        "histories": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "totalHistory": 1800
+      },
+      "exact": {
+        "bytes": 6291456,
+        "slots": 9,
+        "historyEntries": 1800
+      }
+    },
+    {
+      "id": "over-limit",
+      "name": "6 MiB+1 被拒且云端不变",
+      "pass": true,
+      "detail": "PUT 413；包 6291457 bytes；云端仍 rev 1、6291456 bytes；提示 y=497-534/844",
+      "overStatus": 413,
+      "over": {
+        "bytes": 6291457,
+        "slots": 9,
+        "historyEntries": 1800
+      },
+      "overMeta": {
+        "status": 200,
+        "revision": 1,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "950d29c0709e4acbf2e1532d8171e77b29b8c74044b8f24d687bc737fbb9488d"
+      },
+      "overMsg": {
+        "count": 1,
+        "top": 497,
+        "bottom": 534,
+        "viewportHeight": 844,
+        "inFirstScreen": true,
+        "text": "存档超过云端大小上限，无法上传"
+      }
+    },
+    {
+      "id": "delete-account",
+      "name": "临时账号注销并清云端",
+      "pass": true,
+      "detail": "删除后 /api/saves=401；dialogs=1"
+    }
+  ],
+  "dialogs": [
+    "确定注销账号并删除云端存档？本机存档仍会保留，此操作不可撤销。"
+  ],
+  "savesPutStatuses": [
+    200,
+    413
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "passed": 4,
+  "total": 4,
+  "ok": true
+}
