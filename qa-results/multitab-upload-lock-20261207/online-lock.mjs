@@ -1,0 +1,244 @@
+/* v3.5.50 线上跨标签上传锁验收（不修改游戏源码）
+   目标：真实主站 + 真实临时账号，同一 BrowserContext 两标签同时上传；
+   分别验证 Web Locks 与禁用 navigator.locks 后的 localStorage 降级锁。 */
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+const BASE = process.env.GAYME_ONLINE_BASE || "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech";
+const OUT = "/home/user/gayme-v3470/qa-results/multitab-upload-lock-20261207";
+const username = "e2e_lock_" + Date.now().toString().slice(-9);
+const password = "Passw0rd!";
+const startedAt = new Date().toISOString();
+const errors = [];
+let browser;
+let page;
+let tabB;
+let accountDeleted = false;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitStateMessage(target, timeout = 15000) {
+  await target.waitForFunction(() => {
+    const text = window.AccountUI?.state?.message?.text || "";
+    return /已上传到云端|本机存档已是最新|另一个标签正在上传/.test(text);
+  }, null, { timeout });
+  return target.evaluate(() => window.AccountUI?.state?.message?.text || "");
+}
+
+async function clearMessage(target) {
+  await target.evaluate(() => {
+    if (!window.AccountUI) return;
+    window.AccountUI.state.message = null;
+    window.AccountUI.render();
+  });
+}
+
+async function makeDirty(target, tag) {
+  await target.evaluate((t) => {
+    const slot = Saves.getQuickSave();
+    if (!slot) throw new Error("没有快存槽，无法制造待同步");
+    slot.dialogPreview = (slot.dialogPreview || "") + " " + t;
+    Saves.quickSave(slot);
+  }, tag);
+  await target.waitForFunction(() => Boolean(window.AccountUI?.state?.dirty)
+    && localStorage.getItem("gayme_cloud_dirty") === "1", null, { timeout: 10000 });
+}
+
+async function runLockPhase(ctx, phase) {
+  await Promise.all([clearMessage(page), clearMessage(tabB)]);
+  let puts = 0;
+  let active = 0;
+  let maxActive = 0;
+  const routes = [];
+  await ctx.route("**/api/saves", async (route) => {
+    if (route.request().method() !== "PUT") return route.continue();
+    puts += 1;
+    active += 1;
+    maxActive = Math.max(maxActive, active);
+    try {
+      await sleep(700);
+      await route.continue();
+      routes.push({ phase, method: "PUT", status: "continued" });
+    } catch (err) {
+      routes.push({ phase, method: "PUT", status: "error", error: String(err && err.message || err) });
+      throw err;
+    } finally {
+      active -= 1;
+    }
+  });
+
+  await Promise.all([
+    page.click('[data-acct-action="upload"]'),
+    tabB.click('[data-acct-action="upload"]'),
+  ]);
+  const [msgA, msgB] = await Promise.all([waitStateMessage(page), waitStateMessage(tabB)]);
+  await ctx.unroute("**/api/saves");
+  assert.equal(puts, 1, `${phase}: 只允许一个 PUT`);
+  assert.equal(maxActive, 1, `${phase}: PUT 不允许同时在飞`);
+  assert.ok([msgA, msgB].some((t) => t.includes("已上传到云端")), `${phase}: 应有一个标签上传成功`);
+  assert.ok([msgA, msgB].some((t) => t.includes("本机存档已是最新")), `${phase}: 后拿到锁的标签应跳过`);
+  return { phase, puts, maxActive, msgA, msgB };
+}
+
+try {
+  const versionRes = await fetch(`${BASE}/VERSION`, { cache: "no-store" });
+  const version = (await versionRes.text()).trim();
+  const healthRes = await fetch(`${BASE}/api/health`, { cache: "no-store" });
+  const health = await healthRes.json();
+  assert.equal(version, "3.5.50", "线上 VERSION 不是 3.5.50");
+  assert.equal(health.ok, true, "线上 health.ok 不为 true");
+  assert.equal(health.version, "3.5.50", "线上 health.version 不是 3.5.50");
+  assert.equal(health.database, "ok", "线上 database 不为 ok");
+
+  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  const ctx1 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  page = await ctx1.newPage();
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  page.on("console", (m) => {
+    if (m.type() !== "error") return;
+    if (m.text().includes("Navigated away from page")) return;
+    errors.push("console: " + m.text());
+  });
+
+  await page.goto(BASE, { waitUntil: "load" });
+  await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 30000 });
+
+  // 先造一个本机存档，再注册真实临时账号并上传。
+  await page.evaluate(() => { Saves.setFlag("tutorialSeen", true); window.__game.newGame(); });
+  await page.waitForFunction(() => Boolean(window.__game?.state?.inGame), null, { timeout: 20000 });
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.__game.quickSave());
+  await page.evaluate(() => window.__game.openOverlay("config"));
+  await page.waitForSelector("#cfg-account .acct-card", { timeout: 10000 });
+  await page.click('[data-acct-action="tab-register"]');
+  await page.fill('form[data-acct-form="register"] input[name="username"]', username);
+  await page.fill('form[data-acct-form="register"] input[name="password"]', password);
+  await page.fill('form[data-acct-form="register"] input[name="confirm"]', password);
+  await page.fill('form[data-acct-form="register"] input[name="nickname"]', "线上上传锁验收");
+  await page.click('form[data-acct-form="register"] button[type="submit"]');
+
+  await page.locator(".acct-code").waitFor({ state: "visible", timeout: 15000 });
+  const recoveryCode = (await page.locator(".acct-code").innerText()).trim();
+  assert.match(recoveryCode, /^[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}$/, "找回码格式异常");
+  await page.click('[data-acct-action="finish-register"]');
+  await page.waitForSelector(".acct-block-title", { timeout: 10000 });
+  assert.match(await page.locator("#cfg-account").innerText(), /@[\w]+/, "注册后未显示账号");
+
+  // 确保自动同步关闭，避免改档后自动 PUT 抢在手动点击前。
+  if (await page.isChecked("[data-acct-auto]")) await page.click("[data-acct-auto]");
+
+  await page.click('[data-acct-action="upload"]');
+  await page.waitForFunction(() => /已上传到云端/.test(window.AccountUI?.state?.message?.text || ""), null, { timeout: 15000 });
+  const revision1 = await page.evaluate(() => window.AccountUI?.state?.cloud?.revision ?? null);
+  assert.ok(revision1 === null || revision1 >= 1, "首次上传后应有云端修订号");
+
+  // 第二标签共享 localStorage，不共享 JS 内存。
+  tabB = await ctx1.newPage();
+  tabB.on("pageerror", (e) => errors.push("tabB pageerror: " + e.message));
+  tabB.on("console", (m) => {
+    if (m.type() !== "error") return;
+    if (m.text().includes("Navigated away from page")) return;
+    errors.push("tabB console: " + m.text());
+  });
+  await tabB.goto(BASE, { waitUntil: "load" });
+  await tabB.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 30000 });
+  await tabB.evaluate(() => window.__game.openOverlay("config"));
+  await tabB.waitForSelector("#cfg-account .acct-card", { timeout: 12000 });
+  assert.equal(await tabB.evaluate(() => Boolean(window.AccountUI?.state?.dirty)), false, "第二标签初始不应待同步");
+
+  // 第一段：Web Locks。
+  await makeDirty(page, "lock-weblocks");
+  await tabB.waitForFunction(() => Boolean(window.AccountUI?.state?.dirty), null, { timeout: 10000 });
+  const webLocks = await runLockPhase(ctx1, "web-locks");
+  await page.screenshot({ path: join(OUT, "05-online-lock-web-locks-a.png"), fullPage: false });
+  await tabB.screenshot({ path: join(OUT, "05-online-lock-web-locks-b.png"), fullPage: false });
+
+  // 第二段：强制没有 Web Locks，走 localStorage 租约锁。
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "locks", { configurable: true, get: () => undefined });
+  });
+  await tabB.evaluate(() => {
+    Object.defineProperty(navigator, "locks", { configurable: true, get: () => undefined });
+  });
+  await makeDirty(tabB, "lock-fallback");
+  await page.waitForFunction(() => Boolean(window.AccountUI?.state?.dirty), null, { timeout: 10000 });
+  const fallback = await runLockPhase(ctx1, "localstorage-fallback");
+  await page.screenshot({ path: join(OUT, "06-online-lock-fallback-a.png"), fullPage: false });
+  await tabB.screenshot({ path: join(OUT, "06-online-lock-fallback-b.png"), fullPage: false });
+
+  // 清理临时账号。
+  const del = await page.evaluate(async (pwd) => {
+    const r = await fetch("/api/account", {
+      method: "DELETE",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json", "X-Requested-With": "gayme-account" },
+      body: JSON.stringify({ password: pwd, ack: true }),
+    });
+    return { status: r.status, text: await r.text() };
+  }, password);
+  assert.equal(del.status, 200, "临时账号注销失败: " + del.text);
+  accountDeleted = true;
+  const afterDelete = await page.evaluate(async () => {
+    const r = await fetch("/api/auth/me", { credentials: "same-origin" });
+    return { status: r.status, body: await r.json() };
+  });
+  assert.equal(afterDelete.status, 200, "注销后 /api/auth/me 应可读");
+  assert.equal(afterDelete.body.user, null, "注销后旧会话应已失效（user=null）");
+
+  await mkdir(OUT, { recursive: true });
+  const result = {
+    checkedAt: new Date().toISOString(),
+    startedAt,
+    base: BASE,
+    version,
+    health,
+    username,
+    accountDeleted,
+    afterDelete,
+    revision1,
+    webLocks,
+    fallback,
+    errors,
+    screenshots: [
+      "05-online-lock-web-locks-a.png",
+      "05-online-lock-web-locks-b.png",
+      "06-online-lock-fallback-a.png",
+      "06-online-lock-fallback-b.png",
+    ],
+  };
+  await writeFile(join(OUT, "online-result.json"), JSON.stringify(result, null, 2) + "\n");
+  console.log("ONLINE_UPLOAD_LOCK_OK");
+  console.log(JSON.stringify(result, null, 2));
+} catch (err) {
+  const result = {
+    checkedAt: new Date().toISOString(),
+    startedAt,
+    base: BASE,
+    username,
+    accountDeleted,
+    errors,
+    failure: String(err && err.stack || err),
+  };
+  await mkdir(OUT, { recursive: true });
+  await writeFile(join(OUT, "online-result.json"), JSON.stringify(result, null, 2) + "\n");
+  console.error("ONLINE_UPLOAD_LOCK_FAIL");
+  console.error(result.failure);
+  // 尽量清理临时账号，避免线上残留。
+  if (!accountDeleted && page) {
+    await page.evaluate(async (pwd) => {
+      try {
+        await fetch("/api/account", {
+          method: "DELETE",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", "X-Requested-With": "gayme-account" },
+          body: JSON.stringify({ password: pwd, ack: true }),
+        });
+      } catch {}
+    }, password).catch(() => {});
+  }
+  process.exitCode = 1;
+} finally {
+  if (browser) await browser.close();
+}

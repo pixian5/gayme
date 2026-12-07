@@ -3,7 +3,8 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.49**（内部技术测试版；多标签待同步 1/1（第二标签靠 storage 事件 `dirty=true`、`dirtyGen` 前进、面板「待同步」）；本地备份导入标脏 1/1（本地同代码 + 线上部署核对；`dirty=true`、`gayme_cloud_dirty=1`、`dirtyGen` 前进、面板「待同步」、云恢复 `dirty=false`）；待核对上传跨刷新 5/5（刷新后启动自动比对 rev4、PUT 仍 1、不误弹冲突；本机换档后 rev5 冲突、PUT 仍 1）；线上小包刷新 20/20；线上 6 MiB 刷新 22/22（精确 6291456 B、9 槽/1800 条、PUT 仍 1、rev2、无冲突）；6 MiB 第二设备恢复 5/5（ZL1 压缩存储，9 槽/1800 条，localStorage 29,193 B）+ 4 MiB 对照 9 槽/1800 条；高熵 6 MiB：按配额验收通过，空设备 5/5 可恢复，已有 1.57MB 本机数据时配额失败 7/7（提示正确、旧档逐字节不变；本地同代码证据；不要求任何 6 MiB 包必然失败）；409 自动 302 + fallback 3.5.44；弱网 6/6 + 云存档弱网 4/4 + 空槽 11/11 + 并发 6/6 + 线上正式账号闭环 5/5 + 线上 9 槽 6 MiB 大包 4/4 + 上传超时 3/3 + 6 MiB 断网/长断网 10/10×2（本地同代码：离线无 rev、重试 rev2、超时 sha256 核对 rev3、长断网冲突不重复 rev、第二设备离线旧档不变）；多进程云存档原子修订号已修；账号面板上传提示已移到云存档按钮下方，390×844 首屏可见；上传超时按 sha256 核对云端写入；selfcheck 失败自动回滚）
+- 当前版本：**v3.5.50**（内部技术测试版；跨标签上传锁：Web Locks 账号级互斥 + localStorage 租约锁降级；两个标签同时上传 `PUT=1 / maxActive=1 / skipped=1`，本地 `test:account:e2e` 1/1、`test:cloud` 7/7、`npm test` 91/91；线上待部署）
+- 上一版本 v3.5.49（内部技术测试版；多标签待同步 1/1（第二标签靠 storage 事件 `dirty=true`、`dirtyGen` 前进、面板「待同步」）；本地备份导入标脏 1/1（本地同代码 + 线上部署核对；`dirty=true`、`gayme_cloud_dirty=1`、`dirtyGen` 前进、面板「待同步」、云恢复 `dirty=false`）；待核对上传跨刷新 5/5（刷新后启动自动比对 rev4、PUT 仍 1、不误弹冲突；本机换档后 rev5 冲突、PUT 仍 1）；线上小包刷新 20/20；线上 6 MiB 刷新 22/22（精确 6291456 B、9 槽/1800 条、PUT 仍 1、rev2、无冲突）；6 MiB 第二设备恢复 5/5（ZL1 压缩存储，9 槽/1800 条，localStorage 29,193 B）+ 4 MiB 对照 9 槽/1800 条；高熵 6 MiB：按配额验收通过，空设备 5/5 可恢复，已有 1.57MB 本机数据时配额失败 7/7（提示正确、旧档逐字节不变；本地同代码证据；不要求任何 6 MiB 包必然失败）；409 自动 302 + fallback 3.5.44；弱网 6/6 + 云存档弱网 4/4 + 空槽 11/11 + 并发 6/6 + 线上正式账号闭环 5/5 + 线上 9 槽 6 MiB 大包 4/4 + 上传超时 3/3 + 6 MiB 断网/长断网 10/10×2（本地同代码：离线无 rev、重试 rev2、超时 sha256 核对 rev3、长断网冲突不重复 rev、第二设备离线旧档不变）；多进程云存档原子修订号已修；账号面板上传提示已移到云存档按钮下方，390×844 首屏可见；上传超时按 sha256 核对云端写入；selfcheck 失败自动回滚）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -63,7 +64,7 @@ bash server/ctl.sh stop
 ## 测试
 
 ```bash
-npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（87 项）
+npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（91 项）
 npm run test:syntax         # 全部 JS 语法检查
 npm run test:e2e            # 真实浏览器运行时回归（chromium；首次需 npx playwright install chromium）
 npm run test:mobile         # 移动端触控回归（390×844 / hasTouch / isMobile，~5s）
@@ -180,7 +181,9 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.5.49 多标签待同步（2026-12-07 18:24 CST 部署）**：`MULTI TAB | 1/1 | dirty=true | dirtyGen+ | 待同步 | cloud restore dirty=false`。账号模块新增 `storage` 监听：另一个标签导入备份或普通存档写入 `gayme_cloud_dirty=1` 后，本标签补 `dirty=true`、`dirtyGen` 前进、提示「本机存档已变化，待上传到云端」，面板已挂载时立即重绘；账号归属、自动同步偏好、待核对键、`gayme_cloud_meta:*` 变化时重新载入本地锚点并用 `hasUnsyncedLocal()` 重算 dirty。接收标签不重复排自动上传，避免两个标签并发 PUT、一个成功另一个 409。e2e 在同一浏览器上下文开第二标签：第一标签真实导入后，第二标签 `dirty=true`、`dirtyGen` 前进、面板「待同步」；第二设备云恢复仍 `dirty=false`。版本 `3.5.49`、指纹 `3.5.49-1ec98087`；回归 `npm test 91/91`、`test:syntax 1/1`、`test:cloud:timeout 1/1`、`test:cloud:slots 1/1`、`test:cloud:large 1/1`、`test:account:e2e 1/1`；18:24 CST 已部署，线上 `/VERSION=3.5.49`、`/api/health` 正常、`js/account.js` 含 storage 监听；18:34 CST 线上真实临时账号多标签验收 1/1（A 导入 `dirty=true`/`dirtyGen=2`，B `dirty=true`/`dirtyGen=1`/面板「待同步」；第二设备恢复 `dirty=false`；注销 200、旧会话 `user=null`、控制台错误 0；账号已清理）。详见 [多标签待同步](docs/20261207-1821-多标签待同步-v3.5.49-Doubao.md)、[当前开发进度](docs/20261207-1821-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1821-下一步待实现-Doubao.md)、[证据](qa-results/local-import-dirty-20261207/README.md)。
+**v3.5.50 跨标签上传锁（2026-12-07 19:03 CST，待部署）**：`MULTI_TAB_LOCK | puts=1 | maxActive=1 | skipped=1`（Web Locks 与 localStorage 降级各一轮）。`js/account.js` 新增账号级上传锁：优先 Web Locks（`gayme_cloud_upload:<username>`，exclusive，等待上限 `max(15s, uploadTimeout+15s)`），老浏览器退化为 localStorage 租约锁（`gayme_cloud_upload_lock:<name>`，owner + 120s TTL、20ms 二次确认、40s 心跳续租、finally 释放）；手动 `doUpload()` 与自动 `autoUpload()` 都包进锁。拿到锁后重读 `localMeta` / `uploadUncertain` / 自动同步偏好，并用 `hasUnsyncedLocal()` 重算 dirty；另一个标签已上传则提示「本机存档已是最新，无需重复上传」并跳过。`currentBaseRevision()` 取云端与本机锚点的较大 revision，避免另一标签上传后仍拿旧修订号撞 409。回归中修掉一个锁内重读 bug：注册后第一次上传的 dirty 是“没有同步锚点”推导出来的，不能只用 `loadDirty()` 覆盖，否则自动同步不发 PUT；修复后 `test:cloud` 从 3/7 恢复 7/7。版本 `3.5.50`、指纹 `3.5.50-dfd99319`；回归 `npm test 91/91`、`test:syntax 1/1`、`test:account:e2e 1/1`、`test:cloud 7/7`、`test:cloud:timeout 1/1`、`test:cloud:slots 1/1`、`test:cloud:large 1/1`。详见 [跨标签上传锁](docs/20261207-1903-跨标签上传锁-v3.5.50-Doubao.md)、[当前开发进度](docs/20261207-1903-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1903-下一步待实现-Doubao.md)、[证据](qa-results/multitab-upload-lock-20261207/README.md)。
+
+**上一状态（v3.5.49 多标签待同步，2026-12-07 18:24 CST 部署）**：`MULTI TAB | 1/1 | dirty=true | dirtyGen+ | 待同步 | cloud restore dirty=false`。账号模块新增 `storage` 监听：另一个标签导入备份或普通存档写入 `gayme_cloud_dirty=1` 后，本标签补 `dirty=true`、`dirtyGen` 前进、提示「本机存档已变化，待上传到云端」，面板已挂载时立即重绘；账号归属、自动同步偏好、待核对键、`gayme_cloud_meta:*` 变化时重新载入本地锚点并用 `hasUnsyncedLocal()` 重算 dirty。接收标签不重复排自动上传，避免两个标签并发 PUT、一个成功另一个 409。e2e 在同一浏览器上下文开第二标签：第一标签真实导入后，第二标签 `dirty=true`、`dirtyGen` 前进、面板「待同步」；第二设备云恢复仍 `dirty=false`。版本 `3.5.49`、指纹 `3.5.49-1ec98087`；回归 `npm test 91/91`、`test:syntax 1/1`、`test:cloud:timeout 1/1`、`test:cloud:slots 1/1`、`test:cloud:large 1/1`、`test:account:e2e 1/1`；18:24 CST 已部署，线上 `/VERSION=3.5.49`、`/api/health` 正常、`js/account.js` 含 storage 监听；18:34 CST 线上真实临时账号多标签验收 1/1（A 导入 `dirty=true`/`dirtyGen=2`，B `dirty=true`/`dirtyGen=1`/面板「待同步」；第二设备恢复 `dirty=false`；注销 200、旧会话 `user=null`、控制台错误 0；账号已清理）。详见 [多标签待同步](docs/20261207-1821-多标签待同步-v3.5.49-Doubao.md)、[当前开发进度](docs/20261207-1821-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1821-下一步待实现-Doubao.md)、[证据](qa-results/local-import-dirty-20261207/README.md)。
 
 **v3.5.48 本地备份导入标脏（2026-12-07 18:06 CST）**：`IMPORT DIRTY | 1/1 | dirty=true | gayme_cloud_dirty=1 | dirtyGen+ | 待同步 | cloud restore dirty=false | npm 91/91`。根因是 `Saves.importData()` 导入期间设 `_importing=true`，`_write()` 不广播 `sakura:saved`，导入成功后也没有补发；账号模块监听不到，`dirty=false`、不写 `gayme_cloud_dirty`、不排自动同步。修复：`importData()` 在迁移/加载/`importHandler` 全部成功后补发一次 `sakura:saved`，detail 为 `{ key: STORAGE_KEY, imported: true }`；账号监听仍用 `state.suppressSync` 跳过云端恢复，收到 `imported` 且面板已挂载时主动重绘并提示「备份已导入，待上传到云端」。账号 e2e 用真实 `#cfg-import-file` 导入修改过槽位 `nodeId` 的备份，断言 `dirty=true`、`gayme_cloud_dirty=1`、`dirtyGen` 前进、面板「待同步」，并反向断言第二设备云恢复后 `dirty=false`。版本 `3.5.48`、指纹 `3.5.48-57e33fde`；回归 `npm test 91/91`、`test:syntax 1/1`、`test:cloud:timeout 1/1`、`test:cloud:slots 1/1`、`test:cloud:large 1/1`、`test:account:e2e 1/1`；已推送 `a69620e` 并部署（18:12 CST，`/VERSION=3.5.48`、`/api/health` 正常）；线上真实账号导入待验（v3.5.49 线上验收已覆盖同一导入标脏路径）。详见 [修本地导入标脏](docs/20261207-1806-修本地导入标脏-v3.5.48-Doubao.md)、[当前开发进度](docs/20261207-1806-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1806-下一步待实现-Doubao.md)、[证据](qa-results/local-import-dirty-20261207/README.md)。
 
@@ -1213,13 +1216,13 @@ js/engine.js        纯引擎：节点分发（GameKit.types() 通用循环）/ 
 sw.js               Service Worker：预缓存 23 项核心资源（字体/图标后台预热）（BGM / CG 走 sakura-media 运行时缓存），缓存版本 sakura-vX.Y.Z 随版本更新同步
 tools/              工程工具：玩法迁移转换器 / 等价性校验器 / 版本号同步 / 字体子集三件套 /
                     deploy_hf.sh（抱脸 static Space 同步）+ hf-space-readme.md（Space 首页文案）
-tests/              Node 原生测试（77 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs）
+tests/              Node 原生测试（91 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs）
 docs/               版本记录与规划文档（多模型分析文档在 docs/analysis/）
 ```
 
 ## 约定
 
-- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.34）
+- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.50）
 - 版本同步：`python3 tools/bump_version.py <新版本>` 一键同步 `VERSION` / `package.json` /
   `package-lock.json`（v3.3.4 起）/ `index.html`（`?v=` 与标题页）/ `sw.js`（PWA 缓存版本）/
   `js/engine.js`（GAME_VERSION 常量）；

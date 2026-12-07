@@ -173,7 +173,6 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
         fullPage: false,
       });
     }
-    await tabB.close();
 
     // 导入时若在游戏中，panels.js 会关闭设置页并回标题；重新打开账号面板继续退出流程。
     await page.evaluate(() => window.__game.openOverlay("config"));
@@ -188,6 +187,118 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
         fullPage: false,
       });
     }
+
+    // v3.5.50：跨标签上传锁。两个标签同时点“上传到云端”，
+    // 只允许一个 PUT 在飞；后来的标签拿到锁后应发现本机已同步并跳过。
+    let putCount = 0;
+    let activePuts = 0;
+    let maxActivePuts = 0;
+    await ctx1.route("**/api/saves", async (route) => {
+      if (route.request().method() !== "PUT") return route.continue();
+      putCount += 1;
+      activePuts += 1;
+      maxActivePuts = Math.max(maxActivePuts, activePuts);
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        await route.continue();
+      } finally {
+        activePuts -= 1;
+      }
+    });
+    await Promise.all([
+      page.click('[data-acct-action="upload"]'),
+      tabB.click('[data-acct-action="upload"]'),
+    ]);
+    const waitUploadMessage = (target) => target.waitForFunction(() => {
+      const text = document.querySelector("#cfg-account")?.innerText || "";
+      return /已上传到云端|本机存档已是最新/.test(text);
+    }, null, { timeout: 15000 });
+    await Promise.all([waitUploadMessage(page), waitUploadMessage(tabB)]);
+    const [lockMessageA, lockMessageB] = await Promise.all([
+      page.locator("#cfg-account").innerText(),
+      tabB.locator("#cfg-account").innerText(),
+    ]);
+    await ctx1.unroute("**/api/saves");
+    assert.equal(putCount, 1, "两个标签同时上传时只能发一个 PUT");
+    assert.equal(maxActivePuts, 1, "两个标签的 PUT 不允许同时在飞");
+    assert.ok([lockMessageA, lockMessageB].some((text) => text.includes("已上传到云端")),
+      "应有一个标签完成上传");
+    assert.ok([lockMessageA, lockMessageB].some((text) => text.includes("本机存档已是最新")),
+      "后拿到锁的标签应跳过重复上传");
+    console.log(`MULTI_TAB_LOCK | puts=${putCount} | maxActive=${maxActivePuts} | skipped=1`);
+    if (process.env.GAYME_QA_SHOT_DIR) {
+      await mkdir(process.env.GAYME_QA_SHOT_DIR, { recursive: true });
+      await page.screenshot({ path: join(process.env.GAYME_QA_SHOT_DIR, "03-multitab-lock-web-locks-a.png"), fullPage: false });
+      await tabB.screenshot({ path: join(process.env.GAYME_QA_SHOT_DIR, "03-multitab-lock-web-locks-b.png"), fullPage: false });
+    }
+
+    // v3.5.50：没有 Web Locks 的浏览器走 localStorage 租约锁，行为必须一致。
+    // 同一对标签里禁用 navigator.locks，再制造一次待同步并同时点上传。
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "locks", { configurable: true, get: () => undefined });
+    });
+    await tabB.evaluate(() => {
+      Object.defineProperty(navigator, "locks", { configurable: true, get: () => undefined });
+    });
+    await page.evaluate(() => {
+      const slot = Saves.getQuickSave();
+      if (slot) {
+        slot.dialogPreview = (slot.dialogPreview || "") + " lock-fallback";
+        Saves.quickSave(slot);
+      } else {
+        // 极端兜底：没有槽位时也要让账号模块收到一次存档变化事件
+        window.dispatchEvent(new CustomEvent("sakura:saved", { detail: { key: "sakura_letters_saves_v2" } }));
+      }
+    });
+    await page.waitForFunction(() => localStorage.getItem("gayme_cloud_dirty") === "1", null, { timeout: 8000 });
+    await tabB.waitForFunction(() => Boolean(window.AccountUI?.state?.dirty), null, { timeout: 8000 });
+
+    let fallbackPutCount = 0;
+    let fallbackActivePuts = 0;
+    let fallbackMaxActivePuts = 0;
+    // 清掉上一轮留下的提示，避免 waitForFunction 被旧文案立即满足（假通过/假失败）。
+    await page.evaluate(() => { window.AccountUI.state.message = null; window.AccountUI.render(); });
+    await tabB.evaluate(() => { window.AccountUI.state.message = null; window.AccountUI.render(); });
+    await ctx1.route("**/api/saves", async (route) => {
+      if (route.request().method() !== "PUT") return route.continue();
+      fallbackPutCount += 1;
+      fallbackActivePuts += 1;
+      fallbackMaxActivePuts = Math.max(fallbackMaxActivePuts, fallbackActivePuts);
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        await route.continue();
+      } finally {
+        fallbackActivePuts -= 1;
+      }
+    });
+    await Promise.all([
+      page.click('[data-acct-action="upload"]'),
+      tabB.click('[data-acct-action="upload"]'),
+    ]);
+    const waitFallbackMessage = (target) => target.waitForFunction(() => {
+      const text = window.AccountUI?.state?.message?.text || "";
+      return /已上传到云端|本机存档已是最新|另一个标签正在上传/.test(text);
+    }, null, { timeout: 15000 });
+    await Promise.all([waitFallbackMessage(page), waitFallbackMessage(tabB)]);
+    const [fallbackMessageA, fallbackMessageB] = await Promise.all([
+      page.evaluate(() => window.AccountUI?.state?.message?.text || ""),
+      tabB.evaluate(() => window.AccountUI?.state?.message?.text || ""),
+    ]);
+    await ctx1.unroute("**/api/saves");
+    console.log("MULTI_TAB_LOCK_FALLBACK_MESSAGES", JSON.stringify([fallbackMessageA, fallbackMessageB]));
+    assert.equal(fallbackPutCount, 1, "localStorage 降级锁下也只能发一个 PUT");
+    assert.equal(fallbackMaxActivePuts, 1, "localStorage 降级锁下 PUT 不允许同时在飞");
+    assert.ok([fallbackMessageA, fallbackMessageB].some((text) => text.includes("已上传到云端")),
+      "localStorage 降级锁下应有一个标签完成上传");
+    assert.ok([fallbackMessageA, fallbackMessageB].some((text) => text.includes("本机存档已是最新")),
+      "localStorage 降级锁下后拿到锁的标签应跳过重复上传");
+    console.log(`MULTI_TAB_LOCK_FALLBACK | puts=${fallbackPutCount} | maxActive=${fallbackMaxActivePuts} | skipped=1`);
+    if (process.env.GAYME_QA_SHOT_DIR) {
+      await mkdir(process.env.GAYME_QA_SHOT_DIR, { recursive: true });
+      await page.screenshot({ path: join(process.env.GAYME_QA_SHOT_DIR, "04-multitab-lock-fallback-a.png"), fullPage: false });
+      await tabB.screenshot({ path: join(process.env.GAYME_QA_SHOT_DIR, "04-multitab-lock-fallback-b.png"), fullPage: false });
+    }
+    await tabB.close();
 
     // v3.4.55：退出登录先让玩家选「是否一并清除本机存档」（公用电脑用）；这里选仅退出
     await page.click('[data-acct-action="logout"]');

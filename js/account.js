@@ -7,6 +7,10 @@
    3) 冲突必须由用户选择：云端覆盖本机 / 本机覆盖云端，不做静默覆盖；
    4) 所有请求同源 Cookie（HttpOnly），非 GET 带 X-Requested-With。
 
+   v3.5.50 跨标签上传锁：
+   12) 同账号上传前先申请账号级互斥锁（Web Locks 优先，老浏览器退化为 localStorage 租约锁）；
+       等锁后重读本机同步锚点，另一个标签已传完则跳过，避免两个标签同时 PUT 撞 409。
+
    v3.5.47 待核对上传跨刷新保留：
    11) 超时且核对失败时，把 sha256、修订号和稳定的本机内容指纹按账号写入 localStorage；
        刷新/重开页面后重试仍先比对，内容一致直接收尾，不重复 PUT；本机已换档则旧状态作废。
@@ -41,6 +45,11 @@
   const DIRTY_KEY = "gayme_cloud_dirty";       // v3.4.55：本机存档自上次成功同步后有没有变化
   // v3.5.47：待核对上传跨刷新保留。只存哈希与修订号，按账号绑定，不存 6 MiB 整包。
   const UNCERTAIN_KEY = "gayme_upload_uncertain";
+  // v3.5.50：跨标签上传锁。两个标签共享 localStorage，但不共享 JS 内存；
+  // 自动同步或手动上传同时触发时，必须让同账号的 PUT 串行化。
+  const UPLOAD_LOCK_KEY = "gayme_cloud_upload_lock";
+  const UPLOAD_LOCK_TTL = 120000;              // localStorage 降级锁租约，覆盖 30s 上传超时
+  const UPLOAD_LOCK_TIMEOUT = Symbol("upload-lock-timeout");
   const REQUEST_TIMEOUT = 15000;
   const UPLOAD_TIMEOUT = 30000;
   const DEBOUNCE_MS = 5000;                    // 存档变化后等多久上传
@@ -355,6 +364,130 @@
       gen: data.gen,
       at: Number(data.at) || 0,
     };
+  }
+
+  /* ---------- v3.5.50 跨标签上传锁 ----------
+     同一账号同一浏览器只允许一个标签发 PUT。Web Locks 是首选：
+     它在同源所有标签/窗口之间生效，页面关闭或崩溃时由浏览器自动释放。
+     老浏览器或非安全上下文没有 navigator.locks 时，退化为 localStorage 租约锁。 */
+  function uploadLockName() {
+    return `gayme_cloud_upload:${currentUsername() || "anonymous"}`;
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function readUploadLease(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      return data && typeof data.owner === "string" && Number.isFinite(Number(data.expires))
+        ? { owner: data.owner, expires: Number(data.expires) }
+        : null;
+    } catch (_) { return null; }
+  }
+
+  function writeUploadLease(key, lease) {
+    try {
+      localStorage.setItem(key, JSON.stringify(lease));
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function releaseUploadLease(key, owner) {
+    try {
+      const current = readUploadLease(key);
+      if (current && current.owner === owner) localStorage.removeItem(key);
+    } catch (_) { /* 配额/隐私模式下忽略 */ }
+  }
+
+  async function withLocalStorageUploadLock(name, task) {
+    const key = `${UPLOAD_LOCK_KEY}:${name}`;
+    const owner = (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function")
+      ? globalThis.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const deadline = Date.now() + Math.max(15000, tune.uploadTimeoutMs + 15000);
+    while (Date.now() < deadline) {
+      const current = readUploadLease(key);
+      if (!current || current.expires <= Date.now()) {
+        if (!writeUploadLease(key, { owner, expires: Date.now() + UPLOAD_LOCK_TTL })) {
+          // localStorage 不可写时无法跨标签协调；至少不要阻断本次上传。
+          return task();
+        }
+        await sleep(20);
+        const check = readUploadLease(key);
+        if (check && check.owner === owner) {
+          const heartbeat = setInterval(() => {
+            const now = readUploadLease(key);
+            if (now && now.owner === owner) {
+              writeUploadLease(key, { owner, expires: Date.now() + UPLOAD_LOCK_TTL });
+            }
+          }, Math.max(1000, Math.floor(UPLOAD_LOCK_TTL / 3)));
+          try {
+            return await task();
+          } finally {
+            clearInterval(heartbeat);
+            releaseUploadLease(key, owner);
+          }
+        }
+      }
+      await sleep(120 + Math.floor(Math.random() * 80));
+    }
+    return UPLOAD_LOCK_TIMEOUT;
+  }
+
+  async function withUploadLock(task) {
+    const name = uploadLockName();
+    if (navigator.locks && typeof navigator.locks.request === "function") {
+      let started = false;
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller
+        ? setTimeout(() => controller.abort(), Math.max(15000, tune.uploadTimeoutMs + 15000))
+        : null;
+      const options = { mode: "exclusive" };
+      if (controller) options.signal = controller.signal;
+      try {
+        return await navigator.locks.request(name, options, async () => {
+          started = true;
+          return task();
+        });
+      } catch (e) {
+        // 任务本身抛错时不能降级重跑，否则会重复上传；只有等待锁被 abort 才返回超时。
+        if (started) throw e;
+        if (e && (e.name === "AbortError" || e.name === "TimeoutError")) return UPLOAD_LOCK_TIMEOUT;
+        console.warn("[gayme-account] Web Locks 不可用，改用 localStorage 锁：", e && e.message);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    return withLocalStorageUploadLock(name, task);
+  }
+
+  // 拿到锁后同步读一遍共享键：另一个标签可能刚上传完并清了 dirty，
+  // storage 事件还没送到本标签；只靠内存状态会重复 PUT。
+  // 不能只读 DIRTY_KEY：注册后第一次上传前，dirty 可能是由“没有同步锚点”推导出来的，
+  // 此时键还不存在，但本机内容确实要传。
+  function refreshUploadStateFromStorage() {
+    state.localMeta = loadLocalMeta();
+    state.uploadUncertain = loadUploadUncertain();
+    state.autoSync = autoSyncEnabled();
+    state.dirty = hasUnsyncedLocal();
+  }
+
+  // baseRevision 取云端元信息与本机同步锚点的较大值：另一个标签上传成功后，
+  // 本标签的 state.cloud 可能还是旧修订号，但 localStorage 里的 meta 已经是新的。
+  function currentBaseRevision() {
+    const cloud = Number(state.cloud && state.cloud.revision);
+    const meta = Number(state.localMeta && state.localMeta.revision);
+    return Math.max(Number.isFinite(cloud) ? cloud : 0, Number.isFinite(meta) ? meta : 0);
+  }
+
+  function localAlreadySynced() {
+    if (state.dirty) return false;
+    const meta = state.localMeta;
+    return Boolean(meta && meta.fingerprint && meta.fingerprint === localFingerprint());
   }
 
   /* ---------- v3.4.55 本机存档归属 ---------- */
@@ -1179,40 +1312,55 @@
         return;
       }
     }
-    const baseRevision = state.cloud ? state.cloud.revision : 0;
-    const gen = state.dirtyGen;
-    const payload = buildCloudPayload();
-    setBusy(true); setMessage("");
-    try {
-      const data = await request("/api/saves", {
-        method: "PUT",
-        timeout: tune.uploadTimeoutMs,
-        body: { data: payload, baseRevision, force, allowEmpty, allowShrink },
-      });
-      afterUpload(data.save, gen);
-      state.lastUploadAt = Date.now();
-      state.history = null;
-      if (state.showHistory) loadHistory();
-      render();
-      setMessage("已上传到云端", "ok");
-    } catch (e) {
-      if (e.code === "save_conflict" && e.data) {
-        state.conflict = e.data;
-        state.autoPaused = true;
-        render();
-        setMessage("云端已被其它设备更新，请选择保留哪一份");
-      } else if ((e.code === "empty_overwrite" || e.code === "progress_shrink") && e.data) {
-        state.guard = normalizeGuard(e.code, e.data);
-        state.autoPaused = true;
-        render();
-        setMessage(errText(e.code));
-      } else if (e.code === "timeout") {
-        const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
-        if (!handled) setMessage("上传超时，云端状态未确认；本地存档不受影响");
-      } else {
-        setMessage(errText(e.code));
+    // v3.5.50：跨标签上传锁。等待期间另一个标签可能已经传完，
+    // 拿到锁后先重读 localStorage；同一份内容已同步就跳过，避免第二个修订号。
+    const lockResult = await withUploadLock(async () => {
+      refreshUploadStateFromStorage();
+      if (localAlreadySynced()) {
+        setBusy(false);
+        setMessage("本机存档已是最新，无需重复上传", "ok");
+        return;
       }
-    } finally { setBusy(false); }
+      const baseRevision = currentBaseRevision();
+      const gen = state.dirtyGen;
+      const payload = buildCloudPayload();
+      setBusy(true); setMessage("");
+      try {
+        const data = await request("/api/saves", {
+          method: "PUT",
+          timeout: tune.uploadTimeoutMs,
+          body: { data: payload, baseRevision, force, allowEmpty, allowShrink },
+        });
+        afterUpload(data.save, gen);
+        state.lastUploadAt = Date.now();
+        state.history = null;
+        if (state.showHistory) loadHistory();
+        render();
+        setMessage("已上传到云端", "ok");
+      } catch (e) {
+        if (e.code === "save_conflict" && e.data) {
+          state.conflict = e.data;
+          state.autoPaused = true;
+          render();
+          setMessage("云端已被其它设备更新，请选择保留哪一份");
+        } else if ((e.code === "empty_overwrite" || e.code === "progress_shrink") && e.data) {
+          state.guard = normalizeGuard(e.code, e.data);
+          state.autoPaused = true;
+          render();
+          setMessage(errText(e.code));
+        } else if (e.code === "timeout") {
+          const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
+          if (!handled) setMessage("上传超时，云端状态未确认；本地存档不受影响");
+        } else {
+          setMessage(errText(e.code));
+        }
+      } finally { setBusy(false); }
+    });
+    if (lockResult === UPLOAD_LOCK_TIMEOUT) {
+      setBusy(false);
+      setMessage("另一个标签正在上传，请稍后再试");
+      render();
+    }
   }
 
   // 恢复到本机。revision 为空 = 云端最新；否则是历史版本（只恢复到本机，云端不变）
@@ -1517,44 +1665,66 @@
         return;
       }
     }
-    // 数据保护先行在本机判断，省一次注定被拒的请求（服务端还有同样的检查兜底）
-    const blocked = localBlocked(localProgress());
-    if (blocked) {
-      state.guard = blocked;
-      state.autoPaused = true;
-      setMessage("自动同步暂停：" + errText(blocked.code));
-      return;
-    }
-    // 先记代数再打包：打包之后发生的存档写入都不在这次上传的内容里
-    const gen = state.dirtyGen;
-    const payload = buildCloudPayload();
-    const baseRevision = state.cloud ? state.cloud.revision : 0;
-    const startedAt = Date.now();
-    state.uploadInFlight = true;
-    try {
-      const data = await request("/api/saves", {
-        method: "PUT", timeout: tune.uploadTimeoutMs, keepalive,
-        body: { data: payload, baseRevision, force: false },
-      });
-      afterUpload(data.save, gen);
-      state.lastUploadAt = startedAt;
-      // 上传期间又有新变化：接着安排下一次（会遵守最小间隔）
-      if (state.dirty) scheduleAutoUpload();
-    } catch (e) {
-      if (e.code === "timeout") {
-        const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
-        if (handled) {
-          // 超时核对期间本机又有新存档：继续排下一次；已被冲突/暂停挡住时 schedule 会自行返回。
+    const lockResult = await withUploadLock(async () => {
+      // 等锁期间另一个标签可能已上传成功；必须重读共享键再决定要不要 PUT。
+      refreshUploadStateFromStorage();
+      if (!state.dirty && !state.uploadUncertain) return;
+      if (state.uploadUncertain) {
+        const pending = await resolveUncertainUpload();
+        if (pending.status === "unreachable") {
+          handleAutoFailure({ code: "network" });
+          return;
+        }
+        if (pending.status === "conflict") return;
+        if (pending.status === "matched") {
           if (state.dirty) scheduleAutoUpload();
+          return;
+        }
+        if (!state.dirty) return;
+      }
+      // 数据保护先行在本机判断，省一次注定被拒的请求（服务端还有同样的检查兜底）
+      const blocked = localBlocked(localProgress());
+      if (blocked) {
+        state.guard = blocked;
+        state.autoPaused = true;
+        setMessage("自动同步暂停：" + errText(blocked.code));
+        return;
+      }
+      // 先记代数再打包：打包之后发生的存档写入都不在这次上传的内容里
+      const gen = state.dirtyGen;
+      const payload = buildCloudPayload();
+      const baseRevision = currentBaseRevision();
+      const startedAt = Date.now();
+      state.uploadInFlight = true;
+      try {
+        const data = await request("/api/saves", {
+          method: "PUT", timeout: tune.uploadTimeoutMs, keepalive,
+          body: { data: payload, baseRevision, force: false },
+        });
+        afterUpload(data.save, gen);
+        state.lastUploadAt = startedAt;
+        // 上传期间又有新变化：接着安排下一次（会遵守最小间隔）
+        if (state.dirty) scheduleAutoUpload();
+      } catch (e) {
+        if (e.code === "timeout") {
+          const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
+          if (handled) {
+            // 超时核对期间本机又有新存档：继续排下一次；已被冲突/暂停挡住时 schedule 会自行返回。
+            if (state.dirty) scheduleAutoUpload();
+          } else {
+            handleAutoFailure(e);
+          }
         } else {
           handleAutoFailure(e);
         }
-      } else {
-        handleAutoFailure(e);
+      } finally {
+        state.uploadInFlight = false;
+        if (state.root && state.root.isConnected) render();
       }
-    } finally {
-      state.uploadInFlight = false;
-      if (state.root && state.root.isConnected) render();
+    });
+    if (lockResult === UPLOAD_LOCK_TIMEOUT) {
+      state.autoError = { code: "upload_locked", text: "另一个标签正在上传，稍后重试", at: new Date().toISOString() };
+      scheduleAutoUpload(3000);
     }
   }
 
