@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.60**（内部技术测试版；自动回滚 `git reset --hard PREV` 失败负例：HEAD 留在坏提交、写兜底页，同一失败提交再跑直接退出，验证 `FAILED_SHA == HEAD` 自愈保护；只改测试，无玩法改动；`test-auto-rollback` 4/4、部署流程测试 242 条全过、`npm test` 91/91、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.60-ab73d1ac`）
+- 当前版本：**v3.5.60**（内部技术测试版；自动回滚 `git reset --hard PREV` 失败负例：HEAD 留在坏提交、写兜底页，同一失败提交再跑直接退出，验证 `FAILED_SHA == HEAD` 自愈保护；只改测试，无玩法改动；`test-auto-rollback` 4/4、部署流程测试 242 条全过、`npm test` 91/91、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.60-ab73d1ac`；04:48 CST 已部署，线上 `/VERSION=3.5.60`）
 - 上一版本 v3.5.59（部署兜底页：自动回滚也失败时切到自包含静态页，提供 GitHub Pages 完整镜像与重试主站入口；只改部署脚本；04:27 CST 已部署）
 - 上一版本 v3.5.58（跨标签缓存失效补全：其它标签写设置/图鉴/旗标等云端记录键或清空本机时，本标签也失效 payload/指纹缓存，只失效、不标脏；专项 9/9 PASS，03:00 CST 已部署 InstaBox）
 - 上一版本 v3.5.52（内部技术测试版；跨标签补传文案收尾：接收标签等锁重读发现已同步时，把残留「待上传」改为「另一标签已上传到云端」；21:12 CST 已部署，真实主站弱网 2/2 PASS）
@@ -185,7 +185,7 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
-**v3.5.60 回滚 reset 失败负例（2026-12-08 04:44 CST 完成）**：v3.5.59 的 `test-auto-rollback` 仍只有 3/3，`git reset --hard PREV` 失败与 `FAILED_SHA == HEAD` 自愈保护主要靠代码审查。v3.5.60 在部署测试里加假 git 包装器：只拒绝回滚目标 `PREV`，部署前的 `git reset --hard CUR` 仍成功；新增负例 4/4，断言 HEAD 留在坏提交、`failed.sha` 记录坏提交、站点仍坏版本、`index.html` 写兜底页，并再跑一轮验证“同一失败提交直接退出、保留兜底页、不自愈覆盖”。`test-auto-rollback` **4/4**（`resetfail`：`FAIL`、`fallback=yes`、`head=坏提交`）；部署流程测试 **242 通过 / 0 失败**；`npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.60`、指纹 `3.5.60-ab73d1ac`。详见 [回滚 reset 失败负例](docs/20261208-0444-回滚reset失败负例-v3.5.60-Doubao.md)、[当前开发进度](docs/20261208-0444-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0444-下一步待实现-Doubao.md)、[证据](qa-results/rollback-reset-fail-20261208/README.md)。
+**v3.5.60 回滚 reset 失败负例（2026-12-08 04:44 CST 完成）**：v3.5.59 的 `test-auto-rollback` 仍只有 3/3，`git reset --hard PREV` 失败与 `FAILED_SHA == HEAD` 自愈保护主要靠代码审查。v3.5.60 在部署测试里加假 git 包装器：只拒绝回滚目标 `PREV`，部署前的 `git reset --hard CUR` 仍成功；新增负例 4/4，断言 HEAD 留在坏提交、`failed.sha` 记录坏提交、站点仍坏版本、`index.html` 写兜底页，并再跑一轮验证“同一失败提交直接退出、保留兜底页、不自愈覆盖”。`test-auto-rollback` **4/4**（`resetfail`：`FAIL`、`fallback=yes`、`head=坏提交`）；部署流程测试 **242 通过 / 0 失败**；`npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.60`、指纹 `3.5.60-ab73d1ac`；04:48 CST 已部署，线上 `/VERSION=3.5.60`、health 3.5.60、首页无兜底标记，盒内 `result=OK`、`SELFCHECK 5/5`。详见 [回滚 reset 失败负例](docs/20261208-0444-回滚reset失败负例-v3.5.60-Doubao.md)、[当前开发进度](docs/20261208-0444-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0444-下一步待实现-Doubao.md)、[证据](qa-results/rollback-reset-fail-20261208/README.md)。
 
 **v3.5.59 部署兜底页（2026-12-08 04:15 CST 完成，04:27 CST 部署）**：自动回滚在 `git reset` 失败、回滚后同步仍不一致、回滚后 selfcheck 仍失败三条线都以 `FAIL` 收尾，坏站点可能继续留在线。v3.5.59 新增 `serve_emergency_page()`：向线上 `index.html` 写一个约 3 KB 的自包含静态页，不引用主站 JS/CSS/接口，提供 GitHub Pages 完整镜像与「重试主站」两个入口；只改 `index.html`、不改 `VERSION`，`failed.sha` 继续挡住同一坏提交。另加自愈保护：`FAILED_SHA == HEAD` 时跳过自愈同步；没有新提交就直接退出保留兜底页，有新提交则跳过自愈直接尝试部署，避免把兜底页覆盖回坏提交。`test-auto-rollback` **3/3**（`newonly fallback=no`、`always/timeout fallback=yes`）；部署流程测试**全部通过**（含 timeout、主 JS 始终 404、健康回滚后仍不完整三条兜底断言）；`npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.59`、指纹 `3.5.59-49b5dfd7`；04:27 CST 盒内 cron 自动部署，线上 `/VERSION=3.5.59`、health 3.5.59、首页正常、`SELFCHECK 5/5`、`result=OK`。详见 [部署兜底页](docs/20261208-0415-部署兜底-v3.5.59-Doubao.md)、[当前开发进度](docs/20261208-0415-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0415-下一步待实现-Doubao.md)。
 
@@ -1088,7 +1088,7 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.60，2026-12-08 04:44 CST）**：`git reset --hard PREV` 失败负例已补到 **4/4**；部署流程测试 242 条全过；下一步部署 v3.5.60 并确认线上 `/VERSION=3.5.60`、health 正常、脚本自更新。剩余可选：备用站地址配置化、评估最近成功站点快照。详见 [下一步待实现](docs/20261208-0444-下一步待实现-Doubao.md)。
+**当前状态（v3.5.60，2026-12-08 04:48 CST）**：`git reset --hard PREV` 失败负例已补到 **4/4**；部署流程测试 242 条全过；04:48 CST 已部署，线上 `/VERSION=3.5.60`、health 3.5.60、首页无兜底标记，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：备用站地址配置化、评估最近成功站点快照。详见 [下一步待实现](docs/20261208-0444-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.49，2026-12-07 18:34 CST 线上验收）**：`MULTI TAB | 本地 1/1 + 线上 1/1 | dirty=true | dirtyGen+ | 待同步 | cloud restore dirty=false | npm 91/91`。账号模块新增 `storage` 监听；另一标签写 `gayme_cloud_dirty=1` 后，本标签补 `dirty=true`、`dirtyGen` 前进、提示「本机存档已变化，待上传到云端」，面板已挂载时立即重绘；接收标签不重复排自动上传，避免两个标签并发 PUT。本地 e2e 同一浏览器上下文第二标签验证；18:34 CST 线上真实临时账号重跑：A 导入 `dirty=true`/`dirtyGen=2`，B `dirty=true`/`dirtyGen=1`/面板「待同步」，第二设备恢复 `dirty=false`，注销 200、旧会话 `user=null`、控制台错误 0，账号已清理。版本 `3.5.49`、指纹 `3.5.49-1ec98087`；下一步：跨标签上传锁、导入标签提前关闭时的自动补传。详见 [多标签待同步](docs/20261207-1821-多标签待同步-v3.5.49-Doubao.md)、[当前开发进度](docs/20261207-1821-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1821-下一步待实现-Doubao.md)、[证据](qa-results/local-import-dirty-20261207/README.md)。
 

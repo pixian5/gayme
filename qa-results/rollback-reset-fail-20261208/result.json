@@ -6,10 +6,31 @@
   "auto_rollback": {
     "result": "4/4 OK",
     "cases": [
-      {"name": "newonly", "result": "ROLLED_BACK", "exit": 0, "fallback": false},
-      {"name": "always", "result": "FAIL", "exit": 1, "fallback": true},
-      {"name": "timeout", "result": "FAIL", "exit": 1, "fallback": true},
-      {"name": "resetfail", "result": "FAIL", "exit": 1, "fallback": true, "head": "stays at failed commit"}
+      {
+        "name": "newonly",
+        "result": "ROLLED_BACK",
+        "exit": 0,
+        "fallback": false
+      },
+      {
+        "name": "always",
+        "result": "FAIL",
+        "exit": 1,
+        "fallback": true
+      },
+      {
+        "name": "timeout",
+        "result": "FAIL",
+        "exit": 1,
+        "fallback": true
+      },
+      {
+        "name": "resetfail",
+        "result": "FAIL",
+        "exit": 1,
+        "fallback": true,
+        "head": "stays at failed commit"
+      }
     ]
   },
   "fixture_assertions": {
@@ -34,5 +55,13 @@
     "account_e2e": "1/1",
     "cloud": "7/7",
     "cloud_large": "1/1"
+  },
+  "online": {
+    "deployed_at": "2026-12-08T04:48:21+08:00",
+    "version": "3.5.60",
+    "health": "3.5.60 / database ok",
+    "homepage": "200, bytes 18645, no data-sakura-emergency",
+    "assets": "main.bundle.js 200 / engine.bundle.js 200 / story.bundle.js 200 / style.min.css 200 / sw.js 200",
+    "box": "DEPLOY SUMMARY result OK, SELFCHECK 5/5; installed script sha256 matches repo; no failed.sha/incomplete; 0 EMERGENCY FALLBACK"
   }
 }
