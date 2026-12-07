@@ -1,0 +1,5 @@
+PASS health 站点健康与版本: version=3.5.45（本地服务无 /VERSION，取 health.version）；health.version=3.5.45；database=ok
+PASS entropy-package 高熵包压缩后接近/超过本机配额: 包 6291456 B；存档原始 6290882 B；压缩后 5132709 chars（0.816，ZL1:）
+PASS upload-entropy 第一设备上传高熵 6 MiB: rev 1；6291456 bytes；slots 9；sha256 32765665dfcc…
+PASS restore-entropy-empty 空第二设备恢复高熵 6 MiB: 本机 0 槽 → 9 槽；历史 1800 条；localStorage 116 B → 7726041 B；云端 rev 1 → 1
+PASS delete-account 临时账号注销并清云端: 删除后 /api/saves=401；dialogs=1

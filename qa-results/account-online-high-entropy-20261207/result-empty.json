@@ -1,0 +1,93 @@
+{
+  "version": "3.5.45",
+  "base": "http://127.0.0.1:19782",
+  "viewport": "390x844",
+  "user": "rnd25717877",
+  "registered": true,
+  "deleted": true,
+  "saveLimit": 6291456,
+  "cases": [
+    {
+      "id": "health",
+      "name": "站点健康与版本",
+      "pass": true,
+      "detail": "version=3.5.45（本地服务无 /VERSION，取 health.version）；health.version=3.5.45；database=ok"
+    },
+    {
+      "id": "entropy-package",
+      "name": "高熵包压缩后接近/超过本机配额",
+      "pass": true,
+      "detail": "包 6291456 B；存档原始 6290882 B；压缩后 5132709 chars（0.816，ZL1:）",
+      "entropy": {
+        "bytes": 6291456,
+        "slots": 9,
+        "historyEntries": 1800,
+        "saveRawBytes": 6290882,
+        "compressedLength": 5132709,
+        "compressedPrefix": "ZL1:"
+      },
+      "ratio": 0.8158221244812012
+    },
+    {
+      "id": "upload-entropy",
+      "name": "第一设备上传高熵 6 MiB",
+      "pass": true,
+      "detail": "rev 1；6291456 bytes；slots 9；sha256 32765665dfcc…",
+      "meta": {
+        "status": 200,
+        "revision": 1,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "32765665dfccd85d43537911003faa89c2c15ba6b50736fb05aa137b1c17dcd5"
+      }
+    },
+    {
+      "id": "restore-entropy-empty",
+      "name": "空第二设备恢复高熵 6 MiB",
+      "pass": true,
+      "detail": "本机 0 槽 → 9 槽；历史 1800 条；localStorage 116 B → 7726041 B；云端 rev 1 → 1",
+      "before": {
+        "slots": 0,
+        "localStorageBytes": 116
+      },
+      "after": {
+        "slots": 9,
+        "histories": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "localStorageBytes": 7726041
+      },
+      "metaAfter": {
+        "status": 200,
+        "revision": 1,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "32765665dfccd85d43537911003faa89c2c15ba6b50736fb05aa137b1c17dcd5"
+      },
+      "lastImportError": null
+    },
+    {
+      "id": "delete-account",
+      "name": "临时账号注销并清云端",
+      "pass": true,
+      "detail": "删除后 /api/saves=401；dialogs=1"
+    }
+  ],
+  "dialogs": [
+    "确定注销账号并删除云端存档？本机存档仍会保留，此操作不可撤销。"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "passed": 5,
+  "total": 5,
+  "ok": true
+}

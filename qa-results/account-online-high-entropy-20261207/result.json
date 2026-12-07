@@ -1,0 +1,161 @@
+{
+  "version": "3.5.45",
+  "base": "http://127.0.0.1:19786",
+  "viewport": "390x844",
+  "user": "rnd25746295",
+  "registered": true,
+  "deleted": true,
+  "saveLimit": 6291456,
+  "cases": [
+    {
+      "id": "health",
+      "name": "站点健康与版本",
+      "pass": true,
+      "detail": "version=3.5.45（本地服务无 /VERSION，取 health.version）；health.version=3.5.45；database=ok"
+    },
+    {
+      "id": "entropy-package",
+      "name": "高熵包压缩后接近/超过本机配额",
+      "pass": true,
+      "detail": "包 6291456 B；存档原始 6290882 B；压缩后 5132908 chars（0.816，ZL1:）",
+      "entropy": {
+        "bytes": 6291456,
+        "slots": 9,
+        "historyEntries": 1800,
+        "saveRawBytes": 6290882,
+        "compressedLength": 5132908,
+        "compressedPrefix": "ZL1:"
+      },
+      "ratio": 0.8158537546793619
+    },
+    {
+      "id": "upload-entropy",
+      "name": "第一设备上传高熵 6 MiB",
+      "pass": true,
+      "detail": "rev 1；6291456 bytes；slots 9；sha256 9d4483653e73…",
+      "meta": {
+        "status": 200,
+        "revision": 1,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "9d4483653e73ab7e45256519090b0c30a56ae86abe88486d686c40dd379698f0"
+      }
+    },
+    {
+      "id": "restore-quota",
+      "name": "第二设备恢复高熵包触发配额失败",
+      "pass": true,
+      "detail": "提示“本机存储空间不足，无法恢复云端存档；本机存档未改变”；lastImportError=sakura_letters_saves_v2/QuotaExceededError",
+      "before": {
+        "slots": 2,
+        "nodeIds": [
+          "local_keep_1",
+          "local_keep_2"
+        ],
+        "names": [
+          "本机旧档-1",
+          "本机旧档-2"
+        ],
+        "histories": [
+          3000,
+          3000
+        ]
+      },
+      "after": {
+        "slots": 2,
+        "nodeIds": [
+          "local_keep_1",
+          "local_keep_2"
+        ],
+        "names": [
+          "本机旧档-1",
+          "本机旧档-2"
+        ],
+        "histories": [
+          3000,
+          3000
+        ]
+      },
+      "metaAfter": {
+        "status": 200,
+        "revision": 1,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "9d4483653e73ab7e45256519090b0c30a56ae86abe88486d686c40dd379698f0"
+      }
+    },
+    {
+      "id": "local-preserved",
+      "name": "失败后本机旧存档保持不变",
+      "pass": true,
+      "detail": "本机 2 槽 → 2 槽；localStorage 1569453 B → 1569453 B；云端 rev 1 → 1",
+      "localSame": true,
+      "storageSame": true,
+      "beforeStorage": {
+        "sakura_letters_saves_v2": {
+          "length": 970263,
+          "sha256": "331ef70af19f9da97760dd2800656bb95a9294efc218e0df54abc416d4722aed"
+        },
+        "gayme_local_owner": {
+          "length": 11,
+          "sha256": "419cbb1da2250bde66611ca5b964418f4642f4474add704dae475e316ee89184"
+        },
+        "sakura_letters_meta_v3": {
+          "length": 66,
+          "sha256": "fa03d43cab16c097865134793569ce1008e6a59c33d5f08a092a8dfab6bd61af"
+        },
+        "sakura_letters_autosave_v2": {
+          "length": 478977,
+          "sha256": "eb9771b58812e209a5e6e8db3c6076f7e303ac83e0acffc3b8624f497ce9c2c5"
+        }
+      },
+      "afterStorage": {
+        "sakura_letters_saves_v2": {
+          "length": 970263,
+          "sha256": "331ef70af19f9da97760dd2800656bb95a9294efc218e0df54abc416d4722aed"
+        },
+        "gayme_local_owner": {
+          "length": 11,
+          "sha256": "419cbb1da2250bde66611ca5b964418f4642f4474add704dae475e316ee89184"
+        },
+        "sakura_letters_meta_v3": {
+          "length": 66,
+          "sha256": "fa03d43cab16c097865134793569ce1008e6a59c33d5f08a092a8dfab6bd61af"
+        },
+        "sakura_letters_autosave_v2": {
+          "length": 478977,
+          "sha256": "eb9771b58812e209a5e6e8db3c6076f7e303ac83e0acffc3b8624f497ce9c2c5"
+        }
+      }
+    },
+    {
+      "id": "message-visible",
+      "name": "配额提示在 390×844 首屏可见",
+      "pass": true,
+      "detail": "{\"x\":49.703125,\"y\":739.703125,\"width\":290.59375,\"height\":58,\"viewport\":844,\"visible\":true}",
+      "messageBox": {
+        "x": 49.703125,
+        "y": 739.703125,
+        "width": 290.59375,
+        "height": 58,
+        "viewport": 844,
+        "visible": true
+      }
+    },
+    {
+      "id": "delete-account",
+      "name": "临时账号注销并清云端",
+      "pass": true,
+      "detail": "删除后 /api/saves=401；dialogs=1"
+    }
+  ],
+  "dialogs": [
+    "确定注销账号并删除云端存档？本机存档仍会保留，此操作不可撤销。"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "passed": 7,
+  "total": 7,
+  "ok": true
+}

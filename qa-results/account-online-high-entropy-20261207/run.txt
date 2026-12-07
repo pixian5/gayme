@@ -1,0 +1,7 @@
+PASS health 站点健康与版本: version=3.5.45（本地服务无 /VERSION，取 health.version）；health.version=3.5.45；database=ok
+PASS entropy-package 高熵包压缩后接近/超过本机配额: 包 6291456 B；存档原始 6290882 B；压缩后 5132908 chars（0.816，ZL1:）
+PASS upload-entropy 第一设备上传高熵 6 MiB: rev 1；6291456 bytes；slots 9；sha256 9d4483653e73…
+PASS restore-quota 第二设备恢复高熵包触发配额失败: 提示“本机存储空间不足，无法恢复云端存档；本机存档未改变”；lastImportError=sakura_letters_saves_v2/QuotaExceededError
+PASS local-preserved 失败后本机旧存档保持不变: 本机 2 槽 → 2 槽；localStorage 1569453 B → 1569453 B；云端 rev 1 → 1
+PASS message-visible 配额提示在 390×844 首屏可见: {"x":49.703125,"y":739.703125,"width":290.59375,"height":58,"viewport":844,"visible":true}
+PASS delete-account 临时账号注销并清云端: 删除后 /api/saves=401；dialogs=1
