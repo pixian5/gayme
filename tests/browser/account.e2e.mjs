@@ -438,3 +438,77 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
     await browser.close();
   }
 });
+
+test("前端按 Retry-After 退避：标准头优先、JSON 兜底、按钮禁用与倒计时恢复", { timeout: 60000 }, async () => {
+  const { chromium } = await import("playwright");
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  const username = "backoff_" + Date.now().toString().slice(-8);
+  let mode = "header";
+
+  try {
+    await page.goto(BASE, { waitUntil: "load" });
+    await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 20000 });
+    await page.evaluate(() => { Saves.setFlag("tutorialSeen", true); window.__game.newGame(); });
+    await page.waitForTimeout(300);
+    await page.click('#top-bar button[data-menu="config"]', { timeout: 8000 });
+    await page.waitForSelector('form[data-acct-form="login"]', { timeout: 8000 });
+
+    // 故意让 JSON 值（99/9）和标准头（3/2）不一致：前端必须优先标准头。
+    await page.route("**/api/auth/login", async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      const headers = { "Content-Type": "application/json" };
+      const body = mode === "header"
+        ? { error: { code: "rate_limited", message: "太频繁", data: { retryAfter: 99 } } }
+        : { error: { code: "rate_limited", message: "太频繁", data: { retryAfter: 2 } } };
+      if (mode === "header") headers["Retry-After"] = "3";
+      await route.fulfill({ status: 429, headers, body: JSON.stringify(body) });
+    });
+
+    await page.fill('form[data-acct-form="login"] input[name="username"]', username);
+    await page.fill('form[data-acct-form="login"] input[name="password"]', "Passw0rd!");
+    const submit = page.locator('form[data-acct-form="login"] button[type="submit"]');
+    await submit.click();
+
+    await page.waitForFunction(() => /请 3 秒后再试/.test(
+      document.querySelector("#cfg-account .acct-message")?.textContent || ""), null, { timeout: 5000 });
+    assert.equal(await submit.isDisabled(), true, "429 后登录按钮必须禁用");
+    assert.equal(await page.inputValue('form[data-acct-form="login"] input[name="username"]'), username,
+      "退避倒计时期间用户名不能被重绘清空");
+    assert.equal(await page.inputValue('form[data-acct-form="login"] input[name="password"]'), "Passw0rd!",
+      "退避倒计时期间密码不能被重绘清空");
+
+    // 倒计时必须每秒下降，而不是一直显示 3 秒。
+    await page.waitForTimeout(1200);
+    const countdown = await page.locator("#cfg-account .acct-message").innerText();
+    assert.match(countdown, /请 [12] 秒后再试/, "倒计时应随时间下降；实际：" + countdown);
+    assert.equal(await submit.isDisabled(), true, "倒计时未结束时按钮仍应禁用");
+
+    // 3 秒到期后按钮恢复，提示清空。
+    await page.waitForFunction(() => {
+      const btn = document.querySelector('form[data-acct-form="login"] button[type="submit"]');
+      const msg = document.querySelector("#cfg-account .acct-message");
+      return btn && !btn.disabled && (!msg || msg.hidden || !msg.textContent);
+    }, null, { timeout: 8000 });
+
+    // 第二次响应故意不带标准头，只留 JSON retryAfter=2：前端应继续兼容。
+    mode = "json";
+    await submit.click();
+    await page.waitForFunction(() => /请 2 秒后再试/.test(
+      document.querySelector("#cfg-account .acct-message")?.textContent || ""), null, { timeout: 5000 });
+    assert.equal(await submit.isDisabled(), true, "只有 JSON retryAfter 时也必须退避");
+    await page.waitForFunction(() => {
+      const btn = document.querySelector('form[data-acct-form="login"] button[type="submit"]');
+      return btn && !btn.disabled;
+    }, null, { timeout: 8000 });
+
+    console.log("FRONTEND_BACKOFF | header=3 | jsonFallback=2 | buttonDisabled=true | countdown=ok | inputsKept=true");
+    assert.deepEqual(errors, []);
+  } finally {
+    await ctx.close();
+    await browser.close();
+  }
+});

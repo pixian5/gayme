@@ -11,6 +11,10 @@
    12) 同账号上传前先申请账号级互斥锁（Web Locks 优先，老浏览器退化为 localStorage 租约锁）；
        等锁后重读本机同步锚点，另一个标签已传完则跳过，避免两个标签同时 PUT 撞 409。
 
+   v3.5.63 前端退避：
+   13) 429 优先读标准 Retry-After，JSON retryAfter 兜底；登录锁定按用户名、
+       上传/账号操作按作用域分别倒计时，退避期内禁用对应按钮，自动上传顺延到结束。
+
    v3.5.47 待核对上传跨刷新保留：
    11) 超时且核对失败时，把 sha256、修订号和稳定的本机内容指纹按账号写入 localStorage；
        刷新/重开页面后重试仍先比对，内容一致直接收尾，不重复 PUT；本机已换档则旧状态作废。
@@ -108,6 +112,10 @@
     lastUploadAt: 0,
     clearedLocally: false,      // 设置页点过「清空」：自动同步暂停，直到玩家上传或恢复
     restoredVersion: null,      // 刚恢复到本机的历史修订号：自动同步暂停
+    // v3.5.63：前端退避表。按作用域分开，避免登录锁定连坐注册、上传限流误伤改资料。
+    // 值是 { until: 毫秒时间戳, code: 业务错误码 }；只存截止时间，不存请求。
+    backoffs: {},
+    backoffTimer: null,
   };
 
   const ERR_TEXT = {
@@ -188,6 +196,168 @@
     return ERR_TEXT[code] || ERR_TEXT.network;
   }
 
+  const RETRY_MAX_SECONDS = 900;
+  const FORM_SCOPES = {
+    login: "login", register: "register", recover: "recover",
+    profile: "account", password: "account", recovery: "account", delete: "account",
+  };
+  const ACTION_SCOPES = {
+    "owner-adopt": "upload", "upload": "upload", "upload-force": "upload",
+    "guard-force": "upload", "guard-force-confirm": "upload",
+    "download": "account", "download-confirm": "account", "refresh-cloud": "account",
+    "revoke-session": "account", "export-data": "account",
+    "logout-keep": "account", "logout-clear": "account",
+  };
+
+  // 标准 Retry-After 允许「秒数」或 HTTP 日期；本项目服务端发秒数，这里两种都接。
+  function parseRetryAfter(raw) {
+    if (raw == null || raw === "") return null;
+    const n = Number(raw);
+    if (Number.isFinite(n)) return Math.max(1, Math.min(RETRY_MAX_SECONDS, Math.ceil(n)));
+    const at = Date.parse(String(raw));
+    if (!Number.isNaN(at)) {
+      const remain = Math.ceil((at - Date.now()) / 1000);
+      return Math.max(1, Math.min(RETRY_MAX_SECONDS, remain));
+    }
+    return null;
+  }
+
+  // 优先标准头；老服务端没有头时继续读 JSON error.data.retryAfter。
+  function responseRetryAfter(res, data) {
+    return parseRetryAfter(res.headers.get("Retry-After"))
+      ?? parseRetryAfter(data && data.error && data.error.data && data.error.data.retryAfter);
+  }
+
+  function loginScope(username) {
+    return `login:${String(username || "").trim().toLowerCase()}`;
+  }
+
+  function backoffRemaining(scope) {
+    const item = scope && state.backoffs[scope];
+    if (!item) return 0;
+    const remain = Math.ceil((item.until - Date.now()) / 1000);
+    if (remain > 0) return remain;
+    delete state.backoffs[scope];
+    return 0;
+  }
+
+  function waitText(seconds) {
+    const sec = Math.max(1, Math.ceil(Number(seconds) || 0));
+    if (sec < 60) return `${sec} 秒`;
+    const min = Math.floor(sec / 60);
+    const rest = sec % 60;
+    return rest ? `${min} 分 ${rest} 秒` : `${min} 分钟`;
+  }
+
+  function baseErrText(code) {
+    // locked_out / rate_limited 的默认文案自带「请 X 后再试」，动态倒计时前先去掉旧尾巴。
+    return errText(code).replace(/，请[^，]*后再试$/, "");
+  }
+
+  function backoffText(code, seconds) {
+    return `${baseErrText(code)}，请 ${waitText(seconds)}后再试`;
+  }
+
+  function ensureBackoffTimer() {
+    if (state.backoffTimer) return;
+    state.backoffTimer = setInterval(tickBackoff, 1000);
+  }
+
+  function startBackoff(scope, e) {
+    const explicit = e && Number(e.retryAfter);
+    const seconds = Number.isFinite(explicit) && explicit > 0
+      ? Math.ceil(explicit)
+      : (e && e.status === 429 ? 60 : 0);   // 老服务端连 JSON retryAfter 都没有时，保守退 60 秒
+    if (!(seconds > 0)) return 0;
+    const capped = Math.max(1, Math.min(RETRY_MAX_SECONDS, seconds));
+    state.backoffs[scope] = { until: Date.now() + capped * 1000, code: e.code || "rate_limited" };
+    ensureBackoffTimer();
+    return capped;
+  }
+
+  function showBackoff(scope, code, seconds) {
+    const sec = Math.max(1, Math.ceil(Number(seconds) || 0));
+    setMessage(backoffText(code, sec));
+    if (state.message) {
+      state.message.backoffScope = scope;
+      state.message.backoffBase = baseErrText(code);
+    }
+    ensureBackoffTimer();
+    syncFormControls();
+  }
+
+  function tickBackoff() {
+    let active = false;
+    for (const scope of Object.keys(state.backoffs)) {
+      if (backoffRemaining(scope) > 0) active = true;
+    }
+    const msg = state.message;
+    if (msg && msg.backoffScope) {
+      const remain = backoffRemaining(msg.backoffScope);
+      if (remain > 0) {
+        msg.text = `${msg.backoffBase}，请 ${waitText(remain)}后再试`;
+        paintMessage();
+      } else {
+        state.message = null;
+        paintMessage();
+      }
+    }
+    syncFormControls();
+    if (!active) {
+      clearInterval(state.backoffTimer);
+      state.backoffTimer = null;
+    }
+  }
+
+  function setError(e, scope) {
+    const sec = startBackoff(scope, e);
+    if (sec > 0) showBackoff(scope, e.code || "rate_limited", sec);
+    else {
+      setMessage(errText(e.code));
+      syncFormControls();
+    }
+  }
+
+  // 登录既有 IP 级限流（login），也有「用户名 + IP」的失败锁定（login:用户名）。
+  // 两个都要看：换用户名可以绕开后者，但不能绕开前者。
+  function loginBlock(form) {
+    const input = form && form.querySelector('input[name="username"]');
+    const username = input ? String(input.value || "").trim() : "";
+    const specificScope = username ? loginScope(username) : null;
+    const candidates = ["login", specificScope].filter(Boolean);
+    for (const scope of candidates) {
+      const remain = backoffRemaining(scope);
+      if (remain > 0) return { scope, code: state.backoffs[scope].code, wait: remain };
+    }
+    return null;
+  }
+
+  function formBlock(kind, form) {
+    if (kind === "login") return loginBlock(form);
+    const scope = FORM_SCOPES[kind];
+    const remain = scope ? backoffRemaining(scope) : 0;
+    return remain > 0 ? { scope, code: state.backoffs[scope].code, wait: remain } : null;
+  }
+
+  // 直接改按钮 disabled，不重绘表单，避免把用户刚输入的用户名/密码冲掉。
+  function syncFormControls() {
+    if (!state.root) return;
+    for (const kind of Object.keys(FORM_SCOPES)) {
+      const form = state.root.querySelector(`form[data-acct-form="${kind}"]`);
+      if (!form) continue;
+      const btn = form.querySelector('button[type="submit"]');
+      if (!btn) continue;
+      btn.disabled = Boolean(state.busy || formBlock(kind, form));
+    }
+    for (const action of Object.keys(ACTION_SCOPES)) {
+      const scope = ACTION_SCOPES[action];
+      const blocked = backoffRemaining(scope) > 0;
+      for (const btn of state.root.querySelectorAll(`[data-acct-action="${action}"]`)) {
+        btn.disabled = Boolean(state.busy || blocked);
+      }
+    }
+  }
+
   async function request(path, { method = "GET", body = null, timeout = REQUEST_TIMEOUT, keepalive = false } = {}) {
     const base = apiBase();
     if (base == null) throw Object.assign(new Error("offline"), { code: "network" });
@@ -222,6 +392,9 @@
       err.code = (data && data.error && data.error.code) || `http_${res.status}`;
       err.status = res.status;
       err.data = data && data.error && data.error.data;
+      // v3.5.63：把标准 Retry-After 带进错误对象，由各业务入口决定怎么退避。
+      const retryAfter = responseRetryAfter(res, data);
+      if (retryAfter != null) err.retryAfter = retryAfter;
       throw err;
     }
     return data;
@@ -616,7 +789,11 @@
 
   function setBusy(busy) {
     state.busy = busy;
-    render();
+    if (!state.root) return;
+    // 访客的登录/注册/找回表单不重绘：否则 setBusy(true) 会在发请求前把刚输入的用户名和密码清空，
+    // 也让 429 后的用户名级退避无从判断。账号面板仍重绘，保证所有操作按钮同步禁用。
+    if (state.me && state.view !== "registered") { render(); return; }
+    syncFormControls();
   }
 
   function shortUa(ua) {
@@ -1221,6 +1398,7 @@
     // 注册成功或找回密码后，先强制展示一次性找回码页面，确认保存后再进入账号面板。
     state.root.innerHTML = (state.me && state.view !== "registered") ? renderAccount() : renderGuest();
     paintMessage();
+    syncFormControls();
   }
 
   async function refreshAfterAuth(data) {
@@ -1265,7 +1443,9 @@
       await refreshAfterAuth(data);
       setMessage("登录成功", "ok");
     } catch (e) {
-      setMessage(errText(e.code));
+      // 登录锁定是「用户名 + IP」维度，按用户名单独记；IP 级限流才用全局 login。
+      const scope = e.code === "locked_out" ? loginScope(username) : "login";
+      setError(e, scope);
     } finally {
       setBusy(false);
       // 登录期间本机存档若有未上传的变化，在这里补传（会先过数据保护与存档归属两道检查）
@@ -1297,7 +1477,7 @@
       applyOwnerPolicy();
       render();
     } catch (e) {
-      setMessage(errText(e.code));
+      setError(e, "register");
     } finally { setBusy(false); }
   }
 
@@ -1318,7 +1498,7 @@
       render();
       setMessage("密码已重置，旧设备已退出；请保存新的找回码", "ok");
     } catch (e) {
-      setMessage(errText(e.code));
+      setError(e, "recover");
     } finally { setBusy(false); }
   }
 
@@ -1368,6 +1548,11 @@
      allowEmpty / allowShrink 是玩家在数据保护提示里明确确认后才带的放行标记。 */
   async function doUpload(force = false, { allowEmpty = false, allowShrink = false } = {}) {
     if (!state.me) return;
+    const uploadWait = backoffRemaining("upload");
+    if (uploadWait > 0) {
+      showBackoff("upload", state.backoffs.upload.code, uploadWait);
+      return;
+    }
     // 手动上传优先：取消可能还在排队的“替另一标签补传”。
     state.catchUpPending = false;
     // v3.4.55：本机存档属于另一个账号且玩家还没选择时，手动上传也不能绕过——
@@ -1487,7 +1672,7 @@
           const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
           if (!handled) setMessage("上传超时，云端状态未确认；本地存档不受影响");
         } else {
-          setMessage(errText(e.code));
+          setError(e, "upload");
         }
       } finally { setBusy(false); }
     });
@@ -1555,7 +1740,7 @@
       }
     } catch (e) {
       state.suppressSync = false;
-      setMessage(errText(e.code));
+      setError(e, "account");
       render();
     } finally { setBusy(false); }
   }
@@ -1577,7 +1762,7 @@
       render();
       setMessage("云端状态已刷新", "ok");
     } catch (e) {
-      setMessage(errText(e.code));
+      setError(e, "account");
     } finally { setBusy(false); }
   }
 
@@ -1590,7 +1775,7 @@
       state.me = { ...state.me, ...data.user };
       render();
       setMessage("昵称已更新", "ok");
-    } catch (e) { setMessage(errText(e.code)); }
+    } catch (e) { setError(e, "account"); }
     finally { setBusy(false); }
   }
 
@@ -1607,7 +1792,7 @@
       await refreshSessions();
       render();
       setMessage("密码已修改，其它设备已退出", "ok");
-    } catch (e) { setMessage(errText(e.code)); }
+    } catch (e) { setError(e, "account"); }
     finally { setBusy(false); }
   }
 
@@ -1621,7 +1806,7 @@
       form.reset();
       render();
       setMessage("新找回码已生成，请立即保存", "ok");
-    } catch (e) { setMessage(errText(e.code)); }
+    } catch (e) { setError(e, "account"); }
     finally { setBusy(false); }
   }
 
@@ -1632,7 +1817,7 @@
       await refreshSessions();
       render();
       setMessage("该设备已退出登录", "ok");
-    } catch (e) { setMessage(errText(e.code)); }
+    } catch (e) { setError(e, "account"); }
     finally { setBusy(false); }
   }
 
@@ -1648,7 +1833,7 @@
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("账号数据已导出", "ok");
-    } catch (e) { setMessage(errText(e.code)); }
+    } catch (e) { setError(e, "account"); }
     finally { setBusy(false); }
   }
 
@@ -1665,12 +1850,14 @@
       render();
       setMessage("账号已注销，本机存档仍保留", "ok");
     } catch (e) {
-      setMessage(errText(e.code));
+      setError(e, "account");
     } finally { setBusy(false); }
   }
 
   function resetAuthState() {
     clearTimeout(state.autoTimer); state.autoTimer = null;
+    if (state.backoffTimer) { clearInterval(state.backoffTimer); state.backoffTimer = null; }
+    state.backoffs = {};
     clearUploadUncertain();
     state.me = null;
     state.session = null;
@@ -1744,9 +1931,12 @@
     const blocker = autoSyncBlocker();
     if (blocker === "off" || blocker === "owner" || blocker === "paused") return;
     clearTimeout(state.autoTimer);
-    const wait = delayMs != null
+    const baseWait = delayMs != null
       ? delayMs
       : (state.catchUpPending ? AUTO_CATCHUP_DELAY_MS : DEBOUNCE_MS);
+    // v3.5.63：上传 429 退避期内不再按普通防抖抢跑，统一顺延到 Retry-After 结束。
+    const uploadWait = backoffRemaining("upload") * 1000;
+    const wait = uploadWait > 0 ? Math.max(baseWait, uploadWait + 1000) : baseWait;
     state.autoTimer = setTimeout(() => {
       state.autoTimer = null;
       const now = autoSyncBlocker();
@@ -1774,9 +1964,15 @@
     }
     // v3.4.55：其余失败原先被直接吞掉——玩家以为在同步，其实早就停了。现在一律显示在面板上。
     if (e.code === "rate_limited") {
-      const minutes = Math.max(1, Math.ceil(Number(e.data && e.data.retryAfter || 60) / 60));
+      // v3.5.63：优先标准 Retry-After，JSON retryAfter 继续兼容；没有头/字段时保守退 60 秒。
+      const seconds = Math.max(1, Math.min(RETRY_MAX_SECONDS,
+        Math.ceil(Number(e.retryAfter || (e.data && e.data.retryAfter) || 60))));
+      const minutes = Math.max(1, Math.ceil(seconds / 60));
       state.autoError = { code: e.code, text: `操作太频繁，约 ${minutes} 分钟后自动重试`, at: new Date().toISOString() };
-      scheduleAutoUpload(Math.max(5, Number(e.data && e.data.retryAfter || 60)) * 1000 + 1000);
+      state.backoffs.upload = { until: Date.now() + seconds * 1000, code: e.code };
+      ensureBackoffTimer();
+      syncFormControls();
+      scheduleAutoUpload(seconds * 1000 + 1000);
       return;
     }
     if (e.code === "unauthenticated" || e.code === "http_401") {
@@ -1788,6 +1984,12 @@
   }
 
   async function autoUpload({ keepalive = false } = {}) {
+    // v3.5.63：退避期内不重试；页面关闭时直接放弃，等下次打开/下次变化再传。
+    const uploadWait = backoffRemaining("upload");
+    if (uploadWait > 0) {
+      if (!keepalive) scheduleAutoUpload(uploadWait * 1000 + 1000);
+      return;
+    }
     if (autoSyncBlocker()) return;
     // v3.4.55：没有变化就不上传。原先每次排定都会整包上传，修订号与限流额度被白白消耗。
     // v3.5.47：有待核对上传时即使 dirty 已被刷新流程清掉，也要先把云端状态确认完。
@@ -1965,7 +2167,10 @@
       const form = e.target.closest && e.target.closest("form[data-acct-form]");
       if (!form || !state.root.contains(form)) return;
       e.preventDefault();
+      if (state.busy) return;
       const kind = form.dataset.acctForm;
+      const blocked = formBlock(kind, form);
+      if (blocked) { showBackoff(blocked.scope, blocked.code, blocked.wait); return; }
       if (kind === "login") doLogin(form);
       else if (kind === "register") doRegister(form);
       else if (kind === "recover") doRecover(form);
@@ -2036,6 +2241,18 @@
       else if (action === "export-data") doExport();
       else if (action === "revoke-session") revokeSession(btn.dataset.id);
       else if (action === "retry-health") { state.ready = false; state.health = "unknown"; boot(); }
+    });
+
+    // 登录用户名改变后立刻重算「这个用户名是否仍被锁定」，换号登录不必等刷新。
+    state.root.addEventListener("input", (e) => {
+      const form = e.target.closest && e.target.closest('form[data-acct-form="login"]');
+      if (!form) return;
+      // 原来那个用户名的锁定文案不再适用于新用户名时，及时收掉，避免按钮已可用但提示还在倒计时。
+      if (!formBlock("login", form) && state.message && String(state.message.backoffScope || "").startsWith("login:")) {
+        state.message = null;
+        paintMessage();
+      }
+      syncFormControls();
     });
 
     state.root.addEventListener("change", (e) => {
