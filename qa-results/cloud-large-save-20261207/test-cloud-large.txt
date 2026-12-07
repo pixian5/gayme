@@ -1,0 +1,21 @@
+
+> sakura-letters@3.5.40 test:cloud:large
+> node tests/browser/cloud-large-save.e2e.mjs
+
+TAP version 13
+# LARGE_SAVE_RESULT {"saveLimit":6291456,"jsonLimit":8388608,"exactBytes":6291456,"exactRevision":2,"overBytes":6291457,"overRevision":2,"hugeBodyBytes":9437224,"hugeStatus":413,"hugeCode":"request_too_large","health":200,"localQuotaSave":false,"recoveredRevision":3,"savesStatuses":[200,200,413,413,200],"pageErrors":0}
+# Subtest: 超大存档：6 MiB 边界、6 MiB+1 提示、9 MiB 请求体 413 后恢复
+ok 1 - 超大存档：6 MiB 边界、6 MiB+1 提示、9 MiB 请求体 413 后恢复
+  ---
+  duration_ms: 12700.309941
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15909.870896

@@ -72,6 +72,7 @@ npm run test:account        # 账号 API 集成测试（36 项，临时 SQLite�
 npm run test:account:e2e    # 账号 UI 浏览器 e2e（注册/上传/换设备恢复）
 npm run test:cloud          # 云存档数据安全浏览器 e2e（7 项：空存档不覆盖云端、换账号不串号、历史版本、自动同步…）
 npm run test:cloud:slots    # 云存档 9 槽全量（9 槽写入/上传/跨设备恢复/逐槽读回/单槽更新不影响其余 8 槽）
+npm run test:cloud:large    # 云存档超大与请求体上限（6 MiB 精确边界 / 6 MiB+1 提示 / 约 9 MiB 请求体 413 / 本机配额回滚）
 bash tools/test_box_cron_deploy.sh   # 盒子部署脚本的离线流程测试（25 个情形 0–24；不碰线上文件；需要 git / rsync / python3）
 bash tools/test-auto-rollback.sh      # 自动回滚三负例回归（result / exit code / failed.sha；输出 ROLLBACK TEST n/3）
 bash tools/test_cooldown_guard.sh      # 部署冷却守卫三例（409 跳过 / 正常部署 / 超时失败；输出 COOLDOWN GUARD 行）
@@ -175,6 +176,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.40 超大存档测试（2026-12-07 09:26 CST）**：`LARGE SAVE | exact 6MiB 200 | 6MiB+1 413 | ~9MiB body 413 | health 200 | localQuota false | recovery rev3 | pageErrors 0`。新增 `npm run test:cloud:large`，用真实 Node 账号服务 + 临时 SQLite + Chromium：9 槽 × 200 条长历史（1800 条）精确 6 MiB 可上传，云端 `rev2`、`bytes=6291456`；6 MiB+1 返回 `413 saves_too_large`，面板显示“存档超过云端大小上限，无法上传”，云端保持 `rev2`；约 9 MiB 请求体返回 `413 request_too_large`，`/api/health` 仍 `200`、`database=ok`；模拟本机 `QuotaExceededError` 时 `Saves.save=false`、9 槽未被破坏；最后用小存档恢复为 `rev3`。`npm test` 87/87、`test:syntax` 1/1；CI 已加入超大存档步骤。产品源码未改，版本仍 `3.5.40`。详见 [超大存档测试](docs/20261207-0926-超大存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0926-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0926-下一步待实现-Doubao.md)、[证据](qa-results/cloud-large-save-20261207/README.md)。
 
 **v3.5.40 云存档 9 槽测试（2026-12-07 09:10 CST）**：`NINE SLOTS | slots 9 | upload rev1 | restore 9/9 | load 9/9 | single-slot rev2 | pageErrors 0`。新增 `npm run test:cloud:slots`，用真实 Node 账号服务 + 临时 SQLite + Chromium：本机写入 9 槽并上传 rev1，第二浏览器上下文恢复 9/9，逐槽 `loadFromSlot` 9/9 回到各自节点；只改第 5 槽后上传 rev2，其余 8 槽不变，原设备取回 rev2 同样只更新第 5 槽。存档/读档面板均渲染 9 行。`npm test` 87/87、`test:syntax` 1/1；CI 已加入 9 槽步骤。产品源码未改，版本仍 `3.5.40`。详见 [9 槽云存档测试](docs/20261207-0910-9槽云存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0910-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0910-下一步待实现-Doubao.md)、[证据](qa-results/cloud-nine-slots-20261207/README.md)。
 
@@ -1020,7 +1023,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.40，2026-12-07 09:10 CST）**：`NINE SLOTS | slots 9 | upload rev1 | restore 9/9 | load 9/9 | single-slot rev2 | pageErrors 0`。9 槽云存档闭环已跑通；测试用临时 SQLite，未写线上账号库。下一步补线上临时账号 9 槽闭环、9 槽多历史版本/删除空槽/超大存档/弱网/并发冲突。详见 [9 槽云存档测试](docs/20261207-0910-9槽云存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0910-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0910-下一步待实现-Doubao.md)、[证据](qa-results/cloud-nine-slots-20261207/README.md)。
+**当前状态（v3.5.40，2026-12-07 09:26 CST）**：`LARGE SAVE | exact 6MiB 200 | 6MiB+1 413 | ~9MiB body 413 | health 200 | localQuota false | recovery rev3 | pageErrors 0`。超大存档隔离库边界已跑通；测试用临时 SQLite，未写线上账号库。下一步补线上临时账号超大存档闭环、真实 9 槽 localStorage 容量、上传中断重试、弱网与并发冲突。详见 [超大存档测试](docs/20261207-0926-超大存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0926-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0926-下一步待实现-Doubao.md)、[证据](qa-results/cloud-large-save-20261207/README.md)。
+
+**上一状态（v3.5.40，2026-12-07 09:10 CST）**：`NINE SLOTS | slots 9 | upload rev1 | restore 9/9 | load 9/9 | single-slot rev2 | pageErrors 0`。9 槽云存档闭环已跑通；测试用临时 SQLite，未写线上账号库。下一步补线上临时账号 9 槽闭环、9 槽多历史版本/删除空槽/超大存档/弱网/并发冲突。详见 [9 槽云存档测试](docs/20261207-0910-9槽云存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0910-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0910-下一步待实现-Doubao.md)、[证据](qa-results/cloud-nine-slots-20261207/README.md)。
 
 **上一状态（v3.5.40，2026-12-07 08:58 CST）**：`CLOUD SAVE | test:cloud 7/7 | account 36/36 | health 200/3.5.40/db ok | unauth 401 | account flag on`。云存档 7 项浏览器回归与账号 API 36 项全部通过；测试用临时 SQLite，未写线上账号库。下一步补线上临时账号“注册→上传→第二设备恢复→注销”闭环，以及超大存档、弱网、并发冲突与 9 槽全量覆盖。详见 [云存档测试](docs/20261207-0858-云存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0858-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0858-下一步待实现-Doubao.md)、[证据](qa-results/cloud-save-20261207/README.md)。
 
