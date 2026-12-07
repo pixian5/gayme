@@ -1,0 +1,15 @@
+CASE health PASS version=3.5.57 database=ok
+CASE register PASS user=lg61369016
+CASE payload-6mib PASS bytes=6291456 slots=9 entries=1800 compressed=18664
+CASE baseline-6mib PASS rev=1 bytes=6291456 puts=1
+CASE hash-noop-6mib PASS puts=0 gets=1 rev=1 bytes=6291456
+CASE cache-hit-6mib PASS payloadHit=2 fingerprintHit=1 misses=1/1
+CASE incremental-6mib PASS rev=2 bytes=6291456 puts=1
+CASE unverified-6mib PASS puts=0 gets=1 rev=2 bytes=6291456
+CASE conflict-6mib PASS puts=0 gets=1 rev=2 bytes=6291456
+CASE put-count-total PASS PUT=2
+CASE cache-invalidate-settings PASS invalidations 109->110 dirtyGen 4->4
+CASE cache-invalidate-clear PASS invalidations 110->220
+CASE page-errors PASS
+CASE cleanup-delete PASS DELETE HTTP 200
+RESULT PASS 14/14 user=lg61369016

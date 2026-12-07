@@ -366,6 +366,10 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
         && typeof window.dispatchEvent === "function") {
         try { window.dispatchEvent(new CustomEvent("sakura:saved", { detail: { key } })); } catch (_) {}
       }
+      // v3.5.57：非存档键（设置、图鉴、结局、信件等）也要通知账号模块失效包缓存。
+      // 这些键不进 sakura:saved，避免每次改设置都标脏上传；但云端包包含它们，
+      // 若不通知，下一次手动上传可能拿到旧包。单独用轻量事件，只失效不上传。
+      if (!SAVE_EVENT_KEYS.has(key)) this._notifyLocalChanged(key);
       return true;
     } catch (e) {
       this.lastStorageError = e;
@@ -374,11 +378,18 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     }
   },
 
+  _notifyLocalChanged(key) {
+    if (typeof window === "undefined" || typeof window.dispatchEvent !== "function") return;
+    try { window.dispatchEvent(new CustomEvent("sakura:local-changed", { detail: { key } })); } catch (_) {}
+  },
+
   _remove(key) {
     try {
       localStorage.removeItem(key);
       this.cache.delete(key);
       this.lastStorageError = null;
+      // v3.5.57：删除键（含 clearAll/clearAutoSave）不会走 sakura:saved，单独通知缓存失效。
+      this._notifyLocalChanged(key);
       return true;
     } catch (e) {
       this.lastStorageError = e;

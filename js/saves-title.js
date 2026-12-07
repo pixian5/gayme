@@ -71,6 +71,13 @@
       flags[name] = value;
       try {
         localStorage.setItem(FLAGS_KEY, JSON.stringify(flags));
+        // v3.5.57：标题页占位 Saves 直接写 localStorage，不经过完整 Saves._write；
+        // 这里补发轻量事件，让已加载的账号模块失效云端包缓存。
+        try {
+          if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+            window.dispatchEvent(new CustomEvent("sakura:local-changed", { detail: { key: FLAGS_KEY } }));
+          }
+        } catch (_) {}
         return true;
       } catch (err) {
         return false;

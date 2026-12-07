@@ -800,7 +800,30 @@
   // v3.5.2：本机存档指纹。用于判断「账号模块尚未加载时写下的存档」是否已经同步过。
   // 之前只依赖 gayme_cloud_dirty 标记：模块按需加载，玩家先开局、后打开设置注册/登录时，
   // 早期 quickSave 不会触发模块内的 sakura:saved 监听，dirty=false，自动同步永远不上传。
+  /* v3.5.57：本机云端包缓存。
+     6 MiB 包一次 upload 会多次走 buildCloudPayload() / localFingerprint()：
+     拿锁后 dirty 判定、云端领先比对、afterUpload 写指纹各一次，单次 6 MiB
+     导出/序列化约数百毫秒，叠加起来比 SHA-256 本身大一个数量级。
+     这里按“本机数据代”缓存基础 payload 和指纹；任何 sakura:saved、
+     sakura:local-changed（非存档键写入）、其它标签写 dirty、清空本机
+     都推进 localCacheEpoch，缓存立即失效，不会拿旧包上传。 */
+  let localCacheEpoch = 0;
+  let cachedCloudBase = null;      // { epoch, payload }，payload.records 只读共享
+  let cachedFingerprint = null;    // { epoch, value }
+  const cacheStats = { payloadHit: 0, payloadMiss: 0, fingerprintHit: 0, fingerprintMiss: 0, invalidations: 0 };
+  function invalidateLocalCache() {
+    localCacheEpoch += 1;
+    cachedCloudBase = null;
+    cachedFingerprint = null;
+    cacheStats.invalidations += 1;
+  }
+
   function localFingerprint() {
+    if (cachedFingerprint && cachedFingerprint.epoch === localCacheEpoch) {
+      cacheStats.fingerprintHit += 1;
+      return cachedFingerprint.value;
+    }
+    cacheStats.fingerprintMiss += 1;
     const records = buildCloudPayload().records || {};
     let text = "";
     for (const key of Object.keys(records).sort()) text += key + "=" + JSON.stringify(records[key]) + "\n";
@@ -809,7 +832,9 @@
       h ^= text.charCodeAt(i);
       h = Math.imul(h, 16777619);
     }
-    return (h >>> 0).toString(16);
+    const value = (h >>> 0).toString(16);
+    cachedFingerprint = { epoch: localCacheEpoch, value };
+    return value;
   }
 
   /* v3.5.44：超时后核对云端是否其实已经写入。
@@ -1298,11 +1323,22 @@
   }
 
   function buildCloudPayload() {
-    const payload = Saves.exportData();
-    // 云端只保存存档数据，不保存当前设备的瞬时会话快照。
-    delete payload.currentSession;
-    delete payload.incompleteKeys;
-    return payload;
+    const epoch = localCacheEpoch;
+    let base;
+    if (cachedCloudBase && cachedCloudBase.epoch === epoch) {
+      base = cachedCloudBase.payload;
+      cacheStats.payloadHit += 1;
+    } else {
+      base = Saves.exportData();
+      // 云端只保存存档数据，不保存当前设备的瞬时会话快照。
+      delete base.currentSession;
+      delete base.incompleteKeys;
+      cachedCloudBase = { epoch, payload: base };
+      cacheStats.payloadMiss += 1;
+    }
+    // 每次返回新的顶层对象和 exportedAt：reconcileCloudAhead() 会把 exportedAt
+    // 对齐到云端那份，不能污染缓存。records 只读共享，调用方不修改。
+    return { ...base, exportedAt: Date.now() };
   }
 
   // 上传成功后的统一收尾。gen 是发起上传时的变化代数：
@@ -1670,6 +1706,7 @@
       state.suppressSync = true;
       try { Saves.clearAll(); } catch (_) {}
       state.suppressSync = false;
+      invalidateLocalCache();
       // 账号模块自己的标记一并清掉：归属、待同步、各账号的同步锚点、自动同步偏好
       try {
         for (const key of Object.keys(localStorage)) {
@@ -1889,6 +1926,8 @@
   // 自动同步必须暂停，否则重新开局的第一次自动存档就会把空状态推上云端。
   function onLocalCleared() {
     if (!state.me) return;
+    // v3.5.57：设置页直接调 Saves.clearAll()，不会走 sakura:saved；这里必须手动失效。
+    invalidateLocalCache();
     clearTimeout(state.autoTimer);
     state.autoTimer = null;
     state.clearedLocally = true;
@@ -2038,8 +2077,17 @@
     bind();
   }
 
+  // v3.5.57：非存档键的写入（设置/图鉴/结局等）只让包缓存失效，不标脏、不排上传。
+  window.addEventListener("sakura:local-changed", () => {
+    if (!ACCOUNT_ENABLED) return;
+    invalidateLocalCache();
+  });
+
   window.addEventListener("sakura:saved", (event) => {
     if (!ACCOUNT_ENABLED) return;   // 账号功能关闭时连「待同步」标记都不用写
+    // v3.5.57：本机存档写入（含 suppressSync 的云端恢复/导入）必须让包缓存失效；
+    // 即使不标 dirty，也不能拿恢复前的旧包去比对或上传。
+    invalidateLocalCache();
     // v3.4.55：记下「有未上传的变化」。没有变化的排定不再上传。
     // v3.5.48：本地备份导入成功也会补发一次 sakura:saved（detail.imported=true），
     // 让导入后立即标脏并参与自动同步；云端恢复设置了 suppressSync，不会在这里标脏。
@@ -2069,6 +2117,8 @@
       || event.key === AUTOSYNC_KEY || event.key === UNCERTAIN_KEY
       || (event.key && event.key.startsWith("gayme_cloud_meta:"));
     if (!isDirtyKey && !isAccountKey) return;
+    // v3.5.57：其它标签写 dirty 说明本机存档变了；清空 site data 也要失效缓存。
+    if (event.key === null || (isDirtyKey && event.newValue === "1")) invalidateLocalCache();
     state.localMeta = loadLocalMeta();
     state.autoSync = autoSyncEnabled();
     state.uploadUncertain = loadUploadUncertain();
@@ -2118,5 +2168,7 @@
     onLocalCleared,
     // v3.4.55：测试用——调整同步节奏参数
     _tune(overrides) { Object.assign(tune, overrides || {}); },
+    // v3.5.57：测试用——本机包/指纹缓存命中统计
+    _cacheStats() { return { epoch: localCacheEpoch, ...cacheStats }; },
   };
 })();

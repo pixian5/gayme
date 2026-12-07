@@ -14,6 +14,7 @@ const BASE = process.env.BASE || "http://127.0.0.1:19403";
 const OUT = process.env.GAYME_OUT || new URL(".", import.meta.url).pathname;
 const USER = process.env.GAYME_QA_USER || `lg${Date.now().toString().slice(-8)}`;
 const PASSWORD = "Passw0rd!";
+const EXPECTED_VERSION = process.env.EXPECTED_VERSION || "3.5.57";
 const SAVE_LIMIT = 6 * 1024 * 1024;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const cases = [];
@@ -232,7 +233,7 @@ async function main() {
   await mkdir(OUT, { recursive: true });
   const healthRes = await fetch(`${BASE}/api/health`, { cache: "no-store" });
   const health = await healthRes.json().catch(() => ({}));
-  check("health", healthRes.ok && health.version === "3.5.56" && health.database === "ok",
+  check("health", healthRes.ok && health.version === EXPECTED_VERSION && health.database === "ok",
     `version=${health.version || "?"} database=${health.database || "?"}`);
 
   browser = await chromium.launch({
@@ -290,6 +291,9 @@ async function main() {
   const noopInfo = await cloudInfo(page);
   check("hash-noop-6mib", hashNoop.puts === 0 && hashNoop.gets >= 1 && noopInfo.revision === 1 && noopInfo.bytes === SAVE_LIMIT,
     `puts=${hashNoop.puts} gets=${hashNoop.gets} rev=${noopInfo.revision} bytes=${noopInfo.bytes}`);
+  const cacheAfterNoop = await page.evaluate(() => AccountUI._cacheStats());
+  check("cache-hit-6mib", cacheAfterNoop.payloadHit > 0 && cacheAfterNoop.fingerprintHit > 0,
+    `payloadHit=${cacheAfterNoop.payloadHit} fingerprintHit=${cacheAfterNoop.fingerprintHit} misses=${cacheAfterNoop.payloadMiss}/${cacheAfterNoop.fingerprintMiss}`);
 
   // 3) 正常 6 MiB 增量上传：同长度改一个字符，保持 6291456 B，rev1→2。
   await page.evaluate(() => {
@@ -338,6 +342,17 @@ async function main() {
     `puts=${conflict.puts} gets=${conflict.gets} rev=${conflictInfo.revision} bytes=${conflictInfo.bytes}`);
 
   check("put-count-total", putCount === 2, `PUT=${putCount}`);
+  // 6 MiB 包已在容量上限，末尾不再上传；这里只验证“非存档键写入只失效、不标脏”。
+  const invBeforeSetting = await page.evaluate(() => AccountUI._cacheStats().invalidations);
+  const genBeforeSetting = await page.evaluate(() => Number(AccountUI.state.dirtyGen || 0));
+  await page.evaluate(() => Saves.updateSetting("textSpeed", 44));
+  const afterSetting = await page.evaluate(() => ({ stats: AccountUI._cacheStats(), gen: Number(AccountUI.state.dirtyGen || 0) }));
+  check("cache-invalidate-settings", afterSetting.stats.invalidations > invBeforeSetting && afterSetting.gen === genBeforeSetting,
+    `invalidations ${invBeforeSetting}->${afterSetting.stats.invalidations} dirtyGen ${genBeforeSetting}->${afterSetting.gen}`);
+  const invBeforeClear = await page.evaluate(() => AccountUI._cacheStats().invalidations);
+  await page.evaluate(() => { Saves.clearAll(); AccountUI.onLocalCleared(); });
+  const invAfterClear = await page.evaluate(() => AccountUI._cacheStats().invalidations);
+  check("cache-invalidate-clear", invAfterClear > invBeforeClear, `invalidations ${invBeforeClear}->${invAfterClear}`);
   check("page-errors", errors.length === 0, errors.slice(0, 3).join(" | "));
 
   const result = {
@@ -347,6 +362,7 @@ async function main() {
     user: USER,
     payload,
     metrics: { baseline, hashNoop, incremental, unverified, conflict },
+    cache: cacheAfterNoop,
     server: { baseline: baseInfo, noop: noopInfo, incremental: incInfo, unverified: unverifiedInfo, conflict: conflictInfo },
     putCount,
     cases,

@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.57：本机云端包缓存。6 MiB 包一次上传会多次 buildCloudPayload()/localFingerprint()；
+            按本机数据代缓存基础 payload 与 FNV 指纹，sakura:saved、其它标签写 dirty、
+            云端恢复/导入、清空本机都会失效；上传/冲突/保守语义不变。
    v3.5.56：锁后校验保守模式。云端 GET 失败时本次不 PUT，返回 unverified；
             本机没有同步锚点但云端已有存档时也先比对，内容不同进入冲突，
             不再直接拿云端修订号覆盖。宁可晚传，不用旧锚点赌。
@@ -527,10 +530,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.56";
+  const GAME_VERSION = "3.5.57";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.57", note: "本机云端包缓存：同一次上传只导出/指纹一次，6 MiB 大包 hash-noop 从 1.5s 降到约 1.0s；存档事件、跨标签写脏、云端恢复/导入与清空本机都会失效，保守校验与冲突语义不变" },
     { ver: "3.5.56", note: "锁后校验保守模式：云端 GET 失败本次不 PUT；本机无锚点但云端已有存档时先比对，内容不同进入冲突，不静默覆盖" },
     { ver: "3.5.55", note: "自动路径冲突重绘：锁后自愈返回已同步/冲突时，自动上传也重绘账号面板，避免只更新提示、冲突按钮不出现" },
     { ver: "3.5.54", note: "跨标签锁后云端领先自愈：注入测试证明 localStorage 传播可超过 50ms；拿锁后若云端修订号高于本机锚点，先拉云端元信息并对齐 exportedAt 比对 sha256，内容一致直接收尾不再 PUT，内容不同进入冲突选择" },
