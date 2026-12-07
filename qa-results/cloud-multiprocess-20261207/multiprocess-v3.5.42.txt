@@ -1,0 +1,7 @@
+
+> sakura-letters@3.5.42 test:cloud:multiprocess
+> node tests/server/cloud-multiprocess.test.mjs
+
+(node:13258) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS multiprocess: 1×200 + 1×409；最终 rev2；历史 [1]；409 方 rev2 重试 rev3

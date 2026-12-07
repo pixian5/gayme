@@ -49,6 +49,8 @@ jobs:
         run: npm run test:syntax
       - name: 账号接口（临时 SQLite）
         run: npm run test:account
+      - name: 云存档多进程原子性（两个 Node 进程共享 SQLite）
+        run: npm run test:cloud:multiprocess
       - name: 盒子部署脚本离线流程测试
         run: bash tools/test_box_cron_deploy.sh
       - name: 心跳写入统计工具离线测试

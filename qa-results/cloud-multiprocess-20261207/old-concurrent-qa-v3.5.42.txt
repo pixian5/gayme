@@ -1,0 +1,8 @@
+PASS setup 初始 rev1 与单槽：rev 1；槽 1=并发-base；slots=9
+PASS api-race 6 并发同 base PUT 只允许 1 个成功：200=1、409=5；rev2 胜者=并发-0；历史=1
+PASS read-consistency PUT 期间 20 个 GET 只读到完整 rev：PUT=200/rev3；GET 完整 20/20（rev2/rev3 均可）；最终 rev3
+PASS ui-conflict 两台浏览器同时上传：1 成功 1 冲突：C=成功、D=冲突；云端 rev4 胜者=双设备-C
+PASS ui-force 冲突方显式覆盖推进 rev5：覆盖前 rev4=双设备-C；覆盖后 rev5=双设备-D
+PASS auto-sync-race 两台设备自动同步同时触发只推进一次：云端 rev6=自动-E；E paused=false/conflict=false；F paused=true/conflict=true
+
+结果：6/6；pageErrors=0

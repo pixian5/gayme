@@ -647,21 +647,36 @@ async function route(req, res, store, url) {
     const baseRevision = requireBaseRevision(body.baseRevision);
     const force = body.force === true;
     const validated = validateSavePayload(data);
-    const current = store.saveByUser(ctx.user.id);
-    const currentRevision = current ? Number(current.revision) : 0;
-    if (!force && baseRevision !== currentRevision) {
-      store.audit(ctx.user.id, "save_conflict", `base=${baseRevision} server=${currentRevision}`, ip);
-      throw new ApiError(409, "save_conflict", "云端存档已被其它设备更新", {
-        serverRevision: currentRevision,
-        serverUpdatedAt: current ? iso(current.updated_at) : null,
-        serverBytes: current ? Number(current.bytes || 0) : 0,
-      });
-    }
-    // v3.4.55：两道覆盖保护。修订号对得上也可能是在毁数据——新设备勾了自动同步、
-    // 本机被清空后重新开局，都会带着「正确」的修订号把空存档推上来。
-    const cloudProgress = parseProgress(current && current.progress);
-    const blocked = checkOverwrite(cloudProgress, validated.progress, body);
-    if (blocked) {
+    const updatedAt = Date.now();
+    // v3.5.42：重读当前修订号、比对 baseRevision、两道覆盖保护、归档旧版和写入新版
+    // 全部放进同一个 BEGIN IMMEDIATE 事务。这样多进程/多 worker 共享 SQLite 时，
+    // 第二个提交者会在事务内看到新 revision 并得到 409，而不是把 revN+1 再覆盖一次。
+    const outcome = store.replaceSaveAtomic({
+      userId: ctx.user.id,
+      expectedRevision: baseRevision,
+      force,
+      incoming: {
+        data: validated.serialized, bytes: validated.bytes, sha256: validated.sha256,
+        schemaVersion: validated.schemaVersion, exportedAt: validated.exportedAt, updatedAt,
+        progress: validated.progress,
+      },
+      keepVersions: SAVE_VERSIONS_KEEP,
+      // 覆盖保护必须看事务内重读到的云端存档，不能看请求开头读到的旧快照。
+      guard: (current) => checkOverwrite(parseProgress(current && current.progress), validated.progress, body),
+    });
+    if (!outcome.ok) {
+      const current = outcome.current;
+      const currentRevision = outcome.currentRevision;
+      if (outcome.reason === "conflict") {
+        store.audit(ctx.user.id, "save_conflict", `base=${baseRevision} server=${currentRevision}`, ip);
+        throw new ApiError(409, "save_conflict", "云端存档已被其它设备更新", {
+          serverRevision: currentRevision,
+          serverUpdatedAt: current ? iso(current.updated_at) : null,
+          serverBytes: current ? Number(current.bytes || 0) : 0,
+        });
+      }
+      const blocked = outcome.blocked;
+      const cloudProgress = parseProgress(current && current.progress);
       store.audit(ctx.user.id, blocked.code,
         `local_slots=${validated.progress.slots} local_collect=${validated.progress.collect} cloud_slots=${cloudProgress.slots} cloud_collect=${cloudProgress.collect}`, ip);
       throw new ApiError(409, blocked.code, blocked.message, {
@@ -672,19 +687,7 @@ async function route(req, res, store, url) {
         localProgress: validated.progress,
       });
     }
-    const revision = currentRevision + 1;
-    const updatedAt = Date.now();
-    // 被替换的旧版本进历史（保留最近 N 版），中途出错则云端保持原样
-    store.replaceSave({
-      userId: ctx.user.id,
-      outgoing: current,
-      incoming: {
-        revision, data: validated.serialized, bytes: validated.bytes, sha256: validated.sha256,
-        schemaVersion: validated.schemaVersion, exportedAt: validated.exportedAt, updatedAt,
-        progress: validated.progress,
-      },
-      keepVersions: SAVE_VERSIONS_KEEP,
-    });
+    const revision = outcome.revision;
     store.audit(ctx.user.id, "save_upload", `rev=${revision} bytes=${validated.bytes}`, ip);
     json(req, res, 200, {
       save: saveMeta({ revision, bytes: validated.bytes, sha256: validated.sha256,

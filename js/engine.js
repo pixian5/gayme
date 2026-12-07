@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.42：云存档上传改为事务内原子 CAS：重读 revision、覆盖保护、归档旧版与写入新版
+            同一 BEGIN IMMEDIATE 完成；多进程/多 worker 共享 SQLite 时后写请求返回 409，
+            不再静默覆盖先写；新增双进程共享库回归测试。
    v3.5.37：兜底页每 60 秒轻探测 /VERSION，主站恢复后自动回跳；
             /VERSION 增加跨源只读头；失败静默重试，手动重试保留。
    v3.5.38：Service Worker 导航硬断改为 302 跳独立兜底页（先 HEAD 探活），
@@ -485,10 +488,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.41";
+  const GAME_VERSION = "3.5.42";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.42", note: "云存档上传改为事务内原子 CAS：重读 revision、覆盖保护、归档旧版与写入新版同一 BEGIN IMMEDIATE；多进程共享 SQLite 时后写返回 409，不再静默覆盖先写" },
     { ver: "3.5.41", note: "云存档上传补 request_too_large 文案：上传内容过大时明确提示，不再回落成网络错误" },
     { ver: "3.5.40", note: "409 冷却优先 302 跳独立兜底页（先 HEAD 探活），兜底页不可达才回退 503 冷却页；硬断链路不变" },
     { ver: "3.5.38", note: "SW 导航硬断改 302 跳独立兜底页（先 HEAD 探活），COOLDOWN_PAGE 自身直通防 302 环；整机离线仍回退缓存 index" },

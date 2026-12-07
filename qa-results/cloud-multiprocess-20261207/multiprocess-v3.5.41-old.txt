@@ -1,0 +1,14 @@
+(node:12876) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+FAIL multiprocess: AssertionError [ERR_ASSERTION]: 期望 1×200 + 1×409，实际 200/200
++ actual - expected
+
+  [
+    200,
++   200
+-   409
+  ]
+
+    at main (file:///tmp/gayme-v3541-old/tests/server/cloud-multiprocess.test.mjs:139:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///tmp/gayme-v3541-old/tests/server/cloud-multiprocess.test.mjs:165:3

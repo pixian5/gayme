@@ -193,19 +193,38 @@ function createStore(db) {
         save.schemaVersion, save.exportedAt || null, save.updatedAt, JSON.stringify(save.progress || {}));
     },
 
-    /* v3.4.55：替换云端存档。被替换的那一份先进历史，再写入新版本，最后裁掉太旧的历史——
-       三步放在同一个事务里，中途出错时云端存档保持原样。 */
-    replaceSave({ userId, outgoing, incoming, keepVersions }) {
+    /* v3.5.42：原子替换云端存档。
+       v3.4.55 的版本是「先读当前行，再在事务里写入」，单 Node 进程靠事件循环串行侥幸安全；
+       多进程/多 worker 共享同一个 SQLite 时，两个进程可能都读到 revN，然后都写 revN+1。
+       现在把「重读当前行 + 比对 baseRevision + 覆盖保护 + 归档旧版 + 写入新版 + 裁剪历史」
+       全部放进同一个 BEGIN IMMEDIATE 事务，仍是单事务，但校验和写入原子化。
+       guard(currentRow) 返回 null 表示允许覆盖，或返回 { code, message }。
+       返回 { ok:true, revision, currentRevision } 或 { ok:false, reason:"conflict"|"guard", ... }。 */
+    replaceSaveAtomic({ userId, expectedRevision, force, incoming, keepVersions, guard }) {
       db.exec("BEGIN IMMEDIATE");
       try {
-        if (outgoing) {
-          stmt.archiveSave.run(userId, outgoing.revision, outgoing.data, outgoing.bytes, outgoing.sha256,
-            outgoing.progress || "{}", outgoing.updated_at);
+        // 必须在事务内重读：外面传进来的 current 可能已经被另一个进程改过。
+        const current = stmt.saveByUser.get(userId) || null;
+        const currentRevision = current ? Number(current.revision) || 0 : 0;
+        if (!force && expectedRevision !== currentRevision) {
+          db.exec("ROLLBACK");
+          return { ok: false, reason: "conflict", current, currentRevision };
         }
-        stmt.putSave.run(userId, incoming.revision, incoming.data, incoming.bytes, incoming.sha256,
+        const blocked = typeof guard === "function" ? guard(current) : null;
+        if (blocked) {
+          db.exec("ROLLBACK");
+          return { ok: false, reason: "guard", blocked, current, currentRevision };
+        }
+        if (current) {
+          stmt.archiveSave.run(userId, current.revision, current.data, current.bytes, current.sha256,
+            current.progress || "{}", current.updated_at);
+        }
+        const revision = currentRevision + 1;
+        stmt.putSave.run(userId, revision, incoming.data, incoming.bytes, incoming.sha256,
           incoming.schemaVersion, incoming.exportedAt || null, incoming.updatedAt, JSON.stringify(incoming.progress || {}));
         stmt.pruneVersions.run(userId, userId, keepVersions);
         db.exec("COMMIT");
+        return { ok: true, revision, currentRevision };
       } catch (err) {
         try { db.exec("ROLLBACK"); } catch (_) { /* 事务未开启时忽略 */ }
         throw err;
