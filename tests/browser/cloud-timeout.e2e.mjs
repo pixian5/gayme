@@ -1,8 +1,10 @@
-/* 云存档上传超时 · 浏览器端到端（v3.5.44）
+/* 云存档上传超时 · 浏览器端到端（v3.5.46）
    目标：验证客户端 30s 超时不会把“服务端已写入、响应丢失”误报成失败：
    1) 服务端已提交但响应被拖过超时：客户端超时后核对云端 sha256，按成功收尾，修订号只前进一次；
    2) 请求未到服务端就超时：提示“上传超时，云端状态未确认”，修订号不动、本机存档不丢；
-      恢复网络后重试同一份存档成功，修订号只前进一次。
+      恢复网络后重试同一份存档成功，修订号只前进一次；
+   3) 长断网：服务端已提交、超时后的核对 GET 也失败；恢复网络后重试前先比对 sha256，
+      一致则直接按成功收尾，不再撞 409、也不再发第二次 PUT。
    使用真实 Node 账号服务 + 临时 SQLite + Chromium，不碰线上库。
    运行：npm run test:cloud:timeout（可加 GAYME_QA_OUT=qa-results/cloud-timeout-20261207 存截图） */
 import { spawn } from "node:child_process";
@@ -277,5 +279,68 @@ test("上传超时：响应丢失可核对，未达服务端可重试", { timeou
   assert.equal((await cloudInfo(A.page)).revision, 3, "最终云端应为 rev3");
   assert.equal((await A.page.evaluate(() => window.AccountUI.state.dirty)), false, "重试成功后不应仍待同步");
   console.log(`CASE timeout-retry rev=${retry.revision} localSlots=${retryLocal.localSlots} putStatuses=${A.saveStatuses.join(",")} errors=${A.errors.length}`);
+
+  // 3) 长断网：服务端已提交，但客户端超时后的核对 GET 也失败；恢复网络后重试先比对哈希
+  const pendingSave2 = await startGame(A.page, 17);
+  await openAccount(A.page);
+  let longPut = 0;
+  let committed = false;
+  let reconcileGetBlocked = false;
+  const longHandler = async (route) => {
+    if (route.request().method() === "PUT") {
+      longPut += 1;
+      const response = await route.fetch();       // 服务端先真实提交
+      committed = true;
+      await sleep(TIMEOUT_MS + 700);             // 让客户端先超时
+      await route.fulfill({ response }).catch(() => {});
+      return;
+    }
+    // 只掐掉超时后的第一次核对 GET，模拟“长断网持续到核对也失败”
+    if (route.request().method() === "GET" && committed && !reconcileGetBlocked) {
+      reconcileGetBlocked = true;
+      await route.abort("failed").catch(() => {});
+      return;
+    }
+    return route.continue();
+  };
+  await A.page.route("**/api/saves", longHandler);
+  await A.page.click('[data-acct-action="upload"]');
+  await A.page.waitForFunction(() => (document.querySelector("#cfg-account")?.innerText || "").includes("上传超时，云端状态未确认"), null, { timeout: 15000 });
+  for (let i = 0; i < 30 && !reconcileGetBlocked; i += 1) await sleep(100);
+  const longState = await A.page.evaluate(() => ({
+    revision: Number(window.AccountUI?.state?.cloud?.revision || 0),
+    uncertain: Boolean(window.AccountUI?.state?.uploadUncertain),
+    dirty: Boolean(window.AccountUI?.state?.dirty),
+  }));
+  assert.equal(reconcileGetBlocked, true, "超时后的核对 GET 应被模拟断网掐掉");
+  assert.equal(longPut, 1, "长断网只应发一次 PUT");
+  assert.equal(longState.revision, 3, "客户端此时仍是 rev3");
+  assert.equal(longState.uncertain, true, "核对失败后应记住待核对上传");
+  assert.equal(longState.dirty, true, "待核对期间不应清待同步标记");
+  await sleep(TIMEOUT_MS + 1200);
+  await A.page.unroute("**/api/saves", longHandler);
+  const longCloud = await cloudInfo(A.page);
+  assert.equal(longCloud.revision, 4, "服务端应已提交 rev4");
+
+  // 恢复网络后重试：先 GET 比对，哈希一致直接成功；不应再发 PUT，也不应弹冲突
+  await A.page.click('[data-acct-action="upload"]');
+  await A.page.waitForFunction(() => (document.querySelector("#cfg-account")?.innerText || "").includes("已上传到云端（断网恢复后确认）"), null, { timeout: 15000 });
+  const resolved = await A.page.evaluate(() => ({
+    revision: Number(window.AccountUI?.state?.cloud?.revision || 0),
+    conflict: Boolean(window.AccountUI?.state?.conflict),
+    uncertain: Boolean(window.AccountUI?.state?.uploadUncertain),
+    dirty: Boolean(window.AccountUI?.state?.dirty),
+    slots: Saves.exportData().records.sakura_letters_saves_v2?.slots.filter(Boolean).length || 0,
+  }));
+  assert.equal(longPut, 1, "哈希一致时不应再发第二次 PUT");
+  assert.equal(resolved.revision, 4, "自动核对成功后 revision 应保持 4");
+  assert.equal(resolved.conflict, false, "哈希一致时不应进入冲突");
+  assert.equal(resolved.uncertain, false, "核对成功后应清掉待核对状态");
+  assert.equal(resolved.dirty, false, "核对成功后不应仍待同步");
+  assert.equal(resolved.slots, pendingSave2.filledSlots, "本机槽位应保持");
+  console.log(`CASE timeout-long-offline resolve rev=${resolved.revision} put=${longPut} localSlots=${resolved.slots}`);
+
+  assert.deepEqual(A.errors, [], "长断网自动核对不应有页面/控制台/HTTP 异常");
+  assert.ok(A.saveStatuses.every((s) => s === 200), `PUT 不应出现非 200：${A.saveStatuses.join(",")}`);
   await A.ctx.close();
 });

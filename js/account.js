@@ -7,6 +7,10 @@
    3) 冲突必须由用户选择：云端覆盖本机 / 本机覆盖云端，不做静默覆盖；
    4) 所有请求同源 Cookie（HttpOnly），非 GET 带 X-Requested-With。
 
+   v3.5.46 长断网自动核对：
+   10) 上传超时、且超时后的 GET 核对也失败时，记住本次 payload 的 sha256；
+       恢复网络后重试前先再拉一次云端元信息，哈希一致则直接按成功收尾，不再撞 409 冲突。
+
    v3.4.55 数据安全（修复四条实测可复现的存档丢失 / 串号路径）：
    5) 用本机覆盖云端前先比「进度量」：本机没有存档、或收集进度比云端少时，
       自动同步与手动上传都必须停下来让玩家选择（与服务端两道保护同口径）；
@@ -74,6 +78,9 @@
     dirty: false,               // 本机存档有未上传的变化
     dirtyGen: 0,                // 变化代数：每次存档写入加一，上传成功时据此判断期间有没有新变化
     uploadInFlight: false,
+    // v3.5.46：超时且核对失败的上传。只记哈希，不保留整包，避免 6 MiB payload 长期占内存。
+    // 恢复网络后重试前先拉云端元信息比对：哈希一致说明服务端其实已经写入，直接按成功收尾。
+    uploadUncertain: null,
     lastUploadAt: 0,
     clearedLocally: false,      // 设置页点过「清空」：自动同步暂停，直到玩家上传或恢复
     restoredVersion: null,      // 刚恢复到本机的历史修订号：自动同步暂停
@@ -551,16 +558,23 @@
   }
 
   async function reconcileTimedOutUpload(payload, baseRevision, gen) {
+    const hash = await payloadSha256(payload);
     let save = null;
     try {
       const data = await request("/api/saves", { timeout: 8000 });
       save = data && data.save;
     } catch (_) {
+      // v3.5.46：核对 GET 也失败，说明现在没法判断服务端有没有写入。
+      // 记住这份 payload 的哈希，恢复网络后的下一次上传先比对，避免直接撞 409。
+      if (hash) state.uploadUncertain = { sha256: hash, baseRevision, gen, at: Date.now() };
       return false;
     }
-    if (!save || Number(save.revision) <= baseRevision) return false;
-    const hash = await payloadSha256(payload);
+    if (!save || Number(save.revision) <= baseRevision) {
+      state.uploadUncertain = null;
+      return false;
+    }
     if (hash && save.sha256 === hash) {
+      state.uploadUncertain = null;
       afterUpload(save, gen);
       state.lastUploadAt = Date.now();
       state.history = null;
@@ -570,12 +584,54 @@
       return true;
     }
     // 云端确实前进了，但不是这份内容：把最新元信息交给冲突块，让玩家选择保留哪一份。
+    state.uploadUncertain = null;
     state.cloud = save;
     state.conflict = { serverRevision: save.revision, serverUpdatedAt: save.updatedAt, serverBytes: save.bytes };
     state.autoPaused = true;
     render();
     setMessage("上传超时，云端已有更新，请选择保留哪一份");
     return true;
+  }
+
+  /* v3.5.46：长断网恢复后，重试前先确认云端是不是已经有了这份内容。
+     只在上一次上传“超时且核对失败”时触发；正常上传不会额外发 GET。
+     返回：
+       none         没有待核对上传，继续正常上传
+       not_advanced 云端修订号没前进，上次确实没写进去，继续正常上传
+       matched      云端哈希与本机 payload 一致，按成功收尾（不重复 PUT）
+       conflict     云端前进了但内容不同，进入冲突选择
+       unreachable  现在仍然连不上，保留待核对状态，本次不 PUT */
+  async function resolveUncertainUpload({ announce = true } = {}) {
+    const pending = state.uploadUncertain;
+    if (!pending || !pending.sha256) return { status: "none" };
+    let save = null;
+    try {
+      const data = await request("/api/saves", { timeout: 8000 });
+      save = data && data.save;
+    } catch (_) {
+      return { status: "unreachable", pending };
+    }
+    if (!save || Number(save.revision) <= pending.baseRevision) {
+      state.uploadUncertain = null;
+      return { status: "not_advanced" };
+    }
+    if (save.sha256 === pending.sha256) {
+      state.uploadUncertain = null;
+      afterUpload(save, pending.gen);
+      state.lastUploadAt = Date.now();
+      state.history = null;
+      if (state.showHistory) loadHistory();
+      if (announce) setMessage("已上传到云端（断网恢复后确认）", "ok");
+      else render();
+      return { status: "matched", sha256: pending.sha256, save };
+    }
+    state.uploadUncertain = null;
+    state.cloud = save;
+    state.conflict = { serverRevision: save.revision, serverUpdatedAt: save.updatedAt, serverBytes: save.bytes };
+    state.autoPaused = true;
+    render();
+    setMessage("上传超时，云端已有更新，请选择保留哪一份");
+    return { status: "conflict", save };
   }
 
   function hasUnsyncedLocal() {
@@ -917,6 +973,7 @@
   // 上传进行中本机又有新存档的话（代数已变），这次上传的内容里没有它，「待同步」标记必须保留。
   function afterUpload(save, gen) {
     state.cloud = save;
+    state.uploadUncertain = null;
     state.conflict = null;
     state.guard = null;
     state.confirmGuard = null;
@@ -945,10 +1002,44 @@
       setMessage(`此浏览器上的存档属于账号 ${state.ownerMismatch}，请先在上方选择是否上传到当前账号`);
       return;
     }
+    // v3.5.46：上次上传超时且核对失败，先确认云端是否其实已经有这份内容。
+    // 这一步只发生在“不确定”状态，正常上传不会多一次 GET。
+    let precheckBusy = false;
+    if (state.uploadUncertain) {
+      precheckBusy = true;
+      setBusy(true);
+      let pending;
+      try {
+        pending = await resolveUncertainUpload({ announce: false });
+      } catch (_) {
+        setBusy(false);
+        setMessage("网络仍未恢复，云端状态未确认；本地存档不受影响");
+        return;
+      }
+      if (pending.status === "unreachable") {
+        setBusy(false);
+        setMessage("网络仍未恢复，云端状态未确认；本地存档不受影响");
+        return;
+      }
+      if (pending.status === "conflict") {
+        setBusy(false);
+        return;
+      }
+      if (pending.status === "matched") {
+        // 云端已有这份内容。afterUpload 会按 dirtyGen 判断上传期间本机有没有新变化：
+        // 代数一致 → dirty 已清，直接成功；代数变了 → dirty 仍在，继续把新内容传上去。
+        if (!state.dirty) {
+          setBusy(false);
+          setMessage("已上传到云端（断网恢复后确认）", "ok");
+          return;
+        }
+      }
+    }
     if (!allowEmpty && !allowShrink) {
       const blocked = localBlocked(localProgress());
       if (blocked) {
         // v3.4.55：本机没有存档、或收集进度比云端少——不能直接覆盖，先让玩家确认
+        if (precheckBusy) setBusy(false);
         state.guard = blocked;
         state.confirmGuard = { ...blocked, force };
         state.autoPaused = true;
@@ -1172,6 +1263,7 @@
     state.cloud = null;
     state.sessions = [];
     state.localMeta = null;
+    state.uploadUncertain = null;
     state.conflict = null;
     state.guard = null;
     state.confirmGuard = null;
@@ -1281,6 +1373,19 @@
     if (autoSyncBlocker()) return;
     // v3.4.55：没有变化就不上传。原先每次排定都会整包上传，修订号与限流额度被白白消耗。
     if (!state.dirty) return;
+    // v3.5.46：上一次上传超时且核对失败，先看云端是否其实已经写入；一致就不再重复 PUT。
+    if (state.uploadUncertain) {
+      const pending = await resolveUncertainUpload();
+      if (pending.status === "unreachable") {
+        handleAutoFailure({ code: "network" });
+        return;
+      }
+      if (pending.status === "conflict") return;
+      if (pending.status === "matched") {
+        if (state.dirty) scheduleAutoUpload();
+        return;
+      }
+    }
     // 数据保护先行在本机判断，省一次注定被拒的请求（服务端还有同样的检查兜底）
     const blocked = localBlocked(localProgress());
     if (blocked) {
