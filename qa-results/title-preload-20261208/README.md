@@ -38,7 +38,7 @@
 - `test:e2e` **1/1 PASS**；`test:lazy:csp` **3/3 PASS**；4G 性能预算 **PASS**（interactive 420ms、JS heap 4.8MB）。
 - `test:account` **36/36 PASS**；`test:cloud` **7/7 PASS**。
 - 线上 `/VERSION=3.5.65`、health `3.5.65/database ok`；`index.html` 的 preload 行与构建指纹 `3.5.65-8e57375e` 一致；jsDelivr 死预连接为 0。
-- 盒内部署：`a121853 → 456294e`，`DEPLOY SUMMARY | version 3.5.65 | selfcheck OK | elapsed 22s | result OK`，`SELFCHECK 5/5`。
+- 盒内部署：`a121853 → 456294e`，`DEPLOY SUMMARY | version 3.5.65 | selfcheck OK | elapsed 22s | result OK`，`SELFCHECK 5/5`；07:39:21 CST 文档提交 `852b903` 自动重部署，仍 `3.5.65`；盒内 HEAD 跟随 main（功能提交 `456294e`）。
 
 ## 文件
 
