@@ -1,0 +1,16 @@
+# 2026-12-08 05:29-05:30 CST，公网 BASE=https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech
+
+## 单次
+/                         http=200 time=1.998207s size=18645
+/VERSION                  http=200 time=1.277617s size=7
+/api/health               http=200 time=1.727209s size=106
+/favicon.svg              http=200 time=1.221410s size=394
+/robots.txt               http=200 time=1.284983s size=98
+/nonexistent-probe-5xx-check http=404 time=1.417651s size=146
+
+## 连续
+/api/health 10 次：10 x 200
+/ 10 次：10 x 200
+
+## 监控探针
+/api/health?probe=uptimerobot http=200

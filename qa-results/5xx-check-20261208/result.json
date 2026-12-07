@@ -1,0 +1,32 @@
+{
+  "version": "3.5.61",
+  "checked_at": "2026-12-08T05:30:00+08:00",
+  "current_probe": {
+    "home": "10/10 200",
+    "api_health": "10/10 200",
+    "uptimerobot_probe": "200",
+    "missing_path": "404"
+  },
+  "web": {
+    "all_total": 50841,
+    "all_5xx": 4,
+    "all_5xx_by_status": {"502": 4},
+    "last_7d_total": 41627,
+    "last_7d_5xx": 0,
+    "last_24h_total": 13145,
+    "last_24h_5xx": 0,
+    "historical_5xx": [
+      {"time_utc": "2026-11-23T19:50:32Z", "path": "/api/health", "status": 502},
+      {"time_utc": "2026-11-23T21:45:06Z", "path": "/api/health", "status": 502},
+      {"time_utc": "2026-11-24T04:36:05Z", "path": "/api/health", "status": 502},
+      {"time_utc": "2026-11-28T01:48:05Z", "path": "/api/health", "status": 502}
+    ]
+  },
+  "account": {"all_total": 4978, "all_5xx": 0},
+  "tls": {"last_7d_total": 2417, "last_7d_5xx": 0, "status_400": 2416},
+  "nginx_error_log": {
+    "current": "0 bytes",
+    "rotated": "2026-12-02 17:27 bind 0.0.0.0:80 Address already in use; not 5xx"
+  },
+  "conclusion": "current no 5xx; last 7d 0; historical 4 /api/health 502 on 2026-11-23..28 UTC, not reproduced in the last 7d"
+}

@@ -1,0 +1,5 @@
+# sakura-tls 最近 7 天（2026-12-08 05:29 CST）
+
+total 2417
+by_status {'200': 1, '400': 2416}
+5xx_total 0
