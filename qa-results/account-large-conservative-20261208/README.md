@@ -38,11 +38,11 @@ node qa-results/account-large-conservative-20261208/run.mjs
 
 | 场景 | 本地总耗时 / 网络 / SHA-256 | 线上总耗时 / 网络 / SHA-256 |
 |---|---|---|
-| baseline 6 MiB 首次上传 | 2074ms / GET 5.5ms + PUT 940ms / — | 4937ms / GET 873.3ms + PUT 2975.9ms / — |
-| hash-noop 6 MiB | **852ms** / GET 50.7ms / 47.8ms | **1288ms** / GET 409.3ms / 42.4ms |
-| incremental 6 MiB | 2347ms / GET 93.7ms + PUT 1014.6ms / — | 3416ms / GET 392ms + PUT 1765.9ms / — |
-| unverified 6 MiB | 538ms / GET 15.2ms（人为 abort）/ — | 565ms / GET 7.4ms（人为 abort）/ — |
-| conflict 6 MiB | 1113ms / GET 50.8ms / 53.3ms | 1279ms / GET 389.6ms / 48.7ms |
+| baseline 6 MiB 首次上传 | 2074ms / GET 5.5ms + PUT 940ms / — | 4398ms / GET 604.3ms + PUT 2663.5ms / — |
+| hash-noop 6 MiB | **852ms** / GET 50.7ms / 47.8ms | **1419ms** / GET 520.2ms / 41.2ms |
+| incremental 6 MiB | 2347ms / GET 93.7ms + PUT 1014.6ms / — | 3287ms / GET 512.3ms + PUT 1563.9ms / — |
+| unverified 6 MiB | 538ms / GET 15.2ms（人为 abort）/ — | 556ms / GET 9.3ms（人为 abort）/ — |
+| conflict 6 MiB | 1113ms / GET 50.8ms / 53.3ms | 1415ms / GET 384.5ms / 51.2ms |
 
 ### v3.5.56 基线（11/11 PASS）
 
@@ -60,7 +60,7 @@ node qa-results/account-large-conservative-20261208/run.mjs
 
 - 6 MiB 精确边界仍可上传：9 槽 / 1800 条 / 6291456 B，rev1→rev2，服务端字节数不变。
 - `hash-noop` 与 `conflict` 均 `PUT=0`，云端修订号不变；保守模式没有把“大包”变成静默覆盖。
-- v3.5.57 缓存后 hash-noop：本地 1528→852ms（**-44%**），线上 1986→1288ms（**-35%**）。
+- v3.5.57 缓存后 hash-noop：本地 1528→852ms（**-44%**），线上 1986→1419ms（**-29%**）。
 - SHA-256 本身只有 38–53ms，不是大头；缓存命中后剩余时间主要在 GET/PUT 网络与页面重绘。正常增量上传的 PUT 仍是大头。
 - baseline/incremental 的 PUT 有 100ms 级波动，不能把总耗时差全部归给缓存。
 
