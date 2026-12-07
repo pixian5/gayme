@@ -1,0 +1,5 @@
+PASS health 主站健康与版本: version=3.5.43；health.version=3.5.43；database=ok
+PASS normal-upload 真实账号首次上传: rev 1；云端 1 槽；本机 1 槽
+PASS offline-upload 离线上传失败且提示首屏可见: 提示“账号服务连接失败”；rev 1（前 1）；本机 1 槽 prologue_19；提示 y=524-561 / 视口 844
+PASS retry-upload 恢复网络后重试成功: rev 2（前 1）；云端 1 槽 prologue_19；本机 1 槽 prologue_19
+PASS delete-account 临时账号注销并清云端: 删除后 /api/saves/data=401；dialogs=1

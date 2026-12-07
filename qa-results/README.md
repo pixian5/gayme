@@ -1,8 +1,8 @@
 # QA 证据索引
 
-- 整理时间：2026-12-07 12:55 CST（此前 12:33 v3.5.42 多进程原子修复；12:55 追加 v3.5.43 提示上移证据）
-- 范围：`qa-results/` 下 41 个目录、251 个顶层文件、595 个文件（含本索引）；`account-message-move-20261207/` 新增 5 个文件，`cloud-weaknet-20261207/` 已按 v3.5.43 复跑覆盖
-- 当前版本：`3.5.43`；构建指纹 `3.5.43-37879adb`，账号面板提示已移到云存档按钮下方，390×844 首屏可见；主站 12:54 CST 自动部署，`/VERSION=3.5.43`、`/api/health version=3.5.43/database=ok`；备用站 `8a166ef`，`verify-fallback 5/5`；`test:account` 36/36、`test:cloud` 7/7、`test:cloud:multiprocess` PASS、`test:account:e2e` 1/1、`npm test` 87/87
+- 整理时间：2026-12-07 13:05 CST（此前 12:55 v3.5.43 提示上移；13:05 追加线上正式账号闭环）
+- 范围：`qa-results/` 下 42 个目录、251 个顶层文件、606 个文件（含本索引）；`account-online-loop-20261207/` 新增 11 个文件，记录真实主站临时账号闭环
+- 当前版本：`3.5.43`；构建指纹 `3.5.43-37879adb`，账号面板提示已移到云存档按钮下方，390×844 首屏可见；主站 12:54 CST 自动部署，`/VERSION=3.5.43`、`/api/health version=3.5.43/database=ok`；备用站 `8a166ef`，`verify-fallback 5/5`；`test:account` 36/36、`test:cloud` 7/7、`test:cloud:multiprocess` PASS、`test:account:e2e` 1/1、`npm test` 87/87；线上临时账号闭环 5/5（`deleted=true`）
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
@@ -11,6 +11,7 @@
 
 | 目录/文件 | 证明什么 | 结论 | 入口 |
 |---|---|---|---|
+| `account-online-loop-20261207/` | v3.5.43 真实主站临时账号闭环：注册→rev1→断网失败→rev2→注销 | 5/5 PASS；提示 `y=524-561 / 视口 844`；rev 断网不前进；注销后 `/api/saves/data=401`、再登录 401；`pageErrors/consoleErrors/httpErrors=0` | [README](account-online-loop-20261207/README.md)、[result](account-online-loop-20261207/result.json)、[断网截图](account-online-loop-20261207/02-offline-upload-failed.png) |
 | `account-message-move-20261207/` | v3.5.43 账号提示位置：旧版 `y=1639.78` 首屏不可见，新版 `y=524-561 / 视口 844`；手机 e2e 断言；离线失败截图 | PASS；account e2e 1/1；弱网 4/4；截图提示紧贴云存档按钮 | [README](account-message-move-20261207/README.md)、[result](account-message-move-20261207/result.json)、[截图](account-message-move-20261207/01-offline-message-visible.png) |
 | `cloud-weaknet-20261207/` | v3.5.43 云存档弱网/断网：600ms/100kbps/24kbps；离线失败提示首屏可见；恢复网络重试 | 4/4 PASS；离线失败 `y=524-561`、rev 保持 2、本机槽不丢；重试 rev3；`pageErrors=0` | [README](cloud-weaknet-20261207/README.md)、[result](cloud-weaknet-20261207/result.json)、[离线截图](cloud-weaknet-20261207/02-offline-upload-failed.png) |
 | `cloud-multiprocess-20261207/` | v3.5.42 双进程原子修订号：两个 Node 进程共享 SQLite，第三个连接锁写事务，强制同 base 请求重叠 | PASS；旧版 200/200 丢更新 → 新版 1×200+1×409、rev2、历史 [1]、409 方 rev2 重试 rev3；Node 22/24；临时 SQLite | [README](cloud-multiprocess-20261207/README.md)、[旧版失败](cloud-multiprocess-20261207/multiprocess-v3.5.41-old.txt)、[新版通过](cloud-multiprocess-20261207/multiprocess-v3.5.42.txt) |
