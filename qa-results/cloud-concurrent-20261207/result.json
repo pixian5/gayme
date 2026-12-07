@@ -1,0 +1,238 @@
+{
+  "version": "3.5.41",
+  "base": "http://127.0.0.1:19982",
+  "user": "cc12902542",
+  "cases": [
+    {
+      "id": "setup",
+      "name": "初始 rev1 与单槽",
+      "pass": true,
+      "detail": "rev 1；槽 1=并发-base；slots=9"
+    },
+    {
+      "id": "api-race",
+      "name": "6 并发同 base PUT 只允许 1 个成功",
+      "pass": true,
+      "detail": "200=1、409=5；rev2 胜者=并发-0；历史=1",
+      "results": [
+        {
+          "status": 200,
+          "code": null,
+          "revision": 2,
+          "serverRevision": null
+        },
+        {
+          "status": 409,
+          "code": "save_conflict",
+          "revision": null,
+          "serverRevision": 2
+        },
+        {
+          "status": 409,
+          "code": "save_conflict",
+          "revision": null,
+          "serverRevision": 2
+        },
+        {
+          "status": 409,
+          "code": "save_conflict",
+          "revision": null,
+          "serverRevision": 2
+        },
+        {
+          "status": 409,
+          "code": "save_conflict",
+          "revision": null,
+          "serverRevision": 2
+        },
+        {
+          "status": 409,
+          "code": "save_conflict",
+          "revision": null,
+          "serverRevision": 2
+        }
+      ],
+      "winnerIndex": 0,
+      "cloud": {
+        "status": 200,
+        "revision": 2,
+        "name": "并发-0",
+        "nodeId": "prologue_1",
+        "slots": 9,
+        "error": null
+      },
+      "versions": {
+        "status": 200,
+        "currentRevision": 2,
+        "revisions": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "read-consistency",
+      "name": "PUT 期间 20 个 GET 只读到完整 rev",
+      "pass": true,
+      "detail": "PUT=200/rev3；GET 完整 20/20（rev2/rev3 均可）；最终 rev3",
+      "read": {
+        "put": {
+          "status": 200,
+          "revision": 3,
+          "code": null
+        },
+        "gets": [
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          },
+          {
+            "status": 200,
+            "revision": 3,
+            "name": "并发-读一致",
+            "hasData": true
+          }
+        ]
+      },
+      "cloud": {
+        "status": 200,
+        "revision": 3,
+        "name": "并发-读一致",
+        "nodeId": "prologue_9",
+        "slots": 9,
+        "error": null
+      }
+    },
+    {
+      "id": "ui-conflict",
+      "name": "两台浏览器同时上传：1 成功 1 冲突",
+      "pass": true,
+      "detail": "C=成功、D=冲突；云端 rev4 胜者=双设备-C"
+    },
+    {
+      "id": "ui-force",
+      "name": "冲突方显式覆盖推进 rev5",
+      "pass": true,
+      "detail": "覆盖前 rev4=双设备-C；覆盖后 rev5=双设备-D"
+    },
+    {
+      "id": "auto-sync-race",
+      "name": "两台设备自动同步同时触发只推进一次",
+      "pass": true,
+      "detail": "云端 rev6=自动-E；E paused=false/conflict=false；F paused=true/conflict=true"
+    }
+  ],
+  "pageErrors": [],
+  "passed": 6,
+  "total": 6,
+  "ok": true
+}
