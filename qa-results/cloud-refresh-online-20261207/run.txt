@@ -1,0 +1,21 @@
+CASE health PASS version=3.5.47 health=200/3.5.47/ok
+CASE register PASS user=rf35906926
+CASE initial-upload PASS rev=1 bytes=4916
+CASE pending-put-count PASS PUT=1
+CASE pending-get-blocked PASS GET blocked=true
+CASE pending-state PASS rev=1 uncertain=true dirty=true
+CASE pending-storage PASS user=rf35906926 base=1
+CASE pending-slots PASS localSlots=1
+CASE server-committed PASS serverRev=2 committed=true
+CASE refresh-put-count PASS PUT=1（刷新后不应再 PUT）
+CASE refresh-revision PASS rev=2
+CASE refresh-no-conflict PASS conflict=false
+CASE refresh-cleared PASS uncertain=false dirty=false pending=null
+CASE refresh-slots PASS localSlots=1
+CASE refresh-message PASS 已上传到云端（断网恢复后确认）
+CASE page-errors PASS
+CASE final-cloud PASS rev=2
+CASE cleanup-delete PASS DELETE HTTP 200
+CASE cleanup-session-401 PASS 旧会话 /api/saves HTTP 401
+CASE cleanup-relogin-401 PASS 重新登录 HTTP 401
+RESULT PASS 20/20 user=rf35906926 version=3.5.47
