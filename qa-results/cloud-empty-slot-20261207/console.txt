@@ -1,0 +1,13 @@
+PASS ui-empty 空槽显示与按钮：9 行；空槽 2/4/6/8“空槽位”；已填槽按钮含删除/导出
+PASS ui-save-empty 空槽存档只填目标槽：已填 6/9；槽 2 节点 prologue_1；其余空槽仍为空
+PASS ui-delete UI 删除中间槽只清空目标：已填 4/9；槽 5 为空；其余已填槽保持
+PASS empty-load 空槽读档提示且不改节点：节点 prologue_1→prologue_1；提示“该槽位为空”；exportSlot=null
+PASS upload-holes 带空槽上传保持 9 个位置：rev 1；9 个位置；空槽 2/4/5/6/8；progress.slots=4
+PASS restore-holes 第二设备恢复空槽不压紧：本机 4/9；空槽 2/4/5/6/8；已填槽保持
+PASS delete-upload 删除已填槽后上传 rev2：rev 2；槽 1 为空；槽 3/7/9 保持
+PASS delete-restore 第二设备恢复 rev2 槽 1 清空：本机 3/9；槽 1 为空；槽 3/7/9 保持
+PASS all-empty 全部手动槽为空仍可上传：自动进度 true；rev 3；云端 9 个空位；progress.slots=0；hasAutosave=true
+PASS all-empty-restore 第二设备恢复全空槽：本机 0/9；9 个位置均为空
+PASS empty-import 空槽导入只填目标槽：已填 1/9；槽 5=导入空槽/prologue_2；其余 8 槽仍为空
+
+结果：11/11；pageErrors=0
