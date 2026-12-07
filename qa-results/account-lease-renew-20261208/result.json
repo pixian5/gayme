@@ -1,0 +1,60 @@
+{
+  "ok": true,
+  "base": "http://127.0.0.1:19405",
+  "version": "3.5.57",
+  "user": "lr65435944",
+  "tuning": {
+    "uploadTimeoutMs": 60000,
+    "putDelayMs": 46000,
+    "midWaitMs": 42000
+  },
+  "cases": [
+    {
+      "name": "health",
+      "ok": true,
+      "detail": "version=3.5.57 database=ok"
+    },
+    {
+      "name": "register",
+      "ok": true,
+      "detail": "user=lr65435944"
+    },
+    {
+      "name": "baseline",
+      "ok": true,
+      "detail": "rev=1 status=200"
+    },
+    {
+      "name": "heartbeat-initial",
+      "ok": true,
+      "detail": "owner=d8bbe318 ttlLeft=119990ms writes=1"
+    },
+    {
+      "name": "heartbeat-renewed",
+      "ok": true,
+      "detail": "writes=2 heartbeatAt=40021ms renewDelta=40021ms leaseOwner=d8bbe318"
+    },
+    {
+      "name": "heartbeat-finish",
+      "ok": true,
+      "detail": "afterLease=removed puts=1 rev=2 writes=2->2 elapsed=46156ms"
+    },
+    {
+      "name": "heartbeat-timing",
+      "ok": true,
+      "detail": "heartbeatAt=40021ms"
+    },
+    {
+      "name": "page-errors",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "cleanup-delete",
+      "ok": true,
+      "detail": "DELETE HTTP 200"
+    }
+  ],
+  "errors": [],
+  "finishedAt": "2026-12-07T17:44:48.106Z"
+}
