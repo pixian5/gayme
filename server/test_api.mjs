@@ -318,6 +318,11 @@ async function run() {
     });
     assert.equal(locked.status, 429);
     assert.equal(locked.data.error.code, "locked_out");
+    // v3.5.62：429 必须同时给标准 Retry-After，且与 JSON retryAfter 一致
+    const lockedRetry = Number(locked.headers.get("retry-after"));
+    assert.ok(Number.isInteger(lockedRetry) && lockedRetry > 0 && lockedRetry <= 15 * 60,
+      "锁定 429 应带 1–900 秒的 Retry-After");
+    assert.equal(lockedRetry, locked.data.error.data.retryAfter, "Retry-After 应与 JSON retryAfter 一致");
   });
 
   await test("超大请求体返回 413 且服务存活", async () => {
@@ -475,6 +480,11 @@ async function run() {
     assert.equal(last.status, 429);
     assert.equal(last.data.error.code, "rate_limited");
     assert.ok(last.data.error.data.retryAfter > 0, "应告知多久后可重试");
+    // v3.5.62：上传限流也要给标准 Retry-After，最多一个 15 分钟窗口
+    const lastRetry = Number(last.headers.get("retry-after"));
+    assert.ok(Number.isInteger(lastRetry) && lastRetry > 0 && lastRetry <= 15 * 60,
+      "限流 429 应带 1–900 秒的 Retry-After");
+    assert.equal(lastRetry, last.data.error.data.retryAfter, "Retry-After 应与 JSON retryAfter 一致");
 
     // 同一个网络地址（127.0.0.1）下，另一个账号的上传不受影响
     await request("/api/auth/register", {

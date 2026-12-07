@@ -714,7 +714,14 @@ export async function handleApi(req, res, store) {
   } catch (err) {
     if (res.headersSent) { try { res.end(); } catch (_) {} return; }
     if (err instanceof ApiError) {
-      json(req, res, err.status, { error: { code: err.code, message: err.message, data: err.data || null } });
+      // v3.5.62：429 除 JSON retryAfter 外补标准 Retry-After（秒），
+      // 让 nginx、CDN、监控和通用 HTTP 客户端无需解析业务包即可退避。
+      const headers = {};
+      if (err.status === 429) {
+        const seconds = Math.max(0, Math.ceil(Number(err.data && err.data.retryAfter) || 0));
+        if (seconds > 0) headers["Retry-After"] = String(seconds);
+      }
+      json(req, res, err.status, { error: { code: err.code, message: err.message, data: err.data || null } }, headers);
       return;
     }
     console.error("[gayme-account] 未处理异常:", err && err.stack || err);
