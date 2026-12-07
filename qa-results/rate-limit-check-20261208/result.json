@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-12-07T21:43:11Z",
+  "local_time": "2026-12-08 05:43 CST",
+  "version": "3.5.61",
+  "source_unchanged": true,
+  "conclusion": "no_rate_limit_hits",
+  "windows": {
+    "web_7d": {"requests": 41879, "http_429": 0},
+    "web_24h": {"requests": 13306, "http_429": 0},
+    "web_all": {"requests": 51882, "http_429": 0},
+    "account_all": {"requests": 5000, "http_429": 0}
+  },
+  "account_status": {"200": 4891, "201": 59, "401": 31, "403": 6, "404": 9, "409": 2, "413": 2},
+  "limits": {
+    "register_per_hour_per_ip": 20,
+    "login_per_5min_per_ip": 60,
+    "recover_per_15min_per_ip": 10,
+    "account_per_15min_per_user": 30,
+    "save_per_15min_per_user": 120,
+    "save_per_15min_per_ip": 600,
+    "login_fail_lock": {"failures": 5, "lock_minutes": 15}
+  },
+  "tests": {"test:account": "36 passed / 0 failed"},
+  "known_limits": [
+    "rate limiter is in-process memory; counters reset on restart",
+    "429 body has retryAfter but no standard Retry-After header"
+  ]
+}

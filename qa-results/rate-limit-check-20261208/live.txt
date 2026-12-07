@@ -1,0 +1,6 @@
+checked_at=2026-12-07T21:42:50Z
+version=3.5.61
+health={"ok":true,"service":"gayme-account","version":"3.5.61","time":"2026-12-07T21:42:53.350Z","database":"ok"}
+home=200 18645
+unauth_saves=401
+head_health=200

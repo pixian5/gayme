@@ -1,0 +1,18 @@
+== config defaults ==
+GAYME_TRUST_PROXY=1
+== effective source ==
+35:export const RATE_LIMITS = Object.freeze({
+36-  registerPerHourPerIp: envInt("GAYME_RATE_REGISTER", 20),        // 原值 5
+37-  loginPerWindowPerIp: envInt("GAYME_RATE_LOGIN", 60),            // 原值 20（每 5 分钟）
+38-  loginWindowMs: 5 * 60 * 1000,
+39-  recoverPerWindowPerIp: envInt("GAYME_RATE_RECOVER", 10),        // 每 15 分钟
+40-  recoverWindowMs: 15 * 60 * 1000,
+41-  accountPerWindowPerUser: envInt("GAYME_RATE_ACCOUNT", 30),      // 资料 / 改密 / 找回码 / 注销
+42-  savePerWindowPerUser: envInt("GAYME_RATE_SAVE_USER", 120),      // 上传云存档
+43-  savePerWindowPerIp: envInt("GAYME_RATE_SAVE_IP", 600),          // 同一出口地址的防滥用上限
+44-  saveWindowMs: 15 * 60 * 1000,
+45-});
+46-
+47-// 允许跨域的前端地址。留空表示账号服务与游戏静态页同源（推荐）。
+== container ==
+started=2026-12-07T04:30:08.813221881Z restarts=0
