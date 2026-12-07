@@ -1,0 +1,22 @@
+# 线上验证（2026-12-08 04:27 CST）
+$ curl -fsS https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/VERSION
+3.5.59
+$ curl -fsS https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/api/health
+{"ok":true,"service":"gayme-account","version":"3.5.59","time":"2026-12-07T20:27:24.444Z","database":"ok"}
+$ curl -fsS https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/
+index_bytes=18645; meta gayme-version=3.5.59; title v3.5.59; no data-sakura-emergency
+$ curl 关键资源
+200 35807 css/style.min.css?v=3.5.59-49b5dfd7
+200 3749  js/main.bundle.js?v=3.5.59-49b5dfd7
+200 40623 js/title.bundle.js?v=3.5.59-49b5dfd7
+200 98183 js/engine.bundle.js?v=3.5.59-49b5dfd7
+200 302832 js/story.bundle.js?v=3.5.59-49b5dfd7
+200 7566  /fallback/（GitHub Pages 同款备用页可达）
+$ sudo grep -n 'serve_emergency_page|SKIP_SELF_HEAL|EMERGENCY_URL' /root/sakura-deploy.sh
+60:EMERGENCY_URL=...
+644/658/680/689/1344: serve_emergency_page ...
+1256:SKIP_SELF_HEAL=0
+$ tail /var/log/sakura-deploy.log
+2026-12-07 20:27:17 部署脚本已自更新为仓库版本（下次运行生效）
+2026-12-07 20:27:18 SELFCHECK 5/5 OK
+2026-12-07 20:27:21 DEPLOY SUMMARY | version 3.5.59 | selfcheck OK | elapsed 20s | result OK | PROBE: before 422.3ms (422.3/505.1/419.5) / after 405.5ms (475.7/394.2/405.5) / delta -4.0%

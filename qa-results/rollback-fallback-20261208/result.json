@@ -57,5 +57,21 @@
     "marker": "data-sakura-emergency=1",
     "robots": "noindex"
   },
-  "self_heal_guard": "FAILED_SHA == HEAD: no new commit -> exit keeping emergency page; new commit -> skip self-heal and deploy"
+  "self_heal_guard": "FAILED_SHA == HEAD: no new commit -> exit keeping emergency page; new commit -> skip self-heal and deploy",
+  "online": {
+    "deployed_at": "2026-12-08T04:27:21+08:00",
+    "version": "3.5.59",
+    "health": "ok=true, version=3.5.59, database=ok",
+    "index": "200, 18645 B, meta gayme-version=3.5.59, no emergency marker",
+    "resources": [
+      "css 200 35807 B",
+      "main 200 3749 B",
+      "title 200 40623 B",
+      "engine 200 98183 B",
+      "story 200 302832 B",
+      "fallback 200 7566 B"
+    ],
+    "deploy_summary": "version 3.5.59 | selfcheck OK | elapsed 20s | result OK",
+    "installed_script": "/root/sakura-deploy.sh contains serve_emergency_page and SKIP_SELF_HEAL"
+  }
 }
