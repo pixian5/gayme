@@ -1,0 +1,59 @@
+{
+  "version": "3.5.63",
+  "build": "3.5.63-15e15631",
+  "sourceCommit": "af45427",
+  "scope": "前端按 429 Retry-After 退避",
+  "result": "PASS",
+  "checks": {
+    "headerPriority": {
+      "retryAfterHeader": 3,
+      "jsonRetryAfter": 99,
+      "displayed": "请 3 秒后再试",
+      "buttonDisabled": true,
+      "inputsKept": true,
+      "countdown": "ok"
+    },
+    "jsonFallback": {
+      "retryAfterHeader": null,
+      "jsonRetryAfter": 2,
+      "backoffApplied": true,
+      "buttonRestored": true
+    }
+  },
+  "regression": {
+    "npmTest": "91 passed / 0 failed",
+    "account": "36 passed / 0 failed",
+    "syntax": "1 passed / 0 failed",
+    "accountE2e": "2 passed / 0 failed",
+    "cloud": "7 passed / 0 failed",
+    "cloudLarge": "1 passed / 0 failed"
+  },
+  "deploy": {
+    "time": "2026-12-07T22:38:53Z",
+    "summary": "DEPLOY SUMMARY | version 3.5.63 | selfcheck OK | elapsed 20s | result OK",
+    "selfcheck": "5/5 OK",
+    "boxHead": "af45427"
+  },
+  "online": {
+    "version": "3.5.63",
+    "health": {
+      "ok": true,
+      "service": "gayme-account",
+      "version": "3.5.63",
+      "database": "ok"
+    },
+    "accountJsMarkers": 5
+  },
+  "artifacts": [
+    "e2e.txt",
+    "npm-test.txt",
+    "syntax.txt",
+    "account.txt",
+    "cloud.txt",
+    "deploy.txt",
+    "online-version.txt",
+    "online-health.json",
+    "online-account-markers.txt",
+    "box-head.txt"
+  ]
+}

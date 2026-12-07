@@ -186,6 +186,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.63 前端按 Retry-After 退避（2026-12-08 06:39 CST 完成，06:38 CST 部署）**：v3.5.62 已让账号服务在 429 写标准 `Retry-After`，但前端仍只读 JSON、失败后可立即再点。`js/account.js` 现在优先读标准头，缺失时回退 JSON `error.data.retryAfter`，结果挂到 `err.retryAfter`；上限 `RETRY_MAX_SECONDS=900`，完全没有退避信息时保守 60 秒。退避按作用域分开：`login`、`login:<username>`、`register`、`recover`、`account`、`upload`，登录锁定不连坐注册、上传限流不误伤资料操作。退避期内显示动态倒计时并禁用对应按钮，到期清空恢复；登录用户名变化会重新计算锁定状态。`setBusy()` 不再重绘访客登录/注册/找回表单，避免发请求前清空输入。自动上传优先用 `e.retryAfter`，`scheduleAutoUpload()` / `autoUpload()` 都检查退避，存档变化触发的 5 秒防抖不会继续撞 429。e2e 第二项用 `Retry-After: 3` + JSON `99` 断言标准头优先、按钮禁用、输入保留、倒计时正常，再用只有 JSON `retryAfter: 2` 的响应验证兜底；输出 `FRONTEND_BACKOFF | header=3 | jsonFallback=2 | buttonDisabled=true | countdown=ok | inputsKept=true`。回归 `npm test` 91/91、`test:account` 36/36、`test:syntax` 1/1、`test:account:e2e` 2/2、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.63`、指纹 `3.5.63-15e15631`；提交 `af45427`，06:38:53 CST 部署，`result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.63`、health 3.5.63、盒内 HEAD `af45427`。详见 [前端退避](docs/20261208-0639-前端退避-v3.5.63-Doubao.md)、[当前开发进度](docs/20261208-0639-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0639-下一步待实现-Doubao.md)、[证据](qa-results/frontend-retry-backoff-20261208/README.md)。
+
 **v3.5.62 429 标准退避头（2026-12-08 05:54 CST 完成，05:57 CST 部署）**：限流与登录锁定原先只在 JSON 里给 `retryAfter`，nginx、CDN、监控和通用 HTTP 客户端读不到标准退避时间。`server/api.mjs` 统一错误出口现在仅对 429 读取 `error.data.retryAfter`，写入正整数秒 `Retry-After`，JSON 体保持原样；非 429 不加。`server/test_api.mjs` 第 21 项（5 次失败锁定）与第 28 项（按账号上传限流）都断言 `Retry-After` 存在、在 1–900 秒内且与 JSON 同值。本地第 6 次错误密码返回 `429 locked_out / Retry-After: 900 / retryAfter=900`。回归 `test:account` 36/36、`npm test` 91/91、`test:syntax` 1/1、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.62`、指纹 `3.5.62-90fa7e5d`；提交 `1dd32db`，05:57 CST 部署，线上 `/VERSION=3.5.62`、health 3.5.62、首页 200，盒内 `result=OK`、`SELFCHECK 5/5`；线上随机不存在账号 5 次 401 后第 6 次 `429 locked_out / Retry-After: 899`，未创建账号。详见 [补 429 退避头](docs/20261208-0554-补429退避头-v3.5.62-Doubao.md)、[当前开发进度](docs/20261208-0554-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0554-下一步待实现-Doubao.md)、[证据](qa-results/retry-after-header-20261208/README.md)。
 
 **v3.5.61 reset 失败负例并入主流程（2026-12-08 05:12 CST 完成）**：v3.5.60 的 reset 失败负例只在 `ROLLBACK_ONLY=1` / `test-auto-rollback.sh` 快跑路径，默认全量 242 条不覆盖。v3.5.61 在默认流程末尾加“情形 25”：C19 正常回滚到 `3.5.32` 后创建 `3.5.35` 坏提交，假 git 只拒绝 `git reset --hard 3.5.32`，让 `3.5.35` 主 JS 404 触发自动回滚；断言坏 HEAD、`failed.sha`、兜底页，以及同一失败提交再跑退出 0、跳过自愈、兜底页仍在。全量默认断言从 242 增至 **254 通过 / 0 失败**；`test-auto-rollback` 仍 **4/4**；`npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.61`、指纹 `3.5.61-cad02197`；05:15 CST 已部署，线上 `/VERSION=3.5.61`、health 3.5.61、首页无兜底标记，盒内 `result=OK`、`SELFCHECK 5/5`。详见 [reset 失败负例并入主流程](docs/20261208-0512-reset失败负例并入主流程-v3.5.61-Doubao.md)、[当前开发进度](docs/20261208-0512-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0512-下一步待实现-Doubao.md)、[证据](qa-results/rollback-reset-fail-main-20261208/README.md)。
@@ -1093,7 +1095,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.62，2026-12-08 05:57 CST）**：429 已补标准 `Retry-After`（秒），登录锁定与上传限流响应头均与 JSON `retryAfter` 同值；本地 900、线上 899；05:57 CST 已部署，线上 `/VERSION=3.5.62`、health 3.5.62、首页 200，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：跨源 expose、`RateLimit-*` 配额头；限流持久化仍按原拍板不做。详见 [下一步待实现](docs/20261208-0554-下一步待实现-Doubao.md)。
+**当前状态（v3.5.63，2026-12-08 06:38 CST）**：前端已按 429 退避：标准 `Retry-After` 优先、JSON `retryAfter` 兜底；按 `login`/`login:<username>`/`register`/`recover`/`account`/`upload` 分作用域；倒计时、按钮禁用、访客输入保留、自动上传顺延；e2e 2/2、`npm test` 91/91、`test:account` 36/36；06:38:53 CST 已部署，线上 `/VERSION=3.5.63`、health 3.5.63，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：退避常量统一来源、用户名级锁定精确化、退避持久化、跨源 expose。
+
+**上一状态（v3.5.62，2026-12-08 05:57 CST）**：429 已补标准 `Retry-After`（秒），登录锁定与上传限流响应头均与 JSON `retryAfter` 同值；本地 900、线上 899；05:57 CST 已部署，线上 `/VERSION=3.5.62`、health 3.5.62、首页 200，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：跨源 expose、`RateLimit-*` 配额头；限流持久化仍按原拍板不做。详见 [下一步待实现](docs/20261208-0554-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.61，2026-12-08 05:15 CST）**：reset 失败负例已并入默认全量主流程，**254 通过 / 0 失败**；`test-auto-rollback` 4/4；05:15 CST 已部署，线上 `/VERSION=3.5.61`、health 3.5.61、首页无兜底标记，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：共用 reset 断言函数、同步中断/磁盘满故障注入、备用站配置化。详见 [下一步待实现](docs/20261208-0512-下一步待实现-Doubao.md)。
 
@@ -1252,13 +1256,13 @@ js/engine.js        纯引擎：节点分发（GameKit.types() 通用循环）/ 
 sw.js               Service Worker：预缓存 23 项核心资源（字体/图标后台预热）（BGM / CG 走 sakura-media 运行时缓存），缓存版本 sakura-vX.Y.Z 随版本更新同步
 tools/              工程工具：玩法迁移转换器 / 等价性校验器 / 版本号同步 / 字体子集三件套 /
                     deploy_hf.sh（抱脸 static Space 同步）+ hf-space-readme.md（Space 首页文案）
-tests/              Node 原生测试（91 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs）
+tests/              Node 原生测试（91 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs、account.e2e.mjs 2 项）
 docs/               版本记录与规划文档（多模型分析文档在 docs/analysis/）
 ```
 
 ## 约定
 
-- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.62）
+- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.63）
 - 版本同步：`python3 tools/bump_version.py <新版本>` 一键同步 `VERSION` / `package.json` /
   `package-lock.json`（v3.3.4 起）/ `index.html`（`?v=` 与标题页）/ `sw.js`（PWA 缓存版本）/
   `js/engine.js`（GAME_VERSION 常量）；
