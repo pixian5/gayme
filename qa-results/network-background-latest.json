@@ -1,45 +1,37 @@
 {
-  "generatedAt": "2026-12-02T06:54:30.667Z",
-  "base": "http://127.0.0.1:8099/",
+  "generatedAt": "2026-12-07T02:23:41.623Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
   "viewport": "390x844",
   "bgWaitMs": 300000,
   "disclaimer": "CDP 弱网/后台近似验收，不是 iPhone/Android 真机；不能替代真机 11/8 项。",
   "phases": {
     "4g": {
-      "titleReadyMs": 4568,
-      "flowMs": 9678,
+      "titleReadyMs": 5895,
+      "flowMs": 12114,
       "title": {
-        "titleVersion": "v3.4.79 · Demo",
+        "titleVersion": "v3.5.41 · Demo",
         "titleVisible": true,
         "currentNode": null,
         "inGame": false,
         "auto": null,
         "settingsBgm": true,
         "audio": {
-          "total": 1,
-          "bgm": [
-            {
-              "src": "bright.ogg",
-              "paused": false,
-              "ended": false,
-              "volume": 0.275,
-              "currentTime": 0.3
-            }
-          ],
-          "activeBgm": 1,
-          "plays": 1,
+          "total": 0,
+          "bgm": [],
+          "activeBgm": 0,
+          "plays": 0,
           "pauses": 0,
           "resumes": 0
         }
       },
       "loaded": {
-        "titleVersion": "v3.4.79 · Demo",
+        "titleVersion": "v3.5.41 · Demo",
         "titleVisible": false,
         "currentNode": "prologue_1",
         "inGame": true,
         "auto": {
           "nodeId": "prologue_1",
-          "savedAt": 1796194475852
+          "savedAt": 1796610228966
         },
         "settingsBgm": true,
         "audio": {
@@ -50,7 +42,7 @@
               "paused": false,
               "ended": false,
               "volume": 0.4,
-              "currentTime": 5.1
+              "currentTime": 0
             }
           ],
           "activeBgm": 1,
@@ -63,13 +55,13 @@
     },
     "background": {
       "before": {
-        "titleVersion": "v3.4.79 · Demo",
+        "titleVersion": "v3.5.41 · Demo",
         "titleVisible": false,
         "currentNode": "prologue_1",
         "inGame": true,
         "auto": {
           "nodeId": "prologue_1",
-          "savedAt": 1796194475852
+          "savedAt": 1796610228966
         },
         "settingsBgm": true,
         "audio": {
@@ -80,7 +72,7 @@
               "paused": false,
               "ended": false,
               "volume": 0.4,
-              "currentTime": 5.4
+              "currentTime": 0
             }
           ],
           "activeBgm": 1,
@@ -90,13 +82,13 @@
         }
       },
       "after": {
-        "titleVersion": "v3.4.79 · Demo",
+        "titleVersion": "v3.5.41 · Demo",
         "titleVisible": false,
         "currentNode": "prologue_1",
         "inGame": true,
         "auto": {
           "nodeId": "prologue_1",
-          "savedAt": 1796194480354
+          "savedAt": 1796610233747
         },
         "settingsBgm": true,
         "audio": {
@@ -107,7 +99,7 @@
               "paused": false,
               "ended": false,
               "volume": 0.4,
-              "currentTime": 92.1
+              "currentTime": 82
             }
           ],
           "activeBgm": 1,
@@ -123,28 +115,20 @@
     },
     "4gReload": {
       "title": {
-        "titleVersion": "v3.4.79 · Demo",
+        "titleVersion": "v3.5.41 · Demo",
         "titleVisible": true,
         "currentNode": null,
         "inGame": false,
         "auto": {
           "nodeId": "prologue_1",
-          "savedAt": 1796194783707
+          "savedAt": 1796610537512
         },
         "settingsBgm": true,
         "audio": {
-          "total": 1,
-          "bgm": [
-            {
-              "src": "bright.ogg",
-              "paused": false,
-              "ended": false,
-              "volume": 0.072,
-              "currentTime": 0.1
-            }
-          ],
-          "activeBgm": 1,
-          "plays": 1,
+          "total": 0,
+          "bgm": [],
+          "activeBgm": 0,
+          "plays": 0,
           "pauses": 0,
           "resumes": 0
         }
@@ -159,32 +143,24 @@
       "sw": {
         "controller": true,
         "cache": [
-          "sakura-v3.4.79"
+          "sakura-v3.5.41"
         ]
       },
       "title": {
-        "titleVersion": "v3.4.79 · Demo",
+        "titleVersion": "v3.5.41 · Demo",
         "titleVisible": true,
         "currentNode": null,
         "inGame": false,
         "auto": {
           "nodeId": "prologue_1",
-          "savedAt": 1796194784541
+          "savedAt": 1796610539809
         },
         "settingsBgm": true,
         "audio": {
-          "total": 1,
-          "bgm": [
-            {
-              "src": "bright.ogg",
-              "paused": false,
-              "ended": false,
-              "volume": 0.053,
-              "currentTime": 0
-            }
-          ],
-          "activeBgm": 1,
-          "plays": 1,
+          "total": 0,
+          "bgm": [],
+          "activeBgm": 0,
+          "plays": 0,
           "pauses": 0,
           "resumes": 0
         }
@@ -198,16 +174,16 @@
       "id": "4g-load",
       "name": "4G 冷启动到 prologue_1",
       "pass": true,
-      "detail": "版本 v3.4.79 · Demo；节点 prologue_1；首屏 4568ms；全流程 9678ms；致命错误 0",
-      "titleReadyMs": 4568,
-      "flowMs": 9678,
+      "detail": "版本 v3.5.41 · Demo；节点 prologue_1；首屏 5895ms；全流程 12114ms；致命错误 0",
+      "titleReadyMs": 5895,
+      "flowMs": 12114,
       "errors": 0
     },
     {
       "id": "4g-autosave",
       "name": "4G 自动存档落盘",
       "pass": true,
-      "detail": "自动存档 prologue_1；savedAt 1796194475852"
+      "detail": "自动存档 prologue_1；savedAt 1796610228966"
     },
     {
       "id": "background-save",
@@ -231,7 +207,7 @@
       "id": "offline-cold",
       "name": "离线 reload 冷启动到 prologue_1",
       "pass": true,
-      "detail": "SW 接管 true；缓存 sakura-v3.4.79；离线节点 prologue_1；致命错误 0"
+      "detail": "SW 接管 true；缓存 sakura-v3.5.41；离线节点 prologue_1；致命错误 0"
     }
   ],
   "consoleErrors": [],

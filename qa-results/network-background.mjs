@@ -19,6 +19,7 @@ import { chromium } from "playwright";
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const BASE = process.env.NET_BASE_URL || "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/";
 const BG_WAIT_MS = Number(process.env.BG_WAIT_MS || 300000); // 真实 5 分钟；测试可覆盖
+const EXPECT_VERSION = process.env.NET_EXPECT_VERSION || "3.5.41";
 const now = new Date();
 const pad = (n) => String(n).padStart(2, "0");
 const STAMP = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}`;
@@ -182,8 +183,10 @@ function fatalErrors() {
   return consoleErrors.filter((e) => !(e.phase === "offline" && /ERR_INTERNET_DISCONNECTED|Failed to load resource/i.test(e.text)));
 }
 
+const CHROME_PATH = process.env.CHROME_PATH || "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome";
 const browser = await chromium.launch({
   headless: true,
+  executablePath: fs.existsSync(CHROME_PATH) ? CHROME_PATH : undefined,
   args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
 });
 const context = await browser.newContext({
@@ -227,7 +230,7 @@ try {
   await page.screenshot({ path: path.join(SHOT_DIR, "02-4g-prologue_1.png"), animations: "disabled" });
   result.phases["4g"] = { titleReadyMs, flowMs: Date.now() - t0, title, loaded, errors: bootErrors };
   addCase("4g-load", "4G 冷启动到 prologue_1",
-    title.titleVersion?.includes("3.4.79") && loaded.currentNode === "prologue_1" && bootErrors === 0,
+    (!EXPECT_VERSION || title.titleVersion?.includes(EXPECT_VERSION)) && loaded.currentNode === "prologue_1" && bootErrors === 0,
     `版本 ${title.titleVersion}；节点 ${loaded.currentNode}；首屏 ${titleReadyMs}ms；全流程 ${Date.now() - t0}ms；致命错误 ${bootErrors}`,
     { titleReadyMs, flowMs: Date.now() - t0, errors: bootErrors });
 

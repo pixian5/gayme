@@ -1,0 +1,4 @@
+PASS normal-upload 正常网络首次上传: rev 1；云端 1 槽；本机 1 槽
+PASS slow-upload 弱网手动上传成功: rev 2；耗时 2557ms；云端 1 槽；本机 1 槽
+PASS offline-upload 离线上传失败可提示且不改云端: 提示“账号服务连接失败”；rev 2（前 2）；本机 1 槽 prologue_19
+PASS retry-upload 恢复网络后重试成功: rev 3（前 2）；云端 1 槽 prologue_19；本机 1 槽 prologue_19

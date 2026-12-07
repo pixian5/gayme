@@ -1,0 +1,59 @@
+{
+  "version": "3.5.41",
+  "base": "http://127.0.0.1:19830",
+  "viewport": "390x844",
+  "throttle": {
+    "latencyMs": 600,
+    "downloadKbps": 100,
+    "uploadKbps": 24
+  },
+  "user": "wn10633319",
+  "cases": [
+    {
+      "id": "normal-upload",
+      "name": "正常网络首次上传",
+      "pass": true,
+      "detail": "rev 1；云端 1 槽；本机 1 槽"
+    },
+    {
+      "id": "slow-upload",
+      "name": "弱网手动上传成功",
+      "pass": true,
+      "detail": "rev 2；耗时 2557ms；云端 1 槽；本机 1 槽",
+      "slowMs": 2557
+    },
+    {
+      "id": "offline-upload",
+      "name": "离线上传失败可提示且不改云端",
+      "pass": true,
+      "detail": "提示“账号服务连接失败”；rev 2（前 2）；本机 1 槽 prologue_19",
+      "offlineState": {
+        "revision": 2,
+        "localSlots": 1,
+        "slot0": "prologue_19"
+      }
+    },
+    {
+      "id": "retry-upload",
+      "name": "恢复网络后重试成功",
+      "pass": true,
+      "detail": "rev 3（前 2）；云端 1 槽 prologue_19；本机 1 槽 prologue_19",
+      "retryCloud": {
+        "status": 200,
+        "revision": 3,
+        "cloudSlots": 1,
+        "slot0": "prologue_19"
+      },
+      "retryLocal": {
+        "localSlots": 1,
+        "slot0": "prologue_19"
+      }
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "responseErrors": [],
+  "passed": 4,
+  "total": 4,
+  "ok": true
+}

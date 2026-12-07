@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.41**（内部技术测试版；409 自动 302 + fallback 3.5.41；selfcheck 失败自动回滚）
+- 当前版本：**v3.5.41**（内部技术测试版；409 自动 302 + fallback 3.5.41；弱网 6/6 + 云存档弱网 4/4；selfcheck 失败自动回滚）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -176,6 +176,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.41 弱网验收（2026-12-07 10:31 CST）**：`WEAKNET | main 4G/background/offline 6/6 | cloud 4/4 | slow 2557ms | offline no-rev | retry rev3 | pageErrors 0`。主站 `v3.5.41` 复跑 4G 冷启动、自动存档、后台 5 分钟、4G reload 续玩、离线冷启动：6/6 PASS；首屏 5895ms、到 `prologue_1` 12114ms、后台真实等 300000ms、离线 SW 缓存 `sakura-v3.5.41`。云存档单槽在 600ms/100kbps/24kbps 下 4/4：5.8KB 上传 rev2 耗时 2557ms；离线上传失败提示“账号服务连接失败，本地存档不受影响”、rev 保持 2；恢复网络重试 rev3。弱网脚本去掉 `3.4.79` 硬编码并显式传 `CHROME_PATH`；回归 `npm test` 87/87、`test:syntax` 1/1；产品源码未改，版本仍 `3.5.41`。详见 [弱网验收](docs/20261207-1031-弱网验收-v3.5.41-Doubao.md)、[当前开发进度](docs/20261207-1031-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1031-下一步待实现-Doubao.md)、[主站弱网证据](qa-results/network-background-20261207-1023/report.md)、[云存档弱网证据](qa-results/cloud-weaknet-20261207/README.md)。
 
 **v3.5.41 备用站 3.5.41（2026-12-07 10:09 CST）**：`FALLBACK LIVE | gh-pages 6888dea→eb77c60 | files 217 | bytes 22128544 | verify 5/5 | local play y | live play y`。备用站只增量同步 7 个文件：`VERSION`、`index.html`、`sw.js`、`js/account.js`、`js/engine.js`、`js/engine.bundle.js`、`js/build-manifest.json`；根跳转页、`_headers`、`.nojekyll` 未动。`tools/verify-fallback.sh --wait 6` 经历 Pages 过渡后 5/5 PASS；本地镜像与线上备用站均从标题开局到 `prologue_2`、出现“我，沈屿……”，`pageErrors=[]`、`consoleErrors=[]`、`failedRequests=[]`；线上 `VERSION=3.5.41`、`js/account.js` 含 `request_too_large`。详见 [备用站 3.5.41 上线验证](docs/20261207-1009-FALLBACK-3.5.41上线验证-Doubao.md)、[当前开发进度](docs/20261207-1009-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1009-下一步待实现-Doubao.md)、[证据](qa-results/fallback-3.5.41-20261207/README.md)。
 
