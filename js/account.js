@@ -1797,10 +1797,14 @@
       if (ahead === "synced") {
         if (state.dirty) scheduleAutoUpload();
         else settleCatchUpMessage();
+        if (state.root && state.root.isConnected) render();
         return;
       }
       if (ahead === "conflict") {
         setMessage("自动同步暂停：云端已被其它设备更新，请选择保留哪一份");
+        // v3.5.55：setMessage 只重绘提示节点；冲突按钮/被暂停的自动同步开关
+        // 需要整块重绘，否则自动路径进入冲突后面板仍显示旧操作区。
+        if (state.root && state.root.isConnected) render();
         return;
       }
       const payload = buildCloudPayload();
