@@ -1,0 +1,99 @@
+SEED {"endings":[{"id":"shiyu_good","ok":true,"now":true},{"id":"xiazhi_good","ok":true,"now":true},{"id":"sunian_good","ok":true,"now":true}],"composed":[{"a":"樱花祭","b":"回信","r":"祭信","changed":true,"now":true},{"a":"匿名信","b":"学姐","r":"未寄信","changed":true,"now":true},{"a":"祭信","b":"未寄信","r":"樱花信","changed":true,"now":true}],"loopCount":1}
+TITLE trueend visible
+NODE true_end_entry 
+NODE true_2 
+NODE true_3 
+NODE true_4 
+NODE true_5 
+NODE true_choice choices=["一个敢走进别人人生的人。","一个敢写下自己的人。","一个敢回头看的人。","★ 「樱花信」—— 把祭信与未寄信合在一起 ★"]
+CHOICE ★ 「樱花信」—— 把祭信与未寄信合在一起 ★
+NODE true_break_loop 
+NODE true_break_2 
+NODE true_break_3 
+NODE true_break_4 
+LETTER sent
+NODE true_break_5a 
+NODE true_break_6 
+NODE true_break_7 
+NODE true_break_8 
+NODE true_break_ending 
+{
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "seeded": {
+    "endings": [
+      {
+        "id": "shiyu_good",
+        "ok": true,
+        "now": true
+      },
+      {
+        "id": "xiazhi_good",
+        "ok": true,
+        "now": true
+      },
+      {
+        "id": "sunian_good",
+        "ok": true,
+        "now": true
+      }
+    ],
+    "composed": [
+      {
+        "a": "樱花祭",
+        "b": "回信",
+        "r": "祭信",
+        "changed": true,
+        "now": true
+      },
+      {
+        "a": "匿名信",
+        "b": "学姐",
+        "r": "未寄信",
+        "changed": true,
+        "now": true
+      },
+      {
+        "a": "祭信",
+        "b": "未寄信",
+        "r": "樱花信",
+        "changed": true,
+        "now": true
+      }
+    ],
+    "loopCount": 1
+  },
+  "ending": {
+    "node": "true_break_ending",
+    "id": "true_end",
+    "type": "TRUE ENDING",
+    "title": "樱 花 信 · 破 环",
+    "visible": true,
+    "text": "TRUE ENDING 樱 花 信 · 破 环 你合成了樱花信，打破了时间的循环。 返回标题 结局图鉴 ✦ 你打破了时间的循环 ✦"
+  },
+  "nodeSteps": 15,
+  "trail": [
+    "true_end_entry",
+    "true_2",
+    "true_3",
+    "true_4",
+    "true_5",
+    "true_choice",
+    "true_break_loop",
+    "true_break_2",
+    "true_break_3",
+    "true_break_4",
+    "true_break_5a",
+    "true_break_6",
+    "true_break_7",
+    "true_break_8",
+    "true_break_ending"
+  ],
+  "errors": [],
+  "bad": [],
+  "screenshots": [
+    "true-end-title.png",
+    "true-choice.png",
+    "true-letter.png",
+    "true-end.png"
+  ]
+}
