@@ -7,8 +7,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const BASE = process.env.GAYME_ONLINE_BASE || "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech";
-const OUT = "/home/user/gayme-v3470/qa-results/multitab-auto-catchup-20261207";
-const EXPECTED_VERSION = process.env.GAYME_ONLINE_VERSION || "3.5.51";
+const OUT = process.env.GAYME_ONLINE_OUT || "/home/user/gayme-v3470/qa-results/multitab-auto-catchup-20261207";
+const EXPECTED_VERSION = process.env.GAYME_ONLINE_VERSION || "3.5.53";
 const username = "e2e_lock_" + Date.now().toString().slice(-9);
 const password = "Passw0rd!";
 const startedAt = new Date().toISOString();
@@ -20,11 +20,23 @@ let accountDeleted = false;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function waitStateMessage(target, timeout = 15000) {
-  await target.waitForFunction(() => {
-    const text = window.AccountUI?.state?.message?.text || "";
-    return /已上传到云端|本机存档已是最新|另一个标签正在上传/.test(text);
-  }, null, { timeout });
+async function waitStateMessage(target, timeout = 20000, label = "") {
+  try {
+    await target.waitForFunction(() => {
+      const text = window.AccountUI?.state?.message?.text || "";
+      return /已上传到云端|本机存档已是最新|另一个标签正在上传/.test(text);
+    }, null, { timeout, polling: 50 });
+  } catch (e) {
+    const debug = await target.evaluate(() => ({
+      message: window.AccountUI?.state?.message?.text || "",
+      busy: Boolean(window.AccountUI?.state?.busy),
+      dirty: Boolean(window.AccountUI?.state?.dirty),
+      inFlight: Boolean(window.AccountUI?.state?.uploadInFlight),
+      autoError: window.AccountUI?.state?.autoError || null,
+    }));
+    console.error(`ONLINE_WAIT_TIMEOUT | ${label} | ${JSON.stringify(debug)}`);
+    throw e;
+  }
   return target.evaluate(() => window.AccountUI?.state?.message?.text || "");
 }
 
@@ -88,13 +100,18 @@ async function runLockPhase(ctx, phase) {
     page.click('[data-acct-action="upload"]'),
     tabB.click('[data-acct-action="upload"]'),
   ]);
-  const [msgA, msgB] = await Promise.all([waitStateMessage(page), waitStateMessage(tabB)]);
+  const [msgA, msgB] = await Promise.all([waitStateMessage(page, 20000, "A"), waitStateMessage(tabB, 20000, "B")]);
+  const [revA, revB] = await Promise.all([
+    page.evaluate(() => window.AccountUI?.state?.cloud?.revision ?? null),
+    tabB.evaluate(() => window.AccountUI?.state?.cloud?.revision ?? null),
+  ]);
   await ctx.unroute("**/api/saves");
   assert.equal(puts, 1, `${phase}: 只允许一个 PUT`);
   assert.equal(maxActive, 1, `${phase}: PUT 不允许同时在飞`);
   assert.ok([msgA, msgB].some((t) => t.includes("已上传到云端")), `${phase}: 应有一个标签上传成功`);
   assert.ok([msgA, msgB].some((t) => t.includes("本机存档已是最新")), `${phase}: 后拿到锁的标签应跳过`);
-  return { phase, puts, maxActive, msgA, msgB };
+  assert.equal(revA, revB, `${phase}: 跳过标签的云端 revision 应与另一标签一致`);
+  return { phase, puts, maxActive, msgA, msgB, revA, revB };
 }
 
 try {

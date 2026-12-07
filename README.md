@@ -3,7 +3,8 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.52**（内部技术测试版；跨标签补传文案收尾：源标签先上传成功后，接收标签等锁重读发现已同步时，把残留的「待上传」改为「另一标签已上传到云端」；`npm test` 91/91、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7；21:12 CST 已部署 InstaBox；真实主站弱网 2/2 PASS，场景 2 接收标签最终文案「另一标签已上传到云端」、合计 `PUT=1 / rev2→3 / dirty=false`，注销后 `user=null`，pageerror/console error 0）
+- 当前版本：**v3.5.53**（内部技术测试版；跨标签上传锁稳定性：拿到锁后等 50ms 再读共享同步锚点，避开 localStorage 跨渲染进程延迟造成的旧 revision 二次 PUT；跳过上传时补刷云端版本；`npm test` 91/91、`test:account` 36/36、`test:account:e2e` 连续 20/20、`test:cloud` 7/7；构建指纹 `3.5.53-7429605c`；22:28 CST 已部署 InstaBox，线上真实账号两路径各 1/1。注：2026-12-06 另有一份文档编号 v3.5.53 的记录，当时产品版本仍是 3.5.34；本次是 3.5.52 源码线 +0.0.1，属于文档编号撞号）
+- 上一版本 v3.5.52（内部技术测试版；跨标签补传文案收尾：接收标签等锁重读发现已同步时，把残留「待上传」改为「另一标签已上传到云端」；21:12 CST 已部署，真实主站弱网 2/2 PASS）
 - 上一版本 v3.5.51（内部技术测试版；跨标签自动补传：接收标签在源标签 5 秒防抖窗口后自动接手，源标签在防抖内关闭也能补传；仍尊重自动同步开关；19:59 CST 已部署，线上真实临时账号两次 PASS，弱网 2/2 PASS）
 - 上一版本 v3.5.50（内部技术测试版；跨标签上传锁：Web Locks 账号级互斥 + localStorage 租约锁降级；两个标签同时上传 `PUT=1 / maxActive=1 / skipped=1`；19:15 CST 已部署，线上真实临时账号两路径各 1/1）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
@@ -181,6 +182,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.53 跨标签上传锁稳定性（2026-12-07 22:18 CST 完成，22:28 CST 部署）**：`test:account:e2e` 首跑偶发 `Timeout 15000ms`，根因不是锁失效，而是后拿锁标签读到 `localStorage` 旧 `localMeta.revision`，用旧 `baseRevision` 又发一次 PUT 撞 409，测试等到冲突文案后超时。原版 24 次复现 1 次；诊断版 3 次抓到冲突现场；锁探针 PUT1/PUT2 均 `baseRevision=1`、B 409。修复：`js/account.js` 新增 `UPLOAD_LOCK_SETTLE_MS=50`，Web Locks 与 localStorage 降级锁拿到锁后先等 50ms 再重读共享状态；`doUpload()` 跳过重复上传时补一次 `refreshCloud()`，面板 revision 与另一标签一致。测试改 20s + `polling:50`、同时看 `state.message` 与面板文本、超时输出诊断、断言两标签 revision 相同。回归 `npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7；最终构建连续 20 次 e2e **20/20 PASS**，每轮 `puts=1 / maxActive=1 / skipped=1`（两路径）、`AUTO_CATCHUP | puts=1 | revision=4 | dirty=false`、两标签 revision 均 2。版本 `3.5.53`、指纹 `3.5.53-7429605c`；源码提交 `454bee7`，22:28 CST 部署，`/VERSION=3.5.53`、`/api/health` 的 `ok=true/version=3.5.53/database=ok`；22:29 CST 线上真实临时账号 `e2e_lock_653730893` 验收 1/1：Web Locks 与降级锁各 `puts=1/maxActive=1`、`revA=revB`（2/2、3/3），补传 `puts=1/rev3→4/dirty=false`，注销后 `user=null`、errors=[]。详见 [跨标签上传锁稳定性](docs/20261207-2218-跨标签上传锁稳定性-v3.5.53-Doubao.md)、[当前开发进度](docs/20261207-2218-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-2218-下一步待实现-Doubao.md)、[稳定性证据](qa-results/account-e2e-stability-20261207/README.md)。
 
 **v3.5.52 跨标签补传文案收尾（2026-12-07 21:12 CST 部署）**：`settleCatchUpMessage()` 只在面板提示含「待上传」时改写为「另一标签已上传到云端」，不额外弹 toast；`autoUpload()` 入口、等锁重读、`uploadUncertain` 已核对三条早退路径和 `storage` 监听都调用同一 helper。真实主站弱网 2/2 PASS：场景 1 补传 `PUT=1 / rev1→2 / PUT 16,120ms`；场景 2 源标签 `PUT 30,840ms`，接收标签等锁跳过，合计 `PUT=1 / rev2→3 / receiverAutoError=null / dirty=false`，最终文案「另一标签已上传到云端」。回归 `npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7；版本 `3.5.52`、指纹 `3.5.52-3baa86f7`；提交 `d7dc2cc`，21:12 CST 部署，`/VERSION=3.5.52`、`/api/health` 的 `ok=true/version=3.5.52/database=ok`。详见 [修弱网补传文案](docs/20261207-2114-修弱网补传文案-v3.5.52-Doubao.md)、[当前开发进度](docs/20261207-2114-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-2114-下一步待实现-Doubao.md)、[弱网证据](qa-results/weaknet-message-fix-20261207/README.md)。
 

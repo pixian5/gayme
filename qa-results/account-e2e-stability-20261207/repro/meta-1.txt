@@ -1,0 +1,47 @@
+
+> sakura-letters@3.5.52 test:account:e2e
+> node tests/browser/account.e2e.mjs
+
+TAP version 13
+[account-server] (node:22359) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+LOCK_DEBUG before click [{"visibility":"visible","hasLocks":true,"secure":true,"dirty":true,"busy":false,"msg":"","panel":"\n昵称\n保存昵称\n密码与找回码\n当前密码\n新密码\n确认新密码\n修改密码（其它设备退出）\n输入密码以重新生成找回码\n重新生成找回码\n登录设备\n暂无设备信息\n导出我的账号数据\n退出登录\n注销账号\n注销会删除账号与云端存档；本机存档、图鉴和设置仍保留在浏览器。此操作不可撤销。\n我确认注销账号并删除云端数据\n密码\n永久注销账号"},{"visibility":"visible","hasLocks":true,"secure":true,"dirty":true,"busy":false,"msg":"","panel":"新生成找回码\n重新生成找回码\n登录设备\nChrome 当前设备\n最近活动 2026-12-07 21:55 · 登录于 2026-12-07 21:55\n导出我的账号数据\n退出登录\n注销账号\n注销会删除账号与云端存档；本机存档、图鉴和设置仍保留在浏览器。此操作不可撤销。\n我确认注销账号并删除云端数据\n密码\n永久注销账号"}]
+LOCK_DEBUG A [lockprobe] A-e29c request gayme_cloud_upload:e2e_ui_651750725 3542
+LOCK_DEBUG B [lockprobe] B-3378 request gayme_cloud_upload:e2e_ui_651750725 1309
+LOCK_DEBUG A [lockprobe] A-e29c granted 3550
+LOCK_DEBUG A [acctdbg] refresh gayme_cloud_meta:e2e_ui_651750725 raw= {"revision":1,"updatedAt":"2026-12-07T13:55:53.034Z","syncedAt":"2026-12-07T13:55:53.041Z","fingerprint":"131458b2"} cloudRev= 1 metaRev= 1 dirty= true fp= 5392836a
+LOCK_DEBUG A [acctdbg] upload base 1 cloud 1 meta 1
+LOCK_DEBUG PUT 1 baseRevision= 1 force= false at 1796651754460
+LOCK_DEBUG clicked 56 ms
+LOCK_DEBUG A [acctdbg] saveMeta gayme_cloud_meta:e2e_ui_651750725 {"revision":2,"updatedAt":"2026-12-07T13:55:55.164Z","syncedAt":"2026-12-07T13:55:55.169Z","fingerprint":"5392836a"}
+LOCK_DEBUG A [lockprobe] A-e29c release 4273
+LOCK_DEBUG A [lockprobe] A-e29c done 4274
+LOCK_DEBUG B [lockprobe] B-3378 granted 2043
+LOCK_DEBUG B [acctdbg] refresh gayme_cloud_meta:e2e_ui_651750725 raw= {"revision":2,"updatedAt":"2026-12-07T13:55:55.164Z","syncedAt":"2026-12-07T13:55:55.169Z","fingerprint":"5392836a"} cloudRev= 1 metaRev= 2 dirty= false fp= 5392836a
+LOCK_DEBUG B [lockprobe] B-3378 release 2047
+LOCK_DEBUG B [lockprobe] B-3378 done 2047
+LOCK_DEBUG B ok 723 ms {"msg":"本机存档已是最新，无需重复上传","busy":false,"dirty":false,"catching":false,"inFlight":false,"autoError":null}
+LOCK_DEBUG A ok 756 ms {"msg":"已上传到云端","busy":false,"dirty":false,"catching":false,"inFlight":false,"autoError":null}
+MULTI_TAB_LOCK | puts=1 | maxActive=1 | skipped=1
+LOCK_DEBUG B [acctdbg] refresh gayme_cloud_meta:e2e_ui_651750725 raw= {"revision":2,"updatedAt":"2026-12-07T13:55:55.164Z","syncedAt":"2026-12-07T13:55:55.169Z","fingerprint":"5392836a"} cloudRev= 1 metaRev= 2 dirty= true fp= 115c317e
+LOCK_DEBUG B [acctdbg] upload base 2 cloud 1 meta 2
+LOCK_DEBUG B [acctdbg] saveMeta gayme_cloud_meta:e2e_ui_651750725 {"revision":3,"updatedAt":"2026-12-07T13:55:56.010Z","syncedAt":"2026-12-07T13:55:56.016Z","fingerprint":"115c317e"}
+LOCK_DEBUG A [acctdbg] refresh gayme_cloud_meta:e2e_ui_651750725 raw= {"revision":3,"updatedAt":"2026-12-07T13:55:56.010Z","syncedAt":"2026-12-07T13:55:56.016Z","fingerprint":"115c317e"} cloudRev= 2 metaRev= 3 dirty= false fp= 115c317e
+MULTI_TAB_LOCK_FALLBACK_MESSAGES ["本机存档已是最新，无需重复上传","已上传到云端"]
+MULTI_TAB_LOCK_FALLBACK | puts=1 | maxActive=1 | skipped=1
+AUTO_CATCHUP | puts=1 | revision=4 | dirty=false
+# Subtest: 账号注册、云存档上传、换设备恢复与退出
+ok 1 - 账号注册、云存档上传、换设备恢复与退出
+  ---
+  duration_ms: 19133.409048
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 22140.411225
