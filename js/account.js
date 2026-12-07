@@ -502,20 +502,30 @@
     return Boolean(meta && meta.fingerprint && meta.fingerprint === localFingerprint());
   }
 
-  /* v3.5.54：锁后共享锚点仍可能滞后。浏览器允许 localStorage 跨渲染进程传播
-     慢于 50ms settle 窗口（注入测试可稳定复现 80/160ms 窗口）。这时只靠
-     localMeta 会拿旧 baseRevision 再 PUT，撞 409。
-     拿锁后先拉一次云端元信息，只在「云端修订号已经超过本机锚点」时处置：
-     - 云端 sha256 与本机待传内容一致 → 其实已经同步，按成功收尾，不再 PUT；
-     - 内容不同 → 云端确实被别的设备改过，直接进入冲突选择，不能静默覆盖。
-     正常本机改动（云端与锚点同修订号）不会多做判断，只多一次 GET。 */
+  /* v3.5.56：锁后云端校验改成保守模式。
+     背景：localStorage 跨渲染进程传播可能慢于 50ms settle（注入可复现
+     80/160/1000ms 窗口），所以不能只信本机共享锚点，必须拿锁后读云端事实。
+     保守规则：
+     - GET 云端失败 → 返回 unverified，本次不 PUT；宁可晚传，不能用旧锚点赌。
+     - 云端没有存档 → 正常首次上传。
+     - 云端有存档：本机锚点更旧、或本机根本没有锚点时，比对内容；
+       内容一致按已同步收尾，不一致进入冲突，绝不静默覆盖。
+     - 本机锚点与云端同修订号 → 正常上传，不再多做判断。 */
   async function reconcileCloudAhead(gen) {
-    if (!state.me || !state.localMeta) return "none";
-    await refreshCloud().catch(() => null);
+    if (!state.me) return "none";
+    let fetched = false;
+    try {
+      await refreshCloud();
+      fetched = true;
+    } catch (_) { /* 网络失败按 unverified 处理 */ }
+    if (!fetched) return "unverified";
     if (!state.cloud) return "none";
     const cloudRev = Number(state.cloud.revision || 0);
-    const localRev = Number(state.localMeta.revision || 0);
-    if (!(cloudRev > localRev)) return "none";
+    const localRev = state.localMeta ? Number(state.localMeta.revision || 0) : 0;
+    // 有锚点且云端没有前进：正常本机改动，直接上传。
+    if (state.localMeta && !(cloudRev > localRev)) return "none";
+    // 没有锚点但云端已有存档：多半是换设备/换浏览器登录，必须先比对，不能直接覆盖。
+    if (!state.localMeta && cloudRev <= 0) return "none";
     const payload = buildCloudPayload();
     // buildCloudPayload() 的 exportedAt 是本次打包时间；云端 sha256 是上传时那一刻的
     // 序列化结果。要判断“内容是否同一份”，必须把 exportedAt 对齐到云端那份，
@@ -524,7 +534,8 @@
       const cloudExportedAt = Date.parse(state.cloud.exportedAt);
       if (Number.isFinite(cloudExportedAt)) payload.exportedAt = cloudExportedAt;
     }
-    const hash = await payloadSha256(payload);
+    let hash = "";
+    try { hash = await payloadSha256(payload); } catch (_) { return "unverified"; }
     if (hash && state.cloud.sha256 === hash) {
       afterUpload(state.cloud, gen);
       return "synced";
@@ -1404,6 +1415,12 @@
         setMessage("云端已被其它设备更新，请选择保留哪一份");
         return;
       }
+      if (ahead === "unverified") {
+        setBusy(false);
+        render();
+        setMessage("云端状态未确认，本次未上传；本地存档不受影响");
+        return;
+      }
       const baseRevision = currentBaseRevision();
       const payload = buildCloudPayload();
       setBusy(true); setMessage("");
@@ -1804,6 +1821,14 @@
         setMessage("自动同步暂停：云端已被其它设备更新，请选择保留哪一份");
         // v3.5.55：setMessage 只重绘提示节点；冲突按钮/被暂停的自动同步开关
         // 需要整块重绘，否则自动路径进入冲突后面板仍显示旧操作区。
+        if (state.root && state.root.isConnected) render();
+        return;
+      }
+      if (ahead === "unverified") {
+        // 保守：云端读不到就不 PUT，避免拿旧锚点覆盖；稍后重试。
+        state.autoError = { code: "cloud_unverified", text: "云端状态未确认，稍后重试", at: new Date().toISOString() };
+        setMessage("自动同步暂停：云端状态未确认，稍后重试");
+        scheduleAutoUpload(10000);
         if (state.root && state.root.isConnected) render();
         return;
       }
