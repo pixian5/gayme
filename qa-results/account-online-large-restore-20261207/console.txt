@@ -1,0 +1,8 @@
+{
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "dialogs": [
+    "确定注销账号并删除云端存档？本机存档仍会保留，此操作不可撤销。"
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "version": "3.5.45",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "viewport": "390x844",
+  "user": "rst23468346",
+  "registered": true,
+  "deleted": true,
+  "saveLimit": 6291456,
+  "fitBytes": 4194304,
+  "cases": [
+    {
+      "id": "health",
+      "name": "主站健康与版本",
+      "pass": true,
+      "detail": "version=3.5.45；health.version=3.5.45；database=ok"
+    },
+    {
+      "id": "upload-6mib",
+      "name": "第一设备上传 9 槽 6 MiB",
+      "pass": true,
+      "detail": "rev 1；6291456 bytes；包 6291456 bytes",
+      "meta6": {
+        "status": 200,
+        "revision": 1,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "35eb1f28b85815da6f53e6e986ec1922cb6f9424ea6b796fcd1446eefa76e96a"
+      },
+      "exact": {
+        "bytes": 6291456,
+        "slots": 9,
+        "historyEntries": 1800
+      }
+    },
+    {
+      "id": "restore-6mib",
+      "name": "第二设备恢复 6 MiB",
+      "pass": true,
+      "detail": "恢复前 0 槽；恢复后 9 槽/1800 条；localStorage 29313 B；提示“”；rev 1",
+      "before6": {
+        "slots": 0,
+        "histories": [],
+        "totalHistory": 0,
+        "localStorageBytes": 116,
+        "storedPrefix": "",
+        "storedLength": 0,
+        "exportBytes": 2,
+        "message": "登录成功",
+        "busy": false,
+        "autoPaused": false
+      },
+      "after6": {
+        "slots": 9,
+        "histories": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "totalHistory": 1800,
+        "localStorageBytes": 29313,
+        "storedPrefix": "ZL1:",
+        "storedLength": 19047,
+        "exportBytes": 6288794,
+        "message": "",
+        "busy": false,
+        "autoPaused": false
+      },
+      "metaAfter6": {
+        "status": 200,
+        "revision": 1,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "35eb1f28b85815da6f53e6e986ec1922cb6f9424ea6b796fcd1446eefa76e96a"
+      }
+    },
+    {
+      "id": "restore-4mib",
+      "name": "第二设备恢复 4 MiB 对照",
+      "pass": true,
+      "detail": "rev 2；4194304 bytes；恢复后 9 槽/1800 条；localStorage 25947 B",
+      "meta4": {
+        "status": 200,
+        "revision": 2,
+        "bytes": 4194304,
+        "slots": 9,
+        "sha256": "f66b71f5b5ce1ded6c7baac0a0548a2f07c11b26ebb89e00178779b195929397"
+      },
+      "after4": {
+        "slots": 9,
+        "histories": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "totalHistory": 1800,
+        "localStorageBytes": 25947,
+        "storedPrefix": "ZL1:",
+        "storedLength": 15919,
+        "exportBytes": 4191642,
+        "message": "",
+        "busy": false,
+        "autoPaused": false
+      }
+    },
+    {
+      "id": "delete-account",
+      "name": "临时账号注销并清云端",
+      "pass": true,
+      "detail": "删除后 /api/saves=401；dialogs=1"
+    }
+  ],
+  "dialogs": [
+    "确定注销账号并删除云端存档？本机存档仍会保留，此操作不可撤销。"
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "passed": 5,
+  "total": 5,
+  "ok": true
+}

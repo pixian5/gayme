@@ -1,0 +1,25 @@
+[
+  {
+    "mib": 4,
+    "ok": true,
+    "chars": 4194304
+  },
+  {
+    "mib": 5,
+    "ok": false,
+    "name": "QuotaExceededError",
+    "message": "Failed to execute 'setItem' on 'Storage': Setting the value of 'quota_probe_tmp' exceeded the quota."
+  },
+  {
+    "mib": 5.5,
+    "ok": false,
+    "name": "QuotaExceededError",
+    "message": "Failed to execute 'setItem' on 'Storage': Setting the value of 'quota_probe_tmp' exceeded the quota."
+  },
+  {
+    "mib": 6,
+    "ok": false,
+    "name": "QuotaExceededError",
+    "message": "Failed to execute 'setItem' on 'Storage': Setting the value of 'quota_probe_tmp' exceeded the quota."
+  }
+]

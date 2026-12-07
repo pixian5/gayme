@@ -1,0 +1,5 @@
+PASS health 主站健康与版本: version=3.5.45；health.version=3.5.45；database=ok
+PASS upload-6mib 第一设备上传 9 槽 6 MiB: rev 1；6291456 bytes；包 6291456 bytes
+PASS restore-6mib 第二设备恢复 6 MiB: 恢复前 0 槽；恢复后 9 槽/1800 条；localStorage 29313 B；提示“”；rev 1
+PASS restore-4mib 第二设备恢复 4 MiB 对照: rev 2；4194304 bytes；恢复后 9 槽/1800 条；localStorage 25947 B
+PASS delete-account 临时账号注销并清云端: 删除后 /api/saves=401；dialogs=1

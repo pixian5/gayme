@@ -7,16 +7,25 @@ const source = fs.readFileSync(new URL("../js/saves.js", import.meta.url), "utf8
 let store;
 let failWrites;
 let failRemoves;
+let quotaBytes;
 let Saves;
 
 function loadSaves() {
   store = new Map();
   failWrites = false;
   failRemoves = false;
+  quotaBytes = Infinity;
   const localStorage = {
     getItem: key => store.get(key) ?? null,
     setItem: (key, value) => {
-      if (failWrites) throw new Error("quota");
+      // 模拟浏览器配额：按字符总量估算，允许缩小旧值的回滚写入。
+      const old = store.get(key) ?? "";
+      const total = [...store.values()].reduce((sum, item) => sum + item.length, 0);
+      if (failWrites || total - old.length + value.length > quotaBytes) {
+        const err = new Error("quota");
+        err.name = "QuotaExceededError";
+        throw err;
+      }
       store.set(key, value);
     },
     removeItem: key => {
@@ -80,6 +89,21 @@ test("备份导出、导入和版本校验", () => {
   assert.equal(Saves.load(2).nodeId, "prologue_1");
   assert.equal(Saves.importData({ schemaVersion: 999, records: {} }), false);
   assert.equal(Saves.importData({ schemaVersion: 3, records: { unknown: true } }), false);
+});
+
+test("导入超出本机配额时回滚并记录原因", () => {
+  assert.equal(Saves.save(1, { nodeId: "prologue_1", variables: {}, history: ["旧档"] }), true);
+  const oldRaw = store.get("sakura_letters_saves_v2");
+  const backup = Saves.exportData();
+  // 合法但巨大的合成记录：写入到一半就会撞配额。
+  backup.records["sakura_letters_composed_v2"] = ["x".repeat(8000)];
+  const current = [...store.values()].reduce((sum, item) => sum + item.length, 0);
+  quotaBytes = current + 2000;
+  assert.equal(Saves.importData(backup), false);
+  assert.equal(Saves.lastImportError.key, "sakura_letters_composed_v2");
+  assert.equal(Saves.lastImportError.error.name, "QuotaExceededError");
+  assert.equal(store.get("sakura_letters_saves_v2"), oldRaw);
+  assert.equal(Saves.load(1).nodeId, "prologue_1");
 });
 
 test("自动存档写入、读取与清空覆盖", () => {
