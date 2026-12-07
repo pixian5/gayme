@@ -1,0 +1,73 @@
+{
+  "generatedAt": "2026-12-07T23:49:09.385Z",
+  "version": "3.5.66",
+  "pageErrors": [],
+  "before": [
+    "/audio/bgm/calm.ogg"
+  ],
+  "after": [
+    "/audio/bgm/daily.ogg?v=3.5.66",
+    "/audio/bgm/bright.ogg?v=3.5.66",
+    "/audio/bgm/sad.ogg?v=3.5.66",
+    "/audio/bgm/calm.ogg?v=3.5.66",
+    "/audio/bgm/active.ogg?v=3.5.66"
+  ],
+  "bgmAfter": [
+    "/audio/bgm/daily.ogg?v=3.5.66",
+    "/audio/bgm/bright.ogg?v=3.5.66",
+    "/audio/bgm/sad.ogg?v=3.5.66",
+    "/audio/bgm/calm.ogg?v=3.5.66",
+    "/audio/bgm/active.ogg?v=3.5.66"
+  ],
+  "warm": {
+    "ok": 5,
+    "n": 5,
+    "total": 5
+  },
+  "legacyGone": true,
+  "versionedCount": 5,
+  "tracks": [
+    {
+      "name": "daily",
+      "error": null,
+      "duration": 88.420159,
+      "decodeDuration": 105.6087074829932,
+      "played": true,
+      "currentTime": 0.758659
+    },
+    {
+      "name": "bright",
+      "error": null,
+      "duration": 77.111247,
+      "decodeDuration": 108.01487528344671,
+      "played": true,
+      "currentTime": 0.759452
+    },
+    {
+      "name": "sad",
+      "error": null,
+      "duration": 68.505329,
+      "decodeDuration": 100.038820861678,
+      "played": true,
+      "currentTime": 0.760285
+    },
+    {
+      "name": "calm",
+      "error": null,
+      "duration": 79.876667,
+      "decodeDuration": 106.81034013605442,
+      "played": true,
+      "currentTime": 0.760258
+    },
+    {
+      "name": "active",
+      "error": null,
+      "duration": 94.854172,
+      "decodeDuration": 110.9580045351474,
+      "played": true,
+      "currentTime": 0.760048
+    }
+  ],
+  "allDecoded": true,
+  "allPlayed": true
+}

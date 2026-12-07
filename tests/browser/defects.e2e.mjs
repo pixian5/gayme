@@ -307,15 +307,21 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
-  // 12 媒体离线缓存（v3.4.41）：put 入仓 → cachedUrl 出 blob → data-mc 坏图兜底
+  // 12 媒体离线缓存（v3.5.66）：put 入仓 → cachedUrl 出 blob → data-mc 坏图兜底；
+  //    BGM 带 ?v= 时缓存键必须保留版本串，避免升级后命中旧的大音轨。
   {
     const { ctx, page } = await openPage();
     const r = await page.evaluate(async () => {
       if (!window.MediaCache || !MediaCache.SUPPORTED) return { supported: false };
       await MediaCache.put("assets/cg/cg_meet_shiyu.webp");
-      await MediaCache.put("audio/bgm/calm.ogg");
+      const bgmPath = "audio/bgm/calm.ogg?v=" + document.querySelector('meta[name="gayme-version"]').content;
+      await MediaCache.put(bgmPath);
       const cgUrl = await MediaCache.cachedUrl("assets/cg/cg_meet_shiyu.webp");
-      const bgmUrl = await MediaCache.cachedUrl("audio/bgm/calm.ogg");
+      const bgmUrl = await MediaCache.cachedUrl(bgmPath);
+      const cache = await caches.open(MediaCache.CACHE_NAME);
+      const bgmKeys = (await cache.keys())
+        .map((req) => { const u = new URL(req.url); return u.pathname + u.search; })
+        .filter((path) => path.includes("/audio/bgm/"));
       let blobOk = false, blobSize = 0;
       if (cgUrl) {
         const b = await (await fetch(cgUrl)).blob();
@@ -332,9 +338,12 @@ test("缺陷回归（串行）", async () => {
         img.onload = () => { rescueOk = img.src.startsWith("blob:"); img.remove(); resolve(); };
         setTimeout(() => { img.remove(); resolve(); }, 4000);
       });
-      return { supported: true, cgCached: !!cgUrl, bgmCached: !!bgmUrl, blobOk, blobSize, rescueOk, size: await MediaCache.size() };
+      return { supported: true, cgCached: !!cgUrl, bgmCached: !!bgmUrl, blobOk, blobSize, rescueOk,
+        bgmKeys, bgmKeyVersioned: bgmKeys.some((path) => /\?v=\d+\.\d+\.\d+$/.test(path)),
+        size: await MediaCache.size() };
     });
-    record("媒体离线缓存（put/blob/data-mc 兜底）", !!(r.supported && r.cgCached && r.bgmCached && r.blobOk && r.rescueOk), r);
+    record("媒体离线缓存（put/blob/data-mc 兜底 + BGM 版本键）",
+      !!(r.supported && r.cgCached && r.bgmCached && r.blobOk && r.rescueOk && r.bgmKeyVersioned), r);
     await ctx.close();
   }
 

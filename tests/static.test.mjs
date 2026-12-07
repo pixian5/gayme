@@ -107,6 +107,21 @@ test("版本和静态资源一致", () => {
   }
 });
 
+// v3.5.66：BGM 统一压到 96kbps Vorbis，锁定体积预算，避免后续素材回退成大文件。
+test("BGM 体积预算与版本化缓存契约", () => {
+  const names = ["daily", "bright", "sad", "calm", "active"];
+  let total = 0;
+  for (const name of names) {
+    const size = fs.statSync(new URL(`../audio/bgm/${name}.ogg`, import.meta.url)).size;
+    total += size;
+    assert.ok(size <= 1.2 * 1024 * 1024, `${name}.ogg 超过 1.2MiB：${size}`);
+  }
+  assert.ok(total <= 5 * 1024 * 1024, `BGM 总体积超过 5MiB：${total}`);
+  assert.match(engine, /audio\/bgm\/daily\.ogg\?v=\$\{GAME_VERSION\}/, "BGM 地址必须带运行时版本串");
+  const mediaCache = fs.readFileSync(new URL("../js/media-cache.js", import.meta.url), "utf8");
+  assert.match(mediaCache, /audio\\\/bgm/, "媒体缓存必须单独处理 BGM 查询串");
+});
+
 test("标题包预加载，且不保留 jsDelivr 死预连接", () => {
   // v3.5.64：title.bundle 仍由 main 在 boot 后动态执行，但网络传输提前到 preload，
   // 与 main/CSS 并行；crossorigin 必须与动态脚本一致，否则会重复下载。

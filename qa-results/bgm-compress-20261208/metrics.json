@@ -1,0 +1,136 @@
+{
+  "generated_at": "2026-12-08T07:50+08:00",
+  "codec": "vorbis",
+  "target_quality": "q:a 2 (~96kbps, 44.1kHz stereo)",
+  "before_total_bytes": 8378120,
+  "after_total_bytes": 4925021,
+  "saved_bytes": 3453099,
+  "saved_pct": 41.22,
+  "tracks": [
+    {
+      "name": "daily",
+      "before": {
+        "size_bytes": 1721081,
+        "sha256": "41023fe5d9f4d8bdb92e9774a340e5276f78e40fa7400a54494d7a1fe68b1f3a",
+        "duration_sec": 105.6,
+        "container_bit_rate": 130384,
+        "codec": "vorbis",
+        "sample_rate": 44100,
+        "channels": 2,
+        "stream_bit_rate": 128000
+      },
+      "after": {
+        "size_bytes": 1065004,
+        "sha256": "538d769a9a20af6d9b4f8714cde61677325df0c89391e902c2d74640b79fd5e0",
+        "duration_sec": 105.6015,
+        "container_bit_rate": 80681,
+        "codec": "vorbis",
+        "sample_rate": 44100,
+        "channels": 2,
+        "stream_bit_rate": 96000
+      },
+      "saved_bytes": 656077,
+      "saved_pct": 38.12
+    },
+    {
+      "name": "bright",
+      "before": {
+        "size_bytes": 1705684,
+        "sha256": "82d55ffa0d5528a058a3b417424ad2ae5ed2110b8dbb9005b02454f26cc5fe06",
+        "duration_sec": 108.0,
+        "container_bit_rate": 126346,
+        "codec": "vorbis",
+        "sample_rate": 44100,
+        "channels": 2,
+        "stream_bit_rate": 128000
+      },
+      "after": {
+        "size_bytes": 929297,
+        "sha256": "1c5c654f061252cb918c9199bef90298a1ada41c4134f3b163d807d25808003f",
+        "duration_sec": 108.0149,
+        "container_bit_rate": 68827,
+        "codec": "vorbis",
+        "sample_rate": 44100,
+        "channels": 2,
+        "stream_bit_rate": 96000
+      },
+      "saved_bytes": 776387,
+      "saved_pct": 45.52
+    },
+    {
+      "name": "sad",
+      "before": {
+        "size_bytes": 1434799,
+        "sha256": "2b3b9d32e372b0581cc0815770cc3df4518aae8f5ec1b65eec7503fcd4f3db89",
+        "duration_sec": 100.0,
+        "container_bit_rate": 114783,
+        "codec": "vorbis",
+        "sample_rate": 44100,
+        "channels": 2,
+        "stream_bit_rate": 128000
+      },
+      "after": {
+        "size_bytes": 826026,
+        "sha256": "bdd4ec3eb826adc1adfe8608cc2fa842e9463ed069077e1d79000ae2d1c1a966",
+        "duration_sec": 100.0185,
+        "container_bit_rate": 66069,
+        "codec": "vorbis",
+        "sample_rate": 44100,
+        "channels": 2,
+        "stream_bit_rate": 96000
+      },
+      "saved_bytes": 608773,
+      "saved_pct": 42.43
+    },
+    {
+      "name": "calm",
+      "before": {
+        "size_bytes": 1556218,
+        "sha256": "adf4bad7b8500766d8f451b3246b510eb06f149d33fd4d935fd94d59221ef0f7",
+        "duration_sec": 106.8,
+        "container_bit_rate": 116570,
+        "codec": "vorbis",
+        "sample_rate": 44100,
+        "channels": 2,
+        "stream_bit_rate": 128000
+      },
+      "after": {
+        "size_bytes": 962482,
+        "sha256": "8b977939849f2ea7ae5f19877358f16b75f58ae932864d999735f046f9cf1498",
+        "duration_sec": 106.8103,
+        "container_bit_rate": 72089,
+        "codec": "vorbis",
+        "sample_rate": 44100,
+        "channels": 2,
+        "stream_bit_rate": 96000
+      },
+      "saved_bytes": 593736,
+      "saved_pct": 38.15
+    },
+    {
+      "name": "active",
+      "before": {
+        "size_bytes": 1960338,
+        "sha256": "c529d471fcfe63be0d86dfcb161b1d6c444b8b07001f0419f1af2386a0919ca9",
+        "duration_sec": 110.9434,
+        "container_bit_rate": 141357,
+        "codec": "vorbis",
+        "sample_rate": 44100,
+        "channels": 2,
+        "stream_bit_rate": 128000
+      },
+      "after": {
+        "size_bytes": 1142212,
+        "sha256": "5ed730d2daed9902a9fbddcb6382f94794957f53a3942111043b7fa7e5d25016",
+        "duration_sec": 110.958,
+        "container_bit_rate": 82352,
+        "codec": "vorbis",
+        "sample_rate": 44100,
+        "channels": 2,
+        "stream_bit_rate": 96000
+      },
+      "saved_bytes": 818126,
+      "saved_pct": 41.73
+    }
+  ]
+}

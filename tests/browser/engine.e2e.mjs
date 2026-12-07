@@ -111,9 +111,11 @@ test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () 
   assert.deepEqual(unwrappedPrecache, [], `存在未版本化的预缓存请求：${unwrappedPrecache.join(", ")}`);
   console.log("[e2e] 1/7 页面加载完成");
 
-  // 1.5) 真实 BGM 资源可加载（MIME / 解码 / 时长），防止路径或编码坏掉
+  // 1.5) 真实 BGM 资源可加载（MIME / 解码 / 时长），防止路径或编码坏掉。
+  //      v3.5.66 起页面用 ?v=<版本> 绕过 immutable 缓存，这里按真实地址验一次。
   const bgmInfo = await page.evaluate(() => new Promise((resolve) => {
-    const a = new Audio("audio/bgm/daily.ogg");
+    const v = document.querySelector('meta[name="gayme-version"]').content;
+    const a = new Audio(`audio/bgm/daily.ogg?v=${v}`);
     a.preload = "metadata";
     a.onloadedmetadata = () => resolve({ duration: a.duration, error: null });
     a.onerror = () => resolve({ duration: 0, error: a.error?.code ?? -1 });

@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.66：BGM 压到 96kbps Vorbis。5 首总 8.38MB → 4.93MB（-41.2%），
+            格式、路径、播放与切歌逻辑不变；BGM 地址带 ?v= 版本串绕过 immutable
+            缓存，页面媒体缓存保留该查询串并清理旧音轨，避免继续播放旧的大文件。
    v3.5.65：标题预加载降为 low 优先级。A/B 实测默认 auto 会让 bootHidden 中位数
             晚约 66ms；low 把标题包继续提前到 main/CSS 旁边下载，又不抢主包带宽，
             bootHidden 与无预加载持平，titleReady 提前约 300ms。
@@ -555,10 +558,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.65";
+  const GAME_VERSION = "3.5.66";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.66", note: "BGM 压到 96kbps Vorbis：5 首 8.38MB→4.93MB（-41.2%），格式、路径、播放与切歌逻辑不变；地址带 ?v= 版本串绕过 immutable 缓存，页面媒体缓存保留查询串并清理旧音轨" },
     { ver: "3.5.65", note: "标题预加载降为 low 优先级：A/B 实测默认 auto 会让 bootHidden 中位数晚约 66ms；low 继续提前下载 title 包但不抢 main/CSS 带宽，bootHidden 与无预加载持平，titleReady 提前约 300ms" },
     { ver: "3.5.64", note: "标题包预加载：title.bundle.js 的 16KB 传输提前到首屏 preload，与 main/CSS 并行下载；仍由 main 在 boot 后动态执行，crossorigin 与动态脚本一致，不改玩法、接口和主包优先级" },
     { ver: "3.5.63", note: "前端退避：429 优先读标准 Retry-After，JSON retryAfter 兜底；登录锁定按用户名、上传/账号操作按作用域分别倒计时禁用按钮，自动上传顺延到退避结束（无玩法改动）" },
@@ -2843,11 +2847,12 @@
   let sfxGain = null;
   // 真实配乐
   const BGM_TRACKS = {
-    default: "audio/bgm/daily.ogg",
-    bright: "audio/bgm/bright.ogg",
-    sad: "audio/bgm/sad.ogg",
-    calm: "audio/bgm/calm.ogg",
-    active: "audio/bgm/active.ogg",
+    // v3.5.66：带版本串绕过 nginx 的一年 immutable 缓存；实际文件名保持不变。
+    default: `audio/bgm/daily.ogg?v=${GAME_VERSION}`,
+    bright: `audio/bgm/bright.ogg?v=${GAME_VERSION}`,
+    sad: `audio/bgm/sad.ogg?v=${GAME_VERSION}`,
+    calm: `audio/bgm/calm.ogg?v=${GAME_VERSION}`,
+    active: `audio/bgm/active.ogg?v=${GAME_VERSION}`,
   };
   const BGM_FADE_MS = 1200;
   let bgmTracks = null;           // mood → HTMLAudioElement

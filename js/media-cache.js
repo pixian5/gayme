@@ -1,5 +1,5 @@
 /* ========================================
-   樱时信笺 · 页面侧媒体缓存 (media-cache.js) v3.4.41
+   樱时信笺 · 页面侧媒体缓存 (media-cache.js) v3.5.66
    —— 在 Service Worker 之外实现 BGM / CG / 位图立绘的离线可用。
 
    背景（为什么不用 SW 缓存媒体）：v3.4.33 四组对照实验证明 SW 拦截媒体请求会
@@ -22,11 +22,40 @@
   // Cache API 需安全上下文（https / localhost）；file:// 打开时静默降级为直连
   const SUPPORTED = typeof caches !== "undefined" && window.isSecureContext && typeof fetch === "function";
 
-  /* ---------- 缓存键：去掉 ?v= 查询，避免预热 URL 与页面 URL 对不上 ----------
-     v3.4.73 给 CG/立绘加了 ?v= 绕过 immutable 缓存；Cache API 按完整 URL 匹配，
-     若预热写无查询、页面读带查询，离线就会命中不了。统一按去查询后的路径存取。 */
+  /* ---------- 缓存键 ----------
+     普通媒体去掉 ?v= 查询，兼容 v3.4.73 给 CG/立绘加的版本串；
+     BGM 例外：v3.5.66 起 BGM 用 ?v=<版本> 做发布级失效，必须保留查询串，
+     否则会命中升级前的旧音轨，压缩后的文件永远进不了离线缓存。 */
   function cacheKey(path) {
-    return String(path).split("#")[0].split("?")[0];
+    const raw = String(path).split("#")[0];
+    if (/(?:^|\/)audio\/bgm\//.test(raw)) return raw;
+    return raw.split("?")[0];
+  }
+
+  /* ---------- BGM 旧音轨清理 ----------
+     从预热列表里取当前版本；媒体仓跨版本沿用，旧的无版本/旧版本 BGM 条目
+     要主动删掉，否则一次升级会同时占着新旧两份音频。 */
+  function bgmVersion(paths) {
+    for (const path of paths) {
+      try {
+        const url = new URL(path, location.href);
+        const version = url.searchParams.get("v");
+        if (/\/audio\/bgm\//.test(url.pathname) && version) return version;
+      } catch (_) { /* 非法 URL 忽略 */ }
+    }
+    return "";
+  }
+
+  async function pruneBgm(cache, version) {
+    if (!version) return;
+    try {
+      const keys = await cache.keys();
+      await Promise.all(keys.map(async (req) => {
+        const url = new URL(req.url);
+        if (!/\/audio\/bgm\//.test(url.pathname)) return;
+        if (url.searchParams.get("v") !== version) await cache.delete(req);
+      }));
+    } catch (_) { /* 清理失败不影响本轮预热 */ }
   }
 
   /* ---------- 读：命中返回 blob URL，未命中返回 null ---------- */
@@ -65,8 +94,13 @@
   function warm(list) {
     if (!SUPPORTED || warming) return warming || Promise.resolve({ ok: 0, n: 0, total: 0 });
     const paths = [...new Set(list)].filter(Boolean);
+    const version = bgmVersion(paths);
     warming = (async () => {
       let ok = 0, n = 0;
+      if (version) {
+        const cache = await caches.open(CACHE_NAME);
+        await pruneBgm(cache, version);
+      }
       const queue = paths.slice();
       const worker = async () => {
         while (queue.length) {
