@@ -37,7 +37,7 @@
   const DEBOUNCE_MS = 5000;                    // 存档变化后等多久上传
   const KEEPALIVE_MAX_BYTES = 60 * 1024;       // 带 keepalive 的请求体上限（浏览器约定约 64KB，留余量）
   // v3.4.55 可调参数（测试可经 AccountUI._tune 覆盖）
-  const tune = { minUploadIntervalMs: 60000 };
+  const tune = { minUploadIntervalMs: 60000, uploadTimeoutMs: UPLOAD_TIMEOUT };
 
   const state = {
     root: null,
@@ -104,6 +104,7 @@
     ack_required: "请先确认注销账号",
     internal_error: "服务器开小差了，请稍后再试",
     network: "账号服务连接失败，本地存档不受影响",
+    timeout: "请求超时，请检查网络后重试",
   };
 
   /* ---------- 进度量：与服务端 server/progress.mjs 同口径 ----------
@@ -159,7 +160,8 @@
     const base = apiBase();
     if (base == null) throw Object.assign(new Error("offline"), { code: "network" });
     const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeout) : null;
+    let timedOut = false;
+    const timer = ctrl ? setTimeout(() => { timedOut = true; ctrl.abort(); }, timeout) : null;
     const headers = { Accept: "application/json", "X-Requested-With": "gayme-account" };
     const json = body == null ? undefined : JSON.stringify(body);
     if (body != null) headers["Content-Type"] = "application/json";
@@ -175,7 +177,9 @@
         signal: ctrl ? ctrl.signal : undefined,
       });
     } catch (_) {
-      throw Object.assign(new Error("network"), { code: "network" });
+      // 超时和断网都会让 fetch 拒绝，但处理方式不同：超时可能云端已经写入，只是响应丢了。
+      const code = timedOut ? "timeout" : "network";
+      throw Object.assign(new Error(code), { code });
     } finally {
       if (timer) clearTimeout(timer);
     }
@@ -519,6 +523,49 @@
       h = Math.imul(h, 16777619);
     }
     return (h >>> 0).toString(16);
+  }
+
+  /* v3.5.44：超时后核对云端是否其实已经写入。
+     有些网络会在服务端提交后丢掉响应；仅凭客户端 30s 超时会误报失败，
+     下一次重试又撞 revision 冲突。这里用服务端返回的 sha256 对本机 payload 做核对：
+     修订号前进了且哈希一致 → 按成功收尾；修订号前进但内容不同 → 进入冲突选择。 */
+  async function payloadSha256(payload) {
+    try {
+      if (!globalThis.crypto || !globalThis.crypto.subtle || typeof TextEncoder === "undefined") return "";
+      const bytes = new TextEncoder().encode(JSON.stringify(payload));
+      const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+    } catch (_) {
+      return "";
+    }
+  }
+
+  async function reconcileTimedOutUpload(payload, baseRevision, gen) {
+    let save = null;
+    try {
+      const data = await request("/api/saves", { timeout: 8000 });
+      save = data && data.save;
+    } catch (_) {
+      return false;
+    }
+    if (!save || Number(save.revision) <= baseRevision) return false;
+    const hash = await payloadSha256(payload);
+    if (hash && save.sha256 === hash) {
+      afterUpload(save, gen);
+      state.lastUploadAt = Date.now();
+      state.history = null;
+      if (state.showHistory) loadHistory();
+      render();
+      setMessage("已上传到云端（超时后确认）", "ok");
+      return true;
+    }
+    // 云端确实前进了，但不是这份内容：把最新元信息交给冲突块，让玩家选择保留哪一份。
+    state.cloud = save;
+    state.conflict = { serverRevision: save.revision, serverUpdatedAt: save.updatedAt, serverBytes: save.bytes };
+    state.autoPaused = true;
+    render();
+    setMessage("上传超时，云端已有更新，请选择保留哪一份");
+    return true;
   }
 
   function hasUnsyncedLocal() {
@@ -908,7 +955,7 @@
     try {
       const data = await request("/api/saves", {
         method: "PUT",
-        timeout: UPLOAD_TIMEOUT,
+        timeout: tune.uploadTimeoutMs,
         body: { data: payload, baseRevision, force, allowEmpty, allowShrink },
       });
       afterUpload(data.save, gen);
@@ -928,6 +975,9 @@
         state.autoPaused = true;
         render();
         setMessage(errText(e.code));
+      } else if (e.code === "timeout") {
+        const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
+        if (!handled) setMessage("上传超时，云端状态未确认；本地存档不受影响");
       } else {
         setMessage(errText(e.code));
       }
@@ -1229,7 +1279,7 @@
     state.uploadInFlight = true;
     try {
       const data = await request("/api/saves", {
-        method: "PUT", timeout: UPLOAD_TIMEOUT, keepalive,
+        method: "PUT", timeout: tune.uploadTimeoutMs, keepalive,
         body: { data: payload, baseRevision, force: false },
       });
       afterUpload(data.save, gen);
@@ -1237,7 +1287,17 @@
       // 上传期间又有新变化：接着安排下一次（会遵守最小间隔）
       if (state.dirty) scheduleAutoUpload();
     } catch (e) {
-      handleAutoFailure(e);
+      if (e.code === "timeout") {
+        const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
+        if (handled) {
+          // 超时核对期间本机又有新存档：继续排下一次；已被冲突/暂停挡住时 schedule 会自行返回。
+          if (state.dirty) scheduleAutoUpload();
+        } else {
+          handleAutoFailure(e);
+        }
+      } else {
+        handleAutoFailure(e);
+      }
     } finally {
       state.uploadInFlight = false;
       if (state.root && state.root.isConnected) render();
