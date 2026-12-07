@@ -5,7 +5,7 @@
 #       「GitCode」用本地裸仓库模拟；每日备份脚本用桩（stub）顶替。
 #       work 目录扮演开发者（提交代码），repo 目录扮演盒子上的部署克隆（只有被测脚本会动它）。
 # 用法：bash tools/test_box_cron_deploy.sh        （排错：KEEP=1 保留工作目录，TRACE=1 记录执行轨迹）
-#       ROLLBACK_ONLY=1 bash tools/test_box_cron_deploy.sh 只跑三条自动回滚负例（供 test-auto-rollback.sh 调用）
+#       ROLLBACK_ONLY=1 bash tools/test_box_cron_deploy.sh 只跑四条自动回滚负例（供 test-auto-rollback.sh 调用）
 set -u
 # 统一排序与输出规则：本机（macOS）与盒子（Ubuntu）的默认区域设置不同，文件清单类断言要可复现
 export LC_ALL=C
@@ -143,6 +143,27 @@ SH
 # 假 rsync：平时原样转交真正的 rsync；FAKE/partial 存在时，真实同步故意漏掉 js/a.js
 # （模拟同步中途被打断、磁盘写满），试运行（--dry-run）不漏——完整性检查靠试运行发现问题
 REAL_RSYNC=$(command -v rsync)
+REAL_GIT=$(command -v git)
+# 假 git：默认原样转交真 git；只有 git_reset_fail 存在且 --hard 目标是
+# git_reset_fail_sha 时才失败，用来模拟自动回滚的 git reset --hard PREV 失败，
+# 不干扰部署前的 git reset --hard CUR。
+cat > "$W/bin/git" << SH
+#!/bin/bash
+if [ -f "\$FAKE/git_reset_fail" ]; then
+  target=""
+  prev=""
+  for arg in "\$@"; do
+    if [ "\$prev" = "--hard" ]; then target="\$arg"; fi
+    prev="\$arg"
+  done
+  wanted=\$(cat "\$FAKE/git_reset_fail_sha" 2>/dev/null)
+  if [ -n "\$target" ] && [ "\$target" = "\$wanted" ]; then
+    echo "fake git: reset --hard \$target refused" >&2
+    exit 1
+  fi
+fi
+exec "$REAL_GIT" "\$@"
+SH
 cat > "$W/bin/rsync" << SH
 #!/bin/bash
 # 情形 18 用它模拟慢同步；--dry-run 是核对，不应被拖慢
@@ -158,7 +179,7 @@ echo "flock $*" >> "$FAKE/calls"
 [ -f "$FAKE/held" ] && exit 1
 exit 0
 SH
-chmod +x "$W/bin/docker" "$W/bin/curl" "$W/bin/rsync" "$W/bin/flock"
+chmod +x "$W/bin/docker" "$W/bin/curl" "$W/bin/git" "$W/bin/rsync" "$W/bin/flock"
 export PATH="$W/bin:$PATH"
 touch "$FAKE/container" "$FAKE/api_ok" "$FAKE/web_ok"
 # v3.4.60：发版自检的站点地址与 Bark 文件都可改写，离线测试不碰公网、不真推送
@@ -321,11 +342,11 @@ fi
 
 
 # ---------- 自动回滚负例快跑（v3.5.34 工具）：供 tools/test-auto-rollback.sh 调用 ----------
-# 复用完整测试的假仓库、假 curl、路径改写与 run()，只保留三条自动回滚负例，避免两套脚手架漂移。
+# 复用完整测试的假仓库、假 curl、路径改写与 run()，只保留四条自动回滚负例，避免两套脚手架漂移。
 if [ "${ROLLBACK_ONLY:-}" = "1" ]; then
   echo "===== 自动回滚负例（ROLLBACK_ONLY=1）====="
   rollback_result() {
-    local name="$1" want_exit="$2" want_result="$3" bad="$4" prev="$5" want_web="$6"
+    local name="$1" want_exit="$2" want_result="$3" bad="$4" prev="$5" want_web="$6" want_head="${7:-$5}"
     local ec result failed head web status fallback want_fallback
     : > "$LOG"
     run
@@ -341,7 +362,7 @@ if [ "${ROLLBACK_ONLY:-}" = "1" ]; then
     [ "$ec" = "$want_exit" ] || status=FAIL
     [ "$result" = "$want_result" ] || status=FAIL
     [ "$failed" = "$bad" ] || status=FAIL
-    [ "$head" = "$prev" ] || status=FAIL
+    [ "$head" = "$want_head" ] || status=FAIL
     [ "$web" = "$want_web" ] || status=FAIL
     [ "$fallback" = "$want_fallback" ] || status=FAIL
     printf 'ROLLBACK_RESULT|%s|exit=%s|result=%s|failed=%s|head=%s|prev=%s|bad=%s|web=%s|fallback=%s|status=%s\n' \
@@ -396,6 +417,30 @@ if [ "${ROLLBACK_ONLY:-}" = "1" ]; then
   has "仅新版本 404：启动回滚" "AUTO ROLLBACK START | from 3.5.34 to 3.5.32" "$LOG"
   has "仅新版本 404：回滚成功" "AUTO ROLLBACK OK | selfcheck 5/5" "$LOG"
   rm -f "$FAKE/main_js_404"
+
+  # 负例 4/4：自动回滚的 git reset --hard PREV 失败。HEAD 必须留在坏提交，
+  # failed.sha 记坏提交，index.html 写兜底页；同一失败提交再跑一轮必须直接退出，
+  # 不能做自愈同步把兜底页覆盖回坏站点。
+  echo "3.5.35" > VERSION
+  commit_and_push "R6 回滚 reset 失败 3.5.35"
+  R_RESET_FAIL=$($G rev-parse HEAD)
+  echo "$R_PREV" > "$FAKE/git_reset_fail_sha"
+  touch "$FAKE/git_reset_fail"
+  echo "3.5.35" > "$FAKE/main_js_404"
+  rollback_result resetfail 1 FAIL "$R_RESET_FAIL" "$R_PREV" "3.5.35" "$R_RESET_FAIL"
+  has "reset 失败：启动回滚" "AUTO ROLLBACK START | from 3.5.35 to 3.5.32" "$LOG"
+  has "reset 失败：回滚失败项" "AUTO ROLLBACK FAIL | git-reset" "$LOG"
+  has "reset 失败：写兜底页" "EMERGENCY FALLBACK | reason=git-reset" "$LOG"
+  has "reset 失败：兜底页含备用站入口" "打开备用站" "$W/web/index.html"
+  check "reset 失败：HEAD 留在坏提交" "$($R rev-parse HEAD)" "$R_RESET_FAIL"
+
+  : > "$LOG"
+  run
+  check "reset 失败后同一提交再跑退出码" "$(cat "$W/exit")" "0"
+  has "reset 失败后同一提交再跑跳过自愈" "HEAD 是已标记失败提交 ${R_RESET_FAIL:0:7}，跳过自愈同步，保留线上兜底页" "$LOG"
+  check "reset 失败后同一提交再跑 HEAD 未动" "$($R rev-parse HEAD)" "$R_RESET_FAIL"
+  has "reset 失败后同一提交再跑兜底页仍在" 'data-sakura-emergency="1"' "$W/web/index.html"
+  rm -f "$FAKE/git_reset_fail" "$FAKE/git_reset_fail_sha" "$FAKE/main_js_404"
 
   [ "$fail" = 0 ] && exit 0 || exit 1
 fi

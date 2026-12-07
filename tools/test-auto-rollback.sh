@@ -1,5 +1,5 @@
 #!/bin/bash
-# test-auto-rollback.sh —— 一键回归三条自动回滚负例（v3.5.34 工具）
+# test-auto-rollback.sh —— 一键回归四条自动回滚负例（v3.5.34 工具；v3.5.60 加 reset 失败）
 # 只调用 tools/test_box_cron_deploy.sh 的 ROLLBACK_ONLY 快跑模式，不碰线上文件、容器、计划任务。
 # 断言每条负例的 result 字段、退出码、failed.sha、仓库 HEAD 是否回到上一提交、站点版本。
 # 用法：bash tools/test-auto-rollback.sh
@@ -16,7 +16,7 @@ fixture_ec=$?
 grep '^ROLLBACK_RESULT|' "$OUT" > "$TMP/cases" 2>/dev/null || true
 
 ok=0
-total=3
+total=4
 line=""
 
 field() {
@@ -32,8 +32,8 @@ field() {
 }
 
 check_case() {
-  local idx="$1" name="$2" want_exit="$3" want_result="$4" want_web="$5" want_fallback="$6"
-  local got_exit got_result got_failed got_head got_prev got_bad got_web got_status got_fallback
+  local idx="$1" name="$2" want_exit="$3" want_result="$4" want_web="$5" want_fallback="$6" want_head="${7:-prev}"
+  local got_exit got_result got_failed got_head got_prev got_bad got_web got_status got_fallback expected_head
   local reasons=""
   line=$(awk -F'|' -v n="$name" '$2 == n { print; exit }' "$TMP/cases")
   if [ -z "$line" ]; then
@@ -53,7 +53,8 @@ check_case() {
   [ "$got_exit" = "$want_exit" ] || reasons="$reasons; exit=$got_exit(want $want_exit)"
   [ "$got_result" = "$want_result" ] || reasons="$reasons; result=$got_result(want $want_result)"
   [ "$got_failed" = "$got_bad" ] || reasons="$reasons; failed=$got_failed(want bad=$got_bad)"
-  [ "$got_head" = "$got_prev" ] || reasons="$reasons; head=$got_head(want prev=$got_prev)"
+  if [ "$want_head" = "bad" ]; then expected_head="$got_bad"; else expected_head="$got_prev"; fi
+  [ "$got_head" = "$expected_head" ] || reasons="$reasons; head=$got_head(want $expected_head)"
   [ "$got_web" = "$want_web" ] || reasons="$reasons; web=$got_web(want $want_web)"
   [ "$got_fallback" = "$want_fallback" ] || reasons="$reasons; fallback=$got_fallback(want $want_fallback)"
   [ "$got_status" = "OK" ] || reasons="$reasons; fixture_status=$got_status"
@@ -69,10 +70,11 @@ check_case() {
   return 0
 }
 
-# 顺序按用户可读的三条负例排列；快跑模式内部按版本历史执行。
+# 顺序按用户可读的四条负例排列；快跑模式内部按版本历史执行。
 check_case 1 newonly 0 ROLLED_BACK "3.5.32" no && ok=$((ok + 1))
 check_case 2 always 1 FAIL "3.5.32" yes && ok=$((ok + 1))
 check_case 3 timeout 1 FAIL "3.4.62" yes && ok=$((ok + 1))
+check_case 4 resetfail 1 FAIL "3.5.35" yes bad && ok=$((ok + 1))
 
 if [ "$fixture_ec" != "0" ]; then
   echo "ROLLBACK TEST $ok/$total FAIL | fixture exit=$fixture_ec"

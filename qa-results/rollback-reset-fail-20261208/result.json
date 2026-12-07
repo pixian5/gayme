@@ -1,0 +1,38 @@
+{
+  "version": "3.5.60",
+  "fingerprint": "3.5.60-ab73d1ac",
+  "date": "2026-12-08T04:44:00+08:00",
+  "focus": "自动回滚 git reset --hard PREV 失败负例",
+  "auto_rollback": {
+    "result": "4/4 OK",
+    "cases": [
+      {"name": "newonly", "result": "ROLLED_BACK", "exit": 0, "fallback": false},
+      {"name": "always", "result": "FAIL", "exit": 1, "fallback": true},
+      {"name": "timeout", "result": "FAIL", "exit": 1, "fallback": true},
+      {"name": "resetfail", "result": "FAIL", "exit": 1, "fallback": true, "head": "stays at failed commit"}
+    ]
+  },
+  "fixture_assertions": {
+    "reset_failure": [
+      "AUTO ROLLBACK FAIL | git-reset",
+      "EMERGENCY FALLBACK | reason=git-reset",
+      "HEAD 留在坏提交",
+      "兜底页含备用站入口"
+    ],
+    "same_failed_commit_retry": [
+      "exit=0",
+      "HEAD 是已标记失败提交，跳过自愈同步，保留线上兜底页",
+      "HEAD 未动",
+      "兜底页仍在"
+    ],
+    "full_suite": "242 passed / 0 failed"
+  },
+  "npm": {
+    "test": "91/91",
+    "syntax": "1/1",
+    "account": "36/36",
+    "account_e2e": "1/1",
+    "cloud": "7/7",
+    "cloud_large": "1/1"
+  }
+}

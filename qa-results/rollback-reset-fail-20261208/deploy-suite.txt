@@ -1,0 +1,392 @@
+情形 0：首次运行——没有新提交，但站点根是空的：把已检出的提交同步到位
+DEPLOY SUMMARY | version 3.4.54 | selfcheck SKIPPED | elapsed 2s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 站点版本
+  通过: 日志：已重新同步
+  通过: 站点根文件清单（非运行文件不进公开目录）
+  通过: 历史遗留的 scripts/ 已被清掉
+  通过: 历史遗留的 dist/ 已被清掉
+  通过: 历史遗留的 README.md 已被清掉
+  通过: 没有写「部署成功」（这不是一次新部署）
+  通过: 没有做部署前备份（没有要部署的新提交）
+  通过: 首次运行不报开关自愈失败
+  通过: 没有新提交就不跑发版自检
+  —— 再跑一次：无新提交且一切正常——什么都不做
+DEPLOY SUMMARY | version 3.4.54 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 没有备份 / 同步 / 重启（巡检只读）
+  通过: 日志没有新增
+情形 1：新提交把开关改成 off 并带来补丁工具——部署后站点上开关必须打开
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.4.55 | selfcheck OK | elapsed 3s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 站点版本
+  通过: 站点首页开关已打开
+  通过: 站点首页不再有 off
+  通过: 仓库里的 index.html 保持默认关闭（只在站点副本上改）
+  通过: 部署前做过备份
+  通过: server/ 有变化所以重启账号容器
+  通过: 重启标记
+  通过: 日志：部署成功
+  通过: 部署后调用了发版自检（带站点地址）
+  通过: 部署后自动跑探针（失败只记录、不阻断）
+  通过: 日志：探针原文已写入
+  通过: 日志：发版自检通过
+  通过: 日志：部署后公网 selfcheck 通过
+  通过: 日志：selfcheck 未误报失败
+  通过: 日志：部署汇总行
+  通过: 部署历史表头
+  通过: 部署历史记录
+  通过: deploy-history 输出 STATS 与 LASTFAIL
+  通过: selfcheck 历史表头
+  通过: selfcheck 历史记录
+  通过: selfcheck 历史最近 10 条读取
+  通过: 自检通过不发 Bark 告警
+  通过: 失败记录已清除
+  通过: 站点根文件清单（不出现 tools / server / tests）
+  通过: 账号服务目录清单（不出现站点文件）
+  通过: 账号服务目录文件齐全
+  通过: 日志：自更新
+  通过: 安装副本已换成仓库版本
+  通过: 安装副本可执行
+  通过: 阶段文件最后一阶段为收尾
+  通过: 阶段文件具体命令为部署完成
+  通过: 阶段文件属于本轮锁
+  通过: 心跳文件属于本轮锁
+情形 2：账号服务没就绪——回滚到上一提交，并记住失败提交不再重试
+DEPLOY SUMMARY | version 3.4.56 | selfcheck SKIPPED | elapsed 18s | result FAIL | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 站点回滚后的版本
+  通过: 部署克隆回到上一提交
+  通过: 记住的失败提交
+  通过: 日志：回滚
+  通过: 回滚后开关仍是打开的
+  通过: 失败现场文件数
+  通过: 失败现场不超过 40 行
+  通过: 失败现场含回滚原因
+  通过: Bark 标题：部署告警
+  通过: Bark 正文：回滚原因
+  —— 再跑一次：失败提交不再重试
+DEPLOY SUMMARY | version 3.4.55 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 没有再备份 / 同步 / 重启（巡检只读）
+  通过: 部署克隆仍停在上一提交
+情形 3：开关打不开（新提交把 meta 删了）——健康检查必须判失败并回滚
+DEPLOY SUMMARY | version 3.4.57 | selfcheck SKIPPED | elapsed 2s | result FAIL | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 日志：回滚原因写明开关
+  通过: 日志：开关补丁工具的报错原因
+  通过: 记住的失败提交
+  通过: 站点回滚后的版本
+  通过: 回滚后开关仍是打开的
+  —— 用一个新提交解套（失败的提交不再重试，但新提交照常部署）
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.4.58 | selfcheck OK | elapsed 2s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 站点版本
+  通过: 站点首页开关已打开
+  通过: 失败记录已清除
+情形 4：已是最新提交但站点开关被关掉——下次运行自愈
+DEPLOY SUMMARY | version 3.4.58 | selfcheck SKIPPED | elapsed 0s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 站点首页开关已自愈打开
+  通过: 日志：自愈
+  —— 开关正常时：自愈不写日志、不动文件
+DEPLOY SUMMARY | version 3.4.58 | selfcheck SKIPPED | elapsed 0s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志没有新增
+  通过: 只有容器存在性检查，没有任何写操作
+情形 5：部署前备份失败——本次不部署，下次重试
+DEPLOY SUMMARY | version 3.4.58 | selfcheck SKIPPED | elapsed 1s | result FAIL | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 站点版本未变
+  通过: 日志：不部署
+  通过: 没有同步站点
+  通过: Bark 标题：部署告警
+  通过: Bark 正文：备份失败
+  通过: Bark 推送 1 次
+  通过: 部署克隆回到部署前的提交
+  —— 备份仍失败：同一个提交不重复推送
+DEPLOY SUMMARY | version 3.4.58 | selfcheck SKIPPED | elapsed 1s | result FAIL | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: Bark 仍只推送 1 次
+  —— 重试成功，但公网自检失败：只告警，不回滚、不记失败提交
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.4.59 | selfcheck OK | elapsed 3s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码（自检失败不影响部署）
+  通过: 站点版本
+  通过: 日志：发版自检未通过（最多 3 条）
+  通过: Bark 载荷是合法 JSON
+  通过: Bark 载荷正文正确（引号保留、只 3 条）
+  通过: Bark 收到告警
+  通过: 失败提交记录没有被写
+情形 6：只有前端变化（server/ 没变）——不重启账号容器
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.4.59 | selfcheck OK | elapsed 2s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 没有重启
+  通过: 调用记录里没有 docker restart
+情形 7：部署成功后仓库里的脚本有新版本——安装副本被换成仓库版本
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.4.59 | selfcheck OK | elapsed 2s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 安装副本已换成仓库版本
+  通过: 安装副本确实是新版
+  通过: 日志：自更新
+情形 8：没有账号容器——不要求开关，照常部署
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.4.59 | selfcheck OK | elapsed 2s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 日志：部署成功
+情形 9：同步中途被打断（漏了 js/a.js）——健康检查判失败并回滚；回滚后仍不完整则留下标记
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 3s | result FAIL | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 日志：回滚原因写明文件不一致
+  通过: 记住的失败提交
+  通过: 站点版本已回到上一提交
+  通过: 日志：回滚后仍不一致
+  通过: 留下「不完整」标记
+  —— 故障还在时：每次运行都静默重试，不刷日志
+DEPLOY SUMMARY | version 3.4.59 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志没有新增
+  通过: 标记仍在
+  —— 故障排除后：即使没有新提交，下次运行也会把站点补齐
+DEPLOY SUMMARY | version 3.4.59 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 站点文件已补齐
+  通过: 标记已清除
+  通过: 站点根文件清单完整
+  通过: 补齐的是已部署的提交（不是失败的那个）
+情形 10：换新盒子——部署克隆已是最新提交，站点根与账号服务目录是空的
+DEPLOY SUMMARY | version 3.4.59 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 站点版本
+  通过: 站点首页开关已打开
+  通过: 站点根文件清单
+  通过: 账号服务目录清单
+  通过: 日志：已重新同步
+  通过: 账号服务目录原本是空的，所以重启了一次容器
+  —— 再跑一次：已一致，不再同步、不写日志、不重启
+DEPLOY SUMMARY | version 3.4.59 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志没有新增
+  通过: 没有重启
+  —— 站点目录被重建但账号服务目录还在：只同步站点，不重启容器
+DEPLOY SUMMARY | version 3.4.59 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 站点文件已恢复
+  通过: 没有重启
+  通过: 日志：已重新同步
+  —— 线上文件被手工改动（版本号没变）：空闲时不做逐文件巡检，不去冲掉它
+DEPLOY SUMMARY | version 3.4.59 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 手工改动仍在
+  —— 但下一次部署（有新提交）会把它纠正回仓库内容
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.4.60 | selfcheck OK | elapsed 2s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 手工改动已被仓库内容覆盖
+  通过: 日志：部署成功
+  通过: 失败记录已清除
+情形 11：空闲运行巡检——站点挂掉告警一次，恢复后清标记并推恢复
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 0s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志：运行巡检发现站点 500
+  通过: Bark 标题：运行告警
+  通过: Bark 推送 1 次
+  —— 站点仍挂：同一种故障不重复推送
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 0s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: Bark 仍只推送 1 次
+  —— 站点恢复：清标记，推一条运行恢复
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志：运行巡检恢复
+  通过: Bark 标题：运行恢复
+  通过: Bark 推送 1 次
+  通过: 运行告警标记已清除
+情形 12：公网探针——版本不一致告警，恢复后推恢复
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志：公网版本异常
+  通过: Bark 标题：运行告警
+  通过: Bark 推送 1 次
+  —— 30 分钟内不重复探测
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: Bark 仍只推送 1 次
+  —— 公网恢复：清标记并推恢复
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志：运行巡检恢复
+  通过: Bark 标题：运行恢复
+  通过: Bark 推送 1 次
+  通过: 公网告警标记已清除
+情形 13：并发保护——上一轮部署未结束时，本轮直接跳过，不碰任何线上状态
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 0s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志：本轮跳过
+  通过: 没有调用 docker / curl
+  通过: 没有做部署前备份
+情形 14：锁持有超过 10 分钟——指出阶段、只推一次部署告警，恢复后清标记
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 0s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志：锁超时告警含阶段与具体命令
+  通过: Bark 标题：部署告警
+  通过: Bark 正文：阶段与具体命令
+  通过: Bark 推送 1 次
+  通过: 锁超时告警标记已写
+  —— 仍被占用：不重复推送
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 0s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: Bark 仍只推送 1 次
+  —— 锁释放：下一轮拿锁后清标记
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 锁超时告警标记已清除
+情形 15：阶段文件残留——第一列不是当前锁开始时间，不采用阶段名
+DEPLOY SUMMARY | version 3.4.60 | selfcheck SKIPPED | elapsed 0s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志：无阶段也能告警（并说明没有本轮心跳）
+  通过: Bark 不采用残留阶段
+  通过: 锁超时告警标记已写
+情形 16：慢备份——阶段标记细分到具体命令，心跳在备份进行中持续推进
+  通过: 备份中阶段键
+  通过: 备份中具体命令
+  通过: 备份中心跳时间已推进
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.4.61 | selfcheck OK | elapsed 5s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 日志：部署成功
+  通过: 阶段文件最后为收尾
+  通过: 心跳文件属于本轮锁
+  通过: 心跳次数第三列是数字
+  通过: 慢备份期间至少写 1 次心跳
+  通过: 日志记录本轮心跳次数
+情形 17：心跳停止——锁超时告警同时指出具体命令与心跳中断
+DEPLOY SUMMARY | version 3.4.61 | selfcheck SKIPPED | elapsed 0s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 退出码
+  通过: 日志：含阶段、命令与心跳停止
+  通过: Bark 正文：心跳停止
+  通过: Bark 推送 1 次
+情形 18：慢同步与慢账号健康检查——阶段能分别指出 rsync 与等待 /api/health，心跳持续
+  通过: 同步中阶段键
+  通过: 同步中具体命令
+  通过: 同步中心跳时间已推进
+  通过: 健康检查中阶段键
+  通过: 健康检查中具体命令
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.4.62 | selfcheck OK | elapsed 11s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 日志：部署成功
+  通过: 阶段文件最后为收尾
+  通过: 心跳文件属于本轮锁
+情形 19：selfcheck 超时——TIMEOUT 也要留现场
+DEPLOY TIMEOUT: selfcheck
+AUTO ROLLBACK START | from 3.4.63 to 3.4.62
+DEPLOY TIMEOUT: selfcheck
+AUTO ROLLBACK FAIL | timeout
+DEPLOY SUMMARY | version 3.4.63 | selfcheck TIMEOUT | elapsed 3s | result FAIL | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 日志：selfcheck 超时
+  通过: 日志：超时也自动回滚
+  通过: 日志：回滚复检仍超时
+  通过: 日志：超时失败后写紧急兜底页
+  通过: 超时：index.html 是静态兜底页
+  通过: 日志：TIMEOUT 汇总
+  通过: TIMEOUT 现场文件存在
+  通过: TIMEOUT 现场不超过 40 行
+  通过: TIMEOUT 现场含超时行
+  通过: 失败现场最多保留 20 份
+情形 20：连续失败 ≥3——ALERT 后追加 LASTFAIL
+DEPLOY SUMMARY | version 3.4.64 | selfcheck SKIPPED | elapsed 18s | result FAIL | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+ALERT: 连续失败 4 次
+LASTFAIL: /tmp/crondeploy.oid4QP/logdir/deploy-fails/deploy-fail-20261208-0444.log (9 lines)
+  通过: 退出码
+  通过: 日志：连续失败告警
+  通过: 告警后紧跟 LASTFAIL
+情形 21：部署后 TTFB 人为劣化——SUMMARY 标记 PROBE 并 WARN
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.5.31 | selfcheck OK | elapsed 2s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 300.0ms (300.0/300.0/300.0) / delta +200.0%
+WARN: TTFB 劣化
+  通过: 退出码
+  通过: 日志：PROBE 前后中位与样本
+  通过: 日志：PROBE 汇总版本
+  通过: 日志：TTFB 劣化告警
+情形 22：部署后 TTFB 人为 +900ms——绝对门槛触发 WARN: TTFB 过高
+SELFCHECK 5/5 OK
+DEPLOY SUMMARY | version 3.5.32 | selfcheck OK | elapsed 2s | result OK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 1000.0ms (1000.0/1000.0/1000.0) / delta +900.0%
+WARN: TTFB 劣化
+WARN: TTFB 过高
+  通过: 退出码
+  通过: 日志：PROBE 过高中位
+  通过: 日志：TTFB 过高告警
+情形 23：主 JS 始终 404——自动回滚也失败，必须保留 FAIL
+SELFCHECK FAIL at main-js
+AUTO ROLLBACK START | from 3.5.33 to 3.5.32
+SELFCHECK FAIL at main-js
+AUTO ROLLBACK FAIL | main-js
+DEPLOY SUMMARY | version 3.5.33 | selfcheck FAIL | elapsed 3s | result FAIL | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 日志：selfcheck 主 JS 失败
+  通过: 日志：自动回滚启动
+  通过: 日志：自动回滚复检失败
+  通过: 日志：失败后写紧急兜底页
+  通过: 始终 404：index.html 是静态兜底页
+  通过: 兜底页含备用站入口
+  通过: 日志：selfcheck FAIL 汇总
+DEPLOY SUMMARY | version 3.5.32 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+  通过: 失败提交不再重试的退出码
+  通过: 兜底页仍在 index.html
+情形 24：主 JS 仅坏在新版本——selfcheck 触发自动回滚并恢复上一版本
+SELFCHECK FAIL at main-js
+AUTO ROLLBACK START | from 3.5.34 to 3.5.32
+SELFCHECK 5/5 OK
+AUTO ROLLBACK OK | selfcheck 5/5
+DEPLOY SUMMARY | version 3.5.34 | selfcheck OK | elapsed 4s | result ROLLED_BACK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+  通过: 退出码
+  通过: 回滚后的站点版本
+  通过: 部署克隆回到上一提交
+  通过: 记住坏提交
+  通过: 日志：自动回滚启动行
+  通过: 日志：自动回滚成功行
+  通过: 日志：回滚完成版本
+  通过: 日志：自动回滚后汇总
+  通过: 回滚时重启账号容器
+
+===== 部署日志全文 =====
+index.html 里账号开关 meta 的数量异常（找到 0 处，应为 1），未修改
+2026-12-08 04:44:24 !! 账号功能开关是关闭的，且自愈失败：/tmp/crondeploy.oid4QP/web/index.html
+2026-12-08 04:44:24 本轮心跳写入 1 次（间隔 5 秒）；阶段 self-heal
+2026-12-08 04:44:24 DEPLOY SUMMARY | version 3.5.32 | selfcheck SKIPPED | elapsed 1s | result SKIP | PROBE: before N/Ams (N/A) / after N/Ams (N/A) / delta N/A
+2026-12-08 04:44:25 站点文件已补齐并与仓库一致 22dde12 v3.5.32
+2026-12-08 04:44:25 box-probe once before: 100.0ms (100.0,100.0,100.0)
+2026-12-08 04:44:26 should-restart: unknown (22dde12→ccf5a3e)
+2026-12-08 04:44:26 部署成功 22dde12→ccf5a3e v3.5.34
+2026-12-08 04:44:27 box-probe: exit 1（仅记录，不影响部署）
+2026-12-08 04:44:27 box-probe| base_url: http://site.test
+2026-12-08 04:44:27 box-probe| ttfb_path: /
+2026-12-08 04:44:27 box-probe| asset: /js/main.bundle.js
+2026-12-08 04:44:27 box-probe| samples: 5
+2026-12-08 04:44:27 box-probe| ttfb_warn_ms: 1200
+2026-12-08 04:44:27 box-probe| ttfb_samples_ms: 200000.0 200000.0 200000.0 200000.0 200000.0
+2026-12-08 04:44:27 box-probe| ttfb_median_ms: 200000.0
+2026-12-08 04:44:27 box-probe| content-encoding: N/A
+2026-12-08 04:44:27 box-probe| cdn_cache: N/A
+2026-12-08 04:44:27 box-probe| PROBE_WARN ttfb
+2026-12-08 04:44:27 box-probe| PROBE_WARN encoding
+  通过: 假检查
+通过 20 项，失败 0 项
+2026-12-08 04:44:27 发版自检通过：通过 20 项，失败 0 项
+2026-12-08 04:44:27 部署脚本已自更新为仓库版本（下次运行生效）
+2026-12-08 04:44:27 SELFCHECK FAIL at main-js (http=404 page_version=3.5.34 expected=3.5.34)
+2026-12-08 04:44:27 AUTO ROLLBACK START | from 3.5.34 to 3.5.32
+2026-12-08 04:44:28 SELFCHECK 5/5 OK
+2026-12-08 04:44:28 AUTO ROLLBACK OK | selfcheck 5/5
+2026-12-08 04:44:28 box-probe once after: 100.0ms (100.0,100.0,100.0)
+2026-12-08 04:44:28 自动回滚完成，线上保持上一版本 3.5.32
+2026-12-08 04:44:28 本轮心跳写入 1 次（间隔 5 秒）；阶段 done
+2026-12-08 04:44:28 DEPLOY SUMMARY | version 3.5.34 | selfcheck OK | elapsed 4s | result ROLLED_BACK | PROBE: before 100.0ms (100.0/100.0/100.0) / after 100.0ms (100.0/100.0/100.0) / delta +0.0%
+=======================
+盒子部署脚本流程测试：全部通过

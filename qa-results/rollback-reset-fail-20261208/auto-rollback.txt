@@ -1,0 +1,5 @@
+ROLLBACK CASE 1/4 OK | newonly | result=ROLLED_BACK exit=0 failed=a4021a7 head=50dd275 web=3.5.32 fallback=no
+ROLLBACK CASE 2/4 OK | always | result=FAIL exit=1 failed=6e533e7 head=50dd275 web=3.5.32 fallback=yes
+ROLLBACK CASE 3/4 OK | timeout | result=FAIL exit=1 failed=7510869 head=4eee5a1 web=3.4.62 fallback=yes
+ROLLBACK CASE 4/4 OK | resetfail | result=FAIL exit=1 failed=cdf5114 head=cdf5114 web=3.5.35 fallback=yes
+ROLLBACK TEST 4/4 OK
