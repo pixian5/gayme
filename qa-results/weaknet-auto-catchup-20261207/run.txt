@@ -1,0 +1,65 @@
+WEAK2_STATE 0 {"t":5030,"pageC":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"busy":false,"uploadInFlight":true,"revision":2,"localRevision":2,"message":"","lastUploadAt":0},"tabB":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"catchUpPending":true,"revision":2,"message":"本机存档已变化，待上传到云端"}}
+WEAK2_STATE 1 {"t":10038,"pageC":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"busy":false,"uploadInFlight":true,"revision":2,"localRevision":2,"message":"","lastUploadAt":0},"tabB":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"catchUpPending":false,"revision":2,"message":"本机存档已变化，待上传到云端"}}
+WEAK2_STATE 2 {"t":15043,"pageC":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"busy":false,"uploadInFlight":true,"revision":2,"localRevision":2,"message":"","lastUploadAt":0},"tabB":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"catchUpPending":false,"revision":2,"message":"本机存档已变化，待上传到云端"}}
+WEAK2_STATE 3 {"t":20048,"pageC":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"busy":false,"uploadInFlight":true,"revision":2,"localRevision":2,"message":"","lastUploadAt":0},"tabB":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"catchUpPending":false,"revision":2,"message":"本机存档已变化，待上传到云端"}}
+WEAK2_STATE 4 {"t":25053,"pageC":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"busy":false,"uploadInFlight":true,"revision":2,"localRevision":2,"message":"","lastUploadAt":0},"tabB":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"catchUpPending":false,"revision":2,"message":"本机存档已变化，待上传到云端"}}
+WEAK2_STATE 5 {"t":30061,"pageC":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"busy":false,"uploadInFlight":true,"revision":2,"localRevision":2,"message":"","lastUploadAt":0},"tabB":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"catchUpPending":false,"revision":2,"message":"本机存档已变化，待上传到云端"}}
+WEAK2_STATE 6 {"t":35066,"pageC":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"busy":false,"uploadInFlight":true,"revision":2,"localRevision":2,"message":"","lastUploadAt":0},"tabB":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":true,"catchUpPending":false,"revision":2,"message":"本机存档已变化，待上传到云端"}}
+WEAK2_STATE 7 {"t":40073,"pageC":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":false,"busy":false,"uploadInFlight":false,"revision":3,"localRevision":3,"message":"","lastUploadAt":1796647678723},"tabB":{"autoSync":true,"autoPaused":false,"autoError":null,"dirty":false,"catchUpPending":false,"revision":2,"message":"本机存档已变化，待上传到云端"}}
+WEAKNET_AUTO_CATCHUP_OK
+{
+  "checkedAt": "2026-12-07T12:48:35.567Z",
+  "startedAt": "2026-12-07T12:47:08.972Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "version": "3.5.51",
+  "health": {
+    "ok": true,
+    "service": "gayme-account",
+    "version": "3.5.51",
+    "time": "2026-12-07T12:47:12.214Z",
+    "database": "ok"
+  },
+  "username": "e2e_weak_647628972",
+  "weak": {
+    "latency": 600,
+    "downloadThroughput": 12800,
+    "uploadThroughput": 3072,
+    "connectionType": "cellular3g"
+  },
+  "revision1": 1,
+  "catchUp": {
+    "puts": 1,
+    "revisionBefore": 1,
+    "revisionAfter": 2,
+    "closedToDoneMs": 24158,
+    "uploadMs": 16126,
+    "message": "已自动补传另一标签的存档",
+    "dirty": false
+  },
+  "sourceOpen": {
+    "puts": 1,
+    "revisionBefore": 2,
+    "revisionAfter": 3,
+    "uploadMs": 30842,
+    "sourceToDoneMs": 40077,
+    "receiverDoneMs": 40080,
+    "sourceMessage": "",
+    "receiverMessage": "本机存档已变化，待上传到云端",
+    "receiverAutoError": null,
+    "dirty": false
+  },
+  "accountDeleted": true,
+  "afterDelete": {
+    "status": 200,
+    "body": {
+      "user": null,
+      "session": null,
+      "save": null
+    }
+  },
+  "errors": [],
+  "screenshots": [
+    "01-weaknet-catchup.png",
+    "02-weaknet-source-open.png"
+  ]
+}
