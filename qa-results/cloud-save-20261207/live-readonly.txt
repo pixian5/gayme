@@ -1,0 +1,10 @@
+time=2026-12-07 08:58:09 CST
+base=https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech
+--- /api/health ---
+{"ok":true,"service":"gayme-account","version":"3.5.40","time":"2026-12-07T00:58:11.031Z","database":"ok"}
+--- /api/saves unauthenticated ---
+http=401
+{"error":{"code":"unauthenticated","message":"请先登录","data":null}}
+--- account flag ---
+<meta name="gayme-account-api" content="">
+index_bytes=18645

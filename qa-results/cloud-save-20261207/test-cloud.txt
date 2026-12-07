@@ -1,0 +1,56 @@
+
+> sakura-letters@3.5.40 test:cloud
+> node tests/browser/cloud-guards.e2e.mjs
+
+TAP version 13
+# Subtest: 新设备只勾「自动同步」：云端存档不被清空，并提示先从云端恢复
+ok 1 - 新设备只勾「自动同步」：云端存档不被清空，并提示先从云端恢复
+  ---
+  duration_ms: 22240.423806
+  type: 'test'
+  ...
+# Subtest: 共用设备换账号：不会自动把上一个人的存档传进新账号，由玩家决定
+ok 2 - 共用设备换账号：不会自动把上一个人的存档传进新账号，由玩家决定
+  ---
+  duration_ms: 39154.297777
+  type: 'test'
+  ...
+# Subtest: 清空本地后重新开局：不会覆盖云端存档，自动同步暂停并说明原因
+ok 3 - 清空本地后重新开局：不会覆盖云端存档，自动同步暂停并说明原因
+  ---
+  duration_ms: 24983.226245
+  type: 'test'
+  ...
+# Subtest: 退出登录可以一并清除本机存档（公用电脑）
+ok 4 - 退出登录可以一并清除本机存档（公用电脑）
+  ---
+  duration_ms: 7491.261474
+  type: 'test'
+  ...
+# Subtest: 历史版本：被替换的云端存档可以恢复到本机，云端不受影响
+ok 5 - 历史版本：被替换的云端存档可以恢复到本机，云端不受影响
+  ---
+  duration_ms: 12705.558788
+  type: 'test'
+  ...
+# Subtest: 自动同步：没有变化不上传；撞到限流时界面必须提示（修订前：静默失效）
+ok 6 - 自动同步：没有变化不上传；撞到限流时界面必须提示（修订前：静默失效）
+  ---
+  duration_ms: 32675.509735
+  type: 'test'
+  ...
+# Subtest: 自动同步：两次上传之间至少间隔 60 秒（默认节奏）
+ok 7 - 自动同步：两次上传之间至少间隔 60 秒（默认节奏）
+  ---
+  duration_ms: 20929.415185
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 163429.041388
