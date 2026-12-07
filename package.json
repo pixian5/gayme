@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.5.43",
+  "version": "3.5.44",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -25,6 +25,7 @@
     "test:cloud": "node tests/browser/cloud-guards.e2e.mjs",
     "test:cloud:slots": "node tests/browser/cloud-nine-slots.e2e.mjs",
     "test:cloud:large": "node tests/browser/cloud-large-save.e2e.mjs",
+    "test:cloud:timeout": "node tests/browser/cloud-timeout.e2e.mjs",
     "test:offline:sw": "node tests/browser/offline-sw.e2e.mjs",
     "test:lazy:csp": "node tests/browser/lazy-csp.e2e.mjs",
     "test:pwa-install": "node tests/browser/pwa-install.e2e.mjs",

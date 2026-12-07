@@ -71,6 +71,8 @@ jobs:
         run: npm run test:cloud:slots
       - name: 云存档超大与请求体上限
         run: npm run test:cloud:large
+      - name: Cloud save timeout
+        run: npm run test:cloud:timeout
 
   engine:
     name: 游戏本体浏览器回归（Chromium 内核）
