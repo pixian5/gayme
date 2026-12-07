@@ -1,0 +1,15 @@
+{
+  "base": "http://127.0.0.1:18777/",
+  "title": "v3.5.41 · Demo",
+  "meta": "3.5.41",
+  "state": {
+    "node": "prologue_2",
+    "inGame": true,
+    "hasSaves": true
+  },
+  "reachedSecondLine": true,
+  "bodyExcerpt": "💾 | ⚙️ | 🏠 | ▶▶ | ⏩ | ☰ | 第 1 日 · 上午 | 诗雨 | ♡♡♡♡♡ | 夏织 | ♡♡♡♡♡ | 苏念 | ♡♡♡♡♡ | 我，沈屿。两周前父 | ▼",
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedRequests": []
+}

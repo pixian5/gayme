@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.40**（内部技术测试版；409 自动 302 + fallback 3.5.40；selfcheck 失败自动回滚）
+- 当前版本：**v3.5.41**（内部技术测试版；409 自动 302 + fallback 3.5.41；selfcheck 失败自动回滚）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -14,7 +14,7 @@
   **只在此部署与测试**）
 - 历史静态镜像（已停更，仅技术存档）：
   https://xbzsb-sakura-letters.static.hf.space/index.html
-- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页；`fallback/` 已是 v3.5.40 完整游戏镜像，不再只是冷却兜底页）
+- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页；`fallback/` 已是 v3.5.41 完整游戏镜像，不再只是冷却兜底页）
 
 ## 运行方式
 
@@ -176,6 +176,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.41 备用站 3.5.41（2026-12-07 10:09 CST）**：`FALLBACK LIVE | gh-pages 6888dea→eb77c60 | files 217 | bytes 22128544 | verify 5/5 | local play y | live play y`。备用站只增量同步 7 个文件：`VERSION`、`index.html`、`sw.js`、`js/account.js`、`js/engine.js`、`js/engine.bundle.js`、`js/build-manifest.json`；根跳转页、`_headers`、`.nojekyll` 未动。`tools/verify-fallback.sh --wait 6` 经历 Pages 过渡后 5/5 PASS；本地镜像与线上备用站均从标题开局到 `prologue_2`、出现“我，沈屿……”，`pageErrors=[]`、`consoleErrors=[]`、`failedRequests=[]`；线上 `VERSION=3.5.41`、`js/account.js` 含 `request_too_large`。详见 [备用站 3.5.41 上线验证](docs/20261207-1009-FALLBACK-3.5.41上线验证-Doubao.md)、[当前开发进度](docs/20261207-1009-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1009-下一步待实现-Doubao.md)、[证据](qa-results/fallback-3.5.41-20261207/README.md)。
 
 **v3.5.41 补超大存档文案（2026-12-07 09:45 CST）**：`LARGE SAVE UI | exact 6MiB 200 | 6MiB+1 413 | ~9MiB body 413 | uiBodyText true | health 200 | localQuota false | recovery rev3 | pageErrors 0`。`js/account.js` 的 `ERR_TEXT` 新增 `request_too_large: "上传内容过大，无法上传"`；此前 9 MiB 请求体会回落到“账号服务连接失败”。同时在 `test:cloud:large` 增加真实上传按钮的 UI 断言：补文案前等待 60 秒超时、补后 1/1 PASS（16,773.337722 ms）。回归 `npm test` 87/87、`test:syntax` 1/1、`test:cloud` 7/7、`test:account` 36/36、`test:account:e2e` 1/1（本机需带 `CHROME_PATH`）。产品版本升 `3.5.41`，构建指纹 `3.5.41-a68351fe`；提交 `1d69f58`，09:51 CST 自动部署，线上 `/VERSION=3.5.41`、`/api/health` 返回 `version=3.5.41`、`js/account.js` 已含 `request_too_large: "上传内容过大，无法上传"`。详见 [补超大存档文案](docs/20261207-0945-补超大存档文案-v3.5.41-Doubao.md)、[当前开发进度](docs/20261207-0945-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0945-下一步待实现-Doubao.md)、[证据](qa-results/cloud-large-save-3.5.41-20261207/README.md)。
 
@@ -1025,7 +1027,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.41，2026-12-07 09:45 CST）**：`LARGE SAVE UI | exact 6MiB 200 | 6MiB+1 413 | ~9MiB body 413 | uiBodyText true | health 200 | localQuota false | recovery rev3 | pageErrors 0`。9 MiB 请求体补齐 UI 文案，不再回落为网络错误；`test:cloud:large` 1/1，`test:cloud` 7/7、`test:account` 36/36、`test:account:e2e` 1/1。提交 `1d69f58`，三远端已推送；09:51 CST 自动部署后 `/VERSION=3.5.41`、health 3.5.41、线上 account.js 文案已核对。下一步补线上正式账号超大存档闭环、真实 9 槽 localStorage 容量、上传中断重试、弱网与并发冲突。详见 [补超大存档文案](docs/20261207-0945-补超大存档文案-v3.5.41-Doubao.md)、[当前开发进度](docs/20261207-0945-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0945-下一步待实现-Doubao.md)、[证据](qa-results/cloud-large-save-3.5.41-20261207/README.md)。
+**当前状态（v3.5.41，2026-12-07 10:09 CST）**：`FALLBACK LIVE | gh-pages 6888dea→eb77c60 | files 217 | bytes 22128544 | verify 5/5 | local play y | live play y`。备用站已增量到 3.5.41，线上 `/VERSION=3.5.41`、`js/account.js` 含 `request_too_large`，本地与线上均开局到 `prologue_2`；只改 7 个文件，根跳转页/`_headers`/`.nojekyll` 未动。下一步补主站正式账号超大存档闭环、fallback 完整整局与真实 409 SW 302。详见 [备用站 3.5.41 上线验证](docs/20261207-1009-FALLBACK-3.5.41上线验证-Doubao.md)、[当前开发进度](docs/20261207-1009-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1009-下一步待实现-Doubao.md)、[证据](qa-results/fallback-3.5.41-20261207/README.md)。
+
+**上一状态（v3.5.41，2026-12-07 09:45 CST）**：`LARGE SAVE UI | exact 6MiB 200 | 6MiB+1 413 | ~9MiB body 413 | uiBodyText true | health 200 | localQuota false | recovery rev3 | pageErrors 0`。9 MiB 请求体补齐 UI 文案，不再回落为网络错误；`test:cloud:large` 1/1，`test:cloud` 7/7、`test:account` 36/36、`test:account:e2e` 1/1。提交 `1d69f58`，三远端已推送；09:51 CST 自动部署后 `/VERSION=3.5.41`、health 3.5.41、线上 account.js 文案已核对。下一步补线上正式账号超大存档闭环、真实 9 槽 localStorage 容量、上传中断重试、弱网与并发冲突。详见 [补超大存档文案](docs/20261207-0945-补超大存档文案-v3.5.41-Doubao.md)、[当前开发进度](docs/20261207-0945-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0945-下一步待实现-Doubao.md)、[证据](qa-results/cloud-large-save-3.5.41-20261207/README.md)。
 
 **上一状态（v3.5.40，2026-12-07 09:26 CST）**：`LARGE SAVE | exact 6MiB 200 | 6MiB+1 413 | ~9MiB body 413 | health 200 | localQuota false | recovery rev3 | pageErrors 0`。超大存档隔离库边界已跑通；测试用临时 SQLite，未写线上账号库。下一步补线上临时账号超大存档闭环、真实 9 槽 localStorage 容量、上传中断重试、弱网与并发冲突。详见 [超大存档测试](docs/20261207-0926-超大存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0926-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0926-下一步待实现-Doubao.md)、[证据](qa-results/cloud-large-save-20261207/README.md)。
 

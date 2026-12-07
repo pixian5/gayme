@@ -1,0 +1,31 @@
+{
+  "version": "3.5.41",
+  "fingerprint": "3.5.41-a68351fe",
+  "cacheVersion": "sakura-v3.5.41",
+  "ghPagesBefore": "6888dea",
+  "ghPagesAfter": "eb77c60",
+  "files": 217,
+  "bytes": 22128544,
+  "changedFiles": [
+    "VERSION",
+    "index.html",
+    "sw.js",
+    "js/account.js",
+    "js/engine.js",
+    "js/engine.bundle.js",
+    "js/build-manifest.json"
+  ],
+  "verify": "PASS 5/5",
+  "verifyAttempts": [
+    "2/5 FAIL",
+    "4/5 FAIL (VERSION HTTP 000)",
+    "5/5 PASS"
+  ],
+  "localPlay": true,
+  "livePlay": true,
+  "reachedSecondLine": true,
+  "accountText": true,
+  "pageErrors": [],
+  "consoleErrors": [],
+  "failedRequests": []
+}

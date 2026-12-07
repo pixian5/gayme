@@ -1,0 +1,26 @@
+=== fallback verify attempt 1 ===
+base: https://pixian5.github.io/gayme/fallback/
+base       HTTP 200  fp:?v=3.5.41-a68351fe=n            FAIL
+VERSION    HTTP 200  body=3.5.41=n                      FAIL
+sw.js      HTTP 200  302=y 409=y cache=n                FAIL
+js         HTTP 200  nonempty=y                         PASS
+image      HTTP 200  nonempty=y                         PASS
+RESULT: FAIL (2/5)
+WAIT: 15 秒后重试（1/6）
+=== fallback verify attempt 2 ===
+base: https://pixian5.github.io/gayme/fallback/
+base       HTTP 200  fp:?v=3.5.41-a68351fe=y            PASS
+VERSION    HTTP 000  body=3.5.41=n                      FAIL
+sw.js      HTTP 200  302=y 409=y cache=y                PASS
+js         HTTP 200  nonempty=y                         PASS
+image      HTTP 200  nonempty=y                         PASS
+RESULT: FAIL (4/5)
+WAIT: 15 秒后重试（2/6）
+=== fallback verify attempt 3 ===
+base: https://pixian5.github.io/gayme/fallback/
+base       HTTP 200  fp:?v=3.5.41-a68351fe=y            PASS
+VERSION    HTTP 200  body=3.5.41=y                      PASS
+sw.js      HTTP 200  302=y 409=y cache=y                PASS
+js         HTTP 200  nonempty=y                         PASS
+image      HTTP 200  nonempty=y                         PASS
+RESULT: PASS (5/5)

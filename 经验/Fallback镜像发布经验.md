@@ -49,3 +49,12 @@
 - `window.__game.saveToSlot(slot)` 依赖存档面板已渲染；面板未打开时直接调用会在 `renderSaveSlots` 里空引用。测试写档用 `Saves.save(slot, window.__game.snapshot())`，或先打开存档面板再点槽位；这是调试接口的调用前提，不是玩家路径 bug。
 - 存读档最小闭环：在 `prologue_2` 写槽位 0 → 刷新（标题态、`inGame=false`）→ `Saves.load(0).nodeId` 仍为 `prologue_2` → `loadFromSlot(0)` 回到同节点。只证明单槽往返，不要写成 9 槽/自动存档/云存档已覆盖。
 - fallback 的 `manifest.webmanifest`、图标在 GitHub Pages 子路径下用相对地址；偶发 `ERR_ABORTED`/SSL 断点先重试，不要用一次失败判资源缺失。
+
+## 3.5.41 增量发布（2026-12-07）
+
+- 3.5.41 只改前端文案，fallback 只同步 7 个文件：`VERSION`、`index.html`、`sw.js`、`js/account.js`、`js/engine.js`、`js/engine.bundle.js`、`js/build-manifest.json`；不要整目录覆盖，根跳转页、`_headers`、`.nojekyll`、`ab-3.4.84/` 不属于 fallback。
+- `js/account.js` 也属于 fallback 镜像，即使账号 API 默认关闭；补 `request_too_large` 时漏同步它，备用站仍会显示旧网络错误文案。
+- 本次镜像 217 文件 / 22,128,544 bytes；`index.html` 33 个本地引用 0 缺失，`sw.js` 25 个本地 `PRECACHE` 0 缺失。
+- Pages 发布过渡比 3.5.40 更明显：attempt 1 `2/5`、attempt 2 `4/5`（`VERSION` 瞬时 HTTP 000）、attempt 3 `5/5`；`verify-fallback.sh --wait 6` 的重试是必要的，不能拿首轮失败写发布失败。
+- 本地与线上都跑同一条开局冒烟：标题 `v3.5.41 · Demo` → 开始新游戏 → 教程层 → `prologue_2` 第二句“我，沈屿……”；两条都 `pageErrors=[]`、`consoleErrors=[]`、`failedRequests=[]`。
+- `gh-pages` 只改 `fallback/` 7 文件，提交 `eb77c60`；三远端 `origin`/`github-ssh`/`gitcode` 同步。根跳转页、`_headers`、`.nojekyll` 不动。

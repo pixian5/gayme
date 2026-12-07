@@ -1,16 +1,17 @@
 # QA 证据索引
 
-- 整理时间：2026-12-07 06:00 CST（07:19 追加整局证据，08:00 追加真结局证据，08:10 追加后日谈证据，08:20 追加普通分支证据，08:29 追加本地构建证据，08:47 追加备用站实跑证据，08:58 追加云存档证据，09:09 追加 9 槽云存档证据，09:26 追加超大存档证据，09:45 追加 v3.5.41 文案证据，09:51 追加线上部署核对）
-- 范围：`qa-results/` 下 34 个目录、251 个顶层文件、533 个文件（含本索引）；其中 `full-play-20261207/` 新增 14 个文件、`true-end-20261207/` 新增 8 个文件、`afterword-20261207/` 新增 12 个文件、`normal-branch-20261207/` 新增 9 个文件、`local-build-20261207/` 新增 15 个文件、`fallback-run-20261207/` 新增 14 个文件、`cloud-save-20261207/` 新增 7 个文件、`cloud-nine-slots-20261207/` 新增 3 个文件、`cloud-large-save-20261207/` 新增 3 个文件、`cloud-large-save-3.5.41-20261207/` 新增 3 个文件
-- 当前版本：`3.5.41`；主站 2026-12-07 06:34 恢复 `200/3.5.40`，09:51 自动部署 `3.5.41`，`/VERSION`、health、`js/account.js` 文案已核对；fallback `200/3.5.40`；`verify_release` 核心 20/20，默认本地 FIRST `184.8ms > 180ms` 未过，首样本切主站后 `125.2ms` PASS；07:19 主站 `lazy/careful` 整局均通关；08:00 主站真结局夹具到 `true_end`；08:10 主站后日谈夹具到 `afterword`；08:20 主站普通分支到 `true_unbroken`；08:29 隔离本地构建与入库逐字节一致，本地普通分支到 `true_unbroken`；08:47 备用站 `verify 5/5`、普通分支到 `true_unbroken`、SW 首访后第 2 次刷新接管、槽位 0 存读档通过；08:58 `test:cloud` 7/7、`test:account` 36/36、线上 health 200/3.5.40/db ok、未登录 `/api/saves` 401；09:09 `test:cloud:slots` 1/1，9 槽 rev1 → 跨设备恢复 9/9 → 逐槽读回 9/9 → 单槽更新 rev2；09:26 `test:cloud:large` 1/1，6 MiB 边界 200 → 6 MiB+1 413 → 约 9 MiB 请求体 413 → 恢复 rev3；09:45 v3.5.41 补 `request_too_large` UI 文案，`test:cloud:large` 1/1，9 MiB UI 提示通过；09:51 自动部署 3.5.41，线上 `/VERSION=3.5.41`、health 3.5.41、account.js 文案已核对
+- 整理时间：2026-12-07 06:00 CST（07:19 追加整局证据，08:00 追加真结局证据，08:10 追加后日谈证据，08:20 追加普通分支证据，08:29 追加本地构建证据，08:47 追加备用站实跑证据，08:58 追加云存档证据，09:09 追加 9 槽云存档证据，09:26 追加超大存档证据，09:45 追加 v3.5.41 文案证据，09:51 追加线上部署核对，10:09 追加备用站 3.5.41 证据）
+- 范围：`qa-results/` 下 35 个目录、251 个顶层文件、545 个文件（含本索引）；其中 `full-play-20261207/` 新增 14 个文件、`true-end-20261207/` 新增 8 个文件、`afterword-20261207/` 新增 12 个文件、`normal-branch-20261207/` 新增 9 个文件、`local-build-20261207/` 新增 15 个文件、`fallback-run-20261207/` 新增 14 个文件、`cloud-save-20261207/` 新增 7 个文件、`cloud-nine-slots-20261207/` 新增 3 个文件、`cloud-large-save-20261207/` 新增 3 个文件、`cloud-large-save-3.5.41-20261207/` 新增 3 个文件、`fallback-3.5.41-20261207/` 新增 12 个文件
+- 当前版本：`3.5.41`；主站 2026-12-07 06:34 恢复 `200/3.5.40`，09:51 自动部署 `3.5.41`，`/VERSION`、health、`js/account.js` 文案已核对；fallback `200/3.5.41`（10:09 备用站增量发布，`verify 5/5`、本地/线上开局到 `prologue_2`）；`verify_release` 核心 20/20，默认本地 FIRST `184.8ms > 180ms` 未过，首样本切主站后 `125.2ms` PASS；07:19 主站 `lazy/careful` 整局均通关；08:00 主站真结局夹具到 `true_end`；08:10 主站后日谈夹具到 `afterword`；08:20 主站普通分支到 `true_unbroken`；08:29 隔离本地构建与入库逐字节一致，本地普通分支到 `true_unbroken`；08:47 备用站 `verify 5/5`、普通分支到 `true_unbroken`、SW 首访后第 2 次刷新接管、槽位 0 存读档通过；08:58 `test:cloud` 7/7、`test:account` 36/36、线上 health 200/3.5.40/db ok、未登录 `/api/saves` 401；09:09 `test:cloud:slots` 1/1，9 槽 rev1 → 跨设备恢复 9/9 → 逐槽读回 9/9 → 单槽更新 rev2；09:26 `test:cloud:large` 1/1，6 MiB 边界 200 → 6 MiB+1 413 → 约 9 MiB 请求体 413 → 恢复 rev3；09:45 v3.5.41 补 `request_too_large` UI 文案，`test:cloud:large` 1/1，9 MiB UI 提示通过；09:51 自动部署 3.5.41，线上 `/VERSION=3.5.41`、health 3.5.41、account.js 文案已核对
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
 
-## 1. 当前优先（v3.5.40）
+## 1. 当前优先（v3.5.41）
 
 | 目录/文件 | 证明什么 | 结论 | 入口 |
 |---|---|---|---|
+| `fallback-3.5.41-20261207/` | fallback 3.5.41 本地/线上冒烟 + 发布验证 | `verify 5/5`；本地与线上开局到 `prologue_2`；`account.js` 含 `request_too_large`；217 文件 / 22,128,544 bytes | [README](fallback-3.5.41-20261207/README.md)、[verify](fallback-3.5.41-20261207/verify-fallback.txt)、[live smoke](fallback-3.5.41-20261207/live-smoke.txt) |
 | `fallback-3.5.40-20261207/` | fallback 3.5.40 本地冒烟 + 线上发布验证 | `PASS 5/5`；本地开局到第二句 | [README](fallback-3.5.40-20261207/README.md)、[verify](fallback-3.5.40-20261207/verify-fallback.txt) |
 | `sw-409-auto-3.5.40-20261207/` | 409 自动 302、fallback 不可达 503、硬断回归 | 302→200；fallback `v3.5.40` 可玩；503 留在主站 | [result.json](sw-409-auto-3.5.40-20261207/result.json)、[result-nofallback.json](sw-409-auto-3.5.40-20261207/result-nofallback.json) |
 | `cooldown-recovery-20261207/` | 本次真实 409 冷却基线 + 06:34 恢复核验 | 409 `machine_cooldown`；恢复 `200/3.5.40`、health 5/5、fallback 5/5、浏览器到第二句；FIRST 本地 184.8 FAIL / 主站 125.2 PASS | [README](cooldown-recovery-20261207/README.md)、[health](cooldown-recovery-20261207/recovery.health.json) |
@@ -34,6 +35,7 @@
 - **本地构建只跑了普通分支**：`local-build-20261207/` 证明构建与入库逐字节一致、本地普通分支到 `true_unbroken`；本地后日谈/完整整局未跑，不能写成三端通过。
 - **备用站已跑普通分支与槽位 0 存读档**：`fallback-run-20261207/` 证明线上备用站 `verify 5/5`、普通分支 11 节点、SW 首访后第 2 次刷新接管、槽位 0 单次往返；备用站 `true_end`/`afterword`、完整整局、9 槽/自动存档/云存档、全部音频/CG 未覆盖。
 - **云存档已覆盖 9 槽与超大隔离库**：`cloud-save-20261207/` 的 `test:cloud` 7/7 与 `test:account` 36/36，`cloud-nine-slots-20261207/` 的 `test:cloud:slots` 1/1，`cloud-large-save-20261207/` 的 `test:cloud:large` 1/1，`cloud-large-save-3.5.41-20261207/` 的 `test:cloud:large` 1/1（9 MiB UI 文案），均用临时 SQLite；未在线上注册账号、上传或删除真实云存档。线上真实“注册→上传 9 槽/超大存档→第二设备恢复→注销”闭环、真实 9 槽 localStorage 容量、上传中断重试、弱网、并发冲突仍未覆盖。
+- **备用站 3.5.41 只做冒烟**：`fallback-3.5.41-20261207/` 证明发布面、本地/线上开局到第二句、`account.js` 文案；未跑完整整局、真结局/后日谈、9 槽/自动存档/云存档、全部音频/CG。
 - **主站多结局/后日谈与 fallback 整局**：本轮主站只跑 `lazy` 与 `careful` 到 `shiyu_good`；`true_end` 与 `afterword` 已由夹具跑到，但完整学姐线结局、fallback 完整整局、9 槽存读档与全部音频/CG 仍未单独覆盖。
 
 ## 2. 目录索引
@@ -55,7 +57,8 @@
 | `cloud-nine-slots-20261207/` | 云存档 9 槽 | `test:cloud:slots` 1/1；9 槽 rev1、跨设备恢复 9/9、逐槽读回 9/9、单槽更新 rev2；临时 SQLite | CURRENT |
 | `cloud-large-save-20261207/` | 云存档超大 | `test:cloud:large` 1/1；6 MiB 边界 200、6 MiB+1 413、约 9 MiB 请求体 413、health 200、恢复 rev3；临时 SQLite | CURRENT |
 | `cloud-large-save-3.5.41-20261207/` | 超大存档 UI 文案 | v3.5.41；`test:cloud:large` 1/1；9 MiB UI 显示“上传内容过大”；状态 200/200/413/413/413/200；临时 SQLite | CURRENT |
-| `fallback-3.5.40-20261207/` | fallback 发布 | 本地冒烟、`verify 5/5`、截图 | CURRENT |
+| `fallback-3.5.41-20261207/` | fallback 发布 | 3.5.41 增量 7 文件；本地/线上冒烟到 `prologue_2`；`verify 5/5`；`account.js` 含 `request_too_large` | CURRENT |
+| `fallback-3.5.40-20261207/` | fallback 发布（旧） | 本地冒烟、`verify 5/5`、截图；已被 3.5.41 取代 | 历史 |
 | `fallback-page-20261206/` | 409 页面 UX（旧） | 改前平台 409 透传 vs 改后站点兜底页 | 历史；当前 fallback 已是完整游戏镜像 |
 | `fill-gap/` | 视觉序列 | 多个时间点截图 | 辅助，无 README，引用前先核对上下文 |
 | `github-cron-20261206/` | 定时任务 | GitHub schedule 延迟原始响应与 `delay.tsv` | 历史测量 |
