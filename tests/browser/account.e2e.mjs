@@ -4,7 +4,7 @@
         退出登录。使用真实 Node 账号服务 + 临时 SQLite，不污染正式库。
    运行：npm run test:account:e2e */
 import { spawn } from "node:child_process";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -116,6 +116,41 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
     const revision1 = await page.evaluate(() => window.AccountUI?.state?.cloud?.revision ?? null);
     assert.ok(revision1 === null || revision1 >= 1, "上传后应有云端修订号");
 
+    // v3.5.48：本地备份导入成功必须立即标脏，显示“待同步”并进入自动同步候选。
+    // 此前 importData 期间为防半成品上传关闭了逐键广播，导入成功后也没有补发，
+    // 账号模块一直 dirty=false；只能等下一次普通存档或刷新后才被 hasUnsyncedLocal 发现。
+    const importProbe = await page.evaluate(() => ({
+      dirty: Boolean(window.AccountUI?.state?.dirty),
+      gen: Number(window.AccountUI?.state?.dirtyGen || 0),
+      backup: Saves.exportData(),
+    }));
+    const importBackup = importProbe.backup;
+    const importSlots = importBackup.records["sakura_letters_saves_v2"]?.slots || [];
+    assert.ok(importSlots.some(Boolean), "前置：本机应至少有一个存档槽");
+    importSlots.find(Boolean).nodeId = "local_import_dirty";
+    await page.setInputFiles("#cfg-import-file", {
+      name: "local-import-dirty.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(importBackup)),
+    });
+    await page.waitForFunction(() => Boolean(window.AccountUI?.state?.dirty)
+      && localStorage.getItem("gayme_cloud_dirty") === "1", null, { timeout: 8000 });
+    assert.ok(await page.evaluate((gen) => Number(window.AccountUI.state.dirtyGen) > gen, importProbe.gen),
+      "本地导入后 dirtyGen 应前进，刷新后才不会被当成旧同步状态");
+    // 导入时若在游戏中，panels.js 会关闭设置页并回标题；重新打开账号面板继续退出流程。
+    await page.evaluate(() => window.__game.openOverlay("config"));
+    await page.waitForSelector("#cfg-account .acct-card", { timeout: 8000 });
+    const importedAccountText = await page.locator("#cfg-account").innerText();
+    assert.match(importedAccountText, /待同步/, "本地导入后账号面板应直接显示待同步");
+    // v3.5.48 视觉证据：设了 QA_SHOT_DIR 才落盘，普通 e2e 不产生额外文件。
+    if (process.env.GAYME_QA_SHOT_DIR) {
+      await mkdir(process.env.GAYME_QA_SHOT_DIR, { recursive: true });
+      await page.screenshot({
+        path: join(process.env.GAYME_QA_SHOT_DIR, "01-local-import-dirty.png"),
+        fullPage: false,
+      });
+    }
+
     // v3.4.55：退出登录先让玩家选「是否一并清除本机存档」（公用电脑用）；这里选仅退出
     await page.click('[data-acct-action="logout"]');
     await page.waitForSelector('[data-acct-action="logout-keep"]', { timeout: 8000 });
@@ -152,6 +187,9 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
       const r = Saves.exportData().records;
       return Boolean(r.sakura_letters_saves_v2 || r.sakura_letters_autosave_v2);
     }), true, "恢复后本地应出现存档记录");
+    // v3.5.48：云端恢复是“本机内容 == 云端最新”，不能因为补发的导入事件又标脏。
+    assert.equal(await page2.evaluate(() => Boolean(window.AccountUI?.state?.dirty)), false,
+      "云端恢复后不应显示待同步");
 
     await ctx1.close();
     await ctx2.close();

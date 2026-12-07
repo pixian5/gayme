@@ -501,6 +501,16 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     if (typeof importHandler === "function") {
       try { importHandler(payload); } catch (e) { console.warn("导入会话切换失败:", e); }
     }
+    // v3.5.48：导入期间为防半成品上传关闭了逐键广播，成功后补一次“已导入”事件。
+    // 本地备份导入据此标脏并参与自动同步；云端恢复会在 doDownload 中设置 suppressSync，
+    // 跳过标脏，并在取回成功后 clearDirty。
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("sakura:saved", {
+          detail: { key: STORAGE_KEY, imported: true },
+        }));
+      } catch (_) { /* 事件失败不影响导入结果 */ }
+    }
     return true;
   },
 

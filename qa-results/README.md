@@ -1,16 +1,17 @@
 # QA 证据索引
 
-- 整理时间：2026-12-07 17:45 CST（13:26 追加 v3.5.44 线上 9 槽 6 MiB 大包；14:05 追加 v3.5.45 第二设备恢复与压缩存储；14:44 追加 v3.5.45 高熵恢复失败路径；15:16 追加 6 MiB 断网/长断网验收；15:36 追加 v3.5.46 长断网自动核对；16:35 追加 v3.5.47 待核对跨刷新 5/5；17:32 追加 v3.5.47 线上刷新 20/20；17:45 追加 v3.5.47 线上 6 MiB 刷新 22/22）
-- 范围：`qa-results/` 下 51 个目录；`cloud-refresh-online-6mib-20261207/` 记录 v3.5.47 真实主站 6 MiB 刷新自动收尾 22/22；`cloud-refresh-online-20261207/` 记录同版本小包刷新 20/20；`cloud-offline-persist-20261207/` 记录同版本本地 5/5；`account-online-large-restore-20261207/` 记录 6 MiB 第二设备恢复、4 MiB 对照、配额探测、注销与 91/91 回归；`account-online-high-entropy-20261207/` 记录高熵 6 MiB 有本机数据失败 7/7 + 空设备 5/5（本地同代码证据）；`cloud-offline-reconcile-20261207/` 记录 v3.5.46 长断网自动核对 9/9×2
-- 当前版本：`3.5.47`；构建指纹 `3.5.47-3db8543d`，主站已于 16:48 CST 上线；6 MiB 大包写入 localStorage 时以 `ZL1:` + fflate zlib 压缩，第二设备恢复 9 槽/1800 条、落盘 29,193 B；高熵包压缩后约 5.13M 字符、空设备 5/5 可恢复、已有 1.57MB 本机数据时 7/7 安全失败；**按配额验收通过（2026-12-07 14:58 总输g拍板，不要求任何 6 MiB 包必然失败）**；`test:cloud:slots` 1/1、`test:cloud:large` 1/1、`test:cloud:timeout` 1/1、`test:account:e2e` 1/1、`test:defects` 1/1、`npm test` 91/91；v3.5.47 待核对跨刷新 5/5（刷新后启动自动比对 rev4、PUT 仍 1、无冲突；本机换档后 rev5 冲突、PUT 仍 1）；**线上小包刷新 20/20**（真实主站 rev2、PUT 仍 1、无冲突、待核对键清除、注销后 401）；**线上 6 MiB 刷新 22/22**（精确 6,291,456 B、9 槽/1800 条、PUT 仍 1、rev2、无冲突、注销后 401）；6 MiB 恢复 5/5、4 MiB 对照 9 槽/1800 条（均 `deleted=true`）；6 MiB 断网/长断网旧版 10/10×2；v3.5.46 长断网自动核对 9/9×2（本地同代码：离线上传 rev 不动、重试 rev2、超时 sha256 核对 rev3、长断网恢复后比对 rev4 不重复 PUT、第二设备离线旧档不变）
+- 整理时间：2026-12-07 18:06 CST（18:06 追加 v3.5.48 本地导入标脏 1/1；13:26 追加 v3.5.44 线上 9 槽 6 MiB 大包；14:05 追加 v3.5.45 第二设备恢复与压缩存储；14:44 追加 v3.5.45 高熵恢复失败路径；15:16 追加 6 MiB 断网/长断网验收；15:36 追加 v3.5.46 长断网自动核对；16:35 追加 v3.5.47 待核对跨刷新 5/5；17:32 追加 v3.5.47 线上刷新 20/20；17:45 追加 v3.5.47 线上 6 MiB 刷新 22/22）
+- 范围：`qa-results/` 下 52 个目录；`local-import-dirty-20261207/` 记录 v3.5.48 本地备份导入标脏 1/1（`dirty=true`、`gayme_cloud_dirty=1`、`dirtyGen` 前进、面板「待同步」、云恢复 `dirty=false`）；`cloud-refresh-online-6mib-20261207/` 记录 v3.5.47 真实主站 6 MiB 刷新自动收尾 22/22；`cloud-refresh-online-20261207/` 记录同版本小包刷新 20/20；`cloud-offline-persist-20261207/` 记录同版本本地 5/5；`account-online-large-restore-20261207/` 记录 6 MiB 第二设备恢复、4 MiB 对照、配额探测、注销与 91/91 回归；`account-online-high-entropy-20261207/` 记录高熵 6 MiB 有本机数据失败 7/7 + 空设备 5/5（本地同代码证据）；`cloud-offline-reconcile-20261207/` 记录 v3.5.46 长断网自动核对 9/9×2
+- 当前版本：`3.5.48`；构建指纹 `3.5.48-57e33fde`；本轮新增本地备份导入标脏 1/1（真实文件选择、`dirty=true`、`gayme_cloud_dirty=1`、`dirtyGen` 前进、面板「待同步」、云恢复 `dirty=false`；本地同代码，待部署线上复核）；`npm test` 91/91、`test:syntax 1/1`、`test:cloud:timeout 1/1`、`test:cloud:slots 1/1`、`test:cloud:large 1/1`、`test:account:e2e 1/1`；历史：v3.5.47 待核对跨刷新 5/5、线上小包刷新 20/20、线上 6 MiB 刷新 22/22；6 MiB 第二设备恢复 5/5 + 4 MiB 对照 9 槽/1800 条；高熵按配额验收通过；6 MiB 断网/长断网旧版 10/10×2；v3.5.46 长断网自动核对 9/9×2（本地同代码）。
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
 
-## 1. 当前优先（v3.5.47）
+## 1. 当前优先（v3.5.48）
 
 | 目录/文件 | 证明什么 | 结论 | 入口 |
 |---|---|---|---|
+| `local-import-dirty-20261207/` | v3.5.48 本地备份导入：真实 `#cfg-import-file` 导入修改过槽位 `nodeId` 的备份 | **1/1 PASS**；`dirty=true`、`gayme_cloud_dirty=1`、`dirtyGen` 前进、面板「待同步」、提示「备份已导入，待上传到云端」；第二设备云恢复 `dirty=false`；本地同代码 | [README](local-import-dirty-20261207/README.md)、[result](local-import-dirty-20261207/result.json)、[截图](local-import-dirty-20261207/01-local-import-dirty.png)、[run](local-import-dirty-20261207/run.txt) |
 | `cloud-refresh-online-6mib-20261207/` | v3.5.47 真实主站 6 MiB 刷新：`Saves.importData()` 落盘精确 6,291,456 B、9 槽/1800 条；PUT 已提交 rev2、响应超时、第一次核对 GET 被掐 | **22/22 PASS**；`PUT` 仍 1、rev2、`conflict=false`、`uncertain=false`、待核对键 null、本机 9 槽/1800 条；注销后旧会话 401、重新登录 401 | [README](cloud-refresh-online-6mib-20261207/README.md)、[result](cloud-refresh-online-6mib-20261207/result.json)、[刷新前](cloud-refresh-online-6mib-20261207/01-before-refresh-pending-6mib.png)、[刷新后](cloud-refresh-online-6mib-20261207/02-after-refresh-resolved-6mib.png) |
 | `cloud-refresh-online-20261207/` | v3.5.47 真实主站刷新：PUT 已提交但响应超时 + 第一次核对 GET 被掐；刷新后启动用 `/me` rev2+sha256 自动收尾 | **20/20 PASS**；`PUT` 仍 1、rev2、`conflict=false`、`uncertain=false`、`dirty=false`、待核对键 null、本机 1 槽不丢；注销后旧会话 401、重新登录 401 | [README](cloud-refresh-online-20261207/README.md)、[result](cloud-refresh-online-20261207/result.json)、[刷新前](cloud-refresh-online-20261207/01-before-refresh-pending.png)、[刷新后](cloud-refresh-online-20261207/02-after-refresh-resolved.png) |
 | `cloud-offline-persist-20261207/` | v3.5.47 待核对跨刷新：长断网后写入 localStorage，刷新启动用 `/me` rev4+sha256 自动比对；另测待核对期间本机换档 | **5/5 PASS**；刷新自动收尾 `uncertain=false`、`conflict=false`、rev4、`PUT` 仍 1；换档后 `conflict=true`、rev5、`PUT` 仍 1、旧待核对键删除 | [README](cloud-offline-persist-20261207/README.md)、[result](cloud-offline-persist-20261207/result.json)、[自动收尾截图](cloud-offline-persist-20261207/04-long-offline-resolved.png)、[换档冲突截图](cloud-offline-persist-20261207/05-stale-conflict.png) |
@@ -45,6 +46,7 @@
 
 ### 还没拿到的证据
 
+- **v3.5.48 线上本地导入标脏**：当前只有本地同代码 1/1；待部署后需用真实主站临时账号补一次“上传 → 导入备份 → 面板待同步 → 注销 401”。
 - **真实线上 409 的 SW 302**：本次冷却前没有留下已接管 SW 的持久化浏览器 profile；目前只有本地模拟，不能冒充线上证据。主站已恢复 200，先新建持久化 profile 预装 SW，等下一次冷却，用 `docs/20261207-0549-三端复测流程-Doubao.md` 第 5 节执行。
 - **自然三线同档**：`true-end-20261207/` 的三线 GOOD 与合成材料是 `Saves` 测试夹具预置，只证明真结局分支本身；不能证明三个 GOOD 可从零自然打出并留在同一存档。
 - **自然真结局 → 后日谈**：`afterword-20261207/` 的 `true_end` 也是夹具预置，只证明后日谈入口与 26 节点链路；没有证明自然打通真结局后按钮出现、刷新后仍可进。
@@ -59,6 +61,7 @@
 
 | 目录 | 类别 | 内容/结论 | 状态 |
 |---|---|---|---|
+| `local-import-dirty-20261207/` | 本地导入标脏 | v3.5.48 真实文件选择导入备份；`dirty=true`、`gayme_cloud_dirty=1`、`dirtyGen` 前进、面板「待同步」、提示「备份已导入，待上传到云端」；云恢复 `dirty=false`；1/1 | CURRENT（本地同代码） |
 | `cloud-refresh-online-6mib-20261207/` | 线上 6 MiB 刷新 | 真实主站：6,291,456 B、9 槽/1800 条；PUT 已提交/响应超时 + 首次核对 GET 失败；刷新后自动收尾 rev2、PUT 仍 1、无冲突、待核对键清除；22/22；注销后 401 | CURRENT（线上） |
 | `cloud-refresh-online-20261207/` | 线上刷新 | 真实主站：PUT 已提交/响应超时 + 首次核对 GET 失败；刷新后自动收尾 rev2、PUT 仍 1、无冲突、待核对键清除；20/20；注销后 401 | CURRENT（线上） |
 | `account-online-high-entropy-20261207/` | 高熵恢复 | 有本机数据失败 7/7（配额提示、本机摘要不变、rev1 不变）+ 空设备 5/5（9 槽/1800 条）；压缩后约 5.13M、ratio 0.816；本地 Node + 临时 SQLite；按配额验收通过 | PASS（按配额，本地同代码） |

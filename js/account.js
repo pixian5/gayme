@@ -1725,10 +1725,20 @@
     bind();
   }
 
-  window.addEventListener("sakura:saved", () => {
+  window.addEventListener("sakura:saved", (event) => {
     if (!ACCOUNT_ENABLED) return;   // 账号功能关闭时连「待同步」标记都不用写
     // v3.4.55：记下「有未上传的变化」。没有变化的排定不再上传。
-    if (!state.suppressSync) markDirty();
+    // v3.5.48：本地备份导入成功也会补发一次 sakura:saved（detail.imported=true），
+    // 让导入后立即标脏并参与自动同步；云端恢复设置了 suppressSync，不会在这里标脏。
+    if (!state.suppressSync) {
+      markDirty();
+      // 导入可能发生在标题页设置里，账号面板不会像游戏内导入那样被关闭重开；
+      // 这里主动重绘一次，玩家不用退出再进就能看到「待同步」。
+      if (event?.detail?.imported && state.root && state.root.isConnected) {
+        state.message = { type: "ok", text: "备份已导入，待上传到云端" };
+        render();
+      }
+    }
     scheduleAutoUpload();
   });
   window.addEventListener("i18nchange", () => { if (state.root && state.root.isConnected) render(); });

@@ -1,0 +1,47 @@
+{
+  "version": "3.5.48",
+  "fingerprint": "3.5.48-57e33fde",
+  "generatedAt": "2026-12-07T18:06:54+08:00",
+  "environment": {
+    "kind": "本地同代码",
+    "server": "server/index.mjs + 临时 SQLite",
+    "browser": "Chromium 1169 (Playwright)",
+    "viewport": "390x844"
+  },
+  "cases": {
+    "localImportMarksDirty": true,
+    "localImportWritesDirtyStorage": true,
+    "localImportAdvancesDirtyGen": true,
+    "localImportShowsPendingSync": true,
+    "localImportShowsImportMessage": true,
+    "cloudRestoreKeepsClean": true
+  },
+  "observed": {
+    "dirty": true,
+    "dirtyStorage": "1",
+    "accountText": "待同步 / 本机存档有变化，尚未上传",
+    "accountMessage": "备份已导入，待上传到云端",
+    "cloudRevision": 1,
+    "cloudDisplaySize": "1.2 KB",
+    "localSlots": 1,
+    "cloudRestoreDirty": false
+  },
+  "tests": {
+    "npmTest": "91/91",
+    "testSyntax": "1/1",
+    "testCloudTimeout": "1/1",
+    "testCloudSlots": "1/1",
+    "testCloudLarge": "1/1",
+    "testAccountE2e": "1/1"
+  },
+  "evidence": [
+    "01-local-import-dirty.png",
+    "run.txt"
+  ],
+  "notes": [
+    "本地备份导入通过隐藏的 #cfg-import-file 走真实 UI 文件选择，不是直接调用 Saves.importData()。",
+    "导入的备份修改了一个槽位的 nodeId，确保本机内容与云端不同；导入成功后账号面板显示“待同步”。",
+    "同一 e2e 中第二设备云端恢复后断言 dirty=false，防止把云恢复误标成本地改动。",
+    "自动同步默认关闭；导入后 event 会调用 scheduleAutoUpload()，开启自动同步时会进入自动上传候选。"
+  ]
+}
