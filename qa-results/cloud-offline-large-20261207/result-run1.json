@@ -1,0 +1,272 @@
+{
+  "version": "3.5.45",
+  "base": "http://127.0.0.1:19869",
+  "viewport": "390x844",
+  "user": "off27616150",
+  "registered": true,
+  "deleted": true,
+  "saveLimit": 6291456,
+  "timeoutMs": 5000,
+  "cases": [
+    {
+      "id": "baseline",
+      "name": "6 MiB 前置：小存档 rev1",
+      "pass": true,
+      "detail": "rev 1；云端 9 槽；21337 B"
+    },
+    {
+      "id": "payload",
+      "name": "构造精确 6 MiB 高熵包",
+      "pass": true,
+      "detail": "6291456 B；9 槽/1800 条；sha256 f60c8038e3fe…"
+    },
+    {
+      "id": "offline-upload",
+      "name": "6 MiB 断网上传安全失败",
+      "pass": true,
+      "detail": "本机 9 槽；state rev 1；提示“账号服务连接失败，本地存档不受影响” y=497-534/844",
+      "offlineMsg": {
+        "top": 497,
+        "bottom": 534,
+        "height": 37,
+        "viewportHeight": 844,
+        "inFirstScreen": true,
+        "text": "账号服务连接失败，本地存档不受影响"
+      },
+      "offlineLocal": {
+        "slots": 9,
+        "nodeIds": [
+          "prologue_1",
+          "prologue_2",
+          "prologue_3",
+          "prologue_4",
+          "prologue_5",
+          "prologue_6",
+          "prologue_7",
+          "prologue_9",
+          "prologue_10"
+        ],
+        "cloudRevision": 1,
+        "conflict": false,
+        "uploadInFlight": false
+      }
+    },
+    {
+      "id": "retry-upload",
+      "name": "恢复网络重试 6 MiB 成功",
+      "pass": true,
+      "detail": "rev 1→2；6291456 B；9 槽；sha256 f60c8038e3fe…；本机 9 槽",
+      "retryCloud": {
+        "status": 200,
+        "revision": 2,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "f60c8038e3fe62bda947362bce5f31d4b224e35f97c577c33a4df03610ee2338"
+      },
+      "retryLocal": {
+        "slots": 9,
+        "nodeIds": [
+          "prologue_1",
+          "prologue_2",
+          "prologue_3",
+          "prologue_4",
+          "prologue_5",
+          "prologue_6",
+          "prologue_7",
+          "prologue_9",
+          "prologue_10"
+        ],
+        "cloudRevision": 2,
+        "conflict": false,
+        "uploadInFlight": false
+      },
+      "retryMsg": {
+        "top": 497,
+        "bottom": 534,
+        "height": 37,
+        "viewportHeight": 844,
+        "inFirstScreen": true,
+        "text": "已上传到云端"
+      }
+    },
+    {
+      "id": "timeout-reconcile",
+      "name": "6 MiB 超时后哈希核对成功",
+      "pass": true,
+      "detail": "held 1；耗时 5631ms；rev 3；6291456 B；sha256 dab819274364…；提示 y=497-534/844",
+      "timeoutCloud": {
+        "status": 200,
+        "revision": 3,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "dab819274364b12805381b9dc52e2288a3806aea1bfd9fb33bcc0daacb3c3f7d"
+      },
+      "timeoutMsg": {
+        "top": 497,
+        "bottom": 534,
+        "height": 37,
+        "viewportHeight": 844,
+        "inFirstScreen": true,
+        "text": "已上传到云端（超时后确认）"
+      },
+      "timeoutLocal": {
+        "slots": 9,
+        "nodeIds": [
+          "prologue_1",
+          "prologue_2",
+          "prologue_3",
+          "prologue_4",
+          "prologue_5",
+          "prologue_6",
+          "prologue_7",
+          "prologue_9",
+          "prologue_10"
+        ],
+        "cloudRevision": 3,
+        "conflict": false,
+        "uploadInFlight": false
+      },
+      "elapsed1": 5631
+    },
+    {
+      "id": "long-offline-conflict",
+      "name": "长断网后重试不静默重复 revision",
+      "pass": true,
+      "detail": "长断网耗时 5076ms；客户端提示“上传超时，云端状态未确认；本地存档不受影响”；服务端已 rev4；重试进入冲突 rev4；本机 9 槽，未静默再推进",
+      "afterLongCloud": {
+        "status": 200,
+        "revision": 4,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "105144f6d08d8aaf8a164c19990aa65015893e6383afcb6e9ca26e1133f465fb"
+      },
+      "afterLongLocal": {
+        "slots": 9,
+        "nodeIds": [
+          "prologue_1",
+          "prologue_2",
+          "prologue_3",
+          "prologue_4",
+          "prologue_5",
+          "prologue_6",
+          "prologue_7",
+          "prologue_9",
+          "prologue_10"
+        ],
+        "cloudRevision": 3,
+        "conflict": false,
+        "uploadInFlight": false
+      },
+      "conflictCloud": {
+        "status": 200,
+        "revision": 4,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "105144f6d08d8aaf8a164c19990aa65015893e6383afcb6e9ca26e1133f465fb"
+      },
+      "conflictLocal": {
+        "slots": 9,
+        "nodeIds": [
+          "prologue_1",
+          "prologue_2",
+          "prologue_3",
+          "prologue_4",
+          "prologue_5",
+          "prologue_6",
+          "prologue_7",
+          "prologue_9",
+          "prologue_10"
+        ],
+        "cloudRevision": 3,
+        "conflict": true,
+        "uploadInFlight": false
+      },
+      "elapsed2": 5076,
+      "longMsg": "上传超时，云端状态未确认；本地存档不受影响"
+    },
+    {
+      "id": "force-recover",
+      "name": "冲突后选择本机覆盖可恢复",
+      "pass": true,
+      "detail": "rev 5；6291456 B；9 槽；sha256 105144f6d08d…",
+      "forcedCloud": {
+        "status": 200,
+        "revision": 5,
+        "bytes": 6291456,
+        "slots": 9,
+        "sha256": "105144f6d08d8aaf8a164c19990aa65015893e6383afcb6e9ca26e1133f465fb"
+      }
+    },
+    {
+      "id": "offline-restore",
+      "name": "第二设备断网恢复不覆盖旧档",
+      "pass": true,
+      "detail": "本机 2→2 槽；旧档 local_keep_1,local_keep_2；提示“账号服务连接失败，本地存档不受影响”",
+      "beforeRestore": {
+        "slots": 2,
+        "nodeIds": [
+          "local_keep_1",
+          "local_keep_2"
+        ],
+        "cloudRevision": 5,
+        "conflict": true,
+        "uploadInFlight": false
+      },
+      "offlineRestoreLocal": {
+        "slots": 2,
+        "nodeIds": [
+          "local_keep_1",
+          "local_keep_2"
+        ],
+        "cloudRevision": 5,
+        "conflict": true,
+        "uploadInFlight": false
+      },
+      "offlineRestoreMsg": {
+        "top": 740,
+        "bottom": 777,
+        "height": 37,
+        "viewportHeight": 844,
+        "inFirstScreen": true,
+        "text": "账号服务连接失败，本地存档不受影响"
+      }
+    },
+    {
+      "id": "online-restore",
+      "name": "联网后恢复 6 MiB 为 9 槽",
+      "pass": true,
+      "detail": "本机 9 槽；prologue_1,prologue_2,prologue_3,prologue_4,prologue_5,prologue_6,prologue_7,prologue_9,prologue_10；提示“云端存档已恢复，请点「继续游戏」”",
+      "restored": {
+        "slots": 9,
+        "nodeIds": [
+          "prologue_1",
+          "prologue_2",
+          "prologue_3",
+          "prologue_4",
+          "prologue_5",
+          "prologue_6",
+          "prologue_7",
+          "prologue_9",
+          "prologue_10"
+        ],
+        "cloudRevision": 5,
+        "conflict": false,
+        "uploadInFlight": false
+      },
+      "restoredMsg": "云端存档已恢复，请点「继续游戏」"
+    },
+    {
+      "id": "delete-account",
+      "name": "临时账号注销并清云端",
+      "pass": true,
+      "detail": "deleted=true；注销后 /api/saves=401；dialogs=1"
+    }
+  ],
+  "pageErrors": [],
+  "consoleErrors": [],
+  "httpErrors": [],
+  "unexpectedHttp": [],
+  "passed": 10,
+  "total": 10,
+  "ok": true
+}

@@ -1,0 +1,11 @@
+PASS baseline 6 MiB 前置：小存档 rev1：rev 1；云端 9 槽；21337 B
+PASS payload 构造精确 6 MiB 高熵包：6291456 B；9 槽/1800 条；sha256 f60c8038e3fe…
+PASS offline-upload 6 MiB 断网上传安全失败：本机 9 槽；state rev 1；提示“账号服务连接失败，本地存档不受影响” y=497-534/844
+PASS retry-upload 恢复网络重试 6 MiB 成功：rev 1→2；6291456 B；9 槽；sha256 f60c8038e3fe…；本机 9 槽
+PASS timeout-reconcile 6 MiB 超时后哈希核对成功：held 1；耗时 5631ms；rev 3；6291456 B；sha256 dab819274364…；提示 y=497-534/844
+PASS long-offline-conflict 长断网后重试不静默重复 revision：长断网耗时 5076ms；客户端提示“上传超时，云端状态未确认；本地存档不受影响”；服务端已 rev4；重试进入冲突 rev4；本机 9 槽，未静默再推进
+PASS force-recover 冲突后选择本机覆盖可恢复：rev 5；6291456 B；9 槽；sha256 105144f6d08d…
+PASS offline-restore 第二设备断网恢复不覆盖旧档：本机 2→2 槽；旧档 local_keep_1,local_keep_2；提示“账号服务连接失败，本地存档不受影响”
+PASS online-restore 联网后恢复 6 MiB 为 9 槽：本机 9 槽；prologue_1,prologue_2,prologue_3,prologue_4,prologue_5,prologue_6,prologue_7,prologue_9,prologue_10；提示“云端存档已恢复，请点「继续游戏」”
+PASS delete-account 临时账号注销并清云端：deleted=true；注销后 /api/saves=401；dialogs=1
+# RESULT {"ok":true,"passed":10,"total":10,"pageErrors":0,"consoleErrors":0,"unexpectedHttp":0}
