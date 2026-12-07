@@ -431,6 +431,12 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     }));
   },
 
+  // v3.5.58：给账号模块判断“这个键是否属于云端包”。跨标签的 storage 事件
+  // 只有键名，没有业务语义；不能靠前缀猜，否则账号标记、玩法提示等键会误触发失效。
+  isCloudRecordKey(key) {
+    return typeof key === "string" && GAME_STORAGE_KEYS.includes(key);
+  },
+
   exportData() {
     const records = {};
     const failed = [];

@@ -240,6 +240,9 @@ async function installPayload(page, targetBytes) {
     if (size !== target) throw new Error(`构造字节数 ${size} 不等于目标 ${target}`);
     window.__cloudLargePayload = payload;
     Saves.exportData = () => payload;
+    // v3.5.58：本用例用桩替换 exportData，不写 localStorage、不触发存档事件；
+    // 账号模块的包缓存可能已在首传时热起来，必须补一次“本机数据已变”的失效信号。
+    window.dispatchEvent(new CustomEvent("sakura:local-changed", { detail: { key: "qa:export-override" } }));
     return {
       bytes: size,
       slots: slots.length,
@@ -252,6 +255,8 @@ async function installPayload(page, targetBytes) {
 async function restoreExport(page) {
   await page.evaluate(() => {
     if (window.__cloudLargeOriginalExport) Saves.exportData = window.__cloudLargeOriginalExport;
+    // 恢复真实 exportData 后同样失效，避免缓存继续返回桩包。
+    window.dispatchEvent(new CustomEvent("sakura:local-changed", { detail: { key: "qa:export-restore" } }));
   });
 }
 

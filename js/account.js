@@ -2116,9 +2116,19 @@
     const isAccountKey = event.key === null || event.key === OWNER_KEY
       || event.key === AUTOSYNC_KEY || event.key === UNCERTAIN_KEY
       || (event.key && event.key.startsWith("gayme_cloud_meta:"));
-    if (!isDirtyKey && !isAccountKey) return;
+    // v3.5.58：其它标签写设置/图鉴/旗标等云端记录键时，也要让本标签缓存失效。
+    // 之前只监听 dirty/账号键，跨标签改设置后本标签仍拿旧 payload，手动上传会丢设置。
+    const isCloudKey = typeof Saves !== "undefined" && typeof Saves.isCloudRecordKey === "function"
+      && Saves.isCloudRecordKey(event.key);
+    if (!isDirtyKey && !isAccountKey && !isCloudKey) return;
     // v3.5.57：其它标签写 dirty 说明本机存档变了；清空 site data 也要失效缓存。
-    if (event.key === null || (isDirtyKey && event.newValue === "1")) invalidateLocalCache();
+    if (event.key === null || isCloudKey || (isDirtyKey && event.newValue === "1")) invalidateLocalCache();
+    // 非存档键（设置/图鉴/旗标）和清空删除只失效，不参与 dirty 重算：
+    // 否则改设置会被当成“待上传存档”，与 v3.5.57「只失效、不标脏」的语义冲突。
+    if (isCloudKey && !isDirtyKey && event.key !== null) {
+      if (state.root && state.root.isConnected) render();
+      return;
+    }
     state.localMeta = loadLocalMeta();
     state.autoSync = autoSyncEnabled();
     state.uploadUncertain = loadUploadUncertain();

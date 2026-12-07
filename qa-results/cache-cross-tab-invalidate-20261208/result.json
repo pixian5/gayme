@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "version": "3.5.58",
+  "user": "ci69229975",
+  "cases": [
+    {
+      "name": "baseline-upload",
+      "ok": true,
+      "detail": "rev=1"
+    },
+    {
+      "name": "b-cache-warm",
+      "ok": true,
+      "detail": "payloadMiss=1 epoch=0"
+    },
+    {
+      "name": "cross-tab-invalidate",
+      "ok": true,
+      "detail": "invalidations 0->1"
+    },
+    {
+      "name": "cross-tab-not-dirty",
+      "ok": true,
+      "detail": "dirtyGen 0->0 dirty=false"
+    },
+    {
+      "name": "rebuild-after-invalidate",
+      "ok": true,
+      "detail": "payloadMiss 1->2"
+    },
+    {
+      "name": "remote-settings-updated",
+      "ok": true,
+      "detail": "rev=3 textSpeed=43"
+    },
+    {
+      "name": "cross-tab-clear-invalidate",
+      "ok": true,
+      "detail": "invalidations 1->6"
+    },
+    {
+      "name": "cleanup-delete",
+      "ok": true,
+      "detail": "DELETE HTTP 200"
+    },
+    {
+      "name": "page-errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "errors": [],
+  "finishedAt": "2026-12-07T18:47:16.347Z"
+}

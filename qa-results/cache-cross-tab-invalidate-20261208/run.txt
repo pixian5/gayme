@@ -1,0 +1,12 @@
+[server] (node:2244) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+CASE baseline-upload PASS rev=1
+CASE b-cache-warm PASS payloadMiss=1 epoch=0
+CASE cross-tab-invalidate PASS invalidations 0->1
+CASE cross-tab-not-dirty PASS dirtyGen 0->0 dirty=false
+CASE rebuild-after-invalidate PASS payloadMiss 1->2
+CASE remote-settings-updated PASS rev=3 textSpeed=43
+CASE cross-tab-clear-invalidate PASS invalidations 1->6
+CASE cleanup-delete PASS DELETE HTTP 200
+CASE page-errors PASS
+RESULT PASS 9/9
