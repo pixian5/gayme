@@ -55,6 +55,9 @@ ROLLED_BACK_VER=""                   # 自动回滚成功后实际恢复到的�
 LOCK_STUCK_SECONDS="${SAKURA_LOCK_STUCK_SECONDS:-600}"   # 超过 10 分钟视为疑似卡死
 SELF=/root/sakura-deploy.sh          # 本脚本在盒子上的安装位置（自更新的目标）
 PUBLIC_URL="${SAKURA_PUBLIC_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
+# 自动回滚也失败时的最终兜底入口：GitHub Pages 上的完整备用站。
+# 只写静态页，不依赖主站 JS/接口；页面加载后由用户选择去备用站或重试主站。
+EMERGENCY_URL="${SAKURA_EMERGENCY_URL:-https://pixian5.github.io/gayme/fallback/}"
 SELFCHECK_HISTORY="${SELFCHECK_HISTORY_FILE:-$REPO/logs/selfcheck-history.tsv}"
 DEPLOY_HISTORY="${DEPLOY_HISTORY_FILE:-$REPO/logs/deploy-history.tsv}"
 DEPLOY_FAIL_DIR="${DEPLOY_FAIL_DIR:-$REPO/logs}"
@@ -638,6 +641,7 @@ auto_rollback() {
     printf 'AUTO ROLLBACK FAIL | git-reset\n'
     log "AUTO ROLLBACK FAIL | git-reset"
     echo "$CUR" > "$FAILED_SHA" 2>/dev/null || true
+    serve_emergency_page "git-reset" || true
     DEPLOY_RESULT="FAIL"
     return 1
   fi
@@ -651,6 +655,7 @@ auto_rollback() {
       printf 'AUTO ROLLBACK FAIL | sync\n'
       log "AUTO ROLLBACK FAIL | sync（站点文件仍与仓库不一致，需要人工检查：${WEB}）"
       echo "$CUR" > "$FAILED_SHA" 2>/dev/null || true
+      serve_emergency_page "sync" || true
       DEPLOY_RESULT="FAIL"
       VER="$from_ver"
       return 1
@@ -672,8 +677,74 @@ auto_rollback() {
   log "AUTO ROLLBACK FAIL | ${item}"
   # 回滚后仍坏：记下坏提交，避免 cron 每 3 分钟重复部署；现场日志由 EXIT 汇总统一保存。
   echo "$CUR" > "$FAILED_SHA"
+  serve_emergency_page "${item}" || true
   DEPLOY_RESULT="FAIL"
   VER="$from_ver"
+  return 1
+}
+
+# 最终兜底（v3.5.59）：自动回滚也失败时，把站点根 index.html 换成自包含的静态页。
+# 不引用主站 JS/CSS/接口；即使 bundle 或账号服务已经坏了，这个页面仍能显示。
+# 只改 index.html，不动 VERSION；坏提交仍由 failed.sha 挡住，等新提交再部署。
+serve_emergency_page() {
+  local reason="${1:-rollback-failed}" page tmp
+  page="$WEB/index.html"
+  if [ ! -d "$WEB" ]; then
+    log "!! 紧急兜底页无法写入：站点目录不存在 $WEB"
+    return 1
+  fi
+  tmp=$(mktemp "${WEB}/.sakura-emergency.XXXXXX" 2>/dev/null) || {
+    log "!! 紧急兜底页无法创建临时文件：$WEB"
+    return 1
+  }
+  cat > "$tmp" <<EOF
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#171221">
+<title>樱时信笺 · 暂时切换</title>
+<style>
+:root{color-scheme:dark;--ink:#fff7f2;--muted:#cbbfd4;--pink:#f3a8bd;--gold:#f6d39a;--line:rgba(255,232,239,.18);--card:rgba(32,24,44,.82)}
+*{box-sizing:border-box}html,body{min-height:100%}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 18% 12%,rgba(243,168,189,.16),transparent 32rem),radial-gradient(circle at 86% 88%,rgba(246,211,154,.10),transparent 30rem),linear-gradient(145deg,#120f1b 0%,#1d1528 52%,#171221 100%);color:var(--ink);font-family:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",serif}
+main{position:relative;width:min(38rem,100%);padding:clamp(28px,7vw,56px);border:1px solid var(--line);border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.07),transparent 44%),var(--card);box-shadow:0 30px 90px rgba(0,0,0,.42);text-align:center}
+.seal{display:inline-grid;place-items:center;width:52px;height:52px;margin-bottom:22px;border:1px solid rgba(243,168,189,.45);border-radius:50%;color:var(--pink);font:20px/1 "Songti SC",serif}
+.eyebrow{margin:0 0 12px;color:var(--gold);font:600 11px/1.4 ui-sans-serif,system-ui,sans-serif;letter-spacing:.24em;text-transform:uppercase}
+h1{margin:0;font-size:clamp(2rem,8vw,3.25rem);font-weight:600;line-height:1.28;letter-spacing:.04em}
+.lead{max-width:26rem;margin:18px auto 0;color:var(--muted);font-size:clamp(15px,2.4vw,17px);line-height:1.9}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:30px}
+.actions a{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:1px solid rgba(255,218,228,.55);border-radius:999px;color:#2a1620;font:600 15px/1 ui-sans-serif,system-ui,sans-serif;text-decoration:none;background:linear-gradient(135deg,#f4b0c4,#efc6a0)}
+.actions a.secondary{background:transparent;color:var(--ink);border-color:var(--line)}
+.note{margin:24px 0 0;color:#9e91a8;font:12px/1.7 ui-sans-serif,system-ui,sans-serif}
+@media(max-width:480px){body{padding:16px}main{border-radius:22px}.actions{flex-direction:column}.actions a{width:100%}}
+</style>
+</head>
+<body>
+<main data-sakura-emergency="1" aria-labelledby="title">
+<div class="seal" aria-hidden="true">樱</div>
+<p class="eyebrow">Sakura Letters</p>
+<h1 id="title">信笺暂时合上了</h1>
+<p class="lead">自动回滚没有成功，主站先切到备用入口。<br>你本机的存档不会丢失，稍后再来就好。</p>
+<div class="actions">
+<a href="${EMERGENCY_URL}">打开备用站</a>
+<a class="secondary" href="${PUBLIC_URL}/">重试主站</a>
+</div>
+<p class="note">备用站可能不是最新版本；主站修复后会自动恢复。</p>
+</main>
+</body>
+</html>
+EOF
+  if chmod 644 "$tmp" 2>/dev/null && mv -f "$tmp" "$page" 2>/dev/null; then
+    log "EMERGENCY FALLBACK | reason=${reason} | ${EMERGENCY_URL}"
+    alert_once "emergency-${CUR:0:7}" "樱时信笺·部署告警" \
+      "v${VER:-?}（${CUR:0:7}）自动回滚失败，已切到静态兜底页：${EMERGENCY_URL}" || true
+    return 0
+  fi
+  rm -f "$tmp" 2>/dev/null || true
+  log "!! 紧急兜底页写入失败：${page}"
   return 1
 }
 
@@ -1179,13 +1250,28 @@ rm -f "$STATE_DIR/alert-fetch"
 PREV=$(git rev-parse HEAD)
 CUR=$(git rev-parse origin/main)
 
+# 失败提交就是当前 HEAD 时，先别做自愈同步：
+# 自动回滚可能在 git reset 之前就失败，HEAD 仍指向坏提交；此时同步会把刚写好的
+# 静态兜底页覆盖回坏站点。没有新提交就直接退出；有新提交则跳过自愈，直接尝试部署。
+SKIP_SELF_HEAL=0
+if [ "$(cat "$FAILED_SHA" 2>/dev/null)" = "$(git rev-parse HEAD 2>/dev/null)" ]; then
+  if [ "$(git rev-parse HEAD 2>/dev/null)" = "$CUR" ]; then
+    log "HEAD 是已标记失败提交 ${CUR:0:7}，跳过自愈同步，保留线上兜底页"
+    exit 0
+  fi
+  log "HEAD 是已标记失败提交，跳过自愈同步，直接尝试新提交 ${CUR:0:7}"
+  SKIP_SELF_HEAL=1
+fi
+
 # 自愈与有没有新提交无关，放在最前面（否则「失败过的提交不再重试」会提前退出，走不到补齐那一步）。
 # 顺序：先同步站点（目录可能是空的），再补齐，最后才单独看账号开关。
 # 平时三项都只是几次文件读取，不会写任何东西
-phase self-heal "检查站点版本并补齐"
-ensure_deployed
-ensure_complete
-ensure_account_flag
+if [ "$SKIP_SELF_HEAL" = "0" ]; then
+  phase self-heal "检查站点版本并补齐"
+  ensure_deployed
+  ensure_complete
+  ensure_account_flag
+fi
 
 if [ "$PREV" = "$CUR" ]; then      # 无新提交：做一次运行巡检再退出
   runtime_check
@@ -1252,7 +1338,11 @@ else
   # 仍不一致则留下标记，之后每次运行都会重试（见 ensure_complete），直到补齐为止
   if ! site_in_sync; then
     sync_all
-    site_in_sync || { touch "$INCOMPLETE"; log "!! 回滚后站点文件仍与仓库不一致，需要人工检查：${WEB}"; }
+    if ! site_in_sync; then
+      touch "$INCOMPLETE"
+      log "!! 回滚后站点文件仍与仓库不一致，需要人工检查：${WEB}"
+      serve_emergency_page "health-sync" || true
+    fi
   fi
   echo "$CUR" > "$FAILED_SHA"
   log "已回滚到 ${PREV:0:7}；提交 ${CUR:0:7} 不再自动重试，等新提交"

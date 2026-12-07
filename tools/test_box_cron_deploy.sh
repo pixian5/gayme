@@ -326,7 +326,7 @@ if [ "${ROLLBACK_ONLY:-}" = "1" ]; then
   echo "===== 自动回滚负例（ROLLBACK_ONLY=1）====="
   rollback_result() {
     local name="$1" want_exit="$2" want_result="$3" bad="$4" prev="$5" want_web="$6"
-    local ec result failed head web status
+    local ec result failed head web status fallback want_fallback
     : > "$LOG"
     run
     ec=$(cat "$W/exit")
@@ -334,14 +334,18 @@ if [ "${ROLLBACK_ONLY:-}" = "1" ]; then
     failed=$(cat "$W/state/failed.sha" 2>/dev/null || echo none)
     head=$($R rev-parse HEAD)
     web=$(webver)
+    fallback=$(grep -q 'data-sakura-emergency' "$W/web/index.html" 2>/dev/null && echo yes || echo no)
+    want_fallback=yes
+    [ "$name" = "newonly" ] && want_fallback=no
     status=OK
     [ "$ec" = "$want_exit" ] || status=FAIL
     [ "$result" = "$want_result" ] || status=FAIL
     [ "$failed" = "$bad" ] || status=FAIL
     [ "$head" = "$prev" ] || status=FAIL
     [ "$web" = "$want_web" ] || status=FAIL
-    printf 'ROLLBACK_RESULT|%s|exit=%s|result=%s|failed=%s|head=%s|prev=%s|bad=%s|web=%s|status=%s\n' \
-      "$name" "$ec" "$result" "$failed" "$head" "$prev" "$bad" "$web" "$status"
+    [ "$fallback" = "$want_fallback" ] || status=FAIL
+    printf 'ROLLBACK_RESULT|%s|exit=%s|result=%s|failed=%s|head=%s|prev=%s|bad=%s|web=%s|fallback=%s|status=%s\n' \
+      "$name" "$ec" "$result" "$failed" "$head" "$prev" "$bad" "$web" "$fallback" "$status"
     [ "$status" = "OK" ] || fail=1
   }
 
@@ -841,6 +845,8 @@ run; check "退出码" "$(cat "$W/exit")" "1"
 has "日志：selfcheck 超时" "DEPLOY TIMEOUT: selfcheck" "$LOG"
 has "日志：超时也自动回滚" "AUTO ROLLBACK START | from 3.4.63 to 3.4.62" "$LOG"
 has "日志：回滚复检仍超时" "AUTO ROLLBACK FAIL | timeout" "$LOG"
+has "日志：超时失败后写紧急兜底页" "EMERGENCY FALLBACK | reason=timeout" "$LOG"
+has "超时：index.html 是静态兜底页" 'data-sakura-emergency="1"' "$W/web/index.html"
 has "日志：TIMEOUT 汇总" "DEPLOY SUMMARY | version 3.4.63 | selfcheck TIMEOUT | elapsed [0-9][0-9]*s | result FAIL" "$LOG"
 TIMEOUT_SNAPSHOT=$(ls -1t "$DEPLOY_FAIL_DIR"/deploy-fail-*.log | head -1)
 check "TIMEOUT 现场文件存在" "$([ -f "$TIMEOUT_SNAPSHOT" ] && echo yes)" "yes"
@@ -862,10 +868,15 @@ check "告警后紧跟 LASTFAIL" "$(grep -A1 'ALERT: 连续失败 [0-9][0-9]* �
 touch "$FAKE/api_ok"
 
 echo "情形 21：部署后 TTFB 人为劣化——SUMMARY 标记 PROBE 并 WARN"
+OLD_REPO_VERSION=$($R show HEAD:VERSION)
 echo "3.5.31" > VERSION
 commit_and_push "C16 TTFB 劣化"
 C16=$($G rev-parse HEAD)
 rm -f "$FAKE/ttfb_slow"
+# 部署前自愈只比 VERSION；让站点与部署克隆的旧提交一致，并清掉 incomplete，
+# 避免自愈同步在 before 取样前打开 ttfb_slow。
+echo "$OLD_REPO_VERSION" > "$W/web/VERSION"
+rm -f "$W/state/incomplete"
 touch "$FAKE/degrade_ttfb"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：PROBE 前后中位与样本" "PROBE: before 100.0ms (100.0/100.0/100.0) / after 300.0ms (300.0/300.0/300.0) / delta +200.0%" "$LOG"
@@ -874,10 +885,13 @@ has "日志：TTFB 劣化告警" "WARN: TTFB 劣化" "$LOG"
 rm -f "$FAKE/degrade_ttfb" "$FAKE/ttfb_slow"
 
 echo "情形 22：部署后 TTFB 人为 +900ms——绝对门槛触发 WARN: TTFB 过高"
+OLD_REPO_VERSION=$($R show HEAD:VERSION)
 echo "3.5.32" > VERSION
 commit_and_push "C17 TTFB 过高"
 C17=$($G rev-parse HEAD)
 rm -f "$FAKE/ttfb_high" "$FAKE/ttfb_slow"
+echo "$OLD_REPO_VERSION" > "$W/web/VERSION"
+rm -f "$W/state/incomplete"
 touch "$FAKE/degrade_ttfb_high"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：PROBE 过高中位" "PROBE: before 100.0ms (100.0/100.0/100.0) / after 1000.0ms (1000.0/1000.0/1000.0) / delta +900.0%" "$LOG"
@@ -893,7 +907,14 @@ run; check "退出码" "$(cat "$W/exit")" "1"
 has "日志：selfcheck 主 JS 失败" "SELFCHECK FAIL at main-js" "$LOG"
 has "日志：自动回滚启动" "AUTO ROLLBACK START | from 3.5.33 to 3.5.32" "$LOG"
 has "日志：自动回滚复检失败" "AUTO ROLLBACK FAIL | main-js" "$LOG"
+has "日志：失败后写紧急兜底页" "EMERGENCY FALLBACK | reason=main-js" "$LOG"
+has "始终 404：index.html 是静态兜底页" 'data-sakura-emergency="1"' "$W/web/index.html"
+has "兜底页含备用站入口" "打开备用站" "$W/web/index.html"
 has "日志：selfcheck FAIL 汇总" "DEPLOY SUMMARY | version 3.5.33 | selfcheck FAIL .*result FAIL" "$LOG"
+# 同一失败提交不再重试时，兜底页必须留在线上，不能被自愈同步覆盖。
+: > "$LOG"
+run; check "失败提交不再重试的退出码" "$(cat "$W/exit")" "0"
+has "兜底页仍在 index.html" 'data-sakura-emergency="1"' "$W/web/index.html"
 rm -f "$FAKE/main_js_404"
 
 echo "情形 24：主 JS 仅坏在新版本——selfcheck 触发自动回滚并恢复上一版本"

@@ -1,0 +1,4 @@
+ROLLBACK CASE 1/3 OK | newonly | result=ROLLED_BACK exit=0 failed=0f3490e head=afd657c web=3.5.32 fallback=no
+ROLLBACK CASE 2/3 OK | always | result=FAIL exit=1 failed=b89ccb4 head=afd657c web=3.5.32 fallback=yes
+ROLLBACK CASE 3/3 OK | timeout | result=FAIL exit=1 failed=b9f3d6b head=edfa8de web=3.4.62 fallback=yes
+ROLLBACK TEST 3/3 OK

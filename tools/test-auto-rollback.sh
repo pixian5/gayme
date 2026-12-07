@@ -32,8 +32,8 @@ field() {
 }
 
 check_case() {
-  local idx="$1" name="$2" want_exit="$3" want_result="$4" want_web="$5"
-  local got_exit got_result got_failed got_head got_prev got_bad got_web got_status
+  local idx="$1" name="$2" want_exit="$3" want_result="$4" want_web="$5" want_fallback="$6"
+  local got_exit got_result got_failed got_head got_prev got_bad got_web got_status got_fallback
   local reasons=""
   line=$(awk -F'|' -v n="$name" '$2 == n { print; exit }' "$TMP/cases")
   if [ -z "$line" ]; then
@@ -47,6 +47,7 @@ check_case() {
   got_prev=$(field prev)
   got_bad=$(field bad)
   got_web=$(field web)
+  got_fallback=$(field fallback)
   got_status=$(field status)
 
   [ "$got_exit" = "$want_exit" ] || reasons="$reasons; exit=$got_exit(want $want_exit)"
@@ -54,6 +55,7 @@ check_case() {
   [ "$got_failed" = "$got_bad" ] || reasons="$reasons; failed=$got_failed(want bad=$got_bad)"
   [ "$got_head" = "$got_prev" ] || reasons="$reasons; head=$got_head(want prev=$got_prev)"
   [ "$got_web" = "$want_web" ] || reasons="$reasons; web=$got_web(want $want_web)"
+  [ "$got_fallback" = "$want_fallback" ] || reasons="$reasons; fallback=$got_fallback(want $want_fallback)"
   [ "$got_status" = "OK" ] || reasons="$reasons; fixture_status=$got_status"
   if ! printf '%s\n' "$got_bad" | grep -Eq '^[0-9a-f]{40}$'; then
     reasons="$reasons; bad=$got_bad(不是 40 位提交号)"
@@ -63,14 +65,14 @@ check_case() {
     echo "ROLLBACK CASE $idx/$total FAIL | $name | $reasons"
     return 1
   fi
-  echo "ROLLBACK CASE $idx/$total OK | $name | result=$got_result exit=$got_exit failed=${got_failed:0:7} head=${got_head:0:7} web=$got_web"
+  echo "ROLLBACK CASE $idx/$total OK | $name | result=$got_result exit=$got_exit failed=${got_failed:0:7} head=${got_head:0:7} web=$got_web fallback=$got_fallback"
   return 0
 }
 
 # 顺序按用户可读的三条负例排列；快跑模式内部按版本历史执行。
-check_case 1 newonly 0 ROLLED_BACK "3.5.32" && ok=$((ok + 1))
-check_case 2 always 1 FAIL "3.5.32" && ok=$((ok + 1))
-check_case 3 timeout 1 FAIL "3.4.62" && ok=$((ok + 1))
+check_case 1 newonly 0 ROLLED_BACK "3.5.32" no && ok=$((ok + 1))
+check_case 2 always 1 FAIL "3.5.32" yes && ok=$((ok + 1))
+check_case 3 timeout 1 FAIL "3.4.62" yes && ok=$((ok + 1))
 
 if [ "$fixture_ec" != "0" ]; then
   echo "ROLLBACK TEST $ok/$total FAIL | fixture exit=$fixture_ec"

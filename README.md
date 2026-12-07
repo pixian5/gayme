@@ -3,7 +3,8 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.58**（内部技术测试版；跨标签缓存失效补全：其它标签写设置/图鉴/旗标等云端记录键或清空本机时，本标签也失效 payload/指纹缓存，只失效、不标脏，下一次上传不会丢设置；专项 9/9 PASS，`npm test` 91/91、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1；构建指纹 `3.5.58-9f601cdf`；03:00 CST 已部署 InstaBox，线上专项 9/9 PASS）
+- 当前版本：**v3.5.59**（内部技术测试版；部署兜底页：自动回滚也失败时切到自包含静态页，提供 GitHub Pages 完整镜像与重试主站入口，不再把坏 bundle 留在线上；只改部署脚本，无玩法改动；`test-auto-rollback` 3/3、部署流程测试全部通过、`npm test` 91/91、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.59-49b5dfd7`）
+- 上一版本 v3.5.58（跨标签缓存失效补全：其它标签写设置/图鉴/旗标等云端记录键或清空本机时，本标签也失效 payload/指纹缓存，只失效、不标脏；专项 9/9 PASS，03:00 CST 已部署 InstaBox）
 - 上一版本 v3.5.52（内部技术测试版；跨标签补传文案收尾：接收标签等锁重读发现已同步时，把残留「待上传」改为「另一标签已上传到云端」；21:12 CST 已部署，真实主站弱网 2/2 PASS）
 - 上一版本 v3.5.51（内部技术测试版；跨标签自动补传：接收标签在源标签 5 秒防抖窗口后自动接手，源标签在防抖内关闭也能补传；仍尊重自动同步开关；19:59 CST 已部署，线上真实临时账号两次 PASS，弱网 2/2 PASS）
 - 上一版本 v3.5.50（内部技术测试版；跨标签上传锁：Web Locks 账号级互斥 + localStorage 租约锁降级；两个标签同时上传 `PUT=1 / maxActive=1 / skipped=1`；19:15 CST 已部署，线上真实临时账号两路径各 1/1）
@@ -182,6 +183,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.59 部署兜底页（2026-12-08 04:15 CST 完成）**：自动回滚在 `git reset` 失败、回滚后同步仍不一致、回滚后 selfcheck 仍失败三条线都以 `FAIL` 收尾，坏站点可能继续留在线。v3.5.59 新增 `serve_emergency_page()`：向线上 `index.html` 写一个约 3 KB 的自包含静态页，不引用主站 JS/CSS/接口，提供 GitHub Pages 完整镜像与「重试主站」两个入口；只改 `index.html`、不改 `VERSION`，`failed.sha` 继续挡住同一坏提交。另加自愈保护：`FAILED_SHA == HEAD` 时跳过自愈同步；没有新提交就直接退出保留兜底页，有新提交则跳过自愈直接尝试部署，避免把兜底页覆盖回坏提交。`test-auto-rollback` **3/3**（`newonly fallback=no`、`always/timeout fallback=yes`）；部署流程测试**全部通过**（含 timeout、主 JS 始终 404、健康回滚后仍不完整三条兜底断言）；`npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.59`、指纹 `3.5.59-49b5dfd7`。详见 [部署兜底页](docs/20261208-0415-部署兜底-v3.5.59-Doubao.md)、[当前开发进度](docs/20261208-0415-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0415-下一步待实现-Doubao.md)。
 
 **v3.5.58 跨标签缓存失效（2026-12-08 02:58 CST 完成）**：v3.5.57 只在同一标签监听 `sakura:local-changed`；A 标签改设置、图鉴、旗标或 `Saves.clearAll()` 时，B 标签仍可能拿旧 payload 上传。v3.5.58 新增 `Saves.isCloudRecordKey()`（按 `GAME_STORAGE_KEYS` 精确判定），账号模块的 `storage` 监听识别其它标签写入/删除云端记录键后立即 `invalidateLocalCache()`；非存档键只失效、不进入 dirty 重算，避免改设置被误标成待上传存档。专项 **9/9 PASS**：A 改 `textSpeed=43` 后 B `invalidations 0→1`、`dirtyGen 0→0`，B 重传 `payloadMiss 1→2`、云端 rev3 `textSpeed=43`；A 清空后 B `invalidations 1→6`。回归 `npm test` 91/91、`test:syntax` 1/1、`test:account` 36/36、`test:account:e2e` 1/1、`test:cloud` 7/7、`test:cloud:large` 1/1。版本 `3.5.58`、指纹 `3.5.58-9f601cdf`；03:00 CST 已部署，线上同脚本 9/9 PASS。详见 [跨标签缓存失效](docs/20261208-0258-跨标签缓存失效-v3.5.58-Doubao.md)、[失效口径](docs/20261208-0305-跨标签缓存失效口径-v3.5.58-Doubao.md)、[当前开发进度](docs/20261208-0258-当前开发进度-Doubao.md)、[下一步待实现](docs/20261208-0258-下一步待实现-Doubao.md)、[专项证据](qa-results/cache-cross-tab-invalidate-20261208/README.md)。
 
@@ -1082,7 +1085,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.49，2026-12-07 18:34 CST 线上验收）**：`MULTI TAB | 本地 1/1 + 线上 1/1 | dirty=true | dirtyGen+ | 待同步 | cloud restore dirty=false | npm 91/91`。账号模块新增 `storage` 监听；另一标签写 `gayme_cloud_dirty=1` 后，本标签补 `dirty=true`、`dirtyGen` 前进、提示「本机存档已变化，待上传到云端」，面板已挂载时立即重绘；接收标签不重复排自动上传，避免两个标签并发 PUT。本地 e2e 同一浏览器上下文第二标签验证；18:34 CST 线上真实临时账号重跑：A 导入 `dirty=true`/`dirtyGen=2`，B `dirty=true`/`dirtyGen=1`/面板「待同步」，第二设备恢复 `dirty=false`，注销 200、旧会话 `user=null`、控制台错误 0，账号已清理。版本 `3.5.49`、指纹 `3.5.49-1ec98087`；下一步：跨标签上传锁、导入标签提前关闭时的自动补传。详见 [多标签待同步](docs/20261207-1821-多标签待同步-v3.5.49-Doubao.md)、[当前开发进度](docs/20261207-1821-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1821-下一步待实现-Doubao.md)、[证据](qa-results/local-import-dirty-20261207/README.md)。
+**当前状态（v3.5.59，2026-12-08 04:15 CST）**：兜底页、`test-auto-rollback` 3/3、部署流程测试全绿；下一步部署 v3.5.59，在盒子确认脚本自更新到含 `serve_emergency_page`，线上 `/VERSION=3.5.59`、health 正常；可选补 `git reset` 失败负例。详见 [下一步待实现](docs/20261208-0415-下一步待实现-Doubao.md)。
+
+**上一状态（v3.5.49，2026-12-07 18:34 CST 线上验收）**：`MULTI TAB | 本地 1/1 + 线上 1/1 | dirty=true | dirtyGen+ | 待同步 | cloud restore dirty=false | npm 91/91`。账号模块新增 `storage` 监听；另一标签写 `gayme_cloud_dirty=1` 后，本标签补 `dirty=true`、`dirtyGen` 前进、提示「本机存档已变化，待上传到云端」，面板已挂载时立即重绘；接收标签不重复排自动上传，避免两个标签并发 PUT。本地 e2e 同一浏览器上下文第二标签验证；18:34 CST 线上真实临时账号重跑：A 导入 `dirty=true`/`dirtyGen=2`，B `dirty=true`/`dirtyGen=1`/面板「待同步」，第二设备恢复 `dirty=false`，注销 200、旧会话 `user=null`、控制台错误 0，账号已清理。版本 `3.5.49`、指纹 `3.5.49-1ec98087`；下一步：跨标签上传锁、导入标签提前关闭时的自动补传。详见 [多标签待同步](docs/20261207-1821-多标签待同步-v3.5.49-Doubao.md)、[当前开发进度](docs/20261207-1821-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1821-下一步待实现-Doubao.md)、[证据](qa-results/local-import-dirty-20261207/README.md)。
 
 **上一状态（v3.5.48，2026-12-07 18:06 CST）**：`IMPORT DIRTY | 1/1 | dirty=true | gayme_cloud_dirty=1 | dirtyGen+ | 待同步 | cloud restore dirty=false | npm 91/91`。`Saves.importData()` 成功后补发 `sakura:saved`（`detail.imported=true`），账号监听标脏并排定自动同步；账号面板已挂载时主动重绘并提示「备份已导入，待上传到云端」；云端恢复继续用 `state.suppressSync` 跳过标脏、成功后清 dirty。e2e 用真实 `#cfg-import-file` 导入修改过槽位的备份，断言面板「待同步」与 `gayme_cloud_dirty=1`，并反向断言第二设备云恢复 `dirty=false`。版本 `3.5.48`、指纹 `3.5.48-57e33fde`；本地同代码 1/1；已推送 `a69620e` 并部署（18:12 CST，`/VERSION=3.5.48`、`/api/health` 正常），线上真实账号导入待验（v3.5.49 线上验收已覆盖同一导入标脏路径）。下一步：线上临时账号导入标脏、自动同步开启时是否自动上传、多标签导入补标脏。详见 [修本地导入标脏](docs/20261207-1806-修本地导入标脏-v3.5.48-Doubao.md)、[当前开发进度](docs/20261207-1806-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1806-下一步待实现-Doubao.md)、[证据](qa-results/local-import-dirty-20261207/README.md)。
 
