@@ -65,6 +65,8 @@ jobs:
         run: npm run test:account:e2e
       - name: 云存档数据安全浏览器用例
         run: npm run test:cloud
+      - name: 云存档 9 槽全量
+        run: npm run test:cloud:slots
 
   engine:
     name: 游戏本体浏览器回归（Chromium 内核）

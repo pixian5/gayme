@@ -1,0 +1,21 @@
+
+> sakura-letters@3.5.40 test:cloud:slots
+> node tests/browser/cloud-nine-slots.e2e.mjs
+
+TAP version 13
+# NINE_SLOTS_RESULT {"slots":9,"cloudRevisionFirstUpload":1,"cloudRevisionAfterSingleSlotUpdate":2,"loadedSlots":9,"updatedSlot":5,"pageErrors":0}
+# Subtest: 9 槽全量：写入、上传、跨设备恢复、逐槽读回、单槽更新
+ok 1 - 9 槽全量：写入、上传、跨设备恢复、逐槽读回、单槽更新
+  ---
+  duration_ms: 11819.558296
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15111.465178

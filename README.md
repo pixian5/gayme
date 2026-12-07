@@ -71,6 +71,7 @@ npm run test:e2e:firefox    # 同上换 Firefox 内核（首次需 npx playwrigh
 npm run test:account        # 账号 API 集成测试（36 项，临时 SQLite；含老库迁移、覆盖保护、历史版本、哈希不阻塞、地址取法、文件权限、孤儿审计清扫）
 npm run test:account:e2e    # 账号 UI 浏览器 e2e（注册/上传/换设备恢复）
 npm run test:cloud          # 云存档数据安全浏览器 e2e（7 项：空存档不覆盖云端、换账号不串号、历史版本、自动同步…）
+npm run test:cloud:slots    # 云存档 9 槽全量（9 槽写入/上传/跨设备恢复/逐槽读回/单槽更新不影响其余 8 槽）
 bash tools/test_box_cron_deploy.sh   # 盒子部署脚本的离线流程测试（25 个情形 0–24；不碰线上文件；需要 git / rsync / python3）
 bash tools/test-auto-rollback.sh      # 自动回滚三负例回归（result / exit code / failed.sha；输出 ROLLBACK TEST n/3）
 bash tools/test_cooldown_guard.sh      # 部署冷却守卫三例（409 跳过 / 正常部署 / 超时失败；输出 COOLDOWN GUARD 行）
@@ -174,6 +175,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.40 云存档 9 槽测试（2026-12-07 09:10 CST）**：`NINE SLOTS | slots 9 | upload rev1 | restore 9/9 | load 9/9 | single-slot rev2 | pageErrors 0`。新增 `npm run test:cloud:slots`，用真实 Node 账号服务 + 临时 SQLite + Chromium：本机写入 9 槽并上传 rev1，第二浏览器上下文恢复 9/9，逐槽 `loadFromSlot` 9/9 回到各自节点；只改第 5 槽后上传 rev2，其余 8 槽不变，原设备取回 rev2 同样只更新第 5 槽。存档/读档面板均渲染 9 行。`npm test` 87/87、`test:syntax` 1/1；CI 已加入 9 槽步骤。产品源码未改，版本仍 `3.5.40`。详见 [9 槽云存档测试](docs/20261207-0910-9槽云存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0910-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0910-下一步待实现-Doubao.md)、[证据](qa-results/cloud-nine-slots-20261207/README.md)。
 
 **v3.5.40 云存档测试（2026-12-07 08:58 CST）**：`CLOUD SAVE | test:cloud 7/7 | account 36/36 | health 200/3.5.40/db ok | unauth 401 | account flag on | no production data`。`npm run test:cloud` 用真实 Node 账号服务 + 临时 SQLite + Chromium，7 项全部通过（耗时 163,429 ms）：新设备只勾自动同步不清空云端、共用设备换账号不串档、清空本地不覆盖云端、退出登录可清本机、历史版本可恢复、限流有提示、默认上传间隔 60 秒。`npm run test:account` 36/36，覆盖云存档 rev1/409 冲突/force rev2/空覆盖与进度回退保护/注销清档/限流分账号。线上只读：`/api/health` 200/3.5.40/database ok、`/api/saves` 未登录 401、首页账号开关已打开；本轮未创建线上账号或写线上云存档。产品源码未改，版本仍 `3.5.40`。详见 [云存档测试](docs/20261207-0858-云存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0858-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0858-下一步待实现-Doubao.md)、[证据](qa-results/cloud-save-20261207/README.md)。
 
@@ -1017,7 +1020,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.40，2026-12-07 08:58 CST）**：`CLOUD SAVE | test:cloud 7/7 | account 36/36 | health 200/3.5.40/db ok | unauth 401 | account flag on`。云存档 7 项浏览器回归与账号 API 36 项全部通过；测试用临时 SQLite，未写线上账号库。下一步补线上临时账号“注册→上传→第二设备恢复→注销”闭环，以及超大存档、弱网、并发冲突与 9 槽全量覆盖。详见 [云存档测试](docs/20261207-0858-云存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0858-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0858-下一步待实现-Doubao.md)、[证据](qa-results/cloud-save-20261207/README.md)。
+**当前状态（v3.5.40，2026-12-07 09:10 CST）**：`NINE SLOTS | slots 9 | upload rev1 | restore 9/9 | load 9/9 | single-slot rev2 | pageErrors 0`。9 槽云存档闭环已跑通；测试用临时 SQLite，未写线上账号库。下一步补线上临时账号 9 槽闭环、9 槽多历史版本/删除空槽/超大存档/弱网/并发冲突。详见 [9 槽云存档测试](docs/20261207-0910-9槽云存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0910-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0910-下一步待实现-Doubao.md)、[证据](qa-results/cloud-nine-slots-20261207/README.md)。
+
+**上一状态（v3.5.40，2026-12-07 08:58 CST）**：`CLOUD SAVE | test:cloud 7/7 | account 36/36 | health 200/3.5.40/db ok | unauth 401 | account flag on`。云存档 7 项浏览器回归与账号 API 36 项全部通过；测试用临时 SQLite，未写线上账号库。下一步补线上临时账号“注册→上传→第二设备恢复→注销”闭环，以及超大存档、弱网、并发冲突与 9 槽全量覆盖。详见 [云存档测试](docs/20261207-0858-云存档测试-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0858-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0858-下一步待实现-Doubao.md)、[证据](qa-results/cloud-save-20261207/README.md)。
 
 **上一状态（v3.5.40，2026-12-07 08:47 CST）**：`FALLBACK RUN | verify 5/5 | version 3.5.40 | sw controller refresh2 | save/load pass | true_unbroken 11 | pageerror 0`。线上备用站已从只做冒烟提升到普通分支 + 槽位 0 存读档实跑；三线 GOOD 仍是夹具预置。下一步补自然三线同档 → 真结局 → 后日谈、普通分支另外两个文案、备用站 `true_end`/`afterword`/完整整局与 9 槽存读档。详见 [备用站实跑](docs/20261207-0847-备用站实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0847-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0847-下一步待实现-Doubao.md)、[证据](qa-results/fallback-run-20261207/README.md)。
 
