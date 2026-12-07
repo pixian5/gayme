@@ -37,7 +37,15 @@ v3.5.53 用固定 `UPLOAD_LOCK_SETTLE_MS=50` 等 localStorage 跨渲染进程传
 | `final-local-400/` | 400ms | 1 | 同上 | 2/2 | PASS |
 | `final-local-1000/` | 1000ms | 1 | 同上 | 2/2 | PASS |
 
-v3.5.54 为本地同代码服务（`server/index.mjs` + 临时 SQLite + Chromium 1169），不是线上部署证据；线上验收见 `../account-e2e-stability-20261207/online/` 与后续 v3.5.54 记录。
+### 线上 v3.5.54
+
+| 目录 | 注入窗口 | PUT | B 结果 | `revA/revB` | 判定 |
+|---|---|---|---|---|---|
+| `online-160/` | 160ms | 1 | 本机存档已是最新 | 2/2 | PASS |
+| `online-400/` | 400ms | 1 | 同上 | 2/2 | PASS |
+| `online-1000/` | 1000ms | 1 | 同上 | 2/2 | PASS |
+
+真实主站 `https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech`、`/VERSION=3.5.54`、真实临时账号；每轮 `maxActive=1`、`conflict=false`、`dirtyA=dirtyB=false`、账号已注销、errors=[]。
 
 ## 运行
 

@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-07T15:00:06.566Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "version": "3.5.54",
+  "injectMs": 1000,
+  "username": "inj_lock_655590965",
+  "revision1": 1,
+  "beforeB": {
+    "busy": false,
+    "dirty": true,
+    "autoSync": false,
+    "autoPaused": false,
+    "uploadDisabled": false,
+    "message": ""
+  },
+  "staleMetaBefore": {
+    "revision": 1,
+    "fingerprint": "381051fb"
+  },
+  "puts": 1,
+  "maxActive": 1,
+  "msgA": "已上传到云端",
+  "msgB": "本机存档已是最新，无需重复上传",
+  "revA": 2,
+  "revB": 2,
+  "dirtyA": false,
+  "dirtyB": false,
+  "conflict": false,
+  "expectedPuts": 1,
+  "ok": true,
+  "errors": [],
+  "accountDeleted": true,
+  "deleteStatus": 200
+}
