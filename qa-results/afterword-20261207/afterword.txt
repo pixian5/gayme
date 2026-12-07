@@ -1,0 +1,101 @@
+SEED {"before":false,"changed":true,"now":true,"loopCount":0}
+TITLE afterword visible
+NODE afterword_entry 
+NODE afterword_three 
+NODE afterword_postcard 
+SOLVE afterword_postcard
+NODE afterword_stamp 
+NODE afterword_4 
+NODE afterword_signature choices=["写下「下次见」","写下「照顾好自己」","留一行空白"]
+CHOICE 写下「下次见」
+NODE afterword_signature_meet 
+NODE afterword_reply_arrival 
+NODE afterword_senior_window 
+NODE afterword_senior_flashback 
+NODE afterword_senior_letter 
+NODE afterword_reply 
+LETTER sent afterword_reply
+NODE afterword_reply_meet 
+NODE afterword_timeline 
+SOLVE afterword_timeline
+NODE afterword_autumn 
+NODE afterword_mailbox 
+NODE afterword_mailbox_reply 
+LETTER sent afterword_mailbox_reply
+NODE afterword_mailbox_stay 
+NODE afterword_mailbox_rules choices=["每一封回信都写上名字和日期。","先问对方需要什么，再给建议。","允许只留下空白，不催任何人回答。"]
+CHOICE 先问对方需要什么，再给建议。
+NODE afterword_mailbox_rule_ask 
+NODE afterword_mailbox_triage 
+SOLVE afterword_mailbox_triage
+NODE afterword_wall 
+SOLVE afterword_wall
+NODE afterword_wall_reflection 
+NODE afterword_proofread 
+SOLVE afterword_proofread
+NODE afterword_proofread_clean 
+NODE afterword_ending 
+{
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "seeded": {
+    "before": false,
+    "changed": true,
+    "now": true,
+    "loopCount": 0
+  },
+  "ending": {
+    "node": "afterword_ending",
+    "id": "afterword",
+    "type": "AFTERWORD",
+    "title": "樱海以后",
+    "visible": true,
+    "text": "AFTERWORD 樱海以后 信寄出以后，三个人各自继续往前走。 返回标题 结局图鉴 ✦ 后日谈结束 · 故事交还给今天 ✦"
+  },
+  "nodeSteps": 26,
+  "trail": [
+    "afterword_entry",
+    "afterword_three",
+    "afterword_postcard",
+    "afterword_stamp",
+    "afterword_4",
+    "afterword_signature",
+    "afterword_signature_meet",
+    "afterword_reply_arrival",
+    "afterword_senior_window",
+    "afterword_senior_flashback",
+    "afterword_senior_letter",
+    "afterword_reply",
+    "afterword_reply_meet",
+    "afterword_timeline",
+    "afterword_autumn",
+    "afterword_mailbox",
+    "afterword_mailbox_reply",
+    "afterword_mailbox_stay",
+    "afterword_mailbox_rules",
+    "afterword_mailbox_rule_ask",
+    "afterword_mailbox_triage",
+    "afterword_wall",
+    "afterword_wall_reflection",
+    "afterword_proofread",
+    "afterword_proofread_clean",
+    "afterword_ending"
+  ],
+  "errors": [],
+  "bad": [],
+  "solved": [
+    "afterword_postcard",
+    "afterword_timeline",
+    "afterword_mailbox_triage",
+    "afterword_wall",
+    "afterword_proofread"
+  ],
+  "screenshots": [
+    "afterword-title.png",
+    "afterword-postcard.png",
+    "afterword-timeline.png",
+    "afterword-triage.png",
+    "afterword-wall.png",
+    "afterword-proofread.png",
+    "afterword-end.png"
+  ]
+}

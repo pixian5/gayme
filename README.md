@@ -175,6 +175,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.40 后日谈实跑（2026-12-07 08:10 CST）**：`AFTERWORD | id afterword | title 樱海以后 | nodes 26 | games 5/5 | pageerror 0 | http>=400 0`。在线上主站预置 `true_end` 解锁后，从标题“樱海后日谈”入口实际走到 `afterword_ending`；明信片、时间线、回信分拣、留言墙、校刊校对 5 个玩法全部完成交互，2 封自由信实际填写并“寄出”，结局页可见“后日谈结束 · 故事交还给今天”。**`true_end` 是存档夹具预置，不是本轮自然真结局通关**；不能据此宣称真结局/后日谈的自然解锁路径已覆盖。产品源码未改，版本仍 `3.5.40`；回归 `npm test` 87/87、`test:syntax` 1/1。详见 [后日谈实跑](docs/20261207-0810-后日谈实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0810-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0810-下一步待实现-Doubao.md)、[证据](qa-results/afterword-20261207/README.md)。
+
 **v3.5.40 真结局实跑（2026-12-07 08:00 CST）**：`TRUE END | id true_end | title 樱 花 信 · 破 环 | nodes 15 | pageerror 0 | http>=400 0`。在线上主站用同一 profile 预置 `shiyu_good`、`xiazhi_good`、`sunian_good` 与 `祭信`/`未寄信`/`樱花信`，刷新后标题页出现“★ 真结局 ★”；真实点击进入 `true_end_entry`，在 `true_choice` 选中隐藏合成项，在 `true_break_4` 填写自由信并“寄出”，走完 15 个节点到 `true_break_ending`，结局 id 为 `true_end`、类型 `TRUE ENDING`。**这是测试夹具预置前置条件，不是从零自然三线通关**；不能据此宣称三个 GOOD 可自然同档，也不能把 `true_unbroken` 混作真结局。产品源码未改，版本仍 `3.5.40`；回归 `npm test` 87/87、`test:syntax` 1/1。详见 [真结局实跑](docs/20261207-0800-真结局实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0800-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0800-下一步待实现-Doubao.md)、[证据](qa-results/true-end-20261207/README.md)。
 
 **v3.5.40 整局试玩（2026-12-07 07:19 CST）**：`FULL PLAY | local 5/5 PASS | main lazy PASS | main careful PASS | endings shiyu_good/sunian_good | console errors 0`。本地五画像 `lazy/careful/explore/fast/loop` 全部到结局，快通自动收尾 32 次、学姐线入口已进入；主站 `lazy` 299 步 / 49.1s、`careful` 338 步 / 166.3s 均到 `shiyu_good`，其中 `careful` 实际完成 45 个玩法、兜底 40 个，控制台错误 0。修复了 `playtest.e2e.mjs` 在 `newGame()` 异步加载完成前开快进、导致 `skipMode` 被重置的测试竞态，并新增 `PLAY_BASE_URL` 支持主站/fallback 单画像整局。`npm test` 87/87、`test:syntax` 1/1；只改测试脚本，产品版本仍 `3.5.40`。详见 [五画像整局与主站通关](docs/20261207-0719-五画像整局与主站通关-Doubao.md)、[当前开发进度](docs/20261207-0719-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0719-下一步待实现-Doubao.md)、[证据](qa-results/full-play-20261207/README.md)。
@@ -1007,7 +1009,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.40，2026-12-07 08:00 CST）**：`TRUE END | id true_end | nodes 15 | pageerror 0`。主站已从标题“★ 真结局 ★”入口实际走到 `true_break_ending`，但前置三线 GOOD 与合成材料是测试夹具预置。下一步补“自然三线同档”、`true_unbroken` 普通分支、后日谈、本地/fallback 真结局，并评估把真结局夹具收敛为可重复测试。详见 [真结局实跑](docs/20261207-0800-真结局实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0800-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0800-下一步待实现-Doubao.md)、[证据](qa-results/true-end-20261207/README.md)。
+**当前状态（v3.5.40，2026-12-07 08:10 CST）**：`AFTERWORD | id afterword | nodes 26 | games 5/5 | pageerror 0`。主站已从“樱海后日谈”入口实际走到结局页，但 `true_end` 是夹具预置。下一步补自然三线同档 → 真结局 → 后日谈、`true_unbroken` 普通分支、后日谈其余选项/retry 分支、本地/fallback 后日谈。详见 [后日谈实跑](docs/20261207-0810-后日谈实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0810-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0810-下一步待实现-Doubao.md)、[证据](qa-results/afterword-20261207/README.md)。
+
+**上一状态（v3.5.40，2026-12-07 08:00 CST）**：`TRUE END | id true_end | nodes 15 | pageerror 0`。主站已从标题“★ 真结局 ★”入口实际走到 `true_break_ending`，但前置三线 GOOD 与合成材料是测试夹具预置。下一步补“自然三线同档”、`true_unbroken` 普通分支、后日谈、本地/fallback 真结局，并评估把真结局夹具收敛为可重复测试。详见 [真结局实跑](docs/20261207-0800-真结局实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0800-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0800-下一步待实现-Doubao.md)、[证据](qa-results/true-end-20261207/README.md)。
 
 **上一状态（v3.5.40，2026-12-07 07:19 CST）**：`FULL PLAY | local 5/5 PASS | main lazy PASS | main careful PASS | endings shiyu_good/sunian_good | console errors 0`。本地五画像全部到结局；主站 `lazy` 与 `careful` 均到 `shiyu_good`，`careful` 实际完成 45 个玩法。下一步补主站 `explore/loop/fast`、`true_end`/后日谈、fallback 整局与存档、真实 409 的 SW 302。详见 [五画像整局与主站通关](docs/20261207-0719-五画像整局与主站通关-Doubao.md)、[当前开发进度](docs/20261207-0719-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0719-下一步待实现-Doubao.md)、[证据](qa-results/full-play-20261207/README.md)。
 
