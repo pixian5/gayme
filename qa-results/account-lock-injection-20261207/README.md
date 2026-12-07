@@ -37,7 +37,7 @@ v3.5.53 用固定 `UPLOAD_LOCK_SETTLE_MS=50` 等 localStorage 跨渲染进程传
 | `final-local-400/` | 400ms | 1 | 同上 | 2/2 | PASS |
 | `final-local-1000/` | 1000ms | 1 | 同上 | 2/2 | PASS |
 
-### 线上 v3.5.54
+### 线上 v3.5.54 / v3.5.55
 
 | 目录 | 注入窗口 | PUT | B 结果 | `revA/revB` | 判定 |
 |---|---|---|---|---|---|
@@ -45,14 +45,14 @@ v3.5.53 用固定 `UPLOAD_LOCK_SETTLE_MS=50` 等 localStorage 跨渲染进程传
 | `online-400/` | 400ms | 1 | 同上 | 2/2 | PASS |
 | `online-1000/` | 1000ms | 1 | 同上 | 2/2 | PASS |
 
-真实主站 `https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech`、`/VERSION=3.5.54`、真实临时账号；每轮 `maxActive=1`、`conflict=false`、`dirtyA=dirtyB=false`、账号已注销、errors=[]。
+真实主站 `https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech`；v3.5.54 跑 160/400/1000ms，v3.5.55 复跑 160/400ms（`online-v355-160/`、`online-v355-400/`），均 PASS；每轮 `maxActive=1`、`conflict=false`、`dirtyA=dirtyB=false`、账号已注销、errors=[]。
 
 ## 运行
 
 ```bash
 INJECT_MS=160 EXPECT_PUTS=1 \
 GAYME_ONLINE_BASE=http://127.0.0.1:19401 \
-GAYME_ONLINE_VERSION=3.5.54 \
+GAYME_ONLINE_VERSION=3.5.55 \
 GAYME_INJECT_OUT=/tmp/inj-160 \
 CHROME_PATH=/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome \
 node qa-results/account-lock-injection-20261207/run.mjs

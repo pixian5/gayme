@@ -12,7 +12,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
 const BASE = process.env.GAYME_ONLINE_BASE || "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech";
-const EXPECTED_VERSION = process.env.GAYME_ONLINE_VERSION || "3.5.54";
+const EXPECTED_VERSION = process.env.GAYME_ONLINE_VERSION || "3.5.55";
 const INJECT_MS = Number(process.env.INJECT_MS || 0);
 const OUT = process.env.GAYME_INJECT_OUT || "/home/user/gayme-v3470/qa-results/account-lock-injection-20261207/out";
 const username = "inj_lock_" + Date.now().toString().slice(-9);
