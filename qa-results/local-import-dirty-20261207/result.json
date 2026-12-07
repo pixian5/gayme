@@ -9,13 +9,15 @@
     "viewport": "390x844"
   },
   "deployment": {
-    "checkedAt": "2026-12-07T18:24:35+08:00",
+    "checkedAt": "2026-12-07T18:34:37+08:00",
     "version": "3.5.49",
     "healthOk": true,
     "database": "ok",
     "accountModuleServed": true,
     "accountStorageListener": true,
-    "note": "v3.5.49 已于 18:24 CST 自动部署；线上 /js/account.js 含 storage 监听与多标签提示文案；线上真实临时账号多标签流程未跑，功能证据为本地同代码 e2e"
+    "note": "v3.5.49 于 18:24 CST 自动部署；18:34 CST 线上真实临时账号多标签 1/1 通过（A dirtyGen=2、B dirtyGen=1/待同步、第二设备恢复 dirty=false、注销后 user=null、控制台错误 0），账号已清理",
+    "onlineMultitab": "PASS",
+    "onlineMultitabEvidence": "online-result.json"
   },
   "cases": {
     "localImportMarksDirty": true,
