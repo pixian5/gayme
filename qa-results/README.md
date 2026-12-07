@@ -2,7 +2,7 @@
 
 - 整理时间：2026-12-07 12:55 CST（此前 12:33 v3.5.42 多进程原子修复；12:55 追加 v3.5.43 提示上移证据）
 - 范围：`qa-results/` 下 41 个目录、251 个顶层文件、595 个文件（含本索引）；`account-message-move-20261207/` 新增 5 个文件，`cloud-weaknet-20261207/` 已按 v3.5.43 复跑覆盖
-- 当前版本：`3.5.43`；本地构建指纹 `3.5.43-37879adb`，账号面板提示已移到云存档按钮下方，390×844 首屏可见；主站/备用站部署待本轮推送后复核；`test:account` 36/36、`test:cloud` 7/7、`test:cloud:multiprocess` PASS、`test:account:e2e` 1/1、`npm test` 87/87
+- 当前版本：`3.5.43`；构建指纹 `3.5.43-37879adb`，账号面板提示已移到云存档按钮下方，390×844 首屏可见；主站 12:54 CST 自动部署，`/VERSION=3.5.43`、`/api/health version=3.5.43/database=ok`；备用站 `8a166ef`，`verify-fallback 5/5`；`test:account` 36/36、`test:cloud` 7/7、`test:cloud:multiprocess` PASS、`test:account:e2e` 1/1、`npm test` 87/87
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
