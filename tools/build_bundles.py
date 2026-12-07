@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""首屏构建（v3.4.96）：critical CSS 内联 + 1 个 main bundle + 异步 style.css，全部 minify。
+"""首屏构建（v3.5.64）：critical CSS 内联 + 1 个 main bundle + 异步 style.css + title 预加载。
 
 为什么要拆 chunk：
 - v3.4.84 把 app 合成 607KB 源/169KB gzip 的单响应体，平台边缘单响应体只有
@@ -8,6 +8,8 @@
   避免一个长响应体把整页拖住。
 - v3.4.96：为压到 3 个请求（HTML + main bundle + 异步 style.css），vendor 与 app
   合并为单个 main.bundle.js；核心字体移出首屏，首次交互/idle 后再加载。
+- v3.5.64：title.bundle 仍在 boot 后动态执行，但用 preload 提前与 main/CSS 并行下载；
+  首屏网络请求变为 4 个，标题页可交互不再等 main 执行后才开始传 16KB。
 - minify 用 esbuild（devDependency）；brotli 体积用 Python brotli 计算并写进 manifest。
   jsDelivr 会对 .js 自动协商 br；InstaBox 回滚时仍走 nginx gzip。
 
@@ -291,14 +293,14 @@ def main():
 
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     html = replace_block(html, "css", async_css)
-    html = replace_block(
-        html,
-        "preload",
-        "\n".join(
-            f'<link rel="preload" href="{u}" as="script" crossorigin="anonymous" fetchpriority="high">'
-            for u in [main_url]
-        ),
-    )
+    # v3.5.64：标题包提前预下载。它仍由 main 在 boot 后动态插入执行，preload 只负责
+    # 把 16KB 网络传输与 main/CSS 并行，不改变执行时机；crossorigin 必须与动态脚本的
+    # crossOrigin="anonymous" 一致，否则浏览器会把同一 URL 当成两种请求重复下载。
+    preloads = [
+        f'<link rel="preload" href="{main_url}" as="script" crossorigin="anonymous" fetchpriority="high">',
+        f'<link rel="preload" href="{title_url}" as="script" crossorigin="anonymous">',
+    ]
+    html = replace_block(html, "preload", "\n".join(preloads))
     html = replace_block(
         html,
         "scripts",
@@ -321,9 +323,9 @@ def main():
     manifest = {
         "version": VERSION,
         "maxParallel": MAX_PARALLEL,
-        "firstScreenRequests": 3,  # HTML + main bundle + 异步 style.css；剧本/字体非首屏
+        "firstScreenRequests": 4,  # HTML + main bundle + 异步 style.css + 预加载 title bundle
         "assetBase": ASSET_BASE or None,
-        "note": "HTML + 1 个 main bundle + 异步 style.css；title/post/engine 在首屏脚本边界后由 boot-title 异步加载；剧本 story 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
+        "note": "HTML + 1 个 main bundle + 异步 style.css；title 由 preload 提前下载、仍在 boot 后执行；post/engine 在首屏脚本边界后异步加载；剧本 story 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
         "bundles": {
             "app": [{
                 "file": MAIN_CHUNK,
@@ -379,7 +381,7 @@ def main():
 
     print(
         f"构建完成 v{VERSION}：{MAIN_CHUNK} br={br}；"
-        + f"首屏关键请求 3（HTML + main + style.css）；title br={title_br}、post br={post_br}、engine br={engine_br} 首屏后加载；maxParallel={MAX_PARALLEL}")
+        + f"首屏关键请求 4（HTML + main + style.css + 预加载 title）；title br={title_br}、post br={post_br}、engine br={engine_br} 首屏后执行；maxParallel={MAX_PARALLEL}")
     print(f"assetBase={ASSET_BASE or '(relative)'}")
 
 

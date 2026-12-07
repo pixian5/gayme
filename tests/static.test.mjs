@@ -107,6 +107,28 @@ test("版本和静态资源一致", () => {
   }
 });
 
+test("标题包预加载，且不保留 jsDelivr 死预连接", () => {
+  // v3.5.64：title.bundle 仍由 main 在 boot 后动态执行，但网络传输提前到 preload，
+  // 与 main/CSS 并行；crossorigin 必须与动态脚本一致，否则会重复下载。
+  const block = html.split("<!-- build:preload:start -->")[1]?.split("<!-- build:preload:end -->")[0] || "";
+  const v = version.replaceAll(".", "\\.");
+  assert.match(
+    block,
+    new RegExp(`<link rel="preload" href="js/title\\.bundle\\.js\\?v=${v}(?:-[0-9a-f]{8})?" as="script" crossorigin="anonymous">`),
+    "缺少 title.bundle.js 的匹配 preload",
+  );
+  assert.match(block, /js\/main\.bundle\.js\?v=/, "main preload 不应被 title preload 替换");
+  assert.ok(
+    block.indexOf("main.bundle.js") < block.indexOf("title.bundle.js"),
+    "main preload 必须排在 title preload 前面",
+  );
+  assert.doesNotMatch(
+    html,
+    /rel="(?:preconnect|dns-prefetch)"[^>]*cdn\.jsdelivr\.net/,
+    "当前构建不请求 jsDelivr，不应保留死预连接",
+  );
+});
+
 test("Service Worker 预缓存与页面版本化资源一一对应", () => {
   // 页面用 ?v= 做缓存击穿，SW 预缓存也必须用完全相同的地址；
   // 否则 install 阶段会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。

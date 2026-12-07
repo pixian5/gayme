@@ -186,9 +186,9 @@ test("SRI + CSP：17 条玩法路由全部可懒加载", async () => {
 
     const gates = await page.evaluate(() => {
       const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "";
-      // 只校验 HTML 里静态声明的主包；story/post 是运行时按需注入（data-sakura-*），
+      // 只校验 HTML 里静态声明的主包；story/post/title 是运行时按需注入（data-sakura-*），
       // 不应算进“静态外链唯一”。动态 chunk 由后面的懒加载断言单独覆盖。
-      const isRuntimeChunk = (el) => ["sakuraStory", "sakuraPost", "sakuraRoute", "accountUi"]
+      const isRuntimeChunk = (el) => ["sakuraStory", "sakuraPost", "sakuraRoute", "sakuraTitle", "sakuraEngine", "accountUi"]
         .some((key) => el.dataset[key] !== undefined);
       const external = [...document.querySelectorAll('script[src], link[rel="preload"][as="script"]')]
         .filter((el) => !isRuntimeChunk(el))
