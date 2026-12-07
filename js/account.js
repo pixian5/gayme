@@ -53,6 +53,10 @@
   const REQUEST_TIMEOUT = 15000;
   const UPLOAD_TIMEOUT = 30000;
   const DEBOUNCE_MS = 5000;                    // 存档变化后等多久上传
+  // v3.5.51：接收标签自动补传。源标签自己会在 5s 后上传；如果它在防抖期内被关闭，
+  // 接收标签要接手。延迟 8s 是给源标签的 5s 防抖 + keepalive 上传留出收尾时间，
+  // 避免源标签已经发出 PUT、接收标签又抢着发第二个。
+  const AUTO_CATCHUP_DELAY_MS = 8000;
   const KEEPALIVE_MAX_BYTES = 60 * 1024;       // 带 keepalive 的请求体上限（浏览器约定约 64KB，留余量）
   // v3.4.55 可调参数（测试可经 AccountUI._tune 覆盖）
   const tune = { minUploadIntervalMs: 60000, uploadTimeoutMs: UPLOAD_TIMEOUT };
@@ -91,6 +95,7 @@
     autoError: null,            // 最近一次自动同步失败 { code, text, at }
     dirty: false,               // 本机存档有未上传的变化
     dirtyGen: 0,                // 变化代数：每次存档写入加一，上传成功时据此判断期间有没有新变化
+    catchUpPending: false,      // v3.5.51：本标签是否在替另一个标签补传
     uploadInFlight: false,
     // v3.5.46：超时且核对失败的上传。只记哈希，不保留整包，避免 6 MiB payload 长期占内存。
     // 恢复网络后重试前先拉云端元信息比对：哈希一致说明服务端其实已经写入，直接按成功收尾。
@@ -313,6 +318,7 @@
   }
   function clearDirty() {
     state.dirty = false;
+    state.catchUpPending = false;
     try { localStorage.removeItem(DIRTY_KEY); } catch (_) {}
   }
 
@@ -1259,6 +1265,8 @@
      allowEmpty / allowShrink 是玩家在数据保护提示里明确确认后才带的放行标记。 */
   async function doUpload(force = false, { allowEmpty = false, allowShrink = false } = {}) {
     if (!state.me) return;
+    // 手动上传优先：取消可能还在排队的“替另一标签补传”。
+    state.catchUpPending = false;
     // v3.4.55：本机存档属于另一个账号且玩家还没选择时，手动上传也不能绕过——
     // 必须先在「上传到当前账号 / 留在本机」里明确选一个
     if (state.ownerMismatch) {
@@ -1602,11 +1610,15 @@
   }
 
   /* 存档变化后安排一次上传：DEBOUNCE_MS 内没有新变化就传。
-     delayMs 指定等待时间（限流重试、间隔顺延时用）。 */
+     delayMs 指定等待时间（限流重试、间隔顺延时用）。
+     v3.5.51：接收标签的补传要等 AUTO_CATCHUP_DELAY_MS，不能按普通 5s 防抖抢跑。 */
   function scheduleAutoUpload(delayMs = null) {
     const blocker = autoSyncBlocker();
     if (blocker === "off" || blocker === "owner" || blocker === "paused") return;
     clearTimeout(state.autoTimer);
+    const wait = delayMs != null
+      ? delayMs
+      : (state.catchUpPending ? AUTO_CATCHUP_DELAY_MS : DEBOUNCE_MS);
     state.autoTimer = setTimeout(() => {
       state.autoTimer = null;
       const now = autoSyncBlocker();
@@ -1616,7 +1628,7 @@
       const remain = tune.minUploadIntervalMs - (Date.now() - state.lastUploadAt);
       if (remain > 0) { scheduleAutoUpload(remain); return; }
       autoUpload();
-    }, delayMs != null ? delayMs : DEBOUNCE_MS);
+    }, wait);
   }
 
   function handleAutoFailure(e) {
@@ -1651,7 +1663,13 @@
     if (autoSyncBlocker()) return;
     // v3.4.55：没有变化就不上传。原先每次排定都会整包上传，修订号与限流额度被白白消耗。
     // v3.5.47：有待核对上传时即使 dirty 已被刷新流程清掉，也要先把云端状态确认完。
-    if (!state.dirty && !state.uploadUncertain) return;
+    if (!state.dirty && !state.uploadUncertain) {
+      state.catchUpPending = false;
+      return;
+    }
+    // v3.5.51：这次上传是不是替另一个标签补传；成功后给玩家一个明确提示。
+    const catchUp = state.catchUpPending;
+    state.catchUpPending = false;
     // v3.5.46：上一次上传超时且核对失败，先看云端是否其实已经写入；一致就不再重复 PUT。
     if (state.uploadUncertain) {
       const pending = await resolveUncertainUpload();
@@ -1703,6 +1721,9 @@
         });
         afterUpload(data.save, gen);
         state.lastUploadAt = startedAt;
+        if (catchUp) {
+          state.message = { type: "ok", text: "已自动补传另一标签的存档" };
+        }
         // 上传期间又有新变化：接着安排下一次（会遵守最小间隔）
         if (state.dirty) scheduleAutoUpload();
       } catch (e) {
@@ -1917,8 +1938,8 @@
      另一个标签导入本地备份或普通存档后，会先写存档键，再由账号模块写 DIRTY_KEY。
      Saves 的 storage 监听会先重载存档聚合对象；这里再补上账号层的「待同步」状态，
      避免玩家必须切回原标签或刷新才能看到本机已变化。
-     不在这里 scheduleAutoUpload()：导入标签已经排过一次；每个标签都排会制造并发 PUT，
-     一个成功、另一个 409，反而把自动同步暂停。收到事件的标签只负责显示与代数失效。 */
+     v3.5.51：接收标签也排一次补传。源标签会在 5s 防抖后自己传；若它在防抖内被关闭，
+     就由本标签在 8s 后接手。两标签同时排定由 v3.5.50 上传锁串行化，后拿锁的会跳过。 */
   window.addEventListener("storage", (event) => {
     if (!ACCOUNT_ENABLED || !state.me) return;
     const isDirtyKey = event.key === DIRTY_KEY;
@@ -1933,12 +1954,22 @@
       // 另一个标签确实写了本机存档：标脏，并让本标签正在上传的任务失效。
       state.dirty = true;
       state.dirtyGen += 1;
+      state.catchUpPending = true;
       state.message = { type: "ok", text: "本机存档已变化，待上传到云端" };
     } else {
       // DIRTY_KEY 被清掉或账号元信息变化：用本机指纹重算，不能盲目信 localStorage，
       // 因为另一个标签可能刚上传完，而本标签的旧上传任务还没收尾。
       state.dirty = hasUnsyncedLocal();
+      if (!state.dirty) {
+        state.catchUpPending = false;
+        // 另一个标签已经把这份内容传上去了，别让面板一直停在「待上传」。
+        if (isDirtyKey && state.message && String(state.message.text || "").includes("待上传")) {
+          state.message = { type: "ok", text: "另一标签已上传到云端" };
+        }
+      }
     }
+    // 本标签是接收方时也排一次；自动同步关闭、归属冲突或已暂停时 schedule 会自行返回。
+    if (state.dirty) scheduleAutoUpload();
     if (state.root && state.root.isConnected) render();
   });
 

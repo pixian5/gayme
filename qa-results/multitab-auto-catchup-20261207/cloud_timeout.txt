@@ -1,0 +1,25 @@
+
+> sakura-letters@3.5.51 test:cloud:timeout
+> node tests/browser/cloud-timeout.e2e.mjs
+
+TAP version 13
+CASE timeout-commit elapsed=1255ms rev=2 localSlots=1 conflict=false msgY=497-534/844
+CASE timeout-unconfirmed elapsed=1272ms rev=2 localSlots=1 msgY=524-561/844
+CASE timeout-retry rev=3 localSlots=1 putStatuses=200,200 errors=0
+CASE timeout-long-offline resolve rev=4 put=1 localSlots=1
+CASE timeout-long-offline-stale conflict=true rev=5 put=1
+# Subtest: 上传超时：响应丢失可核对，未达服务端可重试
+ok 1 - 上传超时：响应丢失可核对，未达服务端可重试
+  ---
+  duration_ms: 47599.753912
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 50733.4584

@@ -340,6 +340,67 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
     assert.equal(await page2.evaluate(() => Boolean(window.AccountUI?.state?.dirty)), false,
       "云端恢复后不应显示待同步");
 
+    // v3.5.51：接收标签自动补传。
+    // 源标签在 5s 防抖内被关闭，第二标签收到 storage 事件后要接手上传。
+    // 用 ctx2：page2 刚恢复完云端存档且仍登录；ctx1 的 page 已按流程登出。
+    const tabC = await ctx2.newPage();
+    tabC.on("pageerror", (e) => errors.push("tabC pageerror: " + e.message));
+    tabC.on("console", (m) => {
+      if (m.type() !== "error") return;
+      if (m.text().includes("Navigated away from page")) return;
+      errors.push("tabC console: " + m.text());
+    });
+    await tabC.goto(BASE, { waitUntil: "load" });
+    await tabC.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 20000 });
+    await tabC.evaluate(() => window.__game.openOverlay("config"));
+    await tabC.waitForSelector("#cfg-account .acct-card", { timeout: 10000 });
+    await tabC.waitForFunction(() => document.querySelector("#cfg-account")?.innerText.includes("已登录"),
+      null, { timeout: 10000 });
+
+    // 两边都放开最小上传间隔，并开启自动同步；tabC 通过 storage 事件同步到偏好。
+    await page2.evaluate(() => window.AccountUI._tune({ minUploadIntervalMs: 0 }));
+    await tabC.evaluate(() => window.AccountUI._tune({ minUploadIntervalMs: 0 }));
+    await page2.evaluate(() => {
+      const box = document.querySelector("[data-acct-auto]");
+      if (!box) throw new Error("找不到自动同步开关");
+      if (!box.checked) {
+        box.checked = true;
+        box.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+    await tabC.waitForFunction(() => Boolean(window.AccountUI?.state?.autoSync), null, { timeout: 8000 });
+    const catchupRevisionBefore = await tabC.evaluate(
+      () => Number(window.AccountUI?.state?.cloud?.revision || 0));
+
+    let catchupPuts = 0;
+    await ctx2.route("**/api/saves", async (route) => {
+      if (route.request().method() !== "PUT") return route.continue();
+      catchupPuts += 1;
+      await route.continue();
+    });
+
+    // 源标签暂停自动同步，模拟它在 5s 防抖内直接关闭。
+    await page2.evaluate(() => { window.AccountUI.state.autoPaused = true; });
+    await page2.evaluate(() => {
+      const slot = Saves.getQuickSave();
+      if (!slot) throw new Error("没有快存槽，无法制造待补传");
+      slot.dialogPreview = (slot.dialogPreview || "") + " auto-catchup";
+      Saves.quickSave(slot);
+    });
+    await tabC.waitForFunction(() => Boolean(window.AccountUI?.state?.dirty), null, { timeout: 8000 });
+    await page2.close();
+    await tabC.waitForFunction((rev) => {
+      const s = window.AccountUI?.state;
+      return Boolean(s) && !s.dirty && Number(s.cloud?.revision || 0) > rev;
+    }, catchupRevisionBefore, { timeout: 30000 });
+    await ctx2.unroute("**/api/saves");
+    assert.equal(catchupPuts, 1, "源标签关闭后，第二标签应只补传一次");
+    assert.equal(await tabC.evaluate(() => localStorage.getItem("gayme_cloud_dirty")), null,
+      "自动补传后应清掉待同步键");
+    assert.match(await tabC.evaluate(() => window.AccountUI?.state?.message?.text || ""),
+      /已自动补传另一标签的存档/, "自动补传成功后应给出提示");
+    console.log(`AUTO_CATCHUP | puts=${catchupPuts} | revision=${catchupRevisionBefore + 1} | dirty=false`);
+
     await ctx1.close();
     await ctx2.close();
     assert.deepEqual(errors, [], "账号流程不应有控制台错误");
