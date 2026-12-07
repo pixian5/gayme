@@ -12,12 +12,15 @@
       "站点仍是坏版本 3.5.35",
       "HEAD 留在坏提交",
       "failed.sha 记录坏提交",
+      "AUTO ROLLBACK START | from 3.5.35 to 3.5.32",
       "AUTO ROLLBACK FAIL | git-reset",
       "EMERGENCY FALLBACK | reason=git-reset",
-      "兜底页标记与备用站入口",
+      "兜底页标记",
+      "兜底页含备用站入口",
       "同一失败提交再跑退出 0",
       "跳过自愈同步，保留线上兜底页",
-      "HEAD 未动、兜底页仍在"
+      "HEAD 未动",
+      "兜底页仍在"
     ]
   },
   "auto_rollback": "4/4 OK",
