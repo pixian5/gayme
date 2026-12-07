@@ -1,0 +1,36 @@
+{
+  "checkedAt": "2026-12-07T14:41:35.586Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech",
+  "version": "3.5.53",
+  "injectMs": 160,
+  "username": "inj_lock_654478490",
+  "revision1": 1,
+  "beforeB": {
+    "busy": false,
+    "dirty": true,
+    "autoSync": false,
+    "autoPaused": false,
+    "uploadDisabled": false,
+    "message": ""
+  },
+  "staleMetaBefore": {
+    "revision": 1,
+    "fingerprint": "35096e90"
+  },
+  "puts": 2,
+  "maxActive": 1,
+  "msgA": "已上传到云端",
+  "msgB": "云端已被其它设备更新，请选择保留哪一份",
+  "revA": 2,
+  "revB": 1,
+  "dirtyA": false,
+  "dirtyB": true,
+  "conflict": true,
+  "expectedPuts": 2,
+  "ok": true,
+  "errors": [
+    "B console: Failed to load resource: the server responded with a status of 409 ()"
+  ],
+  "accountDeleted": true,
+  "deleteStatus": 200
+}

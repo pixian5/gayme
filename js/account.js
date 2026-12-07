@@ -502,6 +502,42 @@
     return Boolean(meta && meta.fingerprint && meta.fingerprint === localFingerprint());
   }
 
+  /* v3.5.54：锁后共享锚点仍可能滞后。浏览器允许 localStorage 跨渲染进程传播
+     慢于 50ms settle 窗口（注入测试可稳定复现 80/160ms 窗口）。这时只靠
+     localMeta 会拿旧 baseRevision 再 PUT，撞 409。
+     拿锁后先拉一次云端元信息，只在「云端修订号已经超过本机锚点」时处置：
+     - 云端 sha256 与本机待传内容一致 → 其实已经同步，按成功收尾，不再 PUT；
+     - 内容不同 → 云端确实被别的设备改过，直接进入冲突选择，不能静默覆盖。
+     正常本机改动（云端与锚点同修订号）不会多做判断，只多一次 GET。 */
+  async function reconcileCloudAhead(gen) {
+    if (!state.me || !state.localMeta) return "none";
+    await refreshCloud().catch(() => null);
+    if (!state.cloud) return "none";
+    const cloudRev = Number(state.cloud.revision || 0);
+    const localRev = Number(state.localMeta.revision || 0);
+    if (!(cloudRev > localRev)) return "none";
+    const payload = buildCloudPayload();
+    // buildCloudPayload() 的 exportedAt 是本次打包时间；云端 sha256 是上传时那一刻的
+    // 序列化结果。要判断“内容是否同一份”，必须把 exportedAt 对齐到云端那份，
+    // 否则即使 records 完全相同，哈希也必然不同。
+    if (state.cloud.exportedAt) {
+      const cloudExportedAt = Date.parse(state.cloud.exportedAt);
+      if (Number.isFinite(cloudExportedAt)) payload.exportedAt = cloudExportedAt;
+    }
+    const hash = await payloadSha256(payload);
+    if (hash && state.cloud.sha256 === hash) {
+      afterUpload(state.cloud, gen);
+      return "synced";
+    }
+    state.conflict = {
+      serverRevision: cloudRev,
+      serverUpdatedAt: state.cloud.updatedAt,
+      serverBytes: state.cloud.bytes,
+    };
+    state.autoPaused = true;
+    return "conflict";
+  }
+
   /* ---------- v3.4.55 本机存档归属 ---------- */
   function currentUsername() {
     return state.me && state.me.username ? String(state.me.username).toLowerCase() : "";
@@ -1354,8 +1390,21 @@
         setMessage("本机存档已是最新，无需重复上传", "ok");
         return;
       }
-      const baseRevision = currentBaseRevision();
       const gen = state.dirtyGen;
+      const ahead = await reconcileCloudAhead(gen);
+      if (ahead === "synced") {
+        setBusy(false);
+        render();
+        setMessage("本机存档已是最新，无需重复上传", "ok");
+        return;
+      }
+      if (ahead === "conflict") {
+        setBusy(false);
+        render();
+        setMessage("云端已被其它设备更新，请选择保留哪一份");
+        return;
+      }
+      const baseRevision = currentBaseRevision();
       const payload = buildCloudPayload();
       setBusy(true); setMessage("");
       try {
@@ -1744,6 +1793,16 @@
       }
       // 先记代数再打包：打包之后发生的存档写入都不在这次上传的内容里
       const gen = state.dirtyGen;
+      const ahead = await reconcileCloudAhead(gen);
+      if (ahead === "synced") {
+        if (state.dirty) scheduleAutoUpload();
+        else settleCatchUpMessage();
+        return;
+      }
+      if (ahead === "conflict") {
+        setMessage("自动同步暂停：云端已被其它设备更新，请选择保留哪一份");
+        return;
+      }
       const payload = buildCloudPayload();
       const baseRevision = currentBaseRevision();
       const startedAt = Date.now();

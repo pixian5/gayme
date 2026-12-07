@@ -1,0 +1,34 @@
+{
+  "checkedAt": "2026-12-07T14:55:40.753Z",
+  "base": "http://127.0.0.1:19401",
+  "version": "local",
+  "injectMs": 80,
+  "username": "inj_lock_655335715",
+  "revision1": 1,
+  "beforeB": {
+    "busy": false,
+    "dirty": true,
+    "autoSync": false,
+    "autoPaused": false,
+    "uploadDisabled": false,
+    "message": ""
+  },
+  "staleMetaBefore": {
+    "revision": 1,
+    "fingerprint": "13d47670"
+  },
+  "puts": 1,
+  "maxActive": 1,
+  "msgA": "已上传到云端",
+  "msgB": "本机存档已是最新，无需重复上传",
+  "revA": 2,
+  "revB": 2,
+  "dirtyA": false,
+  "dirtyB": false,
+  "conflict": false,
+  "expectedPuts": 1,
+  "ok": true,
+  "errors": [],
+  "accountDeleted": true,
+  "deleteStatus": 200
+}
