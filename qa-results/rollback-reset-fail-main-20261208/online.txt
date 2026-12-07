@@ -1,0 +1,30 @@
+# v3.5.61 线上验收（2026-12-08 05:16:10 +08）
+BASE=https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech
+
+## /VERSION
+3.5.61
+
+http=200
+
+## /api/health
+{"ok":true,"service":"gayme-account","version":"3.5.61","time":"2026-12-07T21:16:13.406Z","database":"ok"}
+http=200
+
+## 首页
+http=200 bytes=18645
+data-sakura-emergency: 无
+gayme-version" content="3.5.61"
+
+## 关键资源
+js/main.bundle.js http=200 bytes=3749
+js/engine.bundle.js http=200 bytes=98615
+js/story.bundle.js http=200 bytes=302832
+css/style.min.css http=200 bytes=35807
+sw.js http=200 bytes=18574
+
+## 盒内
+DEPLOY SUMMARY | version 3.5.61 | selfcheck OK | result OK
+SELFCHECK 5/5 OK
+installed /root/sakura-deploy.sh sha256=9f4dd3a61ee413368193b86852f17889c83230758ed14e43c2546c9033711a3e（与仓库一致）
+failed.sha / incomplete：不存在
+EMERGENCY FALLBACK 日志：0 条

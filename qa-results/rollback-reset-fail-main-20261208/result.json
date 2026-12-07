@@ -28,5 +28,11 @@
     "cloud": "7/7",
     "cloud_large": "1/1"
   },
-  "online": "pending deploy"
+  "online": {
+    "deployed_at": "2026-12-08T05:15:21+08:00",
+    "version": "3.5.61",
+    "health": "3.5.61 / database ok",
+    "homepage": "200, bytes 18645, no data-sakura-emergency",
+    "box": "DEPLOY SUMMARY result OK, SELFCHECK 5/5; installed script sha256 matches repo; no failed.sha/incomplete; 0 EMERGENCY FALLBACK"
+  }
 }
