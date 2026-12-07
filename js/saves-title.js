@@ -25,9 +25,15 @@
     blurEffects: true, blurAuto: true,
   });
 
+  // 大存档会以 LZ1: 前缀压缩存储；标题页只读快速存档，也要先解压。
+  function decodeStored(raw) {
+    const codec = window.SavesCodec;
+    return codec && typeof codec.decode === "function" ? codec.decode(raw) : raw;
+  }
+
   function readJson(key, fallback) {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = decodeStored(localStorage.getItem(key));
       return raw ? JSON.parse(raw) : fallback;
     } catch (err) {
       return fallback;

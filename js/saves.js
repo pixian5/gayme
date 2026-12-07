@@ -334,17 +334,30 @@ function validateImportedRecords(records) {
 }
 
 const SavesHost = typeof window !== "undefined" ? window : globalThis;
+
+// 存档编解码：大 JSON（尤其 6 MiB 云端包）先压缩再写 localStorage，
+// 绕开 Chromium 单 origin 约 5 MiB 的配额；读取时透明解压，旧数据无前缀照常返回。
+function encodeStored(raw) {
+  const codec = SavesHost.SavesCodec;
+  return codec && typeof codec.encode === "function" ? codec.encode(raw) : raw;
+}
+function decodeStored(raw) {
+  const codec = SavesHost.SavesCodec;
+  return codec && typeof codec.decode === "function" ? codec.decode(raw) : raw;
+}
+
 const Saves = Object.assign(SavesHost.Saves || {}, {
   data: createDefaultSaveData(),
   endings: createDefaultEndings(),
   settings: createDefaultSettings(),
   lastStorageError: null,
+  lastImportError: null,
   cache: new Map(),
   _importing: false,
 
   _write(key, value) {
     try {
-      localStorage.setItem(key, value);
+      localStorage.setItem(key, encodeStored(value));
       try { this.cache.set(key, cloneValue(JSON.parse(value))); }
       catch (parseError) { this.cache.delete(key); }
       this.lastStorageError = null;
@@ -377,7 +390,7 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   _read(key, fallback, isValid) {
     try {
       if (this.cache.has(key)) return cloneValue(this.cache.get(key));
-      const raw = localStorage.getItem(key);
+      const raw = decodeStored(localStorage.getItem(key));
       if (!raw) return cloneValue(fallback);
       const value = JSON.parse(raw);
       if (isValid && !isValid(value)) return cloneValue(fallback);
@@ -412,7 +425,7 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     const failed = [];
     for (const key of GAME_STORAGE_KEYS) {
       try {
-        const raw = localStorage.getItem(key);
+        const raw = decodeStored(localStorage.getItem(key));
         if (raw !== null) records[key] = JSON.parse(raw);
       } catch (e) {
         failed.push(key);
@@ -434,13 +447,14 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   },
 
   importData(payload) {
+    this.lastImportError = null;
     if (!payload || typeof payload !== "object" || Array.isArray(payload)
       || !payload.records || typeof payload.records !== "object" || Array.isArray(payload.records)) return false;
     if (!Number.isInteger(payload.schemaVersion) || payload.schemaVersion < 0 || payload.schemaVersion > STORAGE_SCHEMA_VERSION) return false;
     if (!validateImportedRecords(payload.records)) return false;
     const before = new Map();
     for (const key of GAME_STORAGE_KEYS) {
-      try { before.set(key, localStorage.getItem(key)); }
+      try { before.set(key, decodeStored(localStorage.getItem(key))); }
       catch (e) { return false; }
     }
     // 导入期间禁止触发云同步广播：否则可能把半成品状态上传到云端。
@@ -461,12 +475,19 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
       } catch (e) {
         serialized = null;
       }
-      if (!GAME_STORAGE_KEYS.includes(key) || serialized === null || !this._write(key, serialized)) {
+      if (!GAME_STORAGE_KEYS.includes(key) || serialized === null) {
+        return rollback();
+      }
+      if (!this._write(key, serialized)) {
+        // 在回滚前记录失败原因：rollback 的成功写入会清空 lastStorageError，
+        // 账号模块需要在返回后区分「配额不足」与「格式损坏」。
+        this.lastImportError = { key, error: this.lastStorageError };
         return rollback();
       }
     }
     for (const key of GAME_STORAGE_KEYS) {
       if (!(key in payload.records) && !this._remove(key)) {
+        this.lastImportError = { key, error: this.lastStorageError };
         return rollback();
       }
     }
@@ -486,7 +507,7 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   _loadSaves() {
     this.data = createDefaultSaveData();
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = decodeStored(localStorage.getItem(STORAGE_KEY));
       if (raw) {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.slots)) throw new Error("存档结构无效");
@@ -599,7 +620,7 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   _loadEndings() {
     this.endings = createDefaultEndings();
     try {
-      const raw = localStorage.getItem(ENDINGS_KEY);
+      const raw = decodeStored(localStorage.getItem(ENDINGS_KEY));
       if (raw) {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.unlocked)) throw new Error("结局结构无效");
@@ -669,7 +690,7 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   _loadSettings() {
     this.settings = createDefaultSettings();
     try {
-      const raw = localStorage.getItem(SETTINGS_KEY);
+      const raw = decodeStored(localStorage.getItem(SETTINGS_KEY));
       if (raw) {
         const parsed = JSON.parse(raw);
         this.settings = normalizeSettings(parsed);

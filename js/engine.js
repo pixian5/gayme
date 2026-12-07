@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.45：云存档大包恢复落地。6 MiB 云端包在 localStorage 约 5 MiB 配额下会被 QuotaExceededError
+            拒绝；新增 fflate zlib 压缩层（ZL1: 前缀），大存档压缩后写入、读取透明解压，
+            标题页/账号进度/导出导入统一解码；恢复失败按配额与格式分别提示，且本机存档不变。
    v3.5.44：云存档上传超时单独识别。超时后拉取云端元信息并用 sha256 核对：
             服务端已写入、只是响应丢了 → 按成功收尾，不再误报失败后撞 revision 冲突；
             未写入 → 明确提示“云端状态未确认”，恢复网络可直接重试。
@@ -493,10 +496,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.44";
+  const GAME_VERSION = "3.5.45";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.45", note: "云存档大包恢复：6 MiB 包在 localStorage 约 5 MiB 配额下改走 fflate zlib 压缩存储（ZL1: 前缀），读取透明解压；标题页/账号进度/导出导入同步兼容，恢复失败按配额与格式分别提示" },
     { ver: "3.5.44", note: "云存档上传超时单独识别：超时后核对云端 sha256，服务端已写入则按成功收尾；未写入则提示云端状态未确认，恢复网络可直接重试" },
     { ver: "3.5.43", note: "账号面板的上传/恢复结果提示移到「云存档」操作按钮下方，390×844 首屏可见；提示补 role=status 与 aria-live，读屏可播报" },
     { ver: "3.5.42", note: "云存档上传改为事务内原子 CAS：重读 revision、覆盖保护、归档旧版与写入新版同一 BEGIN IMMEDIATE；多进程共享 SQLite 时后写返回 409，不再静默覆盖先写" },

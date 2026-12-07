@@ -94,7 +94,8 @@
     progress_shrink: "本机的收集进度比云端少，不能直接覆盖云端",
     saves_too_large: "存档超过云端大小上限，无法上传",
     request_too_large: "上传内容过大，无法上传",
-    invalid_saves: "存档格式异常，无法上传",
+    invalid_saves: "云端存档格式异常，无法恢复；本机存档未改变",
+    restore_quota: "本机存储空间不足，无法恢复云端存档；本机存档未改变",
     save_corrupted: "云端存档损坏，请联系管理员",
     csrf_blocked: "请求被安全策略拦截，请刷新页面重试",
     json_required: "请求格式错误",
@@ -228,12 +229,21 @@
   }
 
   // 本机进度量：只读相关的那几个键，不走完整的导出流程（导出每次要解析上百个键）
+  // 大存档会被 saves.js 以 ZL1: 前缀压缩，这里必须先解码再 JSON.parse，
+  // 否则进度量会被读成 0，触发“本机进度比云端少”的误拦。
+  function readStoredJson(key) {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const codec = window.SavesCodec;
+    const decoded = codec && typeof codec.decode === "function" ? codec.decode(raw) : raw;
+    return JSON.parse(decoded);
+  }
+
   function localProgress() {
     const records = {};
     for (const key of [SAVES_KEY, AUTOSAVE_KEY, ...COLLECT_KEYS]) {
       try {
-        const raw = localStorage.getItem(key);
-        records[key] = raw ? JSON.parse(raw) : null;
+        records[key] = readStoredJson(key);
       } catch (_) {
         records[key] = null;
       }
@@ -994,7 +1004,15 @@
       state.suppressSync = true;
       const ok = Saves.importData(data.data);
       state.suppressSync = false;
-      if (!ok) throw Object.assign(new Error("invalid"), { code: "invalid_saves" });
+      if (!ok) {
+        const importError = Saves.lastImportError && Saves.lastImportError.error;
+        const quota = importError && (
+          importError.name === "QuotaExceededError"
+          || importError.name === "NS_ERROR_DOM_QUOTA_REACHED"
+          || /quota/i.test(String(importError.message || ""))
+        );
+        throw Object.assign(new Error("invalid"), { code: quota ? "restore_quota" : "invalid_saves" });
+      }
       // 导入一成功就清「待同步」并记归属（此时本机内容 == 取回的那一份），不等后面的网络请求
       setOwner();
       clearDirty();

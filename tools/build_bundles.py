@@ -48,12 +48,16 @@ VENDOR = [
 # v3.5.13：标题页完整逻辑单独成包，首屏只留 boot-title 引导；
 # 标题模块在 first-screen-js 之后加载，避免主包解析标题壳/设置/入口动作。
 TITLE_VENDOR = [
+    "js/fflate.js",
+    "js/save-codec.js",
     "js/saves-title.js",
     "js/engine-title.js",
 ]
 # v3.4.99：首屏关键路径只留标题页/引擎本身；浮层 UI、SW 注册、小游戏与玩法说明
 # 在 first-screen-js 之后异步加载，不参与首样本解析/编译。
 POST_VENDOR = [
+    "js/fflate.js",
+    "js/save-codec.js",
     "js/saves.js",
     "js/lifecycle.js",
     "js/media-cache.js",
