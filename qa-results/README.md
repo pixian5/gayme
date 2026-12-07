@@ -1,8 +1,8 @@
 # QA 证据索引
 
-- 整理时间：2026-12-07 06:00 CST（07:19 追加整局证据，08:00 追加真结局证据，08:10 追加后日谈证据，08:20 追加普通分支证据）
-- 范围：`qa-results/` 下 28 个目录、251 个顶层文件、488 个文件（含本索引）；其中 `full-play-20261207/` 新增 14 个文件、`true-end-20261207/` 新增 8 个文件、`afterword-20261207/` 新增 12 个文件、`normal-branch-20261207/` 新增 9 个文件
-- 当前版本：`3.5.40`；主站已于 2026-12-07 06:34 恢复 `200/3.5.40`，fallback `200/3.5.40`；`verify_release` 核心 20/20，默认本地 FIRST `184.8ms > 180ms` 未过，首样本切主站后 `125.2ms` PASS；07:19 主站 `lazy/careful` 整局均通关；08:00 主站真结局夹具到 `true_end`；08:10 主站后日谈夹具到 `afterword`；08:20 主站普通分支到 `true_unbroken`
+- 整理时间：2026-12-07 06:00 CST（07:19 追加整局证据，08:00 追加真结局证据，08:10 追加后日谈证据，08:20 追加普通分支证据，08:29 追加本地构建证据）
+- 范围：`qa-results/` 下 29 个目录、251 个顶层文件、503 个文件（含本索引）；其中 `full-play-20261207/` 新增 14 个文件、`true-end-20261207/` 新增 8 个文件、`afterword-20261207/` 新增 12 个文件、`normal-branch-20261207/` 新增 9 个文件、`local-build-20261207/` 新增 15 个文件
+- 当前版本：`3.5.40`；主站已于 2026-12-07 06:34 恢复 `200/3.5.40`，fallback `200/3.5.40`；`verify_release` 核心 20/20，默认本地 FIRST `184.8ms > 180ms` 未过，首样本切主站后 `125.2ms` PASS；07:19 主站 `lazy/careful` 整局均通关；08:00 主站真结局夹具到 `true_end`；08:10 主站后日谈夹具到 `afterword`；08:20 主站普通分支到 `true_unbroken`；08:29 隔离本地构建与入库逐字节一致，本地普通分支到 `true_unbroken`
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
@@ -18,6 +18,7 @@
 | `true-end-20261207/` | v3.5.40 主站真结局：预置三线 GOOD/合成材料后从标题入口实跑 | `true_end` / `TRUE ENDING` / “樱 花 信 · 破 环”；15 节点；`pageerror=0`、HTTP ≥400 0；前置为夹具预置 | [README](true-end-20261207/README.md)、[result](true-end-20261207/result.json)、[结局截图](true-end-20261207/true-end.png) |
 | `afterword-20261207/` | v3.5.40 主站后日谈：预置 `true_end` 后从标题入口实跑 | `afterword` / `AFTERWORD` / “樱海以后”；26 节点；5/5 玩法、2 封自由信；`pageerror=0`、HTTP ≥400 0 | [README](afterword-20261207/README.md)、[result](afterword-20261207/result.json)、[结局截图](afterword-20261207/afterword-end.png) |
 | `normal-branch-20261207/` | v3.5.40 主站普通分支：只预置三线 GOOD，不合成“樱花信” | `true_unbroken` / `LOOP ENDING` / “未 破 环”；11 节点；选项仅 3 个普通项；`true_end=false`、`afterword=false`；`pageerror=0`、HTTP ≥400 0 | [README](normal-branch-20261207/README.md)、[result](normal-branch-20261207/result.json)、[结局截图](normal-branch-20261207/normal-end.png) |
+| `local-build-20261207/` | v3.5.40 隔离本地构建 + 本地普通分支 | 指纹 `3.5.40-995b69b9`；构建后 `git diff` 为空；`true_unbroken` 11 节点；87/87、1/1、7/7；`pageerror=0`、HTTP ≥400 0 | [README](local-build-20261207/README.md)、[repro](local-build-20261207/repro.txt)、[result](local-build-20261207/result.json) |
 
 ### 还没拿到的证据
 
@@ -25,7 +26,7 @@
 - **自然三线同档**：`true-end-20261207/` 的三线 GOOD 与合成材料是 `Saves` 测试夹具预置，只证明真结局分支本身；不能证明三个 GOOD 可从零自然打出并留在同一存档。
 - **自然真结局 → 后日谈**：`afterword-20261207/` 的 `true_end` 也是夹具预置，只证明后日谈入口与 26 节点链路；没有证明自然打通真结局后按钮出现、刷新后仍可进。
 - **`true_unbroken` 已跑，但只覆盖普通分支第一个文案**：`normal-branch-20261207/` 只预置三线 GOOD、未合成“樱花信”，实跑 `true_unbroken`；另外两个普通文案未单独点击。后日谈明信片另外三组、落款/规则另外选项、triage/wall/proofread 的 retry 分支均未跑。
-- **本地/fallback 后日谈**：本地构建与 fallback 镜像的后日谈均未跑；不能把主站夹具通过写成三端通过。
+- **本地构建只跑了普通分支**：`local-build-20261207/` 证明构建与入库逐字节一致、本地普通分支到 `true_unbroken`；本地后日谈/完整整局未跑，fallback 后日谈与普通分支也未跑，不能写成三端通过。
 - **主站多结局/后日谈与 fallback 整局**：本轮主站只跑 `lazy` 与 `careful` 到 `shiyu_good`；`true_end` 与 `afterword` 已由夹具跑到，但完整学姐线结局、fallback 整局、存档写入/读取与全部音频/CG 仍未单独覆盖。
 
 ## 2. 目录索引
@@ -41,6 +42,7 @@
 | `true-end-20261207/` | 真结局 | 预置三线 GOOD/合成材料，从标题入口到 `true_end`；15 节点，`pageerror=0` | CURRENT（夹具） |
 | `afterword-20261207/` | 后日谈 | 预置 `true_end`，从标题入口到 `afterword`；26 节点，5/5 玩法 | CURRENT（夹具） |
 | `normal-branch-20261207/` | 普通分支 | 只预置三线 GOOD、不合成“樱花信”，从标题入口到 `true_unbroken`；11 节点，3 个普通项，`true_end=false` | CURRENT（夹具） |
+| `local-build-20261207/` | 本地构建 | 隔离 worktree 构建与入库逐字节一致；指纹 `3.5.40-995b69b9`；本地普通分支到 `true_unbroken`；87/87、1/1、7/7 | CURRENT（夹具） |
 | `fallback-3.5.40-20261207/` | fallback 发布 | 本地冒烟、`verify 5/5`、截图 | CURRENT |
 | `fallback-page-20261206/` | 409 页面 UX（旧） | 改前平台 409 透传 vs 改后站点兜底页 | 历史；当前 fallback 已是完整游戏镜像 |
 | `fill-gap/` | 视觉序列 | 多个时间点截图 | 辅助，无 README，引用前先核对上下文 |

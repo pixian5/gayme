@@ -1,0 +1,85 @@
+SEED {"endings":[{"id":"shiyu_good","changed":true,"now":true},{"id":"xiazhi_good","changed":true,"now":true},{"id":"sunian_good","changed":true,"now":true}],"trueEnd":false,"composedSakura":false,"loopCount":0}
+TITLE trueend visible
+NODE true_end_entry 
+NODE true_2 
+NODE true_3 
+NODE true_4 
+NODE true_5 
+NODE true_choice choices=["一个敢走进别人人生的人。","一个敢写下自己的人。","一个敢回头看的人。"]
+CHOICE 一个敢走进别人人生的人。
+NODE true_6 
+NODE true_7 
+NODE true_8 
+NODE true_9 
+NODE true_ending 
+{
+  "base": "http://127.0.0.1:41837/",
+  "seeded": {
+    "endings": [
+      {
+        "id": "shiyu_good",
+        "changed": true,
+        "now": true
+      },
+      {
+        "id": "xiazhi_good",
+        "changed": true,
+        "now": true
+      },
+      {
+        "id": "sunian_good",
+        "changed": true,
+        "now": true
+      }
+    ],
+    "trueEnd": false,
+    "composedSakura": false,
+    "loopCount": 0
+  },
+  "choiceOptions": [
+    "一个敢走进别人人生的人。",
+    "一个敢写下自己的人。",
+    "一个敢回头看的人。"
+  ],
+  "hiddenSakuraOption": false,
+  "ending": {
+    "node": "true_ending",
+    "id": "true_unbroken",
+    "type": "LOOP ENDING",
+    "title": "未 破 环",
+    "visible": true,
+    "text": "LOOP ENDING 未 破 环 你替她回了一封信，也写下自己；但真正的樱花信还没有合成。 返回标题 结局图鉴 ⟲ 第 1 次循环 · 关键词与记忆将被保留"
+  },
+  "afterEndingState": {
+    "trueUnbroken": true,
+    "trueEnd": false,
+    "afterwordUnlocked": false
+  },
+  "titleButtons": {
+    "trueend": true,
+    "afterword": false,
+    "title": true
+  },
+  "nodeSteps": 11,
+  "trail": [
+    "true_end_entry",
+    "true_2",
+    "true_3",
+    "true_4",
+    "true_5",
+    "true_choice",
+    "true_6",
+    "true_7",
+    "true_8",
+    "true_9",
+    "true_ending"
+  ],
+  "errors": [],
+  "bad": [],
+  "screenshots": [
+    "normal-title.png",
+    "normal-choice.png",
+    "normal-end.png",
+    "normal-return-title.png"
+  ]
+}

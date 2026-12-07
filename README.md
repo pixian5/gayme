@@ -175,6 +175,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+**v3.5.40 本地构建验证（2026-12-07 08:29 CST）**：`LOCAL BUILD | version 3.5.40 | fingerprint 3.5.40-995b69b9 | tracked-diff 0 | normal true_unbroken 11 | pageerror 0 | http>=400 0`。用隔离 `git worktree` 从 `5c4d42e` 执行 `build_bundles.py` + `bump_version.py 3.5.40`，构建后对 HEAD 的 `git diff` 为空，产物与入库 v3.5.40 逐字节一致；本地静态服务实跑普通分支，11 节点到 `true_unbroken`（“未 破 环”），`true_choice` 仅 3 个普通项、无“樱花信”。回归 `npm test` 87/87、`test:syntax` 1/1、`test:e2e` 7/7。三线 GOOD 仍是夹具预置；产品源码未改，版本仍 `3.5.40`。详见 [本地构建验证](docs/20261207-0829-本地构建验证-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0829-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0829-下一步待实现-Doubao.md)、[证据](qa-results/local-build-20261207/README.md)。
+
 **v3.5.40 普通分支实跑（2026-12-07 08:20 CST）**：`TRUE_UNBROKEN | id true_unbroken | type LOOP ENDING | title 未 破 环 | nodes 11 | pageerror 0 | http>=400 0`。在线上主站只预置三线 GOOD（`shiyu_good`/`xiazhi_good`/`sunian_good`），不预置 `true_end`、不合成“樱花信”，从标题“★ 真结局 ★”进入 `true_end_entry`，在 `true_choice` 实际选择普通项“一个敢走进别人人生的人。”，走 `true_6 → true_7 → true_8 → true_9 → true_ending` 到 `true_unbroken`（“未 破 环”）。`true_choice` 只有 3 个普通选项、无隐藏“樱花信”；返回标题后 `true_end=false`、`afterword=false`，“樱海后日谈”未误开。三线 GOOD 仍是测试夹具预置，不是自然三线通关。产品源码未改，版本仍 `3.5.40`。详见 [普通分支实跑](docs/20261207-0820-普通分支实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0820-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0820-下一步待实现-Doubao.md)、[证据](qa-results/normal-branch-20261207/README.md)。
 
 **v3.5.40 后日谈实跑（2026-12-07 08:10 CST）**：`AFTERWORD | id afterword | title 樱海以后 | nodes 26 | games 5/5 | pageerror 0 | http>=400 0`。在线上主站预置 `true_end` 解锁后，从标题“樱海后日谈”入口实际走到 `afterword_ending`；明信片、时间线、回信分拣、留言墙、校刊校对 5 个玩法全部完成交互，2 封自由信实际填写并“寄出”，结局页可见“后日谈结束 · 故事交还给今天”。**`true_end` 是存档夹具预置，不是本轮自然真结局通关**；不能据此宣称真结局/后日谈的自然解锁路径已覆盖。产品源码未改，版本仍 `3.5.40`；回归 `npm test` 87/87、`test:syntax` 1/1。详见 [后日谈实跑](docs/20261207-0810-后日谈实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0810-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0810-下一步待实现-Doubao.md)、[证据](qa-results/afterword-20261207/README.md)。
@@ -1011,7 +1013,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.40，2026-12-07 08:20 CST）**：`TRUE_UNBROKEN | id true_unbroken | type LOOP ENDING | nodes 11 | pageerror 0`。主站已从“★ 真结局 ★”入口走普通选项到“未 破 环”；三线 GOOD 是夹具预置，且普通分支不会解锁 `true_end`/后日谈。下一步补自然三线同档 → 真结局、普通分支另外两个文案、后日谈其余选项/retry 分支、本地/fallback。详见 [普通分支实跑](docs/20261207-0820-普通分支实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0820-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0820-下一步待实现-Doubao.md)、[证据](qa-results/normal-branch-20261207/README.md)。
+**当前状态（v3.5.40，2026-12-07 08:29 CST）**：`LOCAL BUILD | fingerprint 3.5.40-995b69b9 | tracked-diff 0 | true_unbroken 11 | pageerror 0`。隔离本地构建与入库 v3.5.40 逐字节一致，普通分支在本地到“未 破 环”；三线 GOOD 仍是夹具预置。下一步补自然三线同档 → 真结局、普通分支另外两个文案、后日谈其余选项/retry、fallback。详见 [本地构建验证](docs/20261207-0829-本地构建验证-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0829-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0829-下一步待实现-Doubao.md)、[证据](qa-results/local-build-20261207/README.md)。
+
+**上一状态（v3.5.40，2026-12-07 08:20 CST）**：`TRUE_UNBROKEN | id true_unbroken | type LOOP ENDING | nodes 11 | pageerror 0`。主站已从“★ 真结局 ★”入口走普通选项到“未 破 环”；三线 GOOD 是夹具预置，且普通分支不会解锁 `true_end`/后日谈。下一步补自然三线同档 → 真结局、普通分支另外两个文案、后日谈其余选项/retry 分支、本地/fallback。详见 [普通分支实跑](docs/20261207-0820-普通分支实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0820-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0820-下一步待实现-Doubao.md)、[证据](qa-results/normal-branch-20261207/README.md)。
 
 **上一状态（v3.5.40，2026-12-07 08:10 CST）**：`AFTERWORD | id afterword | nodes 26 | games 5/5 | pageerror 0`。主站已从“樱海后日谈”入口实际走到结局页，但 `true_end` 是夹具预置。下一步补自然三线同档 → 真结局 → 后日谈、`true_unbroken` 普通分支、后日谈其余选项/retry 分支、本地/fallback 后日谈。详见 [后日谈实跑](docs/20261207-0810-后日谈实跑-v3.5.40-Doubao.md)、[当前开发进度](docs/20261207-0810-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-0810-下一步待实现-Doubao.md)、[证据](qa-results/afterword-20261207/README.md)。
 

@@ -1,0 +1,8 @@
+SRI 0/0 唯一外链，0 个标签；integrity.json=integrity.json
+SRI 没有外链 JS/CSS（同源资源不需要 SRI）
+构建完成 v3.5.40：js/main.bundle.js br=1415；首屏关键请求 3（HTML + main + style.css）；title br=2372、post br=43170、engine br=28161 首屏后加载；maxParallel=2
+assetBase=(relative)
+SRI 0/0 唯一外链，0 个标签；integrity.json=integrity.json
+SRI 没有外链 JS/CSS（同源资源不需要 SRI）
+构建指纹 3.5.40-995b69b9（35 个 js/css 文件；index.html 5 处、sw.js 18 处已同步）
+版本号已同步为 v3.5.40（index.html: 5 处 ?v=，1 处标题页，1 处 meta；sw.js 缓存 1 处、预缓存条目 18 处；engine.js 常量 1 处；package-lock.json 已同步）

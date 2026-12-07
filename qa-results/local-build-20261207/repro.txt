@@ -1,0 +1,29 @@
+commit 5c4d42e
+version 3.5.40
+build_fingerprint 3.5.40-995b69b9
+tracked_diff:
+tracked_diff_status 0
+untracked_only:
+?? node_modules
+manifest:
+version=3.5.40 firstScreenRequests=3 assetBase=null
+app js/main.bundle.js 3749 br=1415
+post js/post.bundle.js 180795 br=43170
+title js/title.bundle.js 6847 br=2372
+engine js/engine.bundle.js 94101 br=28161
+story js/story.bundle.js 302832 br=69564
+http:
+VERSION 200 7
+js/build-manifest.json 200 2724
+js/main.bundle.js 200 3749
+js/story.bundle.js 200 302832
+sw.js 200 18574
+sha256:
+2e40415f999f3470e6128915b34574fb75ef942546a8924339cb669f30d697f2  index.html
+62e2ae35f3b4319d67cad43d91db643883e41f753f5ba4341c407cd6cfd903af  js/main.bundle.js
+0679de8cd541cfd0e88a4de2da59426be512eedf4e165e83c8630a73719398f1  js/story.bundle.js
+3a2f14444153b0f13738aadf4b61c7d74bc20b441a1f9d8a15cb316eb3a9ec82  js/post.bundle.js
+12d2300a1aed6d14dde0078f9d8440385ccd361e02bbbad2e19e366aa96d0b3b  js/title.bundle.js
+b0c4565c56895314eb0fa62c254c5f92c7bab353d40df0041f7ec2f677f46e19  js/engine.bundle.js
+471d8c6659fc1a5897c1f96ef5dc72b933abcc3c3e601fed0743a76146f5fd14  css/style.min.css
+9f9056cd17ebb0906f9128cb983d8c2707f7305be984b5e36abe050d2a582cc4  js/build-manifest.json
