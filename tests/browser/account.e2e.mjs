@@ -69,7 +69,8 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
   const errors = [];
 
   try {
-    const ctx1 = await browser.newContext();
+    // v3.5.43：用 390×844 手机视口，顺带锁住“上传结果必须在首屏可见”，防止提示再沉到面板底部。
+    const ctx1 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page = await ctx1.newPage();
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
     page.on("console", (m) => {
@@ -107,6 +108,11 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
     await page.click('[data-acct-action="upload"]');
     await page.waitForFunction(() => document.querySelector("#cfg-account")?.innerText.includes("已上传到云端"),
       null, { timeout: 10000 });
+    // v3.5.43：提示紧贴云存档操作区，390×844 首屏内必须完整可见，不能要求玩家滚到底。
+    const msgBox = await page.locator("#cfg-account .acct-message").boundingBox();
+    const viewport = page.viewportSize();
+    assert.ok(msgBox && msgBox.y >= 0 && msgBox.y + msgBox.height <= viewport.height,
+      `上传提示不在首屏内：box=${JSON.stringify(msgBox)} viewport=${JSON.stringify(viewport)}`);
     const revision1 = await page.evaluate(() => window.AccountUI?.state?.cloud?.revision ?? null);
     assert.ok(revision1 === null || revision1 >= 1, "上传后应有云端修订号");
 
@@ -117,7 +123,7 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
     await page.waitForSelector('form[data-acct-form="login"]', { timeout: 8000 });
 
     // 新浏览器上下文 = 换设备：本地无存档，登录后从云端恢复。
-    const ctx2 = await browser.newContext();
+    const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
     const page2 = await ctx2.newPage();
     page2.on("pageerror", (e) => errors.push("page2 pageerror: " + e.message));
     await page2.goto(BASE, { waitUntil: "load" });

@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.42**（内部技术测试版；409 自动 302 + fallback 3.5.42；弱网 6/6 + 云存档弱网 4/4 + 空槽 11/11 + 并发 6/6；多进程云存档原子修订号已修；selfcheck 失败自动回滚）
+- 当前版本：**v3.5.43**（内部技术测试版；409 自动 302 + fallback 3.5.43；弱网 6/6 + 云存档弱网 4/4 + 空槽 11/11 + 并发 6/6；多进程云存档原子修订号已修；账号面板上传提示已移到云存档按钮下方，390×844 首屏可见；selfcheck 失败自动回滚）
 - 当前用途：仅限项目内部技术测试、稳定性验证与验收；不是对外版本，不提供公开下载或对外入口
 - 技术形态：游戏本体纯前端；首屏产物由 `tools/build_bundles.py` 生成（critical CSS 内联 + 单 main bundle + 压缩 CSS，全部 minify），
   仓库内保留构建后的 `index.html` 与包，运行时无需构建；v3.5.8 收 changelog 的 +1 listener（改为 #overlay-body 捕获委托）；v3.5.7 修 CG 图鉴 observer 主泄漏；v3.5.6 起 core 字体标题 load 后 idle 预载；v3.5.0 起 CI 首样本门（runner 220ms）与 30 分钟长稳脚本入库；v3.5.10 起线上跑 3.5.10；v3.4.99 起浮层 UI/SW/小游戏与角色元数据拆到 post、标题场景/粒子移出首屏标记、全新 profile 首样本进 verify 硬门；v3.4.98 起关于页/CG 首批双 rAF 后渲染、标题/场景音频延后到首帧后、GPU 探测移出首屏、账号模块按需加载；v3.4.97 起剧本拆为 story 懒加载，首屏 JS 走 jsDelivr 固定 commit 并全部带 sha384 SRI，完整 `style.min.css` 异步加载，HTML 与 `/api` 仍留 InstaBox；账号与云存档为**可选**的同源 Node/SQLite 服务，不启动也能离线玩
@@ -14,7 +14,7 @@
   **只在此部署与测试**）
 - 历史静态镜像（已停更，仅技术存档）：
   https://xbzsb-sakura-letters.static.hf.space/index.html
-- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页；`fallback/` 已是 v3.5.42 完整游戏镜像，不再只是冷却兜底页）
+- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页；`fallback/` 已是 v3.5.43 完整游戏镜像，不再只是冷却兜底页）
 
 ## 运行方式
 
@@ -177,6 +177,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.43 提示上移（2026-12-07 12:55 CST）**：`MESSAGE MOVE | old y=1639.78 → new y=524-561 | viewport 844 | account e2e 1/1 | weaknet 4/4 | npm 87/87`。`js/account.js` 已登录面板的 `.acct-message` 从账号卡片最底部（注销区之后）移到「云存档」四个操作按钮之后、历史版本列表之前；删除末尾重复提示节点，补 `role="status"` / `aria-live="polite"`。`tests/browser/account.e2e.mjs` 改 390×844 手机视口，对提示 `boundingBox()` 做“完整落在首屏内”断言；旧版 `80b4095` 稳定失败（`y=1639.78`、高 37），v3.5.43 通过（`y=524-561`）。弱网脚本去掉提示自动滚动，离线上传失败用例新增首屏断言，4/4 PASS，`pageErrors=0`、`consoleErrors=0`、`responseErrors=0`。回归 `npm test 87/87`、`test:syntax 1/1`、`test:account 36/36`、`test:cloud 7/7`、`test:cloud:multiprocess PASS`、`test:account:e2e 1/1`。版本 `3.5.43`，指纹 `3.5.43-37879adb`。详见 [提示上移](docs/20261207-1255-提示上移到云存档操作区-v3.5.43-Doubao.md)、[当前开发进度](docs/20261207-1255-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1255-下一步待实现-Doubao.md)、[证据](qa-results/account-message-move-20261207/README.md)。
 
 **v3.5.42 修并发（2026-12-07 12:33 CST）**：`CONCURRENCY FIX | atomic CAS | old 200/200 → new 1×200 + 1×409 | account 36/36 | cloud 7/7 | concurrent 6/6 | npm 87/87`。根因：`saveByUser()` 在 `replaceSave()` 的 `BEGIN IMMEDIATE` 之前，单 Node 进程靠事件循环串行才安全；两个进程共享 SQLite 时会同时读 revN、都写 revN+1。改为 `server/db.mjs` 的 `replaceSaveAtomic()`：在同一个 `BEGIN IMMEDIATE` 内重读当前行、比对 `baseRevision`、重跑 `empty_overwrite`/`progress_shrink` 覆盖保护、归档真正的旧版、写入 `currentRevision+1`、裁剪历史。`force` 只豁免修订号冲突，不豁免两道覆盖保护。新增 `tests/server/cloud-multiprocess.test.mjs`：第三个 SQLite 连接先锁写事务，让两个 Node 进程的请求同时卡在 `BEGIN IMMEDIATE`；旧版 `259184f` 实测 `200/200` 丢更新，新版 `1×200 + 1×409`、最终 rev2、历史仅 rev1、409 方 rev2 重试 rev3；Node 22/24 均 PASS。该测试已接入 `npm run test:cloud:multiprocess` 与 CI。回归 `test:account 36/36`、`test:cloud 7/7`、`test:account:e2e 1/1`、单进程并发验收 6/6、`npm test 87/87`、`test:syntax 1/1`。版本 `3.5.42`，指纹 `3.5.42-02cdc074`；提交 `53e2199`（修复）、`8879d2b`（补指纹），12:30/12:33 自动部署，线上 `/VERSION=3.5.42`、`/api/health` 返回 `version=3.5.42`、`database=ok`；备用站 `55921c3`/`7bb7914`，`verify-fallback 5/5`。详见 [修并发](docs/20261207-1233-修并发原子修订号-v3.5.42-Doubao.md)、[当前开发进度](docs/20261207-1233-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1233-下一步待实现-Doubao.md)、[证据](qa-results/cloud-multiprocess-20261207/README.md)。
 
@@ -1036,7 +1038,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.41，2026-12-07 11:09 CST）**：`CONCURRENCY | cases 6/6 | api 1×200 + 5×409 | read 20/20 | ui 1 win 1 conflict | force rev5 | auto rev6 | pageErrors 0`。并发链路在单 Node 进程 + 临时 SQLite 下通过；下一步先拍板是否改事务内 revision 比对以支持多进程，再补双 force、9 槽/6 MiB 与弱网并发。详见 [并发验收](docs/20261207-1109-并发验收-v3.5.41-Doubao.md)、[当前开发进度](docs/20261207-1109-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1109-下一步待实现-Doubao.md)、[证据](qa-results/cloud-concurrent-20261207/README.md)。
+**当前状态（v3.5.43，2026-12-07 12:55 CST）**：`MESSAGE MOVE | old y=1639.78 → new y=524-561 | viewport 844 | account e2e 1/1 | weaknet 4/4`。已登录账号面板的上传/恢复提示已紧贴云存档操作按钮，390×844 首屏无需滚动；登录/注册/找回码页提示仍在表单底部，是否统一上移待拍板。下一步补真机/微信内置浏览器复测、线上正式账号离线上传失败闭环，并继续拍板“全手动槽删光但自动进度仍在时上传清空云端手动槽”的旧语义。详见 [提示上移](docs/20261207-1255-提示上移到云存档操作区-v3.5.43-Doubao.md)、[当前开发进度](docs/20261207-1255-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1255-下一步待实现-Doubao.md)、[证据](qa-results/account-message-move-20261207/README.md)。
+
+**上一状态（v3.5.41，2026-12-07 11:09 CST）**：`CONCURRENCY | cases 6/6 | api 1×200 + 5×409 | read 20/20 | ui 1 win 1 conflict | force rev5 | auto rev6 | pageErrors 0`。并发链路在单 Node 进程 + 临时 SQLite 下通过；下一步先拍板是否改事务内 revision 比对以支持多进程，再补双 force、9 槽/6 MiB 与弱网并发。详见 [并发验收](docs/20261207-1109-并发验收-v3.5.41-Doubao.md)、[当前开发进度](docs/20261207-1109-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1109-下一步待实现-Doubao.md)、[证据](qa-results/cloud-concurrent-20261207/README.md)。
 
 **上一状态（v3.5.41，2026-12-07 10:54 CST）**：`EMPTY SLOT | cases 11/11 | holes 4/9 rev1 | restore 4/9 | delete rev2 3/9 | all-empty rev3 0/9 | pageErrors 0`。9 槽空槽链路已跑通；测试用临时 SQLite，未写线上账号库。下一步先拍板“全手动槽删光但自动进度仍在时是否允许清空云端手动槽”，再补无自动进度的空覆盖 UI、损坏导入、9 槽弱网与并发删除。详见 [空槽验收](docs/20261207-1054-空槽验收-v3.5.41-Doubao.md)、[当前开发进度](docs/20261207-1054-当前开发进度-Doubao.md)、[下一步待实现](docs/20261207-1054-下一步待实现-Doubao.md)、[证据](qa-results/cloud-empty-slot-20261207/README.md)。
 

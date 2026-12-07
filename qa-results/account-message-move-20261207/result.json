@@ -1,0 +1,10 @@
+{
+  "version": "3.5.43",
+  "viewport": "390x844",
+  "oldCommit": "80b4095",
+  "oldMessageRect": { "y": 1639.78125, "height": 37, "inFirstScreen": false },
+  "newMessageRect": { "top": 524, "bottom": 561, "viewportHeight": 844, "inFirstScreen": true },
+  "accountE2E": { "passed": 1, "total": 1 },
+  "weaknet": { "passed": 4, "total": 4, "pageErrors": 0, "consoleErrors": 0, "responseErrors": 0 },
+  "ok": true
+}

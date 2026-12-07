@@ -107,12 +107,30 @@ async function clickUpload() {
 }
 
 async function shotWithMessage(name) {
+  // v3.5.43：不再 scrollIntoView；提示必须自己出现在 390×844 首屏里，截图才可信。
   const msg = page.locator("#cfg-account .acct-message");
   if (await msg.count()) {
-    await msg.scrollIntoViewIfNeeded().catch(() => {});
+    await msg.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
     await page.waitForTimeout(200);
   }
   await page.screenshot({ path: join(OUT, name), animations: "disabled" });
+}
+
+async function messageViewport() {
+  const msg = page.locator("#cfg-account .acct-message");
+  if (!(await msg.count())) return { count: 0, inFirstScreen: false };
+  return msg.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return {
+      count: 1,
+      top: Math.round(r.top),
+      bottom: Math.round(r.bottom),
+      height: Math.round(r.height),
+      viewportHeight: innerHeight,
+      inFirstScreen: r.top >= 0 && r.bottom <= innerHeight && r.height > 0,
+      text: (el.textContent || "").trim(),
+    };
+  });
 }
 
 async function waitRevision(min, timeout = 45000) {
@@ -233,9 +251,10 @@ async function main() {
     localSlots: Saves.exportData().records.sakura_letters_saves_v2?.slots.filter(Boolean).length || 0,
     slot0: Saves.exportData().records.sakura_letters_saves_v2?.slots.filter(Boolean)[0]?.nodeId || null,
   }));
+  const offlineMsg = await messageViewport();
   await shotWithMessage("02-offline-upload-failed.png");
-  addCase("offline-upload", "离线上传失败可提示且不改云端", /账号服务连接失败/.test(offlineText) && offlineState.revision === beforeOffline && offlineState.localSlots === offlineSave.filledSlots,
-    `提示“账号服务连接失败”；rev ${offlineState.revision}（前 ${beforeOffline}）；本机 ${offlineState.localSlots} 槽 ${offlineState.slot0}`, { offlineState });
+  addCase("offline-upload", "离线上传失败可提示且不改云端", /账号服务连接失败/.test(offlineText) && offlineState.revision === beforeOffline && offlineState.localSlots === offlineSave.filledSlots && offlineMsg.inFirstScreen,
+    `提示“账号服务连接失败”；rev ${offlineState.revision}（前 ${beforeOffline}）；本机 ${offlineState.localSlots} 槽 ${offlineState.slot0}；提示 y=${offlineMsg.top}-${offlineMsg.bottom} / 视口 ${offlineMsg.viewportHeight}`, { offlineState, offlineMsg });
 
   // 3) 恢复网络后重试
   await setOnline();
@@ -252,7 +271,7 @@ async function main() {
     `rev ${retryCloud.revision}（前 ${beforeOffline}）；云端 ${retryCloud.cloudSlots} 槽 ${retryCloud.slot0}；本机 ${retryLocal.localSlots} 槽 ${retryLocal.slot0}`, { retryCloud, retryLocal });
 
   const result = {
-    version: "3.5.41",
+    version: "3.5.43",
     base: BASE,
     viewport: "390x844",
     throttle: { latencyMs: 600, downloadKbps: 100, uploadKbps: 24 },

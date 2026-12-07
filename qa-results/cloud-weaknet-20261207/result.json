@@ -1,13 +1,13 @@
 {
-  "version": "3.5.41",
-  "base": "http://127.0.0.1:19830",
+  "version": "3.5.43",
+  "base": "http://127.0.0.1:19817",
   "viewport": "390x844",
   "throttle": {
     "latencyMs": 600,
     "downloadKbps": 100,
     "uploadKbps": 24
   },
-  "user": "wn10633319",
+  "user": "wn19107967",
   "cases": [
     {
       "id": "normal-upload",
@@ -19,18 +19,27 @@
       "id": "slow-upload",
       "name": "弱网手动上传成功",
       "pass": true,
-      "detail": "rev 2；耗时 2557ms；云端 1 槽；本机 1 槽",
-      "slowMs": 2557
+      "detail": "rev 2；耗时 2596ms；云端 1 槽；本机 1 槽",
+      "slowMs": 2596
     },
     {
       "id": "offline-upload",
       "name": "离线上传失败可提示且不改云端",
       "pass": true,
-      "detail": "提示“账号服务连接失败”；rev 2（前 2）；本机 1 槽 prologue_19",
+      "detail": "提示“账号服务连接失败”；rev 2（前 2）；本机 1 槽 prologue_19；提示 y=524-561 / 视口 844",
       "offlineState": {
         "revision": 2,
         "localSlots": 1,
         "slot0": "prologue_19"
+      },
+      "offlineMsg": {
+        "count": 1,
+        "top": 524,
+        "bottom": 561,
+        "height": 37,
+        "viewportHeight": 844,
+        "inFirstScreen": true,
+        "text": "账号服务连接失败，本地存档不受影响"
       }
     },
     {

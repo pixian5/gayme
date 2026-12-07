@@ -314,6 +314,8 @@
     if (!box) {
       const wrap = document.createElement("div");
       wrap.className = "acct-message";
+      wrap.setAttribute("role", "status");
+      wrap.setAttribute("aria-live", "polite");
       state.root.appendChild(wrap);
       box = wrap;
     }
@@ -666,6 +668,8 @@
           <button class="acct-btn" type="button" data-acct-action="refresh-cloud" ${busyAttr}>刷新云端状态</button>
           <button class="acct-btn" type="button" data-acct-action="toggle-history">${state.showHistory ? "收起历史版本" : "历史版本"}</button>
         </div>
+        <!-- v3.5.43：上传/恢复结果紧贴云存档操作区，390×844 首屏可见，不再沉到账号面板最底部 -->
+        <div class="acct-message" role="status" aria-live="polite" hidden></div>
         ${historyList}
         <label class="acct-check"><input type="checkbox" data-acct-auto ${state.autoSync ? "checked" : ""}> 自动同步（存档变化后上传）</label>
         <div class="acct-note">云存档按整包同步：9 个存档槽、图鉴、关键词、收件箱、设置等一起上传；同一账号最多保留 10 台登录设备。云端存档每被替换一次，旧的那一份会保留在「历史版本」里，可随时恢复到本机。</div>
@@ -728,7 +732,6 @@
           <div class="acct-actions"><button class="acct-btn danger" type="submit">永久注销账号</button></div>
         </form>
       </div>
-      <div class="acct-message" hidden></div>
     </div>`;
   }
 

@@ -1,21 +1,23 @@
 # QA 证据索引
 
-- 整理时间：2026-12-07 12:33 CST（此前 11:09 并发验收；12:33 追加 v3.5.42 多进程原子修复证据）
-- 范围：`qa-results/` 下 40 个目录、251 个顶层文件、590 个文件（含本索引）；`cloud-multiprocess-20261207/` 新增 9 个文件，记录旧版双进程 200/200 丢更新与新版 1×200+1×409
-- 当前版本：`3.5.42`；主站 12:30/12:33 自动部署，`/VERSION=3.5.42`、`/api/health version=3.5.42/database=ok`、构建指纹 `3.5.42-02cdc074`；备用站 `55921c3`/`7bb7914`，`verify-fallback 5/5`；12:33 双进程回归：旧版 `259184f` 为 200/200，新版为 1×200+1×409、rev2、历史 [1]；`test:account` 36/36、`test:cloud` 7/7、单进程并发 6/6、`npm test` 87/87
+- 整理时间：2026-12-07 12:55 CST（此前 12:33 v3.5.42 多进程原子修复；12:55 追加 v3.5.43 提示上移证据）
+- 范围：`qa-results/` 下 41 个目录、251 个顶层文件、595 个文件（含本索引）；`account-message-move-20261207/` 新增 5 个文件，`cloud-weaknet-20261207/` 已按 v3.5.43 复跑覆盖
+- 当前版本：`3.5.43`；本地构建指纹 `3.5.43-37879adb`，账号面板提示已移到云存档按钮下方，390×844 首屏可见；主站/备用站部署待本轮推送后复核；`test:account` 36/36、`test:cloud` 7/7、`test:cloud:multiprocess` PASS、`test:account:e2e` 1/1、`npm test` 87/87
 - 用法：先看“当前优先”，再按目录/文件族找原始证据；引用时写相对路径与结论，不只看截图
 
 > 证据是快照，不是当前状态。目录里的旧版本结果不能直接当今天的通过证据；`FAIL`、`BLOCKED`、`TEMPLATE` 也不能算通过。
 
-## 1. 当前优先（v3.5.42）
+## 1. 当前优先（v3.5.43）
 
 | 目录/文件 | 证明什么 | 结论 | 入口 |
 |---|---|---|---|
+| `account-message-move-20261207/` | v3.5.43 账号提示位置：旧版 `y=1639.78` 首屏不可见，新版 `y=524-561 / 视口 844`；手机 e2e 断言；离线失败截图 | PASS；account e2e 1/1；弱网 4/4；截图提示紧贴云存档按钮 | [README](account-message-move-20261207/README.md)、[result](account-message-move-20261207/result.json)、[截图](account-message-move-20261207/01-offline-message-visible.png) |
+| `cloud-weaknet-20261207/` | v3.5.43 云存档弱网/断网：600ms/100kbps/24kbps；离线失败提示首屏可见；恢复网络重试 | 4/4 PASS；离线失败 `y=524-561`、rev 保持 2、本机槽不丢；重试 rev3；`pageErrors=0` | [README](cloud-weaknet-20261207/README.md)、[result](cloud-weaknet-20261207/result.json)、[离线截图](cloud-weaknet-20261207/02-offline-upload-failed.png) |
 | `cloud-multiprocess-20261207/` | v3.5.42 双进程原子修订号：两个 Node 进程共享 SQLite，第三个连接锁写事务，强制同 base 请求重叠 | PASS；旧版 200/200 丢更新 → 新版 1×200+1×409、rev2、历史 [1]、409 方 rev2 重试 rev3；Node 22/24；临时 SQLite | [README](cloud-multiprocess-20261207/README.md)、[旧版失败](cloud-multiprocess-20261207/multiprocess-v3.5.41-old.txt)、[新版通过](cloud-multiprocess-20261207/multiprocess-v3.5.42.txt) |
 | `cloud-concurrent-20261207/` | v3.5.41 云存档并发：6 同 base PUT、20 GET 一致性、双浏览器冲突、force、自动同步 | 6/6；1×200+5×409、rev2；20/20 完整 GET；rev4 冲突→rev5 force；rev6 自动同步；`pageErrors=0`；临时 SQLite | [README](cloud-concurrent-20261207/README.md)、[result](cloud-concurrent-20261207/result.json)、[截屏](cloud-concurrent-20261207/01-ui-conflict.png) |
 | `cloud-empty-slot-20261207/` | v3.5.41 空槽：UI/删除/存档/读档/导入/上传/恢复 | 11/11；4/9 空位上传 rev1→恢复 4/9→删槽 rev2→恢复 3/9→全空 rev3→恢复 0/9；`pageErrors=0`；临时 SQLite | [README](cloud-empty-slot-20261207/README.md)、[result](cloud-empty-slot-20261207/result.json)、[截屏](cloud-empty-slot-20261207/01-empty-slots.png) |
 | `network-background-20261207-1023/` | v3.5.41 主站弱网/后台 | 4G 6/6；首屏 5895ms、到 `prologue_1` 12114ms；后台 5 分钟存档/音频；离线 SW `sakura-v3.5.41`；`pageErrors=0` | [report](network-background-20261207-1023/report.md)、[result](network-background-20261207-1023/result.json) |
-| `cloud-weaknet-20261207/` | v3.5.41 云存档弱网/断网 | 4/4；600ms/100kbps/24kbps；5.8KB 上传 2557ms；离线失败 rev 不变；重试 rev3；临时 SQLite | [README](cloud-weaknet-20261207/README.md)、[result](cloud-weaknet-20261207/result.json) |
+| `cloud-weaknet-20261207/` | v3.5.41 历史（当前目录已被 v3.5.43 复跑覆盖，见上方） | 旧版 4/4；5.8KB 上传 2557ms；提示需滚动；不作为 v3.5.43 当前证据 | [README](cloud-weaknet-20261207/README.md)、[result](cloud-weaknet-20261207/result.json) |
 | `fallback-3.5.41-20261207/` | fallback 3.5.41 本地/线上冒烟 + 发布验证 | `verify 5/5`；本地与线上开局到 `prologue_2`；`account.js` 含 `request_too_large`；217 文件 / 22,128,544 bytes | [README](fallback-3.5.41-20261207/README.md)、[verify](fallback-3.5.41-20261207/verify-fallback.txt)、[live smoke](fallback-3.5.41-20261207/live-smoke.txt) |
 | `fallback-3.5.40-20261207/` | fallback 3.5.40 本地冒烟 + 线上发布验证 | `PASS 5/5`；本地开局到第二句 | [README](fallback-3.5.40-20261207/README.md)、[verify](fallback-3.5.40-20261207/verify-fallback.txt) |
 | `sw-409-auto-3.5.40-20261207/` | 409 自动 302、fallback 不可达 503、硬断回归 | 302→200；fallback `v3.5.40` 可玩；503 留在主站 | [result.json](sw-409-auto-3.5.40-20261207/result.json)、[result-nofallback.json](sw-409-auto-3.5.40-20261207/result-nofallback.json) |

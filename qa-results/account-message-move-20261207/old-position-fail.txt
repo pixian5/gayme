@@ -1,0 +1,30 @@
+TAP version 13
+[account-server] (node:17510) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 账号注册、云存档上传、换设备恢复与退出
+not ok 1 - 账号注册、云存档上传、换设备恢复与退出
+  ---
+  duration_ms: 4973.830501
+  type: 'test'
+  location: '/tmp/gayme-v3542-oldmsg/tests/browser/account.e2e.mjs:64:1'
+  failureType: 'testCodeFailure'
+  error: '上传提示不在首屏内：box={"x":36.703125,"y":1639.78125,"width":316.59375,"height":37} viewport={"width":390,"height":844}'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///tmp/gayme-v3542-oldmsg/tests/browser/account.e2e.mjs:114:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7982.349914
