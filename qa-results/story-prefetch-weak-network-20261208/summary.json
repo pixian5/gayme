@@ -1,0 +1,258 @@
+{
+  "version": "3.5.69",
+  "build": "3.5.69-dca4eb81",
+  "measured_at": "2026-12-08 10:30 CST",
+  "method": {
+    "runner": "qa-results/story-prefetch-weak-network-20261208/measure-weak-first-screen.mjs",
+    "viewport": "390x844, DPR2, mobile, touch",
+    "cache": "fresh context + CDP setCacheDisabled",
+    "service_workers": "block",
+    "cpu": "未额外降频",
+    "runs": "每档 6×2，on/off 交替",
+    "observe": "titleReady 后至少 3s，等 load 后收集"
+  },
+  "profiles": {
+    "4g": {
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "n_per_arm": 6,
+      "medians": {
+        "off": {
+          "titleReady": 2036.2,
+          "lcp": 1898,
+          "load": 1956.9,
+          "interactive": 1873.8,
+          "totalTransfer": 281510,
+          "totalTransferBeforeLoad": 28161,
+          "totalTransferBeforeTitle": 132711,
+          "storyTransfer": 87700,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0,
+          "storyStartAfterTitleReady": 935.6,
+          "storyStartAfterLcp": 1158.5,
+          "storyStartAfterLoad": 1166.2
+        },
+        "on": {
+          "titleReady": 2176.7,
+          "lcp": 1874,
+          "load": 1924,
+          "interactive": 1846.7,
+          "totalTransfer": 281510,
+          "totalTransferBeforeLoad": 80089,
+          "totalTransferBeforeTitle": 132711,
+          "storyTransfer": 87700,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0,
+          "storyStartAfterTitleReady": 1.3,
+          "storyStartAfterLcp": 231,
+          "storyStartAfterLoad": 114.3
+        },
+        "delta": {
+          "titleReady": 140.5,
+          "lcp": -24,
+          "load": -32.9,
+          "interactive": -27.1,
+          "totalTransfer": 0,
+          "totalTransferBeforeLoad": 51928,
+          "totalTransferBeforeTitle": 0,
+          "storyTransfer": 0,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0
+        }
+      },
+      "counts": {
+        "storyBeforeTitle": "0/12",
+        "storyBeforeLcp": "0/12",
+        "storyRequestCount": "1/1 per run",
+        "initiator_off": [
+          "script"
+        ],
+        "initiator_on": [
+          "link"
+        ],
+        "storyStartsWhilePostInFlight": {
+          "off": 0,
+          "on": 6
+        },
+        "storyStartsWhileEngineInFlight": {
+          "off": 0,
+          "on": 6
+        },
+        "postEndMedianMs": {
+          "off": 2689,
+          "on": 2909
+        },
+        "engineEndMedianMs": {
+          "off": 2691,
+          "on": 2760
+        }
+      },
+      "bootstrap95": {
+        "titleReady": {
+          "delta": 140.5,
+          "bootstrap95": [
+            -292.9,
+            3270.6
+          ]
+        },
+        "lcp": {
+          "delta": -24.0,
+          "bootstrap95": [
+            -290.0,
+            1328.0
+          ]
+        },
+        "load": {
+          "delta": -32.8,
+          "bootstrap95": [
+            -142.2,
+            3222.3
+          ]
+        },
+        "interactive": {
+          "delta": -27.0,
+          "bootstrap95": [
+            -299.1,
+            1346.6
+          ]
+        }
+      }
+    },
+    "fast3g": {
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "n_per_arm": 6,
+      "medians": {
+        "off": {
+          "titleReady": 2318.4,
+          "lcp": 2138,
+          "load": 2273.4,
+          "interactive": 2111.3,
+          "totalTransfer": 281510,
+          "totalTransferBeforeLoad": 132017,
+          "totalTransferBeforeTitle": 132364,
+          "storyTransfer": 87700,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0,
+          "storyStartAfterTitleReady": 936.3,
+          "storyStartAfterLcp": 1239.8,
+          "storyStartAfterLoad": 1064.3
+        },
+        "on": {
+          "titleReady": 2119.3,
+          "lcp": 1906,
+          "load": 2067.5,
+          "interactive": 1877.4,
+          "totalTransfer": 281510,
+          "totalTransferBeforeLoad": 132017,
+          "totalTransferBeforeTitle": 132364,
+          "storyTransfer": 87700,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0,
+          "storyStartAfterTitleReady": 1.5,
+          "storyStartAfterLcp": 259.1,
+          "storyStartAfterLoad": 4.8
+        },
+        "delta": {
+          "titleReady": -199.1,
+          "lcp": -232,
+          "load": -205.9,
+          "interactive": -233.9,
+          "totalTransfer": 0,
+          "totalTransferBeforeLoad": 0,
+          "totalTransferBeforeTitle": 0,
+          "storyTransfer": 0,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0
+        }
+      },
+      "counts": {
+        "storyBeforeTitle": "0/12",
+        "storyBeforeLcp": "0/12",
+        "storyRequestCount": "1/1 per run",
+        "initiator_off": [
+          "script"
+        ],
+        "initiator_on": [
+          "link"
+        ],
+        "storyStartsWhilePostInFlight": {
+          "off": 0,
+          "on": 6
+        },
+        "storyStartsWhileEngineInFlight": {
+          "off": 0,
+          "on": 6
+        },
+        "postEndMedianMs": {
+          "off": 3145,
+          "on": 3032
+        },
+        "engineEndMedianMs": {
+          "off": 2988,
+          "on": 2884
+        }
+      },
+      "bootstrap95": {
+        "titleReady": {
+          "delta": -199.1,
+          "bootstrap95": [
+            -813.2,
+            640.7
+          ]
+        },
+        "lcp": {
+          "delta": -232.0,
+          "bootstrap95": [
+            -632.0,
+            302.0
+          ]
+        },
+        "load": {
+          "delta": -205.9,
+          "bootstrap95": [
+            -885.8,
+            656.2
+          ]
+        },
+        "interactive": {
+          "delta": -233.9,
+          "bootstrap95": [
+            -656.1,
+            309.9
+          ]
+        }
+      }
+    }
+  },
+  "structural": {
+    "runs_total": 24,
+    "lcpBeforeTitleReady": "24/24",
+    "storyBeforeTitleReady": "0/24",
+    "storyBeforeLcp": "0/24",
+    "storyRequestsPerRun": "1",
+    "onStoryWhilePostEngineInFlight": "12/12",
+    "offStoryWhilePostEngineInFlight": "0/12",
+    "firstScreenStoryBytes": "0B both arms",
+    "totalBytesFullObservation": "281,510B both arms",
+    "storyBytesFullObservation": "87,700B both arms"
+  },
+  "judgement": {
+    "first_screen": "未发现可归因的首屏退化；story 预取在 titleReady 之后才发出。",
+    "mechanism": "24/24 LCP 早于 titleReady；24/24 story 请求晚于 titleReady；titleReady 前 story 字节 0。",
+    "total_bytes": "与自动预热相比没有增加首访总字节，只是把同一 87.7KB 提前。",
+    "residual": "on 臂 12/12 在 post/engine 仍在途时开始 story；弱网点击/Engine.ready 竞争未在本轮测量。",
+    "no_code_change": true
+  },
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/"
+}

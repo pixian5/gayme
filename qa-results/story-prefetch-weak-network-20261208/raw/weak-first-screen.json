@@ -1,0 +1,2627 @@
+{
+  "measuredAt": "2026-12-08T02:29:29.859Z",
+  "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "runsPerArm": 6,
+  "profiles": {
+    "4g": {
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "medians": {
+        "off": {
+          "titleReady": 2036.2,
+          "lcp": 1898,
+          "load": 1956.9,
+          "interactive": 1873.8,
+          "totalTransfer": 281510,
+          "totalTransferBeforeLoad": 28161,
+          "totalTransferBeforeTitle": 132711,
+          "storyTransfer": 87700,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0,
+          "storyStartAfterTitleReady": 935.6,
+          "storyStartAfterLcp": 1158.5,
+          "storyStartAfterLoad": 1166.2
+        },
+        "on": {
+          "titleReady": 2176.7,
+          "lcp": 1874,
+          "load": 1924,
+          "interactive": 1846.7,
+          "totalTransfer": 281510,
+          "totalTransferBeforeLoad": 80089,
+          "totalTransferBeforeTitle": 132711,
+          "storyTransfer": 87700,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0,
+          "storyStartAfterTitleReady": 1.3,
+          "storyStartAfterLcp": 231,
+          "storyStartAfterLoad": 114.3
+        },
+        "delta": {
+          "titleReady": 140.5,
+          "lcp": -24,
+          "load": -32.9,
+          "interactive": -27.1,
+          "totalTransfer": 0,
+          "totalTransferBeforeLoad": 51928,
+          "totalTransferBeforeTitle": 0,
+          "storyTransfer": 0,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0
+        }
+      },
+      "arms": {
+        "off": {
+          "n": 6,
+          "titleReadyMs": [
+            2269.100000000559,
+            1975.5,
+            2001.2000000001863,
+            2208.5,
+            1965,
+            2071.199999999255
+          ],
+          "lcpMs": [
+            2056,
+            1756,
+            1992,
+            1956,
+            1724,
+            1840
+          ],
+          "loadMs": [
+            2047.2000000001863,
+            1976.5,
+            1958.7000000001863,
+            1955,
+            1726.0999999996275,
+            1832.7999999998137
+          ],
+          "interactiveMs": [
+            2026,
+            1732.5,
+            1968.3,
+            1934.5,
+            1706.7,
+            1813
+          ],
+          "totalTransferBytes": [
+            281510,
+            281510,
+            281510,
+            281510,
+            281510,
+            281510
+          ],
+          "totalTransferBytesBeforeLoad": [
+            28161,
+            132017,
+            28161,
+            28161,
+            28161,
+            28161
+          ],
+          "storyTransferBytes": [
+            87700,
+            87700,
+            87700,
+            87700,
+            87700,
+            87700
+          ],
+          "storyTransferBytesBeforeLoad": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "storyRequestCount": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "storyStartAfterTitleReadyMs": [
+            936.8999999994412,
+            931.1999999992549,
+            1024.8999999994412,
+            932.5,
+            936.0999999996275,
+            935.2000000001863
+          ],
+          "storyStartAfterLcpMs": [
+            1150,
+            1150.699999999255,
+            1034.0999999996275,
+            1185,
+            1177.0999999996275,
+            1166.3999999994412
+          ],
+          "storyStartAfterLoadMs": [
+            1158.7999999998137,
+            930.1999999992549,
+            1067.3999999994412,
+            1186,
+            1175,
+            1173.5999999996275
+          ],
+          "medians": {
+            "titleReady": 2036.2,
+            "lcp": 1898,
+            "load": 1956.9,
+            "interactive": 1873.8,
+            "totalTransfer": 281510,
+            "totalTransferBeforeLoad": 28161,
+            "totalTransferBeforeTitle": 132711,
+            "storyTransfer": 87700,
+            "storyTransferBeforeLoad": 0,
+            "storyTransferBeforeTitle": 0,
+            "storyStartAfterTitleReady": 935.6,
+            "storyStartAfterLcp": 1158.5,
+            "storyStartAfterLoad": 1166.2
+          },
+          "storyBeforeLcp": 0,
+          "lcpAfterStoryStart": 0,
+          "storyStartedBeforeLoad": 0,
+          "storyStartedBeforeTitle": 0,
+          "titleReadyBeforeLoad": 1,
+          "totalTransferBytesBeforeTitle": [
+            132711,
+            132017,
+            28855,
+            132711,
+            132711,
+            132711
+          ],
+          "storyTransferBytesBeforeTitle": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "on": {
+          "n": 6,
+          "titleReadyMs": [
+            1746.0999999996275,
+            1846.9000000003725,
+            2289.0999999996275,
+            2167,
+            2186.399999999441,
+            8324.5
+          ],
+          "lcpMs": [
+            1684,
+            1660,
+            2040,
+            1772,
+            1976,
+            4392
+          ],
+          "loadMs": [
+            1882.2999999998137,
+            1869.0999999996275,
+            2039.7999999998137,
+            1764.7000000001863,
+            1965.7999999998137,
+            8318.5
+          ],
+          "interactiveMs": [
+            1652.3,
+            1631.6,
+            2016.2,
+            1747.4,
+            1946,
+            4373.2
+          ],
+          "totalTransferBytes": [
+            281510,
+            281510,
+            281510,
+            281510,
+            281510,
+            225726
+          ],
+          "totalTransferBytesBeforeLoad": [
+            219717,
+            219717,
+            28161,
+            28161,
+            28161,
+            132017
+          ],
+          "storyTransferBytes": [
+            87700,
+            87700,
+            87700,
+            87700,
+            87700,
+            87700
+          ],
+          "storyTransferBytesBeforeLoad": [
+            87700,
+            87700,
+            0,
+            0,
+            0,
+            0
+          ],
+          "storyRequestCount": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "storyStartAfterTitleReadyMs": [
+            2.5,
+            1.199999999254942,
+            1.400000000372529,
+            1.400000000372529,
+            1.1000000005587935,
+            0.7999999998137355
+          ],
+          "storyStartAfterLcpMs": [
+            64.59999999962747,
+            188.09999999962747,
+            250.5,
+            396.40000000037253,
+            211.5,
+            3933.2999999998137
+          ],
+          "storyStartAfterLoadMs": [
+            -133.70000000018626,
+            -21,
+            250.70000000018626,
+            403.70000000018626,
+            221.70000000018626,
+            6.7999999998137355
+          ],
+          "medians": {
+            "titleReady": 2176.7,
+            "lcp": 1874,
+            "load": 1924,
+            "interactive": 1846.7,
+            "totalTransfer": 281510,
+            "totalTransferBeforeLoad": 80089,
+            "totalTransferBeforeTitle": 132711,
+            "storyTransfer": 87700,
+            "storyTransferBeforeLoad": 0,
+            "storyTransferBeforeTitle": 0,
+            "storyStartAfterTitleReady": 1.3,
+            "storyStartAfterLcp": 231,
+            "storyStartAfterLoad": 114.3
+          },
+          "storyBeforeLcp": 0,
+          "lcpAfterStoryStart": 0,
+          "storyStartedBeforeLoad": 2,
+          "storyStartedBeforeTitle": 0,
+          "titleReadyBeforeLoad": 2,
+          "totalTransferBytesBeforeTitle": [
+            132017,
+            132017,
+            132711,
+            132711,
+            132711,
+            132711
+          ],
+          "storyTransferBytesBeforeTitle": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "fast3g": {
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "medians": {
+        "off": {
+          "titleReady": 2318.4,
+          "lcp": 2138,
+          "load": 2273.4,
+          "interactive": 2111.3,
+          "totalTransfer": 281510,
+          "totalTransferBeforeLoad": 132017,
+          "totalTransferBeforeTitle": 132364,
+          "storyTransfer": 87700,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0,
+          "storyStartAfterTitleReady": 936.3,
+          "storyStartAfterLcp": 1239.8,
+          "storyStartAfterLoad": 1064.3
+        },
+        "on": {
+          "titleReady": 2119.3,
+          "lcp": 1906,
+          "load": 2067.5,
+          "interactive": 1877.4,
+          "totalTransfer": 281510,
+          "totalTransferBeforeLoad": 132017,
+          "totalTransferBeforeTitle": 132364,
+          "storyTransfer": 87700,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0,
+          "storyStartAfterTitleReady": 1.5,
+          "storyStartAfterLcp": 259.1,
+          "storyStartAfterLoad": 4.8
+        },
+        "delta": {
+          "titleReady": -199.1,
+          "lcp": -232,
+          "load": -205.9,
+          "interactive": -233.9,
+          "totalTransfer": 0,
+          "totalTransferBeforeLoad": 0,
+          "totalTransferBeforeTitle": 0,
+          "storyTransfer": 0,
+          "storyTransferBeforeLoad": 0,
+          "storyTransferBeforeTitle": 0
+        }
+      },
+      "arms": {
+        "off": {
+          "n": 6,
+          "titleReadyMs": [
+            2351.600000000559,
+            3199.699999999255,
+            2121.100000000559,
+            2023.5999999996275,
+            2285.100000000559,
+            2740.7999999998137
+          ],
+          "lcpMs": [
+            2040,
+            2804,
+            1828,
+            1776,
+            2236,
+            2256
+          ],
+          "loadMs": [
+            2346.9000000003725,
+            3201.7999999998137,
+            2118.600000000559,
+            1771.0999999996275,
+            2199.9000000003725,
+            2741.5
+          ],
+          "interactiveMs": [
+            2012.7,
+            2786.5,
+            1799.5,
+            1751.7,
+            2209.8,
+            2234.3
+          ],
+          "totalTransferBytes": [
+            281510,
+            281510,
+            281510,
+            281510,
+            281510,
+            281510
+          ],
+          "totalTransferBytesBeforeLoad": [
+            132017,
+            132017,
+            132017,
+            28161,
+            28161,
+            132017
+          ],
+          "storyTransferBytes": [
+            87700,
+            87700,
+            87700,
+            87700,
+            87700,
+            87700
+          ],
+          "storyTransferBytesBeforeLoad": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "storyRequestCount": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "storyStartAfterTitleReadyMs": [
+            936.2999999998137,
+            930,
+            936.2999999998137,
+            935,
+            1182.5,
+            2166.0999999996275
+          ],
+          "storyStartAfterLcpMs": [
+            1247.9000000003725,
+            1325.699999999255,
+            1229.4000000003725,
+            1182.5999999996275,
+            1231.6000000005588,
+            2650.899999999441
+          ],
+          "storyStartAfterLoadMs": [
+            941,
+            927.8999999994412,
+            938.7999999998137,
+            1187.5,
+            1267.7000000001863,
+            2165.399999999441
+          ],
+          "medians": {
+            "titleReady": 2318.4,
+            "lcp": 2138,
+            "load": 2273.4,
+            "interactive": 2111.3,
+            "totalTransfer": 281510,
+            "totalTransferBeforeLoad": 132017,
+            "totalTransferBeforeTitle": 132364,
+            "storyTransfer": 87700,
+            "storyTransferBeforeLoad": 0,
+            "storyTransferBeforeTitle": 0,
+            "storyStartAfterTitleReady": 936.3,
+            "storyStartAfterLcp": 1239.8,
+            "storyStartAfterLoad": 1064.3
+          },
+          "storyBeforeLcp": 0,
+          "lcpAfterStoryStart": 0,
+          "storyStartedBeforeLoad": 0,
+          "storyStartedBeforeTitle": 0,
+          "titleReadyBeforeLoad": 2,
+          "totalTransferBytesBeforeTitle": [
+            132711,
+            132017,
+            132017,
+            132711,
+            132711,
+            132017
+          ],
+          "storyTransferBytesBeforeTitle": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "on": {
+          "n": 6,
+          "titleReadyMs": [
+            2023.3999999994412,
+            3612.5,
+            2290.600000000559,
+            1847.5999999996275,
+            2096.9000000003725,
+            2141.7000000001863
+          ],
+          "lcpMs": [
+            1996,
+            2640,
+            2056,
+            1780,
+            1816,
+            1676
+          ],
+          "loadMs": [
+            1947.8999999994412,
+            3614.2999999998137,
+            2037.1000000005588,
+            2017.7000000001863,
+            2097.9000000003725,
+            2134.600000000559
+          ],
+          "interactiveMs": [
+            1964.1,
+            2611.7,
+            2033.6,
+            1744.5,
+            1790.6,
+            1649
+          ],
+          "totalTransferBytes": [
+            281510,
+            225726,
+            281510,
+            281510,
+            281510,
+            281510
+          ],
+          "totalTransferBytesBeforeLoad": [
+            28161,
+            132017,
+            28161,
+            219717,
+            132017,
+            132017
+          ],
+          "storyTransferBytes": [
+            87700,
+            87700,
+            87700,
+            87700,
+            87700,
+            87700
+          ],
+          "storyTransferBytesBeforeLoad": [
+            0,
+            0,
+            0,
+            87700,
+            0,
+            0
+          ],
+          "storyRequestCount": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "storyStartAfterTitleReadyMs": [
+            1.400000000372529,
+            3.400000000372529,
+            1.099999999627471,
+            1.5,
+            1.599999999627471,
+            0.7999999998137355
+          ],
+          "storyStartAfterLcpMs": [
+            28.799999999813735,
+            975.9000000003725,
+            235.70000000018626,
+            69.09999999962747,
+            282.5,
+            466.5
+          ],
+          "storyStartAfterLoadMs": [
+            76.90000000037253,
+            1.6000000005587935,
+            254.59999999962747,
+            -168.6000000005588,
+            0.599999999627471,
+            7.8999999994412065
+          ],
+          "medians": {
+            "titleReady": 2119.3,
+            "lcp": 1906,
+            "load": 2067.5,
+            "interactive": 1877.4,
+            "totalTransfer": 281510,
+            "totalTransferBeforeLoad": 132017,
+            "totalTransferBeforeTitle": 132364,
+            "storyTransfer": 87700,
+            "storyTransferBeforeLoad": 0,
+            "storyTransferBeforeTitle": 0,
+            "storyStartAfterTitleReady": 1.5,
+            "storyStartAfterLcp": 259.1,
+            "storyStartAfterLoad": 4.8
+          },
+          "storyBeforeLcp": 0,
+          "lcpAfterStoryStart": 0,
+          "storyStartedBeforeLoad": 1,
+          "storyStartedBeforeTitle": 0,
+          "titleReadyBeforeLoad": 3,
+          "totalTransferBytesBeforeTitle": [
+            132711,
+            132017,
+            132711,
+            132017,
+            132017,
+            132711
+          ],
+          "storyTransferBytesBeforeTitle": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "off",
+      "run": 1,
+      "wallMs": 5552,
+      "error": null,
+      "titleReadyAt": 2269.100000000559,
+      "fcp": 1656,
+      "lcp": {
+        "startTime": 2056,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1988.9000000003725,
+      "load": 2047.2000000001863,
+      "interactive": 2026,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 3206,
+        "responseStart": 3853.5,
+        "responseEnd": 4114.600000000559,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 936.8999999994412,
+        "startAfterLcp": 1150,
+        "startAfterLoad": 1158.7999999998137
+      },
+      "post": {
+        "startTime": 2055.800000000745,
+        "responseStart": 2665.300000000745,
+        "responseEnd": 2969.7000000001863,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 2056.100000000559,
+        "responseStart": 2675.600000000559,
+        "responseEnd": 2870.2000000001863,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "on",
+      "run": 1,
+      "wallMs": 5027,
+      "error": null,
+      "titleReadyAt": 1746.0999999996275,
+      "fcp": 1312,
+      "lcp": {
+        "startTime": 1684,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1642.4000000003725,
+      "load": 1882.2999999998137,
+      "interactive": 1652.3,
+      "storyMark": 2952.8,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 1748.5999999996275,
+        "responseStart": 2376.2000000001863,
+        "responseEnd": 2947.7999999998137,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 2.5,
+        "startAfterLcp": 64.59999999962747,
+        "startAfterLoad": -133.70000000018626
+      },
+      "post": {
+        "startTime": 1680.5,
+        "responseStart": 2057.9000000003725,
+        "responseEnd": 2472.7000000001863,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1680.7999999998137,
+        "responseStart": 2376.2000000001863,
+        "responseEnd": 2750.7000000001863,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 219717,
+        "storyTransferSizeBeforeLoad": 87700,
+        "storyStartedBeforeLoad": true,
+        "resourcesStartedBeforeLoad": 6,
+        "totalTransferSizeBeforeTitle": 132017,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 5
+      },
+      "titleReadyBeforeLoad": true,
+      "storyStartedBeforeLoad": true,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "off",
+      "run": 2,
+      "wallMs": 5252,
+      "error": null,
+      "titleReadyAt": 1975.5,
+      "fcp": 1384,
+      "lcp": {
+        "startTime": 1756,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1714.699999999255,
+      "load": 1976.5,
+      "interactive": 1732.5,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 2906.699999999255,
+        "responseStart": 3514.5,
+        "responseEnd": 3684.2999999998137,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 931.1999999992549,
+        "startAfterLcp": 1150.699999999255,
+        "startAfterLoad": 930.1999999992549
+      },
+      "post": {
+        "startTime": 1754.2999999998137,
+        "responseStart": 2194.5999999996275,
+        "responseEnd": 2473.399999999441,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1754.5,
+        "responseStart": 2134.5999999996275,
+        "responseEnd": 2227.5,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 132017,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 5,
+        "totalTransferSizeBeforeTitle": 132017,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 5
+      },
+      "titleReadyBeforeLoad": true,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "on",
+      "run": 2,
+      "wallMs": 5118,
+      "error": null,
+      "titleReadyAt": 1846.9000000003725,
+      "fcp": 1316,
+      "lcp": {
+        "startTime": 1660,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1622.4000000003725,
+      "load": 1869.0999999996275,
+      "interactive": 1631.6,
+      "storyMark": 2576.1,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 1848.0999999996275,
+        "responseStart": 2398.9000000003725,
+        "responseEnd": 2570.9000000003725,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 1.199999999254942,
+        "startAfterLcp": 188.09999999962747,
+        "startAfterLoad": -21
+      },
+      "post": {
+        "startTime": 1657.7999999998137,
+        "responseStart": 2094.9000000003725,
+        "responseEnd": 2316.0999999996275,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1657.9000000003725,
+        "responseStart": 2038.9000000003725,
+        "responseEnd": 2207.5999999996275,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 219717,
+        "storyTransferSizeBeforeLoad": 87700,
+        "storyStartedBeforeLoad": true,
+        "resourcesStartedBeforeLoad": 6,
+        "totalTransferSizeBeforeTitle": 132017,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 5
+      },
+      "titleReadyBeforeLoad": true,
+      "storyStartedBeforeLoad": true,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "off",
+      "run": 3,
+      "wallMs": 5272,
+      "error": null,
+      "titleReadyAt": 2001.2000000001863,
+      "fcp": 1384,
+      "lcp": {
+        "startTime": 1992,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1958.3999999994412,
+      "load": 1958.7000000001863,
+      "interactive": 1968.3,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 3026.0999999996275,
+        "responseStart": 3647.7999999998137,
+        "responseEnd": 3816.5999999996275,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 1024.8999999994412,
+        "startAfterLcp": 1034.0999999996275,
+        "startAfterLoad": 1067.3999999994412
+      },
+      "post": {
+        "startTime": 2003.5999999996275,
+        "responseStart": 2627.5999999996275,
+        "responseEnd": 2984.399999999441,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 2003.7999999998137,
+        "responseStart": 2578.7999999998137,
+        "responseEnd": 2678.2000000001863,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 28855,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 4
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "on",
+      "run": 3,
+      "wallMs": 5564,
+      "error": null,
+      "titleReadyAt": 2289.0999999996275,
+      "fcp": 1608,
+      "lcp": {
+        "startTime": 2040,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 2003.2000000001863,
+      "load": 2039.7999999998137,
+      "interactive": 2016.2,
+      "storyMark": 3042.8,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 2290.5,
+        "responseStart": 2865.0999999996275,
+        "responseEnd": 3037.7000000001863,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 1.400000000372529,
+        "startAfterLcp": 250.5,
+        "startAfterLoad": 250.70000000018626
+      },
+      "post": {
+        "startTime": 2043.5999999996275,
+        "responseStart": 2465.7000000001863,
+        "responseEnd": 2711.0999999996275,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 2044,
+        "responseStart": 2643.0999999996275,
+        "responseEnd": 2768.5,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "off",
+      "run": 4,
+      "wallMs": 5482,
+      "error": null,
+      "titleReadyAt": 2208.5,
+      "fcp": 1520,
+      "lcp": {
+        "startTime": 1956,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1917.7999999998137,
+      "load": 1955,
+      "interactive": 1934.5,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 3141,
+        "responseStart": 3720.2999999998137,
+        "responseEnd": 4032.5999999996275,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 932.5,
+        "startAfterLcp": 1185,
+        "startAfterLoad": 1186
+      },
+      "post": {
+        "startTime": 1957.2999999998137,
+        "responseStart": 2335.9000000003725,
+        "responseEnd": 2644.5999999996275,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1957.7999999998137,
+        "responseStart": 2619.7000000001863,
+        "responseEnd": 2704.4000000003725,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "on",
+      "run": 4,
+      "wallMs": 5441,
+      "error": null,
+      "titleReadyAt": 2167,
+      "fcp": 1372,
+      "lcp": {
+        "startTime": 1772,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1734.2000000001863,
+      "load": 1764.7000000001863,
+      "interactive": 1747.4,
+      "storyMark": 4363.4,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 2168.4000000003725,
+        "responseStart": 3398.100000000559,
+        "responseEnd": 4358.600000000559,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 1.400000000372529,
+        "startAfterLcp": 396.40000000037253,
+        "startAfterLoad": 403.70000000018626
+      },
+      "post": {
+        "startTime": 1770.4000000003725,
+        "responseStart": 2518.600000000559,
+        "responseEnd": 4121.600000000559,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1770.6000000005588,
+        "responseStart": 2761.600000000559,
+        "responseEnd": 2945.4000000003725,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "off",
+      "run": 5,
+      "wallMs": 5243,
+      "error": null,
+      "titleReadyAt": 1965,
+      "fcp": 1364,
+      "lcp": {
+        "startTime": 1724,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1693.2000000001863,
+      "load": 1726.0999999996275,
+      "interactive": 1706.7,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 2901.0999999996275,
+        "responseStart": 3495.7000000001863,
+        "responseEnd": 3663.2000000001863,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 936.0999999996275,
+        "startAfterLcp": 1177.0999999996275,
+        "startAfterLoad": 1175
+      },
+      "post": {
+        "startTime": 1733.2999999998137,
+        "responseStart": 2259.7000000001863,
+        "responseEnd": 2564.9000000003725,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1733.5,
+        "responseStart": 2304.2999999998137,
+        "responseEnd": 2479,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "on",
+      "run": 5,
+      "wallMs": 5449,
+      "error": null,
+      "titleReadyAt": 2186.399999999441,
+      "fcp": 1528,
+      "lcp": {
+        "startTime": 1976,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1928.699999999255,
+      "load": 1965.7999999998137,
+      "interactive": 1946,
+      "storyMark": 3259.6,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 2187.5,
+        "responseStart": 2854,
+        "responseEnd": 3254.0999999996275,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 1.1000000005587935,
+        "startAfterLcp": 211.5,
+        "startAfterLoad": 221.70000000018626
+      },
+      "post": {
+        "startTime": 1973.5,
+        "responseStart": 2665.5,
+        "responseEnd": 3107.5,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1973.7999999998137,
+        "responseStart": 2624.5,
+        "responseEnd": 2715.399999999441,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "off",
+      "run": 6,
+      "wallMs": 5349,
+      "error": null,
+      "titleReadyAt": 2071.199999999255,
+      "fcp": 1436,
+      "lcp": {
+        "startTime": 1840,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1791.699999999255,
+      "load": 1832.7999999998137,
+      "interactive": 1813,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 3006.399999999441,
+        "responseStart": 3648.0999999996275,
+        "responseEnd": 3816.7999999998137,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 935.2000000001863,
+        "startAfterLcp": 1166.3999999994412,
+        "startAfterLoad": 1173.5999999996275
+      },
+      "post": {
+        "startTime": 1840.5999999996275,
+        "responseStart": 2465.899999999441,
+        "responseEnd": 2733.5,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1840.7999999998137,
+        "responseStart": 2664.899999999441,
+        "responseEnd": 2770.5,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "4g",
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "arm": "on",
+      "run": 6,
+      "wallMs": 16181,
+      "error": null,
+      "titleReadyAt": 8324.5,
+      "fcp": 3788,
+      "lcp": {
+        "startTime": 4392,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 4359.299999999814,
+      "load": 8318.5,
+      "interactive": 4373.2,
+      "storyMark": 15916.1,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 8325.299999999814,
+        "responseStart": 14024.299999999814,
+        "responseEnd": 15908.700000000186,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 0.7999999998137355,
+        "startAfterLcp": 3933.2999999998137,
+        "startAfterLoad": 6.7999999998137355
+      },
+      "post": {
+        "startTime": 4394.5999999996275,
+        "responseStart": 8797.799999999814,
+        "responseEnd": 15144.599999999627,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 4394.799999999814,
+        "responseStart": 12914.200000000186,
+        "responseEnd": 15665.5,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 225726,
+        "encodedBodySize": 223026,
+        "decodedBodySize": 714883,
+        "resourceCount": 9,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 132017,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 5,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "off",
+      "run": 1,
+      "wallMs": 5629,
+      "error": null,
+      "titleReadyAt": 2351.600000000559,
+      "fcp": 1592,
+      "lcp": {
+        "startTime": 2040,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1999.4000000003725,
+      "load": 2346.9000000003725,
+      "interactive": 2012.7,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 3287.9000000003725,
+        "responseStart": 3959.600000000559,
+        "responseEnd": 4440.200000000186,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 936.2999999998137,
+        "startAfterLcp": 1247.9000000003725,
+        "startAfterLoad": 941
+      },
+      "post": {
+        "startTime": 2035.9000000003725,
+        "responseStart": 2419.7999999998137,
+        "responseEnd": 2781.2999999998137,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 2036,
+        "responseStart": 2703.7999999998137,
+        "responseEnd": 2931.100000000559,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 132017,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 5,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "on",
+      "run": 1,
+      "wallMs": 5300,
+      "error": null,
+      "titleReadyAt": 2023.3999999994412,
+      "fcp": 1392,
+      "lcp": {
+        "startTime": 1996,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1947.2000000001863,
+      "load": 1947.8999999994412,
+      "interactive": 1964.1,
+      "storyMark": 3359.8,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 2024.7999999998137,
+        "responseStart": 2535.5999999996275,
+        "responseEnd": 3353.5999999996275,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 1.400000000372529,
+        "startAfterLcp": 28.799999999813735,
+        "startAfterLoad": 76.90000000037253
+      },
+      "post": {
+        "startTime": 1991.0999999996275,
+        "responseStart": 2725.0999999996275,
+        "responseEnd": 3460,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1991.2999999998137,
+        "responseStart": 2542.5,
+        "responseEnd": 2945.2999999998137,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "off",
+      "run": 2,
+      "wallMs": 6471,
+      "error": null,
+      "titleReadyAt": 3199.699999999255,
+      "fcp": 2428,
+      "lcp": {
+        "startTime": 2804,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 2772,
+      "load": 3201.7999999998137,
+      "interactive": 2786.5,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 4129.699999999255,
+        "responseStart": 4728.0999999996275,
+        "responseEnd": 5248.699999999255,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 930,
+        "startAfterLcp": 1325.699999999255,
+        "startAfterLoad": 927.8999999994412
+      },
+      "post": {
+        "startTime": 2810.7999999998137,
+        "responseStart": 3346.399999999441,
+        "responseEnd": 3860.5,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 2811.0999999996275,
+        "responseStart": 3369.0999999996275,
+        "responseEnd": 3732.5,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 132017,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 5,
+        "totalTransferSizeBeforeTitle": 132017,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 5
+      },
+      "titleReadyBeforeLoad": true,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "on",
+      "run": 2,
+      "wallMs": 6882,
+      "error": null,
+      "titleReadyAt": 3612.5,
+      "fcp": 2188,
+      "lcp": {
+        "startTime": 2640,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 2596,
+      "load": 3614.2999999998137,
+      "interactive": 2611.7,
+      "storyMark": 6191,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 3615.9000000003725,
+        "responseStart": 5086.299999999814,
+        "responseEnd": 6184.9000000003725,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 3.400000000372529,
+        "startAfterLcp": 975.9000000003725,
+        "startAfterLoad": 1.6000000005587935
+      },
+      "post": {
+        "startTime": 2639,
+        "responseStart": 3746.5,
+        "responseEnd": 5676.299999999814,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 2639.2000000001863,
+        "responseStart": 4639.5999999996275,
+        "responseEnd": 5979.5999999996275,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 225726,
+        "encodedBodySize": 223026,
+        "decodedBodySize": 714883,
+        "resourceCount": 9,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 132017,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 5,
+        "totalTransferSizeBeforeTitle": 132017,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 5
+      },
+      "titleReadyBeforeLoad": true,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "off",
+      "run": 3,
+      "wallMs": 5396,
+      "error": null,
+      "titleReadyAt": 2121.100000000559,
+      "fcp": 1432,
+      "lcp": {
+        "startTime": 1828,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1789.5,
+      "load": 2118.600000000559,
+      "interactive": 1799.5,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 3057.4000000003725,
+        "responseStart": 3732.300000000745,
+        "responseEnd": 4153.300000000745,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 936.2999999998137,
+        "startAfterLcp": 1229.4000000003725,
+        "startAfterLoad": 938.7999999998137
+      },
+      "post": {
+        "startTime": 1824.6000000005588,
+        "responseStart": 2292.5,
+        "responseEnd": 2751.300000000745,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1824.7000000001863,
+        "responseStart": 2484.2000000001863,
+        "responseEnd": 2801,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 132017,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 5,
+        "totalTransferSizeBeforeTitle": 132017,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 5
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "on",
+      "run": 3,
+      "wallMs": 5563,
+      "error": null,
+      "titleReadyAt": 2290.600000000559,
+      "fcp": 1576,
+      "lcp": {
+        "startTime": 2056,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 2005.4000000003725,
+      "load": 2037.1000000005588,
+      "interactive": 2033.6,
+      "storyMark": 3581.5,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 2291.7000000001863,
+        "responseStart": 2863.2999999998137,
+        "responseEnd": 3575,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 1.099999999627471,
+        "startAfterLcp": 235.70000000018626,
+        "startAfterLoad": 254.59999999962747
+      },
+      "post": {
+        "startTime": 2053.100000000559,
+        "responseStart": 2739.2000000001863,
+        "responseEnd": 3274.9000000003725,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 2053.4000000003725,
+        "responseStart": 2646.7999999998137,
+        "responseEnd": 3003.100000000559,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "off",
+      "run": 4,
+      "wallMs": 5301,
+      "error": null,
+      "titleReadyAt": 2023.5999999996275,
+      "fcp": 1368,
+      "lcp": {
+        "startTime": 1776,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1740,
+      "load": 1771.0999999996275,
+      "interactive": 1751.7,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 2958.5999999996275,
+        "responseStart": 3554.399999999441,
+        "responseEnd": 4139.399999999441,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 935,
+        "startAfterLcp": 1182.5999999996275,
+        "startAfterLoad": 1187.5
+      },
+      "post": {
+        "startTime": 1776.0999999996275,
+        "responseStart": 2540.5,
+        "responseEnd": 2866.2000000001863,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1776.3999999994412,
+        "responseStart": 2356.5,
+        "responseEnd": 2529.5,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "on",
+      "run": 4,
+      "wallMs": 5118,
+      "error": null,
+      "titleReadyAt": 1847.5999999996275,
+      "fcp": 1384,
+      "lcp": {
+        "startTime": 1780,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1712.5999999996275,
+      "load": 2017.7000000001863,
+      "interactive": 1744.5,
+      "storyMark": 3145.7,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 1849.0999999996275,
+        "responseStart": 2344.399999999441,
+        "responseEnd": 3138.399999999441,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 1.5,
+        "startAfterLcp": 69.09999999962747,
+        "startAfterLoad": -168.6000000005588
+      },
+      "post": {
+        "startTime": 1759.7999999998137,
+        "responseStart": 2200.5,
+        "responseEnd": 2759.5,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1760,
+        "responseStart": 2344.2999999998137,
+        "responseEnd": 2823.399999999441,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 219717,
+        "storyTransferSizeBeforeLoad": 87700,
+        "storyStartedBeforeLoad": true,
+        "resourcesStartedBeforeLoad": 6,
+        "totalTransferSizeBeforeTitle": 132017,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 5
+      },
+      "titleReadyBeforeLoad": true,
+      "storyStartedBeforeLoad": true,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "off",
+      "run": 5,
+      "wallMs": 5560,
+      "error": null,
+      "titleReadyAt": 2285.100000000559,
+      "fcp": 1576,
+      "lcp": {
+        "startTime": 2236,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 2199.600000000559,
+      "load": 2199.9000000003725,
+      "interactive": 2209.8,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 3467.600000000559,
+        "responseStart": 4132.4000000003725,
+        "responseEnd": 4682.5,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 1182.5,
+        "startAfterLcp": 1231.6000000005588,
+        "startAfterLoad": 1267.7000000001863
+      },
+      "post": {
+        "startTime": 2235.5,
+        "responseStart": 3096.2000000001863,
+        "responseEnd": 3424.100000000559,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 2235.7000000001863,
+        "responseStart": 2872,
+        "responseEnd": 3044.4000000003725,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 28161,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 3,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "on",
+      "run": 5,
+      "wallMs": 5373,
+      "error": null,
+      "titleReadyAt": 2096.9000000003725,
+      "fcp": 1408,
+      "lcp": {
+        "startTime": 1816,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1776.800000000745,
+      "load": 2097.9000000003725,
+      "interactive": 1790.6,
+      "storyMark": 3117.1,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 2098.5,
+        "responseStart": 2574.100000000559,
+        "responseEnd": 3110.2000000001863,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 1.599999999627471,
+        "startAfterLcp": 282.5,
+        "startAfterLoad": 0.599999999627471
+      },
+      "post": {
+        "startTime": 1815.4000000003725,
+        "responseStart": 2226.9000000003725,
+        "responseEnd": 2788.300000000745,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1815.6000000005588,
+        "responseStart": 2173.300000000745,
+        "responseEnd": 2387.100000000559,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 132017,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 5,
+        "totalTransferSizeBeforeTitle": 132017,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 5
+      },
+      "titleReadyBeforeLoad": true,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "off",
+      "run": 6,
+      "wallMs": 8095,
+      "error": null,
+      "titleReadyAt": 2740.7999999998137,
+      "fcp": 1532,
+      "lcp": {
+        "startTime": 2256,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 2219.2000000001863,
+      "load": 2741.5,
+      "interactive": 2234.3,
+      "storyMark": null,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 4906.899999999441,
+        "responseStart": 5457,
+        "responseEnd": 7816.200000000186,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "script",
+        "startAfterTitleReady": 2166.0999999996275,
+        "startAfterLcp": 2650.899999999441,
+        "startAfterLoad": 2165.399999999441
+      },
+      "post": {
+        "startTime": 2259.5999999996275,
+        "responseStart": 3103.2999999998137,
+        "responseEnd": 4780.0999999996275,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 2259.7999999998137,
+        "responseStart": 4429.299999999814,
+        "responseEnd": 4883.700000000186,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 132017,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 5,
+        "totalTransferSizeBeforeTitle": 132017,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 5
+      },
+      "titleReadyBeforeLoad": true,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": null,
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    },
+    {
+      "profile": "fast3g",
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "arm": "on",
+      "run": 6,
+      "wallMs": 5419,
+      "error": null,
+      "titleReadyAt": 2141.7000000001863,
+      "fcp": 1316,
+      "lcp": {
+        "startTime": 1676,
+        "size": 16320,
+        "element": "DIV",
+        "url": ""
+      },
+      "dcl": 1641.2000000001863,
+      "load": 2134.600000000559,
+      "interactive": 1649,
+      "storyMark": 3216.6,
+      "storyRequestCount": 1,
+      "story": {
+        "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "startTime": 2142.5,
+        "responseStart": 2789.800000000745,
+        "responseEnd": 3210.300000000745,
+        "transferSize": 87700,
+        "encodedBodySize": 87400,
+        "decodedBodySize": 302832,
+        "initiatorType": "link",
+        "startAfterTitleReady": 0.7999999998137355,
+        "startAfterLcp": 466.5,
+        "startAfterLoad": 7.8999999994412065
+      },
+      "post": {
+        "startTime": 1676.800000000745,
+        "responseStart": 2090.800000000745,
+        "responseEnd": 2581.100000000559,
+        "transferSize": 67536,
+        "initiatorType": "link"
+      },
+      "engine": {
+        "startTime": 1677.2000000001863,
+        "responseStart": 2011.5,
+        "responseEnd": 2387.4000000003725,
+        "transferSize": 36320,
+        "initiatorType": "link"
+      },
+      "totals": {
+        "transferSize": 281510,
+        "encodedBodySize": 278510,
+        "decodedBodySize": 770367,
+        "resourceCount": 10,
+        "storyCount": 1,
+        "storyTransferSize": 87700,
+        "storyEncodedBodySize": 87400,
+        "totalTransferSizeBeforeLoad": 132017,
+        "storyTransferSizeBeforeLoad": 0,
+        "storyStartedBeforeLoad": false,
+        "resourcesStartedBeforeLoad": 5,
+        "totalTransferSizeBeforeTitle": 132711,
+        "storyTransferSizeBeforeTitle": 0,
+        "storyStartedBeforeTitle": false,
+        "resourcesStartedBeforeTitle": 6
+      },
+      "titleReadyBeforeLoad": false,
+      "storyStartedBeforeLoad": false,
+      "state": {
+        "engineReady": true,
+        "storyLoaded": true,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "build": "3.5.69-dca4eb81",
+        "preloadLink": false
+      },
+      "pageErrors": [],
+      "consoleErrors": []
+    }
+  ]
+}
