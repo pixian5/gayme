@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.66**（内部技术测试版；5 首 BGM 从 128kbps 压到 96kbps Vorbis，总 8.38MB→4.93MB（-41.22%），格式/路径/播放与切歌逻辑不变；BGM 地址带 `?v=` 绕过 immutable，页面缓存保留 BGM 查询串并清理旧音轨；`npm test` 93/93、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:account` 36/36、`test:cloud` 7/7、`test:defects` 13/14+1skip；构建指纹 `3.5.66-4cc61e6f`；07:54 CST 已部署，线上 `/VERSION=3.5.66`）
+- 当前版本：**v3.5.66**（内部技术测试版；5 首 BGM 从 128kbps 压到 96kbps Vorbis，总 8.38MB→4.93MB（-41.22%），格式/路径/播放与切歌逻辑不变；BGM 地址带 `?v=` 绕过 immutable，页面缓存保留 BGM 查询串并清理旧音轨；`npm test` 93/93、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:account` 36/36、`test:cloud` 7/7、`test:defects` 13/14+1skip；构建指纹 `3.5.66-4cc61e6f`；07:54 CST 已部署；文档提交 `dc17fa8` 于 08:06 CST 自动重部署，版本不变，线上 `/VERSION=3.5.66`）
 - 上一版本 v3.5.65（标题包 `preload` 使用 `fetchpriority="low"`：`titleReady` 中位数提前约 330ms、`bootHidden` 提前约 71ms；`npm test` 92/92、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.65-8e57375e`；07:33 CST 已部署）
 - 上一版本 v3.5.64（标题包预加载默认 `auto` 优先级；同日被 v3.5.65 的 `low` 优先级取代）
 - 上一版本 v3.5.63（前端按 429 `Retry-After` 退避：标准头优先、JSON 兜底，分作用域倒计时；e2e 2/2、`npm test` 91/91；06:38 CST 已部署）
