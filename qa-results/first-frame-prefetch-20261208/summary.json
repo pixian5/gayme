@@ -1,0 +1,412 @@
+{
+  "first-frame": {
+    "runs": 6,
+    "clickToStoryMs": [
+      988,
+      908.1,
+      887.9,
+      852.1,
+      890.4,
+      6103.8
+    ],
+    "clickToStoryMedian": 899.2,
+    "clickToStoryCleanMedian": 890.4,
+    "storyStartAt": [
+      3690.4000000003725,
+      3858.600000000093,
+      3467.100000000093,
+      3964,
+      3445.5999999996275,
+      9287.200000000186
+    ],
+    "storyStartMedian": 3774.5,
+    "prefetchMarkAt": [
+      1909,
+      2186.9000000003725,
+      1791.2000000001863,
+      2341.2999999998137,
+      1763,
+      2390.7000000001863
+    ],
+    "prefetchMarkMedian": 2048.0,
+    "titleReadyAt": [
+      2147.4,
+      2194.2,
+      2001.3,
+      2348.9,
+      1988.5,
+      2850.6
+    ],
+    "titleReadyMedian": 2170.8,
+    "interactiveAt": [
+      1898.4000000003725,
+      2146.5,
+      1775.7000000001863,
+      2308.600000000093,
+      1752,
+      2380.100000000093
+    ],
+    "interactiveMedian": 2022.5,
+    "prefetchLeadMs": [
+      238.4,
+      7.3,
+      210.1,
+      7.6,
+      225.5,
+      459.9
+    ],
+    "prefetchLeadMedian": 217.8,
+    "resources": [
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 595,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 547.2,
+          "transfer": 36222
+        }
+      ],
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 783.3,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 574.5,
+          "transfer": 36222
+        }
+      ],
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 570.1,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 628.6,
+          "transfer": 36222
+        }
+      ],
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 810.9,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 510.5,
+          "transfer": 36222
+        }
+      ],
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 521.8,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 624.7,
+          "transfer": 36222
+        }
+      ],
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 1342.9,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 603.4,
+          "transfer": 36222
+        }
+      ]
+    ],
+    "requestCounts": [
+      {
+        "post": 1,
+        "engine": 1
+      },
+      {
+        "post": 1,
+        "engine": 1
+      },
+      {
+        "post": 1,
+        "engine": 1
+      },
+      {
+        "post": 1,
+        "engine": 1
+      },
+      {
+        "post": 1,
+        "engine": 1
+      },
+      {
+        "post": 1,
+        "engine": 1
+      }
+    ],
+    "engineReadyAtReady": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "storyStarted": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "errors": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "runError": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "title": {
+    "runs": 6,
+    "clickToStoryMs": [
+      939.4,
+      1056.9,
+      27001.1,
+      824.4,
+      985.8,
+      1081.2
+    ],
+    "clickToStoryMedian": 1021.4,
+    "clickToStoryCleanMedian": 985.8,
+    "storyStartAt": [
+      4097.799999999814,
+      3727.5,
+      30184.80000000028,
+      3672.399999999907,
+      4391.100000000093,
+      3980.399999999907
+    ],
+    "storyStartMedian": 4039.1,
+    "prefetchMarkAt": [
+      2382.5,
+      2089.7999999998137,
+      3153.8000000002794,
+      2301.600000000093,
+      2653.7999999998137,
+      2147.899999999907
+    ],
+    "prefetchMarkMedian": 2342.1,
+    "titleReadyAt": [
+      2419.3,
+      2076.3,
+      3181.3,
+      2287.5,
+      2634.9,
+      2128.2
+    ],
+    "titleReadyMedian": 2353.4,
+    "interactiveAt": [
+      2356,
+      1867.8999999999069,
+      2144.3000000002794,
+      2045.3999999999069,
+      2600.399999999907,
+      2094.1999999997206
+    ],
+    "interactiveMedian": 2119.2,
+    "prefetchLeadMs": [
+      36.8,
+      -13.5,
+      27.5,
+      -14.1,
+      -18.9,
+      -19.7
+    ],
+    "prefetchLeadMedian": -13.8,
+    "resources": [
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 563.2,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 753.6,
+          "transfer": 36222
+        }
+      ],
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 653.3,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 652.8,
+          "transfer": 36222
+        }
+      ],
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 5863.4,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 2942,
+          "transfer": 36222
+        }
+      ],
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 652.6,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 767,
+          "transfer": 36222
+        }
+      ],
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 862.6,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 662.6,
+          "transfer": 36222
+        }
+      ],
+      [
+        {
+          "name": "post.bundle.js",
+          "type": "link",
+          "duration": 954,
+          "transfer": 67536
+        },
+        {
+          "name": "engine.bundle.js",
+          "type": "link",
+          "duration": 584.4,
+          "transfer": 36222
+        }
+      ]
+    ],
+    "requestCounts": [
+      {
+        "post": 1,
+        "engine": 1
+      },
+      {
+        "post": 1,
+        "engine": 1
+      },
+      {
+        "post": 1,
+        "engine": 1
+      },
+      {
+        "post": 1,
+        "engine": 1
+      },
+      {
+        "post": 1,
+        "engine": 1
+      },
+      {
+        "post": 1,
+        "engine": 1
+      }
+    ],
+    "engineReadyAtReady": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "storyStarted": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "errors": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      []
+    ],
+    "runError": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "comparison": {
+    "clickToStoryDeltaMs": 122.2,
+    "clickToStoryDeltaPct": 11.96,
+    "clickToStoryCleanDeltaMs": 95.4,
+    "storyStartDeltaMs": 264.6
+  }
+}

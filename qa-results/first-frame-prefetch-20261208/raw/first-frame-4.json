@@ -1,0 +1,53 @@
+{
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/?prefetch=first-frame",
+  "mode": "first-frame",
+  "delayMs": 800,
+  "runs": [
+    {
+      "run": 1,
+      "mode": "first-frame",
+      "delayMs": 800,
+      "titleReadyAt": 2348.9,
+      "loadEventEnd": 2265.100000000093,
+      "interactiveAt": 2308.600000000093,
+      "prefetchMarkAtEarly": 2341.2999999998137,
+      "triggerAtReady": "first-frame",
+      "engineReadyAtReady": false,
+      "prefetchLinksAtReady": 2,
+      "clickAt": 3111.9,
+      "clickWaitMs": 763,
+      "clickWaitFromInteractiveMs": 803.3,
+      "wallClickToStoryMs": 866,
+      "clickToStoryMarkMs": 852.1,
+      "engineStartAt": 3172.2999999998137,
+      "storyStartAt": 3964,
+      "prefetchMarkAt": 2341.2999999998137,
+      "prefetchPostAt": 3162.7999999998137,
+      "prefetchEngineAt": 2853.899999999907,
+      "engineReadyAfter": true,
+      "storyStarted": true,
+      "resources": [
+        {
+          "name": "/js/post.bundle.js?v=3.5.68-589ca524",
+          "initiatorType": "link",
+          "start": 2341,
+          "responseEnd": 3151.9,
+          "duration": 810.9,
+          "transferSize": 67536,
+          "decodedBodySize": 216745
+        },
+        {
+          "name": "/js/engine.bundle.js?v=3.5.68-589ca524",
+          "initiatorType": "link",
+          "start": 2341.3,
+          "responseEnd": 2851.8,
+          "duration": 510.5,
+          "transferSize": 36222,
+          "decodedBodySize": 100073
+        }
+      ],
+      "errors": [],
+      "runError": null
+    }
+  ]
+}
