@@ -1,0 +1,193 @@
+# 交接文档（HANDOFF）
+
+> 更新时间：2026-12-08 15:08 CST
+> 仓库：`/home/user/gayme-v3470`（Linux 云主机 `vm`）
+> 分支：`main`
+> 当前版本：`3.5.72`
+> 构建指纹：`3.5.72-adc8690a`
+
+## 1. 当前状态
+
+- 当前工作区干净，`main` 与双远端一致。
+- v3.5.72 收尾提交：`e4e8172`（文档：补 v3.5.72 上线核对）；本文件提交后以 `git log -1` 为准。
+- 功能提交：`0476c38`（测试：补齐持久化 e2e 120s 超时）。
+- 线上：`https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/`
+- 线上核对：`/VERSION=3.5.72`；`/api/health` 为 `ok=true/version=3.5.72/database=ok`；首页 `main/title` 均为 `?v=3.5.72-adc8690a`。
+- 发版自检：**20/20 通过**，INP 4× 最大 **64ms**（门限 180ms），首样本 P95 **74.8ms**（硬门 180ms）；已知告警 1 项：`assetBase` 为空，跳过 CDN chunk 硬校验。
+
+本轮实际改动只有 `tests/browser/persistence.e2e.mjs` 的 120s 显式用例超时，以及版本号、引擎版本文案和构建产物；没有改变存档、账号、上传或玩法行为。
+
+## 2. 未完成项
+
+按优先级排列；都不是当前上线阻塞项。
+
+### P1 共享测试超时常量
+
+- 现状：60s/120s/180s/240s/300s/900s 分散在多个 `tests/browser/*.e2e.mjs`。
+- 目标：抽到 `tests/browser/timeouts.mjs`，只共享“用例上限”，不把单个 `waitForFunction` 的等待上限混进去。
+- 验收：逐个运行受影响的浏览器套件，确认没有把 120s 用例上限误用成页面等待。
+
+### P2 持久化测试耗时
+
+- 现状：`test:persistence` 约 **48.6s**，主要花在两次刷新和等完整 `Saves`/post。
+- 可选：只让第 4/5 节加载 post；或让 `ensureFullSaves()` 在 post 已加载时早退。
+- 硬约束：不能把关键词/槽位断言退回标题门面；缩短耗时不等于放宽断言。
+
+### P3 fflate 按需加载
+
+- 现状：`fflate` 与 `save-codec` 仍完整留在 `title.bundle.js`，普通首访会初始化；v3.5.70 只解决了 title/post 重复。
+- 目标：评估“检测到 `ZL1:` 才加载”的按需 chunk 或最小 ESM。
+- 风险：会改变压缩存档用户的标题初始化时序，需单独拍板，不与测试超时混做。
+
+### P4 浏览器内核解析复用
+
+- 现状：`persistence.e2e.mjs` 的 `findChromiumExecutable()` 是单文件实现，其他浏览器测试仍可能遇到 `PLAYWRIGHT_BROWSERS_PATH` 与 Playwright 版本不匹配。
+- 目标：抽到共享 helper，扩大改动面后逐个回归。属于可维护性项，不是当前故障。
+
+## 3. 已否决方案
+
+| 方案 | 结论 | 原因 / 依据 |
+|---|---|---|
+| 把 `fflate` / `save-codec` 重新打进 `post.bundle.js`，换取 post 独立加载 | 否决 | v3.5.70 已实测 post raw 216,745→182,250 B、gzip5 67,236→53,672 B；重复打包会重新引入下载与解析。未来若出现独立 post 入口，应补共享 codec loader，不能重复打包。 |
+| 把持久化的关键词/槽位断言退回标题 `Saves` 门面 | 否决 | 标题只有 `saves-title.js` 轻量门面，没有 `isKeywordUnlocked` / `load`；v3.5.71 已因此报 `is not a function`。 |
+| 只给测试加 120s，不修等待对象或空引用 | 否决 | 120s 只是最后一道闸。v3.5.71 的真实问题是刷新后等错 `Saves`、`saveToSlot()` 在浮层关闭时刷新空 `overlayBody`；加 timeout 会把错误拖成更慢的失败。 |
+| 用 1.2s 测试超时替代产品 30s 上传超时证据 | 否决 | 1.2s 只覆盖“响应丢失/未达服务端”分支；产品默认 `UPLOAD_TIMEOUT=30000`，6 MiB 大包还要单独留更长预算，不能把短超时结果写成 30s 真机结论。 |
+| 部署网络超时按 409 冷却处理，或把 `TIMEOUT` 记成普通 `FAIL` | 否决 | 超时是网络失败，必须 `exit 1` 并保留 `DEPLOY TIMEOUT: <step>`；409 才是平台冷却。v3.5.25 / v3.5.35 已固化。 |
+| 将限流状态持久化到 SQLite | 暂不采用 | v3.5.62 已拍板：`RateLimiter` 保持进程内内存，容器重启清零；避免把临时限流状态变成长期数据。 |
+| 部署成功后保存“最近成功站点快照” | 暂不实施 | v3.5.61/62 评估过：额外磁盘与同步时间，且救不了 selfcheck 仍失败的情况。 |
+| 为约 60ms 的 LCP 收益改内联脚本 CSP（sha256） | 不做 | 安全成本高于收益；当前保持 `script-src 'self'`，不开放 `'unsafe-inline'`。 |
+
+## 4. 关键路径
+
+### 4.1 前端加载链
+
+`index.html` → `js/main.bundle.js` → `js/title.bundle.js` → `js/post.bundle.js` / `js/engine.bundle.js` → `js/story.bundle.js`
+
+- `title.bundle.js` 唯一持有 `fflate` 与 `save-codec`；post 复用它挂出的 `window.SavesCodec` / `window.fflate`。
+- 账号模块按需加载；刷新后断言完整存档 API 前，要先 `Engine.ensureLoaded()` 并等 post 的 `Saves`。
+
+### 4.2 存档链
+
+`js/engine.js`（`saveToSlot()` / 自动进度）→ `js/saves.js`（槽位、导出导入、压缩存储）→ `js/account.js`（云上传、超时核对、锁）→ `server/`（Node + SQLite API）。
+
+- `saveToSlot()` 只在存档浮层实际打开时刷新槽位；`window.__game` 直写不应触发 UI 刷新。
+- 上传超时后先 `GET /api/saves` 比对 `sha256`，不要直接重试撞 409。
+
+### 4.3 构建与发布链
+
+1. 改源码。
+2. `python3 tools/bump_version.py <x.y.z>` 同步版本、`GAME_VERSION`、`index.html`、`sw.js`、`package-lock.json`。
+3. 改过 bundle 源时跑 `python3 tools/build_bundles.py`。
+4. `python3 tools/asset_fingerprint.py` 重算内容指纹（bump/build 已包含时可不重复）。
+5. 跑测试。
+6. 提交并 `git push gitcode main`、`git push github-ssh main`。
+7. InstaBox cron 约 3 分钟内自动部署；急用可 `bash tools/deploy_box.sh` 手动直推。
+
+### 4.4 关键文件
+
+| 路径 | 用途 |
+|---|---|
+| `js/account.js` | 账号、云存档、上传超时、跨标签锁 |
+| `js/engine.js` | 引擎、存档入口、`GAME_CHANGELOG` |
+| `js/saves.js` | 槽位、压缩存储、导出导入 |
+| `js/saves-title.js` | 标题页轻量 `Saves` 门面 |
+| `tests/browser/persistence.e2e.mjs` | 持久化 8 项回归，120s 用例上限 |
+| `tests/browser/cloud-timeout.e2e.mjs` | 1.2s 短超时注入、响应丢失/未达服务端 |
+| `tools/box_cron_deploy.sh` | 盒子自动部署、超时、回滚、selfcheck |
+| `tools/bump_version.py` | 版本同步 |
+| `tools/build_bundles.py` | bundle 构建、manifest、SRI |
+| `tools/asset_fingerprint.py` | 内容指纹 |
+| `tools/verify_release.sh` | 线上发版自检（首样本门需要本地 8098） |
+| `docs/20261208-1407-超时口径-v3.5.71-Doubao.md` | 超时预算总表 |
+| `docs/20261208-1417-持久化超时-v3.5.72-Doubao.md` | 本轮 120s 改动与结果 |
+
+## 5. 环境依赖
+
+| 依赖 | 当前值 / 说明 |
+|---|---|
+| 执行环境 | Linux 云主机 `vm`，仓库 `/home/user/gayme-v3470` |
+| Node.js | `v22.23.4`；npm `10.9.9` |
+| Python | `3.12.11`，用于 `tools/*.py` |
+| Playwright | `^1.64.1`；期望 `chromium_headless_shell-1248` |
+| 可用内核 | `/home/user/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell` |
+| 盒子预装内核 | `/opt/vm/preinstall/ms-playwright/chromium-1248/chrome-linux64/chrome` |
+| 内核覆盖 | `GAYME_CHROMIUM` / `CHROME_PATH`；`PLAYWRIGHT_BROWSERS_PATH` 可能指向 `/opt/vm/preinstall`，persistence 测试会自动兜底 |
+| 线上入口 | `https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/` |
+| 部署 | GitCode `main` 为主源；GitHub `github-ssh` 为镜像；InstaBox cron 每 3 分钟拉取 |
+| 账号服务 | 盒子内 Node + SQLite，`sakura-account` 容器；站点根不暴露 `server/` |
+| 发版自检本地服务 | `http://127.0.0.1:8098/`，用于 `verify_release.sh` 的 FIRST 门 |
+
+注意：以上是 Linux 盒子/云主机环境，不要套用 macOS 本机路径；本机程序与服务器程序不要混用。
+
+## 6. 验证命令
+
+在 `/home/user/gayme-v3470` 执行。
+
+### 6.1 常规回归
+
+```bash
+npm test
+npm run test:syntax
+npm run test:e2e
+npm run test:title-prefetch
+npm run test:persistence
+```
+
+当前基线：`95/95`、`1/1`、`1/1（内部 7/7）`、`5/5`、`8/8`（约 48.6s）。
+
+### 6.2 发版自检
+
+`verify_release.sh` 的 FIRST 门需要本地 8098 静态服务；不启动会出现 `ERR_CONNECTION_REFUSED`，即使核心 20 项已通过也会以非零退出。
+
+```bash
+python3 -m http.server 8098 >/tmp/gayme-http-8098.log 2>&1 &
+HTTP_PID=$!
+bash tools/verify_release.sh
+kill "$HTTP_PID"
+```
+
+当前结果：20/20 通过；INP 4× 最大 64ms；首样本 P95 74.8ms；已知告警为 `assetBase` 为空。
+
+只做线上核心检查、不跑性能门时可用：
+
+```bash
+GAYME_SKIP_PERF_GATES=1 bash tools/verify_release.sh
+```
+
+这只能证明版本、健康、响应头、敏感路径，不可替代完整性能门。
+
+### 6.3 线上状态
+
+```bash
+curl -sS https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/VERSION
+curl -sS https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/api/health
+curl -sS https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/ \
+  | grep -o 'js/\(main\|title\)\.bundle\.js?v=[^"<]*'
+```
+
+### 6.4 提交与发布
+
+```bash
+git status --short
+git add <本次文件>
+git commit -m "中文提交说明"
+git push gitcode main
+git push github-ssh main
+```
+
+### 6.5 构建/升版
+
+```bash
+python3 tools/bump_version.py 3.5.73   # 只在需要升版时执行
+python3 tools/build_bundles.py         # 改过 bundle 源或需要重建时
+python3 tools/asset_fingerprint.py     # 最后重算指纹
+```
+
+## 7. 接手注意事项
+
+- `docs/`、`tests/`、`tools/`、`经验/`、`server/` 不会进入公开站点根，线上 404 是预期。
+- `test:persistence` 的 120s 是用例上限，不是性能目标；正常基线约 48.6s。
+- 标题页 `Saves` 不是完整 `Saves`；刷新后断言 `isKeywordUnlocked`/`load` 前必须等 post。
+- 部署异常先看盒内 `/var/log/sakura-deploy.log` 与 `logs/deploy-history.tsv`；`TIMEOUT`、`FAIL`、`SKIP` 语义不同。
+- 版本和指纹必须同时核对：`VERSION`、`/api/health`、首页 `?v=`、`sw.js` 缓存仓。
+- 本轮完整验证证据：`qa-results/first-sample-3.5.72-cpu4.json`、`qa-results/inp-3.5.72-cpu4.json`。
