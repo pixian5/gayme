@@ -249,5 +249,52 @@
     "br_q11_post": 55593,
     "br_saving_post": 11643,
     "br_saving_post_pct": 17.32
+  },
+  "v3569": {
+    "version": "3.5.69",
+    "build": "3.5.69-dca4eb81",
+    "measured_at": "2026-12-08 10:12 CST",
+    "click_at_interactive_plus_800": {
+      "off_median_ms": 863.4,
+      "on_median_ms": 420.1,
+      "delta_ms": -443.3,
+      "delta_pct": -51.34,
+      "story_requests": "1/1 both arms, 6 runs each",
+      "initiator_type": {
+        "off": "script",
+        "on": "link"
+      },
+      "preload_done_before_click": "off 0/6, on 0/6"
+    },
+    "click_at_interactive_plus_2000": {
+      "off_median_ms": 1053.8,
+      "on_median_ms": 76.3,
+      "delta_ms": -977.5,
+      "delta_pct": -92.76,
+      "story_requests": "1/1 both arms, 6 runs each",
+      "initiator_type": {
+        "off": "script",
+        "on": "link"
+      },
+      "preload_done_before_click": "off 0/6, on 6/6"
+    },
+    "sw_repeat": {
+      "runs": 3,
+      "cache_hit": "3/3",
+      "transfer_size": 0,
+      "initiator_type": "link",
+      "click_to_story_ms": [
+        61.0,
+        57.7,
+        60.2
+      ],
+      "controller": "true 3/3",
+      "errors": 0
+    },
+    "raw": {
+      "ab_800": "raw/story-prefetch-v3569-ab.json",
+      "ab_2000": "raw/story-prefetch-v3569-ab-2000.json",
+      "sw": "raw/story-prefetch-v3569-sw.json"
+    }
   }
 }

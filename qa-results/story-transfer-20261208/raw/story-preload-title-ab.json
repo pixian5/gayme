@@ -1,0 +1,352 @@
+{
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "story": "/js/story.bundle.js?v=3.5.68",
+  "runs": [
+    {
+      "pair": 1,
+      "arm": "baseline",
+      "interactiveAt": 2142.7,
+      "preloadAt": null,
+      "beforeClick": {
+        "storyEntry": null,
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 0
+      },
+      "clickAt": 2946.1,
+      "storyRequests": 1,
+      "story": {
+        "start": 3024.1,
+        "end": 3883.4,
+        "duration": 859.3,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "storyStart": 3896.5999999996275,
+      "clickToStory": 1753.9,
+      "errors": []
+    },
+    {
+      "pair": 1,
+      "arm": "preload",
+      "interactiveAt": 2007.5,
+      "preloadAt": 2259.9,
+      "beforeClick": {
+        "storyEntry": null,
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 1
+      },
+      "clickAt": 2811.4,
+      "storyRequests": 1,
+      "story": {
+        "start": 2259.8,
+        "end": 3108.6,
+        "duration": 848.8,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "storyStart": 3132.7000000001863,
+      "clickToStory": 1125.2,
+      "errors": []
+    },
+    {
+      "pair": 2,
+      "arm": "baseline",
+      "interactiveAt": 2918.6,
+      "preloadAt": null,
+      "beforeClick": {
+        "storyEntry": null,
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 0
+      },
+      "clickAt": 3723.9,
+      "storyRequests": 1,
+      "story": {
+        "start": 4000.1,
+        "end": 5110.5,
+        "duration": 1110.4,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "storyStart": 5125.0999999996275,
+      "clickToStory": 2206.5,
+      "errors": []
+    },
+    {
+      "pair": 2,
+      "arm": "preload",
+      "interactiveAt": 1741.8,
+      "preloadAt": 1979.9,
+      "beforeClick": {
+        "storyEntry": {
+          "start": 1979.8,
+          "end": 2527,
+          "transfer": 87700,
+          "encoded": 87400
+        },
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 1
+      },
+      "clickAt": 2545.9,
+      "storyRequests": 1,
+      "story": {
+        "start": 1979.8,
+        "end": 2527,
+        "duration": 547.2,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "storyStart": 2624.0999999996275,
+      "clickToStory": 882.3,
+      "errors": []
+    },
+    {
+      "pair": 3,
+      "arm": "baseline",
+      "interactiveAt": 2943.9,
+      "preloadAt": null,
+      "beforeClick": {
+        "storyEntry": null,
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 0
+      },
+      "clickAt": 3747.1,
+      "storyRequests": 1,
+      "story": {
+        "start": 3927.3,
+        "end": 4762.7,
+        "duration": 835.4,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "storyStart": 4787.200000000186,
+      "clickToStory": 1843.3,
+      "errors": []
+    },
+    {
+      "pair": 3,
+      "arm": "preload",
+      "interactiveAt": 2364.7,
+      "preloadAt": 2659.4,
+      "beforeClick": {
+        "storyEntry": null,
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 1
+      },
+      "clickAt": 3168.3,
+      "storyRequests": 1,
+      "story": {
+        "start": 2659.4,
+        "end": 3411.4,
+        "duration": 752,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "storyStart": 3426.7000000001863,
+      "clickToStory": 1062,
+      "errors": []
+    },
+    {
+      "pair": 4,
+      "arm": "baseline",
+      "interactiveAt": 1898.7,
+      "preloadAt": null,
+      "beforeClick": {
+        "storyEntry": null,
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 0
+      },
+      "clickAt": 2703.3,
+      "storyRequests": 1,
+      "story": {
+        "start": 2771.9,
+        "end": 3583.3,
+        "duration": 811.4,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "storyStart": 3593,
+      "clickToStory": 1694.3,
+      "errors": []
+    },
+    {
+      "pair": 4,
+      "arm": "preload",
+      "interactiveAt": 1816.4,
+      "preloadAt": 1862.2,
+      "beforeClick": {
+        "storyEntry": null,
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 1
+      },
+      "clickAt": 2619.4,
+      "storyRequests": 1,
+      "story": {
+        "start": 1862.2,
+        "end": 3000,
+        "duration": 1137.8,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "storyStart": 3027.899999999441,
+      "clickToStory": 1211.5,
+      "errors": []
+    },
+    {
+      "pair": 5,
+      "arm": "baseline",
+      "interactiveAt": 1818.4,
+      "preloadAt": null,
+      "beforeClick": {
+        "storyEntry": null,
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 0
+      },
+      "clickAt": 2635.2,
+      "storyRequests": 1,
+      "story": {
+        "start": 2715.3,
+        "end": 3622.4,
+        "duration": 907.1,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "storyStart": 3646.5,
+      "clickToStory": 1828.1,
+      "errors": []
+    },
+    {
+      "pair": 5,
+      "arm": "preload",
+      "interactiveAt": 1769.8,
+      "preloadAt": 1990.7,
+      "beforeClick": {
+        "storyEntry": null,
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 1
+      },
+      "clickAt": 2572.4,
+      "storyRequests": 1,
+      "story": {
+        "start": 1990.4,
+        "end": 2769.3,
+        "duration": 778.9,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "storyStart": 2786.9000000003725,
+      "clickToStory": 1017.1,
+      "errors": []
+    },
+    {
+      "pair": 6,
+      "arm": "baseline",
+      "interactiveAt": 2633.8,
+      "preloadAt": null,
+      "beforeClick": {
+        "storyEntry": null,
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 0
+      },
+      "clickAt": 3436.4,
+      "storyRequests": 1,
+      "story": {
+        "start": 3603.8,
+        "end": 4356.6,
+        "duration": 752.8,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "storyStart": 4380.200000000186,
+      "clickToStory": 1746.4,
+      "errors": []
+    },
+    {
+      "pair": 6,
+      "arm": "preload",
+      "interactiveAt": 1756.8,
+      "preloadAt": 2004.1,
+      "beforeClick": {
+        "storyEntry": {
+          "start": 2004,
+          "end": 2545.4,
+          "transfer": 87700,
+          "encoded": 87400
+        },
+        "engineReady": false,
+        "css": [
+          "print"
+        ],
+        "links": 1
+      },
+      "clickAt": 2559.9,
+      "storyRequests": 1,
+      "story": {
+        "start": 2004,
+        "end": 2545.4,
+        "duration": 541.4,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "storyStart": 2636.399999999441,
+      "clickToStory": 879.6,
+      "errors": []
+    }
+  ]
+}

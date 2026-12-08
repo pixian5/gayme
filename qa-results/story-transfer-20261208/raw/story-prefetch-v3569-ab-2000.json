@@ -1,0 +1,482 @@
+{
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "runs": 6,
+  "off": {
+    "n": 6,
+    "clickToStoryMedian": 1053.8,
+    "clickToStoryAll": [
+      1034.7,
+      947.5,
+      1357.7,
+      1142,
+      1072.8,
+      941.6
+    ],
+    "storyRequestMedian": 1,
+    "storyRequestsAll": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "preloadDoneBeforeClick": 0,
+    "preloadLinkBeforeClick": 0,
+    "initiatorTypes": [
+      "script",
+      "script",
+      "script",
+      "script",
+      "script",
+      "script"
+    ],
+    "transferMedian": 87700,
+    "errors": []
+  },
+  "on": {
+    "n": 6,
+    "clickToStoryMedian": 76.3,
+    "clickToStoryAll": [
+      76.2,
+      76.5,
+      78,
+      74.5,
+      97.8,
+      67
+    ],
+    "storyRequestMedian": 1,
+    "storyRequestsAll": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "preloadDoneBeforeClick": 6,
+    "preloadLinkBeforeClick": 6,
+    "initiatorTypes": [
+      "link",
+      "link",
+      "link",
+      "link",
+      "link",
+      "link"
+    ],
+    "transferMedian": 87700,
+    "errors": []
+  },
+  "deltaMs": -977.5,
+  "deltaPct": -92.76,
+  "raw": [
+    {
+      "pair": 1,
+      "arm": "off",
+      "clickAt": 3808.1,
+      "interactiveAt": 1804.1,
+      "beforeClick": {
+        "storyEntry": null,
+        "preloadLink": false,
+        "preloadDone": false,
+        "preloadHref": null,
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 4842.800000000745,
+      "clickToStory": 1034.7,
+      "storyEndToStart": 25.8,
+      "story": {
+        "start": 3878.9,
+        "end": 4817,
+        "duration": 938.1,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "errors": []
+    },
+    {
+      "pair": 1,
+      "arm": "on",
+      "clickAt": 3997.8,
+      "interactiveAt": 1995,
+      "beforeClick": {
+        "storyEntry": {
+          "start": 2263.5,
+          "end": 2873.9,
+          "duration": 610.4,
+          "transfer": 87700,
+          "encoded": 87400,
+          "decoded": 302832,
+          "initiatorType": "link"
+        },
+        "preloadLink": true,
+        "preloadDone": true,
+        "preloadHref": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 4074,
+      "clickToStory": 76.2,
+      "storyEndToStart": 1200.1,
+      "story": {
+        "start": 2263.5,
+        "end": 2873.9,
+        "duration": 610.4,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "errors": []
+    },
+    {
+      "pair": 2,
+      "arm": "off",
+      "clickAt": 4290.9,
+      "interactiveAt": 2287.9,
+      "beforeClick": {
+        "storyEntry": null,
+        "preloadLink": false,
+        "preloadDone": false,
+        "preloadHref": null,
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 5238.399999999441,
+      "clickToStory": 947.5,
+      "storyEndToStart": 21.3,
+      "story": {
+        "start": 4351.4,
+        "end": 5217.1,
+        "duration": 865.7,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "errors": []
+    },
+    {
+      "pair": 2,
+      "arm": "on",
+      "clickAt": 3648.1,
+      "interactiveAt": 1644.1,
+      "beforeClick": {
+        "storyEntry": {
+          "start": 2438.6,
+          "end": 3061,
+          "duration": 622.4,
+          "transfer": 87700,
+          "encoded": 87400,
+          "decoded": 302832,
+          "initiatorType": "link"
+        },
+        "preloadLink": true,
+        "preloadDone": true,
+        "preloadHref": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 3724.5999999996275,
+      "clickToStory": 76.5,
+      "storyEndToStart": 663.6,
+      "story": {
+        "start": 2438.6,
+        "end": 3061,
+        "duration": 622.4,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "errors": []
+    },
+    {
+      "pair": 3,
+      "arm": "off",
+      "clickAt": 3978.4,
+      "interactiveAt": 1975.9,
+      "beforeClick": {
+        "storyEntry": null,
+        "preloadLink": false,
+        "preloadDone": false,
+        "preloadHref": null,
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 5336.100000000559,
+      "clickToStory": 1357.7,
+      "storyEndToStart": 15.9,
+      "story": {
+        "start": 4046.6,
+        "end": 5320.2,
+        "duration": 1273.6,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "errors": []
+    },
+    {
+      "pair": 3,
+      "arm": "on",
+      "clickAt": 4202.5,
+      "interactiveAt": 2199.1,
+      "beforeClick": {
+        "storyEntry": {
+          "start": 2570.4,
+          "end": 3143,
+          "duration": 572.6,
+          "transfer": 87700,
+          "encoded": 87400,
+          "decoded": 302832,
+          "initiatorType": "link"
+        },
+        "preloadLink": true,
+        "preloadDone": true,
+        "preloadHref": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 4280.5,
+      "clickToStory": 78,
+      "storyEndToStart": 1137.5,
+      "story": {
+        "start": 2570.4,
+        "end": 3143,
+        "duration": 572.6,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "errors": []
+    },
+    {
+      "pair": 4,
+      "arm": "off",
+      "clickAt": 3669.1,
+      "interactiveAt": 1666.1,
+      "beforeClick": {
+        "storyEntry": null,
+        "preloadLink": false,
+        "preloadDone": false,
+        "preloadHref": null,
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 4811.0999999996275,
+      "clickToStory": 1142,
+      "storyEndToStart": 17.7,
+      "story": {
+        "start": 3738.8,
+        "end": 4793.4,
+        "duration": 1054.6,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "errors": []
+    },
+    {
+      "pair": 4,
+      "arm": "on",
+      "clickAt": 4388.4,
+      "interactiveAt": 2382.8,
+      "beforeClick": {
+        "storyEntry": {
+          "start": 2661.4,
+          "end": 3555.8,
+          "duration": 894.4,
+          "transfer": 87700,
+          "encoded": 87400,
+          "decoded": 302832,
+          "initiatorType": "link"
+        },
+        "preloadLink": true,
+        "preloadDone": true,
+        "preloadHref": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 4462.9000000003725,
+      "clickToStory": 74.5,
+      "storyEndToStart": 907.1,
+      "story": {
+        "start": 2661.4,
+        "end": 3555.8,
+        "duration": 894.4,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "errors": []
+    },
+    {
+      "pair": 5,
+      "arm": "off",
+      "clickAt": 4414.6,
+      "interactiveAt": 2411.4,
+      "beforeClick": {
+        "storyEntry": null,
+        "preloadLink": false,
+        "preloadDone": false,
+        "preloadHref": null,
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 5487.4000000003725,
+      "clickToStory": 1072.8,
+      "storyEndToStart": 15.8,
+      "story": {
+        "start": 4488.2,
+        "end": 5471.6,
+        "duration": 983.4,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "errors": []
+    },
+    {
+      "pair": 5,
+      "arm": "on",
+      "clickAt": 3744.5,
+      "interactiveAt": 1741.4,
+      "beforeClick": {
+        "storyEntry": {
+          "start": 2134.1,
+          "end": 2730.5,
+          "duration": 596.4,
+          "transfer": 87700,
+          "encoded": 87400,
+          "decoded": 302832,
+          "initiatorType": "link"
+        },
+        "preloadLink": true,
+        "preloadDone": true,
+        "preloadHref": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 3842.2999999998137,
+      "clickToStory": 97.8,
+      "storyEndToStart": 1111.8,
+      "story": {
+        "start": 2134.1,
+        "end": 2730.5,
+        "duration": 596.4,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "errors": []
+    },
+    {
+      "pair": 6,
+      "arm": "off",
+      "clickAt": 3761,
+      "interactiveAt": 1758.3,
+      "beforeClick": {
+        "storyEntry": null,
+        "preloadLink": false,
+        "preloadDone": false,
+        "preloadHref": null,
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 4702.5999999996275,
+      "clickToStory": 941.6,
+      "storyEndToStart": 10.3,
+      "story": {
+        "start": 3831.4,
+        "end": 4692.3,
+        "duration": 860.9,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "script"
+      },
+      "errors": []
+    },
+    {
+      "pair": 6,
+      "arm": "on",
+      "clickAt": 4294,
+      "interactiveAt": 2291.7,
+      "beforeClick": {
+        "storyEntry": {
+          "start": 2310.4,
+          "end": 3510.5,
+          "duration": 1200.1,
+          "transfer": 87700,
+          "encoded": 87400,
+          "decoded": 302832,
+          "initiatorType": "link"
+        },
+        "preloadLink": true,
+        "preloadDone": true,
+        "preloadHref": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "buildVersion": "3.5.69-dca4eb81",
+        "engineReady": false,
+        "storyReady": false,
+        "css": "print"
+      },
+      "storyRequests": 1,
+      "storyStart": 4361,
+      "clickToStory": 67,
+      "storyEndToStart": 850.5,
+      "story": {
+        "start": 2310.4,
+        "end": 3510.5,
+        "duration": 1200.1,
+        "transfer": 87700,
+        "encoded": 87400,
+        "decoded": 302832,
+        "initiatorType": "link"
+      },
+      "errors": []
+    }
+  ]
+}

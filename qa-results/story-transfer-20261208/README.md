@@ -1,9 +1,11 @@
-# 剧情包（story.bundle.js）传输测量（v3.5.68）
+# 剧情包（story.bundle.js）传输与预取测量（v3.5.68 → v3.5.69）
 
 - 时间：2026-12-08 09:41 CST
 - 线上：`https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/`
-- 版本/指纹：`3.5.68` / `3.5.68-589ca524`
+- 版本/指纹：v3.5.68 传输测量为 `3.5.68` / `3.5.68-589ca524`；v3.5.69 落地复测为 `3.5.69` / `3.5.69-dca4eb81`
 - 对象：`js/story.bundle.js?v=3.5.68`，即点击“开始新游戏”后才注入的剧本数据包；不是 `post.bundle.js`。
+
+> v3.5.69 已按本文结论落地 titleReady 预取；落地复测见文末「v3.5.69 剧情预取落地复测」。以下 v3.5.68 的“待拍板/未测”保留为历史。
 - 环境：Chromium headless、390×844、冷 context、`serviceWorkers:"block"`、不节流、北京 VM。
 - 原始数据：`raw/runs.json`（post 10 次）、`raw/story-natural.json`（story 空闲预取 8 次）、`raw/story-click.json`（点击冷路径 6 次）、`raw/story-natural-click.json`（真实点击 6 次）、`raw/story-preload-ab.json`（预取原型 6×2）。
 
@@ -81,3 +83,69 @@ server: nginx
 2. “只 preload 字节”能把点击等待压到约 172ms（同条件原型），收益远大于继续提前 post/engine 触发点。
 3. 真正落地前需要拍板：是否接受标题页多 87.7KB 传输，以及 preload 时机（interactive 立即 / titleReady 后 / post+engine 完成后再发）。
 4. 另发现 `sw.js` 预缓存 story 用指纹 `?v=3.5.68-589ca524`，运行时 `loadStory()` 用 `?v=3.5.68`，缓存键不一致；本轮未测 SW 命中，需单独修/验。
+
+
+## v3.5.69 剧情预取落地复测
+
+- 线上：`https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/`
+- 版本/指纹：`3.5.69` / `3.5.69-dca4eb81`
+- 代码：`scheduleStoryPrefetch()` 在 title bundle 注册 `window.Engine` 后，`requestIdleCallback(timeout=800)` 插入 `link rel="preload" as="script" crossorigin="anonymous" fetchpriority="low"`；只下载 `story.bundle.js`，不执行、不插 script、不切完整 CSS。
+- URL 统一：预取、`loadStory()` 兜底、`sw.js` PRECACHE 全用构建指纹 `?v=3.5.69-dca4eb81`；预取写 `__SAKURA_STORY_URL`，点击复用同一键。
+- 方法：Chromium headless、390×844、新建 context、`serviceWorkers:"block"`、压制 `load+900ms` 自动预热；`off` 臂 `?storyprefetch=off`，两臂同一点击锚点。
+
+### interactive+800ms 点击（6×2）
+
+| 指标 | off | on | 差值 |
+|---|---:|---:|---:|
+| click→story 中位 | 863.4ms | 420.1ms | **-443.3ms（-51.34%）** |
+| click→story 全样本 | 524.0–1146.0ms | 142.3–838.8ms | — |
+| story 请求 | 1×6 | 1×6 | 0 重复 |
+| initiatorType | script ×6 | link ×6 | — |
+| 点击前已插 preload | 0/6 | 6/6 | — |
+| 点击前 preload 已完成 | 0/6 | 0/6 | 在途复用 |
+
+### interactive+2000ms 点击（6×2）
+
+| 指标 | off | on | 差值 |
+|---|---:|---:|---:|
+| click→story 中位 | 1053.8ms | 76.3ms | **-977.5ms（-92.76%）** |
+| click→story 全样本 | 941.6–1357.7ms | 67.0–97.8ms | — |
+| story 请求 | 1×6 | 1×6 | 0 重复 |
+| initiatorType | script ×6 | link ×6 | — |
+| 点击前 preload 已完成 | 0/6 | 6/6 | 缓存命中 |
+
+### SW 二次访问（3 次）
+
+同一 context 首次加载安装 SW，`navigator.serviceWorker.ready` 后 reload；第二次加载观察 title preload。
+
+| 指标 | 结果 |
+|---|---|
+| `caches.match(storyUrl)` | true ×3 |
+| story `transferSize` | 0 ×3 |
+| `initiatorType` | link ×3 |
+| `click→story` | 61.0 / 57.7 / 60.2ms |
+| `navigator.serviceWorker.controller` | true ×3 |
+| 错误 | 0 |
+
+### 结论
+
+- 预取在途时点击：等待从约 863ms 降到 420ms，收益来自复用同一个请求，不是二次下载。
+- 预取完成后点击：等待从约 1054ms 降到 76ms，网络等待基本消失。
+- 两档均保持 story **1 条请求**，`initiatorType=link`；没有出现 `rel=prefetch` 那种独立缓存导致二次下载的问题。
+- SW 键统一后，二次访问 `transferSize=0`，说明 PRECACHE 真正命中；这是 v3.5.68 遗留的“SW 指纹 vs 运行时版本号”隐患的修复验证。
+
+### 原始数据与脚本
+
+- `raw/story-prefetch-v3569-ab.json`：`interactive+800ms` 6×2 原始结果。
+- `raw/story-prefetch-v3569-ab-2000.json`：`interactive+2000ms` 6×2 原始结果。
+- `raw/story-prefetch-v3569-sw.json`：SW 二次访问 3 次原始结果。
+- `measure-story-prefetch-v3569.mjs`：线上 A/B 脚本；`CLICK_DELAY_MS` 可调点击锚点。
+- `measure-story-preload-ab.mjs`：v3.5.68 原型脚本；`PRELOAD_AT=title` 支持 title 原型，原始结果见 `raw/story-preload-title-ab.json`。
+- `measure-story-prefetch-sw.mjs`：SW 命中验证脚本。
+
+## 风险
+
+- 标题页首访多下载 **87,700B（gzip）**；`saveData`/2g/隐藏页/reduced-data 已跳过，但 4G 下 titleReady/LCP 影响未在本轮复测。
+- 预取与首帧 post/engine 预取共享链路，弱网下可能排队；需补弱网 A/B。
+- Safari/iOS 真机未测；`requestIdleCallback` 缺失时回退 `setTimeout(0)`。
+- 浏览器内存压力可能丢弃 preload；功能回退为正常请求，收益消失但不报错。

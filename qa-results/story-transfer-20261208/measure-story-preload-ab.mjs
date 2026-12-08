@@ -7,6 +7,7 @@ import { chromium } from 'playwright';
 
 const BASE = process.env.TARGET_URL || 'https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/';
 const RUNS = Number(process.env.RUNS || 6);
+const PRELOAD_AT = process.env.PRELOAD_AT || 'interactive';
 const STORY = '/js/story.bundle.js?v=3.5.68';
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH });
 const out = [];
@@ -32,6 +33,9 @@ for (let i = 0; i < RUNS; i++) {
     await page.waitForFunction(() => !!(window.Engine && window.Engine._titleReady), null, { timeout: 15000 });
     const interactiveAt = await page.evaluate(() => performance.getEntriesByName('gayme:interactive')[0]?.startTime ?? performance.now());
     let preloadAt = null;
+    if (arm === 'preload' && PRELOAD_AT === 'title') {
+      await page.waitForFunction(() => !!(window.Engine && window.Engine._titleReady), null, { timeout: 15000 });
+    }
     if (arm === 'preload') {
       preloadAt = await page.evaluate((href) => {
         const l = document.createElement('link');

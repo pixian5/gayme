@@ -1,0 +1,68 @@
+{
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "rows": [
+    {
+      "run": 1,
+      "cacheState": {
+        "keys": [
+          "sakura-v3.5.69"
+        ],
+        "controlled": true
+      },
+      "before": {
+        "href": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "cached": true,
+        "transfer": 0,
+        "encoded": 302832,
+        "decoded": 302832,
+        "initiatorType": "link",
+        "controlled": true
+      },
+      "storyRequests": 1,
+      "clickToStory": 61,
+      "errors": []
+    },
+    {
+      "run": 2,
+      "cacheState": {
+        "keys": [
+          "sakura-v3.5.69"
+        ],
+        "controlled": true
+      },
+      "before": {
+        "href": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "cached": true,
+        "transfer": 0,
+        "encoded": 302832,
+        "decoded": 302832,
+        "initiatorType": "link",
+        "controlled": true
+      },
+      "storyRequests": 1,
+      "clickToStory": 57.7,
+      "errors": []
+    },
+    {
+      "run": 3,
+      "cacheState": {
+        "keys": [
+          "sakura-v3.5.69"
+        ],
+        "controlled": true
+      },
+      "before": {
+        "href": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81",
+        "cached": true,
+        "transfer": 0,
+        "encoded": 302832,
+        "decoded": 302832,
+        "initiatorType": "link",
+        "controlled": true
+      },
+      "storyRequests": 1,
+      "clickToStory": 60.2,
+      "errors": []
+    }
+  ]
+}
