@@ -1,0 +1,107 @@
+{
+  "on-800": {
+    "runs": 3,
+    "clickToStoryMs": [
+      1065.5,
+      970.3,
+      791.1
+    ],
+    "clickToStoryMedian": 970.3,
+    "storyStartAt": [
+      3643,
+      4237.1,
+      3936.2
+    ],
+    "storyStartMedian": 3936.2,
+    "titleReadyAt": [
+      2119.5,
+      2592.9,
+      2555.7
+    ],
+    "titleReadyMedian": 2555.7,
+    "resourceInitiators": [
+      [
+        "link",
+        "link"
+      ],
+      [
+        "link",
+        "link"
+      ],
+      [
+        "link",
+        "link"
+      ]
+    ],
+    "postDurations": [
+      629.7,
+      938.6,
+      683.5
+    ],
+    "engineDurations": [
+      628,
+      762.2,
+      880.7
+    ],
+    "errors": [
+      null,
+      null,
+      null
+    ]
+  },
+  "off-800": {
+    "runs": 3,
+    "clickToStoryMs": [
+      1660.6,
+      1469.8,
+      1541.6
+    ],
+    "clickToStoryMedian": 1541.6,
+    "storyStartAt": [
+      4253.6,
+      4319,
+      4319.8
+    ],
+    "storyStartMedian": 4319,
+    "titleReadyAt": [
+      1971.8,
+      2188.7,
+      2107.8
+    ],
+    "titleReadyMedian": 2107.8,
+    "resourceInitiators": [
+      [
+        "script",
+        "script"
+      ],
+      [
+        "script",
+        "script"
+      ],
+      [
+        "script",
+        "script"
+      ]
+    ],
+    "postDurations": [
+      596.9,
+      618.3,
+      584.9
+    ],
+    "engineDurations": [
+      409.4,
+      377,
+      355.1
+    ],
+    "errors": [
+      null,
+      null,
+      null
+    ]
+  },
+  "comparison": {
+    "clickToStoryDeltaMs": 571.3,
+    "clickToStoryDeltaPct": 37.06,
+    "storyStartDeltaMs": 382.8
+  }
+}

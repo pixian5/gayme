@@ -3,7 +3,8 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.66**（内部技术测试版；5 首 BGM 从 128kbps 压到 96kbps Vorbis，总 8.38MB→4.93MB（-41.22%），格式/路径/播放与切歌逻辑不变；BGM 地址带 `?v=` 绕过 immutable，页面缓存保留 BGM 查询串并清理旧音轨；`npm test` 93/93、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:account` 36/36、`test:cloud` 7/7、`test:defects` 13/14+1skip；构建指纹 `3.5.66-4cc61e6f`；07:54 CST 已部署；文档提交 `dc17fa8` 于 08:06 CST 自动重部署，版本不变，线上 `/VERSION=3.5.66`）
+- 当前版本：**v3.5.67**（内部技术测试版；标题可见后 idle 预取 `post.bundle`/`engine.bundle`，只下载不执行、不切完整 CSS；线上 A/B 3×2：点击→剧情中位 **1541.6→970.3ms（-571.3ms，-37.1%）**，post/engine 各 1 次请求；`npm test` 94/94、`test:title-prefetch` 2/2、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:perf` 2/2、`test:perf-budget` PASS（interactive 414ms/heap 4.8MB）；构建指纹 `3.5.67-26d9659c`；09:01 CST 部署 `SELFCHECK 5/5`、`result=OK`，线上 `/VERSION=3.5.67`；功能提交 `5d54199`）
+- 上一版本 v3.5.66（内部技术测试版；5 首 BGM 从 128kbps 压到 96kbps Vorbis，总 8.38MB→4.93MB（-41.22%），格式/路径/播放与切歌逻辑不变；BGM 地址带 `?v=` 绕过 immutable，页面缓存保留 BGM 查询串并清理旧音轨；`npm test` 93/93、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:account` 36/36、`test:cloud` 7/7、`test:defects` 13/14+1skip；构建指纹 `3.5.66-4cc61e6f`；07:54 CST 已部署；文档提交 `dc17fa8` 于 08:06 CST 自动重部署，版本不变，线上 `/VERSION=3.5.66`）
 - 上一版本 v3.5.65（标题包 `preload` 使用 `fetchpriority="low"`：`titleReady` 中位数提前约 330ms、`bootHidden` 提前约 71ms；`npm test` 92/92、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.65-8e57375e`；07:33 CST 已部署）
 - 上一版本 v3.5.64（标题包预加载默认 `auto` 优先级；同日被 v3.5.65 的 `low` 优先级取代）
 - 上一版本 v3.5.63（前端按 429 `Retry-After` 退避：标准头优先、JSON 兜底，分作用域倒计时；e2e 2/2、`npm test` 91/91；06:38 CST 已部署）
@@ -190,6 +191,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.67 标题可见后预取 post/engine（2026-12-08 09:05 CST 完成，09:01 CST 部署）**：v3.5.66 拆分显示点击→剧情还有约 1.67s；本轮在标题页可见、title bundle 执行完后，用 `requestIdleCallback`（timeout 1200ms）idle 预取 `post.bundle`（67KB）与 `engine.bundle`（36KB）。预取只生成 `<link rel="preload" as="script" crossorigin="anonymous" fetchpriority="low" data-sakura-prefetch="post|engine">`，**不执行脚本、不调用 `activateAsyncCss()`、不插 `<script>`**；预取阶段 `Engine.ready=false`、`__SAKURA_POST_READY__=false`、完整 CSS 仍 `media=print`。跳过 saveData、`slow-2g/2g`、`prefers-reduced-data`、页面隐藏。点击时 `ensureGame()` 照常插 script；预取链接不提前 remove，加载成功后再清理，避免丢掉在途 preload。关键坑：`rel=prefetch` 会进独立预取缓存，预取完成后再插 script 仍会二次下载（实测 post=2），改用 `rel=preload` 后 post/engine 各 **1 次**；预取在途立即点击也能合并为 1 次。线上 A/B（3×2，`CLICK_DELAY_MS=800`，cap 在 `loadEventEnd+700ms` 前，避免撞自动预热）：click→story **1065.5/970.3/791.1ms → 中位 970.3ms**；关闭预取 **1660.6/1469.8/1541.6ms → 中位 1541.6ms**；中位差 **571.3ms（-37.06%）**。三组 on/off 的 `engineReadyBeforeClick` 均为 false。回归 `npm test` **94/94**（新增静态契约）、`test:title-prefetch` **2/2**（预取完成/在途点击均 1 次）、`test:e2e` **1/1**、`test:lazy:csp` **3/3**、`test:perf` **2/2**、4G 预算 **PASS**（interactive 414ms、heap 4.8MB）。版本 `3.5.67`、指纹 `3.5.67-26d9659c`、功能提交 `5d54199`；09:01 CST 盒内部署 `SELFCHECK 5/5`、`result=OK`，线上 `/VERSION=3.5.67`、health `ok=true/version=3.5.67/database=ok`。详见 [可见后预取](docs/20261208-0905-可见后预取-v3.5.67-Doubao.md)、[当前进度](docs/20261208-0905-当前开发进度-Doubao.md)、[下一步](docs/20261208-0905-下一步待实现-Doubao.md)、[证据](qa-results/title-prefetch-20261208/README.md)。
 
 **v3.5.66 BGM 压缩（2026-12-08 07:55 CST 完成，07:54 CST 部署）**：5 首 BGM 从 128kbps 重编码为 Ogg Vorbis `-q:a 2`（约 96kbps、44.1kHz 立体声），总 **8,378,120→4,925,021 B（-41.22%）**；格式、扩展名、路径、播放与切歌逻辑不变。编码取舍：q1/80k 可到约 4.20MB（-49.9%），Opus 48k 约 4.25MB，但前者音质风险更高、后者要改 codec/扩展名并增加 Safari/iOS 兼容风险，本轮按 96kbps 保守落地。`js/engine.js` 的 `BGM_TRACKS` 改为 `audio/bgm/*.ogg?v=${GAME_VERSION}`，绕过 nginx 一年 `immutable`；`js/media-cache.js` 对 BGM 保留查询串，新增 `bgmVersion()`/`pruneBgm()`，`warm()` 拉新音轨前删除旧无版本/旧版本键；CG/立绘缓存键规则不变，页面媒体仓仍 `sakura-media-page-v2`。响度 I 变化 ≤0.1 LU，真峰值最高 `active` 2.1→3.9 dBFS（默认 BGM 音量 0.4 下约 -4.1 dBFS），波形相关性 0.9879–0.9947、SNR 16.20–19.76 dB；**未做人工试听/ABX**。回归 `npm test` **93/93**（新增 BGM 体积预算 + 版本化缓存契约）、`test:e2e` **1/1**、`test:lazy:csp` **3/3**、4G 预算 **PASS**（interactive 420ms、heap 5.4MB）、`test:account` **36/36**、`test:cloud` **7/7**、`test:defects` **13/14 + 1 skip**；BGM 专项 `warm 5/5`、旧键清理、5 首 `decodeAudioData` + 实际播放 PASS；线上浏览器 5 首 200、字节一致、全部解码 PASS。版本 `3.5.66`、指纹 `3.5.66-4cc61e6f`、功能提交 `6ee1ff8`；07:54:24 CST 部署 `result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.66`、`daily.ogg?v=3.5.66` 1,065,004B 且缓存头一致。详见 [BGM 压缩](docs/20261208-0755-BGM压缩-v3.5.66-Doubao.md)、[当前进度](docs/20261208-0755-当前开发进度-Doubao.md)、[下一步](docs/20261208-0755-下一步待实现-Doubao.md)、[证据](qa-results/bgm-compress-20261208/README.md)。
 
@@ -1103,6 +1106,8 @@ P2-2 首屏性能（脚本 defer + gzip）；P3 存档审计（107 键安全）�
 loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/20261025-1240-loopText终批完结-GLM.md)）
 
 ## 【下一步待实现】
+
+**v3.5.67 标题可见后预取（2026-12-08 09:05 CST，已上线）**：click→story 中位 **1541.6→970.3ms（-571.3ms，-37.1%）**；post/engine 各 1 次请求，预取阶段不执行、不切 CSS。限制：3×2、只测 Chromium、北京 VM、`CLICK_DELAY_MS=800` cap 在自动预热前；Safari/iOS、Firefox 未测。下一步候选：预取 story 是否值得、title 合并/主包 A/B、首张 CG 单独拆。详见 [可见后预取](docs/20261208-0905-可见后预取-v3.5.67-Doubao.md)、[下一步](docs/20261208-0905-下一步待实现-Doubao.md)。
 
 **边缘方案调研（2026-12-08 08:35 CST，只读）**：北京→Instabox 首字节 0.9–1.1s；腾讯云上海 TTFB 142ms（热）/224–418ms（冷），但 5MB HTTP 下载 10.32s（约 4.1Mbps），15.1MB 首访约 30s，**全量迁移前必须先升带宽**；香港路径参考 TTFB 0.2–0.3s。推荐先试 EdgeOne/ESA“全球（不含中国大陆）”CNAME + 静态缓存，`/api/` 回源 Instabox；Cloudflare 免费版实测 0.63s 不推荐，CloudFront 中国区已停止接新客户。详见 [边缘方案调研](docs/20261208-0835-边缘方案调研-Doubao.md)。
 
