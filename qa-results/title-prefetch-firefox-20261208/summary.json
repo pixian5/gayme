@@ -1,0 +1,35 @@
+{
+  "task": "title-prefetch firefox regression",
+  "date": "2026-12-08",
+  "time": "12:16 CST",
+  "version": "3.5.69",
+  "buildFingerprint": "3.5.69-dca4eb81",
+  "productCodeChanged": false,
+  "browsers": {
+    "chromium": {
+      "command": "npm run test:title-prefetch",
+      "runs": 3,
+      "testsPerRun": 5,
+      "passedTests": 15,
+      "failedTests": 0,
+      "durationsMs": [6262.847665, 6309.37903, 6397.016469]
+    },
+    "firefox": {
+      "command": "npm run test:title-prefetch:firefox",
+      "runs": 3,
+      "testsPerRun": 5,
+      "passedTests": 15,
+      "failedTests": 0,
+      "durationsMs": [15066.091329, 15193.816658, 14961.760803]
+    }
+  },
+  "regression": {
+    "npmTest": { "passed": 95, "failed": 0 },
+    "syntax": { "passed": 1, "failed": 0 }
+  },
+  "notes": [
+    "Firefox 使用 Playwright 缓存 firefox-1555；CI 通过 npx playwright install --with-deps firefox 安装自己的 revision。",
+    "覆盖 5 条：首帧 post/engine 预取复用、预取在途点击、titleReady 前启动、titleReady 后 story 预载、?storyprefetch=off。",
+    "本轮只改测试、package.json 脚本、CI 与回归脚本注释；产品 js/ 未改，版本与构建指纹保持不变。"
+  ]
+}

@@ -6,9 +6,10 @@
    用法：node tests/browser/title-prefetch.e2e.mjs
 */
 import { createServer } from "node:http";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { dirname, extname, join } from "node:path";
+import { homedir } from "node:os";
+import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -37,11 +38,55 @@ const server = createServer(async (req, res) => {
 });
 await new Promise((r) => server.listen(PORT, r));
 
-const { chromium } = await import("playwright");
-const LOCAL_CHROMIUM = process.env.GAYME_CHROMIUM || process.env.CHROME_PATH || [
+const { chromium, firefox } = await import("playwright");
+// 与 lazy-csp 回归保持一致：默认 Chromium，BROWSER=firefox 切 Firefox。
+const engineName = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
+const engine = engineName === "firefox" ? firefox : chromium;
+
+// Chromium 允许显式指定本机可执行文件；Firefox 走下面的缓存回退。
+const LOCAL_CHROMIUM = engineName === "chromium" && (process.env.GAYME_CHROMIUM || process.env.CHROME_PATH || [
   "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-].find((p) => existsSync(p));
-const LAUNCH_OPTS = LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {};
+].find((p) => existsSync(p)));
+
+// 当前环境的 PLAYWRIGHT_BROWSERS_PATH 可能只预装 Chromium，
+// Firefox 实际在 ~/.cache/ms-playwright。按 Playwright 期望 revision 先找，
+// 再扫描任意已安装的 firefox-*，避免本机误报“缺内核”。
+function findFirefoxExecutable() {
+  const expected = firefox.executablePath();
+  const revision = basename(dirname(dirname(expected)));
+  const direct = [
+    process.env.GAYME_FIREFOX,
+    expected,
+    join(homedir(), ".cache", "ms-playwright", revision, "firefox", "firefox"),
+    join("/opt/vm/preinstall/ms-playwright", revision, "firefox", "firefox"),
+  ].find((p) => p && existsSync(p));
+  if (direct) return direct;
+
+  const roots = [
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+    join(homedir(), ".cache", "ms-playwright"),
+    "/opt/vm/preinstall/ms-playwright",
+  ].filter(Boolean);
+  const found = [];
+  for (const root of roots) {
+    if (!existsSync(root)) continue;
+    for (const name of readdirSync(root)) {
+      if (!name.startsWith("firefox-")) continue;
+      const candidate = join(root, name, "firefox", "firefox");
+      if (existsSync(candidate)) found.push(candidate);
+    }
+  }
+  return found.sort().at(-1) || "";
+}
+
+const LOCAL_FIREFOX = engineName === "firefox" ? findFirefoxExecutable() : "";
+const LOCAL_BROWSER = engineName === "firefox" ? LOCAL_FIREFOX : LOCAL_CHROMIUM;
+const LAUNCH_OPTS = {
+  headless: true,
+  ...(LOCAL_BROWSER ? { executablePath: LOCAL_BROWSER } : {}),
+  // Chromium 的沙箱参数不能传给 Firefox。
+  ...(engineName === "chromium" ? { args: ["--no-sandbox", "--disable-dev-shm-usage"] } : {}),
+};
 
 let browser = null;
 test.after(async () => {
@@ -50,8 +95,8 @@ test.after(async () => {
   await new Promise((r) => server.close(r));
 });
 
-test("首帧预取 post/engine，点击复用缓存（chromium）", { timeout: 60_000 }, async () => {
-  browser = await chromium.launch(LAUNCH_OPTS);
+test(`首帧预取 post/engine，点击复用缓存（${engineName}）`, { timeout: 60_000 }, async () => {
+  browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     serviceWorkers: "block",
@@ -122,14 +167,14 @@ test("首帧预取 post/engine，点击复用缓存（chromium）", { timeout: 6
   assert.equal(afterCounts.engine, 1, `点击后 engine 不应重复走网络，实际 ${afterCounts.engine}`);
   assert.equal(errors.length, 0, errors.join("\n"));
 
-  console.log(`TITLE_PREFETCH | post=${afterCounts.post} | engine=${afterCounts.engine} | trigger=${before.prefetchTrigger} | cssBefore=${before.cssMedia} | engineReadyBefore=${before.engineReady} | postReadyBefore=${before.postReady} | prefetchMark=${before.prefetchMark} | storyStarted=true`);
+  console.log(`[${engineName}] TITLE_PREFETCH | post=${afterCounts.post} | engine=${afterCounts.engine} | trigger=${before.prefetchTrigger} | cssBefore=${before.cssMedia} | engineReadyBefore=${before.engineReady} | postReadyBefore=${before.postReady} | prefetchMark=${before.prefetchMark} | storyStarted=true`);
   await context.close();
   await browser.close();
   browser = null;
 });
 
-test("预取在途时立即点击也不重复下载（chromium）", { timeout: 60_000 }, async () => {
-  browser = await chromium.launch(LAUNCH_OPTS);
+test(`预取在途时立即点击也不重复下载（${engineName}）`, { timeout: 60_000 }, async () => {
+  browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     serviceWorkers: "block",
@@ -161,15 +206,15 @@ test("预取在途时立即点击也不重复下载（chromium）", { timeout: 6
   const counts = { post: seen.filter((x) => x === "post").length, engine: seen.filter((x) => x === "engine").length };
   assert.equal(counts.post, 1, `预取在途时 post 不应重复下载，实际 ${counts.post}`);
   assert.equal(counts.engine, 1, `预取在途时 engine 不应重复下载，实际 ${counts.engine}`);
-  console.log(`TITLE_PREFETCH_EARLY | post=${counts.post} | engine=${counts.engine} | storyStarted=true`);
+  console.log(`[${engineName}] TITLE_PREFETCH_EARLY | post=${counts.post} | engine=${counts.engine} | storyStarted=true`);
   await context.close();
   await browser.close();
   browser = null;
 });
 
 
-test("首帧预取在 titleReady 之前启动（chromium）", { timeout: 60_000 }, async () => {
-  browser = await chromium.launch(LAUNCH_OPTS);
+test(`首帧预取在 titleReady 之前启动（${engineName}）`, { timeout: 60_000 }, async () => {
+  browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     serviceWorkers: "block",
@@ -208,15 +253,15 @@ test("首帧预取在 titleReady 之前启动（chromium）", { timeout: 60_000 
   const counts = { post: seen.filter((x) => x === "post").length, engine: seen.filter((x) => x === "engine").length };
   assert.equal(counts.post, 1, `首帧预取后 post 不应重复下载，实际 ${counts.post}`);
   assert.equal(counts.engine, 1, `首帧预取后 engine 不应重复下载，实际 ${counts.engine}`);
-  console.log(`TITLE_PREFETCH_FIRST_FRAME | post=${counts.post} | engine=${counts.engine} | titleReadyBefore=false | cssBefore=${early.cssMedia} | storyStarted=true`);
+  console.log(`[${engineName}] TITLE_PREFETCH_FIRST_FRAME | post=${counts.post} | engine=${counts.engine} | titleReadyBefore=false | cssBefore=${early.cssMedia} | storyStarted=true`);
   await context.close();
   await browser.close();
   browser = null;
 });
 
 
-test("titleReady 后预取剧情包字节，点击复用缓存（chromium）", { timeout: 60_000 }, async () => {
-  browser = await chromium.launch(LAUNCH_OPTS);
+test(`titleReady 后预取剧情包字节，点击复用缓存（${engineName}）`, { timeout: 60_000 }, async () => {
+  browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     serviceWorkers: "block",
@@ -278,14 +323,14 @@ test("titleReady 后预取剧情包字节，点击复用缓存（chromium）", {
   await page.waitForFunction(() => window.__gaymeStoryStarted === true, null, { timeout: 20_000 });
   assert.equal(storyRequests.length, 1, `点击后剧情包不应重复下载，实际 ${storyRequests.length}`);
   assert.equal(errors.length, 0, errors.join("\n"));
-  console.log(`STORY_PREFETCH | story=${storyRequests.length} | trigger=${before.trigger} | cssBefore=${before.cssMedia} | engineReadyBefore=${before.engineReady} | storyReadyBefore=${before.storyReady} | storyStarted=true`);
+  console.log(`[${engineName}] STORY_PREFETCH | story=${storyRequests.length} | trigger=${before.trigger} | cssBefore=${before.cssMedia} | engineReadyBefore=${before.engineReady} | storyReadyBefore=${before.storyReady} | storyStarted=true`);
   await context.close();
   await browser.close();
   browser = null;
 });
 
-test("?storyprefetch=off 不预取剧情包，点击仍能加载（chromium）", { timeout: 60_000 }, async () => {
-  browser = await chromium.launch(LAUNCH_OPTS);
+test(`?storyprefetch=off 不预取剧情包，点击仍能加载（${engineName}）`, { timeout: 60_000 }, async () => {
+  browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     serviceWorkers: "block",
@@ -318,7 +363,7 @@ test("?storyprefetch=off 不预取剧情包，点击仍能加载（chromium）",
   await page.waitForFunction(() => window.__gaymeStoryStarted === true, null, { timeout: 20_000 });
   assert.equal(storyRequests.length, 1, `off 模式点击后应正常请求 1 次，实际 ${storyRequests.length}`);
   assert.equal(errors.length, 0, errors.join("\n"));
-  console.log(`STORY_PREFETCH_OFF | story=${storyRequests.length} | preload=0 | storyStarted=true`);
+  console.log(`[${engineName}] STORY_PREFETCH_OFF | story=${storyRequests.length} | preload=0 | storyStarted=true`);
   await context.close();
   await browser.close();
   browser = null;

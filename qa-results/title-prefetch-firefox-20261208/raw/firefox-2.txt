@@ -1,0 +1,49 @@
+
+> sakura-letters@3.5.69 test:title-prefetch:firefox
+> BROWSER=firefox node tests/browser/title-prefetch.e2e.mjs
+
+TAP version 13
+[firefox] TITLE_PREFETCH | post=1 | engine=1 | trigger=first-frame | cssBefore=print | engineReadyBefore=false | postReadyBefore=false | prefetchMark=true | storyStarted=true
+# Subtest: 首帧预取 post/engine，点击复用缓存（firefox）
+ok 1 - 首帧预取 post/engine，点击复用缓存（firefox）
+  ---
+  duration_ms: 3142.835077
+  type: 'test'
+  ...
+[firefox] TITLE_PREFETCH_EARLY | post=1 | engine=1 | storyStarted=true
+# Subtest: 预取在途时立即点击也不重复下载（firefox）
+ok 2 - 预取在途时立即点击也不重复下载（firefox）
+  ---
+  duration_ms: 2953.883404
+  type: 'test'
+  ...
+[firefox] TITLE_PREFETCH_FIRST_FRAME | post=1 | engine=1 | titleReadyBefore=false | cssBefore=print | storyStarted=true
+# Subtest: 首帧预取在 titleReady 之前启动（firefox）
+ok 3 - 首帧预取在 titleReady 之前启动（firefox）
+  ---
+  duration_ms: 3166.142649
+  type: 'test'
+  ...
+[firefox] STORY_PREFETCH | story=1 | trigger=title | cssBefore=print | engineReadyBefore=false | storyReadyBefore=false | storyStarted=true
+# Subtest: titleReady 后预取剧情包字节，点击复用缓存（firefox）
+ok 4 - titleReady 后预取剧情包字节，点击复用缓存（firefox）
+  ---
+  duration_ms: 2920.731949
+  type: 'test'
+  ...
+[firefox] STORY_PREFETCH_OFF | story=1 | preload=0 | storyStarted=true
+# Subtest: ?storyprefetch=off 不预取剧情包，点击仍能加载（firefox）
+ok 5 - ?storyprefetch=off 不预取剧情包，点击仍能加载（firefox）
+  ---
+  duration_ms: 3004.325475
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15193.816658

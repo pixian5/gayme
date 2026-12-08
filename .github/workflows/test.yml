@@ -156,3 +156,5 @@ jobs:
         run: npm run test:graph:firefox
       - name: 17 路由 SRI/CSP 懒加载（Firefox）
         run: npm run test:lazy:csp:firefox
+      - name: 标题可见后预取 post/engine（Firefox）
+        run: npm run test:title-prefetch:firefox

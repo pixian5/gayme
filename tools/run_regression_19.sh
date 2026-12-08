@@ -38,7 +38,7 @@ run persistence npm run test:persistence || fail=1
 run offline npm run test:offline || fail=1
 run offline-sw npm run test:offline:sw || fail=1
 run lazy-csp npm run test:lazy:csp || fail=1
-# Firefox 版 lazy-csp 已入 CI firefox job；本地需要时单独跑 npm run test:lazy:csp:firefox。
+# Firefox 版 lazy-csp / title-prefetch 已入 CI firefox job；本地需要时分别单独跑。
 run settings npm run test:settings || fail=1
 run perf npm run test:perf || fail=1
 run account npm run test:account || fail=1

@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.69**（内部技术测试版；title bundle 完成 `Engine._titleReady` 后，`requestIdleCallback(timeout=800)` 插入 `rel=preload as=script crossorigin=anonymous fetchpriority=low`，只预取 `js/story.bundle.js`，不执行剧本、不切完整 CSS；story 预取与 `loadStory()`、`sw.js` PRECACHE 统一用构建指纹 `?v=`，点击复用同一 URL。线上 6×2 交替 A/B：`interactive+800ms` 点击的 click→story 中位 **863.4→420.1ms（-443.3ms，-51.34%）**，`interactive+2000ms` 为 **1053.8→76.3ms（-977.5ms，-92.76%）**；两档均 6/6 只 1 条 story 请求、预取臂 `initiatorType=link`；SW 二次访问 3/3 `transferSize=0`、click→story 57.7–61.0ms；正常流程 2/2 点击前后均 1 条 story 请求。弱网 4G/Fast 3G 各 6×2：titleReady 前 story 0B，**24/24 LCP 早于 story**；4G titleReady +140.5ms / LCP -24ms，Fast 3G titleReady -199.1ms / LCP -232ms（方向相反、CI 含 0）；两档总字节 281,510B、story 87,700B×1 均相同。`npm test` 95/95、`test:title-prefetch` 5/5、`test:e2e` 1/1、`test:lazy:csp` **修复后 20/20**（原始 20 次 16 失败；测试过滤漏 `data-sakura-story-prefetch`，只改测试、不改产品代码）、`test:lazy:csp:firefox` **3/3×3**（Firefox 17 路由/CSP 回归，CI 已纳入）、`test:perf` 2/2、`test:perf-budget` PASS（interactive 435ms/heap 5MB）；构建指纹 `3.5.69-dca4eb81`；10:05 CST 部署 `SELFCHECK 5/5`、`result=OK`，线上 `/VERSION=3.5.69`；功能提交 `65d18b0`）
+- 当前版本：**v3.5.69**（内部技术测试版；title bundle 完成 `Engine._titleReady` 后，`requestIdleCallback(timeout=800)` 插入 `rel=preload as=script crossorigin=anonymous fetchpriority=low`，只预取 `js/story.bundle.js`，不执行剧本、不切完整 CSS；story 预取与 `loadStory()`、`sw.js` PRECACHE 统一用构建指纹 `?v=`，点击复用同一 URL。线上 6×2 交替 A/B：`interactive+800ms` 点击的 click→story 中位 **863.4→420.1ms（-443.3ms，-51.34%）**，`interactive+2000ms` 为 **1053.8→76.3ms（-977.5ms，-92.76%）**；两档均 6/6 只 1 条 story 请求、预取臂 `initiatorType=link`；SW 二次访问 3/3 `transferSize=0`、click→story 57.7–61.0ms；正常流程 2/2 点击前后均 1 条 story 请求。弱网 4G/Fast 3G 各 6×2：titleReady 前 story 0B，**24/24 LCP 早于 story**；4G titleReady +140.5ms / LCP -24ms，Fast 3G titleReady -199.1ms / LCP -232ms（方向相反、CI 含 0）；两档总字节 281,510B、story 87,700B×1 均相同。`npm test` 95/95、`test:title-prefetch` 5/5、`test:title-prefetch:firefox` **5/5×3**、`test:e2e` 1/1、`test:lazy:csp` **修复后 20/20**（原始 20 次 16 失败；测试过滤漏 `data-sakura-story-prefetch`，只改测试、不改产品代码）、`test:lazy:csp:firefox` **3/3×3**（Firefox 17 路由/CSP 回归，CI 已纳入）、`test:perf` 2/2、`test:perf-budget` PASS（interactive 435ms/heap 5MB）；构建指纹 `3.5.69-dca4eb81`；10:05 CST 部署 `SELFCHECK 5/5`、`result=OK`，线上 `/VERSION=3.5.69`；功能提交 `65d18b0`）
 - 弱网点击（v3.5.69，本地同代码，2026-12-08 11:12 CST）：主站 11:07 CST 进入 Instabox `machine_cooldown`（12:53 CST 恢复），改用本地 gzip 站 + CDP 4G/Fast3G，各 6×4；**48/48 点击早于 `Engine.ready`**、post/engine 48/48 已在点击前发出；`title+200` click→story 4G **730→220ms**、Fast3G **2130.2→803.6ms**；`interactive+800` 4G **707.1→25.5ms**、Fast3G **1754.2→318.9ms**；早期点击 on 臂 Engine 晚 **115.3/268.2ms**，净 story 仍更快；story 48/48 仅 1 条请求、0 错误
 - 上一版本 v3.5.68（内部技术测试版；预取从 `titleReady` 提前到标题首帧：main 包 `markInteractive` 后双 rAF + idle preload `post.bundle`/`engine.bundle`，title 包只兜底；仍只下载不执行、不切完整 CSS；线上 6×2 交替 A/B：click→story 中位 **1021.4→899.2ms（-122.2ms，-11.96%）**，绝对 story-start 中位 **4039.1→3774.5ms（-264.6ms）**，`prefetch-game` 中位 **2048.0ms**、比 titleReady 早 **217.8ms**，post/engine 各 1 次请求；`npm test` 94/94、`test:title-prefetch` 3/3、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:perf` 2/2、`test:perf-budget` PASS（interactive 431ms/heap 5MB）；构建指纹 `3.5.68-589ca524`；09:18 CST 部署 `SELFCHECK 5/5`、`result=OK`，线上 `/VERSION=3.5.68`；功能提交 `4f3d16f`）
 - 上一版本 v3.5.67（内部技术测试版；标题可见后 idle 预取 `post.bundle`/`engine.bundle`，只下载不执行、不切完整 CSS；线上 A/B 3×2：点击→剧情中位 **1541.6→970.3ms（-571.3ms，-37.1%）**，post/engine 各 1 次请求；`npm test` 94/94、`test:title-prefetch` 2/2、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:perf` 2/2、`test:perf-budget` PASS（interactive 414ms/heap 4.8MB）；构建指纹 `3.5.67-26d9659c`；09:01 CST 部署 `SELFCHECK 5/5`、`result=OK`，线上 `/VERSION=3.5.67`；功能提交 `5d54199`）
@@ -78,12 +78,13 @@ bash server/ctl.sh stop
 ## 测试
 
 ```bash
-npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（93 项）
+npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（95 项）
 npm run test:syntax         # 全部 JS 语法检查
 npm run test:e2e            # 真实浏览器运行时回归（chromium；首次需 npx playwright install chromium）
 npm run test:mobile         # 移动端触控回归（390×844 / hasTouch / isMobile，~5s）
 npm run test:e2e:firefox    # 同上换 Firefox 内核（首次需 npx playwright install firefox + install-deps firefox）
 npm run test:lazy:csp:firefox # 17 路由 SRI/CSP 换 Firefox（首次需 npx playwright install --with-deps firefox）
+npm run test:title-prefetch:firefox # 首帧/剧情预取换 Firefox（同一套 5 条断言）
 npm run test:account        # 账号 API 集成测试（36 项，临时 SQLite；含老库迁移、覆盖保护、历史版本、哈希不阻塞、地址取法、文件权限、孤儿审计清扫）
 npm run test:account:e2e    # 账号 UI 浏览器 e2e（注册/上传/换设备恢复）
 npm run test:cloud          # 云存档数据安全浏览器 e2e（7 项：空存档不覆盖云端、换账号不串号、历史版本、自动同步…）
@@ -104,11 +105,12 @@ bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试�
 
 其余浏览器套件：`npm run test:settings`（界面设置与账号开关）、`test:perf`、`test:graph`、`test:defects`、
 `test:persistence`、`test:overflow`、`test:offline`、`test:offline:sw`（4 条离线 + 3 条 SW 更新）、
-`test:lazy:csp`（17 路由 + 2 条 CSP 负例）、`test:lazy:csp:firefox`（同套 Firefox 版）、`test:play`。19 组一键：`bash tools/run_regression_19.sh`。
+`test:lazy:csp`（17 路由 + 2 条 CSP 负例）、`test:lazy:csp:firefox`（同套 Firefox 版）、
+`test:title-prefetch`（首帧/剧情预取 5 条）、`test:title-prefetch:firefox`（同套 Firefox 版）、`test:play`。19 组一键：`bash tools/run_regression_19.sh`。
 **完整回归前按清单全跑**（见 [技术测试计划](docs/20261129-1459-技术测试计划-Doubao.md)）。
 
 **持续集成（v3.4.56 起）**：推到 GitHub 后流水线自动跑同一份清单（Node 22 与 24 各跑一遍账号相关套件，另加
-Firefox 内核的引擎回归与 17 路由 SRI/CSP 懒加载），约 8 分钟。`package.json` 里每新增一个测试脚本都必须同时加进
+Firefox 内核的引擎回归、17 路由 SRI/CSP 懒加载与标题预取），约 8 分钟。`package.json` 里每新增一个测试脚本都必须同时加进
 `.github/workflows/test.yml`，否则静态契约会拦。部署不依赖流水线结果（盒子从 GitCode 拉取）。
 
 改动完成门槛：`npm test` 全过 + `npm run test:syntax` + `npm run test:e2e` + 涉及账号时 `test:account`、
