@@ -122,7 +122,7 @@ async function ensureFullSaves(page) {
   await page.waitForTimeout(200);
 }
 
-test("持久化完整性（串行）", async () => {
+test("持久化完整性（串行）", { timeout: 120_000 }, async () => {
   const R = [];
   const ok = (name, pass, detail) => R.push({ name, pass, detail });
 

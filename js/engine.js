@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.72：持久化 e2e 显式设置 120s 用例超时。测试实测约 48.9s，补足等待与
+             清理余量，避免 Node 默认不设上限导致挂死；只改测试预算，不改存档行为。
    v3.5.71：持久化测试环境与直存入口修复。persistence e2e 在 Playwright
              期望内核缺失时回退到用户缓存/盒子预装 Chromium；saveToSlot()
              只在存档浮层实际打开时刷新槽位，window.__game 直写不再空引用。
@@ -572,10 +574,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.71";
+  const GAME_VERSION = "3.5.72";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.72", note: "持久化 e2e 补齐 120s 用例超时：实测约 48.9s，补足等待与清理余量；只改测试预算，不改存档行为" },
     { ver: "3.5.71", note: "持久化测试环境修复：persistence e2e 自动回退可用 Chromium；saveToSlot 仅在存档浮层打开时刷新槽位，window.__game 直写不再空引用" },
     { ver: "3.5.70", note: "压缩库去重：fflate 与 save-codec 只留在 title.bundle，post 复用同一份 window.SavesCodec，进游戏时不再重复下载/解析压缩库" },
     { ver: "3.5.69", note: "剧情包预取：titleReady 后 idle preload story.bundle，只下载不执行，点击复用缓存" },
