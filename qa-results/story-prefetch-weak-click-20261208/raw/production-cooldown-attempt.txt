@@ -1,0 +1,34 @@
+RUN {"profile":"4g","arm":"off","mode":"title200","attempt":1,"title":204.1,"interactive":566.8,"engineBefore":false,"clickToEngine":163.5,"clickToStory":1329.7,"storyReqBefore":0,"storyInFlight":false,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"on","mode":"title200","attempt":1,"title":200.7,"interactive":477.9,"engineBefore":false,"clickToEngine":761.1,"clickToStory":912.1,"storyReqBefore":1,"storyInFlight":true,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"off","mode":"interactive800","attempt":1,"title":473.8,"interactive":803.9,"engineBefore":false,"clickToEngine":408.8,"clickToStory":2077,"storyReqBefore":0,"storyInFlight":false,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"on","mode":"interactive800","attempt":1,"title":599.9,"interactive":803.9,"engineBefore":false,"clickToEngine":48.6,"clickToStory":295.4,"storyReqBefore":1,"storyInFlight":true,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"on","mode":"title200","attempt":2,"title":200.8,"interactive":598.2,"engineBefore":false,"clickToEngine":192.7,"clickToStory":376.3,"storyReqBefore":1,"storyInFlight":true,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"off","mode":"interactive800","attempt":2,"title":555.9,"interactive":804.5,"engineBefore":false,"clickToEngine":71,"clickToStory":1190.5,"storyReqBefore":0,"storyInFlight":false,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"on","mode":"interactive800","attempt":2,"title":562.9,"interactive":804.1,"engineBefore":false,"clickToEngine":339.2,"clickToStory":487.3,"storyReqBefore":1,"storyInFlight":true,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"off","mode":"title200","attempt":2,"title":200.7,"interactive":461,"engineBefore":false,"clickToEngine":527.3,"clickToStory":1764.1,"storyReqBefore":0,"storyInFlight":false,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"off","mode":"interactive800","attempt":3,"title":774.2,"interactive":804.8,"engineBefore":false,"clickToEngine":15.1,"clickToStory":1382,"storyReqBefore":0,"storyInFlight":false,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"on","mode":"interactive800","attempt":3,"title":540.9,"interactive":804.1,"engineBefore":false,"clickToEngine":223.2,"clickToStory":491.1,"storyReqBefore":1,"storyInFlight":true,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"off","mode":"title200","attempt":3,"title":204,"interactive":242.1,"engineBefore":false,"clickToEngine":595.3,"clickToStory":1512.4,"storyReqBefore":0,"storyInFlight":false,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"on","mode":"title200","attempt":3,"title":200.7,"interactive":412.4,"engineBefore":false,"clickToEngine":328.9,"clickToStory":564.4,"storyReqBefore":1,"storyInFlight":true,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"on","mode":"interactive800","attempt":4,"title":425.6,"interactive":804.7,"engineBefore":false,"clickToEngine":32.4,"clickToStory":122.4,"storyReqBefore":1,"storyInFlight":true,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"off","mode":"title200","attempt":4,"title":200.7,"interactive":582.7,"engineBefore":false,"clickToEngine":253.2,"clickToStory":1336.2,"storyReqBefore":0,"storyInFlight":false,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"on","mode":"title200","attempt":4,"title":203.8,"interactive":444.7,"engineBefore":false,"clickToEngine":779.9,"clickToStory":815.2,"storyReqBefore":1,"storyInFlight":true,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"off","mode":"interactive800","attempt":4,"title":561,"interactive":804.6,"engineBefore":false,"clickToEngine":18.1,"clickToStory":1017.7,"storyReqBefore":0,"storyInFlight":false,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"off","mode":"title200","attempt":5,"title":204.2,"interactive":240.5,"engineBefore":false,"clickToEngine":946.5,"clickToStory":2295.9,"storyReqBefore":0,"storyInFlight":false,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"on","mode":"title200","attempt":5,"title":201,"interactive":274.7,"engineBefore":false,"clickToEngine":3932.2,"clickToStory":3932.7,"storyReqBefore":1,"storyInFlight":true,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"off","mode":"interactive800","attempt":5,"title":558.7,"interactive":804.4,"engineBefore":false,"clickToEngine":69.1,"clickToStory":1302.7,"storyReqBefore":0,"storyInFlight":false,"storyDone":false,"storyStarts":1,"err":null}
+RUN {"profile":"4g","arm":"on","mode":"interactive800","attempt":5,"title":782.9,"interactive":804,"engineBefore":false,"clickToEngine":561.8,"clickToStory":597.8,"storyReqBefore":1,"storyInFlight":true,"storyDone":false,"storyStarts":1,"err":null}
+FAIL {"profile":"4g","arm":"on","mode":"title200","attempt":6,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"4g","arm":"on","mode":"title200","attempt":6,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"4g","arm":"off","mode":"interactive800","attempt":6,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"4g","arm":"off","mode":"interactive800","attempt":6,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"4g","arm":"on","mode":"interactive800","attempt":6,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"4g","arm":"on","mode":"interactive800","attempt":6,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"4g","arm":"off","mode":"title200","attempt":6,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"4g","arm":"off","mode":"title200","attempt":6,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"fast3g","arm":"on","mode":"title200","attempt":1,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"fast3g","arm":"on","mode":"title200","attempt":1,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"fast3g","arm":"off","mode":"interactive800","attempt":1,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"fast3g","arm":"off","mode":"interactive800","attempt":1,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"fast3g","arm":"on","mode":"interactive800","attempt":1,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}
+FAIL {"profile":"fast3g","arm":"on","mode":"interactive800","attempt":1,"err":"TimeoutError: page.waitForFunction: Timeout 60000ms exceeded."}

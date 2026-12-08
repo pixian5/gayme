@@ -1,0 +1,791 @@
+{
+  "status": "local-fallback-due-production-cooldown",
+  "measuredAt": "2026-12-08T03:12:24.638Z",
+  "version": "3.5.69",
+  "build": "3.5.69-dca4eb81",
+  "production": {
+    "base": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+    "observedAt": "2026-12-08T03:07:40Z",
+    "httpStatus": 409,
+    "errorCode": "machine_cooldown",
+    "retryAfterSeconds": 6367,
+    "cooldownUntil": "2026-12-08T04:53:47Z",
+    "cooldownUntilCst": "2026-12-08 12:53:47",
+    "note": "主站 11:07 CST 进入 Instabox 冷却；4G 前几轮后页面超时，未用生产数据。等 12:53 后可复跑 measure-weak-click-race.mjs。"
+  },
+  "method": {
+    "viewport": "390x844 DPR2 mobile/touch",
+    "context": "fresh context per run",
+    "cache": "CDP Network.setCacheDisabled true",
+    "serviceWorker": "blocked",
+    "cpu": "unthrottled",
+    "warmAutoLoad": "suppressed load+900ms ensureGame; click is the only post/engine trigger",
+    "click": "page 内 DOM click，按 performance.now() 目标时刻触发；记录真实 click 事件时间",
+    "profiles": {
+      "4g": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "fast3g": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      }
+    },
+    "cells": "off/on × titleReady+200ms/interactive+800ms; 6 valid per cell per profile"
+  },
+  "local": {
+    "base": "http://127.0.0.1:8100/",
+    "version": "3.5.69",
+    "build": "3.5.69-dca4eb81",
+    "server": "qa-results/static-gzip-server.mjs 8100",
+    "storyGzipBytes": 86557,
+    "productionStoryGzipBytes": 87700,
+    "note": "本地静态 gzip 站无边缘/TLS/TTFB；CDP 限速与生产同参数，绝对值不可与线上首屏直接比较。"
+  },
+  "profiles": {
+    "4g": {
+      "network": {
+        "label": "4G",
+        "downMbps": 4,
+        "upKbps": 3000,
+        "rttMs": 20,
+        "connectionType": "cellular4g"
+      },
+      "comparisons": {
+        "title200": {
+          "onMinusOffClickToStory": -510,
+          "bootstrap95": [
+            -516,
+            -410.9
+          ]
+        },
+        "interactive800": {
+          "onMinusOffClickToStory": -681.6,
+          "bootstrap95": [
+            -689.3,
+            -662.7
+          ]
+        }
+      },
+      "cells": {
+        "off-title200": {
+          "n": 6,
+          "medians": {
+            "titleReady": 145.5,
+            "interactive": 100.8,
+            "clickFromTitle": 200.9,
+            "clickFromInteractive": 248.5,
+            "clickToStory": 730,
+            "clickToEngine": 45.6,
+            "clickToStoryRequest": 39.1,
+            "storyRequestToStory": 693.5,
+            "engineReadyToStory": 684.5,
+            "storyStartAbsolute": 1073.2
+          },
+          "counts": {
+            "engineReadyBeforeClick": 0,
+            "postReadyBeforeClick": 0,
+            "storyStartedBeforeClick": 0,
+            "preloadLinkBeforeClick": 0,
+            "storyReqBeforeClick": 0,
+            "storyStartBeforeClick": 0,
+            "storyInFlightAtClick": 0,
+            "storyDoneBeforeClick": 0,
+            "postStartBeforeClick": 6,
+            "engineStartBeforeClick": 6,
+            "singleStoryRequest": 6
+          },
+          "initiatorTypes": [
+            "script",
+            "script",
+            "script",
+            "script",
+            "script",
+            "script"
+          ],
+          "transferBytes": [
+            86857,
+            86857,
+            86857,
+            86857,
+            86857,
+            86857
+          ],
+          "clickToStoryAll": [
+            542.8,
+            734.2,
+            733.3,
+            727.5,
+            732.4,
+            719
+          ],
+          "clickToEngineAll": [
+            43.2,
+            48.6,
+            49.9,
+            28.4,
+            34.8,
+            48
+          ],
+          "engineReadyToStoryAll": [
+            499.6,
+            685.6,
+            683.4,
+            699.1,
+            697.6,
+            671
+          ]
+        },
+        "on-title200": {
+          "n": 6,
+          "medians": {
+            "titleReady": 147,
+            "interactive": 103.3,
+            "clickFromTitle": 203.9,
+            "clickFromInteractive": 249.1,
+            "clickToStory": 220,
+            "clickToEngine": 160.9,
+            "clickToStoryRequest": -201.4,
+            "storyRequestToStory": 422.2,
+            "engineReadyToStory": 59,
+            "storyStartAbsolute": 572.8
+          },
+          "counts": {
+            "engineReadyBeforeClick": 0,
+            "postReadyBeforeClick": 0,
+            "storyStartedBeforeClick": 0,
+            "preloadLinkBeforeClick": 6,
+            "storyReqBeforeClick": 6,
+            "storyStartBeforeClick": 6,
+            "storyInFlightAtClick": 6,
+            "storyDoneBeforeClick": 0,
+            "postStartBeforeClick": 6,
+            "engineStartBeforeClick": 6,
+            "singleStoryRequest": 6
+          },
+          "initiatorTypes": [
+            "link",
+            "link",
+            "link",
+            "link",
+            "link",
+            "link"
+          ],
+          "transferBytes": [
+            86857,
+            86857,
+            86857,
+            86857,
+            86857,
+            86857
+          ],
+          "clickToStoryAll": [
+            224.2,
+            222.8,
+            219.2,
+            210,
+            219.6,
+            220.3
+          ],
+          "clickToEngineAll": [
+            160.2,
+            162.8,
+            149.9,
+            155.4,
+            161.6,
+            162.3
+          ],
+          "engineReadyToStoryAll": [
+            64,
+            60,
+            69.3,
+            54.6,
+            58,
+            58
+          ]
+        },
+        "off-interactive800": {
+          "n": 6,
+          "medians": {
+            "titleReady": 138.8,
+            "interactive": 98.6,
+            "clickFromTitle": 760.3,
+            "clickFromInteractive": 802.3,
+            "clickToStory": 707.1,
+            "clickToEngine": 21.8,
+            "clickToStoryRequest": 15.6,
+            "storyRequestToStory": 691.5,
+            "engineReadyToStory": 685.3,
+            "storyStartAbsolute": 1603.2
+          },
+          "counts": {
+            "engineReadyBeforeClick": 0,
+            "postReadyBeforeClick": 0,
+            "storyStartedBeforeClick": 0,
+            "preloadLinkBeforeClick": 0,
+            "storyReqBeforeClick": 0,
+            "storyStartBeforeClick": 0,
+            "storyInFlightAtClick": 0,
+            "storyDoneBeforeClick": 0,
+            "postStartBeforeClick": 6,
+            "engineStartBeforeClick": 6,
+            "singleStoryRequest": 6
+          },
+          "initiatorTypes": [
+            "script",
+            "script",
+            "script",
+            "script",
+            "script",
+            "script"
+          ],
+          "transferBytes": [
+            86857,
+            86857,
+            86857,
+            86857,
+            86857,
+            86857
+          ],
+          "clickToStoryAll": [
+            707.6,
+            706.6,
+            689.1,
+            691.1,
+            719,
+            709.3
+          ],
+          "clickToEngineAll": [
+            21.3,
+            22.2,
+            24.6,
+            16,
+            20.1,
+            23.2
+          ],
+          "engineReadyToStoryAll": [
+            686.3,
+            684.4,
+            664.5,
+            675.1,
+            698.9,
+            686.1
+          ]
+        },
+        "on-interactive800": {
+          "n": 6,
+          "medians": {
+            "titleReady": 138.2,
+            "interactive": 93.8,
+            "clickFromTitle": 759.3,
+            "clickFromInteractive": 800.7,
+            "clickToStory": 25.5,
+            "clickToEngine": 16,
+            "clickToStoryRequest": -757.5,
+            "storyRequestToStory": 782.8,
+            "engineReadyToStory": 8,
+            "storyStartAbsolute": 924.3
+          },
+          "counts": {
+            "engineReadyBeforeClick": 0,
+            "postReadyBeforeClick": 0,
+            "storyStartedBeforeClick": 0,
+            "preloadLinkBeforeClick": 6,
+            "storyReqBeforeClick": 6,
+            "storyStartBeforeClick": 6,
+            "storyInFlightAtClick": 0,
+            "storyDoneBeforeClick": 6,
+            "postStartBeforeClick": 6,
+            "engineStartBeforeClick": 6,
+            "singleStoryRequest": 6
+          },
+          "initiatorTypes": [
+            "link",
+            "link",
+            "link",
+            "link",
+            "link",
+            "link"
+          ],
+          "transferBytes": [
+            86857,
+            86857,
+            86857,
+            86857,
+            86857,
+            86857
+          ],
+          "clickToStoryAll": [
+            21,
+            31.7,
+            26.9,
+            19.1,
+            24.2,
+            30.6
+          ],
+          "clickToEngineAll": [
+            20.4,
+            13.5,
+            11.9,
+            18.5,
+            23.3,
+            11.6
+          ],
+          "engineReadyToStoryAll": [
+            0.6,
+            18.2,
+            15,
+            0.6,
+            0.9,
+            19
+          ]
+        }
+      }
+    },
+    "fast3g": {
+      "network": {
+        "label": "Fast 3G",
+        "downMbps": 1.6,
+        "upKbps": 750,
+        "rttMs": 150,
+        "connectionType": "cellular3g"
+      },
+      "comparisons": {
+        "title200": {
+          "onMinusOffClickToStory": -1326.6,
+          "bootstrap95": [
+            -1342.5,
+            -1312
+          ]
+        },
+        "interactive800": {
+          "onMinusOffClickToStory": -1435.3,
+          "bootstrap95": [
+            -1438.4,
+            -1429.4
+          ]
+        }
+      },
+      "cells": {
+        "off-title200": {
+          "n": 6,
+          "medians": {
+            "titleReady": 478.4,
+            "interactive": 371.4,
+            "clickFromTitle": 200.9,
+            "clickFromInteractive": 310,
+            "clickToStory": 2130.2,
+            "clickToEngine": 395.7,
+            "clickToStoryRequest": 394.6,
+            "storyRequestToStory": 1736.8,
+            "engineReadyToStory": 1733.4,
+            "storyStartAbsolute": 2808
+          },
+          "counts": {
+            "engineReadyBeforeClick": 0,
+            "postReadyBeforeClick": 0,
+            "storyStartedBeforeClick": 0,
+            "preloadLinkBeforeClick": 0,
+            "storyReqBeforeClick": 0,
+            "storyStartBeforeClick": 0,
+            "storyInFlightAtClick": 0,
+            "storyDoneBeforeClick": 0,
+            "postStartBeforeClick": 6,
+            "engineStartBeforeClick": 6,
+            "singleStoryRequest": 6
+          },
+          "initiatorTypes": [
+            "script",
+            "script",
+            "script",
+            "script",
+            "script",
+            "script"
+          ],
+          "transferBytes": [
+            86857,
+            86857,
+            86857,
+            86857,
+            86857,
+            86857
+          ],
+          "clickToStoryAll": [
+            2140.4,
+            2127.3,
+            2144.7,
+            2128.2,
+            2123.5,
+            2132.2
+          ],
+          "clickToEngineAll": [
+            407,
+            393.7,
+            396.6,
+            394.8,
+            390.9,
+            400.7
+          ],
+          "engineReadyToStoryAll": [
+            1733.4,
+            1733.6,
+            1748.1,
+            1733.4,
+            1732.6,
+            1731.5
+          ]
+        },
+        "on-title200": {
+          "n": 6,
+          "medians": {
+            "titleReady": 480.5,
+            "interactive": 362.1,
+            "clickFromTitle": 204.2,
+            "clickFromInteractive": 317.5,
+            "clickToStory": 803.6,
+            "clickToEngine": 663.9,
+            "clickToStoryRequest": -202.5,
+            "storyRequestToStory": 1004.9,
+            "engineReadyToStory": 134.3,
+            "storyStartAbsolute": 1483.3
+          },
+          "counts": {
+            "engineReadyBeforeClick": 0,
+            "postReadyBeforeClick": 0,
+            "storyStartedBeforeClick": 0,
+            "preloadLinkBeforeClick": 6,
+            "storyReqBeforeClick": 6,
+            "storyStartBeforeClick": 6,
+            "storyInFlightAtClick": 6,
+            "storyDoneBeforeClick": 0,
+            "postStartBeforeClick": 6,
+            "engineStartBeforeClick": 6,
+            "singleStoryRequest": 6
+          },
+          "initiatorTypes": [
+            "link",
+            "link",
+            "link",
+            "link",
+            "link",
+            "link"
+          ],
+          "transferBytes": [
+            86857,
+            86857,
+            86857,
+            86857,
+            86857,
+            86857
+          ],
+          "clickToStoryAll": [
+            822.8,
+            813.5,
+            807.1,
+            794.9,
+            795.8,
+            800
+          ],
+          "clickToEngineAll": [
+            689,
+            679.3,
+            659.5,
+            659,
+            661.5,
+            666.3
+          ],
+          "engineReadyToStoryAll": [
+            133.8,
+            134.2,
+            147.6,
+            135.9,
+            134.3,
+            133.7
+          ]
+        },
+        "off-interactive800": {
+          "n": 6,
+          "medians": {
+            "titleReady": 477.5,
+            "interactive": 368.8,
+            "clickFromTitle": 690.9,
+            "clickFromInteractive": 800.7,
+            "clickToStory": 1754.2,
+            "clickToEngine": 20.7,
+            "clickToStoryRequest": 16.6,
+            "storyRequestToStory": 1737.3,
+            "engineReadyToStory": 1733.3,
+            "storyStartAbsolute": 2925.6
+          },
+          "counts": {
+            "engineReadyBeforeClick": 0,
+            "postReadyBeforeClick": 0,
+            "storyStartedBeforeClick": 0,
+            "preloadLinkBeforeClick": 0,
+            "storyReqBeforeClick": 0,
+            "storyStartBeforeClick": 0,
+            "storyInFlightAtClick": 0,
+            "storyDoneBeforeClick": 0,
+            "postStartBeforeClick": 6,
+            "engineStartBeforeClick": 6,
+            "singleStoryRequest": 6
+          },
+          "initiatorTypes": [
+            "script",
+            "script",
+            "script",
+            "script",
+            "script",
+            "script"
+          ],
+          "transferBytes": [
+            86857,
+            86857,
+            86857,
+            86857,
+            86857,
+            86857
+          ],
+          "clickToStoryAll": [
+            1755.7,
+            1757.7,
+            1756,
+            1752.2,
+            1747.7,
+            1752.7
+          ],
+          "clickToEngineAll": [
+            21.9,
+            17.5,
+            22.3,
+            20.2,
+            14.8,
+            21.1
+          ],
+          "engineReadyToStoryAll": [
+            1733.8,
+            1740.2,
+            1733.7,
+            1732,
+            1732.9,
+            1731.6
+          ]
+        },
+        "on-interactive800": {
+          "n": 6,
+          "medians": {
+            "titleReady": 480.8,
+            "interactive": 374,
+            "clickFromTitle": 695.8,
+            "clickFromInteractive": 800.8,
+            "clickToStory": 318.9,
+            "clickToEngine": 185.1,
+            "clickToStoryRequest": -694,
+            "storyRequestToStory": 1013,
+            "engineReadyToStory": 133.8,
+            "storyStartAbsolute": 1496.1
+          },
+          "counts": {
+            "engineReadyBeforeClick": 0,
+            "postReadyBeforeClick": 0,
+            "storyStartedBeforeClick": 0,
+            "preloadLinkBeforeClick": 6,
+            "storyReqBeforeClick": 6,
+            "storyStartBeforeClick": 6,
+            "storyInFlightAtClick": 6,
+            "storyDoneBeforeClick": 0,
+            "postStartBeforeClick": 6,
+            "engineStartBeforeClick": 6,
+            "singleStoryRequest": 6
+          },
+          "initiatorTypes": [
+            "link",
+            "link",
+            "link",
+            "link",
+            "link",
+            "link"
+          ],
+          "transferBytes": [
+            86857,
+            86857,
+            86857,
+            86857,
+            86857,
+            86857
+          ],
+          "clickToStoryAll": [
+            324.1,
+            319.2,
+            322.3,
+            318.6,
+            318,
+            316.6
+          ],
+          "clickToEngineAll": [
+            190.1,
+            185.1,
+            187.1,
+            185,
+            185,
+            183.4
+          ],
+          "engineReadyToStoryAll": [
+            134,
+            134.1,
+            135.2,
+            133.6,
+            133,
+            133.2
+          ]
+        }
+      }
+    }
+  },
+  "naturalControl": {
+    "note": "同一本地站，关闭预热压制，Fast3G 2/cell；engineReadyBeforeClick 0/8，结果与压制组同向，证明未把自动预热误当点击。",
+    "validRuns": 8,
+    "cells": {
+      "off-title200": {
+        "n": 2,
+        "medians": {
+          "titleReady": 485.7,
+          "interactive": 395.6,
+          "clickFromTitle": 202.4,
+          "clickFromInteractive": 292.5,
+          "clickToStory": 2070.1,
+          "clickToEngine": 413.4,
+          "clickToStoryRequest": 408.3,
+          "storyRequestToStory": 1661.8,
+          "engineReadyToStory": 1656.7,
+          "storyStartAbsolute": 2758.1
+        },
+        "counts": {
+          "engineReadyBeforeClick": 0,
+          "postReadyBeforeClick": 0,
+          "storyStartedBeforeClick": 0,
+          "preloadLinkBeforeClick": 0,
+          "storyReqBeforeClick": 0,
+          "storyStartBeforeClick": 0,
+          "storyInFlightAtClick": 0,
+          "storyDoneBeforeClick": 0,
+          "postStartBeforeClick": 2,
+          "engineStartBeforeClick": 2,
+          "singleStoryRequest": 2
+        }
+      },
+      "on-title200": {
+        "n": 2,
+        "medians": {
+          "titleReady": 486.1,
+          "interactive": 367.7,
+          "clickFromTitle": 202.4,
+          "clickFromInteractive": 320.8,
+          "clickToStory": 799.8,
+          "clickToEngine": 657.8,
+          "clickToStoryRequest": -197,
+          "storyRequestToStory": 996.9,
+          "engineReadyToStory": 142.1,
+          "storyStartAbsolute": 1488.3
+        },
+        "counts": {
+          "engineReadyBeforeClick": 0,
+          "postReadyBeforeClick": 0,
+          "storyStartedBeforeClick": 0,
+          "preloadLinkBeforeClick": 2,
+          "storyReqBeforeClick": 2,
+          "storyStartBeforeClick": 2,
+          "storyInFlightAtClick": 2,
+          "storyDoneBeforeClick": 0,
+          "postStartBeforeClick": 2,
+          "engineStartBeforeClick": 2,
+          "singleStoryRequest": 2
+        }
+      },
+      "off-interactive800": {
+        "n": 2,
+        "medians": {
+          "titleReady": 485.4,
+          "interactive": 380.1,
+          "clickFromTitle": 698.9,
+          "clickFromInteractive": 804.1,
+          "clickToStory": 1752,
+          "clickToEngine": 18.7,
+          "clickToStoryRequest": 15.7,
+          "storyRequestToStory": 1736.4,
+          "engineReadyToStory": 1733.4,
+          "storyStartAbsolute": 2936.3
+        },
+        "counts": {
+          "engineReadyBeforeClick": 0,
+          "postReadyBeforeClick": 0,
+          "storyStartedBeforeClick": 0,
+          "preloadLinkBeforeClick": 0,
+          "storyReqBeforeClick": 0,
+          "storyStartBeforeClick": 0,
+          "storyInFlightAtClick": 0,
+          "storyDoneBeforeClick": 0,
+          "postStartBeforeClick": 2,
+          "engineStartBeforeClick": 2,
+          "singleStoryRequest": 2
+        }
+      },
+      "on-interactive800": {
+        "n": 2,
+        "medians": {
+          "titleReady": 480.6,
+          "interactive": 370.8,
+          "clickFromTitle": 694.5,
+          "clickFromInteractive": 804.3,
+          "clickToStory": 322.4,
+          "clickToEngine": 187.9,
+          "clickToStoryRequest": -693.2,
+          "storyRequestToStory": 1015.6,
+          "engineReadyToStory": 134.5,
+          "storyStartAbsolute": 1497.4
+        },
+        "counts": {
+          "engineReadyBeforeClick": 0,
+          "postReadyBeforeClick": 0,
+          "storyStartedBeforeClick": 0,
+          "preloadLinkBeforeClick": 2,
+          "storyReqBeforeClick": 2,
+          "storyStartBeforeClick": 2,
+          "storyInFlightAtClick": 2,
+          "storyDoneBeforeClick": 0,
+          "postStartBeforeClick": 2,
+          "engineStartBeforeClick": 2,
+          "singleStoryRequest": 2
+        }
+      }
+    }
+  },
+  "checks": {
+    "validRuns": 48,
+    "invalidRuns": 0,
+    "engineReadyBeforeClick": 0,
+    "postStartBeforeClick": 48,
+    "engineStartBeforeClick": 48,
+    "storyStartBeforeClick": 24,
+    "storyInFlightAtClick": 18,
+    "storyDoneBeforeClick": 6,
+    "preloadLinkBeforeClick": 24,
+    "singleStoryRequest": 48,
+    "clickCountOne": 48,
+    "pageErrors": 0,
+    "consoleErrors": 0
+  },
+  "conclusion": [
+    "48/48 次点击都发生在 Engine.ready 之前；post/engine 请求也都已在点击前发出（first-frame preload）。",
+    "早期点击 titleReady+200ms：on 臂 story 12/12 在点击前已发出、12/12 在途；点击仍在等 Engine。4G click→story 730→220ms，Fast3G 2130.2→803.6ms。",
+    "早期点击的代价：on 臂 story 与 post/engine 抢带宽，4G click→Engine 45.6→160.9ms（+115.3），Fast3G 395.7→663.9ms（+268.2）；但 story 已提前在途，净 click→story 仍显著更短。",
+    "晚期点击 interactive+800ms：4G story 6/6 已在点击前完成，click→story 707.1→25.5ms；Fast3G story 6/6 仍在途，click→story 1754.2→318.9ms（engine 185.1 + story 余量 133.8）。",
+    "所有组 story 仍只有 1 条网络请求（48/48），on 为 link、off 为 script；无 page/console error。"
+  ]
+}
