@@ -127,6 +127,17 @@ server: nginx
 | `navigator.serviceWorker.controller` | true ×3 |
 | 错误 | 0 |
 
+### 正常流程去重（2 次）
+
+不压制 `load+900ms` 自动预热，`titleReady` 后等 2.5s 再点击“开始新游戏”。
+
+| 模式 | 点击前 story 请求 | 点击后 story 请求 | 点击前 Engine.ready | 错误 |
+|---|---:|---:|---|---:|
+| 默认 title 预取 | 1 | 1 | true | 0 |
+| `?storyprefetch=off` | 1 | 1 | true | 0 |
+
+默认臂点击前 `link[data-sakura-story-prefetch]` 已被 `loadStory()` 清理，`__SAKURA_STORY_URL` 为 `js/story.bundle.js?v=3.5.69-dca4eb81`；两臂点击后都没有新增第 2 条请求。原始数据：`raw/story-prefetch-v3569-normal-dedupe.json`。
+
 ### 结论
 
 - 预取在途时点击：等待从约 863ms 降到 420ms，收益来自复用同一个请求，不是二次下载。
@@ -142,6 +153,7 @@ server: nginx
 - `measure-story-prefetch-v3569.mjs`：线上 A/B 脚本；`CLICK_DELAY_MS` 可调点击锚点。
 - `measure-story-preload-ab.mjs`：v3.5.68 原型脚本；`PRELOAD_AT=title` 支持 title 原型，原始结果见 `raw/story-preload-title-ab.json`。
 - `measure-story-prefetch-sw.mjs`：SW 命中验证脚本。
+- `measure-story-prefetch-normal-dedupe.mjs`：正常流程（不压制自动预热）去重脚本；原始结果见 `raw/story-prefetch-v3569-normal-dedupe.json`。
 
 ## 风险
 

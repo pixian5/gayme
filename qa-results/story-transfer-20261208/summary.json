@@ -294,7 +294,20 @@
     "raw": {
       "ab_800": "raw/story-prefetch-v3569-ab.json",
       "ab_2000": "raw/story-prefetch-v3569-ab-2000.json",
-      "sw": "raw/story-prefetch-v3569-sw.json"
+      "sw": "raw/story-prefetch-v3569-sw.json",
+      "normal_dedupe": "raw/story-prefetch-v3569-normal-dedupe.json"
+    },
+    "normal_dedupe": {
+      "runs": 2,
+      "modes": [
+        "default",
+        "off"
+      ],
+      "story_requests_before_click": "1/1 each",
+      "story_requests_after_click": "1/1 each",
+      "engine_ready_before_click": true,
+      "errors": 0,
+      "note": "不压制 load+900ms 自动预热；titleReady 后 2.5s 点击；default 的 preload 壳已被 loadStory 清理"
     }
   }
 }

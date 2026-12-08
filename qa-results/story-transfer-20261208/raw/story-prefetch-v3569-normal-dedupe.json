@@ -1,0 +1,49 @@
+{
+  "measuredAt": "2026-12-08T02:15:39.869Z",
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "note": "正常流程（不压制 load+900ms 自动预热）；titleReady 后等 2.5s，再点击开始新游戏；禁 SW",
+  "runs": [
+    {
+      "mode": "default",
+      "clickAt": "2026-12-08T02:15:44.663Z",
+      "before": 1,
+      "after": 1,
+      "state": {
+        "preload": null,
+        "engineReady": true,
+        "loading": false,
+        "storyUrl": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81"
+      },
+      "final": {
+        "engineReady": true,
+        "story": true,
+        "titleReady": true
+      },
+      "requests": [
+        "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81"
+      ],
+      "errors": []
+    },
+    {
+      "mode": "off",
+      "clickAt": "2026-12-08T02:15:52.755Z",
+      "before": 1,
+      "after": 1,
+      "state": {
+        "preload": null,
+        "engineReady": true,
+        "loading": false,
+        "storyUrl": null
+      },
+      "final": {
+        "engineReady": true,
+        "story": true,
+        "titleReady": true
+      },
+      "requests": [
+        "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.69-dca4eb81"
+      ],
+      "errors": []
+    }
+  ]
+}
