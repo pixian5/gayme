@@ -36,8 +36,8 @@
 
 | 目录/文件 | 证明什么 | 结论 | 入口 |
 |---|---|---|---|
-| `lazy-csp-firefox-20261208/raw/chromium-1..3.log`、`raw/firefox-1..3.log` | 同机串行，双内核各 3 次跑 `test:lazy:csp` / `test:lazy:csp:firefox` | **双内核各 3/3×3 通过**；Chromium 6.1s 级、Firefox 11.3s 级；Firefox 三项为 `LAZY_ROUTE 17/17`、`CSP_NEGATIVE`、`CSP_LAZY_BLOCK` | [README](lazy-csp-firefox-20261208/README.md)、[summary](lazy-csp-firefox-20261208/summary.json) |
-| `lazy-csp-firefox-20261208/raw/npm-test.log`、`raw/syntax.log` | 新脚本已入 CI 后，全量静态契约与语法检查 | **`npm test 95/95`、`syntax 1/1`**；CI 的 `firefox` job 已包含 `npm run test:lazy:csp:firefox` | [npm test](lazy-csp-firefox-20261208/raw/npm-test.log)、[syntax](lazy-csp-firefox-20261208/raw/syntax.log) |
+| `lazy-csp-firefox-20261208/raw/chromium-1..3.txt`、`raw/firefox-1..3.txt` | 同机串行，双内核各 3 次跑 `test:lazy:csp` / `test:lazy:csp:firefox` | **双内核各 3/3×3 通过**；Chromium 6.1s 级、Firefox 11.3s 级；Firefox 三项为 `LAZY_ROUTE 17/17`、`CSP_NEGATIVE`、`CSP_LAZY_BLOCK` | [README](lazy-csp-firefox-20261208/README.md)、[summary](lazy-csp-firefox-20261208/summary.json) |
+| `lazy-csp-firefox-20261208/raw/npm-test.txt`、`raw/syntax.txt` | 新脚本已入 CI 后，全量静态契约与语法检查 | **`npm test 95/95`、`syntax 1/1`**；CI 的 `firefox` job 已包含 `npm run test:lazy:csp:firefox` | [npm test](lazy-csp-firefox-20261208/raw/npm-test.txt)、[syntax](lazy-csp-firefox-20261208/raw/syntax.txt) |
 | `lazy-csp-firefox-20261208/firefox-support.patch` | Firefox 支持、`withApp` 收尾、浏览器路径回退、CSP 断言兼容的完整 diff | **只改测试/脚本/CI，不改产品代码**；版本仍 `3.5.69`、指纹 `3.5.69-dca4eb81` | [patch](lazy-csp-firefox-20261208/firefox-support.patch) |
 | `docs/20261208-1202-火狐lazy-csp回归-Doubao.md` | 改动、验证、Firefox/Chromium 控制台差异、边界与复现 | **已关闭**；`test:title-prefetch` 的 Firefox 用例仍待补 | [功能文档](../docs/20261208-1202-火狐lazy-csp回归-Doubao.md) |
 

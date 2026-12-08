@@ -81,8 +81,8 @@ Chromium 单次同样为 `LAZY_ROUTE 17/17`、`CSP_NEGATIVE`、`CSP_LAZY_BLOCK` 
 
 - `qa-results/lazy-csp-firefox-20261208/README.md`
 - `qa-results/lazy-csp-firefox-20261208/summary.json`
-- `qa-results/lazy-csp-firefox-20261208/raw/chromium-1..3.log`
-- `qa-results/lazy-csp-firefox-20261208/raw/firefox-1..3.log`
-- `qa-results/lazy-csp-firefox-20261208/raw/npm-test.log`
-- `qa-results/lazy-csp-firefox-20261208/raw/syntax.log`
+- `qa-results/lazy-csp-firefox-20261208/raw/chromium-1..3.txt`
+- `qa-results/lazy-csp-firefox-20261208/raw/firefox-1..3.txt`
+- `qa-results/lazy-csp-firefox-20261208/raw/npm-test.txt`
+- `qa-results/lazy-csp-firefox-20261208/raw/syntax.txt`
 - `qa-results/lazy-csp-firefox-20261208/firefox-support.patch`

@@ -38,9 +38,9 @@ Firefox 三项输出：
 
 ## 文件
 
-- `raw/chromium-1.log` 至 `raw/chromium-3.log`
-- `raw/firefox-1.log` 至 `raw/firefox-3.log`
-- `raw/npm-test.log`
-- `raw/syntax.log`
+- `raw/chromium-1.txt` 至 `raw/chromium-3.txt`
+- `raw/firefox-1.txt` 至 `raw/firefox-3.txt`
+- `raw/npm-test.txt`
+- `raw/syntax.txt`
 - `summary.json`
 - `firefox-support.patch`
