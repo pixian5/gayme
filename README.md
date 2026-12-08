@@ -3,7 +3,8 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.65**（内部技术测试版；标题包 `preload` 使用 `fetchpriority="low"`：`titleReady` 中位数提前约 330ms、`bootHidden` 提前约 71ms；`npm test` 92/92、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.65-8e57375e`；07:33 CST 已部署，线上 `/VERSION=3.5.65`）
+- 当前版本：**v3.5.66**（内部技术测试版；5 首 BGM 从 128kbps 压到 96kbps Vorbis，总 8.38MB→4.93MB（-41.22%），格式/路径/播放与切歌逻辑不变；BGM 地址带 `?v=` 绕过 immutable，页面缓存保留 BGM 查询串并清理旧音轨；`npm test` 93/93、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:account` 36/36、`test:cloud` 7/7、`test:defects` 13/14+1skip；构建指纹 `3.5.66-4cc61e6f`；07:54 CST 已部署，线上 `/VERSION=3.5.66`）
+- 上一版本 v3.5.65（标题包 `preload` 使用 `fetchpriority="low"`：`titleReady` 中位数提前约 330ms、`bootHidden` 提前约 71ms；`npm test` 92/92、`test:e2e` 1/1、`test:lazy:csp` 3/3、`test:account` 36/36、`test:cloud` 7/7；构建指纹 `3.5.65-8e57375e`；07:33 CST 已部署）
 - 上一版本 v3.5.64（标题包预加载默认 `auto` 优先级；同日被 v3.5.65 的 `low` 优先级取代）
 - 上一版本 v3.5.63（前端按 429 `Retry-After` 退避：标准头优先、JSON 兜底，分作用域倒计时；e2e 2/2、`npm test` 91/91；06:38 CST 已部署）
 - 上一版本 v3.5.62（429 响应补标准 `Retry-After`，与 JSON `retryAfter` 同值；05:57 CST 已部署）
@@ -73,7 +74,7 @@ bash server/ctl.sh stop
 ## 测试
 
 ```bash
-npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（91 项）
+npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（93 项）
 npm run test:syntax         # 全部 JS 语法检查
 npm run test:e2e            # 真实浏览器运行时回归（chromium；首次需 npx playwright install chromium）
 npm run test:mobile         # 移动端触控回归（390×844 / hasTouch / isMobile，~5s）
@@ -189,6 +190,8 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
 ## 【当前开发进度】
+
+**v3.5.66 BGM 压缩（2026-12-08 07:55 CST 完成，07:54 CST 部署）**：5 首 BGM 从 128kbps 重编码为 Ogg Vorbis `-q:a 2`（约 96kbps、44.1kHz 立体声），总 **8,378,120→4,925,021 B（-41.22%）**；格式、扩展名、路径、播放与切歌逻辑不变。编码取舍：q1/80k 可到约 4.20MB（-49.9%），Opus 48k 约 4.25MB，但前者音质风险更高、后者要改 codec/扩展名并增加 Safari/iOS 兼容风险，本轮按 96kbps 保守落地。`js/engine.js` 的 `BGM_TRACKS` 改为 `audio/bgm/*.ogg?v=${GAME_VERSION}`，绕过 nginx 一年 `immutable`；`js/media-cache.js` 对 BGM 保留查询串，新增 `bgmVersion()`/`pruneBgm()`，`warm()` 拉新音轨前删除旧无版本/旧版本键；CG/立绘缓存键规则不变，页面媒体仓仍 `sakura-media-page-v2`。响度 I 变化 ≤0.1 LU，真峰值最高 `active` 2.1→3.9 dBFS（默认 BGM 音量 0.4 下约 -4.1 dBFS），波形相关性 0.9879–0.9947、SNR 16.20–19.76 dB；**未做人工试听/ABX**。回归 `npm test` **93/93**（新增 BGM 体积预算 + 版本化缓存契约）、`test:e2e` **1/1**、`test:lazy:csp` **3/3**、4G 预算 **PASS**（interactive 420ms、heap 5.4MB）、`test:account` **36/36**、`test:cloud` **7/7**、`test:defects` **13/14 + 1 skip**；BGM 专项 `warm 5/5`、旧键清理、5 首 `decodeAudioData` + 实际播放 PASS；线上浏览器 5 首 200、字节一致、全部解码 PASS。版本 `3.5.66`、指纹 `3.5.66-4cc61e6f`、功能提交 `6ee1ff8`；07:54:24 CST 部署 `result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.66`、`daily.ogg?v=3.5.66` 1,065,004B 且缓存头一致。详见 [BGM 压缩](docs/20261208-0755-BGM压缩-v3.5.66-Doubao.md)、[当前进度](docs/20261208-0755-当前开发进度-Doubao.md)、[下一步](docs/20261208-0755-下一步待实现-Doubao.md)、[证据](qa-results/bgm-compress-20261208/README.md)。
 
 **v3.5.65 标题预加载降为 low 优先级（2026-12-08 07:35 CST 完成，07:33 CST 部署）**：v3.5.64 已把 `title.bundle.js` 的 16KB 传输提前到首屏 preload，但默认 `auto` 会与 main/CSS 争带宽。v3.5.65 改为 `fetchpriority="low"`，`crossorigin="anonymous"` 与动态脚本一致，查询参数带当前构建指纹；标题包仍由 main 在 boot 后动态插入执行，不改玩法、接口和主包优先级。A/B（线上同条件，5×2，`before` 只删 title preload）：title 开始 **1516.1→1032.2ms**、title 结束 **1941.2→1611.4ms**、`Engine._titleReady` **1958.3→1628.8ms（提前 329.5ms）**、bootHidden **1529.7→1458.7ms（提前 71ms）**、点开后的 `titleReady−bootHidden` **417.5→195.0ms**；两边 title 资源均 **1 条**，无重复下载。`interactive` mark 在标题壳可见时就写入，早于 title 脚本执行，不能拿它判断真正可点。同时移除 `index.html` 指向 jsDelivr 的死 `preconnect`/`dns-prefetch`；`firstScreenRequests` 由 3 改 4（HTML+main+异步 CSS+title），实际首屏资源仍 10 个。回归 `npm test` **92/92**、`test:e2e` **1/1**、`test:lazy:csp` **3/3**、4G 预算 **PASS**（interactive 420ms、heap 4.8MB）、`test:account` **36/36**、`test:cloud` **7/7**。版本 `3.5.65`、指纹 `3.5.65-8e57375e`；功能提交 `456294e`、文档收尾 `852b903`，07:33:23 CST 部署 `result=OK`、`SELFCHECK 5/5`（07:39 CST 文档提交自动重部署，版本不变），线上 `/VERSION=3.5.65`、health 3.5.65/database ok、盒内 HEAD 跟随 GitHub main（功能提交 `456294e`；文档提交随后自动部署，版本不变）。详见 [标题预加载](docs/20261208-0735-标题预加载-v3.5.65-Doubao.md)、[当前进度](docs/20261208-0735-当前开发进度-Doubao.md)、[下一步](docs/20261208-0735-下一步待实现-Doubao.md)、[证据](qa-results/title-preload-20261208/README.md)。
 
@@ -1101,7 +1104,9 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.65，2026-12-08 07:35 CST）**：title preload 已上线，`fetchpriority="low"`；A/B title 就绪提前约 330ms、bootHidden 提前约 71ms；`npm test 92/92`、`test:e2e 1/1`、`test:lazy:csp 3/3`、4G 预算 PASS、`test:account 36/36`、`test:cloud 7/7`；07:33:23 CST 部署 `result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.65`、health 3.5.65。下一步主项是跨太平洋边缘（香港/新加坡或 Cloudflare），需拍板；可选补 Safari/iOS 与带 SW 二次访问。详见 [下一步待实现](docs/20261208-0735-下一步待实现-Doubao.md)。
+**当前状态（v3.5.66，2026-12-08 07:55 CST）**：5 首 BGM 已压到 96kbps Vorbis，总 8,378,120→4,925,021B（-41.22%），版本化 `?v=` 绕过 immutable 并清理旧 BGM 缓存；`npm test 93/93`、`test:e2e 1/1`、`test:lazy:csp 3/3`、4G 预算 420ms/5.4MB、`test:account 36/36`、`test:cloud 7/7`；07:54:24 CST 部署 `result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.66`。下一步主项：Safari/iOS 真机 BGM、人工听感/ABX 拍板、线上首播量化；q1/80k 与 Opus 48k 仅作备选，未拍板前不改。详见 [下一步待实现](docs/20261208-0755-下一步待实现-Doubao.md)。
+
+**上一状态（v3.5.65，2026-12-08 07:35 CST）**：title preload 已上线，`fetchpriority="low"`；A/B title 就绪提前约 330ms、bootHidden 提前约 71ms；`npm test 92/92`、`test:e2e 1/1`、`test:lazy:csp 3/3`、4G 预算 PASS、`test:account 36/36`、`test:cloud 7/7`；07:33:23 CST 部署 `result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.65`、health 3.5.65。下一步主项是跨太平洋边缘（香港/新加坡或 Cloudflare），需拍板；可选补 Safari/iOS 与带 SW 二次访问。详见 [下一步待实现](docs/20261208-0735-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.63，2026-12-08 06:38 CST）**：前端已按 429 退避：标准 `Retry-After` 优先、JSON `retryAfter` 兜底；按 `login`/`login:<username>`/`register`/`recover`/`account`/`upload` 分作用域；倒计时、按钮禁用、访客输入保留、自动上传顺延；e2e 2/2、`npm test` 91/91、`test:account` 36/36；06:38:53 CST 已部署，线上 `/VERSION=3.5.63`、health 3.5.63，盒内 `result=OK`、`SELFCHECK 5/5`。剩余可选：退避常量统一来源、用户名级锁定精确化、退避持久化、跨源 expose。
 
@@ -1265,7 +1270,7 @@ js/engine.js        纯引擎：节点分发（GameKit.types() 通用循环）/ 
 sw.js               Service Worker：预缓存 23 项核心资源（字体/图标后台预热）（BGM / CG 走 sakura-media 运行时缓存），缓存版本 sakura-vX.Y.Z 随版本更新同步
 tools/              工程工具：玩法迁移转换器 / 等价性校验器 / 版本号同步 / 字体子集三件套 /
                     deploy_hf.sh（抱脸 static Space 同步）+ hf-space-readme.md（Space 首页文案）
-tests/              Node 原生测试（91 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs、account.e2e.mjs 2 项）
+tests/              Node 原生测试（93 项）+ tests/browser/ 浏览器 e2e 回归（engine.e2e.mjs、account.e2e.mjs 2 项）
 docs/               版本记录与规划文档（多模型分析文档在 docs/analysis/）
 ```
 
