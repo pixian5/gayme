@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.68：首帧预取。标题页第一帧可见后双 rAF + idle preload post/engine，
+            不再等 title.bundle 的 titleReady；title 包只做兜底。预取仍只下载不执行、
+            不切完整 CSS；?prefetch=title/off 保留 A/B 与排障入口。
    v3.5.67：标题可见后预取。title bundle 就绪后 idle preload post/engine，
             只下载不执行、不切完整 CSS；点击复用缓存，未完成的预取在正式加载前取消。
    v3.5.66：BGM 压到 96kbps Vorbis。5 首总 8.38MB → 4.93MB（-41.2%），
@@ -560,10 +563,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.67";
+  const GAME_VERSION = "3.5.68";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.68", note: "首帧预取 post/engine：标题第一帧后双 rAF + idle 预拉，title 包只兜底；不执行、不切 CSS" },
     { ver: "3.5.67", note: "标题可见后预取 post/engine：只下载不执行，不切完整 CSS；点击时直接吃缓存，减少开局等待" },
     { ver: "3.5.66", note: "BGM 压到 96kbps Vorbis：5 首 8.38MB→4.93MB（-41.2%），格式、路径、播放与切歌逻辑不变；地址带 ?v= 版本串绕过 immutable 缓存，页面媒体缓存保留查询串并清理旧音轨" },
     { ver: "3.5.65", note: "标题预加载降为 low 优先级：A/B 实测默认 auto 会让 bootHidden 中位数晚约 66ms；low 继续提前下载 title 包但不抢 main/CSS 带宽，bootHidden 与无预加载持平，titleReady 提前约 300ms" },

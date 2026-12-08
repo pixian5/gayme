@@ -138,18 +138,24 @@
     // 避免 style.min.css 的 100+KB 布局欠账压进 run1 首帧。
     activateAsyncCss();
     if (window.Engine && window.Engine.ready && window.Engine.game) {
+      window.__SAKURA_GAME_LOADING__ = false;
       cancelPrefetchGame();
       return Promise.resolve(window.Engine.game);
     }
     if (gamePromise) return gamePromise;
+    // 首帧预取在 main 包；这里标记“正式加载已开始”，让尚未执行的预取直接让路，
+    // 避免点击后还插低优先级 preload 和正式 script 抢带宽。
+    window.__SAKURA_GAME_LOADING__ = true;
     var base = window.__SAKURA_ASSET_BASE || "";
     var post = window.__SAKURA_POST_READY__
       ? Promise.resolve()
       : injectScript(base + "js/post.bundle.js?v=" + BUILD_VERSION, "sakuraPost");
     gamePromise = post.then(loadEngine).then(function (game) {
+      window.__SAKURA_GAME_LOADING__ = false;
       cancelPrefetchGame();
       return game;
     }).catch(function (err) {
+      window.__SAKURA_GAME_LOADING__ = false;
       gamePromise = null;
       console.error("[title] 完整引擎加载失败", err);
       throw err;
@@ -214,74 +220,16 @@
     });
   }
 
-  /* ---------- 标题可见后预取（v3.5.67） ---------- */
-  var prefetchLinks = [];
-  var prefetchStarted = false;
-
+  /* ---------- 预取入口（v3.5.68：实际调度在 boot-title 首帧） ---------- */
   function cancelPrefetchGame() {
-    for (var i = 0; i < prefetchLinks.length; i++) {
-      try { prefetchLinks[i].remove(); } catch (_) {}
-    }
-    prefetchLinks = [];
-  }
-
-  function prefetchAllowed() {
-    if (document.visibilityState === "hidden") return false;
-    if (navigator.connection && navigator.connection.saveData) return false;
-    var type = navigator.connection && navigator.connection.effectiveType;
-    if (type === "slow-2g" || type === "2g") return false;
-    try {
-      if (window.matchMedia && window.matchMedia("(prefers-reduced-data: reduce)").matches) return false;
-    } catch (_) {}
-    return true;
-  }
-
-  function prefetchGame() {
-    if (prefetchStarted) return;
-    prefetchStarted = true;
-    // 用户已经点了开始/游戏已在加载时，直接把带宽让给正式脚本。
-    if (gamePromise || (window.Engine && window.Engine.ready && window.Engine.game)) return;
-    if (!prefetchAllowed()) {
-      window.__gaymeMark?.("prefetch-skip");
-      return;
-    }
-    var base = window.__SAKURA_ASSET_BASE || "";
-    var items = [
-      ["post", base + "js/post.bundle.js?v=" + BUILD_VERSION],
-      ["engine", base + "js/engine.bundle.js?v=" + BUILD_VERSION],
-    ];
-    items.forEach(function (item) {
-      var link = document.createElement("link");
-      // 同页脚本用 preload 才能和后面的 <script> 命中同一份缓存；
-      // rel=prefetch 会进独立的预取缓存，点击时仍会再发一次请求。
-      link.rel = "preload";
-      link.as = "script";
-      link.href = item[1];
-      // 与 injectScript 的 crossorigin="anonymous" 保持一致，避免缓存键分裂。
-      link.crossOrigin = "anonymous";
-      link.setAttribute("fetchpriority", "low");
-      link.dataset.sakuraPrefetch = item[0];
-      link.onload = function () {
-        window.__gaymeMark?.("prefetch-" + item[0]);
-      };
-      link.onerror = function () {
-        link.remove();
-      };
-      document.head.appendChild(link);
-      prefetchLinks.push(link);
-    });
-    window.__gaymeMark?.("prefetch-game");
+    // 正式加载成功后清理 preload 链接；首帧预取由 main 包统一管理。
+    if (window.__sakuraCancelPrefetchGame) window.__sakuraCancelPrefetchGame();
   }
 
   function schedulePrefetchGame() {
-    // 标题可见后、title bundle 已执行完才排 idle；此时 title/CSS 已在收尾，
-    // 预取只拉 post/engine 的字节，不执行脚本、不切 media=all，避免重排。
-    var run = function () { prefetchGame(); };
-    if (typeof window.requestIdleCallback === "function") {
-      window.requestIdleCallback(run, { timeout: 1200 });
-    } else {
-      setTimeout(run, 300);
-    }
+    // main 包已在首帧排过预取；这里只是 title.bundle 晚到时的兜底，重复调用会由
+    // prefetchScheduled 去重，不会二次下载。若 main 包异常缺失，则静默跳过。
+    if (window.__sakuraSchedulePrefetchGame) window.__sakuraSchedulePrefetchGame();
   }
 
   function scheduleWarmLoad() {

@@ -12,6 +12,7 @@ const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8"
 const fontsCore = fs.readFileSync(new URL("../css/fonts-core.css", import.meta.url), "utf8");
 const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
 const engineTitle = fs.readFileSync(new URL("../js/engine-title.js", import.meta.url), "utf8");
+const bootTitle = fs.readFileSync(new URL("../js/boot-title.js", import.meta.url), "utf8");
 const script = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8");
 const minigames = fs.readFileSync(new URL("../js/minigames.js", import.meta.url), "utf8");
 const sw = fs.readFileSync(new URL("../sw.js", import.meta.url), "utf8");
@@ -144,19 +145,24 @@ test("标题包预加载，且不保留 jsDelivr 死预连接", () => {
   );
 });
 
-// v3.5.67：标题可见后只预取 post/engine 字节；预取函数里不得执行脚本或切完整 CSS。
-test("标题可见后预取 post/engine，且不提前执行", () => {
-  const block = engineTitle.split("function prefetchGame()")[1]?.split("function schedulePrefetchGame()")[0] || "";
-  assert.ok(block, "缺少 prefetchGame() 实现");
+// v3.5.68：首帧预取 post/engine 字节；预取不得执行脚本或切完整 CSS。
+test("首帧预取 post/engine，且不提前执行", () => {
+  const block = bootTitle.split("function prefetchGame(trigger)")[1]?.split("function schedulePrefetchGame(early)")[0] || "";
+  assert.ok(block, "缺少 prefetchGame(trigger) 实现");
   assert.match(block, /link\.rel = "preload"/, "必须使用 rel=preload");
   assert.match(block, /js\/post\.bundle\.js\?v=/, "必须预取 post.bundle");
   assert.match(block, /js\/engine\.bundle\.js\?v=/, "必须预取 engine.bundle");
   assert.match(block, /fetchpriority", "low"/, "预取必须低优先级");
   assert.match(block, /document\.head\.appendChild\(link\)/, "预取链接必须挂到 head");
   assert.doesNotMatch(block, /ensureGame\(|activateAsyncCss\(|injectScript\(/, "预取不得执行脚本/切 CSS");
-  assert.match(engineTitle, /schedulePrefetchGame\(\)/, "init 必须安排预取");
-  assert.match(engineTitle, /cancelPrefetchGame\(\)/, "正式加载前必须取消未完成的预取");
-  assert.match(engineTitle, /requestIdleCallback/, "预取必须走 idle");
+  assert.match(block, /sakuraPrefetchTrigger/, "预取链接必须标记触发阶段");
+  assert.match(bootTitle, /schedulePrefetchGame\(true\)/, "首帧必须安排预取");
+  assert.match(bootTitle, /requestAnimationFrame/, "首帧触发必须等 rAF");
+  assert.match(bootTitle, /requestIdleCallback/, "预取必须走 idle");
+  assert.match(bootTitle, /prefetch=title|prefetchMode/, "必须保留 title 触发的 A/B 入口");
+  assert.match(engineTitle, /__sakuraSchedulePrefetchGame/, "title 包必须只调用 main 的首帧预取入口");
+  assert.doesNotMatch(engineTitle, /link\.rel = "preload"/, "title 包不得自己再插一份 preload");
+  assert.match(engineTitle, /__SAKURA_GAME_LOADING__/, "正式加载必须让在途预取让路");
   assert.match(perfMark, /"prefetch-game"/, "计时器必须暴露 prefetch-game");
 });
 

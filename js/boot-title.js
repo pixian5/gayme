@@ -19,6 +19,114 @@
   } catch (e) { /* 忽略 URL 解析失败，退回版本号 */ }
   var titlePromise = null;
 
+  /* ---------- 首帧预取 post/engine（v3.5.68） ----------
+     标题页第一帧可见后，只预拉 post.bundle/engine.bundle 的字节；
+     不执行脚本、不调用 activateAsyncCss、不插 <script>，避免重排和提前建引擎。
+     预取逻辑放在 main 包，早于 title.bundle；title.bundle 只做兜底调用。
+     ?prefetch=title 用于 A/B（回到 titleReady 再预取）；
+     ?prefetch=off 用于完全关闭预取（排障/省流量）。 */
+  var prefetchLinks = [];
+  var prefetchStarted = false;
+  var prefetchScheduled = false;
+
+  function prefetchMode() {
+    try {
+      var mode = new URLSearchParams(location.search).get("prefetch");
+      return mode === "off" || mode === "title" ? mode : "first-frame";
+    } catch (e) {
+      return "first-frame";
+    }
+  }
+
+  function cancelPrefetchGame() {
+    for (var i = 0; i < prefetchLinks.length; i++) {
+      try { prefetchLinks[i].remove(); } catch (e) { /* 已移除则忽略 */ }
+    }
+    prefetchLinks = [];
+  }
+
+  function prefetchAllowed() {
+    if (document.visibilityState === "hidden") return false;
+    if (navigator.connection && navigator.connection.saveData) return false;
+    var type = navigator.connection && navigator.connection.effectiveType;
+    if (type === "slow-2g" || type === "2g") return false;
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-data: reduce)").matches) return false;
+    } catch (e) { /* 不支持该媒体查询时按允许处理 */ }
+    return true;
+  }
+
+  function prefetchGame(trigger) {
+    if (prefetchStarted) return;
+    prefetchStarted = true;
+    if (prefetchMode() === "off") {
+      window.__gaymeMark?.("prefetch-skip");
+      return;
+    }
+    // 已经点开始/游戏已在加载时，把带宽让给正式脚本。
+    if (window.__SAKURA_GAME_LOADING__) return;
+    if (window.Engine && window.Engine.ready && window.Engine.game) return;
+    if (!prefetchAllowed()) {
+      window.__gaymeMark?.("prefetch-skip");
+      return;
+    }
+    var base = window.__SAKURA_ASSET_BASE || "";
+    var version = window.__SAKURA_BUILD_VERSION || VERSION;
+    var items = [
+      ["post", base + "js/post.bundle.js?v=" + version],
+      ["engine", base + "js/engine.bundle.js?v=" + version],
+    ];
+    items.forEach(function (item) {
+      var link = document.createElement("link");
+      // 同页稍后要执行的脚本必须用 preload；rel=prefetch 会进独立缓存，
+      // 点击时仍会再发一次请求（v3.5.67 实测 post=2）。
+      link.rel = "preload";
+      link.as = "script";
+      link.href = item[1];
+      // 与 injectScript 的 crossorigin="anonymous" 保持一致，避免缓存键分裂。
+      link.crossOrigin = "anonymous";
+      link.setAttribute("fetchpriority", "low");
+      link.dataset.sakuraPrefetch = item[0];
+      link.dataset.sakuraPrefetchTrigger = trigger || "first-frame";
+      link.onload = function () {
+        window.__gaymeMark?.("prefetch-" + item[0]);
+      };
+      link.onerror = function () {
+        link.remove();
+      };
+      document.head.appendChild(link);
+      prefetchLinks.push(link);
+    });
+    window.__gaymeMark?.("prefetch-game");
+  }
+
+  function schedulePrefetchGame(early) {
+    if (prefetchScheduled) return;
+    var mode = prefetchMode();
+    if (mode === "off") return;
+    // early=true 是首帧触发；A/B 的 title 模式跳过它，让 title.bundle 在 titleReady 兜底。
+    if (early && mode === "title") return;
+    prefetchScheduled = true;
+    var run = function () {
+      prefetchGame(early ? "first-frame" : "title");
+    };
+    // 双 rAF 保证标题页已经真正画出一帧；idle 300ms 给标题包/主包让路，
+    // 但不等到 titleReady，避免把预取又推回 2.1s。
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        if (typeof window.requestIdleCallback === "function") {
+          window.requestIdleCallback(run, { timeout: 300 });
+        } else {
+          setTimeout(run, 0);
+        }
+      });
+    });
+  }
+
+  // title.bundle 只通过这些入口兜底/清理，实际调度仍在首帧 main 包。
+  window.__sakuraSchedulePrefetchGame = function () { schedulePrefetchGame(false); };
+  window.__sakuraCancelPrefetchGame = cancelPrefetchGame;
+
   function flash(text) {
     var hint = document.getElementById("flash-hint");
     if (!hint) {
@@ -114,8 +222,10 @@
         window.__gaymeMark?.("interactive");
       }
       window.__gaymeMark?.("first-screen-js");
-      // 标题模块异步预热；不阻塞首屏，也不固定等 load。
+      // 标题模块先排队，再把 post/engine 预取排到首帧之后；
+      // 这样 title.bundle 仍优先，预取只吃标题页亮起后的空闲带宽。
       warmTitle();
+      schedulePrefetchGame(true);
     });
   }
 
