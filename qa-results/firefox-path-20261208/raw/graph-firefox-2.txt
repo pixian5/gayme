@@ -1,0 +1,26 @@
+
+> sakura-letters@3.5.69 test:graph:firefox
+> BROWSER=firefox node tests/browser/graph.e2e.mjs
+
+TAP version 13
+[graph] firefox 走查 441 节点…
+  …100/441
+  …200/441
+  …300/441
+  …400/441
+走查完成：441 节点 / 5.2s / 坏节点 0
+# Subtest: 全图运行时走查（firefox，441 节点）
+ok 1 - 全图运行时走查（firefox，441 节点）
+  ---
+  duration_ms: 8701.800262
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8707.452767

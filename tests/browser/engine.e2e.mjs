@@ -6,9 +6,10 @@
    覆盖：页面加载 / 推进链 / 八个玩法模块抽样挂载 / 快存-刷新-读档 / 真结局破环链 /
         学姐线入口与结局 / 控制台零错误。 */
 import { createServer } from "node:http";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { dirname, extname, join } from "node:path";
+import { homedir } from "node:os";
+import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -45,7 +46,40 @@ const LOCAL_CHROMIUM = engineName === "chromium" && (
     "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
   ].find((p) => existsSync(p))
 );
-const LAUNCH_OPTS = LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {};
+
+// PLAYWRIGHT_BROWSERS_PATH 可能只预装 Chromium，Firefox 实际在 ~/.cache/ms-playwright。
+// 先按 Playwright 期望的 revision 找，再退到任意已安装的 firefox-*，避免本机误报缺内核。
+function findFirefoxExecutable() {
+  const expected = firefox.executablePath();
+  const revision = basename(dirname(dirname(expected)));
+  const direct = [
+    process.env.GAYME_FIREFOX,
+    expected,
+    join(homedir(), ".cache", "ms-playwright", revision, "firefox", "firefox"),
+    join("/opt/vm/preinstall/ms-playwright", revision, "firefox", "firefox"),
+  ].find((p) => p && existsSync(p));
+  if (direct) return direct;
+
+  const roots = [
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+    join(homedir(), ".cache", "ms-playwright"),
+    "/opt/vm/preinstall/ms-playwright",
+  ].filter(Boolean);
+  const found = [];
+  for (const root of roots) {
+    if (!existsSync(root)) continue;
+    for (const name of readdirSync(root)) {
+      if (!name.startsWith("firefox-")) continue;
+      const candidate = join(root, name, "firefox", "firefox");
+      if (existsSync(candidate)) found.push(candidate);
+    }
+  }
+  return found.sort().at(-1) || "";
+}
+
+const LOCAL_FIREFOX = engineName === "firefox" ? findFirefoxExecutable() : "";
+const LOCAL_BROWSER = engineName === "firefox" ? LOCAL_FIREFOX : LOCAL_CHROMIUM;
+const LAUNCH_OPTS = LOCAL_BROWSER ? { executablePath: LOCAL_BROWSER } : {};
 
 // 清理兜底：无论测试成败都关闭浏览器与静态服务器，避免 node 进程挂着不退出
 let browser = null;

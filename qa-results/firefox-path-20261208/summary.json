@@ -1,0 +1,28 @@
+{
+  "task": "firefox path fallback for engine and graph e2e",
+  "date": "2026-12-08",
+  "time": "12:29 CST",
+  "version": "3.5.69",
+  "buildFingerprint": "3.5.69-dca4eb81",
+  "productCodeChanged": false,
+  "before": {
+    "e2eFirefoxError": "Executable doesn't exist at /opt/vm/preinstall/ms-playwright/firefox-1555/firefox/firefox",
+    "graphFirefoxError": "Executable doesn't exist at /opt/vm/preinstall/ms-playwright/firefox-1555/firefox/firefox",
+    "graphChromiumError": "Executable doesn't exist at /opt/vm/preinstall/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64/chrome-headless-shell"
+  },
+  "after": {
+    "e2eChromium": { "runs": 1, "passed": 1, "failed": 0, "durationsMs": [14864.732978] },
+    "graphChromium": { "runs": 1, "passed": 1, "failed": 0, "durationsMs": [5708.657977] },
+    "e2eFirefox": { "runs": 3, "passed": 3, "failed": 0, "durationsMs": [17896.29333, 17906.098459, 18136.555147] },
+    "graphFirefox": { "runs": 3, "passed": 3, "failed": 0, "durationsMs": [8914.008022, 8707.452767, 8389.486036] }
+  },
+  "regression": {
+    "npmTest": { "passed": 95, "failed": 0 },
+    "syntax": { "passed": 1, "failed": 0 }
+  },
+  "notes": [
+    "Firefox 回退顺序：GAYME_FIREFOX → Playwright 期望路径 → ~/.cache/ms-playwright/<revision> → /opt/vm/preinstall/ms-playwright/<revision> → 任意 firefox-*。",
+    "graph 额外修复 Chromium：显式回退到本机可用 chromium-1169，避免 Playwright headless shell 路径缺失。",
+    "只改测试启动路径；产品 js/、版本和构建指纹不变。"
+  ]
+}

@@ -1,0 +1,585 @@
+
+> sakura-letters@3.5.69 test
+> node --test tests/*.test.mjs
+
+TAP version 13
+# Subtest: 版本号在 VERSION / index.html / package.json 三处一致
+ok 1 - 版本号在 VERSION / index.html / package.json 三处一致
+  ---
+  duration_ms: 6.800721
+  type: 'test'
+  ...
+# Subtest: js 源脚本按首屏/后置分包，engine 在 title 之后加载
+ok 2 - js 源脚本按首屏/后置分包，engine 在 title 之后加载
+  ---
+  duration_ms: 8.078642
+  type: 'test'
+  ...
+# Subtest: free letter 回信分支的 memory 必须为字符串 id（v3.3.0 契约）
+ok 3 - free letter 回信分支的 memory 必须为字符串 id（v3.3.0 契约）
+  ---
+  duration_ms: 6.139377
+  type: 'test'
+  ...
+# Subtest: SCRIPT 内 memory id 全局唯一（v3.3.4 契约：对象 + 字符串全覆盖）
+ok 4 - SCRIPT 内 memory id 全局唯一（v3.3.4 契约：对象 + 字符串全覆盖）
+  ---
+  duration_ms: 5.58221
+  type: 'test'
+  ...
+# Subtest: 每张 CG 至少有一个解锁点（v3.3.3 契约）
+ok 5 - 每张 CG 至少有一个解锁点（v3.3.3 契约）
+  ---
+  duration_ms: 4.102676
+  type: 'test'
+  ...
+# Subtest: requires_memory 引用的记忆 id 必须存在于数据源（v3.3.4 契约）
+ok 6 - requires_memory 引用的记忆 id 必须存在于数据源（v3.3.4 契约）
+  ---
+  duration_ms: 4.365351
+  type: 'test'
+  ...
+# Subtest: 剧情 personality 维度均在画像白名单内（v3.3.4 契约）
+ok 7 - 剧情 personality 维度均在画像白名单内（v3.3.4 契约）
+  ---
+  duration_ms: 5.853317
+  type: 'test'
+  ...
+# Subtest: 引擎引用的 settings 键必须都在 DEFAULT_SETTINGS 中（v3.3.5 契约）
+ok 8 - 引擎引用的 settings 键必须都在 DEFAULT_SETTINGS 中（v3.3.5 契约）
+  ---
+  duration_ms: 3.549334
+  type: 'test'
+  ...
+# Subtest: 每个字符串 memory 都配有 memoryTitle（v3.3.7 契约）
+ok 9 - 每个字符串 memory 都配有 memoryTitle（v3.3.7 契约）
+  ---
+  duration_ms: 3.91222
+  type: 'test'
+  ...
+# Subtest: loopText 数组结构规范（v3.3.7 契约）
+ok 10 - loopText 数组结构规范（v3.3.7 契约）
+  ---
+  duration_ms: 4.578982
+  type: 'test'
+  ...
+# Subtest: 每个玩法都有 GAME_HELP 说明（v3.4.16 契约）
+ok 11 - 每个玩法都有 GAME_HELP 说明（v3.4.16 契约）
+  ---
+  duration_ms: 27.930348
+  type: 'test'
+  ...
+# Subtest: 视角切换的门槛记忆都存在（v3.4.20 契约）
+ok 12 - 视角切换的门槛记忆都存在（v3.4.20 契约）
+  ---
+  duration_ms: 5.226625
+  type: 'test'
+  ...
+# Subtest: 首样本硬门：伪造 P95 240ms 必须非 0 退出
+ok 13 - 首样本硬门：伪造 P95 240ms 必须非 0 退出
+  ---
+  duration_ms: 535.786459
+  type: 'test'
+  ...
+# Subtest: 首样本硬门：伪造 P95 140ms 必须 0 退出
+ok 14 - 首样本硬门：伪造 P95 140ms 必须 0 退出
+  ---
+  duration_ms: 521.368129
+  type: 'test'
+  ...
+# Subtest: 每类剧情互动都有节点入口和引擎处理器
+ok 15 - 每类剧情互动都有节点入口和引擎处理器
+  ---
+  duration_ms: 1.953266
+  type: 'test'
+  ...
+# Subtest: 已迁移玩法经 GameKit 注册并由引擎触发
+ok 16 - 已迁移玩法经 GameKit 注册并由引擎触发
+  ---
+  duration_ms: 11.388926
+  type: 'test'
+  ...
+# Subtest: 玩法按需加载清单与首屏资源契约
+ok 17 - 玩法按需加载清单与首屏资源契约
+  ---
+  duration_ms: 13.339739
+  type: 'test'
+  ...
+# Subtest: 生命周期令牌可完成并批量取消
+ok 18 - 生命周期令牌可完成并批量取消
+  ---
+  duration_ms: 1.633125
+  type: 'test'
+  ...
+# Subtest: 小文本不压缩，保持旧数据兼容
+ok 19 - 小文本不压缩，保持旧数据兼容
+  ---
+  duration_ms: 2.112145
+  type: 'test'
+  ...
+# Subtest: 6 MiB 级 JSON 压缩后低于 localStorage 5 MiB 配额，解压逐字节一致
+ok 20 - 6 MiB 级 JSON 压缩后低于 localStorage 5 MiB 配额，解压逐字节一致
+  ---
+  duration_ms: 534.797222
+  type: 'test'
+  ...
+# Subtest: 损坏的压缩值原样返回，交给上层 JSON 校验兜底
+ok 21 - 损坏的压缩值原样返回，交给上层 JSON 校验兜底
+  ---
+  duration_ms: 0.314823
+  type: 'test'
+  ...
+# Subtest: 旧档兼容 3.4.70 不丢进度
+ok 22 - 旧档兼容 3.4.70 不丢进度
+  ---
+  duration_ms: 3375.127475
+  type: 'test'
+  ...
+# Subtest: 旧档兼容 3.4.73 不丢进度
+ok 23 - 旧档兼容 3.4.73 不丢进度
+  ---
+  duration_ms: 2890.068619
+  type: 'test'
+  ...
+# Subtest: 旧档兼容 3.4.76 不丢进度
+ok 24 - 旧档兼容 3.4.76 不丢进度
+  ---
+  duration_ms: 2915.431113
+  type: 'test'
+  ...
+# Subtest: 旧档兼容 3.4.78 不丢进度
+ok 25 - 旧档兼容 3.4.78 不丢进度
+  ---
+  duration_ms: 2865.821684
+  type: 'test'
+  ...
+# Subtest: 客户端地址：取转发头的最后一项，前几项（客户端可伪造）不生效
+ok 26 - 客户端地址：取转发头的最后一项，前几项（客户端可伪造）不生效
+  ---
+  duration_ms: 1.110058
+  type: 'test'
+  ...
+# Subtest: 客户端地址：取不到可信值时用连接的对端地址
+ok 27 - 客户端地址：取不到可信值时用连接的对端地址
+  ---
+  duration_ms: 0.237567
+  type: 'test'
+  ...
+# Subtest: 客户端地址：不经代理时不理会转发头；本机回环连接视作本机代理
+ok 28 - 客户端地址：不经代理时不理会转发头；本机回环连接视作本机代理
+  ---
+  duration_ms: 0.211508
+  type: 'test'
+  ...
+# Subtest: 客户端地址：IPv4 映射地址会被还原成普通写法
+ok 29 - 客户端地址：IPv4 映射地址会被还原成普通写法
+  ---
+  duration_ms: 0.167271
+  type: 'test'
+  ...
+# Subtest: 异步密码哈希与 v3.4.56 之前存的同步哈希互相兼容
+ok 30 - 异步密码哈希与 v3.4.56 之前存的同步哈希互相兼容
+  ---
+  duration_ms: 291.085297
+  type: 'test'
+  ...
+# Subtest: 哈希在后台线程计算：计算期间事件循环照常处理其它事情
+ok 31 - 哈希在后台线程计算：计算期间事件循环照常处理其它事情
+  ---
+  duration_ms: 91.476144
+  type: 'test'
+  ...
+# Subtest: 致命错误后进程退出而不是带着未知状态继续运行（uncaughtException）
+ok 32 - 致命错误后进程退出而不是带着未知状态继续运行（uncaughtException）
+  ---
+  duration_ms: 307.000126
+  type: 'test'
+  ...
+# Subtest: 致命错误后进程退出而不是带着未知状态继续运行（unhandledRejection）
+ok 33 - 致命错误后进程退出而不是带着未知状态继续运行（unhandledRejection）
+  ---
+  duration_ms: 304.350243
+  type: 'test'
+  ...
+# Subtest: 文件权限只收紧不放宽；目录、符号链接、不存在的路径不碰
+ok 34 - 文件权限只收紧不放宽；目录、符号链接、不存在的路径不碰
+  ---
+  duration_ms: 5.432765
+  type: 'test'
+  ...
+# Subtest: 3.5.9 本地 10 分钟 soak 通过四项门禁
+ok 35 - 3.5.9 本地 10 分钟 soak 通过四项门禁
+  ---
+  duration_ms: 1.508157
+  type: 'test'
+  ...
+# Subtest: listener 每周期 +1 必须失败并指出 listener
+ok 36 - listener 每周期 +1 必须失败并指出 listener
+  ---
+  duration_ms: 0.554103
+  type: 'test'
+  ...
+# Subtest: active observer = 1 必须失败并指出 observer
+ok 37 - active observer = 1 必须失败并指出 observer
+  ---
+  duration_ms: 0.285279
+  type: 'test'
+  ...
+# Subtest: heap 稳态 0.2MB/min 必须失败并指出 heap
+ok 38 - heap 稳态 0.2MB/min 必须失败并指出 heap
+  ---
+  duration_ms: 0.29278
+  type: 'test'
+  ...
+# Subtest: detached 稳态 2 节点/min 必须失败并指出 detached
+ok 39 - detached 稳态 2 节点/min 必须失败并指出 detached
+  ---
+  duration_ms: 0.378299
+  type: 'test'
+  ...
+# Subtest: 样本不足时按输入错误失败，不误判通过
+ok 40 - 样本不足时按输入错误失败，不误判通过
+  ---
+  duration_ms: 0.225579
+  type: 'test'
+  ...
+# Subtest: CLI 任一条失败必须 exit 1 并打印失败规则
+ok 41 - CLI 任一条失败必须 exit 1 并打印失败规则
+  ---
+  duration_ms: 52.713927
+  type: 'test'
+  ...
+# CDN_GATES 18/18：4 个发布负例 + 3 个部署负例 + 2 个探测告警干跑 + story 无首图 + 趋势缺日期 + 跨浏览器缺一家 + 缓存头缺失告警 + 可控头缺失失败 + 平台限制告警 + SRI 缺失 + SRI 篡改 + CSP 缺指令均符合预期
+# Subtest: stopBgm 不在 BGM 关闭时创建 audio 缓存
+ok 42 - stopBgm 不在 BGM 关闭时创建 audio 缓存
+  ---
+  duration_ms: 1.262437
+  type: 'test'
+  ...
+# Subtest: 版本和静态资源一致
+ok 43 - 版本和静态资源一致
+  ---
+  duration_ms: 12.546086
+  type: 'test'
+  ...
+# Subtest: BGM 体积预算与版本化缓存契约
+ok 44 - BGM 体积预算与版本化缓存契约
+  ---
+  duration_ms: 4.911352
+  type: 'test'
+  ...
+# Subtest: 标题包预加载，且不保留 jsDelivr 死预连接
+ok 45 - 标题包预加载，且不保留 jsDelivr 死预连接
+  ---
+  duration_ms: 0.267312
+  type: 'test'
+  ...
+# Subtest: 首帧预取 post/engine，且不提前执行
+ok 46 - 首帧预取 post/engine，且不提前执行
+  ---
+  duration_ms: 0.301363
+  type: 'test'
+  ...
+# Subtest: 剧情包预取只下载字节，不提前执行
+ok 47 - 剧情包预取只下载字节，不提前执行
+  ---
+  duration_ms: 0.184047
+  type: 'test'
+  ...
+# Subtest: Service Worker 预缓存与页面版本化资源一一对应
+ok 48 - Service Worker 预缓存与页面版本化资源一一对应
+  ---
+  duration_ms: 1.600135
+  type: 'test'
+  ...
+# Subtest: 声明的中文字体有本地 @font-face 支撑
+ok 49 - 声明的中文字体有本地 @font-face 支撑
+  ---
+  duration_ms: 0.245288
+  type: 'test'
+  ...
+# Subtest: 基础控件具备可访问名称
+ok 50 - 基础控件具备可访问名称
+  ---
+  duration_ms: 0.449906
+  type: 'test'
+  ...
+# Subtest: 所有剧情背景都有 CSS 场景
+ok 51 - 所有剧情背景都有 CSS 场景
+  ---
+  duration_ms: 1.08449
+  type: 'test'
+  ...
+# Subtest: 场景切换按样式表规则校验背景
+ok 52 - 场景切换按样式表规则校验背景
+  ---
+  duration_ms: 0.291317
+  type: 'test'
+  ...
+# Subtest: 涂色玩法把目标颜色呈现给玩家
+ok 53 - 涂色玩法把目标颜色呈现给玩家
+  ---
+  duration_ms: 0.105598
+  type: 'test'
+  ...
+# Subtest: 延迟互动层出现前不会跳过剧情
+ok 54 - 延迟互动层出现前不会跳过剧情
+  ---
+  duration_ms: 0.404728
+  type: 'test'
+  ...
+# Subtest: 自动存档连续失败会提示并引导导出备份
+ok 55 - 自动存档连续失败会提示并引导导出备份
+  ---
+  duration_ms: 0.21999
+  type: 'test'
+  ...
+# Subtest: 立绘位图清单与素材文件一一对应
+ok 56 - 立绘位图清单与素材文件一一对应
+  ---
+  duration_ms: 4.008945
+  type: 'test'
+  ...
+# Subtest: 立绘走 Service Worker 媒体缓存
+ok 57 - 立绘走 Service Worker 媒体缓存
+  ---
+  duration_ms: 0.947985
+  type: 'test'
+  ...
+# Subtest: 分享卡片：og:url 是唯一真源，og:image / twitter:image 必须同源
+ok 58 - 分享卡片：og:url 是唯一真源，og:image / twitter:image 必须同源
+  ---
+  duration_ms: 0.885561
+  type: 'test'
+  ...
+# Subtest: 音效采样清单与 audio/sfx 文件一一对应
+ok 59 - 音效采样清单与 audio/sfx 文件一一对应
+  ---
+  duration_ms: 8.481987
+  type: 'test'
+  ...
+# Subtest: 音效采样优先，解码失败回落程序化并保留署名
+ok 60 - 音效采样优先，解码失败回落程序化并保留署名
+  ---
+  duration_ms: 5.46933
+  type: 'test'
+  ...
+# Subtest: 关于页披露 AI 辅助生成，仓库具备许可与素材声明
+ok 61 - 关于页披露 AI 辅助生成，仓库具备许可与素材声明
+  ---
+  duration_ms: 5.137932
+  type: 'test'
+  ...
+# Subtest: 设置面板可试听音效
+ok 62 - 设置面板可试听音效
+  ---
+  duration_ms: 3.392189
+  type: 'test'
+  ...
+# Subtest: 低配模式：界面模糊是已知设置，导入/读档时不被丢弃
+ok 63 - 低配模式：界面模糊是已知设置，导入/读档时不被丢弃
+  ---
+  duration_ms: 0.459992
+  type: 'test'
+  ...
+# Subtest: 低配模式：CSS 覆盖常驻容器与一次性玩法浮层
+ok 64 - 低配模式：CSS 覆盖常驻容器与一次性玩法浮层
+  ---
+  duration_ms: 0.155594
+  type: 'test'
+  ...
+# Subtest: 云存档「进度量」用的存档键名与 js/saves.js 的常量一致（v3.4.55 契约）
+ok 65 - 云存档「进度量」用的存档键名与 js/saves.js 的常量一致（v3.4.55 契约）
+  ---
+  duration_ms: 4.25161
+  type: 'test'
+  ...
+# Subtest: 账号功能开关：仓库默认关闭，带账号服务的部署才打开（v3.4.55 契约）
+ok 66 - 账号功能开关：仓库默认关闭，带账号服务的部署才打开（v3.4.55 契约）
+  ---
+  duration_ms: 7.482386
+  type: 'test'
+  ...
+# Subtest: 账号开关补丁工具：打开 / 关闭 / 幂等 / 写法异常时拒绝修改
+ok 67 - 账号开关补丁工具：打开 / 关闭 / 幂等 / 写法异常时拒绝修改
+  ---
+  duration_ms: 607.370427
+  type: 'test'
+  ...
+# Subtest: 账号服务加固契约：哈希异步、地址取最后一项、文件掩码、致命错误后退出（v3.4.56）
+ok 68 - 账号服务加固契约：哈希异步、地址取最后一项、文件掩码、致命错误后退出（v3.4.56）
+  ---
+  duration_ms: 9.143432
+  type: 'test'
+  ...
+# Subtest: 持续集成跑的是全部测试套件（v3.4.56 契约）
+ok 69 - 持续集成跑的是全部测试套件（v3.4.56 契约）
+  ---
+  duration_ms: 2450.889681
+  type: 'test'
+  ...
+# Subtest: 仓库根目录的每个条目都已归类：站点运行文件，或明确不进公开目录（v3.4.56 契约）
+ok 70 - 仓库根目录的每个条目都已归类：站点运行文件，或明确不进公开目录（v3.4.56 契约）
+  ---
+  duration_ms: 25.007655
+  type: 'test'
+  ...
+# Subtest: 槽位边界和损坏结构安全处理
+ok 71 - 槽位边界和损坏结构安全处理
+  ---
+  duration_ms: 9.78732
+  type: 'test'
+  ...
+# Subtest: 存档和回声写入失败会回滚
+ok 72 - 存档和回声写入失败会回滚
+  ---
+  duration_ms: 7.825652
+  type: 'test'
+  ...
+# Subtest: 清空失败返回 false，成功后恢复默认状态
+ok 73 - 清空失败返回 false，成功后恢复默认状态
+  ---
+  duration_ms: 7.801715
+  type: 'test'
+  ...
+# Subtest: 备份导出、导入和版本校验
+ok 74 - 备份导出、导入和版本校验
+  ---
+  duration_ms: 9.081149
+  type: 'test'
+  ...
+# Subtest: 导入超出本机配额时回滚并记录原因
+ok 75 - 导入超出本机配额时回滚并记录原因
+  ---
+  duration_ms: 4.339762
+  type: 'test'
+  ...
+# Subtest: 自动存档写入、读取与清空覆盖
+ok 76 - 自动存档写入、读取与清空覆盖
+  ---
+  duration_ms: 5.523331
+  type: 'test'
+  ...
+# Subtest: 后日谈回信分拣记录可写入并被清空
+ok 77 - 后日谈回信分拣记录可写入并被清空
+  ---
+  duration_ms: 8.420035
+  type: 'test'
+  ...
+# Subtest: 后日谈留言墙记录可写入并被清空
+ok 78 - 后日谈留言墙记录可写入并被清空
+  ---
+  duration_ms: 11.95677
+  type: 'test'
+  ...
+# Subtest: 后日谈校刊校对记录可写入并被清空
+ok 79 - 后日谈校刊校对记录可写入并被清空
+  ---
+  duration_ms: 2.860339
+  type: 'test'
+  ...
+# Subtest: 剧情引用全部指向已定义节点
+ok 80 - 剧情引用全部指向已定义节点
+  ---
+  duration_ms: 1.732103
+  type: 'test'
+  ...
+# Subtest: 主线和真结局入口可达
+ok 81 - 主线和真结局入口可达
+  ---
+  duration_ms: 7.127182
+  type: 'test'
+  ...
+# Subtest: 时间回溯有明确的叙事承接
+ok 82 - 时间回溯有明确的叙事承接
+  ---
+  duration_ms: 0.357777
+  type: 'test'
+  ...
+# Subtest: 星座解读都会经过父母冲突收束
+ok 83 - 星座解读都会经过父母冲突收束
+  ---
+  duration_ms: 0.115414
+  type: 'test'
+  ...
+# Subtest: 全部结局节点都可达（v3.4.14 契约：ENDINGS 全量 BFS）
+ok 84 - 全部结局节点都可达（v3.4.14 契约：ENDINGS 全量 BFS）
+  ---
+  duration_ms: 5.460978
+  type: 'test'
+  ...
+# Subtest: 真结局后日谈和明信片分支可达
+ok 85 - 真结局后日谈和明信片分支可达
+  ---
+  duration_ms: 3.371157
+  type: 'test'
+  ...
+# Subtest: 后日谈入口只由真结局解锁
+ok 86 - 后日谈入口只由真结局解锁
+  ---
+  duration_ms: 0.277677
+  type: 'test'
+  ...
+# Subtest: 旧版第 5 日存档仍能恢复到路线选择
+ok 87 - 旧版第 5 日存档仍能恢复到路线选择
+  ---
+  duration_ms: 0.981175
+  type: 'test'
+  ...
+# Subtest: 所有关键词和合成原料都有剧情解锁点
+ok 88 - 所有关键词和合成原料都有剧情解锁点
+  ---
+  duration_ms: 0.616476
+  type: 'test'
+  ...
+# Subtest: 真结局状态只由真正的破环结局授予
+ok 89 - 真结局状态只由真正的破环结局授予
+  ---
+  duration_ms: 0.600473
+  type: 'test'
+  ...
+# Subtest: 无时间回溯标记的剧情边不会倒退
+ok 90 - 无时间回溯标记的剧情边不会倒退
+  ---
+  duration_ms: 2.889382
+  type: 'test'
+  ...
+# Subtest: 剧情时间跨度和关键文本相互一致
+ok 91 - 剧情时间跨度和关键文本相互一致
+  ---
+  duration_ms: 0.182495
+  type: 'test'
+  ...
+# Subtest: day2 学姐线入口门槛：真结局一次或普通结局两次即可进入
+ok 92 - day2 学姐线入口门槛：真结局一次或普通结局两次即可进入
+  ---
+  duration_ms: 0.251758
+  type: 'test'
+  ...
+# Subtest: 学姐线入口、结局与回信分支元数据正确
+ok 93 - 学姐线入口、结局与回信分支元数据正确
+  ---
+  duration_ms: 0.181763
+  type: 'test'
+  ...
+# Subtest: 学姐线全部节点可达且不改真结局判定
+ok 94 - 学姐线全部节点可达且不改真结局判定
+  ---
+  duration_ms: 6.210504
+  type: 'test'
+  ...
+# Subtest: 所有 JavaScript 文件语法正确
+ok 95 - 所有 JavaScript 文件语法正确
+  ---
+  duration_ms: 1362.977331
+  type: 'test'
+  ...
+1..95
+# tests 95
+# suites 0
+# pass 95
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 21035.000156

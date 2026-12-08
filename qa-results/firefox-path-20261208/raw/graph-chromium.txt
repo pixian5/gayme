@@ -1,0 +1,26 @@
+
+> sakura-letters@3.5.69 test:graph
+> node tests/browser/graph.e2e.mjs
+
+TAP version 13
+[graph] chromium 走查 441 节点…
+  …100/441
+  …200/441
+  …300/441
+  …400/441
+走查完成：441 节点 / 3.7s / 坏节点 0
+# Subtest: 全图运行时走查（chromium，441 节点）
+ok 1 - 全图运行时走查（chromium，441 节点）
+  ---
+  duration_ms: 5708.657977
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5714.007927
