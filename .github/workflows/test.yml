@@ -108,6 +108,8 @@ jobs:
         run: npm run test:offline:sw
       - name: 17 路由 SRI/CSP 懒加载
         run: npm run test:lazy:csp
+      - name: 标题可见后预取 post/engine
+        run: npm run test:title-prefetch
       - name: 低配模式性能
         run: npm run test:perf
       - name: PWA 安装能力（manifest / 安装性 / 离线快捷方式 / iOS 启动图）

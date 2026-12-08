@@ -1,13 +1,14 @@
 /* ========================================
-   樱时信笺 · 标题页启动壳（v3.5.14）
+   樱时信笺 · 标题页启动壳（v3.5.67）
    目标：首屏只解析标题页真正需要的东西；完整 engine / 玩法态在
    标题可交互之后（window load + 900ms）或首次点击时加载。
 
-   这里只做四件事：
+   这里只做五件事：
    1. 应用界面设置、显示标题、收件箱/真结局入口；
    2. 绑定标题按钮，动作排队到完整引擎加载完成后执行；
-   3. 异步加载 post.bundle（元数据/存档/浮层）与 engine.bundle；
-   4. 打 first-screen-js / interactive 标记，供首屏度量与外部工具使用。
+   3. 标题可见后 idle 预取 post.bundle/engine.bundle（只下载，不执行）；
+   4. 点击时异步加载 post.bundle（元数据/存档/浮层）与 engine.bundle；
+   5. 打 first-screen-js / interactive / prefetch 标记，供首屏度量与外部工具使用。
 
    对外接口 window.Engine 是稳定门面；完整引擎加载后挂到
    window.Engine.game，原有 window.__game 调试接口不变。
@@ -131,10 +132,13 @@
   }
 
   function ensureGame() {
+    // 不在加载前取消 preload：preload 与后续 <script> 是同一 URL 的同一份缓存，
+    // 提前 remove 可能把在途请求一起丢掉，反而让 script 再发一次。加载成功后再清理 DOM。
     // 完整样式只在真正要进游戏/预热时接管；首屏窗口内保持 critical CSS，
     // 避免 style.min.css 的 100+KB 布局欠账压进 run1 首帧。
     activateAsyncCss();
     if (window.Engine && window.Engine.ready && window.Engine.game) {
+      cancelPrefetchGame();
       return Promise.resolve(window.Engine.game);
     }
     if (gamePromise) return gamePromise;
@@ -142,7 +146,10 @@
     var post = window.__SAKURA_POST_READY__
       ? Promise.resolve()
       : injectScript(base + "js/post.bundle.js?v=" + BUILD_VERSION, "sakuraPost");
-    gamePromise = post.then(loadEngine).catch(function (err) {
+    gamePromise = post.then(loadEngine).then(function (game) {
+      cancelPrefetchGame();
+      return game;
+    }).catch(function (err) {
       gamePromise = null;
       console.error("[title] 完整引擎加载失败", err);
       throw err;
@@ -207,6 +214,76 @@
     });
   }
 
+  /* ---------- 标题可见后预取（v3.5.67） ---------- */
+  var prefetchLinks = [];
+  var prefetchStarted = false;
+
+  function cancelPrefetchGame() {
+    for (var i = 0; i < prefetchLinks.length; i++) {
+      try { prefetchLinks[i].remove(); } catch (_) {}
+    }
+    prefetchLinks = [];
+  }
+
+  function prefetchAllowed() {
+    if (document.visibilityState === "hidden") return false;
+    if (navigator.connection && navigator.connection.saveData) return false;
+    var type = navigator.connection && navigator.connection.effectiveType;
+    if (type === "slow-2g" || type === "2g") return false;
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-data: reduce)").matches) return false;
+    } catch (_) {}
+    return true;
+  }
+
+  function prefetchGame() {
+    if (prefetchStarted) return;
+    prefetchStarted = true;
+    // 用户已经点了开始/游戏已在加载时，直接把带宽让给正式脚本。
+    if (gamePromise || (window.Engine && window.Engine.ready && window.Engine.game)) return;
+    if (!prefetchAllowed()) {
+      window.__gaymeMark?.("prefetch-skip");
+      return;
+    }
+    var base = window.__SAKURA_ASSET_BASE || "";
+    var items = [
+      ["post", base + "js/post.bundle.js?v=" + BUILD_VERSION],
+      ["engine", base + "js/engine.bundle.js?v=" + BUILD_VERSION],
+    ];
+    items.forEach(function (item) {
+      var link = document.createElement("link");
+      // 同页脚本用 preload 才能和后面的 <script> 命中同一份缓存；
+      // rel=prefetch 会进独立的预取缓存，点击时仍会再发一次请求。
+      link.rel = "preload";
+      link.as = "script";
+      link.href = item[1];
+      // 与 injectScript 的 crossorigin="anonymous" 保持一致，避免缓存键分裂。
+      link.crossOrigin = "anonymous";
+      link.setAttribute("fetchpriority", "low");
+      link.dataset.sakuraPrefetch = item[0];
+      link.onload = function () {
+        window.__gaymeMark?.("prefetch-" + item[0]);
+      };
+      link.onerror = function () {
+        link.remove();
+      };
+      document.head.appendChild(link);
+      prefetchLinks.push(link);
+    });
+    window.__gaymeMark?.("prefetch-game");
+  }
+
+  function schedulePrefetchGame() {
+    // 标题可见后、title bundle 已执行完才排 idle；此时 title/CSS 已在收尾，
+    // 预取只拉 post/engine 的字节，不执行脚本、不切 media=all，避免重排。
+    var run = function () { prefetchGame(); };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout: 1200 });
+    } else {
+      setTimeout(run, 300);
+    }
+  }
+
   function scheduleWarmLoad() {
     // 首屏度量窗口是 loadEventEnd + 600ms；900ms 后加载，确保完整引擎
     // 的解析/编译不落在首屏长任务里。用户首次点击会立即触发，不等这 900ms。
@@ -269,6 +346,7 @@
     window.__gaymePendingTitleAction = null;
     if (pending) setTimeout(function () { runTitleAction(pending); }, 0);
     markInteractive();
+    schedulePrefetchGame();
     scheduleWarmLoad();
   }
 

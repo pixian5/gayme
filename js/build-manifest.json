@@ -1,5 +1,5 @@
 {
-  "version": "3.5.66",
+  "version": "3.5.67",
   "maxParallel": 2,
   "firstScreenRequests": 4,
   "assetBase": null,
@@ -8,7 +8,7 @@
     "app": [
       {
         "file": "js/main.bundle.js",
-        "url": "js/main.bundle.js?v=3.5.66",
+        "url": "js/main.bundle.js?v=3.5.67",
         "sources": [
           "js/script.js（入口函数）",
           "vendor:js/perf-mark.js",
@@ -19,14 +19,14 @@
           "js/perf-mark.js",
           "js/boot-title.js"
         ],
-        "bytes": 3749,
-        "brBytes": 1415
+        "bytes": 3799,
+        "brBytes": 1436
       }
     ],
     "post": [
       {
         "file": "js/post.bundle.js",
-        "url": "js/post.bundle.js?v=3.5.66",
+        "url": "js/post.bundle.js?v=3.5.67",
         "sources": [
           "js/script.js（角色/立绘/图鉴/关键词/朋友圈元数据）",
           "vendor:js/fflate.js",
@@ -60,7 +60,7 @@
     "title": [
       {
         "file": "js/title.bundle.js",
-        "url": "js/title.bundle.js?v=3.5.66",
+        "url": "js/title.bundle.js?v=3.5.67",
         "sources": [
           "vendor:js/fflate.js",
           "vendor:js/save-codec.js",
@@ -73,14 +73,14 @@
           "js/saves-title.js",
           "js/engine-title.js"
         ],
-        "bytes": 40623,
-        "brBytes": 13984
+        "bytes": 41843,
+        "brBytes": 14335
       }
     ],
     "engine": [
       {
         "file": "js/engine.bundle.js",
-        "url": "js/engine.bundle.js?v=3.5.66",
+        "url": "js/engine.bundle.js?v=3.5.67",
         "sources": [
           "vendor:js/games/lazy-loader.js",
           "vendor:js/engine.js"
@@ -89,14 +89,14 @@
           "js/games/lazy-loader.js",
           "js/engine.js"
         ],
-        "bytes": 99794,
-        "brBytes": 30305
+        "bytes": 99938,
+        "brBytes": 30289
       }
     ],
     "story": [
       {
         "file": "js/story.bundle.js",
-        "url": "js/story.bundle.js?v=3.5.66",
+        "url": "js/story.bundle.js?v=3.5.67",
         "sources": [
           "js/script.js（SCRIPT 剧本节点）"
         ],

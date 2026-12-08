@@ -144,6 +144,22 @@ test("标题包预加载，且不保留 jsDelivr 死预连接", () => {
   );
 });
 
+// v3.5.67：标题可见后只预取 post/engine 字节；预取函数里不得执行脚本或切完整 CSS。
+test("标题可见后预取 post/engine，且不提前执行", () => {
+  const block = engineTitle.split("function prefetchGame()")[1]?.split("function schedulePrefetchGame()")[0] || "";
+  assert.ok(block, "缺少 prefetchGame() 实现");
+  assert.match(block, /link\.rel = "preload"/, "必须使用 rel=preload");
+  assert.match(block, /js\/post\.bundle\.js\?v=/, "必须预取 post.bundle");
+  assert.match(block, /js\/engine\.bundle\.js\?v=/, "必须预取 engine.bundle");
+  assert.match(block, /fetchpriority", "low"/, "预取必须低优先级");
+  assert.match(block, /document\.head\.appendChild\(link\)/, "预取链接必须挂到 head");
+  assert.doesNotMatch(block, /ensureGame\(|activateAsyncCss\(|injectScript\(/, "预取不得执行脚本/切 CSS");
+  assert.match(engineTitle, /schedulePrefetchGame\(\)/, "init 必须安排预取");
+  assert.match(engineTitle, /cancelPrefetchGame\(\)/, "正式加载前必须取消未完成的预取");
+  assert.match(engineTitle, /requestIdleCallback/, "预取必须走 idle");
+  assert.match(perfMark, /"prefetch-game"/, "计时器必须暴露 prefetch-game");
+});
+
 test("Service Worker 预缓存与页面版本化资源一一对应", () => {
   // 页面用 ?v= 做缓存击穿，SW 预缓存也必须用完全相同的地址；
   // 否则 install 阶段会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。
