@@ -213,3 +213,113 @@ test("首帧预取在 titleReady 之前启动（chromium）", { timeout: 60_000 
   await browser.close();
   browser = null;
 });
+
+
+test("titleReady 后预取剧情包字节，点击复用缓存（chromium）", { timeout: 60_000 }, async () => {
+  browser = await chromium.launch(LAUNCH_OPTS);
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  const page = await context.newPage();
+  // 关掉 load+900ms 自动预热，避免它在断言前把 story 正式注入；只测 titleReady 的 preload 壳。
+  await page.addInitScript(() => {
+    const orig = window.setTimeout;
+    window.setTimeout = function (fn, delay, ...args) {
+      try {
+        if (delay === 900 && typeof fn === "function" && /ensureGame|catch/.test(String(fn))) return 0;
+      } catch (e) { /* 忽略 */ }
+      return orig.call(this, fn, delay, ...args);
+    };
+  });
+  const storyRequests = [];
+  page.on("request", (req) => {
+    if (new URL(req.url()).pathname.endsWith("/js/story.bundle.js")) storyRequests.push(req.url());
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text()); });
+
+  await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.Engine && window.Engine._titleReady === true, null, { timeout: 15_000 });
+  await page.waitForSelector("link[data-sakura-story-prefetch]", { state: "attached", timeout: 5_000 });
+  await page.waitForFunction(() => !!performance.getEntriesByName("gayme:story-prefetch")[0], null, { timeout: 10_000 });
+
+  const before = await page.evaluate(() => {
+    const link = document.querySelector("link[data-sakura-story-prefetch]");
+    return {
+      rel: link?.rel || "",
+      as: link?.as || "",
+      crossOrigin: link?.crossOrigin || "",
+      fetchpriority: link?.getAttribute("fetchpriority") || "",
+      href: link?.getAttribute("href") || "",
+      buildVersion: window.__SAKURA_BUILD_VERSION || "",
+      trigger: link?.getAttribute("data-sakura-prefetch-trigger") || "",
+      storyScript: !!document.querySelector("script[data-sakura-story]"),
+      engineReady: !!(window.Engine && window.Engine.ready),
+      storyReady: window.__SAKURA_STORY__ === true,
+      cssMedia: document.querySelector("link[data-async-css]")?.media || "",
+    };
+  });
+  assert.equal(before.rel, "preload", "剧情包必须用 preload");
+  assert.equal(before.as, "script", "剧情包 preload 必须 as=script");
+  assert.equal(before.crossOrigin, "anonymous", "crossorigin 必须与动态脚本一致");
+  assert.equal(before.fetchpriority, "low", "剧情包预取必须低优先级");
+  assert.ok(before.buildVersion, "页面必须暴露构建指纹");
+  assert.equal(new URL(before.href, "http://localhost").searchParams.get("v"), before.buildVersion, "剧情 URL 必须用构建指纹命中 SW 预缓存");
+  assert.equal(before.trigger, "title", "剧情包预取应由 titleReady 触发");
+  assert.equal(before.storyScript, false, "预取阶段不得插入 story script");
+  assert.equal(before.engineReady, false, "预取阶段 Engine 不应 ready");
+  assert.equal(before.storyReady, false, "预取阶段不得执行剧本");
+  assert.equal(before.cssMedia, "print", "预取阶段完整 CSS 必须保持 media=print");
+  assert.equal(storyRequests.length, 1, `剧情包网络请求应为 1，实际 ${storyRequests.length}`);
+
+  await page.click('#title-screen button[data-action="new"]');
+  await page.waitForFunction(() => window.__gaymeStoryStarted === true, null, { timeout: 20_000 });
+  assert.equal(storyRequests.length, 1, `点击后剧情包不应重复下载，实际 ${storyRequests.length}`);
+  assert.equal(errors.length, 0, errors.join("\n"));
+  console.log(`STORY_PREFETCH | story=${storyRequests.length} | trigger=${before.trigger} | cssBefore=${before.cssMedia} | engineReadyBefore=${before.engineReady} | storyReadyBefore=${before.storyReady} | storyStarted=true`);
+  await context.close();
+  await browser.close();
+  browser = null;
+});
+
+test("?storyprefetch=off 不预取剧情包，点击仍能加载（chromium）", { timeout: 60_000 }, async () => {
+  browser = await chromium.launch(LAUNCH_OPTS);
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    const orig = window.setTimeout;
+    window.setTimeout = function (fn, delay, ...args) {
+      try {
+        if (delay === 900 && typeof fn === "function" && /ensureGame|catch/.test(String(fn))) return 0;
+      } catch (e) { /* 忽略 */ }
+      return orig.call(this, fn, delay, ...args);
+    };
+  });
+  const storyRequests = [];
+  page.on("request", (req) => {
+    if (new URL(req.url()).pathname.endsWith("/js/story.bundle.js")) storyRequests.push(req.url());
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  page.on("console", (m) => { if (m.type() === "error") errors.push("console: " + m.text()); });
+
+  await page.goto(`http://localhost:${PORT}/?storyprefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.Engine && window.Engine._titleReady === true, null, { timeout: 15_000 });
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator("link[data-sakura-story-prefetch]").count(), 0, "off 模式不得插剧情 preload");
+  assert.equal(storyRequests.length, 0, "off 模式点击前不得请求剧情包");
+
+  await page.click('#title-screen button[data-action="new"]');
+  await page.waitForFunction(() => window.__gaymeStoryStarted === true, null, { timeout: 20_000 });
+  assert.equal(storyRequests.length, 1, `off 模式点击后应正常请求 1 次，实际 ${storyRequests.length}`);
+  assert.equal(errors.length, 0, errors.join("\n"));
+  console.log(`STORY_PREFETCH_OFF | story=${storyRequests.length} | preload=0 | storyStarted=true`);
+  await context.close();
+  await browser.close();
+  browser = null;
+});

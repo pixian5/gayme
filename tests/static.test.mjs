@@ -161,9 +161,26 @@ test("首帧预取 post/engine，且不提前执行", () => {
   assert.match(bootTitle, /requestIdleCallback/, "预取必须走 idle");
   assert.match(bootTitle, /prefetch=title|prefetchMode/, "必须保留 title 触发的 A/B 入口");
   assert.match(engineTitle, /__sakuraSchedulePrefetchGame/, "title 包必须只调用 main 的首帧预取入口");
-  assert.doesNotMatch(engineTitle, /link\.rel = "preload"/, "title 包不得自己再插一份 preload");
   assert.match(engineTitle, /__SAKURA_GAME_LOADING__/, "正式加载必须让在途预取让路");
   assert.match(perfMark, /"prefetch-game"/, "计时器必须暴露 prefetch-game");
+});
+
+// v3.5.69：titleReady 后只预取 story.bundle 字节；不得提前执行剧本或切完整 CSS。
+test("剧情包预取只下载字节，不提前执行", () => {
+  const block = engineTitle.split("function scheduleStoryPrefetch()")[1]?.split("function scheduleWarmLoad()")[0] || "";
+  assert.ok(block, "缺少 scheduleStoryPrefetch() 实现");
+  assert.match(block, /link\.rel = "preload"/, "剧情包必须使用 rel=preload");
+  assert.match(block, /js\/story\.bundle\.js\?v=/, "必须预取 story.bundle");
+  assert.doesNotMatch(block, /post\.bundle\.js|engine\.bundle\.js/, "剧情预取不得混入 post/engine");
+  assert.match(block, /fetchpriority", "low"/, "剧情预取必须低优先级");
+  assert.match(block, /requestIdleCallback/, "剧情预取必须走 idle");
+  assert.match(block, /__SAKURA_GAME_LOADING__/, "正式加载必须让剧情预取让路");
+  assert.match(block, /__SAKURA_STORY_URL/, "必须固定 story 的运行时 URL，避免二次下载");
+  assert.doesNotMatch(block, /ensureGame\(|activateAsyncCss\(|injectScript\(/, "剧情预取不得执行脚本/切 CSS");
+  assert.match(engineTitle, /scheduleStoryPrefetch\(\)/, "titleReady 必须安排剧情预取");
+  assert.match(engineTitle, /storyprefetch/, "必须保留关闭剧情预取的入口");
+  assert.match(engine, /data-sakura-story-prefetch/, "story 执行成功后必须清理 preload 壳");
+  assert.match(perfMark, /"story-prefetch"/, "计时器必须暴露 story-prefetch");
 });
 
 test("Service Worker 预缓存与页面版本化资源一一对应", () => {

@@ -23,7 +23,7 @@
   }
   window.__gaymePerfMarks = () => {
     const out = {};
-    for (const name of ["main-start", "engine-start", "init-start", "init-ui", "init-scene", "init-particles", "init-access", "init-prefetch", "init-hooks", "init-end", "boot", "dcl", "first-screen-js", "prefetch-game", "prefetch-post", "prefetch-engine", "first-image", "interactive", "story-start", "story-first-image"]) {
+    for (const name of ["main-start", "engine-start", "init-start", "init-ui", "init-scene", "init-particles", "init-access", "init-prefetch", "init-hooks", "init-end", "boot", "dcl", "first-screen-js", "prefetch-game", "prefetch-post", "prefetch-engine", "story-prefetch", "first-image", "interactive", "story-start", "story-first-image"]) {
       const entry = performance.getEntriesByName("gayme:" + name)[0];
       out[name] = entry ? Math.round(entry.startTime * 10) / 10 : null;
     }

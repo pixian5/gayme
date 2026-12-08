@@ -1,14 +1,15 @@
 /* ========================================
-   樱时信笺 · 标题页启动壳（v3.5.67）
+   樱时信笺 · 标题页启动壳（v3.5.69）
    目标：首屏只解析标题页真正需要的东西；完整 engine / 玩法态在
    标题可交互之后（window load + 900ms）或首次点击时加载。
 
-   这里只做五件事：
+   这里只做六件事：
    1. 应用界面设置、显示标题、收件箱/真结局入口；
    2. 绑定标题按钮，动作排队到完整引擎加载完成后执行；
-   3. 标题可见后 idle 预取 post.bundle/engine.bundle（只下载，不执行）；
-   4. 点击时异步加载 post.bundle（元数据/存档/浮层）与 engine.bundle；
-   5. 打 first-screen-js / interactive / prefetch 标记，供首屏度量与外部工具使用。
+   3. 标题就绪后 idle preload story.bundle（只下载，不执行）；
+   4. 标题可见后 post/engine 预取由 main 包首帧负责，本包只兜底；
+   5. 点击时异步加载 post.bundle（元数据/存档/浮层）与 engine.bundle；
+   6. 打 first-screen-js / interactive / prefetch 标记，供首屏度量与外部工具使用。
 
    对外接口 window.Engine 是稳定门面；完整引擎加载后挂到
    window.Engine.game，原有 window.__game 调试接口不变。
@@ -220,6 +221,69 @@
     });
   }
 
+  /* ---------- 剧情包预取（v3.5.69：titleReady 后只 preload 字节） ----------
+     story.bundle.js 是点击“开始新游戏”后才注入的 302KB 剧本数据（gzip 约 87KB）。
+     这里只提前下载，不插 <script>、不执行 SCRIPT、不切完整 CSS；点击时 loadStory()
+     会复用同一 URL 的 preload 缓存。默认 titleReady 后 idle 触发，避免和首帧
+     post/engine 预取、标题包抢带宽。?storyprefetch=off 可关闭。 */
+  var STORY_PREFETCH_ATTR = "data-sakura-story-prefetch";
+
+  function storyPrefetchMode() {
+    try {
+      return new URLSearchParams(location.search).get("storyprefetch") === "off" ? "off" : "title";
+    } catch (_) {
+      return "title";
+    }
+  }
+
+  function storyPrefetchAllowed() {
+    if (document.visibilityState === "hidden") return false;
+    if (navigator.connection && navigator.connection.saveData) return false;
+    var type = navigator.connection && navigator.connection.effectiveType;
+    if (type === "slow-2g" || type === "2g") return false;
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-data: reduce)").matches) return false;
+    } catch (_) { /* 不支持该媒体查询时按允许处理 */ }
+    return true;
+  }
+
+  function scheduleStoryPrefetch() {
+    if (window.__SAKURA_STORY_PREFETCH_SCHEDULED__) return;
+    window.__SAKURA_STORY_PREFETCH_SCHEDULED__ = true;
+    if (storyPrefetchMode() === "off" || !storyPrefetchAllowed()) return;
+    if (window.__SAKURA_GAME_LOADING__) return;
+    var run = function () {
+      // 用户已经点开始/正式加载已开始时，把带宽让给 engine/post/story 正式脚本。
+      if (window.__SAKURA_GAME_LOADING__) return;
+      // engine 已就绪时它自己的 prefetchStory()/loadStory() 会接管，避免重复插 preload。
+      if (window.Engine && window.Engine.ready) return;
+      if (document.querySelector("script[data-sakura-story]")) return;
+      if (document.querySelector("link[" + STORY_PREFETCH_ATTR + "]")) return;
+      var base = window.__SAKURA_ASSET_BASE || "";
+      // v3.5.69：用构建指纹（如 3.5.69-22573867），与 sw.js 的 PRECACHE 键完全一致；
+      // SW 已接管时直接命中预缓存，首次安装也不会再按另一个查询串抓一遍 story。
+      var href = base + "js/story.bundle.js?v=" + BUILD_VERSION;
+      // loadStory() 优先读 __SAKURA_STORY_URL；固定成同一个 URL，避免查询串不同导致二次下载。
+      if (!window.__SAKURA_STORY_URL) window.__SAKURA_STORY_URL = href;
+      var link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "script";
+      link.href = href;
+      link.crossOrigin = "anonymous";
+      link.setAttribute("fetchpriority", "low");
+      link.setAttribute(STORY_PREFETCH_ATTR, "1");
+      link.setAttribute("data-sakura-prefetch-trigger", "title");
+      link.onload = function () { window.__gaymeMark?.("story-prefetch"); };
+      link.onerror = function () { link.remove(); };
+      document.head.appendChild(link);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout: 800 });
+    } else {
+      setTimeout(run, 0);
+    }
+  }
+
   /* ---------- 预取入口（v3.5.68：实际调度在 boot-title 首帧） ---------- */
   function cancelPrefetchGame() {
     // 正式加载成功后清理 preload 链接；首帧预取由 main 包统一管理。
@@ -295,6 +359,7 @@
     if (pending) setTimeout(function () { runTitleAction(pending); }, 0);
     markInteractive();
     schedulePrefetchGame();
+    scheduleStoryPrefetch();
     scheduleWarmLoad();
   }
 

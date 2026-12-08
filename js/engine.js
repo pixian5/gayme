@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.69：剧情包预取。titleReady 后 idle preload story.bundle 字节，只下载不执行；
+            与 loadStory() 共用同一个 URL，点击时复用缓存；?storyprefetch=off 可关闭。
+            不切完整 CSS、不提前解析剧本，避免和 post/engine 首帧预取抢带宽。
    v3.5.68：首帧预取。标题页第一帧可见后双 rAF + idle preload post/engine，
             不再等 title.bundle 的 titleReady；title 包只做兜底。预取仍只下载不执行、
             不切完整 CSS；?prefetch=title/off 保留 A/B 与排障入口。
@@ -563,10 +566,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.68";
+  const GAME_VERSION = "3.5.69";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.69", note: "剧情包预取：titleReady 后 idle preload story.bundle，只下载不执行，点击复用缓存" },
     { ver: "3.5.68", note: "首帧预取 post/engine：标题第一帧后双 rAF + idle 预拉，title 包只兜底；不执行、不切 CSS" },
     { ver: "3.5.67", note: "标题可见后预取 post/engine：只下载不执行，不切完整 CSS；点击时直接吃缓存，减少开局等待" },
     { ver: "3.5.66", note: "BGM 压到 96kbps Vorbis：5 首 8.38MB→4.93MB（-41.2%），格式、路径、播放与切歌逻辑不变；地址带 ?v= 版本串绕过 immutable 缓存，页面媒体缓存保留查询串并清理旧音轨" },
@@ -804,11 +808,15 @@
     storyLoadPromise = new Promise((resolve, reject) => {
       const script = document.createElement("script");
       const base = window.__SAKURA_ASSET_BASE || "";
-      script.src = window.__SAKURA_STORY_URL || `${base}js/story.bundle.js?v=${GAME_VERSION}`;
+      // v3.5.69：与标题页预取共用构建指纹，命中 sw.js 的同一缓存键；旧入口无指纹时回退版本号。
+      const buildVersion = window.__SAKURA_BUILD_VERSION || GAME_VERSION;
+      script.src = window.__SAKURA_STORY_URL || `${base}js/story.bundle.js?v=${buildVersion}`;
       script.async = true;
       script.crossOrigin = "anonymous";
       script.dataset.sakuraStory = "1";
       script.onload = () => {
+        // v3.5.69：剧情包已执行，清掉 titleReady 后插入的 preload 壳，避免 DOM 残留。
+        document.querySelectorAll('link[data-sakura-story-prefetch]').forEach((link) => link.remove());
         if (!window.__SAKURA_STORY__ || !SCRIPT || Object.keys(SCRIPT).length === 0) {
           storyLoadPromise = null;
           script.remove();
@@ -820,6 +828,7 @@
       };
       script.onerror = () => {
         storyLoadPromise = null;
+        document.querySelectorAll('link[data-sakura-story-prefetch]').forEach((link) => link.remove());
         script.remove();
         reject(new Error("story bundle 加载失败"));
       };
