@@ -1,0 +1,26 @@
+{
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "titleReadyAt": 2131,
+  "clickAt": 2131,
+  "wallClickToStoryMs": 2131,
+  "beforeMarks": {
+    "boot": 1939.1000000000931,
+    "dcl": 1939.3000000000466,
+    "first-screen-js": 1976.8000000000466,
+    "interactive": 1976.7000000001863,
+    "engine-start": null,
+    "init-end": null,
+    "story-start": null
+  },
+  "afterMarks": {
+    "boot": 1939.1000000000931,
+    "dcl": 1939.3000000000466,
+    "first-screen-js": 1976.8000000000466,
+    "interactive": 1976.7000000001863,
+    "engine-start": 3211.7000000001863,
+    "init-end": 3212.9000000001397,
+    "story-start": 3796.2000000001863
+  },
+  "storyStarted": true,
+  "clickToStoryMarkMs": 1665.2000000001863
+}

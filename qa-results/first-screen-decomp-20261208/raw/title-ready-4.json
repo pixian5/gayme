@@ -1,0 +1,66 @@
+{
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "nav": {
+    "start": 0,
+    "domainLookupStart": 2.2000000001862645,
+    "domainLookupEnd": 2.2000000001862645,
+    "connectStart": 5.800000000046566,
+    "connectEnd": 947.1000000000931,
+    "secureConnectionStart": 205.20000000018626,
+    "requestStart": 947.4000000001397,
+    "responseStart": 1465.3000000000466,
+    "responseEnd": 1474.2000000001863,
+    "domContentLoaded": 1888,
+    "load": 1894.3000000000466,
+    "transfer": 6494,
+    "encoded": 6194
+  },
+  "marks": {
+    "mainStart": 1887.2000000001863,
+    "firstScreenJs": 1929.6000000000931,
+    "interactive": 1929.6000000000931,
+    "engineStart": 4028.9000000001397,
+    "initEnd": 4031.600000000093,
+    "boot": 1887.6000000000931,
+    "dcl": 1887.7000000001863
+  },
+  "lcp": 1956,
+  "fcp": 1604,
+  "bootHidden": 1931.8000000000466,
+  "titleVisible": 1931.9000000001397,
+  "buttonVisible": 1931.9000000001397,
+  "titleReady": 2127.5,
+  "resources": {
+    "main": {
+      "name": "/js/main.bundle.js?v=3.5.66-4cc61e6f",
+      "start": 1533.9000000001397,
+      "responseStart": 1880,
+      "responseEnd": 1885.8000000000466,
+      "duration": 351.89999999990687,
+      "transfer": 2003,
+      "encoded": 1703,
+      "protocol": "h2"
+    },
+    "title": {
+      "name": "/js/title.bundle.js?v=3.5.66-4cc61e6f",
+      "start": 1541.1000000000931,
+      "responseStart": 2111.9000000001397,
+      "responseEnd": 2113.100000000093,
+      "duration": 572,
+      "transfer": 16122,
+      "encoded": 15822,
+      "protocol": "h2"
+    },
+    "css": {
+      "name": "/css/style.min.css?v=3.5.66-4cc61e6f",
+      "start": 1541.4000000001397,
+      "responseStart": 1891.6000000000931,
+      "responseEnd": 1892.7000000001863,
+      "duration": 351.30000000004657,
+      "transfer": 8916,
+      "encoded": 8616,
+      "protocol": "h2"
+    }
+  },
+  "resourceCount": 8
+}

@@ -1,0 +1,363 @@
+{
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "edge": 1322.5999999998603,
+  "lcp": 1800,
+  "fcp": 1444,
+  "jsDl": 344,
+  "jsExec": 40.10000000009313,
+  "mainParse": 2.300000000046566,
+  "cssEnd": 1736.5999999998603,
+  "fontEnd": 0,
+  "nav": {
+    "start": 0,
+    "fetchStart": 1.0999999998603016,
+    "requestStart": 804.7999999998137,
+    "responseStart": 1322.5999999998603,
+    "responseEnd": 1335.1999999999534,
+    "domContentLoaded": 1735.1999999999534,
+    "load": 1738.3999999999069,
+    "transfer": 6494,
+    "encoded": 6194
+  },
+  "marks": {
+    "mainStart": 1733.0999999998603,
+    "firstScreenJs": 1773.1999999999534,
+    "interactive": 1773.1999999999534,
+    "engineStart": 3894.1999999999534,
+    "initEnd": 3895.5,
+    "boot": 1734.5999999998603,
+    "dcl": 1734.5999999998603
+  },
+  "main": {
+    "name": "/js/main.bundle.js?v=3.5.66-4cc61e6f",
+    "initiator": "link",
+    "start": 1386.7999999998137,
+    "responseStart": 1725.0999999998603,
+    "responseEnd": 1730.7999999998137,
+    "duration": 344,
+    "transfer": 2003,
+    "encoded": 1703,
+    "protocol": "h2",
+    "renderBlocking": "non-blocking"
+  },
+  "css": {
+    "name": "/css/style.min.css?v=3.5.66-4cc61e6f",
+    "initiator": "link",
+    "start": 1388,
+    "responseStart": 1731.6999999999534,
+    "responseEnd": 1736.5999999998603,
+    "duration": 348.5999999998603,
+    "transfer": 8916,
+    "encoded": 8616,
+    "protocol": "h2",
+    "renderBlocking": "non-blocking"
+  },
+  "fontsCss": {
+    "name": "/css/fonts-core.css?v=3.5.66",
+    "initiator": "link",
+    "start": 3513.2999999998137,
+    "responseStart": 4024.7999999998137,
+    "responseEnd": 4066,
+    "duration": 552.7000000001863,
+    "transfer": 1242,
+    "encoded": 942,
+    "protocol": "h2",
+    "renderBlocking": "non-blocking"
+  },
+  "fontsExtra": {},
+  "fontFiles": [
+    {
+      "name": "/fonts/NotoSerifSC-Regular.woff2?v=3.4.96",
+      "initiator": "css",
+      "start": 4086.5,
+      "responseStart": 4594.199999999953,
+      "responseEnd": 4734.199999999953,
+      "duration": 647.6999999999534,
+      "transfer": 55784,
+      "encoded": 55484,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    }
+  ],
+  "title": {
+    "name": "/js/title.bundle.js?v=3.5.66-4cc61e6f",
+    "initiator": "link",
+    "start": 1387.3999999999069,
+    "responseStart": 1962,
+    "responseEnd": 1962.7999999998137,
+    "duration": 575.3999999999069,
+    "transfer": 16122,
+    "encoded": 15822,
+    "protocol": "h2",
+    "renderBlocking": "non-blocking"
+  },
+  "lcpEntries": [
+    {
+      "startTime": 1444,
+      "renderTime": 1444,
+      "loadTime": 0,
+      "size": 5016,
+      "url": null,
+      "element": {
+        "tag": "DIV",
+        "id": "",
+        "cls": "boot-title",
+        "text": "樱时信笺",
+        "fontSize": "30px",
+        "fontFamily": "\"Songti SC\", \"Noto Serif SC\", serif",
+        "backgroundImage": null,
+        "rect": {
+          "x": 119,
+          "y": 376,
+          "w": 152,
+          "h": 44
+        }
+      }
+    },
+    {
+      "startTime": 1800,
+      "renderTime": 1800,
+      "loadTime": 0,
+      "size": 16320,
+      "url": null,
+      "element": {
+        "tag": "DIV",
+        "id": "title-screen",
+        "cls": "screen",
+        "text": "樱时信笺\n      Sakura · Letters · in · Cherry · Time\n      在樱花开落",
+        "fontSize": "16px",
+        "fontFamily": "\"Songti SC\", STSong, \"Noto Serif SC\", \"PingFang SC\", serif",
+        "backgroundImage": "radial-gradient(80% 60% at 50% 40%, rgba(255, 200, 220, 0.3), rgba(0, 0, 0, 0) 70%), linear-gradient(rgb(58, 42, 72) 0%,",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 390,
+          "h": 844
+        }
+      }
+    }
+  ],
+  "bootHidden": 1774.5999999998603,
+  "cls": 0.010057926423658325,
+  "longTasks": [],
+  "resources": [
+    {
+      "name": "/js/main.bundle.js?v=3.5.66-4cc61e6f",
+      "initiator": "link",
+      "start": 1386.7999999998137,
+      "responseStart": 1725.0999999998603,
+      "responseEnd": 1730.7999999998137,
+      "duration": 344,
+      "transfer": 2003,
+      "encoded": 1703,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    },
+    {
+      "name": "/js/title.bundle.js?v=3.5.66-4cc61e6f",
+      "initiator": "link",
+      "start": 1387.3999999999069,
+      "responseStart": 1962,
+      "responseEnd": 1962.7999999998137,
+      "duration": 575.3999999999069,
+      "transfer": 16122,
+      "encoded": 15822,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    },
+    {
+      "name": "/css/style.min.css?v=3.5.66-4cc61e6f",
+      "initiator": "link",
+      "start": 1388,
+      "responseStart": 1731.6999999999534,
+      "responseEnd": 1736.5999999998603,
+      "duration": 348.5999999998603,
+      "transfer": 8916,
+      "encoded": 8616,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    },
+    {
+      "name": "/favicon.svg",
+      "initiator": "other",
+      "start": 1741.7999999998137,
+      "responseStart": 2075.0999999998603,
+      "responseEnd": 2076.0999999998603,
+      "duration": 334.30000000004657,
+      "transfer": 694,
+      "encoded": 394,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    },
+    {
+      "name": "/js/post.bundle.js?v=3.5.66-4cc61e6f",
+      "initiator": "script",
+      "start": 2875.399999999907,
+      "responseStart": 3266.399999999907,
+      "responseEnd": 3498.5,
+      "duration": 623.1000000000931,
+      "transfer": 67536,
+      "encoded": 67236,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    },
+    {
+      "name": "/js/engine.bundle.js?v=3.5.66-4cc61e6f",
+      "initiator": "script",
+      "start": 3511.5999999998603,
+      "responseStart": 3844.5,
+      "responseEnd": 3890.399999999907,
+      "duration": 378.80000000004657,
+      "transfer": 36113,
+      "encoded": 35813,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    },
+    {
+      "name": "/js/ui/about-route.js?v=3.5.66",
+      "initiator": "script",
+      "start": 3512.5,
+      "responseStart": 4072.6999999999534,
+      "responseEnd": 4073.7999999998137,
+      "duration": 561.2999999998137,
+      "transfer": 4073,
+      "encoded": 3773,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    },
+    {
+      "name": "/css/fonts-core.css?v=3.5.66",
+      "initiator": "link",
+      "start": 3513.2999999998137,
+      "responseStart": 4024.7999999998137,
+      "responseEnd": 4066,
+      "duration": 552.7000000001863,
+      "transfer": 1242,
+      "encoded": 942,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    },
+    {
+      "name": "/js/story.bundle.js?v=3.5.66",
+      "initiator": "script",
+      "start": 3904.5999999998603,
+      "responseStart": 4350.09999999986,
+      "responseEnd": 4550.399999999907,
+      "duration": 645.8000000000466,
+      "transfer": 87700,
+      "encoded": 87400,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    },
+    {
+      "name": "/fonts/NotoSerifSC-Regular.woff2?v=3.4.96",
+      "initiator": "css",
+      "start": 4086.5,
+      "responseStart": 4594.199999999953,
+      "responseEnd": 4734.199999999953,
+      "duration": 647.6999999999534,
+      "transfer": 55784,
+      "encoded": 55484,
+      "protocol": "h2",
+      "renderBlocking": "non-blocking"
+    }
+  ],
+  "fontStatus": [
+    {
+      "family": "Noto Serif SC",
+      "weight": "400",
+      "style": "normal",
+      "status": "loaded"
+    },
+    {
+      "family": "Noto Serif SC",
+      "weight": "700",
+      "style": "normal",
+      "status": "unloaded"
+    }
+  ],
+  "cssMedia": "all",
+  "titleDisplay": "flex",
+  "responses": [
+    {
+      "url": "/",
+      "status": 200,
+      "cache": null,
+      "age": null,
+      "ct": "text/html",
+      "len": null
+    },
+    {
+      "url": "/js/main.bundle.js?v=3.5.66-4cc61e6f",
+      "status": 200,
+      "cache": null,
+      "age": null,
+      "ct": "application/javascript",
+      "len": null
+    },
+    {
+      "url": "/css/style.min.css?v=3.5.66-4cc61e6f",
+      "status": 200,
+      "cache": null,
+      "age": null,
+      "ct": "text/css",
+      "len": null
+    },
+    {
+      "url": "/js/title.bundle.js?v=3.5.66-4cc61e6f",
+      "status": 200,
+      "cache": null,
+      "age": null,
+      "ct": "application/javascript",
+      "len": null
+    },
+    {
+      "url": "/js/post.bundle.js?v=3.5.66-4cc61e6f",
+      "status": 200,
+      "cache": null,
+      "age": null,
+      "ct": "application/javascript",
+      "len": null
+    },
+    {
+      "url": "/js/engine.bundle.js?v=3.5.66-4cc61e6f",
+      "status": 200,
+      "cache": null,
+      "age": null,
+      "ct": "application/javascript",
+      "len": null
+    },
+    {
+      "url": "/css/fonts-core.css?v=3.5.66",
+      "status": 200,
+      "cache": null,
+      "age": null,
+      "ct": "text/css",
+      "len": null
+    },
+    {
+      "url": "/js/ui/about-route.js?v=3.5.66",
+      "status": 200,
+      "cache": null,
+      "age": null,
+      "ct": "application/javascript",
+      "len": null
+    },
+    {
+      "url": "/js/story.bundle.js?v=3.5.66",
+      "status": 200,
+      "cache": null,
+      "age": null,
+      "ct": "application/javascript",
+      "len": null
+    },
+    {
+      "url": "/fonts/NotoSerifSC-Regular.woff2?v=3.4.96",
+      "status": 200,
+      "cache": null,
+      "age": null,
+      "ct": "font/woff2",
+      "len": "55484"
+    }
+  ]
+}

@@ -1,0 +1,162 @@
+{
+  "url": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/",
+  "wall": 5418,
+  "ttfb": 1331.1999999999534,
+  "html": 9.5,
+  "js": 358.39999999990687,
+  "nav": {
+    "start": 0,
+    "fetchStart": 1.0999999998603016,
+    "domainLookupStart": 1.0999999998603016,
+    "domainLookupEnd": 1.0999999998603016,
+    "connectStart": 4.399999999906868,
+    "connectEnd": 815.1999999999534,
+    "secureConnectionStart": 258.79999999981374,
+    "requestStart": 815.5999999998603,
+    "responseStart": 1331.1999999999534,
+    "responseEnd": 1340.6999999999534,
+    "domContentLoaded": 1749.5,
+    "load": 1778,
+    "transfer": 6494,
+    "encoded": 6194
+  },
+  "main": {
+    "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.66-4cc61e6f",
+    "start": 1386.5,
+    "end": 1744.8999999999069,
+    "duration": 358.39999999990687,
+    "transfer": 2003,
+    "encoded": 1703,
+    "protocol": "h2"
+  },
+  "fcp": 1444,
+  "lcp": 1800,
+  "bootHidden": 1777.5999999998603,
+  "marks": {
+    "mainStart": 1748.1999999999534,
+    "firstScreenJs": 1774.5999999998603,
+    "interactive": 1774.5999999998603,
+    "engineStart": 3973.1999999999534,
+    "initEnd": 3974.7999999998137
+  },
+  "resourceCount": 10,
+  "resources": [
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/main.bundle.js?v=3.5.66-4cc61e6f",
+      "start": 1386.5,
+      "end": 1744.8999999999069,
+      "duration": 358.39999999990687,
+      "transfer": 2003,
+      "encoded": 1703,
+      "protocol": "h2"
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/title.bundle.js?v=3.5.66-4cc61e6f",
+      "start": 1389.1999999999534,
+      "end": 1973,
+      "duration": 583.8000000000466,
+      "transfer": 16122,
+      "encoded": 15822,
+      "protocol": "h2"
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/css/style.min.css?v=3.5.66-4cc61e6f",
+      "start": 1397.0999999998603,
+      "end": 1750.0999999998603,
+      "duration": 353,
+      "transfer": 8916,
+      "encoded": 8616,
+      "protocol": "h2"
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/favicon.svg",
+      "start": 1781.2999999998137,
+      "end": 2163.5,
+      "duration": 382.20000000018626,
+      "transfer": 694,
+      "encoded": 394,
+      "protocol": "h2"
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/post.bundle.js?v=3.5.66-4cc61e6f",
+      "start": 2886.7999999998137,
+      "end": 3517.2999999998137,
+      "duration": 630.5,
+      "transfer": 67536,
+      "encoded": 67236,
+      "protocol": "h2"
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/engine.bundle.js?v=3.5.66-4cc61e6f",
+      "start": 3530,
+      "end": 3969.1999999999534,
+      "duration": 439.19999999995343,
+      "transfer": 36113,
+      "encoded": 35813,
+      "protocol": "h2"
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/ui/about-route.js?v=3.5.66",
+      "start": 3531.899999999907,
+      "end": 4087,
+      "duration": 555.1000000000931,
+      "transfer": 4073,
+      "encoded": 3773,
+      "protocol": "h2"
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/css/fonts-core.css?v=3.5.66",
+      "start": 3532.6999999999534,
+      "end": 4084.7999999998137,
+      "duration": 552.0999999998603,
+      "transfer": 1242,
+      "encoded": 942,
+      "protocol": "h2"
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/js/story.bundle.js?v=3.5.66",
+      "start": 3984.0999999998603,
+      "end": 4761,
+      "duration": 776.9000000001397,
+      "transfer": 87700,
+      "encoded": 87400,
+      "protocol": "h2"
+    },
+    {
+      "name": "https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/fonts/NotoSerifSC-Regular.woff2?v=3.4.96",
+      "start": 4103.59999999986,
+      "end": 4760.699999999953,
+      "duration": 657.1000000000931,
+      "transfer": 55784,
+      "encoded": 55484,
+      "protocol": "h2"
+    }
+  ],
+  "responses": [
+    {
+      "url": "/",
+      "status": 200,
+      "server": "nginx",
+      "age": null,
+      "cache": null,
+      "via": null
+    },
+    {
+      "url": "/css/style.min.css?v=3.5.66-4cc61e6f",
+      "status": 200,
+      "server": "nginx",
+      "age": null,
+      "cache": null,
+      "via": null
+    },
+    {
+      "url": "/js/main.bundle.js?v=3.5.66-4cc61e6f",
+      "status": 200,
+      "server": "nginx",
+      "age": null,
+      "cache": null,
+      "via": null
+    }
+  ]
+}
+REAL BOOT | ttfb 1331 | html 10 | js 358 | lcp 1800 | source edge

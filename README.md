@@ -1106,6 +1106,8 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 **边缘方案调研（2026-12-08 08:35 CST，只读）**：北京→Instabox 首字节 0.9–1.1s；腾讯云上海 TTFB 142ms（热）/224–418ms（冷），但 5MB HTTP 下载 10.32s（约 4.1Mbps），15.1MB 首访约 30s，**全量迁移前必须先升带宽**；香港路径参考 TTFB 0.2–0.3s。推荐先试 EdgeOne/ESA“全球（不含中国大陆）”CNAME + 静态缓存，`/api/` 回源 Instabox；Cloudflare 免费版实测 0.63s 不推荐，CloudFront 中国区已停止接新客户。详见 [边缘方案调研](docs/20261208-0835-边缘方案调研-Doubao.md)。
 
+**首屏耗时拆分（2026-12-08 08:40 CST，只读）**：10 次中位 TTFB 1408ms、标题可见 1884ms、LCP 1900ms、`Engine._titleReady` 2129ms；2KB `main.bundle.js` 仍等首字节 354ms；点击“开始新游戏”到剧情 1665ms，打开到剧情约 3.8s。CSS/字体不在 LCP 关键路径；先动 edge、title、post/engine。详见 [首屏耗时拆分](docs/20261208-0840-首屏耗时拆分-v3.5.66-Doubao.md)。
+
 **当前状态（v3.5.66，2026-12-08 07:55 CST）**：5 首 BGM 已压到 96kbps Vorbis，总 8,378,120→4,925,021B（-41.22%），版本化 `?v=` 绕过 immutable 并清理旧 BGM 缓存；`npm test 93/93`、`test:e2e 1/1`、`test:lazy:csp 3/3`、4G 预算 420ms/5.4MB、`test:account 36/36`、`test:cloud 7/7`；07:54:24 CST 部署 `result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.66`。下一步主项：Safari/iOS 真机 BGM、人工听感/ABX 拍板、线上首播量化；q1/80k 与 Opus 48k 仅作备选，未拍板前不改。详见 [下一步待实现](docs/20261208-0755-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.65，2026-12-08 07:35 CST）**：title preload 已上线，`fetchpriority="low"`；A/B title 就绪提前约 330ms、bootHidden 提前约 71ms；`npm test 92/92`、`test:e2e 1/1`、`test:lazy:csp 3/3`、4G 预算 PASS、`test:account 36/36`、`test:cloud 7/7`；07:33:23 CST 部署 `result=OK`、`SELFCHECK 5/5`，线上 `/VERSION=3.5.65`、health 3.5.65。下一步主项是跨太平洋边缘（香港/新加坡或 Cloudflare），需拍板；可选补 Safari/iOS 与带 SW 二次访问。详见 [下一步待实现](docs/20261208-0735-下一步待实现-Doubao.md)。
