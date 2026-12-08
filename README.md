@@ -1110,6 +1110,8 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
+**v3.5.68 剧情包传输测量（2026-12-08 09:41 CST，只读）**：`story.bundle.js` gzip 87,700B / 解码 302,832B；真实点击 6 次 click→story 中位 **878ms**，其中 story 传输 **763ms（87%）**、TTFB **690ms**、下载仅 87ms；6/6 次点击时 story 请求尚未开始。只 preload 字节原型（不执行）baseline **1,077→172ms（-84%）**，story 仍 1 条请求、点击前 Engine.ready=false、CSS 仍 print；代价是标题页多 87.7KB，与 post/engine 并发。落地前需补 titleReady/LCP/弱网 A/B，待拍板。另发现 `sw.js` story 预缓存用指纹、运行时用 `?v=3.5.68`，缓存键不一致。详见 [剧情包传输](docs/20261208-0941-剧情包传输测量-Doubao.md)、[证据](qa-results/story-transfer-20261208/README.md)。
+
 **v3.5.68 首帧预取（2026-12-08 09:22 CST，已上线）**：click→story 中位 **1021.4→899.2ms（-122.2ms，-11.96%）**，绝对 story-start 中位 **4039.1→3774.5ms（-264.6ms）**；`prefetch-game` 比 titleReady 早 **217.8ms**；post/engine 各 1 次请求。限制：6×2、两个网络尖刺保留、只测 Chromium、北京 VM、`interactive+800ms` 点击锚点；Safari/iOS、Firefox 未测。下一步优先**边缘/CDN**和 **post 67KB 传输**，不再继续提前触发点；title 合并/主包 A/B、首张 CG 单独拆仍待做。详见 [首帧预取](docs/20261208-0922-首帧预取-v3.5.68-Doubao.md)、[下一步](docs/20261208-0922-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.67）标题可见后预取（2026-12-08 09:05 CST，已上线）**：click→story 中位 **1541.6→970.3ms（-571.3ms，-37.1%）**；post/engine 各 1 次请求，预取阶段不执行、不切 CSS。限制：3×2、只测 Chromium、北京 VM、`CLICK_DELAY_MS=800` cap 在自动预热前；Safari/iOS、Firefox 未测。下一步候选：预取 story 是否值得、title 合并/主包 A/B、首张 CG 单独拆。详见 [可见后预取](docs/20261208-0905-可见后预取-v3.5.67-Doubao.md)、[下一步](docs/20261208-0905-下一步待实现-Doubao.md)。
