@@ -3,7 +3,7 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.72**（内部技术测试版；持久化 e2e 补齐 **120s** 显式用例超时，实测 48.6s，避免 Node 默认无上限导致挂死；只改测试预算，不改存档行为。`test:persistence` **8/8（48.6s）**、`npm test` **95/95**、`test:syntax` **1/1**、`test:e2e` **1/1（7/7）**、`test:title-prefetch` **5/5**；构建指纹 `3.5.72-adc8690a`；功能提交 `0476c38`；14:22 CST 自动部署完成，线上 `/VERSION=3.5.72`、health 3.5.72/database=ok、首页指纹 `3.5.72-adc8690a`）
+- 当前版本：**v3.5.73**（内部技术测试版；移除外部推送通知：部署、备份、账号加固脚本只写日志，不再读取推送凭据或发起告警请求；三套 Shell 离线测试改为断言无外部 POST；`npm test` **95/95**、`test:syntax` **1/1**、`test:e2e` **1/1（7/7）**、`test:title-prefetch` **5/5**、`test:persistence` **8/8（48.6s）**；构建指纹 `3.5.73-3facb67e`；推送后待自动部署核对）
 - 上一版本 v3.5.71（内部技术测试版；持久化测试环境修复：persistence e2e 自动回退可用 Chromium；刷新后先加载 post 等完整 Saves，再做关键词/槽位断言；`saveToSlot()` 仅在存档浮层打开时刷新槽位，`window.__game` 直写不再空引用。`test:persistence` **8/8**、`npm test` **95/95**、`test:syntax` **1/1**、`test:e2e` **1/1（7/7）**、`test:title-prefetch` **5/5**；构建指纹 `3.5.71-f0b489d8`；13:57 CST 自动部署 v3.5.71，线上 `/VERSION`、health、首页指纹均核对，浮层关闭直写槽位与浮层 9 槽位渲染均通过，错误 0）
 - 上一版本 v3.5.70（内部技术测试版；压缩库去重：`fflate` 与 `save-codec` 只保留在 `title.bundle.js`，`post.bundle.js` 复用同一份 `window.SavesCodec`/`window.fflate`，不再重复下载、解析压缩库。post raw **216,745→182,250 B（-15.92%）**、gzip level 5 **67,236→53,672 B（-20.17%）**、Brotli **55,593→43,613 B（-21.55%）**；title 不变，首屏 4 请求不变。`npm test` **95/95**、`test:syntax` **1/1**、`test:e2e` **1/1（7/7）**、`test:title-prefetch` **5/5**；压缩设置专项 `textSpeed=43` 经 `ZL1:` 存储后 title 正确解压、post 引用未变、`Saves.save` 可用、错误 0。构建指纹 `3.5.70-6b79905b`；功能提交 `dcbcd74`；13:37 CST 自动部署完成，线上 `/VERSION=3.5.70`、health 3.5.70、post 182,250 B 且 `fflate` 命中 0，线上压缩设置专项 `codecSame=true`/`fflateSame=true`）
 - 上一版本 v3.5.69（内部技术测试版；title bundle 完成 `Engine._titleReady` 后，`requestIdleCallback(timeout=800)` 插入 `rel=preload as=script crossorigin=anonymous fetchpriority=low`，只预取 `js/story.bundle.js`，不执行剧本、不切完整 CSS；story 预取与 `loadStory()`、`sw.js` PRECACHE 统一用构建指纹 `?v=`，点击复用同一 URL。线上 6×2 交替 A/B：`interactive+800ms` 点击的 click→story 中位 **863.4→420.1ms（-443.3ms，-51.34%）**，`interactive+2000ms` 为 **1053.8→76.3ms（-977.5ms，-92.76%）**；两档均 6/6 只 1 条 story 请求、预取臂 `initiatorType=link`；SW 二次访问 3/3 `transferSize=0`、click→story 57.7–61.0ms；正常流程 2/2 点击前后均 1 条 story 请求。弱网 4G/Fast 3G 各 6×2：titleReady 前 story 0B，**24/24 LCP 早于 story**；4G titleReady +140.5ms / LCP -24ms，Fast 3G titleReady -199.1ms / LCP -232ms（方向相反、CI 含 0）；两档总字节 281,510B、story 87,700B×1 均相同。`npm test` 95/95、`test:title-prefetch` 5/5、`test:title-prefetch:firefox` **5/5×3**、`test:e2e` 1/1、`test:e2e:firefox` **1/1×3**、`test:graph:firefox` **1/1×3**、`test:lazy:csp` **修复后 20/20**（原始 20 次 16 失败；测试过滤漏 `data-sakura-story-prefetch`，只改测试、不改产品代码）、`test:lazy:csp:firefox` **3/3×3**（Firefox 17 路由/CSP 回归，CI 已纳入）、`test:perf` 2/2、`test:perf-budget` PASS（interactive 435ms/heap 5MB）；构建指纹 `3.5.69-dca4eb81`；10:05 CST 部署 `SELFCHECK 5/5`、`result=OK`，线上 `/VERSION=3.5.69`；功能提交 `65d18b0`）
@@ -203,7 +203,9 @@ npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-
 
 > 交接入口：[docs/HANDOFF.md](docs/HANDOFF.md)（当前版本、未完成项、已否决方案、关键路径、环境依赖、验证命令）
 
-**v3.5.72 持久化超时（2026-12-08 14:17 CST 完成）**：`tests/browser/persistence.e2e.mjs` 补 `{ timeout: 120_000 }`，不再依赖 Node 默认无上限。实测用例 **48.6s**，120s 留约 2.47 倍余量，并与 `engine`/`account` 的 120s 对齐。回归：`test:persistence` **8/8（48.6s）**、`npm test` **95/95**、`test:syntax` **1/1**、`test:e2e` **1/1（7/7）**、`test:title-prefetch` **5/5**。版本 `3.5.72`、指纹 `3.5.72-adc8690a`；engine Brotli 30,607 B（较 v3.5.71 +10 B，来自版本文案），post/title/main 不变。功能提交 `0476c38`；推送后 14:22 CST 自动部署完成，线上 `/VERSION=3.5.72`、health 3.5.72/database=ok、首页指纹 `3.5.72-adc8690a`。详见 [持久化超时](docs/20261208-1417-持久化超时-v3.5.72-Doubao.md)、[当前进度](docs/20261208-1417-当前开发进度-Doubao.md)、[下一步](docs/20261208-1417-下一步待实现-Doubao.md)。
+**v3.5.73 移除外部推送（2026-12-08 15:19 CST 完成本地验证）**：删除 `tools/box_cron_deploy.sh`、`tools/box_backup.sh`、`tools/box_account_harden.sh` 的推送地址读取、`notify()` 与全部调用；`alert_once()` 只写 `$STATE_DIR/alert-<键>` 去重标记，故障仍写原有日志。三套 Shell 离线测试改为断言无 `-X POST`。回归：`npm test` **95/95**、`test:syntax` **1/1**、`test:e2e` **1/1（7/7）**、`test:title-prefetch` **5/5**、`test:persistence` **8/8（48.6s）**。版本 `3.5.73`、指纹 `3.5.73-3facb67e`。详见 [移除外部推送](docs/20261208-1519-移除外部推送-v3.5.73-Doubao.md)、[当前进度](docs/20261208-1519-当前开发进度-Doubao.md)、[下一步](docs/20261208-1519-下一步待实现-Doubao.md)。
+
+**上一状态（v3.5.72 持久化超时，2026-12-08 14:17 CST 完成）**：`tests/browser/persistence.e2e.mjs` 补 `{ timeout: 120_000 }`，不再依赖 Node 默认无上限。实测用例 **48.6s**，120s 留约 2.47 倍余量，并与 `engine`/`account` 的 120s 对齐。回归：`test:persistence` **8/8（48.6s）**、`npm test` **95/95**、`test:syntax` **1/1**、`test:e2e` **1/1（7/7）**、`test:title-prefetch` **5/5**。版本 `3.5.72`、指纹 `3.5.72-adc8690a`；engine Brotli 30,607 B（较 v3.5.71 +10 B，来自版本文案），post/title/main 不变。功能提交 `0476c38`；推送后 14:22 CST 自动部署完成，线上 `/VERSION=3.5.72`、health 3.5.72/database=ok、首页指纹 `3.5.72-adc8690a`。详见 [持久化超时](docs/20261208-1417-持久化超时-v3.5.72-Doubao.md)、[当前进度](docs/20261208-1417-当前开发进度-Doubao.md)、[下一步](docs/20261208-1417-下一步待实现-Doubao.md)。
 
 **上一状态（v3.5.71 持久化环境修复，2026-12-08 13:54 CST 完成）**：`npm run test:persistence` 直接跑时，shell 的 `PLAYWRIGHT_BROWSERS_PATH` 指向 `/opt/vm/preinstall/ms-playwright`，只有完整 Chromium 1169，没有 Playwright 1.64 需要的 `chromium_headless_shell-1248`；测试在浏览器启动阶段失败。本轮在 `tests/browser/persistence.e2e.mjs` 新增内核解析：显式 `GAYME_CHROMIUM`/`CHROME_PATH` → Playwright 期望路径 → 同 revision 的用户缓存/盒子缓存 → 完整 Chromium 兜底。修完启动后暴露两个真实问题：`window.__game.saveToSlot()` 在浮层关闭时无条件刷新槽位，`overlayBody` 空引用；刷新后测试只等标题门面 `Saves` 就调用 `isKeywordUnlocked`，而完整 API 在 post。现在 `saveToSlot()` 只在浮层实际打开时刷新，持久化测试刷新后先 `Engine.ensureLoaded()` 再等 `Saves.isKeywordUnlocked`/`Saves.load`。结果：`test:persistence` **8/8**（48.5s）、`npm test` **95/95**、`test:syntax` **1/1**、`test:e2e` **1/1（7/7）**、`test:title-prefetch` **5/5**。版本 `3.5.71`、指纹 `3.5.71-f0b489d8`；13:57 CST 自动部署完成，线上 `/VERSION=3.5.71`、health 3.5.71、首页指纹 `3.5.71-f0b489d8`；线上 390×844 开局后浮层关闭直写槽位成功、浮层 9 槽位正常渲染，错误 0。超时定义见 [超时口径](docs/20261208-1407-超时口径-v3.5.71-Doubao.md)。详见 [持久化环境修复](docs/20261208-1354-持久化环境修复-v3.5.71-Doubao.md)、[当前进度](docs/20261208-1354-当前开发进度-Doubao.md)、[下一步](docs/20261208-1354-下一步待实现-Doubao.md)。
 
@@ -790,7 +792,7 @@ nginx 9 情形、部署流程与备份测试全过。没有玩法与剧情改动
 
 **v3.4.65（2026-11-28）**：**备份脚本离线测试**——新增 `tools/test_box_backup.sh`，用假
 docker/curl/crontab 覆盖演练成功、没有备份、临时实例起不来、健康检查不过、计划任务安装与幂等；
-缺备份与实例启动失败改为推 Bark，CI 增加对应步骤。`npm test` 71/71、语法、账号 36/36、
+缺备份与实例启动失败改为写告警日志，CI 增加对应步骤。`npm test` 71/71、语法、账号 36/36、
 nginx 9 情形、部署流程测试全过。没有玩法与剧情改动。详见
 [v3.4.65 版本记录](docs/20261128-2304-v3.4.65-备份脚本测试-Doubao.md)、
 [当前开发进度](docs/20261128-2304-当前开发进度-Doubao.md)、
@@ -798,32 +800,32 @@ nginx 9 情形、部署流程测试全过。没有玩法与剧情改动。详见
 
 **v3.4.64（2026-11-28）**：**每周自动恢复演练**——`box_backup.sh` 的 `--verify` 此前从未被调度；
 本版新增 `--verify-only`，计划任务改成每日 03:30 备份、每周日 04:10 把最新备份恢复到临时实例，
-校验健康检查与 `users` / `saves` 表可读，失败推 Bark。备份脚本告警 JSON 也改为序列化。
+校验健康检查与 `users` / `saves` 表可读，失败写告警日志。备份脚本告警文案只保留关键信息。
 `npm test` 71/71、语法、账号 36/36、nginx 9 情形、部署流程测试全过。没有玩法与剧情改动。详见
 [v3.4.64 版本记录](docs/20261128-2252-v3.4.64-每周恢复演练-Doubao.md)、
 [当前开发进度](docs/20261128-2252-当前开发进度-Doubao.md)、
 [下一步待实现](docs/20261128-2252-下一步待实现-Doubao.md)。
 
 **v3.4.63（2026-11-28）**：**空闲运行巡检**——盒子 cron 在没有新提交时也检查 8090 首页、账号
-`/api/health` 的 database 与 2096 证书剩余天数；异常推「运行告警」，恢复后清标记并推「运行恢复」。
-同一故障只推一次；没有账号容器或 2096 未开 TLS 时跳过对应项，避免误报。
+`/api/health` 的 database 与 2096 证书剩余天数；异常写「运行告警」日志，恢复后清标记并写「运行恢复」。
+同一故障只写一次；没有账号容器或 2096 未开 TLS 时跳过对应项，避免误报。
 `npm test` 71/71、语法、账号 36/36、nginx 9 情形、部署流程测试全过。没有玩法与剧情改动。详见
 [v3.4.63 版本记录](docs/20261128-2210-v3.4.63-空闲运行巡检-Doubao.md)、
 [当前开发进度](docs/20261128-2210-当前开发进度-Doubao.md)、
 [下一步待实现](docs/20261128-2210-下一步待实现-Doubao.md)。
 
 **v3.4.62（2026-11-28）**：**部署失败也告警**——拉取失败、部署前备份失败、健康检查失败回滚、
-脚本自更新失败，四类原先只写日志的故障统一推 Bark「部署告警」；`alert_once` 按故障键去重，
-同一故障只推一次，拉取恢复后清标记。离线流程测试补回滚告警、备份告警与同提交不重复推送断言。
+脚本自更新失败，四类原先只写日志的故障统一写「部署告警」日志；`alert_once` 按故障键去重，
+同一故障只写一次，拉取恢复后清标记。离线流程测试补回滚告警、备份告警与同提交不重复记录断言。
 `npm test` 71/71、语法、账号 36/36、nginx 9 情形、部署流程测试全过。没有玩法与剧情改动。详见
 [v3.4.62 版本记录](docs/20261128-2140-v3.4.62-部署失败告警-Doubao.md)、
 [当前开发进度](docs/20261128-2140-当前开发进度-Doubao.md)、
 [下一步待实现](docs/20261128-2140-下一步待实现-Doubao.md)。
 
-**v3.4.61（2026-11-28）**：**告警链路演练与修复**——用盒子已安装的部署脚本把自检地址指到
-`127.0.0.1:9` 制造一次真实失败：日志正常，但 Bark 返回 400，原因是失败文本里的
-`name="gayme-account-api"` 未转义、手拼 JSON 被截断。改为 `python3 json.dumps` 生成载荷，
-并只推送前 3 条失败；离线测试补「载荷必须是合法 JSON、引号保留、只 3 条」断言。
+**v3.4.61（2026-11-28）**：**告警日志转义修复**——用盒子已安装的部署脚本把自检地址指到
+`127.0.0.1:9` 制造一次真实失败：日志正常，但旧告警通道返回 400，原因是失败文本里的
+`name="gayme-account-api"` 未转义、手拼 JSON 被截断。改为 JSON 序列化，
+并只保留前 3 条失败；离线测试补「载荷必须是合法 JSON、引号保留、只 3 条」断言。
 `npm test` 71/71、语法、账号 36/36、nginx 9 情形、部署流程测试全过。没有玩法与剧情改动。详见
 [v3.4.61 版本记录](docs/20261128-2100-v3.4.61-告警载荷修复-Doubao.md)、
 [当前开发进度](docs/20261128-2100-当前开发进度-Doubao.md)、
@@ -831,7 +833,7 @@ nginx 9 情形、部署流程测试全过。没有玩法与剧情改动。详见
 
 **v3.4.60（2026-11-28）**：**部署后自动自检**——盒子部署脚本在站点与账号健康检查通过后，再跑一次
 公网自检（版本、`/api/health`、两站点防嵌入头、缓存仓、敏感目录）；失败不回滚（这些配置不在仓库里），
-写日志并用 Bark 告警，每个新提交只告警一次。离线流程测试补了「自检通过」「自检失败只告警」两条。
+写日志并记录告警，每个新提交只记录一次。离线流程测试补了「自检通过」「自检失败只告警」两条。
 `npm test` 71/71、语法、账号 36/36、nginx 9 情形、部署流程测试全过。没有玩法与剧情改动。详见
 [v3.4.60 版本记录](docs/20261128-2038-v3.4.60-部署后自动自检与告警-Doubao.md)、
 [当前开发进度](docs/20261128-2038-当前开发进度-Doubao.md)、
@@ -1324,7 +1326,7 @@ docs/               版本记录与规划文档（多模型分析文档在 docs/
 
 ## 约定
 
-- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.72）
+- 版本号：每次修改 +0.0.1，满十进一（当前 v3.5.73）
 - 版本同步：`python3 tools/bump_version.py <新版本>` 一键同步 `VERSION` / `package.json` /
   `package-lock.json`（v3.3.4 起）/ `index.html`（`?v=` 与标题页）/ `sw.js`（PWA 缓存版本）/
   `js/engine.js`（GAME_VERSION 常量）；

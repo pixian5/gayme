@@ -61,7 +61,7 @@ URL 用 `/api/health` 而不是 `/VERSION`：前者响应头是 `cache-control: 
 - 免费版：50 monitors、5 分钟检查、5 个集成、基础状态页；不需要信用卡。
 - 5 分钟是平台检查间隔，不是精确到秒的 cron；实际触发仍有抖动。
 - 409 是 InstaBox `machine_cooldown`，UptimeRobot 只能在到期后叫醒，不能阻止冷却。
-- 邮件到达依赖 UptimeRobot 账户邮箱和邮件服务；关键业务建议再加一个独立通道（如 Bark/Telegram），不要把单一邮件当唯一告警。
+- 邮件到达依赖 UptimeRobot 账户邮箱和邮件服务；关键业务建议再加一个独立通道（如 Telegram），不要把单一邮件当唯一告警。
 
 ## 参考
 

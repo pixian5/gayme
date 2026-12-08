@@ -1,25 +1,30 @@
 # 交接文档（HANDOFF）
 
-> 更新时间：2026-12-08 15:08 CST
+> 更新时间：2026-12-08 15:19 CST
 > 仓库：`/home/user/gayme-v3470`（Linux 云主机 `vm`）
 > 分支：`main`
-> 当前版本：`3.5.72`
-> 构建指纹：`3.5.72-adc8690a`
+> 当前版本：`3.5.73`
+> 构建指纹：`3.5.73-3facb67e`
 
 ## 1. 当前状态
 
-- 当前工作区干净，`main` 与双远端一致。
-- v3.5.72 收尾提交：`e4e8172`（文档：补 v3.5.72 上线核对）；本文件提交后以 `git log -1` 为准。
-- 功能提交：`0476c38`（测试：补齐持久化 e2e 120s 超时）。
+- v3.5.73 已完成本地验证，待提交、推送与自动部署；提交号以 `git log -1` 为准。
+- 本轮改动：移除部署、备份、账号加固脚本的外部推送能力；`alert_once()` 只写故障去重标记；三套 Shell 测试改为断言无外部 POST。
+- 功能脚本：`tools/box_cron_deploy.sh`、`tools/box_backup.sh`、`tools/box_account_harden.sh`。
+- 上一版本 v3.5.72 功能提交：`0476c38`（测试：补齐持久化 e2e 120s 超时）。
 - 线上：`https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/`
-- 线上核对：`/VERSION=3.5.72`；`/api/health` 为 `ok=true/version=3.5.72/database=ok`；首页 `main/title` 均为 `?v=3.5.72-adc8690a`。
-- 发版自检：**20/20 通过**，INP 4× 最大 **64ms**（门限 180ms），首样本 P95 **74.8ms**（硬门 180ms）；已知告警 1 项：`assetBase` 为空，跳过 CDN chunk 硬校验。
-
-本轮实际改动只有 `tests/browser/persistence.e2e.mjs` 的 120s 显式用例超时，以及版本号、引擎版本文案和构建产物；没有改变存档、账号、上传或玩法行为。
+- 线上核对：待 v3.5.73 部署后回填 `/VERSION`、health、首页指纹。
+- 发版自检：待部署后重跑。
 
 ## 2. 未完成项
 
 按优先级排列；都不是当前上线阻塞项。
+
+### P0 上线后确认推送完全停止
+
+- 等 InstaBox cron 自动部署到 `3.5.73`，确认盒子安装副本 `/root/sakura-deploy.sh` 已自更新。
+- 检查 `/var/log/sakura-deploy.log` 只有日志，不再出现推送请求。
+- `/root/.sakura-bark` 是否删除待定；代码已不读取，删除前确认没有其他脚本或人工流程依赖。
 
 ### P1 共享测试超时常量
 
@@ -48,6 +53,7 @@
 
 | 方案 | 结论 | 原因 / 依据 |
 |---|---|---|
+| 继续保留外部推送作为默认告警 | 已移除 | 用户明确要求移除外部推送；运行期不再读取推送地址、不再发起告警请求，故障只写日志。 |
 | 把 `fflate` / `save-codec` 重新打进 `post.bundle.js`，换取 post 独立加载 | 否决 | v3.5.70 已实测 post raw 216,745→182,250 B、gzip5 67,236→53,672 B；重复打包会重新引入下载与解析。未来若出现独立 post 入口，应补共享 codec loader，不能重复打包。 |
 | 把持久化的关键词/槽位断言退回标题 `Saves` 门面 | 否决 | 标题只有 `saves-title.js` 轻量门面，没有 `isKeywordUnlocked` / `load`；v3.5.71 已因此报 `is not a function`。 |
 | 只给测试加 120s，不修等待对象或空引用 | 否决 | 120s 只是最后一道闸。v3.5.71 的真实问题是刷新后等错 `Saves`、`saveToSlot()` 在浮层关闭时刷新空 `overlayBody`；加 timeout 会把错误拖成更慢的失败。 |
@@ -93,13 +99,16 @@
 | `js/saves-title.js` | 标题页轻量 `Saves` 门面 |
 | `tests/browser/persistence.e2e.mjs` | 持久化 8 项回归，120s 用例上限 |
 | `tests/browser/cloud-timeout.e2e.mjs` | 1.2s 短超时注入、响应丢失/未达服务端 |
-| `tools/box_cron_deploy.sh` | 盒子自动部署、超时、回滚、selfcheck |
+| `tools/box_cron_deploy.sh` | 盒子自动部署、超时、回滚、selfcheck；告警只写日志 |
+| `tools/box_backup.sh` | 每日备份、恢复演练、磁盘检查；告警只写日志 |
+| `tools/box_account_harden.sh` | 账号容器降权、备份前置、失败回滚；告警只写日志 |
 | `tools/bump_version.py` | 版本同步 |
 | `tools/build_bundles.py` | bundle 构建、manifest、SRI |
 | `tools/asset_fingerprint.py` | 内容指纹 |
 | `tools/verify_release.sh` | 线上发版自检（首样本门需要本地 8098） |
 | `docs/20261208-1407-超时口径-v3.5.71-Doubao.md` | 超时预算总表 |
-| `docs/20261208-1417-持久化超时-v3.5.72-Doubao.md` | 本轮 120s 改动与结果 |
+| `docs/20261208-1417-持久化超时-v3.5.72-Doubao.md` | 上一轮 120s 改动与结果 |
+| `docs/20261208-1519-移除外部推送-v3.5.73-Doubao.md` | 本轮外部推送移除与验证 |
 
 ## 5. 环境依赖
 
@@ -131,9 +140,12 @@ npm run test:syntax
 npm run test:e2e
 npm run test:title-prefetch
 npm run test:persistence
+bash tools/test_box_cron_deploy.sh
+bash tools/test_box_backup.sh
+bash tools/test_box_account_harden.sh
 ```
 
-当前基线：`95/95`、`1/1`、`1/1（内部 7/7）`、`5/5`、`8/8`（约 48.6s）。
+当前基线：`95/95`、`1/1`、`1/1（内部 7/7）`、`5/5`、`8/8`（约 48.6s）；三套 Shell 离线测试全部通过。
 
 ### 6.2 发版自检
 
@@ -146,7 +158,7 @@ bash tools/verify_release.sh
 kill "$HTTP_PID"
 ```
 
-当前结果：20/20 通过；INP 4× 最大 64ms；首样本 P95 74.8ms；已知告警为 `assetBase` 为空。
+当前结果：待 v3.5.73 部署后重跑；v3.5.72 基线为 20/20 通过、INP 4× 最大 64ms、首样本 P95 74.8ms，已知告警为 `assetBase` 为空。
 
 只做线上核心检查、不跑性能门时可用：
 
@@ -178,16 +190,24 @@ git push github-ssh main
 ### 6.5 构建/升版
 
 ```bash
-python3 tools/bump_version.py 3.5.73   # 只在需要升版时执行
+python3 tools/bump_version.py 3.5.74   # 只在需要升版时执行
 python3 tools/build_bundles.py         # 改过 bundle 源或需要重建时
 python3 tools/asset_fingerprint.py     # 最后重算指纹
 ```
+
+### 6.6 外部推送核对
+
+```bash
+grep -RIn -- "-X POST\|BARK_FILE\|sakura-bark" tools js server tests
+```
+
+预期：运行代码无命中；仅测试脚本的“不发送外部通知”断言会包含 `-X POST` 字样。
 
 ## 7. 接手注意事项
 
 - `docs/`、`tests/`、`tools/`、`经验/`、`server/` 不会进入公开站点根，线上 404 是预期。
 - `test:persistence` 的 120s 是用例上限，不是性能目标；正常基线约 48.6s。
 - 标题页 `Saves` 不是完整 `Saves`；刷新后断言 `isKeywordUnlocked`/`load` 前必须等 post。
-- 部署异常先看盒内 `/var/log/sakura-deploy.log` 与 `logs/deploy-history.tsv`；`TIMEOUT`、`FAIL`、`SKIP` 语义不同。
+- 部署异常先看盒内 `/var/log/sakura-deploy.log` 与 `logs/deploy-history.tsv`；`TIMEOUT`、`FAIL`、`SKIP` 语义不同。故障只写日志，不再有外部推送。
 - 版本和指纹必须同时核对：`VERSION`、`/api/health`、首页 `?v=`、`sw.js` 缓存仓。
-- 本轮完整验证证据：`qa-results/first-sample-3.5.72-cpu4.json`、`qa-results/inp-3.5.72-cpu4.json`。
+- 本轮完整验证证据：`qa-results/first-sample-3.5.72-cpu4.json`、`qa-results/inp-3.5.72-cpu4.json`；v3.5.73 未改前端行为，沿用上一轮性能证据。

@@ -75,13 +75,6 @@ case "$*" in
     [ -f "$FAKE/health_bad" ] && exit 22
     echo '{"ok":true,"service":"gayme-account","version":"3.4.71","database":"ok"}'
     ;;
-  *"-X POST"*)
-    prev=""
-    for arg in "$@"; do
-      [ "$prev" = "-d" ] && printf '%s' "$arg" > "$FAKE/bark_payload"
-      prev="$arg"
-    done
-    ;;
 esac
 exit 0
 SH
@@ -119,7 +112,6 @@ export SAKURA_ACCOUNT_APP="$W/app"
 export SAKURA_ACCOUNT_HEALTH_URL="http://health.test/api/health"
 export SAKURA_ACCOUNT_BACKUP_SCRIPT="$W/bin/box_backup.sh"
 export SAKURA_HARDEN_LOG="$W/harden.log"
-export SAKURA_BARK_FILE="$W/bark"
 export SAKURA_ACCOUNT_TEST_ALLOW_NONROOT=1
 
 reset_case() {

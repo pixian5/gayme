@@ -22,8 +22,6 @@ check() { if [ "$2" = "$3" ]; then echo "  通过: $1"; else echo "  失败: $1�
 has() { if grep -q -- "$2" "$3" 2>/dev/null; then echo "  通过: $1"; else echo "  失败: $1（$3 里找不到：$2）"; fail=1; fi; }
 hasnot() { if grep -q -- "$2" "$3" 2>/dev/null; then echo "  失败: $1（$3 里不应出现：$2）"; fail=1; else echo "  通过: $1"; fi; }
 yesno() { if eval "$1"; then echo 有; else echo 无; fi; }
-# 读取最近一次 Bark 载荷里的字段（title / body），用于断言告警内容
-bark_field() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))[sys.argv[2]])' "$FAKE/bark_payload" "$1" 2>/dev/null; }
 # 日志哈希忽略 v3.4.72 的每轮心跳统计行：空闲巡检没有业务日志，但会记录本轮心跳次数。
 log_hash() { grep -v '本轮心跳写入\|DEPLOY SUMMARY\|ALERT: 连续失败' "$LOG" 2>/dev/null | { if command -v md5 >/dev/null 2>&1; then md5 -q; else md5sum | cut -d' ' -f1; fi; }; }
 
@@ -124,15 +122,6 @@ case "$*" in
       if [ -n "$out" ]; then printf '%s' "$body" > "$out"; else printf '%s' "$body"; fi
       [ -n "$write" ] && printf '200'
     fi ;;
-  *"-X POST"*)
-    echo "bark $*" >> "$FAKE/calls"
-    # 记下 -d 的载荷，后面断言它是合法 JSON
-    prev=""
-    for arg in "$@"; do
-      [ "$prev" = "-d" ] && printf '%s' "$arg" > "$FAKE/bark_payload"
-      prev="$arg"
-    done
-    ;;
   *"127.0.0.1:8090/api/health"*)
     [ -f "$FAKE/slow_health" ] && sleep 2
     [ -f "$FAKE/api_ok" ] && echo '{"status":"ok","database":"ok"}' || exit 22 ;;
@@ -182,14 +171,12 @@ SH
 chmod +x "$W/bin/docker" "$W/bin/curl" "$W/bin/git" "$W/bin/rsync" "$W/bin/flock"
 export PATH="$W/bin:$PATH"
 touch "$FAKE/container" "$FAKE/api_ok" "$FAKE/web_ok"
-# v3.4.60：发版自检的站点地址与 Bark 文件都可改写，离线测试不碰公网、不真推送
+# v3.4.60：发版自检的站点地址可改写，离线测试不碰公网
 export SAKURA_PUBLIC_URL="http://site.test"
-export SAKURA_BARK_FILE="$W/bark"
 export PROBE_HISTORY_FILE="$W/logdir/probe-history.tsv"
 export SELFCHECK_HISTORY_FILE="$W/logdir/selfcheck-history.tsv"
 export DEPLOY_HISTORY_FILE="$W/logdir/deploy-history.tsv"
 export DEPLOY_FAIL_DIR="$W/logdir/deploy-fails"
-echo "http://bark.test/push" > "$SAKURA_BARK_FILE"
 
 # ---------- 模拟仓库：origin.git 扮演 GitCode；work 是开发者目录；repo 是盒子上的部署克隆 ----------
 git init -q --bare "$W/origin.git"
@@ -311,7 +298,7 @@ if [ "${COOLDOWN_ONLY:-}" = "1" ]; then
   check "409：站点版本未变" "$(webver)" "3.4.54"
   check "409：部署克隆 HEAD 未动" "$($R rev-parse HEAD)" "$C1"
   hasnot "409：没有做部署前备份" "^backup " "$FAKE/calls"
-  check "409：没有 Bark 告警" "$(grep -c '^bark ' "$FAKE/calls")" "0"
+  check "409：不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
   rm -f "$FAKE/cooldown_409"
 
   : > "$FAKE/calls"; : > "$LOG"
@@ -501,7 +488,7 @@ has "selfcheck 历史记录" "3.4.55	3.4.55	OK" "$SELFCHECK_HISTORY_FILE"
 check "selfcheck 历史最近 10 条读取" \
   "$(SELFCHECK_HISTORY_FILE="$SELFCHECK_HISTORY_FILE" bash "$W/repo/tools/box_cron_deploy.sh" --selfcheck-history | head -n1)" \
   "SELFCHECK_HISTORY samples=1 ok=1 fail=0"
-check "自检通过不发 Bark 告警" "$(yesno 'grep -q bark "$FAKE/calls"')" "无"
+check "自检通过不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
 check "失败记录已清除" "$(yesno '[ -f "$W/state/failed.sha" ]')" "无"
 check "站点根文件清单（不出现 tools / server / tests）" "$(ls "$W/web" | tr '\n' ' ')" "VERSION index.html js "
 check "账号服务目录清单（不出现站点文件）" "$(ls "$W/app" | tr '\n' ' ')" "VERSION server "
@@ -530,8 +517,8 @@ has "回滚后开关仍是打开的" "$FLAG_ON" "$W/web/index.html"
 check "失败现场文件数" "$(ls -1 "$DEPLOY_FAIL_DIR"/deploy-fail-*.log 2>/dev/null | wc -l | tr -d ' ')" "1"
 check "失败现场不超过 40 行" "$([ "$(wc -l < "$(ls -1t "$DEPLOY_FAIL_DIR"/deploy-fail-*.log | head -1)" | tr -d ' ')" -le 40 ] && echo yes)" "yes"
 has "失败现场含回滚原因" "健康检查失败" "$(ls -1t "$DEPLOY_FAIL_DIR"/deploy-fail-*.log | head -1)"
-check "Bark 标题：部署告警" "$(bark_field title)" "樱时信笺·部署告警"
-check "Bark 正文：回滚原因" "$(bark_field body)" "v3.4.56（${C3:0:7}）健康检查失败：账号服务未就绪；已回滚到 ${C2:0:7}，该提交不再自动重试"
+check "回滚告警标记已写" "$(yesno '[ -f "$W/state/alert-rollback-${C3:0:7}" ]')" "有"
+check "回滚不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
 echo "  —— 再跑一次：失败提交不再重试"
 : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
@@ -588,22 +575,19 @@ run; check "退出码" "$(cat "$W/exit")" "1"
 check "站点版本未变" "$(webver)" "3.4.58"
 has "日志：不部署" "部署前数据库备份失败，本次不部署（下次重试）" "$LOG"
 hasnot "没有同步站点" "rsync" "$LOG"
-check "Bark 标题：部署告警" "$(bark_field title)" "樱时信笺·部署告警"
-check "Bark 正文：备份失败" "$(bark_field body)" "提交 ${C6:0:7} 部署前数据库备份失败，本次未部署；修好后下次运行会重试"
-check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+check "备份失败告警标记已写" "$(yesno '[ -f "$W/state/alert-backup-${C6:0:7}" ]')" "有"
+check "备份失败不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
 check "部署克隆回到部署前的提交" "$($R rev-parse HEAD)" "$C5"
-echo "  —— 备份仍失败：同一个提交不重复推送"
+echo "  —— 备份仍失败：同一个提交不重复写告警标记"
 run; check "退出码" "$(cat "$W/exit")" "1"
-check "Bark 仍只推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+check "告警标记仍只有一份" "$(ls -1 "$W/state"/alert-backup-* 2>/dev/null | wc -l | tr -d ' ')" "1"
 rm -f "$FAKE/backup_fail"
 echo "  —— 重试成功，但公网自检失败：只告警，不回滚、不记失败提交"
 touch "$FAKE/verify_fail"
 run; check "退出码（自检失败不影响部署）" "$(cat "$W/exit")" "0"
 check "站点版本" "$(webver)" "3.4.59"
 has "日志：发版自检未通过（最多 3 条）" '发版自检未通过（失败: 假"引号"失败；失败: 第二条；失败: 第三条）' "$LOG"
-check "Bark 载荷是合法 JSON" "$(python3 -c 'import json,sys; json.load(open(sys.argv[1], encoding="utf-8")); print(0)' "$FAKE/bark_payload" 2>/dev/null || echo 1)" "0"
-check "Bark 载荷正文正确（引号保留、只 3 条）" "$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["body"])' "$FAKE/bark_payload" 2>/dev/null)" 'v3.4.59 发版自检未通过：失败: 假"引号"失败；失败: 第二条；失败: 第三条'
-has "Bark 收到告警" "bark -s --connect-timeout 5 --max-time 10 -X POST http://bark.test/push" "$FAKE/calls"
+check "自检失败不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
 check "失败提交记录没有被写" "$(yesno '[ -f "$W/state/failed.sha" ]')" "无"
 rm -f "$FAKE/verify_fail"
 
@@ -696,38 +680,35 @@ hasnot "手工改动已被仓库内容覆盖" "手工热修" "$W/web/js/a.js"
 has "日志：部署成功" "部署成功 ${C9:0:7}→${C11:0:7}" "$LOG"
 check "失败记录已清除" "$(yesno '[ -f "$W/state/failed.sha" ]')" "无"
 
-echo "情形 11：空闲运行巡检——站点挂掉告警一次，恢复后清标记并推恢复"
+echo "情形 11：空闲运行巡检——站点挂掉只写一次告警日志，恢复后清标记"
 rm -f "$FAKE/web_ok"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：运行巡检发现站点 500" "!! 运行巡检：站点 8090 无法访问（HTTP 500）" "$LOG"
-check "Bark 标题：运行告警" "$(bark_field title)" "樱时信笺·运行告警"
-check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
-echo "  —— 站点仍挂：同一种故障不重复推送"
+check "运行告警不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
+echo "  —— 站点仍挂：同一种故障不重复写日志"
 run; check "退出码" "$(cat "$W/exit")" "0"
-check "Bark 仍只推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
-echo "  —— 站点恢复：清标记，推一条运行恢复"
+check "该告警日志仍只有一条" "$(grep -c '!! 运行巡检：站点 8090 无法访问' "$LOG")" "1"
+echo "  —— 站点恢复：清标记并写恢复日志"
 touch "$FAKE/web_ok"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：运行巡检恢复" "运行巡检恢复正常" "$LOG"
-check "Bark 标题：运行恢复" "$(bark_field title)" "樱时信笺·运行恢复"
-check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+check "恢复不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
 check "运行告警标记已清除" "$(yesno '[ -f "$W/state/alert-status-web" ]')" "无"
 
-echo "情形 12：公网探针——版本不一致告警，恢复后推恢复"
+echo "情形 12：公网探针——版本不一致写告警日志，恢复后清标记"
 rm -f "$W/state/public-probe.last"; touch "$FAKE/public_bad"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：公网版本异常" "!! 运行巡检：公网版本异常" "$LOG"
-check "Bark 标题：运行告警" "$(bark_field title)" "樱时信笺·运行告警"
-check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+check "公网告警标记已写" "$(yesno '[ -f "$W/state/alert-status-public" ]')" "有"
+check "公网告警不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
 echo "  —— 30 分钟内不重复探测"
 run; check "退出码" "$(cat "$W/exit")" "0"
-check "Bark 仍只推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
-echo "  —— 公网恢复：清标记并推恢复"
+check "该告警日志仍只有一条" "$(grep -c '!! 运行巡检：公网版本异常' "$LOG")" "1"
+echo "  —— 公网恢复：清标记并写恢复日志"
 rm -f "$FAKE/public_bad" "$W/state/public-probe.last"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：运行巡检恢复" "运行巡检恢复正常" "$LOG"
-check "Bark 标题：运行恢复" "$(bark_field title)" "樱时信笺·运行恢复"
-check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+check "公网恢复不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
 check "公网告警标记已清除" "$(yesno '[ -f "$W/state/alert-status-public" ]')" "无"
 
 echo "情形 13：并发保护——上一轮部署未结束时，本轮直接跳过，不碰任何线上状态"
@@ -739,7 +720,7 @@ check "没有调用 docker / curl" "$(grep -cE '^(docker|curl) ' "$FAKE/calls")"
 check "没有做部署前备份" "$(grep -c '^backup ' "$FAKE/calls")" "0"
 rm -f "$FAKE/held"
 
-echo "情形 14：锁持有超过 10 分钟——指出阶段、只推一次部署告警，恢复后清标记"
+echo "情形 14：锁持有超过 10 分钟——指出阶段、只写一次部署告警，恢复后清标记"
 python3 -c 'import time; print(int(time.time()) - 700)' > "$W/state/deploy.lock.start"
 LOCK_START_14=$(cat "$W/state/deploy.lock.start")
 printf '%s %s sync rsync 站点文件\n' "$LOCK_START_14" "$((LOCK_START_14 + 50))" > "$W/state/deploy.phase"
@@ -748,13 +729,11 @@ printf '%s %s 0\n' "$LOCK_START_14" "$(date +%s)" > "$W/state/deploy.phase.beat"
 touch "$FAKE/held"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：锁超时告警含阶段与具体命令" "!! 部署锁已持有 11 分钟仍未释放，当前停在「同步站点与账号代码 › rsync 站点文件」约 10 分钟，疑似卡死" "$LOG"
-check "Bark 标题：部署告警" "$(bark_field title)" "樱时信笺·部署告警"
-has "Bark 正文：阶段与具体命令" "当前停在「同步站点与账号代码 › rsync 站点文件」约 10 分钟" "$FAKE/bark_payload"
-check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
 check "锁超时告警标记已写" "$(yesno '[ -f "$W/state/alert-lock" ]')" "有"
-echo "  —— 仍被占用：不重复推送"
+check "锁超时不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
+echo "  —— 仍被占用：不重复写日志"
 run; check "退出码" "$(cat "$W/exit")" "0"
-check "Bark 仍只推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+check "该告警日志仍只有一条" "$(grep -c '!! 部署锁已持有 11 分钟' "$LOG")" "1"
 echo "  —— 锁释放：下一轮拿锁后清标记"
 rm -f "$FAKE/held"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
@@ -765,11 +744,12 @@ rm -f "$W/state/alert-lock"
 python3 -c 'import time; print(int(time.time()) - 700)' > "$W/state/deploy.lock.start"
 printf '12345 %s sync rsync 站点文件\n' "$(( $(date +%s) - 650 ))" > "$W/state/deploy.phase"
 printf '12345 %s\n' "$(( $(date +%s) - 30 ))" > "$W/state/deploy.phase.beat"
-touch "$FAKE/held"; : > "$FAKE/calls"
+touch "$FAKE/held"; : > "$FAKE/calls"; : > "$LOG"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：无阶段也能告警（并说明没有本轮心跳）" "!! 部署锁已持有 11 分钟仍未释放，未读到本轮进度心跳，疑似卡死" "$LOG"
-hasnot "Bark 不采用残留阶段" "当前停在" "$FAKE/bark_payload"
+hasnot "日志不采用残留阶段" "当前停在" "$LOG"
 check "锁超时告警标记已写" "$(yesno '[ -f "$W/state/alert-lock" ]')" "有"
+check "残留阶段告警不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
 rm -f "$FAKE/held"
 
 echo "情形 16：慢备份——阶段标记细分到具体命令，心跳在备份进行中持续推进"
@@ -826,8 +806,7 @@ printf '%s %s 0\n' "$LOCK_START_17" "$(( $(date +%s) - 30 ))" > "$W/state/deploy
 touch "$FAKE/held"; : > "$FAKE/calls"
 run; check "退出码" "$(cat "$W/exit")" "0"
 has "日志：含阶段、命令与心跳停止" "!! 部署锁已持有 11 分钟仍未释放，当前停在「健康检查 › 等待账号 /api/health 就绪」约 10 分钟，进度心跳已停止 3[01] 秒，疑似卡死" "$LOG"
-has "Bark 正文：心跳停止" "进度心跳已停止 3[01] 秒" "$FAKE/bark_payload"
-check "Bark 推送 1 次" "$(grep -c '^bark ' "$FAKE/calls")" "1"
+check "心跳停止告警不发送外部通知" "$(yesno 'grep -q -- "-X POST" "$FAKE/calls"')" "无"
 rm -f "$FAKE/held"
 
 echo "情形 18：慢同步与慢账号健康检查——阶段能分别指出 rsync 与等待 /api/health，心跳持续"

@@ -25,7 +25,6 @@
 #   SAKURA_ACCOUNT_HEALTH_URL（默认 http://172.17.0.1:8096/api/health，容器端口发布在该网关地址）
 #   SAKURA_ACCOUNT_BACKUP_SCRIPT（默认与本脚本同目录的 box_backup.sh）
 #   SAKURA_HARDEN_LOG（默认 /var/log/sakura-account-harden.log）
-#   SAKURA_BARK_FILE（默认 /root/.sakura-bark；失败时推送）
 set -uo pipefail
 
 CONTAINER="${SAKURA_ACCOUNT_CONTAINER:-sakura-account}"
@@ -40,22 +39,10 @@ PORT="${SAKURA_ACCOUNT_PORT:-8096}"
 HEALTH_URL="${SAKURA_ACCOUNT_HEALTH_URL:-http://${HOST_IP}:${PORT}/api/health}"
 BACKUP_SCRIPT="${SAKURA_ACCOUNT_BACKUP_SCRIPT:-$(cd "$(dirname "$0")" && pwd)/box_backup.sh}"
 LOG="${SAKURA_HARDEN_LOG:-/var/log/sakura-account-harden.log}"
-BARK_FILE="${SAKURA_BARK_FILE:-/root/.sakura-bark}"
 MODE="${1:---check}"
 
 log() { echo "$(date '+%F %T') $*" >> "$LOG" 2>/dev/null || true; }
 say() { echo "$*"; log "$*"; }
-
-notify() {
-  [ -s "$BARK_FILE" ] || return 0
-  local url payload
-  url=$(head -n 1 "$BARK_FILE" | tr -d '[:space:]')
-  [ -n "$url" ] || return 0
-  payload=$(python3 -c 'import json,sys; print(json.dumps({"title":"樱时信笺·盒子","body":sys.argv[1]}, ensure_ascii=False))' "$1" 2>/dev/null) || return 0
-  [ -n "$payload" ] || return 0
-  curl -s --max-time 10 -X POST "$url" -H "Content-Type: application/json; charset=utf-8" \
-    -d "$payload" >/dev/null 2>&1 || true
-}
 
 usage() {
   cat <<'EOF'
@@ -146,7 +133,6 @@ run_backup() {
     return 0
   fi
   say "备份失败：已中止，未改容器与文件权限"
-  notify "账号容器降权：备份失败，未执行"
   return 1
 }
 
@@ -223,7 +209,6 @@ rollback() {
   else
     say "!! 找不到旧容器 ${CONTAINER_OLD}，无法自动回滚，请人工检查"
   fi
-  notify "账号容器降权失败：${reason}；已尝试回滚"
 }
 
 apply() {

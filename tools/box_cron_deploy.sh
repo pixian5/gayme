@@ -18,10 +18,10 @@
 #       → 失败时抓本次日志尾部 40 行到 logs/deploy-fail-<分钟>.log（最多保留 20 份）
 #       → --deploy-history [N] 查看最近 N 条（默认 10）、DEPLOY STATS 与 LASTFAIL
 #       → 连续 3 次失败时 ALERT 后紧跟同一 LASTFAIL 行
-#       → 失败则整体回滚并记住该提交（不再反复重试）；拉取/备份/回滚/自更新失败都会推送 Bark
-#          （同一故障只推一次，见 alert_once）
+#       → 失败则整体回滚并记住该提交（不再反复重试）；拉取/备份/回滚/自更新失败都会写日志
+#          （同一故障只记一次，见 alert_once）
 #       → 刷新备份计划任务 → 部署脚本自更新（仓库里的版本与本文件不同时，下次运行起用新版）
-# 运行巡检：没有新提交时检查首页、账号健康与 2096 证书，状态变化才推 Bark（v3.4.63）
+# 运行巡检：没有新提交时检查首页、账号健康与 2096 证书，状态变化才写日志（v3.4.63）
 # 自愈（有没有新提交都会做，按这个顺序）：
 #       ① 站点版本与已部署提交对不上（换盒子、站点目录被重建）→ 重新同步（同步时顺带打开账号开关）
 #       ② 上一次同步被确认不完整（/var/lib/sakura-deploy/incomplete 还在）→ 重新同步并核对
@@ -29,7 +29,7 @@
 #       修不好的（磁盘满、文件缺失）一律留下 incomplete 标记：之后每次运行静默重试，补齐后才写一行日志
 # v3.4.67 起加并发锁：一次部署可能超过 cron 的 3 分钟间隔，后一次运行直接跳过，避免两个实例同时同步/重启/写失败记录。
 # v3.5.35 起部署前探测公网 409/machine_cooldown：只记 COOLDOWN until 并跳过，不告警、不回滚；冷却结束下一轮自动恢复。
-# v3.4.68 起锁持有超过 10 分钟会在「拿不到锁」的那一轮推一次告警，避免部署卡死后只留一行日志没人发现。
+# v3.4.68 起锁持有超过 10 分钟会在「拿不到锁」的那一轮记一次告警，避免部署卡死后只留一行日志没人发现。
 # v3.4.72 起心跳文件增加第三列「本轮心跳写入次数」，部署退出时写一行统计日志；
 #             只增列不改变前两列的含义，旧读者仍按第一、二列判断。
 # 离线流程测试：bash tools/test_box_cron_deploy.sh（不碰任何线上文件）
@@ -80,7 +80,6 @@ SSH_ALIVE_INTERVAL="${SAKURA_SSH_ALIVE_INTERVAL:-5}"
 SSH_ALIVE_COUNT="${SAKURA_SSH_ALIVE_COUNT:-2}"
 # Git 走 SSH 时也受超时约束；GitCode 走 HTTPS 时该变量不参与，由 git 自身超时兜底。
 export GIT_SSH_COMMAND="${GIT_SSH_COMMAND:-ssh -o ConnectTimeout=$SSH_CONNECT_TIMEOUT -o ServerAliveInterval=$SSH_ALIVE_INTERVAL -o ServerAliveCountMax=$SSH_ALIVE_COUNT -o BatchMode=yes}"
-BARK_FILE="${SAKURA_BARK_FILE:-/root/.sakura-bark}"   # 一行推送地址（Bark）；没有就只写日志
 # 站点根只放运行文件：server/ 源码、开发资料、构建产物、仓库配置一律不进公开目录。
 # 配合 --delete-excluded：线上站点根里已有的这些文件会在下次部署时被清掉。
 # v3.4.55 实测补充：此前 dist/（itch 上架截图）与 scripts/check-meta.mjs 虽无敏感内容，但公网可直接下载
@@ -739,8 +738,7 @@ h1{margin:0;font-size:clamp(2rem,8vw,3.25rem);font-weight:600;line-height:1.28;l
 EOF
   if chmod 644 "$tmp" 2>/dev/null && mv -f "$tmp" "$page" 2>/dev/null; then
     log "EMERGENCY FALLBACK | reason=${reason} | ${EMERGENCY_URL}"
-    alert_once "emergency-${CUR:0:7}" "樱时信笺·部署告警" \
-      "v${VER:-?}（${CUR:0:7}）自动回滚失败，已切到静态兜底页：${EMERGENCY_URL}" || true
+    alert_once "emergency-${CUR:0:7}" || true
     return 0
   fi
   rm -f "$tmp" 2>/dev/null || true
@@ -969,32 +967,15 @@ health_check() {
   echo "ok"
 }
 
-# 告警：与备份脚本共用 /root/.sakura-bark；推送失败不影响部署。
-# $1 标题，$2 正文
-notify() {
-  [ -s "$BARK_FILE" ] || return 0
-  local url payload
-  url=$(head -n 1 "$BARK_FILE" | tr -d '[:space:]')
-  [ -n "$url" ] || return 0
-  # 用 python 生成 JSON：失败原因里常带英文双引号（例如 name="gayme-account-api"），
-  # 手工拼 JSON 会变成非法载荷（2026-11-28 演练实测 Bark 返回 400）。
-  payload=$(python3 -c 'import json,sys; print(json.dumps({"title":sys.argv[1],"body":sys.argv[2]}, ensure_ascii=False))' "$1" "$2" 2>/dev/null) || return 0
-  [ -n "$payload" ] || return 0
-  curl -s --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 10 -X POST "$url" -H "Content-Type: application/json; charset=utf-8" \
-    -d "$payload" >/dev/null 2>&1 || true
-}
-
-# 同一种故障只推一次：$1 去重键（只用字母数字与短横线），$2 标题，$3 正文。
+# 同一种故障只记一次日志标记：$1 去重键（只用字母数字与短横线）。
 # 失败提交本身只会部署一次（失败后写 failed.sha 等新提交），这里主要防「拉取失败 / 备份失败」
-# 每 3 分钟重试时反复推送。
+# 每 3 分钟重试时反复写同一行日志。
 alert_once() {
-  [ -s "$BARK_FILE" ] || return 0
   local key="$1" stamp
   stamp="$STATE_DIR/alert-$key"
   [ -f "$stamp" ] && return 1
   mkdir -p "$STATE_DIR" 2>/dev/null
   date '+%F %T' > "$stamp" 2>/dev/null || true
-  notify "$2" "$3"
   return 0
 }
 
@@ -1002,7 +983,7 @@ alert_once() {
 # v3.4.69：读 deploy.phase 指出卡在哪个阶段，并校验阶段文件属于当前持锁实例（第一列等于锁开始时间）。
 # v3.4.70：阶段后附具体命令；再读 deploy.phase.beat，心跳停了就说明进程本身已经不动，不只是命令慢。
 # 正常部署实测 2–13 秒，10 分钟阈值远高于正常波动；持有者卡死（docker 挂起、磁盘 IO 卡住）时
-# 后续每 3 分钟都会拿不到锁，这里只推一次，恢复后由下一个成功拿锁的实例清标记。
+# 后续每 3 分钟都会拿不到锁，这里只记一次，恢复后由下一个成功拿锁的实例清标记。
 lock_stuck_check() {
   local start now held mins p_lock p_time p_key p_detail phase_name phase_secs detail="" heart_detail=""
   local b_lock b_time beat_age heart_seen=0
@@ -1056,19 +1037,18 @@ lock_stuck_check() {
   fi
   date '+%F %T' > "$LOCK_ALERT" 2>/dev/null || true
   log "!! 部署锁已持有 ${mins} 分钟仍未释放${detail}${heart_detail}，疑似卡死"
-  notify "樱时信笺·部署告警" "部署锁已持有 ${mins} 分钟仍未释放${detail}${heart_detail}；本次跳过，请检查 /root/sakura-deploy.sh 与相关进程"
 }
 
-# 运行巡检（v3.4.63）：没有新提交时也给线上做一次体检。只在状态变化时推送，避免每 3 分钟刷屏。
+# 运行巡检（v3.4.63）：没有新提交时也给线上做一次体检。只在状态变化时写日志，避免每 3 分钟刷屏。
 # 检查：8090 首页 200、账号 /api/health 的 database=ok、2096 证书剩余天数 >= 14。
-# 2096 连不上就跳过证书项（可能没开 TLS）；恢复后清掉告警标记并推一条「运行恢复」。
+# 2096 连不上就跳过证书项（可能没开 TLS）；恢复后清掉告警标记并写一条「运行恢复」。
 runtime_check() {
   phase runtime "请求 8090 首页"
   local code out end left bad=0 had=0 k last now pver rc=0 pbody pcode prc=0 until edge_state edge_key
   code=$(curl -s -o /dev/null -w "%{http_code}" --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 5 http://127.0.0.1:8090/ 2>/dev/null)
   if [ "$code" != "200" ]; then
     bad=1
-    if alert_once "status-web" "樱时信笺·运行告警" "站点 8090 无法访问（HTTP ${code:-000}）"; then
+    if alert_once "status-web"; then
       log "!! 运行巡检：站点 8090 无法访问（HTTP ${code:-000}）"
     fi
   fi
@@ -1077,19 +1057,19 @@ runtime_check() {
     out=$(curl -fsS --connect-timeout "$CURL_CONNECT_TIMEOUT" --max-time 5 http://127.0.0.1:8090/api/health 2>/dev/null)
     if ! printf '%s' "$out" | grep -q '"database":"ok"'; then
       bad=1
-      if alert_once "status-account" "樱时信笺·运行告警" "账号服务异常：/api/health 不可用或 database 不为 ok"; then
+      if alert_once "status-account"; then
         log "!! 运行巡检：账号服务异常"
       fi
     fi
   fi
-  # 边缘 TTFB 巡检：edge-watch.sh 每 10 分钟写 alert-edge-ttfb；这里只读标记并推送，
-  # 不让测量脚本依赖 Bark/通知逻辑。标记存在就保持 bad，避免恢复逻辑把它误清。
+  # 边缘 TTFB 巡检：edge-watch.sh 每 10 分钟写 alert-edge-ttfb；这里只读标记并记录，
+  # 不让测量脚本依赖通知逻辑。标记存在就保持 bad，避免恢复逻辑把它误清。
   if [ -f "$STATE_DIR/alert-edge-ttfb" ]; then
     bad=1
     edge_state=$(tr '\n' ' ' < "$STATE_DIR/alert-edge-ttfb" 2>/dev/null | cut -c1-160)
     edge_key="status-edge-ttfb"
     case "$edge_state" in alert*) edge_key="status-edge-ttfb-alert" ;; esac
-    if alert_once "$edge_key" "樱时信笺·边缘延迟" "边缘首页 TTFB 异常：${edge_state:-未知}"; then
+    if alert_once "$edge_key"; then
       log "!! 运行巡检：边缘 TTFB 异常（${edge_state:-未知}）"
     fi
   fi
@@ -1107,7 +1087,7 @@ runtime_check() {
       left=$(( ( $(date -d "$end" +%s) - $(date +%s) ) / 86400 ))
       if [ "$left" -lt 14 ]; then
         bad=1
-        if alert_once "status-cert" "樱时信笺·运行告警" "TLS 证书只剩 ${left} 天（2096）"; then
+        if alert_once "status-cert"; then
           log "!! 运行巡检：TLS 证书只剩 ${left} 天"
         fi
       fi
@@ -1143,8 +1123,7 @@ runtime_check() {
     fi
     if [ "$pcode" != "200" ] || [ "$pver" != "$(cat "$WEB/VERSION" 2>/dev/null)" ]; then
       bad=1
-      if alert_once "status-public" "樱时信笺·运行告警" \
-        "公网版本异常：${pver:-无响应}（本机 $(cat "$WEB/VERSION" 2>/dev/null)）"; then
+      if alert_once "status-public"; then
         log "!! 运行巡检：公网版本异常（${pver:-无响应}）"
       fi
     fi
@@ -1158,13 +1137,12 @@ runtime_check() {
   if [ "$bad" = 0 ] && [ "$had" = 1 ]; then
     rm -f "$STATE_DIR"/alert-status-* 2>/dev/null
     log "运行巡检恢复正常"
-    notify "樱时信笺·运行恢复" "站点、账号、公网访问与边缘延迟已恢复正常"
   fi
 }
 
 # 部署成功后的线上自检（v3.4.60）：核对公网版本、账号健康检查、响应头、缓存仓与目录泄露。
 # 只告警、不回滚：这些项目大多不在仓库里（nginx 头、DNS、缓存），回滚代码解决不了；
-# 每次新提交只跑一次，不会每 3 分钟重复推送。
+# 每次新提交只跑一次，不会每 3 分钟重复执行。
 public_verify() {
   phase verify "公网发版自检"
   local out rc fails
@@ -1176,7 +1154,7 @@ public_verify() {
     log "仓库里没有发版自检脚本，跳过"
     return 0
   fi
-  # 冷却开始后 verify_release 会把 409 当成发版失败并推 Bark；先探一次，冷却就整轮跳过。
+  # 冷却开始后 verify_release 会把 409 当成发版失败；先探一次，冷却就整轮跳过。
   cooldown_preflight
   out=$(run_with_timeout "$VERIFY_TIMEOUT" env GAYME_SITE_URL="$PUBLIC_URL" GAYME_EXPECTED_VERSION="$VER" \
         bash "$REPO/tools/verify_release.sh" 2>&1)
@@ -1190,7 +1168,6 @@ public_verify() {
     # 只取前 3 条：全量失败原因会撑爆通知，也会让日志难读
     fails=$(printf '%s\n' "$out" | awk '/^  失败/{sub(/^  /,""); printf "%s%s", (n++?"；":""), $0; if (n>=3) exit}')
     log "!! 发版自检未通过（${fails:-未知原因}）"
-    notify "樱时信笺·发版自检" "v$VER 发版自检未通过：${fails:-未知原因}"
     return 1
   fi
   log "发版自检通过：$(printf '%s\n' "$out" | grep '通过 [0-9]* 项' | tail -1)"
@@ -1221,7 +1198,7 @@ if command -v flock >/dev/null 2>&1; then
     log "上一次部署仍在运行，本次跳过"
     exit 0
   fi
-  # 成功拿锁：记录本轮开始时间，并清掉上一轮卡死告警的标记；以后真再卡死还能再推一次
+  # 成功拿锁：记录本轮开始时间，并清掉上一轮卡死告警的标记；以后真再卡死还能再记一次
   date +%s > "$LOCK_START" 2>/dev/null || true
   rm -f "$LOCK_ALERT"
   phase start "获取并发锁"
@@ -1241,10 +1218,10 @@ if [ "$fetch_rc" -eq 124 ]; then
 fi
 if [ "$fetch_rc" -ne 0 ]; then
   log "GitCode 拉取失败，保持现状（下次重试）"
-  alert_once "fetch" "樱时信笺·部署告警" "GitCode 拉取失败，部署暂停（恢复后自动继续）"
+  alert_once "fetch"
   exit 1
 fi
-# 拉取恢复：清掉「拉取失败」的告警去重标记，下次再断才能再推一次
+# 拉取恢复：清掉「拉取失败」的告警去重标记，下次再断才能再记一次
 rm -f "$STATE_DIR/alert-fetch"
 
 PREV=$(git rev-parse HEAD)
@@ -1301,8 +1278,7 @@ if [ -f "$REPO/tools/box_backup.sh" ]; then
     phase backup "box_backup.sh --backup-only"
     if ! bash "$REPO/tools/box_backup.sh" --backup-only --quiet >>"$LOG" 2>&1; then
       log "部署前数据库备份失败，本次不部署（下次重试）"
-      alert_once "backup-${CUR:0:7}" "樱时信笺·部署告警" \
-        "提交 ${CUR:0:7} 部署前数据库备份失败，本次未部署；修好后下次运行会重试"
+      alert_once "backup-${CUR:0:7}"
       git reset -q --hard "$PREV"
       exit 1
     fi
@@ -1329,8 +1305,7 @@ if RESULT=$(health_check) && [ -n "$VER" ]; then
 else
   phase rollback "git reset --hard ${PREV:0:7}"
   log "健康检查失败（${RESULT:-未知}），回滚到 ${PREV:0:7}"
-  alert_once "rollback-${CUR:0:7}" "樱时信笺·部署告警" \
-    "v$VER（${CUR:0:7}）健康检查失败：${RESULT:-未知}；已回滚到 ${PREV:0:7}，该提交不再自动重试"
+  alert_once "rollback-${CUR:0:7}"
   git reset -q --hard "$PREV"
   sync_all
   restart_account
@@ -1365,8 +1340,7 @@ if [ -f "$REPO/tools/box_cron_deploy.sh" ] && ! cmp -s "$REPO/tools/box_cron_dep
     log "部署脚本已自更新为仓库版本（下次运行生效）"
   else
     log "!! 部署脚本自更新失败（不影响本次部署）"
-    alert_once "selfupdate-${CUR:0:7}" "樱时信笺·部署告警" \
-      "提交 ${CUR:0:7} 部署脚本自更新失败，盒子仍在用旧脚本；下次运行会再试"
+    alert_once "selfupdate-${CUR:0:7}"
   fi
 fi
 # 部署后公网首页自检：HTTP 200 + 版本 + 业务可用性；FAIL 自动回滚并复检。
