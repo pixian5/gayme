@@ -1,0 +1,49 @@
+
+> sakura-letters@3.5.69 test:title-prefetch
+> node tests/browser/title-prefetch.e2e.mjs
+
+TAP version 13
+TITLE_PREFETCH | post=1 | engine=1 | trigger=first-frame | cssBefore=print | engineReadyBefore=false | postReadyBefore=false | prefetchMark=true | storyStarted=true
+# Subtest: 首帧预取 post/engine，点击复用缓存（chromium）
+ok 1 - 首帧预取 post/engine，点击复用缓存（chromium）
+  ---
+  duration_ms: 1165.757647
+  type: 'test'
+  ...
+TITLE_PREFETCH_EARLY | post=1 | engine=1 | storyStarted=true
+# Subtest: 预取在途时立即点击也不重复下载（chromium）
+ok 2 - 预取在途时立即点击也不重复下载（chromium）
+  ---
+  duration_ms: 1327.861672
+  type: 'test'
+  ...
+TITLE_PREFETCH_FIRST_FRAME | post=1 | engine=1 | titleReadyBefore=false | cssBefore=print | storyStarted=true
+# Subtest: 首帧预取在 titleReady 之前启动（chromium）
+ok 3 - 首帧预取在 titleReady 之前启动（chromium）
+  ---
+  duration_ms: 1499.480138
+  type: 'test'
+  ...
+STORY_PREFETCH | story=1 | trigger=title | cssBefore=print | engineReadyBefore=false | storyReadyBefore=false | storyStarted=true
+# Subtest: titleReady 后预取剧情包字节，点击复用缓存（chromium）
+ok 4 - titleReady 后预取剧情包字节，点击复用缓存（chromium）
+  ---
+  duration_ms: 1039.594378
+  type: 'test'
+  ...
+STORY_PREFETCH_OFF | story=1 | preload=0 | storyStarted=true
+# Subtest: ?storyprefetch=off 不预取剧情包，点击仍能加载（chromium）
+ok 5 - ?storyprefetch=off 不预取剧情包，点击仍能加载（chromium）
+  ---
+  duration_ms: 1464.152643
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6503.193567

@@ -1,0 +1,30 @@
+diff --git a/tests/browser/lazy-csp.e2e.mjs b/tests/browser/lazy-csp.e2e.mjs
+index 8d437db..7c3ffb3 100644
+--- a/tests/browser/lazy-csp.e2e.mjs
++++ b/tests/browser/lazy-csp.e2e.mjs
+@@ -186,10 +186,12 @@ test("SRI + CSP：17 条玩法路由全部可懒加载", async () => {
+ 
+     const gates = await page.evaluate(() => {
+       const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "";
+-      // 只校验 HTML 里静态声明的主包；story/post/title 是运行时按需注入（data-sakura-*），
+-      // 不应算进“静态外链唯一”。动态 chunk 由后面的懒加载断言单独覆盖。
+-      const isRuntimeChunk = (el) => ["sakuraStory", "sakuraPost", "sakuraRoute", "sakuraTitle", "sakuraEngine", "accountUi"]
+-        .some((key) => el.dataset[key] !== undefined);
++      // 只校验 HTML 里静态声明的主包；story/post/title/route 及它们的 preload 都是运行时按需注入，
++      // 统一用 data-sakura-* / data-account-ui 标记排除，避免新增预取属性后把运行时标签算成“静态外链”。
++      // 动态 chunk 由后面的懒加载断言单独覆盖。
++      const isRuntimeChunk = (el) => [...el.attributes].some((attr) =>
++        attr.name === "data-account-ui" || attr.name.startsWith("data-sakura-")
++      );
+       const external = [...document.querySelectorAll('script[src], link[rel="preload"][as="script"]')]
+         .filter((el) => !isRuntimeChunk(el))
+         .filter((el) => /^https:\/\/cdn\.jsdelivr\.net\//.test(el.src || el.href || ""));
+@@ -207,7 +209,7 @@ test("SRI + CSP：17 条玩法路由全部可懒加载", async () => {
+       };
+     });
+     assert.match(gates.csp, /script-src\s+'self'\s+https:\/\/cdn\.jsdelivr\.net/, `CSP 缺少 script-src 白名单：${gates.csp}`);
+-    assert.equal(gates.externalUnique.length, 1, `外链唯一 JS 应为 1，实际 ${gates.externalUnique.length}`);
++    assert.equal(gates.externalUnique.length, 1, `外链唯一 JS 应为 1，实际 ${gates.externalUnique.length}: ${JSON.stringify(gates.externalUnique)}`);
+     assert.equal(gates.externalCount, 2, `外链标签应为 2（1 preload + 1 script），实际 ${gates.externalCount}`);
+     assert.equal(gates.allIntegrity, true, "存在没有 sha384 integrity 的外链标签");
+     assert.equal(gates.allCrossOrigin, true, "存在没有 crossorigin 的外链标签");

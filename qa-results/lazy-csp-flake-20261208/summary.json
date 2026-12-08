@@ -1,0 +1,56 @@
+{
+  "version": "3.5.69",
+  "scope": "test-only; product code unchanged; version not bumped",
+  "test": "npm run test:lazy:csp",
+  "failure_subtest": "SRI + CSP：17 条玩法路由全部可懒加载",
+  "failure_assert": "外链唯一 JS 应为 1，实际 2",
+  "root_cause": {
+    "summary": "v3.5.69 titleReady 后注入的 story preload 带 data-sakura-story-prefetch；测试白名单只列了 sakuraStory/sakuraPost/sakuraRoute/sakuraTitle/sakuraEngine/accountUi，漏掉 sakuraStoryPrefetch（以及 boot-title 的 sakuraPrefetch），把运行时预取误算为静态外链。",
+    "runtime_tag": "link[rel=preload][as=script][data-sakura-story-prefetch=\"1\"]",
+    "race": "requestIdleCallback(timeout=800) 的触发时机与 gates 快照竞争，所以偶发而非必现。",
+    "extra_urls": [
+      "https://cdn.jsdelivr.net/gh/pixian5/gayme@local-3.4.93/js/main.bundle.js?v=3.5.69-dca4eb81",
+      "https://cdn.jsdelivr.net/gh/pixian5/gayme@local-3.4.93/js/story.bundle.js?v=3.5.69-dca4eb81"
+    ]
+  },
+  "fix": "isRuntimeChunk 改为统一排除任意 data-sakura-* 或 data-account-ui 属性；失败断言附带实际 URL 数组。",
+  "before_20": {
+    "runs": 20,
+    "pass": 4,
+    "fail": 16,
+    "duration_ms_median": 6496.0,
+    "duration_ms_min": 6289,
+    "duration_ms_max": 6748
+  },
+  "after_20": {
+    "runs": 20,
+    "pass": 20,
+    "fail": 0,
+    "duration_ms_median": 6636.5,
+    "duration_ms_min": 6481,
+    "duration_ms_max": 6814
+  },
+  "regression": {
+    "npm_test": "95/95",
+    "test_title_prefetch": "5/5",
+    "test_syntax": "1/1",
+    "test_lazy_csp_single": "3/3"
+  },
+  "commands": [
+    "node tests/browser/lazy-csp.e2e.mjs",
+    "npm test",
+    "npm run test:title-prefetch",
+    "npm run test:syntax"
+  ],
+  "evidence": {
+    "before_tsv": "before-20.tsv",
+    "after_tsv": "after-20.tsv",
+    "before_raw": "raw/before/",
+    "after_raw": "raw/after/",
+    "debug_urls": "debug-story-prefetch.txt",
+    "patch": "test-fix.patch",
+    "npm_test": "npm-test.txt",
+    "title_prefetch": "title-prefetch.txt"
+  },
+  "conclusion": "确认是测试门禁误判，不是产品功能 bug；修复后 20/20 通过，相关回归全部通过。"
+}
