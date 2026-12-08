@@ -1,0 +1,36 @@
+{
+  "task": "lazy-csp firefox regression",
+  "date": "2026-12-08",
+  "time": "12:02 CST",
+  "version": "3.5.69",
+  "buildFingerprint": "3.5.69-dca4eb81",
+  "productCodeChanged": false,
+  "browsers": {
+    "chromium": {
+      "command": "npm run test:lazy:csp",
+      "runs": 3,
+      "testsPerRun": 3,
+      "passedTests": 9,
+      "failedTests": 0,
+      "durationsMs": [6137.166572, 6128.056889, 6119.006391]
+    },
+    "firefox": {
+      "command": "npm run test:lazy:csp:firefox",
+      "runs": 3,
+      "testsPerRun": 3,
+      "passedTests": 9,
+      "failedTests": 0,
+      "durationsMs": [11536.623366, 11384.270197, 11252.818612],
+      "consoleDirective": "script-src-elem"
+    }
+  },
+  "regression": {
+    "npmTest": { "passed": 95, "failed": 0 },
+    "syntax": { "passed": 1, "failed": 0 }
+  },
+  "notes": [
+    "Firefox 使用 Playwright 缓存 firefox-1555；CI 通过 npx playwright install --with-deps firefox 安装自己的 revision。",
+    "Firefox 的 CSP 控制台消息为 [csp] 已拦截；Chromium 为 lazy-loader 的 [games] 提示；断言只要求包含具体 script-src 指令。",
+    "仅测试、package.json 脚本与 CI 变更；产品 js/ 未改，版本与构建指纹保持不变。"
+  ]
+}

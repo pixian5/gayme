@@ -154,3 +154,5 @@ jobs:
         run: npm run test:e2e:firefox
       - name: 全图运行时走查
         run: npm run test:graph:firefox
+      - name: 17 路由 SRI/CSP 懒加载（Firefox）
+        run: npm run test:lazy:csp:firefox

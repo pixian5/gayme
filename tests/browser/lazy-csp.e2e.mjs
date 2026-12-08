@@ -8,13 +8,15 @@
 
    运行：PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright \
          node tests/browser/lazy-csp.e2e.mjs
+         BROWSER=firefox node tests/browser/lazy-csp.e2e.mjs
 */
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
-import { dirname, extname, join } from "node:path";
+import { homedir } from "node:os";
+import { basename, dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
@@ -87,11 +89,61 @@ const ROUTES = [
   { route: "direct/doodle", type: "doodle", module: "direct" },
 ];
 
-const { chromium } = await import("playwright");
+const { chromium, firefox } = await import("playwright");
+// 与 engine/graph 测试保持一致：默认 chromium，BROWSER=firefox 切到 Firefox。
+// 本轮只改测试门禁，不改产品代码；两个内核共用同一套断言。
+const engineName = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
+const engine = engineName === "firefox" ? firefox : chromium;
 // 本机 Playwright 包与预装浏览器 revision 不一致时允许显式指定；CI 不传走默认。
-const LOCAL_CHROMIUM = process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
+const LOCAL_CHROMIUM = engineName === "chromium" && (process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
   "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-].find((p) => existsSync(p));
+].find((p) => existsSync(p)));
+
+// 有些执行环境把 PLAYWRIGHT_BROWSERS_PATH 指向只有 Chromium 的预装目录，
+// 但 Firefox 实际装在 ~/.cache/ms-playwright。这里按当前 Playwright 期望的
+// revision 先找同版本缓存，再退到任意已安装的 firefox-*，避免 CI 之外的环境误报缺内核。
+function findFirefoxExecutable() {
+  const expected = firefox.executablePath();
+  const revision = basename(dirname(dirname(expected)));
+  const direct = [
+    process.env.GAYME_FIREFOX,
+    expected,
+    join(homedir(), ".cache", "ms-playwright", revision, "firefox", "firefox"),
+    join("/opt/vm/preinstall/ms-playwright", revision, "firefox", "firefox"),
+  ].find((p) => p && existsSync(p));
+  if (direct) return direct;
+
+  const roots = [
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+    join(homedir(), ".cache", "ms-playwright"),
+    "/opt/vm/preinstall/ms-playwright",
+  ].filter(Boolean);
+  const found = [];
+  for (const root of roots) {
+    if (!existsSync(root)) continue;
+    for (const name of readdirSync(root)) {
+      if (!name.startsWith("firefox-")) continue;
+      const candidate = join(root, name, "firefox", "firefox");
+      if (existsSync(candidate)) found.push(candidate);
+    }
+  }
+  return found.sort().at(-1) || "";
+}
+
+const LOCAL_FIREFOX = engineName === "firefox" ? findFirefoxExecutable() : "";
+const LOCAL_BROWSER = engineName === "firefox" ? LOCAL_FIREFOX : LOCAL_CHROMIUM;
+
+// Chromium 的 --no-sandbox / --disable-dev-shm-usage 不能传给 Firefox；
+// Firefox 使用 Playwright 默认 headless 参数即可。
+async function launchBrowser() {
+  return engine.launch({
+    headless: true,
+    ...(LOCAL_BROWSER ? { executablePath: LOCAL_BROWSER } : {}),
+    ...(engineName === "chromium"
+      ? { args: ["--no-sandbox", "--disable-dev-shm-usage"] }
+      : {}),
+  });
+}
 
 
 async function startSite() {
@@ -165,10 +217,25 @@ async function openApp(browser) {
   return { context, page, errors };
 }
 
-test("SRI + CSP：17 条玩法路由全部可懒加载", async () => {
+// 每个子测试独立起静态站和浏览器；无论启动/断言是否失败，都在 finally 里收尾，
+// 避免浏览器内核缺失时静态服务器把 node 进程挂住。
+async function withApp(fn) {
   const site = await startSite();
-  const browser = await chromium.launch({ ...(LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {}), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-  const { context, page, errors } = await openApp(browser);
+  let browser;
+  let context;
+  try {
+    browser = await launchBrowser();
+    const app = await openApp(browser);
+    context = app.context;
+    return await fn({ ...app, site });
+  } finally {
+    await context?.close();
+    await browser?.close();
+    await site.close();
+  }
+}
+
+test(`SRI + CSP（${engineName}）：17 条玩法路由全部可懒加载`, () => withApp(async ({ site, page, errors }) => {
   const chunkResponses = new Map();
   page.on("response", (response) => {
     const url = response.url();
@@ -176,186 +243,167 @@ test("SRI + CSP：17 条玩法路由全部可懒加载", async () => {
       chunkResponses.set(new URL(url).pathname, response.status());
     }
   });
-  try {
-    await page.goto(site.base, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
-    await page.waitForFunction(() => {
-      const title = document.getElementById("title-screen");
-      return !!title && !title.classList.contains("hidden");
-    }, null, { timeout: 30000 });
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
+  await page.waitForFunction(() => {
+    const title = document.getElementById("title-screen");
+    return !!title && !title.classList.contains("hidden");
+  }, null, { timeout: 30000 });
 
-    const gates = await page.evaluate(() => {
-      const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "";
-      // 只校验 HTML 里静态声明的主包；story/post/title/route 及它们的 preload 都是运行时按需注入，
-      // 统一用 data-sakura-* / data-account-ui 标记排除，避免新增预取属性后把运行时标签算成“静态外链”。
-      // 动态 chunk 由后面的懒加载断言单独覆盖。
-      const isRuntimeChunk = (el) => [...el.attributes].some((attr) =>
-        attr.name === "data-account-ui" || attr.name.startsWith("data-sakura-")
-      );
-      const external = [...document.querySelectorAll('script[src], link[rel="preload"][as="script"]')]
-        .filter((el) => !isRuntimeChunk(el))
-        .filter((el) => /^https:\/\/cdn\.jsdelivr\.net\//.test(el.src || el.href || ""));
-      const scripts = [...document.querySelectorAll("script[src]")]
-        .filter((el) => !isRuntimeChunk(el))
-        .filter((el) => /^https:\/\/cdn\.jsdelivr\.net\//.test(el.src || ""));
-      return {
-        csp,
-        externalCount: external.length,
-        externalUnique: [...new Set(external.map((el) => el.src || el.href))],
-        allIntegrity: external.every((el) => /^sha384-/.test(el.integrity || "")),
-        allCrossOrigin: external.every((el) => el.crossOrigin === "anonymous" || el.getAttribute("crossorigin") !== null),
-        scriptIntegrity: scripts.map((el) => ({ src: el.src, integrity: el.integrity })),
-        lazyVersion: window.__GAME_LAZY__.version || "",
-      };
-    });
-    assert.match(gates.csp, /script-src\s+'self'\s+https:\/\/cdn\.jsdelivr\.net/, `CSP 缺少 script-src 白名单：${gates.csp}`);
-    assert.equal(gates.externalUnique.length, 1, `外链唯一 JS 应为 1，实际 ${gates.externalUnique.length}: ${JSON.stringify(gates.externalUnique)}`);
-    assert.equal(gates.externalCount, 2, `外链标签应为 2（1 preload + 1 script），实际 ${gates.externalCount}`);
-    assert.equal(gates.allIntegrity, true, "存在没有 sha384 integrity 的外链标签");
-    assert.equal(gates.allCrossOrigin, true, "存在没有 crossorigin 的外链标签");
-    assert.equal(gates.scriptIntegrity.length, 1, "缺少外链 script 标签");
+  const gates = await page.evaluate(() => {
+    const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "";
+    // 只校验 HTML 里静态声明的主包；story/post/title/route 及它们的 preload 都是运行时按需注入，
+    // 统一用 data-sakura-* / data-account-ui 标记排除，避免新增预取属性后把运行时标签算成“静态外链”。
+    // 动态 chunk 由后面的懒加载断言单独覆盖。
+    const isRuntimeChunk = (el) => [...el.attributes].some((attr) =>
+      attr.name === "data-account-ui" || attr.name.startsWith("data-sakura-")
+    );
+    const external = [...document.querySelectorAll('script[src], link[rel="preload"][as="script"]')]
+      .filter((el) => !isRuntimeChunk(el))
+      .filter((el) => /^https:\/\/cdn\.jsdelivr\.net\//.test(el.src || el.href || ""));
+    const scripts = [...document.querySelectorAll("script[src]")]
+      .filter((el) => !isRuntimeChunk(el))
+      .filter((el) => /^https:\/\/cdn\.jsdelivr\.net\//.test(el.src || ""));
+    return {
+      csp,
+      externalCount: external.length,
+      externalUnique: [...new Set(external.map((el) => el.src || el.href))],
+      allIntegrity: external.every((el) => /^sha384-/.test(el.integrity || "")),
+      allCrossOrigin: external.every((el) => el.crossOrigin === "anonymous" || el.getAttribute("crossorigin") !== null),
+      scriptIntegrity: scripts.map((el) => ({ src: el.src, integrity: el.integrity })),
+      lazyVersion: window.__GAME_LAZY__.version || "",
+    };
+  });
+  assert.match(gates.csp, /script-src\s+'self'\s+https:\/\/cdn\.jsdelivr\.net/, `CSP 缺少 script-src 白名单：${gates.csp}`);
+  assert.equal(gates.externalUnique.length, 1, `外链唯一 JS 应为 1，实际 ${gates.externalUnique.length}: ${JSON.stringify(gates.externalUnique)}`);
+  assert.equal(gates.externalCount, 2, `外链标签应为 2（1 preload + 1 script），实际 ${gates.externalCount}`);
+  assert.equal(gates.allIntegrity, true, "存在没有 sha384 integrity 的外链标签");
+  assert.equal(gates.allCrossOrigin, true, "存在没有 crossorigin 的外链标签");
+  assert.equal(gates.scriptIntegrity.length, 1, "缺少外链 script 标签");
 
-    const rows = await page.evaluate(async (routes) => {
-      const out = [];
-      for (const item of routes) {
-        const actualModule = window.__GAME_LAZY__.moduleOf(item.type);
-        let error = "";
-        try {
-          await window.__GAME_LAZY__.loadModule(actualModule);
-        } catch (err) {
-          error = String(err && err.message || err);
-        }
-        out.push({
-          ...item,
-          actualModule,
-          loaded: window.__GAME_LAZY__.loaded.has(actualModule),
-          registered: window.GameKit.has(item.type),
-          error,
-        });
+  const rows = await page.evaluate(async (routes) => {
+    const out = [];
+    for (const item of routes) {
+      const actualModule = window.__GAME_LAZY__.moduleOf(item.type);
+      let error = "";
+      try {
+        await window.__GAME_LAZY__.loadModule(actualModule);
+      } catch (err) {
+        error = String(err && err.message || err);
       }
-      return out;
-    }, ROUTES);
-
-    assert.equal(rows.length, 17);
-    for (const row of rows) {
-      assert.equal(row.actualModule, row.module, `${row.route} 映射到了 ${row.actualModule}`);
-      assert.equal(row.loaded, true, `${row.route} 的动态 chunk 未加载：${row.error}`);
-      assert.equal(row.registered, true, `${row.route} 的玩法未注册`);
-      assert.equal(row.error, "", `${row.route} 加载报错：${row.error}`);
-    }
-    const modules = [...new Set(rows.map((row) => row.module))];
-    assert.equal(modules.length, 8, `应覆盖 8 个 chunk，实际 ${modules.length}`);
-
-    const resourceNames = await page.evaluate(() => performance.getEntriesByType("resource").map((entry) => entry.name));
-    for (const moduleName of modules) {
-      const marker = `/js/games/${moduleName}.js`;
-      assert.ok(resourceNames.some((name) => name.includes(marker)), `没有记录到动态 chunk：${marker}`);
-      const statuses = [...chunkResponses.entries()]
-        .filter(([pathname]) => pathname.endsWith(marker))
-        .map(([, status]) => status);
-      if (statuses.length) assert.ok(statuses.every((status) => status === 200), `${marker} 响应异常：${statuses.join(",")}`);
-    }
-
-    const violations = await page.evaluate(() => window.__CSP_VIOLATIONS__ || []);
-    assert.deepEqual(violations, [], `17 条路由出现 CSP 拦截：${JSON.stringify(violations)}`);
-    assert.deepEqual(errors, [], `17 条路由出现页面错误：${errors.join(" | ")}`);
-    console.log(`LAZY_ROUTE 17/17 ok；chunk ${modules.length}/8；SRI ${gates.externalUnique.length}/4；CSP=script-src 白名单命中`);
-  } finally {
-    await context.close();
-    await browser.close();
-    await site.close();
-  }
-});
-
-test("CSP 负例：被拦截资源必须失败并报具体指令", async () => {
-  const site = await startSite();
-  const browser = await chromium.launch({ ...(LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {}), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-  const { context, page } = await openApp(browser);
-  try {
-    await page.goto(site.base, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => !!window.__GAME_LAZY__ && Array.isArray(window.__CSP_VIOLATIONS__), null, { timeout: 30000 });
-
-    const probe = await page.evaluate(async () => {
-      const before = window.__CSP_VIOLATIONS__.length;
-      const result = await new Promise((resolve) => {
-        const script = document.createElement("script");
-        script.src = "https://example.invalid/csp-probe-3.4.93.js";
-        script.onload = () => resolve({ failed: false, event: "load" });
-        script.onerror = () => resolve({ failed: true, event: "error" });
-        document.head.appendChild(script);
-        setTimeout(() => resolve({ failed: null, event: "timeout" }), 3000);
+      out.push({
+        ...item,
+        actualModule,
+        loaded: window.__GAME_LAZY__.loaded.has(actualModule),
+        registered: window.GameKit.has(item.type),
+        error,
       });
-      await new Promise((resolve) => setTimeout(resolve, 100));
-      return {
-        ...result,
-        violations: window.__CSP_VIOLATIONS__.slice(before),
-      };
-    });
+    }
+    return out;
+  }, ROUTES);
 
-    assert.equal(probe.failed, true, `被 CSP 拦截的脚本没有失败（${probe.event}）`);
-    assert.ok(probe.violations.length > 0, "没有收到 securitypolicyviolation 事件");
-    assert.ok(
-      probe.violations.some((item) => /^script-src/.test(item.directive)),
-      `违规事件没有具体 script-src 指令：${JSON.stringify(probe.violations)}`,
-    );
-    assert.ok(
-      probe.violations.some((item) => item.blockedURI.includes("example.invalid")),
-      `违规事件没有记录 blockedURI：${JSON.stringify(probe.violations)}`,
-    );
-    console.log(`CSP_NEGATIVE ok；directive=${probe.violations.map((item) => item.directive).join(",")}`);
-  } finally {
-    await context.close();
-    await browser.close();
-    await site.close();
+  assert.equal(rows.length, 17);
+  for (const row of rows) {
+    assert.equal(row.actualModule, row.module, `${row.route} 映射到了 ${row.actualModule}`);
+    assert.equal(row.loaded, true, `${row.route} 的动态 chunk 未加载：${row.error}`);
+    assert.equal(row.registered, true, `${row.route} 的玩法未注册`);
+    assert.equal(row.error, "", `${row.route} 加载报错：${row.error}`);
   }
-});
+  const modules = [...new Set(rows.map((row) => row.module))];
+  assert.equal(modules.length, 8, `应覆盖 8 个 chunk，实际 ${modules.length}`);
 
-test("CSP 负例：懒加载 chunk 被 script-src 拦截并报具体指令", async () => {
-  const site = await startSite();
-  const browser = await chromium.launch({ ...(LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {}), headless: true, args: ["--no-sandbox", "--disable-dev-shm-usage"] });
-  const { context, page } = await openApp(browser);
+  const resourceNames = await page.evaluate(() => performance.getEntriesByType("resource").map((entry) => entry.name));
+  for (const moduleName of modules) {
+    const marker = `/js/games/${moduleName}.js`;
+    assert.ok(resourceNames.some((name) => name.includes(marker)), `没有记录到动态 chunk：${marker}`);
+    const statuses = [...chunkResponses.entries()]
+      .filter(([pathname]) => pathname.endsWith(marker))
+      .map(([, status]) => status);
+    if (statuses.length) assert.ok(statuses.every((status) => status === 200), `${marker} 响应异常：${statuses.join(",")}`);
+  }
+
+  const violations = await page.evaluate(() => window.__CSP_VIOLATIONS__ || []);
+  assert.deepEqual(violations, [], `17 条路由出现 CSP 拦截：${JSON.stringify(violations)}`);
+  assert.deepEqual(errors, [], `17 条路由出现页面错误：${errors.join(" | ")}`);
+  console.log(`[${engineName}] LAZY_ROUTE 17/17 ok；chunk ${modules.length}/8；SRI ${gates.externalUnique.length}/4；CSP=script-src 白名单命中`);
+}));
+
+test(`CSP 负例（${engineName}）：被拦截资源必须失败并报具体指令`, () => withApp(async ({ site, page }) => {
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && Array.isArray(window.__CSP_VIOLATIONS__), null, { timeout: 30000 });
+
+  const probe = await page.evaluate(async () => {
+    const before = window.__CSP_VIOLATIONS__.length;
+    const result = await new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "https://example.invalid/csp-probe-3.4.93.js";
+      script.onload = () => resolve({ failed: false, event: "load" });
+      script.onerror = () => resolve({ failed: true, event: "error" });
+      document.head.appendChild(script);
+      setTimeout(() => resolve({ failed: null, event: "timeout" }), 3000);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    return {
+      ...result,
+      violations: window.__CSP_VIOLATIONS__.slice(before),
+    };
+  });
+
+  assert.equal(probe.failed, true, `被 CSP 拦截的脚本没有失败（${probe.event}）`);
+  assert.ok(probe.violations.length > 0, "没有收到 securitypolicyviolation 事件");
+  assert.ok(
+    probe.violations.some((item) => /^script-src/.test(item.directive)),
+    `违规事件没有具体 script-src 指令：${JSON.stringify(probe.violations)}`,
+  );
+  assert.ok(
+    probe.violations.some((item) => item.blockedURI.includes("example.invalid")),
+    `违规事件没有记录 blockedURI：${JSON.stringify(probe.violations)}`,
+  );
+  console.log(`[${engineName}] CSP_NEGATIVE ok；directive=${probe.violations.map((item) => item.directive).join(",")}`);
+}));
+
+test(`CSP 负例（${engineName}）：懒加载 chunk 被 script-src 拦截并报具体指令`, () => withApp(async ({ site, page }) => {
   const consoleErrors = [];
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
   });
-  try {
-    await page.goto(site.base, { waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
-    assert.equal(await page.evaluate(() => window.__GAME_LAZY__.loaded.has("craft")), false,
-      "craft 不应在首屏已加载");
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
+  assert.equal(await page.evaluate(() => window.__GAME_LAZY__.loaded.has("craft")), false,
+    "craft 不应在首屏已加载");
 
-    const result = await page.evaluate(async () => {
-      // 模拟部署方把 script-src 收紧到 'none'：后续动态 import 必须被浏览器拒绝。
-      const meta = document.createElement("meta");
-      meta.httpEquiv = "Content-Security-Policy";
-      meta.content = "script-src 'none'";
-      document.head.appendChild(meta);
-      const before = window.__CSP_VIOLATIONS__.length;
-      // 走真实玩法入口（占位 handler），这样也会验证 lazy-loader 的 catch 提示；
-      // loadModule 本身只负责 reject，由调用方决定如何提示玩家。
-      window.GameKit.run("origami", { prompt: "csp-probe" }, "csp-probe");
-      await new Promise((resolve) => setTimeout(resolve, 500));
-      return {
-        loaded: window.__GAME_LAZY__.loaded.has("craft"),
-        violations: window.__CSP_VIOLATIONS__.slice(before),
-      };
-    });
+  const result = await page.evaluate(async () => {
+    // 模拟部署方把 script-src 收紧到 'none'：后续动态 import 必须被浏览器拒绝。
+    const meta = document.createElement("meta");
+    meta.httpEquiv = "Content-Security-Policy";
+    meta.content = "script-src 'none'";
+    document.head.appendChild(meta);
+    const before = window.__CSP_VIOLATIONS__.length;
+    // 走真实玩法入口（占位 handler），这样也会验证 lazy-loader 的 catch 提示；
+    // loadModule 本身只负责 reject，由调用方决定如何提示玩家。
+    window.GameKit.run("origami", { prompt: "csp-probe" }, "csp-probe");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return {
+      loaded: window.__GAME_LAZY__.loaded.has("craft"),
+      violations: window.__CSP_VIOLATIONS__.slice(before),
+    };
+  });
 
-    assert.equal(result.loaded, false, "被 CSP 拦截的 chunk 不应标记为已加载");
-    assert.ok(result.violations.length > 0, "没有收到懒加载 chunk 的 CSP 违规事件");
-    assert.ok(
-      result.violations.some((item) => /^script-src/.test(item.directive)
-        && item.blockedURI.includes("/js/games/craft.js")),
-      `违规事件没有指向 craft chunk 或缺少指令：${JSON.stringify(result.violations)}`,
-    );
-    assert.ok(
-      consoleErrors.some((text) => text.includes("CSP 拦截（")),
-      `页面没有输出带具体指令的错误：${consoleErrors.slice(-3).join(" | ")}`,
-    );
-    console.log(`CSP_LAZY_BLOCK ok；directive=${result.violations.map((item) => item.directive).join(",")}`);
-  } finally {
-    await context.close();
-    await browser.close();
-    await site.close();
-  }
-});
+  assert.equal(result.loaded, false, "被 CSP 拦截的 chunk 不应标记为已加载");
+  assert.ok(result.violations.length > 0, "没有收到懒加载 chunk 的 CSP 违规事件");
+  assert.ok(
+    result.violations.some((item) => /^script-src/.test(item.directive)
+      && item.blockedURI.includes("/js/games/craft.js")),
+    `违规事件没有指向 craft chunk 或缺少指令：${JSON.stringify(result.violations)}`,
+  );
+  // Chromium 会先走 lazy-loader 的 [games] 提示；Firefox 的动态 import 失败时，
+  // 页面侧最先稳定出现的是 [csp] 记录。两者都必须带具体 script-src 指令，不能只报“网络错误”。
+  const hasSpecificCspError = consoleErrors.some((text) =>
+    /script-src/.test(text) && (text.includes("CSP 拦截（") || text.includes("[csp] 已拦截"))
+  );
+  assert.ok(
+    hasSpecificCspError,
+    `页面没有输出带具体指令的错误：${consoleErrors.join(" | ")}`,
+  );
+  console.log(`[${engineName}] CSP_LAZY_BLOCK ok；directive=${result.violations.map((item) => item.directive).join(",")}`);
+}));
