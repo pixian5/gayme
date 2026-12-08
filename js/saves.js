@@ -334,6 +334,8 @@ function validateImportedRecords(records) {
 }
 
 const SavesHost = typeof window !== "undefined" ? window : globalThis;
+// v3.5.70：fflate/save-codec 只在 title.bundle 中加载；post 包在 title 之后执行，
+// 这里复用 window.SavesCodec，不再重复打包一份压缩库。
 
 // 存档编解码：大 JSON（尤其 6 MiB 云端包）先压缩再写 localStorage，
 // 绕开 Chromium 单 origin 约 5 MiB 的配额；读取时透明解压，旧数据无前缀照常返回。

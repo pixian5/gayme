@@ -88,6 +88,11 @@ test("js 源脚本按首屏/后置分包，engine 在 title 之后加载", () =>
   assert.ok(titleChunk, "manifest 缺少 bundles.title");
   assert.ok(titleChunk.sourceFiles.includes("js/engine-title.js"), "title bundle 必须包含 engine-title");
   assert.ok(titleChunk.sourceFiles.includes("js/saves-title.js"), "title bundle 必须包含 saves-title");
+  // v3.5.70：压缩库与编解码器只允许存在于 title；post 在 title 之后加载，必须复用同一份。
+  assert.ok(titleChunk.sourceFiles.includes("js/fflate.js"), "title bundle 必须独占 fflate");
+  assert.ok(titleChunk.sourceFiles.includes("js/save-codec.js"), "title bundle 必须独占 save-codec");
+  assert.ok(!postChunk.sourceFiles.includes("js/fflate.js"), "post bundle 不应重复打包 fflate");
+  assert.ok(!postChunk.sourceFiles.includes("js/save-codec.js"), "post bundle 不应重复打包 save-codec");
   assert.ok(engineChunk && engineChunk.sourceFiles.includes("js/engine.js"), "engine bundle 必须包含 engine.js");
   assert.ok(engineChunk && engineChunk.sourceFiles.includes("js/games/lazy-loader.js"), "engine bundle 缺少 lazy-loader");
   assert.ok(postChunk && postChunk.sourceFiles.includes("js/sw-register.js"), "post bundle 必须包含 sw-register.js");

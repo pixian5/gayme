@@ -10,6 +10,8 @@
   合并为单个 main.bundle.js；核心字体移出首屏，首次交互/idle 后再加载。
 - v3.5.64：title.bundle 仍在 boot 后动态执行，但用 preload 提前与 main/CSS 并行下载；
   首屏网络请求变为 4 个，标题页可交互不再等 main 执行后才开始传 16KB。
+- v3.5.70：fflate/save-codec 只留在 title.bundle；post.bundle 复用 title 已挂到
+  window 的同一份 codec，避免进游戏时重复下载、解析压缩库。
 - minify 用 esbuild（devDependency）；brotli 体积用 Python brotli 计算并写进 manifest。
   jsDelivr 会对 .js 自动协商 br；InstaBox 回滚时仍走 nginx gzip。
 
@@ -55,11 +57,11 @@ TITLE_VENDOR = [
     "js/saves-title.js",
     "js/engine-title.js",
 ]
+# v3.5.70：fflate 与 save-codec 只由 title.bundle 持有；post.bundle 在 title
+# 之后加载，直接复用 window.SavesCodec/fflate，避免进游戏时再下载/解析一份压缩库。
 # v3.4.99：首屏关键路径只留标题页/引擎本身；浮层 UI、SW 注册、小游戏与玩法说明
 # 在 first-screen-js 之后异步加载，不参与首样本解析/编译。
 POST_VENDOR = [
-    "js/fflate.js",
-    "js/save-codec.js",
     "js/saves.js",
     "js/lifecycle.js",
     "js/media-cache.js",

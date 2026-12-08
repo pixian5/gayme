@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.70：压缩库去重。fflate 与 save-codec 只由 title.bundle 持有一份；
+            post.bundle 在 title 之后加载并复用 window.SavesCodec/fflate，
+            不再在进游戏时重复下载、解析同一套压缩库。
    v3.5.69：剧情包预取。titleReady 后 idle preload story.bundle 字节，只下载不执行；
             与 loadStory() 共用同一个 URL，点击时复用缓存；?storyprefetch=off 可关闭。
             不切完整 CSS、不提前解析剧本，避免和 post/engine 首帧预取抢带宽。
@@ -566,10 +569,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.69";
+  const GAME_VERSION = "3.5.70";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.70", note: "压缩库去重：fflate 与 save-codec 只留在 title.bundle，post 复用同一份 window.SavesCodec，进游戏时不再重复下载/解析压缩库" },
     { ver: "3.5.69", note: "剧情包预取：titleReady 后 idle preload story.bundle，只下载不执行，点击复用缓存" },
     { ver: "3.5.68", note: "首帧预取 post/engine：标题第一帧后双 rAF + idle 预拉，title 包只兜底；不执行、不切 CSS" },
     { ver: "3.5.67", note: "标题可见后预取 post/engine：只下载不执行，不切完整 CSS；点击时直接吃缓存，减少开局等待" },
