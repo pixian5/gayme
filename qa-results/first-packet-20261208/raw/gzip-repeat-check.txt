@@ -1,0 +1,5 @@
+run1=2026-12-08T04:42:42.161Z run2=2026-12-08T04:44:59.142Z
+files identical=true
+totals run1 transfer=34894 encoded=33694 decoded=102463
+totals run2 transfer=34894 encoded=33694 decoded=102463
+requests=4 errors=[]

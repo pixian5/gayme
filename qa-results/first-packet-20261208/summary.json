@@ -1,0 +1,130 @@
+{
+  "version": "3.5.69",
+  "buildFingerprint": "3.5.69-dca4eb81",
+  "head": "88aec63",
+  "measuredAt": "2026-12-08T04:42:42.161Z",
+  "method": {
+    "server": "本地静态站，gzip_comp_level=5；Brotli quality=11",
+    "browser": "Chromium headless, 390x844, SW blocked, HTTP cache disabled",
+    "boundary": "gayme:interactive 标记（标题壳可见；不是 window.__game 就绪）"
+  },
+  "firstScreen": {
+    "boundary": "gayme:interactive",
+    "note": "index.html（含内联 critical CSS/JS） + main.bundle.js + title.bundle.js + style.min.css；禁 SW/缓存，preload 与 script 按 pathname 去重",
+    "requestCount": 4,
+    "rawBytes": 102463,
+    "gzipBodyBytes": 33694,
+    "brotliBodyBytes": 28736,
+    "gzipTransferBytes": 34894,
+    "brotliTransferBytes": 29936,
+    "files": [
+      {
+        "path": "/css/style.min.css",
+        "rawBytes": 35807,
+        "gzipBodyBytes": 8579,
+        "brotliBodyBytes": 7382,
+        "gzipTransferBytes": 8879,
+        "brotliTransferBytes": 7682
+      },
+      {
+        "path": "/index.html",
+        "rawBytes": 18710,
+        "gzipBodyBytes": 6367,
+        "brotliBodyBytes": 4948,
+        "gzipTransferBytes": 6667,
+        "brotliTransferBytes": 5248
+      },
+      {
+        "path": "/js/main.bundle.js",
+        "rawBytes": 5568,
+        "gzipBodyBytes": 2295,
+        "brotliBodyBytes": 1946,
+        "gzipTransferBytes": 2595,
+        "brotliTransferBytes": 2246
+      },
+      {
+        "path": "/js/title.bundle.js",
+        "rawBytes": 42378,
+        "gzipBodyBytes": 16453,
+        "brotliBodyBytes": 14460,
+        "gzipTransferBytes": 16753,
+        "brotliTransferBytes": 14760
+      }
+    ],
+    "gzipRatio": 32.88,
+    "brotliRatio": 28.05
+  },
+  "htmlOnly": {
+    "rawBytes": 18710,
+    "gzipBodyBytes": 6367,
+    "brotliBodyBytes": 4948
+  },
+  "mainOnly": {
+    "rawBytes": 5568,
+    "gzipBodyBytes": 2295,
+    "brotliBodyBytes": 1946
+  },
+  "afterInteractiveWindow": {
+    "note": "同一测量窗口内 gayme:interactive 之后发起的请求；不是首屏阻塞字节",
+    "gzipTransferBytes": 254384,
+    "brotliTransferBytes": 217080,
+    "requestCount": 7,
+    "requests": [
+      {
+        "path": "/favicon.svg",
+        "type": "other",
+        "startTime": 148.4,
+        "gzipTransferBytes": 586,
+        "brotliTransferBytes": 543
+      },
+      {
+        "path": "/js/post.bundle.js",
+        "type": "script",
+        "startTime": 174.7,
+        "gzipTransferBytes": 68283,
+        "brotliTransferBytes": 55893
+      },
+      {
+        "path": "/js/engine.bundle.js",
+        "type": "script",
+        "startTime": 174.9,
+        "gzipTransferBytes": 36836,
+        "brotliTransferBytes": 30670
+      },
+      {
+        "path": "/js/story.bundle.js",
+        "type": "script",
+        "startTime": 175.4,
+        "gzipTransferBytes": 87472,
+        "brotliTransferBytes": 69864
+      },
+      {
+        "path": "/js/ui/about-route.js",
+        "type": "script",
+        "startTime": 1083.6,
+        "gzipTransferBytes": 4169,
+        "brotliTransferBytes": 3295
+      },
+      {
+        "path": "/css/fonts-core.css",
+        "type": "stylesheet",
+        "startTime": 1088,
+        "gzipTransferBytes": 1254,
+        "brotliTransferBytes": 1031
+      },
+      {
+        "path": "/fonts/NotoSerifSC-Regular.woff2",
+        "type": "font",
+        "startTime": 1106.1,
+        "gzipTransferBytes": 55784,
+        "brotliTransferBytes": 55784
+      }
+    ]
+  },
+  "windowTotal": {
+    "note": "首屏 4 个文本请求 + 同窗口后置请求；不等于首屏阻塞量",
+    "gzipTransferBytes": 289278,
+    "brotliTransferBytes": 247016,
+    "requestCount": 11
+  }
+}

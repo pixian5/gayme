@@ -1,0 +1,149 @@
+{
+  "generatedAt": "2026-12-08T04:44:59.142Z",
+  "mode": "gzip",
+  "base": "http://127.0.0.1:34011/",
+  "interactiveMs": 119.6,
+  "interactiveWallMs": 1091,
+  "scope": "首屏 4 个文本请求：index.html（含内联 critical CSS/JS）+ main.bundle.js + title.bundle.js + style.min.css；禁 SW、禁 HTTP 缓存；preload/script 按 pathname 去重",
+  "files": [
+    {
+      "path": "/css/style.min.css",
+      "transferSize": 8879,
+      "encodedBodySize": 8579,
+      "decodedBodySize": 35807,
+      "initiatorType": "link",
+      "startTime": 31.5,
+      "responseEnd": 46.7
+    },
+    {
+      "path": "/index.html",
+      "transferSize": 6667,
+      "encodedBodySize": 6367,
+      "decodedBodySize": 18710,
+      "initiatorType": "navigation",
+      "startTime": 0,
+      "responseEnd": 11.7
+    },
+    {
+      "path": "/js/main.bundle.js",
+      "transferSize": 2595,
+      "encodedBodySize": 2295,
+      "decodedBodySize": 5568,
+      "initiatorType": "link",
+      "startTime": 29.3,
+      "responseEnd": 39.4
+    },
+    {
+      "path": "/js/title.bundle.js",
+      "transferSize": 16753,
+      "encodedBodySize": 16453,
+      "decodedBodySize": 42378,
+      "initiatorType": "link",
+      "startTime": 30.9,
+      "responseEnd": 51
+    }
+  ],
+  "allRequests": [
+    {
+      "path": "/index.html",
+      "type": "document",
+      "transferSize": 6667,
+      "startTime": 0,
+      "inInitial": true,
+      "afterInteractive": false
+    },
+    {
+      "path": "/js/main.bundle.js",
+      "type": "script",
+      "transferSize": 2595,
+      "startTime": 29.3,
+      "inInitial": true,
+      "afterInteractive": false
+    },
+    {
+      "path": "/js/title.bundle.js",
+      "type": "script",
+      "transferSize": 16753,
+      "startTime": 30.9,
+      "inInitial": true,
+      "afterInteractive": false
+    },
+    {
+      "path": "/css/style.min.css",
+      "type": "stylesheet",
+      "transferSize": 8879,
+      "startTime": 31.5,
+      "inInitial": true,
+      "afterInteractive": false
+    },
+    {
+      "path": "/favicon.svg",
+      "type": "other",
+      "transferSize": 586,
+      "startTime": 138.2,
+      "inInitial": false,
+      "afterInteractive": true
+    },
+    {
+      "path": "/js/post.bundle.js",
+      "type": "script",
+      "transferSize": 68283,
+      "startTime": 161,
+      "inInitial": false,
+      "afterInteractive": true
+    },
+    {
+      "path": "/js/engine.bundle.js",
+      "type": "script",
+      "transferSize": 36836,
+      "startTime": 161.1,
+      "inInitial": false,
+      "afterInteractive": true
+    },
+    {
+      "path": "/js/story.bundle.js",
+      "type": "script",
+      "transferSize": 87472,
+      "startTime": 161.6,
+      "inInitial": false,
+      "afterInteractive": true
+    },
+    {
+      "path": "/js/ui/about-route.js",
+      "type": "script",
+      "transferSize": 4169,
+      "startTime": 1074.6,
+      "inInitial": false,
+      "afterInteractive": true
+    },
+    {
+      "path": "/css/fonts-core.css",
+      "type": "stylesheet",
+      "transferSize": 1254,
+      "startTime": 1078.4,
+      "inInitial": false,
+      "afterInteractive": true
+    },
+    {
+      "path": "/fonts/NotoSerifSC-Regular.woff2",
+      "type": "font",
+      "transferSize": 55784,
+      "startTime": 1101.2,
+      "inInitial": false,
+      "afterInteractive": true
+    }
+  ],
+  "interactiveMark": 119.6,
+  "duringFirstScreenBytes": 34894,
+  "postInteractiveBytes": 254384,
+  "allRequestCount": 11,
+  "allTransferBytes": 289278,
+  "requestCount": 4,
+  "transferBytes": 34894,
+  "encodedBytes": 33694,
+  "decodedBytes": 102463,
+  "transferKB": 34.1,
+  "encodedKB": 32.9,
+  "decodedKB": 100.1,
+  "errors": []
+}
