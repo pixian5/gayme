@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.71：持久化测试环境与直存入口修复。persistence e2e 在 Playwright
+             期望内核缺失时回退到用户缓存/盒子预装 Chromium；saveToSlot()
+             只在存档浮层实际打开时刷新槽位，window.__game 直写不再空引用。
    v3.5.70：压缩库去重。fflate 与 save-codec 只由 title.bundle 持有一份；
             post.bundle 在 title 之后加载并复用 window.SavesCodec/fflate，
             不再在进游戏时重复下载、解析同一套压缩库。
@@ -569,10 +572,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.70";
+  const GAME_VERSION = "3.5.71";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.71", note: "持久化测试环境修复：persistence e2e 自动回退可用 Chromium；saveToSlot 仅在存档浮层打开时刷新槽位，window.__game 直写不再空引用" },
     { ver: "3.5.70", note: "压缩库去重：fflate 与 save-codec 只留在 title.bundle，post 复用同一份 window.SavesCodec，进游戏时不再重复下载/解析压缩库" },
     { ver: "3.5.69", note: "剧情包预取：titleReady 后 idle preload story.bundle，只下载不执行，点击复用缓存" },
     { ver: "3.5.68", note: "首帧预取 post/engine：标题第一帧后双 rAF + idle 预拉，title 包只兜底；不执行、不切 CSS" },
@@ -1932,7 +1936,9 @@
   function saveToSlot(slot) {
     if (!state.inGame) { flashHint("当前无法存档"); return; }
     if (Saves.save(slot, snapshot())) {
-      panels?.renderSaveSlots("save");
+      // v3.5.71：只在存档浮层实际打开时刷新槽位列表。
+      // window.__game.saveToSlot() / 快捷键等直写入口没有 overlayBody，旧代码会在这里空引用崩溃。
+      if (panels && el.overlay && !el.overlay.classList.contains("hidden")) panels.renderSaveSlots("save");
       flashHint(`已保存到槽位 ${slot + 1}`);
     } else {
       flashHint("保存失败：浏览器存储不可用");

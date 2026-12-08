@@ -3,7 +3,9 @@
         导出导入 roundtrip / 损坏存档防御 / 跨标签写冲突 / 快存快捷键。
    运行：npm run test:persistence（串行，单浏览器共享服务） */
 import { createServer } from "node:http";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { homedir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import assert from "node:assert";
@@ -32,6 +34,38 @@ const { chromium } = await import("playwright");
 let browser = null;
 const errors = [];
 
+/* 内核兜底：执行环境常把 PLAYWRIGHT_BROWSERS_PATH 指向 /opt/vm/preinstall，
+   但 Playwright 1.64 需要的 chromium_headless_shell-1248 可能只在用户缓存里。
+   先按显式环境变量，再按 Playwright 期望路径，最后在常见缓存根目录里找同 revision；
+   都找不到时保留默认 launch，让 Playwright 自己报缺失，避免掩盖真实环境问题。 */
+function findChromiumExecutable() {
+  const explicit = process.env.GAYME_CHROMIUM || process.env.CHROME_PATH;
+  if (explicit && existsSync(explicit)) return explicit;
+  const expected = chromium.executablePath();
+  if (existsSync(expected)) return expected;
+  const roots = [
+    process.env.PLAYWRIGHT_BROWSERS_PATH,
+    join(homedir(), ".cache", "ms-playwright"),
+    "/opt/vm/preinstall/ms-playwright",
+  ].filter(Boolean);
+  const revisionDir = expected.split(/[\\/]/).find((part) => part.startsWith("chromium_headless_shell-"));
+  for (const root of roots) {
+    if (!existsSync(root)) continue;
+    const candidates = [];
+    if (revisionDir) candidates.push(join(root, revisionDir, "chrome-headless-shell-linux64", "chrome-headless-shell"));
+    // 兼容盒子预装的旧版完整 Chromium；headless shell 缺失时仍能跑持久化回归。
+    for (const name of readdirSync(root)) {
+      if (!name.startsWith("chromium-") || name.startsWith("chromium_headless_shell-")) continue;
+      candidates.push(join(root, name, "chrome-linux", "chrome"));
+      candidates.push(join(root, name, "chrome-linux64", "chrome"));
+    }
+    const hit = candidates.find((candidate) => existsSync(candidate));
+    if (hit) return hit;
+  }
+  return "";
+}
+const CHROMIUM_PATH = findChromiumExecutable();
+
 test.after(async () => {
   try { await browser?.close(); } catch {}
   await new Promise((r) => server.close(r));
@@ -39,12 +73,15 @@ test.after(async () => {
 });
 
 test.before(async () => {
-  browser = await chromium.launch({ args: [
-    "--no-sandbox",
-    "--autoplay-policy=no-user-gesture-required",
-    "--disable-background-timer-throttling",
-    "--disable-backgrounding-occluded-windows",
-  ] });
+  browser = await chromium.launch({
+    ...(CHROMIUM_PATH ? { executablePath: CHROMIUM_PATH } : {}),
+    args: [
+      "--no-sandbox",
+      "--autoplay-policy=no-user-gesture-required",
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows",
+    ],
+  });
 });
 
 /* 每个用例新开干净上下文（独立 localStorage），返回 page */
@@ -72,6 +109,17 @@ async function advance(page, n) {
     });
     await page.waitForTimeout(260);
   }
+}
+
+/* 刷新后标题页只有轻量 Saves 门面；完整 API 在 post.bundle。
+   先加载 post 并等到完整 Saves 就绪，再做关键词/槽位断言。 */
+async function ensureFullSaves(page) {
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => typeof Saves !== "undefined");
+  await page.waitForFunction(() => window.Engine && typeof window.Engine.ensureLoaded === "function");
+  await page.evaluate(() => window.Engine.ensureLoaded());
+  await page.waitForFunction(() => typeof Saves.isKeywordUnlocked === "function" && typeof Saves.load === "function");
+  await page.waitForTimeout(200);
 }
 
 test("持久化完整性（串行）", async () => {
@@ -163,9 +211,7 @@ test("持久化完整性（串行）", async () => {
         keyword: Saves.isKeywordUnlocked("学姐"), ending: Saves.isEndingUnlocked("sy_ending_good"),
       };
     });
-    await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => typeof Saves !== 'undefined');
-    await page.waitForTimeout(500);
+    await ensureFullSaves(page);
     const after = await page.evaluate(() => ({
       loopCount: Saves.getFlag("loopCount", 0), playCount: Saves.getFlag("playCount", 0),
       keyword: Saves.isKeywordUnlocked("学姐"), ending: Saves.isEndingUnlocked("sy_ending_good"),
@@ -188,9 +234,7 @@ test("持久化完整性（串行）", async () => {
       return Saves.exportData();
     });
     await page.evaluate(() => { localStorage.clear(); });
-    await page.reload({ waitUntil: "domcontentloaded" });
-    await page.waitForFunction(() => typeof Saves !== 'undefined');
-    await page.waitForTimeout(500);
+    await ensureFullSaves(page);
     const wiped = await page.evaluate(() => ({ slots: Saves.load(0), ending: Saves.isEndingUnlocked("sy_ending_good") }));
     const imported = await page.evaluate((payload) => Saves.importData(payload), exported);
     const restored = await page.evaluate(() => ({
