@@ -543,7 +543,7 @@ const CGS = [
 /* ============ 全结局定义 ============ */
 const ENDINGS = [
   { id: "shiyu_good",   heroine: "林诗雨", title: "回 头",   type: "GOOD", note: "分支点：替她写出「活下去」的开场。她会继续写——外婆的那本，也会有下一本。", desc: "她终于敢回头。" },
-  { id: "shiyu_normal", heroine: "林诗雨", title: "半 章",   type: "NORMAL", note: "分支点：建议她先写半章。法律系与小说并行，压的方式变成了托举。", desc: "她留下了半章，也留下了自己。" },
+  { id: "shiyu_normal", heroine: "林诗雨", title: "未 署 名", type: "NORMAL", note: "分支点：替她签名交稿，或只让她写到半章。名字始终没落在纸上——法律系与小说并行，托举先于署名。", desc: "她写过，念过，署名那一栏始终空着。" },
   { id: "shiyu_bad",    heroine: "林诗雨", title: "未 活 过", type: "BAD", note: "分支点：说出「也许她该消失一次」。一周后课桌空了——有些话第一次说就该想清楚。", desc: "她回过头，看见的依然没走过。" },
   { id: "xiazhi_good",  heroine: "夏织",   title: "终 点 线", type: "GOOD", note: "分支点：承诺陪她跑到终点线。11.8 秒——第二名，和有人等在终点。", desc: "有人等在终点。" },
   { id: "xiazhi_normal",heroine: "夏织",   title: "第三名", type: "NORMAL", note: "分支点：先劝她治脚。留校复读一年，明年再战，这次有人等。", desc: "她拿了第三，留了下来。" },
@@ -4367,7 +4367,13 @@ const SCRIPT = {
   sy_12_good: { day: 12, time: "morning", bg: "library", char: "shiyu", speaker: "林诗雨", text: "我投了校刊。用笔名。",
     loopText: ["我投了校刊。用笔名。",
     "我投了校刊。用笔名。笔名的读音，和她的名字只差一个字——我假装没听出来。",
-    "校刊、笔名。第二次她投得毫不犹豫。有些名字，就是为了有一天能被喊出来。"], next: "sy_13_good" },
+    "校刊、笔名。第二次她投得毫不犹豫。有些名字，就是为了有一天能被喊出来。"], next: "sy4_good_1" },
+  sy4_good_1: { day: 15, time: "noon", bg: "hallway", char: "shiyu", speaker: "林诗雨", text: "校刊的样张贴在走廊，目录第三行是我的笔名。编辑找我校一处标点，我站在窗边改，改完问：「能不能把笔名印小一点。」他说不行，目录那栏统一四号。回教室我跟沈屿说：「我原来以为被看见是件痛快事。原来是件要一直站着的事。」",
+    next: "sy4_good_2" },
+  sy4_good_2: { day: 20, time: "evening", bg: "home_room", char: "shiyu", speaker: "林诗雨", text: "我妈把校刊目录那一页折起来，问这个笔名是谁。我说是我同学。她没再问，把那页夹进冰箱上的便签本——那本便签记着缴费日期、体检时间、外婆的药。夹进去的时候她说：「写得还行。」",
+    next: "sy4_good_3" },
+  sy4_good_3: { day: 28, time: "afternoon", bg: "school_gate", char: "shiyu", speaker: "", text: "期末考完那天，她把打印稿带到旧书摊。摊主翻到写「五块钱」那一页，认出是自己，笑说这回得收十块。她真的给了十块，把找回的五块压在集子里。回来路上她说：「原来写出去的字，会被人拿去讨价还价。」说这话时她在笑。",
+    next: "sy_13_good" },
   sy_13_good: { day: 35, time: "evening", bg: "cherry_full", char: "shiyu", speaker: "", text: "一个月后，校刊印出来了。封面上印着她的笔名。她把样书塞进我手里。", loopText: ["一个月后，校刊印出来了。封面上印着她的笔名。她把样书塞进我手里。",
 "一个月后，校刊印出来了。上一轮我只看见她终于被印在封面上；这一轮我看见她递书时指尖在发抖——像把自己交出去一样。",
 "校刊、封面、她的笔名。这一轮我读懂了：这不是一本杂志，是她第一次允许自己被看见。"], next: "sy_14_good", cg_unlock: "cg_shiyu_good" 
@@ -4405,8 +4411,8 @@ const SCRIPT = {
   sy_14_normal: { day: 13, time: "evening", bg: "home_room", char: "shiyu", speaker: "林诗雨", text: "沈屿，谢谢你让我写完半章。剩下的，我自己慢慢写。", next: "sy_ending_normal" },
   sy_ending_normal: {
     day: 13, time: "evening", bg: "ending_normal", char: "shiyu", speaker: "",
-    text: "她留下了半章，也留下了自己。法律系她会去读，但她答应自己——业余继续写。",
-    ending: { id: "shiyu_normal", type: "NORMAL ENDING", title: "半 章", text: "她留下了半章，也留下了自己。" }
+    text: "她把那本稿子留在了抽屉里，署名那一栏始终空着。法律系的通知书来了，她把两者放进同一格——业余继续写，只是暂时不签自己的名字。",
+    ending: { id: "shiyu_normal", type: "NORMAL ENDING", title: "未 署 名", text: "她写过，念过，署名那一栏始终空着。" }
   },
 
   /* —— BAD —— */

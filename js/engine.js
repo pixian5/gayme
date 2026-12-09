@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.85：林诗雨线第 4 章收尾。GOOD 补第 15/20/28 日三拍（样张排版、
+            她妈把目录页夹进便签本、旧书摊摊主认出「五块钱」），填掉第 12→35 日；
+            NORMAL 结局改为「未 署 名」，同时容纳「只写半章」与「代签上台」两支。
    v3.5.84：林诗雨线第 4 章前段。C 选择真正写入 sy_submit（上一轮漏写），
             最终三选一前加 sy4_gate：代签 + 写下去 → 走 sy4_me_1/2/3（她妈被叫来、
             台上报的是本名、下台说「念的是别人的东西」）→ NORMAL；
@@ -612,7 +615,7 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.84";
+  const GAME_VERSION = "3.5.85";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
