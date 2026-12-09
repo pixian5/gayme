@@ -2,6 +2,10 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.84：林诗雨线第 4 章前段。C 选择真正写入 sy_submit（上一轮漏写），
+            最终三选一前加 sy4_gate：代签 + 写下去 → 走 sy4_me_1/2/3（她妈被叫来、
+            台上报的是本名、下台说「念的是别人的东西」）→ NORMAL；
+            自签 + 写下去才进 GOOD。被看见必须是自己签的名。
    v3.5.83：林诗雨线第 3 章。第 9–10 日樱花祭朗读会征稿（三千字以内、第 11 夜
             樱花树下念），C 选择「我替你去交笔名 / 你自己签」写 sy_submit；
             朗读会三种下场（念完 / 只念两页 / 念名字没人上台），最终三选一移到第 11 日。
@@ -608,7 +612,7 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.83";
+  const GAME_VERSION = "3.5.84";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [

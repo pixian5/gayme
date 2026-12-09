@@ -4290,8 +4290,8 @@ const SCRIPT = {
     choice: {
       prompt: "纸袋在她手里。教务处四点关门，现在是九点半。",
       options: [
-        { text: "我替你去交。签你的笔名。",           next: "sy3_c_me_1",  add: { affection: { shiyu: 2 } } },
-        { text: "这名字得你自己签。签不下去就不交。", next: "sy3_c_her_1", add: { affection: { shiyu: 1 } } }
+        { text: "我替你去交。签你的笔名。",           next: "sy3_c_me_1",  set: { sy_submit: "me" },  add: { affection: { shiyu: 2 } } },
+        { text: "这名字得你自己签。签不下去就不交。", next: "sy3_c_her_1", set: { sy_submit: "her" }, add: { affection: { shiyu: 1 } } }
       ]
     }
   },
@@ -4321,12 +4321,21 @@ const SCRIPT = {
     choice: {
       prompt: "怎么回应她？",
       options: [
-        { text: "那就让她回头之后，开始活下去。",   next: "sy_10_good",   add: { affection: { shiyu: 3 }, flag_sy_route: "good" } },
+        { text: "那就让她回头之后，开始活下去。",   next: "sy4_gate",     add: { affection: { shiyu: 3 }, flag_sy_route: "good" } },
         { text: "也许她该先写完半章，再决定。",     next: "sy_10_normal", add: { affection: { shiyu: 2 }, flag_sy_route: "normal" } },
         { text: "也许她真的该消失一次。",           next: "sy_10_bad",    add: { flag_sy_route: "bad" } }
       ]
     }
   },
+
+  /* —— 第 4 章 · 第 11–12 日：签名是谁的 —— */
+  sy4_gate: { day: 11, time: "afternoon", if: { var: "sy_submit", eq: "me", then: "sy4_me_1", else: "sy_10_good" } },
+  sy4_me_1: { day: 11, time: "evening", bg: "festival", char: null, speaker: "", text: "六点她没来。七点差十分，校门口有人领着她过来——教务处的那个电话真打到了家里。她妈穿的是出门才穿的外套，手里捏着节目单，走到灯下把纸塞给她，只说了一句：「人家替你签了名，你总不能让人家替你上台。」她站着没动，脸是白的，稿子在手里攥出了褶。",
+    next: "sy4_me_2" },
+  sy4_me_2: { day: 11, time: "night", bg: "festival", char: "shiyu", speaker: "", text: "主持人念的是本名。她上台，念到「她回过头」时眼睛往第三排飘——她妈坐在那儿，节目单摊在膝上。声音低下去，最后一句是照着稿子念完的，没有抬头。掌声起来，她鞠躬，鞠得比谁都深。下台第一句话：「笔不是我签的。」她说得很轻，「所以我总觉得，念的是别人的东西。」",
+    next: "sy4_me_3" },
+  sy4_me_3: { day: 12, time: "morning", bg: "hallway", char: "shiyu", speaker: "", text: "第二天早上她妈在走廊等她，把节目单折了四折塞进包里，说了一句「你外婆要是听见……」没说完就走了。她站在原地很久，从书包里把稿子拿出来，又放回去。「沈屿，」她说，「下次我自己签。」",
+    next: "sy_12_normal" },
 
   /* ===== 夏织线 第 4 章（第 21–35 日 · 市赛与全国赛） ===== */
   xz4_1: { day: 21, time: "morning", bg: "sportsmeet", char: "xiazhi", speaker: "", text: "市赛当天，清晨六点。集合点换到市体育场看台背后，水泥地上全是各校的钉鞋印。她第一次把号码布别在胸前，别了三次才正，针脚扎歪了也不肯让人帮。风很大，旗子绷成一条直线。她做高抬腿，脚踝上缠着肌贴，缠得比第 5 日那天整齐，一圈压着一圈。",
