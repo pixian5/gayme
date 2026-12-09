@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.76：夏织线第 1 章第一遍扩写。第 5 日跑道新增肌贴、11.8 秒来历、
+            旧钉鞋、起跑踩空等细节，并插入 A 选择（先治脚 / 先练完）写入
+            xz_care 标记；第 1 章 15 节点 678 字（预算 1,400，尚差 722）。
    v3.5.75：fflate 拆懒加载。压缩库独立为 js/fflate.bundle.js，title 在
             boot 后 idle 预取；save-codec 保持同步 API，未就绪按原值回退，
             sakura:fflate-ready 后 Saves 清缓存重读。title 不再解析 10.9KB 压缩库。
@@ -581,7 +584,7 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.75";
+  const GAME_VERSION = "3.5.76";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [

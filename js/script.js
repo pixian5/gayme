@@ -4319,21 +4319,27 @@ const SCRIPT = {
   },
 
   /* ============ 夏织线 · 4 章 × 3 结局 ============ */
-  route_xiazhi_1: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "周末的操场空旷。夏织一个人在跑道上，影子被太阳拉得很长。",
+  route_xiazhi_1: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "周末下午四点，操场空得能听见风穿过看台铁架的响声。煤渣跑道晒了一天，鞋底踩上去发软。夏织一个人在跑道上，影子被太阳拉得很长，跑到弯道就断成两截。",
     loopText: ["周末的操场空旷。夏织一个人在跑道上，影子被太阳拉得很长。",
     "周末的操场空旷。夏织一个人在跑道上，影子被太阳拉得很长。",
     "又是周末的操场。她的影子旁边，这次多了我的——没等她开口，我已经举起了秒表。",
     "第三次站上这条跑道，影子并排成习惯。她递来发令的哨子：「今天你喊。」——我吹响的那声，是我们俩的起跑。"], next: "xz_2" },
-  xz_2: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "你来啦？正好，帮我计个时。",
+  xz_2: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "「你来啦？正好，帮我计个时。」她说这话时没回头，正把秒表从手腕上解下来。表带在腕子上勒出一道白印，她把表往我这边递，掌心有汗。",
     loopText: ["你来啦？正好，帮我计个时。",
 "你来啦？正好，帮我计个时。——她的计时表还是那块。上一轮我只顾着看时间，这一轮我看见她按表时，指尖在发抖。",
 "她把秒表塞给我时，笑还是那么亮。我知道她今天会跑出什么成绩——可这一轮，我想在她跑之前，先跟她说一句上一轮没说出口的话。"], next: "xz_3" },
-  xz_3: { day: 5, time: "afternoon", bg: "field", speaker: "沈屿", text: "你一个人练？教练呢？", next: "xz_4" },
+  xz_3: { day: 5, time: "afternoon", bg: "field", speaker: "沈屿", text: "「你一个人练？教练呢？」问完我就后悔了——跑道边的折叠椅上放着一只旧保温杯，杯盖拧开过，水已经凉了，旁边没有人。", next: "xz_4" },
   xz_4: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "教练上周辞退我了。他说我发挥不稳定，浪费特招名额。",
     loopText: ["教练上周辞退我了。他说我发挥不稳定，浪费特招名额。",
 "教练上周辞退我了。——这句话她上一轮也说过，说完还笑。这一轮我数了数：她笑的时候，声音比上次低了半个调。",
 "她说『浪费特招名额』时，把『浪费』两个字咬得很轻。我忽然明白，她怕的不是没名额，是怕自己真的只是『不稳定』。"], next: "xz_5", keyword: ["全国赛", "特招"] },
-  xz_5: { day: 5, time: "afternoon", bg: "field", speaker: "沈屿", text: "那你还跑？", next: "xz_6" },
+  xz_4b: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "她坐到起跑器旁，从包里摸出一卷肌贴，用牙咬住一头，一圈圈缠左脚踝。胶布边缘起了毛，显然不是第一次用。缠到第三圈，她停了一下，把皱起来的那道抹平。",
+    next: "xz_4c" },
+  xz_4c: { day: 5, time: "afternoon", bg: "field", speaker: "沈屿", text: "11.8 秒，是什么时候的事？", next: "xz_4d" },
+  xz_4d: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "初二市赛。那天我妈搬走，我爸在楼下抽烟，我一个人来跑的。冲线的时候终点没人，电子屏亮着 11.8。后来教练说这成绩够特招——我就一直跑，跑到今天。",
+    next: "xz_4e" },
+  xz_4e: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "她翻出手机给我看。一张很旧的照片：电子屏上红色的 11.8，看台空着，只有栏杆边一个模糊的人影，像我爸，又不像。屏幕裂了一道，照片一直没删。", next: "xz_5" },
+  xz_5: { day: 5, time: "afternoon", bg: "field", speaker: "沈屿", text: "「那你还跑？」我把秒表翻过来，背面贴着一张褪色的名字贴，写着她的名字和「初二（3）班」。", next: "xz_6" },
   xz_6: {
     day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织",
     text: "不跑我去哪？回那个家？我爸小时候带我练跑，摔过一次膝盖，旧伤。我妈再婚之后，那已经不是我的家了。",
@@ -4356,14 +4362,37 @@ const SCRIPT = {
     // v0.5.0 朋友圈：夏织深夜动态
     moment: "m_d2_xiazhi"
   },
+  xz_6b: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "她弯腰换鞋。钉鞋前端磨穿了，露出里面发白的衬布；鞋底缠过两圈透明胶，胶已经发黄。她把鞋带系得很紧，紧到鞋舌都陷进去。",
+    next: "xz_6c" },
+  xz_6c: { day: 5, time: "afternoon", bg: "field", speaker: "沈屿", text: "这鞋还能跑？", next: "xz_6d" },
+  xz_6d: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "能。它要是先退役，我就得光脚跑。", next: "xz_6e" },
+  xz_6e: { day: 5, time: "afternoon", bg: "field", speaker: "沈屿", text: "你手在抖。", next: "xz_7" },
   xz_7: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "我爸每月打钱过来，附带一句「最近怎么样」。我每次都回「挺好的」。", loopText: ["我爸每月打钱过来，附带一句「最近怎么样」。我每次都回「挺好的」。",
 "我爸每月打钱，附一句「最近怎么样」。上一轮我觉得她答得敷衍；这一轮我听出——「挺好的」三个字，也是他打钱时想要的答案。",
 "「最近怎么样」「挺好的」。这一轮我记住了：她每次打完这三个字，都会在跑道上多跑一圈，把回复时咽下的东西跑掉。"], next: "xz_8" 
 ,    // v3.4.20 视角切换：解锁「夏织·教练」记忆后可看夏织的内心
     perspective: { who: "夏织", text: "「挺好的」三个字，我打了删、删了打，最后还是发了这三个字。其实我想打的是：你什么时候来看我跑一次。可那句话在输入框里躺了十分钟，我看着它，按了删除。",
       requiresMemoryId: "夏织·教练·陪练", gateTitle: "删掉的那句话" },},
-  xz_8: { day: 5, time: "afternoon", bg: "field", speaker: "", text: "她说着笑起来，眼睛却红了一圈。", next: "xz_9" },
-  xz_9: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "全国赛下个月。我自己报名的，没教练。你愿意——陪我练到那天吗？", loopText: ["全国赛下个月。我自己报名的，没教练。你愿意——陪我练到那天吗？",
+  xz_8: { day: 5, time: "afternoon", bg: "field", speaker: "", text: "她说着笑起来，眼睛却红了一圈。笑到一半，她抬手揉眼睛，说是沙子。操场边没有沙，只有晒干的煤渣。", next: "xz_8b" },
+  xz_8b: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "她试了一次起跑。蹬出去第三步，左脚落地时收了一下，整个人晃了半拍。她回头踢了踢跑道：「这儿有个坑。」跑道是平的，我刚才走过。",
+    next: "xz_8c" },
+  xz_8c: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "她把秒表拍进我手心。表盘上有一道旧划痕，正好划过十二点的位置。「再跑最后一次。你喊。」", next: "xz_choice_a" },
+  // 第 1 章 A 选择：先治脚 or 先练完，写入 xz_care（treat/train），决定第 2 章是否进医务室
+  xz_choice_a: {
+    day: 5, time: "afternoon", bg: "field",
+    choice: {
+      prompt: "她的脚踝已经肿起来了。今天这组，还练吗？",
+      options: [
+        { text: "先停下，去医务室。",   next: "xz_a_treat", set: { xz_care: "treat" } },
+        { text: "练完这组再说。",       next: "xz_a_train", set: { xz_care: "train" } }
+      ]
+    }
+  },
+  xz_a_treat: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "……肿成这样，一组就得多养一周。行，听你的。但明天你得还来——你不来，我自己也会练。",
+    next: "xz_9" },
+  xz_a_train: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "「跑完这组。」她抢在我前面把话堵死，「跑完这组，我就去治。」发令的口型比声音先出来。她冲出去，第一步落得很轻，轻得像在护着什么东西。",
+    next: "xz_9" },
+  xz_9: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "全国赛下个月。我自己报名的，没教练。「你愿意——陪我练到那天吗？」她说「陪」字的时候声音很轻，像怕这个字太重，把我推远。", loopText: ["全国赛下个月。我自己报名的，没教练。你愿意——陪我练到那天吗？",
 "全国赛下个月，她自己报的名。上一轮我当它是邀请；这一轮我才懂，那是她第一次向人伸手——伸手对她，比起跑还要难。",
 "「你愿意陪我练到那天吗？」这一轮我听清了她为什么停顿：她怕的不是我不答应，是又要一个人跑完。"], next: "xz_minigame" },
   xz_minigame: {
