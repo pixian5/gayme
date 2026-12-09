@@ -2,6 +2,10 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.79：夏织线第 3 章（第 7–20 日康复期）。新增 14 节点 1,375 字；按
+            xz_signup 分「被代签 / 自签」两条夜间支线，C 选择「让她上 / 报替补」
+            写 xz_race；最终三选一由第 6 日末后移到第 20 日赛前，normal 分支
+            口径由「去治脚」改为「先让老陈点头」。
    v3.5.78：夏织线第 2 章（第 6 日）。用 xz_care 标记分流开场（已就医 /
             仍在跑），医务室确诊骨膜水肿与韧带旧伤；新增 B 选择「替她报名 /
             让她自己签」写入 xz_signup，两分支各两拍后汇入第 6 日傍晚；
@@ -591,7 +595,7 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.78";
+  const GAME_VERSION = "3.5.79";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [

@@ -4448,22 +4448,59 @@ const SCRIPT = {
   xz2_4a: { day: 6, time: "evening", bg: "field", char: "xiazhi", speaker: "", text: "傍晚的操场只剩我们两个人。她把护踝拆下来晾在看台台阶上，胶带印在脚背上留了一圈白。「去年退赛那天，我在这儿坐到天黑，」她说，「没人来找我。」我说现在呢。她抬头看了看我，没答，把冰袋按回脚踝上。过了一会儿她问：「你说，人为什么非要跑到前面去。」我张了张嘴，没答上来。",
     next: "xz2_4" },
   xz2_4: { day: 6, time: "evening", bg: "field", char: "xiazhi", speaker: "", text: "回跑道的路上她走得很慢，左脚不太敢用力。走到起跑线，她停下来，用脚尖蹭了蹭那条白线。「沈屿，」她忽然叫我名字，「你能陪我多久？别说什么一直在，说个准数。」我看着她，一时没答上来。",
+    next: "xz3_1" },
+
+  /* ===== 夏织线 第 3 章（第 7–20 日 · 康复期与名单） ===== */
+  xz3_1: { day: 7, time: "morning", bg: "field", char: "xiazhi", speaker: "", text: "她把跑鞋刷干净，鞋带抽出来单独绕好，收进柜子最上层，想了想又拿下来放进第二层：「最上层够不着，我就想不起来。」柜门内侧贴着康复单，四个角用磁铁压住，她每天早上在单子边上画一道铅笔印。我说十四天。她纠正我：「十四天零四个小时。晚上十点才算一天。」",
+    next: "xz3_2" },
+  xz3_2: { day: 9, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "队友跑间歇，她坐在看台第二排数圈，手指在膝盖上打拍子。数到第七圈她忽然停住——有人套了圈，她数乱了，抿着嘴从一开始重数。教练喊她带热身，她站起来又坐下：「我带着他们跑，他们会等我。」最后她站到队尾，只喊口令。喊到第三组嗓子劈了，她灌一口水，接着喊。",
+    next: "xz3_2b" },
+  xz3_2b: { day: 10, time: "night", bg: "home_room", char: "xiazhi", speaker: "", text: "晚上她发来一段训练视频，是队友的起跑。她一条条按暂停，在纸上记帧数：「她前脚蹬地早了半拍，重心起不来。」我说你连这个都看。她说躺着也是躺着。视频放完她又倒回去看自己的旧比赛录像，看到退赛那一段，手指悬在暂停键上，最后没按。",
+    next: "xz3_if" },
+  xz3_if: { day: 12, time: "night", if: { var: "xz_signup", eq: "me", then: "xz3_3_me", else: "xz3_3_her" } },
+  xz3_3_me: { day: 12, time: "night", bg: "field", char: "xiazhi", speaker: "", text: "我绕着操场找她。她在最外道慢跑，两个直道，走一个弯，看见我也不停。「你替我签的时候，也没问过我。」她气息还算稳。我说那不一样。她说哪儿不一样，都是替我决定，只是你决定得比我快。跑到第二个直道尽头她才停，扶着栏杆压腿，脚踝没肿。我说明天别来了。她说那你明天来看我吗。",
+    next: "xz3_4" },
+  xz3_3_her: { day: 12, time: "night", bg: "field", char: "xiazhi", speaker: "", text: "深夜她发来康复打卡照，冰袋敷在脚踝上，时间戳十一点四十。照片角落露出跑道白线的一截。我放大看，她先发来一句：「走了两圈，没跑。」隔了很久又补：「我看见白线就想跑，脚自己往前挪。」我回：想跑就先想着，想着也算跑。她回了个「嗯」，后面跟一句「你别告诉教练」。",
+    next: "xz3_4" },
+  xz3_4: { day: 15, time: "afternoon", bg: "hallway", char: "xiazhi", speaker: "", text: "复查。老陈按完脚踝说恢复得比预期好：「能走，别跑。」她问那能跑吗。老陈说我说了别跑，你是听不懂还是不想懂。她笑，说都有一点。出来时她把复查单折成四折塞进兜里，走两步又拿出来展平，对着走廊的窗光看上面的日期，看了很久。",
+    next: "xz3_4b" },
+  xz3_4b: { day: 16, time: "afternoon", bg: "club_room", char: "xiazhi", speaker: "", text: "她趴在桌上画交棒图，纸上标了四个人的步点，连谁在哪一步回头都写了。画完推给教练：「第一棒不用跑最快，要跑最稳。」教练看了半天，问她要不出任助理教练。她说不要，她要跑。说完把图折好，塞进自己包里。",
+    next: "xz3_5" },
+  xz3_5: { day: 18, time: "evening", bg: "club_room", char: "xiazhi", speaker: "", text: "教练把市赛名单摊在桌上，接力第一棒那一栏空着。教练说两个办法：让她上，或者报替补等复查。「你是她什么人，你替她拿主意。」她站在门口没进来，手指扣着门框，指甲压得发白。走廊的灯闪了一下，她往后退半步，又站住。",
+    next: "xz3_choice_c" },
+  xz3_choice_c: { day: 18, time: "evening", bg: "club_room",
+    choice: {
+      prompt: "名单怎么报？",
+      options: [
+        { text: "让她上，她能跑。",       next: "xz3_c_run",   set: { xz_race: "run" } },
+        { text: "先报替补，等复查。",     next: "xz3_c_bench", set: { xz_race: "bench" } }
+      ]
+    }
+  },
+  xz3_c_run: { day: 19, time: "morning", bg: "field", char: "xiazhi", speaker: "", text: "我把她名字填进第一棒。她在门口听见了，没说话，转身下楼。十分钟后我在跑道看见她——没跑，只是把接力棒在手里换了三次手，从右手换到左手，又换回来。晚上她发来冰袋照片，说「今天没肿」。第二天早上她跑了个 12.9，跑完蹲在地上笑，笑完抬头问我：「要是明天肿了呢。」",
+    next: "xz3_5b" },
+  xz3_c_bench: { day: 19, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "我填了替补。她走进来，看了一眼名单，说「行」，声音没什么起伏。那天下午她站在场边给队友递水，谁的水凉谁的水温她记得比教练清楚。收队时她说：「看别人跑，也行。」说完自己愣了，像没想到这句话会从自己嘴里出来。走了两步她又说：「就是交接棒的时候，手会痒。」",
+    next: "xz3_5b" },
+  xz3_5b: { day: 19, time: "night", bg: "home_room", char: "xiazhi", speaker: "", text: "晚上她接到她爸的电话。她走到阳台，门没关严，声音一段段漏进来：「钱够不够」「不用回来」「我知道」。挂了电话她站了一会儿，回屋说：「他问我钱够不够。他连我受伤都不知道。」我说你告诉他啊。她说告诉他干什么，他又不会来。",
+    next: "xz3_6" },
+  xz3_6: { day: 20, time: "evening", bg: "field", char: "xiazhi", speaker: "", text: "名单公布。明天市赛。她把号码布别在包上，没别在胸前，走到起跑线用脚尖蹭了蹭白线，蹭掉一层浮灰。「沈屿，」她说，「明天，你会来吗？」问得很轻，像怕听见答案，又像只想听一个字的答案。",
     next: "xz_choice_1" },
+
   xz_choice_1: {
-    day: 6, time: "evening", bg: "field",
+    day: 20, time: "evening", bg: "field",
     choice: {
       prompt: "怎么回答？",
       options: [
         { text: "我陪你。一直陪你到终点线。",         next: "xz_10_good",   add: { affection: { xiazhi: 3 }, flag_xz_route: "good" } },
-        { text: "我帮你练，但要先去治脚。",           next: "xz_10_normal", add: { affection: { xiazhi: 2 }, flag_xz_route: "normal" } },
+        { text: "我陪你练，但先让老陈点头。",           next: "xz_10_normal", add: { affection: { xiazhi: 2 }, flag_xz_route: "normal" } },
         { text: "你不需要别人陪，你自己就够了。",     next: "xz_10_bad",    add: { flag_xz_route: "bad" } }
       ]
     }
   },
 
   /* —— GOOD —— */
-  xz_10_good: { day: 6, time: "night", bg: "field", char: "xiazhi", speaker: "夏织", text: "……终点线啊。好。", next: "xz_11_good" },
-  xz_11_good: { day: 6, time: "night", bg: "summer", char: "xiazhi", speaker: "", text: "接下来整整一个月，我们清晨练起跑，黄昏练冲刺。她左脚的旧伤我每天帮她敷冰。成绩一点点回来。", next: "xz_12_good" },
+  xz_10_good: { day: 20, time: "night", bg: "field", char: "xiazhi", speaker: "夏织", text: "……终点线啊。好。", next: "xz_11_good" },
+  xz_11_good: { day: 20, time: "night", bg: "summer", char: "xiazhi", speaker: "", text: "接下来整整一个月，我们清晨练起跑，黄昏练冲刺。她左脚的旧伤我每天帮她敷冰。成绩一点点回来。", next: "xz_12_good" },
   xz_12_good: { day: 35, time: "morning", bg: "summer", char: "xiazhi", speaker: "夏织", text: "一个月后，今天跑进了 11.8。沈屿——我没跑过这么快。",
     loopText: ["一个月后，今天跑进了 11.8。沈屿——我没跑过这么快。",
     "一个月后，跑进 11.8。我陪练的每一个清晨都在这个数字里——第二名之前，先赢回了旧伤。",
@@ -4486,14 +4523,14 @@ const SCRIPT = {
   },
 
   /* —— NORMAL —— */
-  xz_10_normal: { day: 6, time: "night", bg: "field", char: "xiazhi", speaker: "夏织", text: "……治脚？我懂。可我现在停不下来。",
-    loopText: ["……治脚？我懂。可我现在停不下来。",
-    "……治脚？停不下来这件事，去年我也是这么劝她的。今年我学乖了：先陪她停，再谈跑。",
-    "停不下来。我把「治脚」两个字说得比上次重——重到她没法当耳旁风。有些关心要说三遍。"], next: "xz_11_normal" },
-  xz_11_normal: { day: 6, time: "night", bg: "summer", char: "xiazhi", speaker: "", text: "她答应我去看医生。医生说旧伤需要静养一个月，她也答应这段时间不再偷偷加练。",
-    loopText: ["她答应我去看医生。医生说旧伤需要静养一个月，她也答应这段时间不再偷偷加练。",
-    "静养一个月的承诺她守住了——我每天查岗。信任是查出来的？不，是她每天发来的康复打卡照。",
-    "一个月静养她真的守住了。第二次守同一个承诺，比第一次容易——人就是这样学会对自己的脚好的。"], next: "xz_12_normal" },
+  xz_10_normal: { day: 20, time: "night", bg: "field", char: "xiazhi", speaker: "夏织", text: "……让老陈点头？我懂。可我现在停不下来。",
+    loopText: ["……让老陈点头？我懂。可我现在停不下来。",
+    "……让老陈点头？停不下来这件事，去年我也是这么劝她的。今年我学乖了：先陪她停，再谈跑。",
+    "停不下来。我把「老陈」两个字说得比上次重——重到她没法当耳旁风。有些关心要说三遍。"], next: "xz_11_normal" },
+  xz_11_normal: { day: 20, time: "night", bg: "summer", char: "xiazhi", speaker: "", text: "她答应我按复查单来。老陈又给了两周，她也答应这段时间不偷偷加练。",
+    loopText: ["她答应我按复查单来。老陈又给了两周，她也答应这段时间不偷偷加练。",
+    "两周静养的承诺她守住了——我每天查岗。信任是查出来的？不，是她每天发来的康复打卡照。",
+    "两周静养她真的守住了。第二次守同一个承诺，比第一次容易——人就是这样学会对自己的脚好的。"], next: "xz_12_normal" },
   xz_12_normal: { day: 35, time: "morning", bg: "summer", char: "xiazhi", speaker: "夏织", text: "一个月后，我回到全国赛，跑了第三。第三名。", next: "xz_13_normal" },
   xz_13_normal: { day: 35, time: "morning", bg: "summer", char: "xiazhi", speaker: "夏织", text: "没拿到特招名额。但教练说我可以明年再战，留校复读一年。", next: "xz_14_normal" },
   xz_14_normal: { day: 35, time: "morning", bg: "summer", char: "xiazhi", speaker: "夏织", text: "……沈屿，第三名也挺好的，对吧？明年我再跑一次。这次有人等我。", next: "xz_ending_normal" },
@@ -4504,7 +4541,7 @@ const SCRIPT = {
   },
 
   /* —— BAD —— */
-  xz_10_bad: { day: 6, time: "night", bg: "field", char: "xiazhi", speaker: "夏织", text: "……对。我自己就够了。",
+  xz_10_bad: { day: 20, time: "night", bg: "field", char: "xiazhi", speaker: "夏织", text: "……对。我自己就够了。",
     loopText: ["……对。我自己就够了。",
     "……对。我自己就够了。这句话从她嘴里说出来，比从任何人嘴里都刺耳——它的下场我见过一次。",
     "我自己就够了。这次我没让她把话说完——我抢在她转身之前说了一句：够了不够，跑完才知道。"], next: "xz_11_bad" },
