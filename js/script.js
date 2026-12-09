@@ -4389,20 +4389,32 @@ const SCRIPT = {
     }
   },
   xz_a_treat: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "……肿成这样，一组就得多养一周。行，听你的。但明天你得还来——你不来，我自己也会练。",
-    next: "xz_9" },
+    next: "xz_a_treat_2" },
+  xz_a_treat_2: { day: 5, time: "afternoon", bg: "hallway", char: "xiazhi", speaker: "", text: "医务室在走廊尽头，门半开着。校医捏着她的踝骨，一节一节按过去，说旧伤叠新伤，再跑就是拿韧带赌。她坐在诊床边，左脚泡进冰桶，没吭声。冰化到一半，她才开口：「那你今天，白来了。」我说没有。她低头看桶里的水，水面晃了一下。校医抬头看我一眼：「这脚不是今天伤的。你们练体育的，都拿疼当成绩。」",
+    next: "xz_a_treat_3" },
+  xz_a_treat_3: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "回操场收东西时天已经暗了。她把钉鞋装进塑料袋，打了个结，又解开，把鞋带抽出来单独绕好。走到校门口，她忽然停住：「明天六点半。你别迟到。」说完不等我答，先走了。她走得很快，鞋带在塑料袋里轻轻响。",
+    next: "xz_9_pre" },
   xz_a_train: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "「跑完这组。」她抢在我前面把话堵死，「跑完这组，我就去治。」发令的口型比声音先出来。她冲出去，第一步落得很轻，轻得像在护着什么东西。",
+    next: "xz_a_train_2" },
+  xz_a_train_2: { day: 5, time: "afternoon", bg: "field", speaker: "", text: "她跑完了那组。秒表停在 12.1，比 11.8 慢了整整三成。她盯着表看了两秒，像在等一个不一样的数字，然后把表清零，说：「风大。」操场边的旗子垂着，一丝风都没有。",
+    next: "xz_a_train_3" },
+  xz_a_train_3: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "她坐回起跑器上脱鞋。左脚踝肿出一圈，鞋帮压出的印子迟迟不退。她把袜子拉高盖住，说：「别告诉我爸。他要知道了，也只会打钱。」我蹲下去，把她鞋带重新系松。她没躲，只是把脸别到一边。",
+    next: "xz_9_pre" },
+  xz_9_pre: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "她低头把秒表翻过来，指腹在那道划痕上蹭了两下。「我不是怕输。」她说，「我是怕跑到终点，抬头一看，还是没人。」她说完自己先笑了，笑到一半停住，像听见了自己的话。「初二那次 11.8，我回头找了三遍。看台上坐着我爸的同事，不是我爸。」我没接话。看台最高一排有个座位空着，她说「没人」时，视线正好落在那儿。",
     next: "xz_9" },
   xz_9: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "全国赛下个月。我自己报名的，没教练。「你愿意——陪我练到那天吗？」她说「陪」字的时候声音很轻，像怕这个字太重，把我推远。", loopText: ["全国赛下个月。我自己报名的，没教练。你愿意——陪我练到那天吗？",
 "全国赛下个月，她自己报的名。上一轮我当它是邀请；这一轮我才懂，那是她第一次向人伸手——伸手对她，比起跑还要难。",
 "「你愿意陪我练到那天吗？」这一轮我听清了她为什么停顿：她怕的不是我不答应，是又要一个人跑完。"], next: "xz_minigame" },
   xz_minigame: {
     day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织",
-    text: "先陪我冲一组，看看我的节奏还在不在。",
+    text: "先陪我冲一组，看看我的节奏还在不在。她把外套脱下来搭在看台栏杆上，回头等我站到起跑线旁边：「不用计时。你就看着。」",
     loopText: ["先陪我冲一组，看看我的节奏还在不在。", "又是「冲一组」。上一轮我盯着她的脚；这一轮我盯她的呼吸——节奏从来不在脚上，在喘息的间隙里。", "第三次陪她冲。这一轮我冲在她侧后半步——不领跑，也不掉队。她在的地方，就是我该在的地方。"],
     minigame: "running",
     scoreBonus: { affection: { xiazhi: 3 } },
-    next: "xz_choice_1"
+    next: "xz_after_minigame"
   },
+  xz_after_minigame: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "冲完最后一组，她扶着膝盖喘，汗滴在煤渣上砸出一个个深色的小点。喘匀了，她直起身，把散下来的头发别到耳后：「节奏还在。」她说这话时看着我，不是在告诉自己。我把水递过去，她拧开，先递回来让我喝了一口。空瓶她捏扁，投进垃圾桶，没投中，弯腰捡起来重新投。",
+    next: "xz_choice_1" },
   xz_choice_1: {
     day: 5, time: "afternoon", bg: "field",
     choice: {
