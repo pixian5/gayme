@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.74：fflate 树摇。vendor 只保留存档压缩用到的 zlibSync/unzlibSync/
+            strToU8/strFromU8，32.7KB 降到 10.9KB，接口与 ZL1: 格式不变。
    v3.5.73：移除外部推送通知。部署、备份、账号加固脚本只写日志；
              alert_once 仅按故障键去重，不再读取推送凭据或发起告警请求。
    v3.5.72：持久化 e2e 显式设置 120s 用例超时。测试实测约 48.9s，补足等待与
@@ -576,10 +578,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.73";
+  const GAME_VERSION = "3.5.74";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.74", note: "fflate 树摇：只保留存档压缩用到的 zlibSync/unzlibSync/strToU8/strFromU8，32.7KB→10.9KB；title 包 raw 42.4KB→20.3KB、br 14.5KB→7.9KB，接口与 ZL1: 格式不变" },
     { ver: "3.5.73", note: "移除外部推送通知：部署、备份、账号加固脚本只写日志，不再读取推送凭据或发起告警请求" },
     { ver: "3.5.72", note: "持久化 e2e 补齐 120s 用例超时：实测约 48.9s，补足等待与清理余量；只改测试预算，不改存档行为" },
     { ver: "3.5.71", note: "持久化测试环境修复：persistence e2e 自动回退可用 Chromium；saveToSlot 仅在存档浮层打开时刷新槽位，window.__game 直写不再空引用" },

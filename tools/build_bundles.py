@@ -51,6 +51,11 @@ VENDOR = [
 ]
 # v3.5.13：标题页完整逻辑单独成包，首屏只留 boot-title 引导；
 # 标题模块在 first-screen-js 之后加载，避免主包解析标题壳/设置/入口动作。
+# v3.5.74：fflate 改为树摇子集（只保留 zlibSync/unzlibSync/strToU8/strFromU8，
+# 32.7KB → 10.9KB）。重新生成命令：
+#   esbuild entry.mjs --bundle --minify --charset=utf8 --format=iife \
+#     --global-name=fflate --outfile=js/fflate.js
+# 其中 entry.mjs 仅 `export { zlibSync, unzlibSync, strToU8, strFromU8 } from "fflate/esm/browser.js"`。
 TITLE_VENDOR = [
     "js/fflate.js",
     "js/save-codec.js",

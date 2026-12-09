@@ -1,5 +1,5 @@
 {
-  "version": "3.5.73",
+  "version": "3.5.74",
   "maxParallel": 2,
   "firstScreenRequests": 4,
   "assetBase": null,
@@ -8,7 +8,7 @@
     "app": [
       {
         "file": "js/main.bundle.js",
-        "url": "js/main.bundle.js?v=3.5.73",
+        "url": "js/main.bundle.js?v=3.5.74",
         "sources": [
           "js/script.js（入口函数）",
           "vendor:js/perf-mark.js",
@@ -26,7 +26,7 @@
     "post": [
       {
         "file": "js/post.bundle.js",
-        "url": "js/post.bundle.js?v=3.5.73",
+        "url": "js/post.bundle.js?v=3.5.74",
         "sources": [
           "js/script.js（角色/立绘/图鉴/关键词/朋友圈元数据）",
           "vendor:js/saves.js",
@@ -56,7 +56,7 @@
     "title": [
       {
         "file": "js/title.bundle.js",
-        "url": "js/title.bundle.js?v=3.5.73",
+        "url": "js/title.bundle.js?v=3.5.74",
         "sources": [
           "vendor:js/fflate.js",
           "vendor:js/save-codec.js",
@@ -69,14 +69,14 @@
           "js/saves-title.js",
           "js/engine-title.js"
         ],
-        "bytes": 42378,
-        "brBytes": 14460
+        "bytes": 20276,
+        "brBytes": 7939
       }
     ],
     "engine": [
       {
         "file": "js/engine.bundle.js",
-        "url": "js/engine.bundle.js?v=3.5.73",
+        "url": "js/engine.bundle.js?v=3.5.74",
         "sources": [
           "vendor:js/games/lazy-loader.js",
           "vendor:js/engine.js"
@@ -85,14 +85,14 @@
           "js/games/lazy-loader.js",
           "js/engine.js"
         ],
-        "bytes": 101114,
-        "brBytes": 30705
+        "bytes": 101321,
+        "brBytes": 30716
       }
     ],
     "story": [
       {
         "file": "js/story.bundle.js",
-        "url": "js/story.bundle.js?v=3.5.73",
+        "url": "js/story.bundle.js?v=3.5.74",
         "sources": [
           "js/script.js（SCRIPT 剧本节点）"
         ],
