@@ -2,6 +2,10 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.80：夏织线第 4 章（第 21 日市赛）。新增 9 节点 715 字；按 xz_race
+            分「跑第一棒 / 坐替补席」，市赛名次决定队伍整体报名全国赛，补上
+            bench 线的资格来源；bad 线单独走「她一个人去市赛」两拍。最终选择
+            选项新增 set xz_final，供市赛后回流 GOOD/NORMAL 分支。
    v3.5.79：夏织线第 3 章（第 7–20 日康复期）。新增 14 节点 1,375 字；按
             xz_signup 分「被代签 / 自签」两条夜间支线，C 选择「让她上 / 报替补」
             写 xz_race；最终三选一由第 6 日末后移到第 20 日赛前，normal 分支
@@ -595,7 +599,7 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.79";
+  const GAME_VERSION = "3.5.80";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
