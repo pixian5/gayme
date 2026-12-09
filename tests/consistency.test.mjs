@@ -57,9 +57,11 @@ test("js 源脚本按首屏/后置分包，engine 在 title 之后加载", () =>
   const postChunk = Array.isArray(manifest.bundles.post) ? manifest.bundles.post[0] : manifest.bundles.post;
   const engineChunk = Array.isArray(manifest.bundles.engine) ? manifest.bundles.engine[0] : manifest.bundles.engine;
   const titleChunk = Array.isArray(manifest.bundles.title) ? manifest.bundles.title[0] : manifest.bundles.title;
+  const fflateChunk = Array.isArray(manifest.bundles.fflate) ? manifest.bundles.fflate[0] : manifest.bundles.fflate;
   const packagedSources = new Set([
     ...manifest.bundles.app.flatMap(chunk => chunk.sourceFiles || []),
     ...(titleChunk ? titleChunk.sourceFiles || [] : []),
+    ...(fflateChunk ? fflateChunk.sourceFiles || [] : []),
     ...(postChunk ? postChunk.sourceFiles || [] : []),
     ...(engineChunk ? engineChunk.sourceFiles || [] : []),
     ...(storyChunk ? storyChunk.sourceFiles || [] : []),
@@ -88,9 +90,11 @@ test("js 源脚本按首屏/后置分包，engine 在 title 之后加载", () =>
   assert.ok(titleChunk, "manifest 缺少 bundles.title");
   assert.ok(titleChunk.sourceFiles.includes("js/engine-title.js"), "title bundle 必须包含 engine-title");
   assert.ok(titleChunk.sourceFiles.includes("js/saves-title.js"), "title bundle 必须包含 saves-title");
-  // v3.5.70：压缩库与编解码器只允许存在于 title；post 在 title 之后加载，必须复用同一份。
-  assert.ok(titleChunk.sourceFiles.includes("js/fflate.js"), "title bundle 必须独占 fflate");
+  // v3.5.75：压缩库独立成懒加载块，title 只留编解码器；post 继续复用同一份。
+  assert.ok(!titleChunk.sourceFiles.includes("js/fflate.js"), "title bundle 不应再内联 fflate");
   assert.ok(titleChunk.sourceFiles.includes("js/save-codec.js"), "title bundle 必须独占 save-codec");
+  assert.ok(fflateChunk && fflateChunk.sourceFiles.includes("js/fflate.js"), "fflate 必须独立成懒加载块");
+  assert.ok(!loaded.includes("js/fflate.bundle.js"), "fflate.bundle 不得同步加载");
   assert.ok(!postChunk.sourceFiles.includes("js/fflate.js"), "post bundle 不应重复打包 fflate");
   assert.ok(!postChunk.sourceFiles.includes("js/save-codec.js"), "post bundle 不应重复打包 save-codec");
   assert.ok(engineChunk && engineChunk.sourceFiles.includes("js/engine.js"), "engine bundle 必须包含 engine.js");

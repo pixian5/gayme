@@ -420,6 +420,22 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     this._loadSaves();
     this._loadEndings();
     this._loadSettings();
+    this._retryAfterFflate();
+  },
+
+  // v3.5.75：fflate 懒加载块未就绪时，大存档会先按原值回退（空槽）；
+  // 块加载完成后清缓存重读一次，避免内存里一直停留在回退值。
+  _retryAfterFflate() {
+    const codec = SavesHost.SavesCodec;
+    if (!codec || typeof codec.pendingCount !== "function" || codec.pendingCount() <= 0) return;
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    if (window.__sakuraFflateReady || this._fflateRetryBound) return;
+    this._fflateRetryBound = true;
+    window.addEventListener("sakura:fflate-ready", () => {
+      this._fflateRetryBound = false;
+      this.cache.clear();
+      this.init();
+    }, { once: true });
   },
 
   _migrate() {

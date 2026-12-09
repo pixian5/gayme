@@ -143,6 +143,10 @@ test("标题包预加载，且不保留 jsDelivr 死预连接", () => {
     /rel="(?:preconnect|dns-prefetch)"[^>]*cdn\.jsdelivr\.net/,
     "当前构建不请求 jsDelivr，不应保留死预连接",
   );
+  // v3.5.75：压缩库懒加载块不进首屏 preload，只在 boot 后 idle 预取。
+  assert.doesNotMatch(block, /fflate\.bundle\.js/, "fflate 懒加载块不得进首屏 preload");
+  assert.equal(fs.existsSync(new URL("../js/fflate.bundle.js", import.meta.url)), true, "缺少 js/fflate.bundle.js");
+  assert.match(engineTitle, /fflate\.bundle\.js/, "title 包必须包含 fflate 懒加载预取");
 });
 
 // v3.5.68：首帧预取 post/engine 字节；预取不得执行脚本或切完整 CSS。

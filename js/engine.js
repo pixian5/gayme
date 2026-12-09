@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.75：fflate 拆懒加载。压缩库独立为 js/fflate.bundle.js，title 在
+            boot 后 idle 预取；save-codec 保持同步 API，未就绪按原值回退，
+            sakura:fflate-ready 后 Saves 清缓存重读。title 不再解析 10.9KB 压缩库。
    v3.5.74：fflate 树摇。vendor 只保留存档压缩用到的 zlibSync/unzlibSync/
             strToU8/strFromU8，32.7KB 降到 10.9KB，接口与 ZL1: 格式不变。
    v3.5.73：移除外部推送通知。部署、备份、账号加固脚本只写日志；
@@ -578,10 +581,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.74";
+  const GAME_VERSION = "3.5.75";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.75", note: "fflate 拆懒加载：独立 fflate.bundle.js（10,601B/br 4,762B），title boot 后 idle 预取；title raw 20,276→10,590B、br 7,939→3,385B；save-codec 保持同步，未就绪回退并在 fflate-ready 后重读" },
     { ver: "3.5.74", note: "fflate 树摇：只保留存档压缩用到的 zlibSync/unzlibSync/strToU8/strFromU8，32.7KB→10.9KB；title 包 raw 42.4KB→20.3KB、br 14.5KB→7.9KB，接口与 ZL1: 格式不变" },
     { ver: "3.5.73", note: "移除外部推送通知：部署、备份、账号加固脚本只写日志，不再读取推送凭据或发起告警请求" },
     { ver: "3.5.72", note: "持久化 e2e 补齐 120s 用例超时：实测约 48.9s，补足等待与清理余量；只改测试预算，不改存档行为" },

@@ -56,8 +56,8 @@ VENDOR = [
 #   esbuild entry.mjs --bundle --minify --charset=utf8 --format=iife \
 #     --global-name=fflate --outfile=js/fflate.js
 # 其中 entry.mjs 仅 `export { zlibSync, unzlibSync, strToU8, strFromU8 } from "fflate/esm/browser.js"`。
+# v3.5.75：fflate 独立成懒加载块，title 在 boot 后用 idle 预取；title 只留 save-codec。
 TITLE_VENDOR = [
-    "js/fflate.js",
     "js/save-codec.js",
     "js/saves-title.js",
     "js/engine-title.js",
@@ -84,6 +84,7 @@ ENGINE_VENDOR = [
 MAIN_CHUNK = "js/main.bundle.js"
 POST_CHUNK = "js/post.bundle.js"
 TITLE_CHUNK = "js/title.bundle.js"
+FFLATE_CHUNK = "js/fflate.bundle.js"
 ENGINE_CHUNK = "js/engine.bundle.js"
 STORY_CHUNK = "js/story.bundle.js"
 GAME_CHUNKS = [
@@ -257,6 +258,13 @@ def main():
         + "\n;\n".join(read_source(s) for s in TITLE_VENDOR)
     )
     title_raw, title_br, _ = minify_to(title_source, TITLE_CHUNK)
+    # v3.5.75：压缩库独立成块，title 在 boot 完成后 idle 预取；不进首屏 preload。
+    fflate_source = (
+        "/* js/fflate.bundle.js · 存档压缩库懒加载块（v"
+        + VERSION + "）；由 build_bundles.py 生成，勿手改 */\n"
+        + read_source("js/fflate.js")
+    )
+    fflate_raw, fflate_br, _ = minify_to(fflate_source, FFLATE_CHUNK)
     engine_source = (
         "/* js/engine.bundle.js · 标题可交互后加载的完整引擎（v"
         + VERSION + "）；由 build_bundles.py 生成，勿手改 */\n"
@@ -279,8 +287,9 @@ def main():
     route_url = asset_url("js/ui/about-route.js")
     post_url = asset_url(POST_CHUNK)
     title_url = asset_url(TITLE_CHUNK)
+    fflate_url = asset_url(FFLATE_CHUNK)
     engine_url = asset_url(ENGINE_CHUNK)
-    all_urls = [main_url, post_url, title_url, engine_url, story_url, route_url]
+    all_urls = [main_url, post_url, title_url, fflate_url, engine_url, story_url, route_url]
     # style.css 只作源码；发布物用 esbuild 压缩后的 style.min.css，省首屏 CSS 字节。
     css_out = ROOT / "css/style.min.css"
     subprocess.run(
@@ -334,7 +343,7 @@ def main():
         "maxParallel": MAX_PARALLEL,
         "firstScreenRequests": 4,  # HTML + main bundle + 异步 style.css + 预加载 title bundle
         "assetBase": ASSET_BASE or None,
-        "note": "HTML + 1 个 main bundle + 异步 style.css；title 由 preload 提前下载、仍在 boot 后执行；post/engine 在首屏脚本边界后异步加载；剧本 story 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
+        "note": "HTML + 1 个 main bundle + 异步 style.css；title 由 preload 提前下载、仍在 boot 后执行；fflate 在 boot 后 idle 预取；post/engine 在首屏脚本边界后异步加载；剧本 story 进入游戏时加载；critical CSS 内联；核心/分片字体与 Bold 均非首屏",
         "bundles": {
             "app": [{
                 "file": MAIN_CHUNK,
@@ -359,6 +368,14 @@ def main():
                 "sourceFiles": TITLE_VENDOR,
                 "bytes": title_raw,
                 "brBytes": title_br,
+            }],
+            "fflate": [{
+                "file": FFLATE_CHUNK,
+                "url": fflate_url,
+                "sources": ["vendor:js/fflate.js"],
+                "sourceFiles": ["js/fflate.js"],
+                "bytes": fflate_raw,
+                "brBytes": fflate_br,
             }],
             "engine": [{
                 "file": ENGINE_CHUNK,

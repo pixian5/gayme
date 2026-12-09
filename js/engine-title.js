@@ -306,6 +306,47 @@
     else window.addEventListener("load", warm, { once: true });
   }
 
+  /* ---------- fflate 懒加载块（v3.5.75） ----------
+     压缩库只服务存档压缩（>1MiB 写入或 ZL1: 恢复），不参与首屏解析。
+     boot 完成后 idle 预取并执行，挂 window.fflate；save-codec 保持同步 API，
+     未就绪时先按未压缩值回退，等 sakura:fflate-ready 后 Saves 自动重读。 */
+  var fflatePromise = null;
+  function loadFflate() {
+    if (window.fflate) return Promise.resolve(window.fflate);
+    if (fflatePromise) return fflatePromise;
+    fflatePromise = new Promise(function (resolve, reject) {
+      var base = window.__SAKURA_ASSET_BASE || "";
+      var script = document.createElement("script");
+      script.src = base + "js/fflate.bundle.js?v=" + BUILD_VERSION;
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.setAttribute("data-sakura-fflate", "1");
+      script.onload = function () {
+        window.__sakuraFflateReady = true;
+        try { window.dispatchEvent(new Event("sakura:fflate-ready")); } catch (e) { /* 旧浏览器忽略 */ }
+        resolve(window.fflate);
+      };
+      script.onerror = function () {
+        fflatePromise = null;
+        script.remove();
+        reject(new Error("fflate.bundle 加载失败"));
+      };
+      document.head.appendChild(script);
+    });
+    return fflatePromise;
+  }
+  // save-codec 在同步 decode 失败时调用，立即补拉，不等 idle。
+  window.__sakuraEnsureFflate = function () { return loadFflate().catch(function () {}); };
+
+  function scheduleFflatePrefetch() {
+    var run = function () { loadFflate().catch(function () {}); };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout: 1200 });
+    } else {
+      setTimeout(run, 200);
+    }
+  }
+
   function markInteractive() {
     var probe = 0;
     var tick = function () {
@@ -359,6 +400,7 @@
     if (pending) setTimeout(function () { runTitleAction(pending); }, 0);
     markInteractive();
     schedulePrefetchGame();
+    scheduleFflatePrefetch();
     scheduleStoryPrefetch();
     scheduleWarmLoad();
   }
