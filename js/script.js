@@ -548,9 +548,9 @@ const ENDINGS = [
   { id: "xiazhi_good",  heroine: "夏织",   title: "终 点 线", type: "GOOD", note: "分支点：承诺陪她跑到终点线。11.8 秒——第二名，和有人等在终点。", desc: "有人等在终点。" },
   { id: "xiazhi_normal",heroine: "夏织",   title: "第三名", type: "NORMAL", note: "分支点：先劝她治脚。留校复读一年，明年再战，这次有人等。", desc: "她拿了第三，留了下来。" },
   { id: "xiazhi_bad",   heroine: "夏织",   title: "一 个 人", type: "BAD", note: "分支点：说出「你自己就够了」。雨里那一跤，本可以有人在场。", desc: "她终于一个人了。" },
-  { id: "sunian_good",  heroine: "苏念",   title: "挣",     type: "GOOD", note: "分支点：看见紫里的人，说出「松手」。省展入口第一幅——《挣》。", desc: "她松开了手。" },
-  { id: "sunian_normal",heroine: "苏念",   title: "网 展", type: "NORMAL", note: "分支点：建议小范围网展。退了省展，但留言区每天都有「我也是」。", desc: "她在自己的网展开了个展。" },
-  { id: "sunian_bad",   heroine: "苏念",   title: "按 住",   type: "BAD", note: "分支点：说出「也许她不该出来」。画布翻了面，门关了三年。", desc: "她按住了自己。" },
+  { id: "sunian_good",  heroine: "苏念",   title: "挣",     type: "GOOD", note: "分支点：松手 + 把省展材料交上去 + 挂上樱花祭的墙。省展入口第一幅——《挣》。", desc: "她松开了手。" },
+  { id: "sunian_normal",heroine: "苏念",   title: "网 展", type: "NORMAL", note: "分支点：拍下来发到网上，或没交省展材料也把画挂上墙。省展没有她，但留言区每天都有「我也是」。", desc: "她在自己的网展开了个展。" },
+  { id: "sunian_bad",   heroine: "苏念",   title: "按 住",   type: "BAD", note: "分支点：按住画布，或说出「也许她不该出来」。画正面朝里装了筒，门关了三年。", desc: "她按住了自己。" },
   { id: "senior_shadow", heroine: "学姐",  title: "看 见",   type: "SIDE", note: "达成条件：学姐线全程。她仍是影子，但第一次被看见——看见本身就是解。", desc: "循环没有破，她也没有走；但这一次，她不再是没人看见的影子。" },
   { id: "true_unbroken", heroine: "真结局前章", title: "未 破 环", type: "LOOP ENDING", note: "达成条件：三线 GOOD 后进入真结局。差最后一步：合成「樱花信」。", desc: "你写下了回信，但循环仍在等待最后一步。" },
   { id: "true_end",     heroine: "真结局", title: "樱 花 信", type: "TRUE", note: "达成条件：三线 GOOD + 合成樱花信。祭信 + 未寄信 = 打破循环的钥匙。", desc: "你替她回了一封信，也写下自己。" },
@@ -4760,22 +4760,114 @@ const SCRIPT = {
     scoreBonus: { affection: { sunian: 3 } },
     next: "sn_10"
   },
-  sn_10: { day: 5, time: "afternoon", bg: "art_room", char: "sunian", speaker: "苏念", text: "……你看见了？", next: "sn_choice_1" },
-  sn_choice_1: {
-    day: 5, time: "afternoon", bg: "art_room",
+  sn_10: { day: 5, time: "afternoon", bg: "art_room", char: "sunian", speaker: "苏念", text: "……你看见了？", next: "sn_c1_close" },
+
+  /* ===== 苏念线 第 1 章收尾→第 4 章：三选一从第 5 日下午推到第 11 日樱花祭 ===== */
+  sn_c1_close: { day: 5, time: "evening", bg: "art_room", char: "sunian", speaker: "苏念",
+    text: "「今天到这儿。」她把画转过去，从桌角抽出一块洗得发白的蓝格子床单，抖开，盖在上面，边角补过两块补丁。「不盖着，我晚上会想它。」她蹲下去把四角掖平，掖到最后一个角，停了一下，「你觉得——它该出来吗？」",
+    next: "sn_c1_2" },
+  sn_c1_2: { day: 5, time: "evening", bg: "art_room", speaker: "沈屿",
+    text: "「一个下午答不了。」我说，「你自己也答不了。」她没反驳，把最后那个角掖进去，站起来拍了拍手上的灰：「那就等它自己说话。」锁门时钥匙在掌心掂了一下才放进兜里。走廊公告栏上贴着樱花祭的展位申请表，她的名字排在第七个。",
+    next: "sn2_open" },
+
+  /* 第 2 章 · 第 6 日：省展材料与家里那句「你哥那时候也这么说」 */
+  sn2_open: { day: 6, time: "noon", bg: "art_room", char: "sunian", speaker: "",
+    text: "第二天中午她没画画。省展的报名表摊在调色盘旁边，一格一格看，像看不懂。「作品说明，一百字以内。」她说，「一幅没画完的画，说明什么？」表格右下角要盖教务处的章，章在行政楼三楼，五点半下班。",
+    next: "sn2_1" },
+  sn2_1: { day: 6, time: "noon", bg: "art_room", char: "sunian", speaker: "苏念",
+    text: "手机响了两次她才接。她妈的声音从听筒里漏出来，隔着半米都听得见：「省展那个你还要弄到什么时候？师范那边转专业，我给你问好了，这学期结束前定。」她「嗯」了几声，最后说：「妈，我在画。」那头静了一下：「你哥那时候也这么说。」她把手机扣在桌上，屏幕朝下，很久没翻过来。",
+    next: "sn2_2" },
+  sn2_2: { day: 6, time: "afternoon", bg: "art_room", char: "sunian", speaker: "苏念",
+    text: "作品说明那一栏她写了三行，划掉，又写一行，再划掉。最后递给我看，纸上只剩三个字：「未完成。」「就这样吧。」她扣上笔帽，「反正他们只看成品。」",
+    next: "sn2_choice_b" },
+  sn2_choice_b: {
+    day: 6, time: "afternoon", bg: "art_room",
     choice: {
-      prompt: "怎么对她说？",
+      prompt: "离五点半还有一个小时。",
       options: [
-        { text: "松手。让她出来。",             next: "sn_10_good",   add: { affection: { sunian: 3 }, flag_sn_route: "good" } },
-        { text: "先在网络开个小展试试。",       next: "sn_10_normal", add: { affection: { sunian: 2 }, flag_sn_route: "normal" } },
-        { text: "也许她本来就不该出来。",       next: "sn_10_bad",   add: { flag_sn_route: "bad" } }
+        { text: "陪她去行政楼盖章，把材料交上去。", next: "sn2_b_expo_1", set: { sn_track: "expo" } },
+        { text: "先别交。把她的草稿开个网展。",     next: "sn2_b_web_1",  set: { sn_track: "web" } }
       ]
-    }
-  },
+    } },
+  sn2_b_expo_1: { day: 6, time: "afternoon", bg: "hallway", char: "sunian", speaker: "",
+    text: "章盖得很快，盖章的老师连表都没细看，只问了一句「美术生啊」。她走得比我快，快递点还开着。信封塞进窗口，店员贴单、扫码，单号吐出来一小条。她捏着那条纸看了很久，折成一个小方块，塞进随身那只装画笔的铁盒里。",
+    next: "sn2_b_expo_2" },
+  sn2_b_expo_2: { day: 7, time: "morning", bg: "art_room", char: "sunian", speaker: "苏念",
+    text: "初审要等三天。她已经在画室了，眼下有一层青。蓝格子床单叠好搭在椅背上，画没有盖。「不盖了。」她说，「盖着它也在里面。」她坐到中午，一笔没画，只把颜料一支一支摆整齐，摆完又摆一遍。",
+    next: "sn3_open" },
+  sn2_b_web_1: { day: 6, time: "evening", bg: "home_room", char: "sunian", speaker: "",
+    text: "四十七张草稿摊在地板上，一张一张拍。拍到第三十张手抖，重拍。我帮她写简介，删到只剩一句：「卡了三年的草稿。」她只让放草稿，那张紫不许拍——「它还没画完，不出去。」上传完十一点，第一晚，零个赞，零条评论。",
+    next: "sn2_b_web_2" },
+  sn2_b_web_2: { day: 7, time: "morning", bg: "home_room", char: "sunian", speaker: "苏念",
+    text: "第二天早上有两个赞，一条评论：「第三张的线条比成品诚实。」她把评论截了图，存进相册，又觉得太郑重，删掉，过了一会儿重新截一遍。省展那张表还在画室桌上，说明栏那三个字没改。",
+    next: "sn3_open" },
+
+  /* 第 3 章 · 第 8 日：画布背面那三行「画不出来了」 */
+  sn3_open: { day: 8, time: "afternoon", bg: "art_room", char: "sunian", speaker: "",
+    text: "第八天下午她把画布翻了过去。这是她的老规矩：画不下去就把正面朝墙，晾一夜。这次翻过去就没再动。我绕到背面看——背板上用炭笔写满了字，一行压一行，最上面一行是：「哥，我今年画不出来了。」底下还有一行小的，日期从三年前开始，一年一遍，同样的句子。",
+    next: "sn3_1" },
+  sn3_1: { day: 8, time: "afternoon", bg: "art_room", char: "sunian", speaker: "苏念",
+    text: "「每年写一次。」她说得很平，「写完就翻回来，接着画。这样就不算停。」她伸手把画扶正，正面朝我，「今天我想把它转回来。可一转回来，她就要出来。你替我说一句——松手，还是按住？」",
+    next: "sn3_choice_c" },
+  sn3_choice_c: {
+    day: 8, time: "afternoon", bg: "art_room",
+    choice: {
+      prompt: "画框在她手里，正面朝下。",
+      options: [
+        { text: "松手。让她出来。",             next: "sn3_c_loose_1", set: { sn_loose: "loose" }, add: { affection: { sunian: 2 } } },
+        { text: "先按住。等省展结果下来再说。", next: "sn3_c_hold_1",  set: { sn_loose: "hold" } }
+      ]
+    } },
+  sn3_c_loose_1: { day: 8, time: "afternoon", bg: "art_room", char: "sunian", speaker: "",
+    text: "她没说话，把画布转回来，正面朝上，架上画架。然后拿起刮刀，在那片压得最平的紫上刮了一道——不深，露出底下一层更亮的紫。画里那个人的肩膀跟着动了一下，像终于喘上一口气。「原来刮开不会坏。」她说，声音有点抖。",
+    next: "sn3_c_loose_2" },
+  sn3_c_loose_2: { day: 8, time: "evening", bg: "art_room", char: "sunian", speaker: "苏念",
+    text: "那天她画到天黑。走的时候没盖床单，只把画转成侧面对着门：「这样进来第一眼看不见，第二眼才看见。」锁门前她回头看了一眼，说了一句很轻的话：「它今天往前迈了一步。就一步。」",
+    next: "sn4_open" },
+  sn3_c_hold_1: { day: 8, time: "afternoon", bg: "art_room", char: "sunian", speaker: "",
+    text: "她把画转过去，正面朝里，抽出画筒，整个装了进去。筒口拧紧之前又抽出来看了一眼，再塞回去。「先这样。」她说，「等结果下来，我再拆。」画筒竖在画架后面，像一把收起来、没打算撑开的伞。",
+    next: "sn3_c_hold_2" },
+  sn3_c_hold_2: { day: 8, time: "evening", bg: "art_room", char: "sunian", speaker: "苏念",
+    text: "「你别站在这儿了。」她开始收拾调色盘，背对我，「我知道你想说什么。可我现在只想让它钉着。」颜料一支一支收进铁盒，动作很慢，最后「咔」一声扣上盖子——那声在空画室里显得很大。",
+    next: "sn4_open" },
+
+  /* 第 4 章 · 第 9–11 日：樱花祭 C-7 展墙，最终三选一 */
+  sn4_open: { day: 9, time: "morning", bg: "hallway", char: "sunian", speaker: "",
+    text: "樱花祭的展位排下来了：教学楼三楼走廊尽头，两米宽的一面墙，编号 C-7。班上分到两块，另一块挂集体作品，这块归她。名单贴出来那天她在公告栏前站了很久，手指在「苏念」两个字上按了一下，像确认它印得牢不牢。",
+    next: "sn4_1" },
+  sn4_1: { day: 10, time: "afternoon", bg: "hallway", char: "sunian", speaker: "",
+    text: "布展那天她只带了去年的旧作——一片更浅的紫，画的是哥哥房间那扇窗。挂上去，调了三次水平，退到走廊另一头看，又回来挪了两厘米。她妈来送换季的衣服，顺路上到三楼，在画前站了一会儿，说：「这张挂这儿挺好。」说完就走，塑料袋在手里哗啦哗啦响。她一直站到那声音下了楼。",
+    next: "sn4_2" },
+  sn4_2: { day: 11, time: "morning", bg: "hallway", char: "sunian", speaker: "苏念",
+    text: "樱花祭当天，早上七点。走廊还没人，窗外的樱花从坡上一直开到楼下。画筒立在墙角，里面是那张紫——不管前面怎么走，她今天都把它带来了。「挂不挂？」她问，手已经搭在画筒盖子上，没拧开。",
+    next: "sn_choice_1" },
+  sn_choice_1: {
+    day: 11, time: "morning", bg: "hallway",
+    choice: {
+      prompt: "C-7 那面墙，还空着一半。",
+      options: [
+        { text: "挂上去。让她站在人前。",         next: "sn4_gate_a" },
+        { text: "先拍下来，发到网上。",           next: "sn_10_normal" },
+        { text: "收起来。也许她本来就不该出来。", next: "sn_10_bad" }
+      ]
+    } },
+  /* 闸门：按住过 → BAD；没交省展材料 → NORMAL（缺资格）；松手 + 交了 → GOOD。未定义默认放行兼容老存档 */
+  sn4_gate_a: { day: 11, time: "morning", if: { var: "sn_loose", eq: "hold", then: "sn4_hold_end", else: "sn4_gate_b" } },
+  sn4_gate_b: { day: 11, time: "morning", if: { var: "sn_track", eq: "web", then: "sn4_wall", else: "sn_10_good" } },
+  sn4_hold_end: { day: 11, time: "morning", bg: "hallway", char: "sunian", speaker: "",
+    text: "她拧开盖子，抽出半截——正面朝里，先出来的是画框的背板和绷布的一角，炭笔字还在。「你看，」她说，「它一路都是反着装的。」她把画推回去，拧紧盖子，抱在怀里，「挂上去也是挂一块白板。」",
+    next: "sn_10_bad" },
+  sn4_wall: { day: 11, time: "afternoon", bg: "hallway", char: "sunian", speaker: "",
+    text: "画挂上去了，挂在旧作旁边。整个下午路过的人不少，停下来看的不多。有个女生问「这是谁画的」，她说「我」，那个女生「哦」了一声就走了。她在墙边站到四点，把画正了正——其实一直是正的。傍晚撤展，她先把那张收进画筒。",
+    next: "sn_10_normal" },
 
   /* —— GOOD —— */
-  sn_10_good: { day: 6, time: "evening", bg: "art_room", char: "sunian", speaker: "苏念", text: "松手……好。我试试。", next: "sn_11_good" },
-  sn_11_good: { day: 6, time: "evening", bg: "autumn", char: "sunian", speaker: "", text: "接下来一个月，她每天画到深夜。我不打扰她，只在她画画时坐在角落看书。", next: "sn_12_good" },
+  sn_10_good: { day: 11, time: "morning", bg: "hallway", char: "sunian", speaker: "苏念",
+    text: "「挂。」她把画抽出来，两手托着画框，怕蹭到边。钉子是问隔壁展位借的，锤子在她手里，第一下敲歪了，第二下才正。挂上去那一刻走廊里还没人，只有窗外的樱花在风里晃。她退到两米外看，看了很久，说：「松手……原来是这个意思。」",
+    next: "sn_11_good" },
+  sn_11_good: { day: 11, time: "evening", bg: "autumn", char: "sunian", speaker: "",
+    text: "接下来一个月，她每天画到深夜。樱花祭撤展那天她把那张紫带回了画室，重新绷了布，从头画——「挂在墙上那半天，我看见它还差哪儿了。」我不打扰她，只在她画画时坐在角落看书。",
+    next: "sn_12_good" },
   sn_12_good: { day: 35, time: "morning", bg: "autumn", char: "sunian", speaker: "苏念", text: "一个月后，省展要交的那幅新作画完了。",
     loopText: ["一个月后，省展要交的那幅新作画完了。",
     "一个月后，新作画完了。画室没关过门的那个月里，我只做了一件事：坐在角落，不催。",
@@ -4797,41 +4889,44 @@ const SCRIPT = {
   },
 
   /* —— NORMAL —— */
-  sn_10_normal: { day: 6, time: "evening", bg: "art_room", char: "sunian", speaker: "苏念", text: "……网展？小范围？",
-    loopText: ["……网展？小范围？",
-    "……网展？她上次问这句话的时候，手指还捏着退展函。这次她问的时候，手里拿的是手机——勇气和工具一起往前走。",
-    "小范围。她已经能自己说出这三个字了——我只需要点头。"], next: "sn_11_normal" },
-  sn_11_normal: { day: 7, time: "evening", bg: "home_room", char: "sunian", speaker: "", text: "她没去省展。退回了邀请函。她在网上开了个小站，把卡了三年的草稿一张张放上去。",
-    loopText: ["她没去省展。退回了邀请函。她在网上开了个小站，把卡了三年的草稿一张张放上去。",
-    "退展函寄出的第二天，小站就开了。卡了三年的草稿放上去那天，她给每张都写了日期——像给伤口记病历，也像记功劳簿。",
+  sn_10_normal: { day: 11, time: "evening", bg: "hallway", char: "sunian", speaker: "苏念",
+    text: "「拍下来吧。」她说，「拍下来的东西，不会被退回来。」她把画立在墙根，蹲下去拍。正面三张，转到背面又拍三张——背板上那行「哥，我今年画不出来了」，她拿指甲刮了刮，没刮掉，就那样拍进去了。挑出九张发出去，简介打了又删，最后留的是：「还没画完，先放这儿。」",
+    loopText: ["「拍下来吧。」她说，「拍下来的东西，不会被退回来。」她把画立在墙根，蹲下去拍。正面三张，转到背面又拍三张——背板上那行「哥，我今年画不出来了」，她拿指甲刮了刮，没刮掉，就那样拍进去了。挑出九张发出去，简介打了又删，最后留的是：「还没画完，先放这儿。」",
+    "「拍下来吧。」——这句她上一轮说过。这一轮说的时候，她蹲的姿势比上次稳，挑照片只用了两分钟，不像在挑画，像在挑一句话递出去。",
+    "先把画面存下来，再把实体收起来。她已经能自己说出这三个字了——我只需要点头。"], next: "sn_11_normal" },
+  sn_11_normal: { day: 13, time: "evening", bg: "home_room", char: "sunian", speaker: "",
+    text: "省展那张表她从画室收了回来，没交，也没退——就压在调色盘底下，说明栏还是那三个字。同一天她开了个自己的小站，把卡了三年的草稿一张张放上去，连同那句「第三张的线条比成品诚实」一起，做成了第一页的题记。",
+    loopText: ["省展那张表她从画室收了回来，没交，也没退——就压在调色盘底下，说明栏还是那三个字。同一天她开了个自己的小站，把卡了三年的草稿一张张放上去，连同那句「第三张的线条比成品诚实」一起，做成了第一页的题记。",
+    "表压在调色盘底下，小站开在网上了。卡了三年的草稿放上去那天，她给每张都写了日期——像给伤口记病历，也像记功劳簿。",
     "小站经营到第二年，草稿区终于空了——都挪进了成品区。卡住过的人，最懂怎么松开自己。"], next: "sn_12_normal" },
-  sn_12_normal: { day: 8, time: "morning", bg: "home_room", char: "sunian", speaker: "苏念", text: "今天有第一个人留言：「我也卡在草稿里三年。」",
+  sn_12_normal: { day: 14, time: "morning", bg: "home_room", char: "sunian", speaker: "苏念", text: "今天有第一个人留言：「我也卡在草稿里三年。」",
     loopText: ["今天有第一个人留言：「我也卡在草稿里三年。」",
     "「我也卡在草稿里三年。」——这条留言下面，今年排到了第七十条。她一个人卡过的三年，现在由很多陌生人分摊。",
     "留言区每年都会出现同款第一句：我也卡了三年。而她的回帖已经从「我也是」变成了「我教你怎么贴出来」。"], next: "sn_13_normal" },
-  sn_13_normal: { day: 8, time: "morning", bg: "home_room", char: "sunian", speaker: "苏念", text: "……沈屿，原来不是我一个人。", next: "sn_ending_normal" },
+  sn_13_normal: { day: 14, time: "morning", bg: "home_room", char: "sunian", speaker: "苏念", text: "……沈屿，原来不是我一个人。", next: "sn_ending_normal" },
   sn_ending_normal: {
-    day: 8, time: "morning", bg: "ending_normal", char: "sunian", speaker: "",
+    day: 14, time: "morning", bg: "ending_normal", char: "sunian", speaker: "",
     text: "她在自己的网展开了个展。没人说她是天才，但留言区每天都有人留言说：我也是这样。",
     ending: { id: "sunian_normal", type: "NORMAL ENDING", title: "网 展", text: "她在自己的网展开了个展。" }
   },
 
   /* —— BAD —— */
-  sn_10_bad: { day: 6, time: "evening", bg: "art_room", char: "sunian", speaker: "苏念", text: "……不该出来。对。也许她本来就不该出来。",
-    loopText: ["……不该出来。对。也许她本来就不该出来。",
+  sn_10_bad: { day: 11, time: "morning", bg: "hallway", char: "sunian", speaker: "苏念",
+    text: "「……不该出来。对。」她拧上盖子，抱在怀里，看了一会儿那面空墙。「也许她本来就不该出来。」她说这句话时没看我，声音平得像在念别人的判词。",
+    loopText: ["「……不该出来。对。」她拧上盖子，抱在怀里，看了一会儿那面空墙。「也许她本来就不该出来。」她说这句话时没看我，声音平得像在念别人的判词。",
     "……不该出来。这句话的重量我第二次掂——第一次它压垮了一个人。话不是不能说，是要想清楚递出去的手稳不稳。",
     "也许她本来就不该出来——这句话我永远不会再说了。有些「也许」，说出口就是判决。"], next: "sn_11_bad" },
-  sn_11_bad: { day: 7, time: "morning", bg: "winter", char: null, speaker: "", text: "她把那张画布翻了过来，背面朝外。从此再没打开过那间美术室的门。",
+  sn_11_bad: { day: 11, time: "afternoon", bg: "winter", char: null, speaker: "", text: "回到画室她把画布翻了过来，背面朝外，四角的图钉换成更长的，一颗一颗敲到底。从此再没打开过那间美术室的门。",
     loopText: ["她把那张画布翻了过来，背面朝外。从此再没打开过那间美术室的门。",
     "画布背面朝外。第二年路过美术室，门缝里透出的还是那面白的背板——翻过去容易，翻回来需要一只手。当时我的手在口袋里。",
     "美术室的门再没开过。可我每年都在门口放一支新画笔——不是打扰，是留一句：门后的你，随时可以出来。"], next: "sn_12_bad" },
-  sn_12_bad: { day: 7, time: "morning", bg: "winter", char: null, speaker: "", text: "省展那天，她的位置是空的。主办方说，她打电话退出了。",
+  sn_12_bad: { day: 12, time: "morning", bg: "winter", char: null, speaker: "", text: "省展的名单上，她的名字后来被划掉了。主办方说，她打过电话。那个位置空着，一直空到撤展。",
     loopText: ["省展那天，她的位置是空的。主办方说，她打电话退出了。",
     "省展那天她的位置是空的。空位这件事，第二次见到时我提前一天就知道——还是没能拦。知道和做到之间，隔着一通没打出去的电话。",
     "那个空位后来被主办方留了一年。他们也在等——等一个打电话说「我想再试一次」的人。"], next: "sn_13_bad" },
-  sn_13_bad: { day: 7, time: "morning", bg: "ending_bad", char: null, speaker: "", text: "她休学了。美术室的钥匙交给了门卫。临走前她发了一条朋友圈：「天才卡在草稿里，原来是真的。」", next: "sn_ending_bad" },
+  sn_13_bad: { day: 12, time: "morning", bg: "ending_bad", char: null, speaker: "", text: "她休学了。美术室的钥匙交给了门卫。临走前她发了一条朋友圈：「天才卡在草稿里，原来是真的。」", next: "sn_ending_bad" },
   sn_ending_bad: {
-    day: 7, time: "morning", bg: "ending_bad", char: null, speaker: "",
+    day: 12, time: "morning", bg: "ending_bad", char: null, speaker: "",
     text: "再没有人见过那张紫。它和它的主人，一起被按进了海里。",
     ending: { id: "sunian_bad", type: "BAD ENDING", title: "按 住", text: "她松不开自己的手，于是连自己也一起按了下去。" }
   },

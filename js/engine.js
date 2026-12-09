@@ -2,6 +2,10 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.89：苏念线重构。三选一从第 5 日下午（初次见面当天）推迟到第 11 日
+            樱花祭 C-7 展墙；补第 1 章收尾、第 2 章省展材料与家里压力（B 选择
+            `sn_track`）、第 3 章画布背面（C 选择 `sn_loose`）、第 4 章展场；
+            代签式闸门 `sn4_gate_a/b` 决定 GOOD / NORMAL / BAD。
    v3.5.87：林诗雨线 NORMAL 中段。`sy_10_normal` 的四字回应加厚（数页数、
             「半章也是章」），第 19/22/25 日三拍补志愿表涂改带改填法学、
             只抄目录不抄正文、她妈搬旧书箱晒纸；NORMAL 结局由第 13 日推到第 26 日。
@@ -621,7 +625,7 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.87";
+  const GAME_VERSION = "3.5.89";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
