@@ -4533,10 +4533,12 @@ const SCRIPT = {
 ,    // v3.4.20 视角切换：解锁「夏织·教练」记忆后可看夏织的内心
     perspective: { who: "夏织", text: "撞线的时候我听见他在喊，声音都劈了。第二名——我扑进他怀里才反应过来：原来被人等着撞线，是这种感觉。终点线一直是同一条。变的是，这次我终于不用一个人跨过去。",
       requiresMemoryId: "夏织·教练·陪练", gateTitle: "不用一个人跨过去" },},
-  xz_15_good: { day: 35, time: "morning", bg: "ending_good", char: "xiazhi", speaker: "夏织", text: "——第二名。沈屿，第二名！", next: "xz_ending_good" },
+  xz_15_good: { day: 35, time: "morning", bg: "ending_good", char: "xiazhi", speaker: "夏织", text: "——第二名。沈屿，第二名！", next: "xz_15_good_b" },
+  xz_15_good_b: { day: 35, time: "afternoon", bg: "sportsmeet", char: "xiazhi", speaker: "", text: "领奖台上她站在第二级，奖牌挂上去时她低头看了一眼，像确认它不会掉。散场后她把号码布撕下来塞进我手里：「你替我收着，下一次我换一块新的。」教练在通道口拦住她，说特招的事有戏，让她等通知。她点头，回头隔着人群喊我名字：「沈屿，我没白跑。」颁奖结束她把花束拆开，一枝给教练，一枝塞给替她拿衣服的学妹，剩下的一枝别在我的包带上，说这样不容易掉。",
+    next: "xz_ending_good" },
   xz_ending_good: {
-    day: 35, time: "morning", bg: "ending_good", char: "xiazhi", speaker: "",
-    text: "她扑进我怀里，笑着哭。她说：「原来被人等在终点，是这种感觉。」",
+    day: 35, time: "night", bg: "ending_good", char: "xiazhi", speaker: "",
+    text: "那天晚上我们把奖牌挂在操场边的栏杆上，谁也没说话。风把绳子吹得轻轻撞铁杆，一声一声。第二年春天她跑进 11.5，特招通知书寄到学校，她把旧号码布和通知书摆在一起：「你看，终点真的有人。」我说明年还来。她说不用明年，一直都在就行。第二年樱花祭她回学校，校服外面套着运动外套，训练本第一页画了一条歪歪的终点线，旁边写着我的名字。",
     ending: { id: "xiazhi_good", type: "GOOD ENDING", title: "终 点 线", text: "她第一次相信，跑出去和有人等着，可以同时发生。" }
   },
 
@@ -4551,10 +4553,12 @@ const SCRIPT = {
     "两周静养她真的守住了。第二次守同一个承诺，比第一次容易——人就是这样学会对自己的脚好的。"], next: "xz_12_normal" },
   xz_12_normal: { day: 35, time: "morning", bg: "summer", char: "xiazhi", speaker: "夏织", text: "一个月后，我回到全国赛，跑了第三。第三名。", next: "xz_13_normal" },
   xz_13_normal: { day: 35, time: "morning", bg: "summer", char: "xiazhi", speaker: "夏织", text: "没拿到特招名额。但教练说我可以明年再战，留校复读一年。", next: "xz_14_normal" },
-  xz_14_normal: { day: 35, time: "morning", bg: "summer", char: "xiazhi", speaker: "夏织", text: "……沈屿，第三名也挺好的，对吧？明年我再跑一次。这次有人等我。", next: "xz_ending_normal" },
+  xz_14_normal: { day: 35, time: "morning", bg: "summer", char: "xiazhi", speaker: "夏织", text: "……沈屿，第三名也挺好的，对吧？明年我再跑一次。这次有人等我。", next: "xz_14_normal_b" },
+  xz_14_normal_b: { day: 35, time: "afternoon", bg: "summer", char: "xiazhi", speaker: "", text: "回校的车上她把第三名证书卷成筒，握在手里当接力棒。教练说特招线差 0.2 秒，问她要不要复读一年再冲。她想了很久，说复读。我说那我陪你。她说你别陪读，你考你的大学，周日来看我跑就行，别把你自己的日子过成我的。复读费她说自己攒，暑假去体育用品店打工，站一天回来脚肿，还笑着说比跑间歇轻松。",
+    next: "xz_ending_normal" },
   xz_ending_normal: {
-    day: 35, time: "morning", bg: "ending_normal", char: "xiazhi", speaker: "",
-    text: "她拿了第三名，留校复读一年。脚伤好了。她说，明年再跑，有人等就够。",
+    day: 35, time: "night", bg: "ending_normal", char: "xiazhi", speaker: "",
+    text: "复读那年她把课表和训练表贴在床头，中间留一行空白，写「周日」。每个周日我都去看她跑，成绩从 12.1 慢慢回到 11.9。第二年市赛她拿了第二，还是没进特招线。她把证书递给我：「第三名也挺好。这次我不慌。」后来她没再冲特招，转头考了体院，说想当教练，教那些没人等的小孩怎么跑完最后一棒。",
     ending: { id: "xiazhi_normal", type: "NORMAL ENDING", title: "第三名", text: "她拿了第三，留了下来。" }
   },
 
@@ -4575,9 +4579,11 @@ const SCRIPT = {
     loopText: ["她在医院给我发了一条消息：「你说得对，我自己就够了。可惜我自己不够。」",
     "「我自己不够。」这句话我在医院走廊读了很多遍。第二年我学会的回答是：不够，就让我补上。",
     "可惜我自己不够——这句话我再也没有让它成为最后一句话。后来的每一年，我都先回一条：我在。"], next: "xz_ending_bad" },
+  xz_13_bad_b: { day: 28, time: "evening", bg: "winter", char: null, speaker: "", text: "我去过医院两次。第一次她睡着，床边挂着没拆封的护踝；第二次床是空的，护士说她办了转院，家属签字的是她爸。回学校，田径社在换招新传单，教练把「王牌」那一栏留白，说等她回来填。我把她的旧钉鞋从柜子里拿出来，擦干净，又放回去。她最后那条消息我一直没删，换手机时第一件事就是把它导过去。",
+    next: "xz_ending_bad" },
   xz_ending_bad: {
-    day: 28, time: "morning", bg: "ending_bad", char: null, speaker: "",
-    text: "她休学了。听说是回了她爸那边。再后来，田径社的招新传单上，王牌那一栏空着。",
+    day: 28, time: "night", bg: "ending_bad", char: null, speaker: "",
+    text: "她休学了。听说是回了她爸那边。第二年招新，传单上王牌那一栏还是空的。新队员问那栏给谁，教练说给一个还没回来的人。我在名单背面写下她的名字，又划掉——她说过，名字要自己签。起风的时候，我还是会往最高一排看台看一眼。毕业那天我打开柜子，把那双钉鞋放到最上层——这次够得着，可她没回来。",
     ending: { id: "xiazhi_bad", type: "BAD ENDING", title: "一 个 人", text: "她终于一个人了。可一个人，从来不是她想要的。" }
   },
 
