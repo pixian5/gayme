@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.87：林诗雨线 NORMAL 中段。`sy_10_normal` 的四字回应加厚（数页数、
+            「半章也是章」），第 19/22/25 日三拍补志愿表涂改带改填法学、
+            只抄目录不抄正文、她妈搬旧书箱晒纸；NORMAL 结局由第 13 日推到第 26 日。
    v3.5.86：林诗雨线 BAD 中段。第 12/13/15/17 日四拍补上「没去追」的那几天
             （樱花好看、推回椅子、纸条折四折、校门口没走过去），第 11 夜空椅子
             到第 18 日雨天之间不再是空白。
@@ -618,7 +621,7 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.86";
+  const GAME_VERSION = "3.5.87";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
