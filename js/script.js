@@ -4270,8 +4270,8 @@ const SCRIPT = {
     choice: {
       prompt: "她的笔尖悬在第一栏上方。",
       options: [
-        { text: "写给她看。三年都写了，不差这一本。", next: "sy2_b_write_1", add: { affection: { shiyu: 2 } } },
-        { text: "先把表填了。写不写，跟表没关系。",   next: "sy2_b_study_1", add: { affection: { shiyu: 1 } } }
+        { text: "写给她看。三年都写了，不差这一本。", next: "sy2_b_write_1", set: { sy_draft: "write" }, add: { affection: { shiyu: 2 } } },
+        { text: "先把表填了。写不写，跟表没关系。",   next: "sy2_b_study_1", set: { sy_draft: "study" }, add: { affection: { shiyu: 1 } } }
       ]
     }
   },
@@ -4300,8 +4300,11 @@ const SCRIPT = {
     next: "sy3_open" },
   /* —— 第 3 章 · 第 9–11 日：樱花祭朗读会征稿 —— */
   sy3_open: { day: 9, time: "morning", bg: "classroom", char: null, speaker: "", text: "公告栏上贴出一张新启事：樱花祭朗读会征稿，三千字以内，题材不限，截止第 10 日放学前；入选的人，第 11 夜在樱花树下念自己的字。她站在那儿看了两遍，第二遍看的是「念自己的字」那五个字，看完就走了。",
-    next: "sy3_1" },
-  sy3_1: { day: 9, time: "noon", bg: "library", char: "shiyu", speaker: "林诗雨", text: "中午她算了一遍字数：「写到两千七了。还差最后一段。」她说这句的时候没有说「写不完」——三年来第一次，她把「差一点」说成一件可以量的事。",
+    next: "sy3_1_gate" },
+  sy3_1_gate: { day: 9, time: "noon", if: { var: "sy_draft", eq: "write", then: "sy3_1_write", else: "sy3_1_study" } },
+  sy3_1_write: { day: 9, time: "noon", bg: "library", char: "shiyu", speaker: "林诗雨", text: "中午她算了一遍字数：「写到两千七了。还差最后一段。」稿纸是一叠，用长尾夹夹着，四边对得很齐。她说这句的时候没有说「写不完」——三年来第一次，她把「差一点」说成一件可以量的事。",
+    next: "sy3_2_gate" },
+  sy3_1_study: { day: 9, time: "noon", bg: "library", char: "shiyu", speaker: "林诗雨", text: "中午她算字数，算了三遍，三遍数出来不一样。那一个星期她没坐下来写过一整块时间——填表、去教务处问转专业、复印材料，字都写在等的时候：志愿表复印件的背面、缴费单背面、一个拆开的信封。她把口袋里的碎纸全掏出来排在桌上，一张一张对，对到第七段才发现有两个版本。「两千七。」她最后说，「大概。」那个「大概」，不像在量一件可以量的事。",
     next: "sy3_2_gate" },
   sy3_2_gate: { day: 9, time: "evening", if: { var: "sy_read", eq: "read", then: "sy3_2_read", else: "sy3_2_wait" } },
   sy3_2_read: { day: 9, time: "evening", bg: "library", char: null, speaker: "", text: "晚上她誊第二稿。三处改动：角色 A 有了名字；外婆的旧集子被写进第七章，旧书摊那五块钱也写进去了。还有一处她没挡——第 5 日我读到推开门那一段，她整段重写了，写完把纸转过来：「反正你看过最难看的那一版。」",
@@ -4309,8 +4312,11 @@ const SCRIPT = {
   sy3_2_wait: { day: 9, time: "evening", bg: "library", char: null, speaker: "", text: "晚上她誊第二稿。三处改动：角色 A 有了名字；外婆的旧集子被写进第七章，旧书摊那五块钱也写进去了；还有一处她用手挡住，不让我看，说等念完再看。",
     next: "sy3_2b" },
   sy3_2b: { day: 9, time: "evening", bg: "library", char: "shiyu", speaker: "林诗雨", text: "她试着念了一小段给我听，念到一半声音抖了，停下：「不行，太像在解释自己。」我说念的时候没人知道你是在解释。她盯着纸看了一会儿，又从头念了一遍。",
-    next: "sy3_3" },
-  sy3_3: { day: 10, time: "morning", bg: "hallway", char: "shiyu", speaker: "林诗雨", text: "早上她把稿子装进牛皮纸袋带来，报名表上「本人签名」那一栏空着。「签不下去。」她说，「签了名，就等于承认我想被人看见。」",
+    next: "sy3_3_gate" },
+  sy3_3_gate: { day: 10, time: "morning", if: { var: "sy_draft", eq: "write", then: "sy3_3_write", else: "sy3_3_study" } },
+  sy3_3_write: { day: 10, time: "morning", bg: "hallway", char: "shiyu", speaker: "林诗雨", text: "早上她把稿子装进牛皮纸袋带来，袋口压了一道折痕，稿子是誊清的一叠。报名表上「本人签名」那一栏空着。「签不下去。」她说，「签了名，就等于承认我想被人看见。」",
+    next: "sy3_choice_c" },
+  sy3_3_study: { day: 10, time: "morning", bg: "hallway", char: "shiyu", speaker: "林诗雨", text: "早上她带了两张纸：牛皮纸袋里是从碎纸里拼起来誊清的一叠，书包夹层里是那张转专业志愿表，第一栏还空着。中午她把两张并排摊在窗台上，看了很久。「都是我的字。」她说，「一张我签不下去，一张我填不下去。」",
     next: "sy3_choice_c" },
   sy3_choice_c: {
     day: 10, time: "morning", bg: "hallway",
