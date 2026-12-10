@@ -284,7 +284,10 @@ test("剧情时间跨度和关键文本相互一致", () => {
     [SCRIPT.sy_13_good.day, SCRIPT.xz_12_good.day, SCRIPT.sn_12_good.day],
     [35, 35, 35]
   );
-  assert.match(SCRIPT.xz_12_normal.text, /一个月后/);
+  // 口径：市赛第 21 日 → 全国赛第 35 日 = 十四天，「一个月」是把 15 天的约定读错了（v3.5.98 修）
+  assert.match(SCRIPT.xz_12_normal.text, /两个星期后/);
+  assert.match(SCRIPT.xz_12_good.text, /两个星期后/);
+  assert.match(SCRIPT.sy_13_good.text, /一个星期后/);
   assert.match(SCRIPT.sn_13_good.text, /新作.*不是同一张/);
   assert.match(SCRIPT.afterword_postcard.text, /新城市的收件地址/);
   assert.match(SCRIPT.afterword_autumn.text, /明确选择匿名/);
