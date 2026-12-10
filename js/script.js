@@ -4767,7 +4767,29 @@ const SCRIPT = {
   sn_4: { day: 5, time: "afternoon", bg: "art_room", char: "sunian", speaker: "苏念", text: "省展邀请函上个月寄来。让我交一幅新作。我答应了，然后撕了四十七张草稿。每一张都差一点。差那一点，就不是我。",
     loopText: ["省展邀请函上个月寄来。让我交一幅新作。我答应了，然后撕了四十七张草稿。每一张都差一点。差那一点，就不是我。",
 "省展邀请函，四十七张草稿。上一轮我记住的是数字；这一轮我记住的是她说『差那一点，就不是我』时，画布上那一片被压平的紫。",
-"她说她撕了四十七张草稿。我知道还有第四十八张，正藏在画板后面——上一轮她没给我看。这一轮，我想先给她看一句她可以落笔的开场。"], next: "sn_5" },
+"她说她撕了四十七张草稿。我知道还有第四十八张，正藏在画板后面——上一轮她没给我看。这一轮，我想先给她看一句她可以落笔的开场。"], next: "sn_choice_a" },
+  /* v3.5.101 苏念线补第 1 个中段选择：脚边那四十七个纸团 */
+  sn_choice_a: {
+    day: 5, time: "afternoon", bg: "art_room",
+    choice: {
+      prompt: "四十七个纸团摊在我脚边。",
+      options: [
+        { text: "蹲下去，展开一个。", next: "sn_a_read_1",  set: { sn_drafts: "read" } },
+        { text: "绕过去，只看画。",   next: "sn_a_leave_1", set: { sn_drafts: "leave" } }
+      ]
+    } },
+  sn_a_read_1: { day: 5, time: "afternoon", bg: "art_room", speaker: "",
+    text: "我蹲下去，捡最近的一个，一层一层展开。纸熟了，褶子按平还会弹回来。第一个、第二个、第三个，都是同一个人走到画框边上，一只脚已经跨出去，后面一只手拽着她的衣角。第四个没有画人，只画了那只手，五根指头扣得很紧，指节一根一根都画出来了。",
+    next: "sn_a_read_2" },
+  sn_a_read_2: { day: 5, time: "afternoon", bg: "art_room", char: "sunian", speaker: "苏念",
+    text: "翻到背面，我看见一行铅笔字，被橡皮擦过，纸擦起了毛，还剩两个字的形：「别走。」我刚要看清楚，她伸手把纸抽走了，动作不快，可我没抓住。「别摊平。」她说，「摊平就回不去了。」她把四个纸团一个一个收进外套口袋，收得很慢，收完拍了拍口袋，像怕它们在里面散开。",
+    next: "sn_5" },
+  sn_a_leave_1: { day: 5, time: "afternoon", bg: "art_room", char: "sunian", speaker: "",
+    text: "我从纸团中间绕过去，把椅子拖到她对面坐下，膝盖没碰到任何一个。她看了一眼地上，又看我：「你不看？」「画都撕了。」我说，「看纸团做什么。」她「哦」了一声，鞋尖往回收，把最近的两个拨到自己脚边，拨成一小堆。",
+    next: "sn_a_leave_2" },
+  sn_a_leave_2: { day: 5, time: "afternoon", bg: "art_room", char: "sunian", speaker: "苏念",
+    text: "「撕的是差的那一点。」她隔了一会儿才说，声音很轻，「差的那一点，在这儿。」她抬手在自己胸口偏左按了一下，按完才发觉，把手放回膝盖。地上的纸团她一个也没碰。过了一会儿她自己弯腰捡起一个，没展开，握在手里。",
+    next: "sn_5" },
   sn_5: { day: 5, time: "afternoon", bg: "art_room", speaker: "沈屿", text: "什么是「你」？", next: "sn_5b" 
 ,    // v3.4.20 视角切换：解锁「挣紫」记忆后可看苏念的内心
     perspective: { who: "苏念", text: "他问「什么是你」的时候，我脑子里第一反应是哥哥的房间——紫色窗帘，紫色床单，连闹钟都是紫的。我用他的颜色画了三年。他若看见，会说：念念，你的颜色呢？我答不上来。",
@@ -4816,6 +4838,13 @@ const SCRIPT = {
   /* ===== 苏念线 第 1 章收尾→第 4 章：三选一从第 5 日下午推到第 11 日樱花祭 ===== */
   sn_c1_close: { day: 5, time: "evening", bg: "art_room", char: "sunian", speaker: "苏念",
     text: "「今天到这儿。」她把画转过去，从桌角抽出一块洗得发白的蓝格子床单，抖开，盖在上面，边角补过两块补丁。「不盖着，我晚上会想它。」她蹲下去把四角掖平，掖到最后一个角，停了一下，「你觉得——它该出来吗？」",
+    next: "sn_c1_1" },
+  sn_c1_1: { day: 5, time: "evening", bg: "art_room", if: { var: "sn_drafts", eq: "read", then: "sn_c1_1_read", else: "sn_c1_1_leave" } },
+  sn_c1_1_read: { day: 5, time: "evening", bg: "art_room", speaker: "",
+    text: "我想起地上那四十七个纸团。展开过的四个里，三个都是同一个人走到画框边上，后面一只手拽着衣角；第四个只有那只手，背面写着「别走」，擦过。她现在问它该不该出来，问的其实是那只手肯不肯松。",
+    next: "sn_c1_2" },
+  sn_c1_1_leave: { day: 5, time: "evening", bg: "art_room", speaker: "",
+    text: "那些纸团我一个也没碰。我只见过它正面这一面：一片紫，紫里藏着半张脸。她问它该不该出来，我能答的只有我真正看见的这一点。",
     next: "sn_c1_2" },
   sn_c1_2: { day: 5, time: "evening", bg: "art_room", speaker: "沈屿",
     text: "「一个下午答不了。」我说，「你自己也答不了。」她没反驳，把最后那个角掖进去，站起来拍了拍手上的灰：「那就等它自己说话。」锁门时钥匙在掌心掂了一下才放进兜里。走廊公告栏上贴着樱花祭的展位申请表，她的名字排在第七个。",
@@ -4836,6 +4865,13 @@ const SCRIPT = {
     next: "sn2_2" },
   sn2_2: { day: 6, time: "afternoon", bg: "art_room", char: "sunian", speaker: "苏念",
     text: "作品说明那一栏她写了三行，划掉，又写一行，再划掉。最后递给我看，纸上只剩三个字：「未完成。」「就这样吧。」她扣上笔帽，「反正他们只看成品。」说完她又拿起橡皮，在那三个字后面很轻地添了两个很小的字，添完看了两秒，擦掉。纸面留下一块指甲盖大的灰，起了毛，对着灯看像一小片雾。",
+    next: "sn2_2_gate" },
+  sn2_2_gate: { day: 6, time: "afternoon", bg: "art_room", if: { var: "sn_drafts", eq: "read", then: "sn2_2_read", else: "sn2_2_leave" } },
+  sn2_2_read: { day: 6, time: "afternoon", bg: "art_room", char: "sunian", speaker: "",
+    text: "那两个字添上去的时候，我认出来了。第 5 天那个纸团的背面，铅笔写过一遍，擦过，没擦净——同一个词。她写上去，看两秒，擦掉；橡皮在那两个字的形上来回，擦到最后只剩一块灰。",
+    next: "sn2_choice_b" },
+  sn2_2_leave: { day: 6, time: "afternoon", bg: "art_room", char: "sunian", speaker: "",
+    text: "我没看清她添的是什么，只看清是两个字，很小。她把纸翻过去压在调色盘底下：「没什么。」那张纸的角一直露在外面，她一下午没再动它。",
     next: "sn2_choice_b" },
   sn2_choice_b: {
     day: 6, time: "afternoon", bg: "art_room",
@@ -4971,7 +5007,14 @@ const SCRIPT = {
   sn_12_good: { day: 35, time: "morning", bg: "autumn", char: "sunian", speaker: "苏念", text: "三个多星期后，省展要交的那幅新作画完了。交件那天她一个人去的，没让我陪。表格上作品名写《挣》，说明栏一百个字，她写到第八十七个才停——第一句是「这张画我画了三年，中间停过」；三年里她只写过三个字：未完成。",
     loopText: ["三个多星期后，省展要交的那幅新作画完了。",
     "三个多星期后，新作画完了。画室没关过门的那个月里，我只做了一件事：坐在角落，不催。",
-    "新作画完了。第二年她开始教别人怎么「不催自己」——被按住过的人，最会松手。"], next: "sn_13_good" },
+    "新作画完了。第二年她开始教别人怎么「不催自己」——被按住过的人，最会松手。"], next: "sn_12_good_gate" },
+  sn_12_good_gate: { day: 35, time: "morning", bg: "autumn", if: { var: "sn_drafts", eq: "read", then: "sn_12_good_read", else: "sn_12_good_leave" } },
+  sn_12_good_read: { day: 35, time: "morning", bg: "autumn", char: "sunian", speaker: "",
+    text: "说明栏最后一句她没改过：「画里拽着衣角的那只手，是我的。我松开了。」写完她把笔帽扣上，把表格推过来让我看，没问好不好，只问：「字数够不够？」我数了两遍，八十七个。",
+    next: "sn_13_good" },
+  sn_12_good_leave: { day: 35, time: "morning", bg: "autumn", char: "sunian", speaker: "",
+    text: "说明栏最后一句是：「这一次，没有人拉她。」她写得很平，写完把笔帽扣上，把表格推过来让我看：「字数够不够？」我数了两遍，八十七个。",
+    next: "sn_13_good" },
   sn_13_good: { day: 35, time: "morning", bg: "autumn", char: "sunian", speaker: "", text: "画布上，一个人正从一片紫里挣出来，半身，眼神是亮的。她给它取名《挣》。这是省展的新作，和学园祭已经完成的那幅不是同一张。", loopText: ["画布上，一个人正从一片紫里挣出来，半身，眼神是亮的。她给它取名《挣》。这是省展的新作，和学园祭已经完成的那幅不是同一张。",
 "画布上的人挣出来了，眼神是亮的。上一轮我只看结果；这一轮我看见画名旁落款的位置空着——她还在犹豫要不要署名。",
 "《挣》——同一个题目，这一轮我看见的却是一个人从紫里稳稳站起，脚踩着边。她终于肯把自己签在旁边了。"], next: "sn_14_good", cg_unlock: "cg_sunian_good" 
