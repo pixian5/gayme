@@ -380,3 +380,25 @@ test("真结局隐藏选项只由「合成樱花信」解锁，不再依赖循�
   assert.equal(SCRIPT.true_ending.ending.id, "true_unbroken");
   assert.equal(SCRIPT.true_break_ending.ending.id, "true_end");
 });
+
+test("自由回信按命中关键词个数分支，四条回信都接回 true_end（v3.5.112）", () => {
+  // 旧逻辑取「第一个命中的分支」：写「我想写下那年春天」会先撞上「写下」被判成勇敢
+  assert.match(engineSource, /\.sort\(\(a, b\) => b\.hits - a\.hits \|\| a\.order - b\.order\)/);
+  assert.match(engineSource, /keywords\.filter\(\(kw\) => content\.includes\(kw\)\)\.length/);
+
+  const letter = SCRIPT.true_break_4.letter;
+  assert.equal(letter.type, "free");
+  assert.equal(letter.matchings.length, 3);
+  assert.equal(letter.defaultReply.next, "true_break_5d");
+
+  // 回信开头不能假定玩家具体写了哪个字（可能由「勇气」「走」「樱花」等词命中）
+  assert.doesNotMatch(SCRIPT.true_break_5a.text, /第一个字/);
+  assert.doesNotMatch(SCRIPT.true_break_5c.text, /你说你想念/);
+
+  for (const reply of [...letter.matchings, letter.defaultReply]) {
+    let id = reply.next;
+    let guard = 0;
+    while (id && !SCRIPT[id]?.ending && guard++ < 10) id = SCRIPT[id].next;
+    assert.equal(SCRIPT[id]?.ending?.id, "true_end", `${reply.id || "默认"} 未接回 true_end`);
+  }
+});

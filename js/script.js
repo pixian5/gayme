@@ -5214,9 +5214,9 @@ const SCRIPT = {
     },
     next: "true_break_5d"
   },
-  true_break_5a: { day: 11, time: "night", bg: "festival", char: "senior", speaker: "学姐", text: "「敢」——你写的第一个字是敢。我也想敢一次。今天起，我替自己敢。", next: "true_break_6" },
+  true_break_5a: { day: 11, time: "night", bg: "festival", char: "senior", speaker: "学姐", text: "「敢」——我把你的信读成了这个字。我也想敢一次。今天起，我替自己敢。", next: "true_break_6" },
   true_break_5b: { day: 11, time: "night", bg: "festival", char: "senior", speaker: "学姐", text: "「放」——你说得对。我也可以放下。放下这三年，放下那个没敢回信的自己。", next: "true_break_6" },
-  true_break_5c: { day: 11, time: "night", bg: "festival", char: "senior", speaker: "学姐", text: "「想念」——你说你想念。我也想念。可想念不该是停下的理由。", next: "true_break_6" },
+  true_break_5c: { day: 11, time: "night", bg: "festival", char: "senior", speaker: "学姐", text: "「想念」——你的信里有想念。我也想。可想念不该是停下的理由。", next: "true_break_6" },
   true_break_5d: { day: 11, time: "night", bg: "festival", char: "senior", speaker: "学姐", text: "——你的信，我读完了。每个字都不一样，可每个字都通向同一个地方。",
     loopText: ["——你的信，我读完了。每个字都不一样，可每个字都通向同一个地方。", "——你的信，我读完了。每个字都不一样，可每个字都通向同一个地方。这一次我写信时没有打草稿。因为所有草稿，都写在这三年里了。"], next: "true_break_6" },
   true_break_6: { day: 11, time: "night", bg: "festival", chars: [{id:"shiyu", pos:"left"}, {id:"xiazhi", pos:"center"}, {id:"sunian", pos:"right"}], speaker: "林诗雨", text: "沈屿——你的信，我们替你转交了。", next: "true_break_7", cg_unlock: "cg_true" },

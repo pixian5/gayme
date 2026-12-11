@@ -2,6 +2,12 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.112：真结局自由回信不再「谁先配到谁赢」。旧逻辑 `matchings.filter(...)[0]` 按配置顺序取第一个
+            命中的分支，玩家写「我想写下那年春天」先撞上「写下」就被判成「勇敢」，回信却说「你写的第一个字
+            是敢」；`defaultReply` 也几乎碰不到。现在按命中关键词个数排序、同分才按配置顺序。同时把
+            `true_break_5a` / `true_break_5c` 的开头改成不假定玩家具体写了哪个字（「我把你的信读成了这个字」
+            /「你的信里有想念」）。新增真结局全程 e2e：`true_end_entry → true_break_ending` 四条回信分支
+            各走一遍，并验空输入拦截、200 字上限、true_end 后 loopCount 归零。
    v3.5.111：修真结局隐藏选项「樱花信」的解锁链。一是 `loopChoice` 的循环门槛写成
             `state.loopCount >= (extra.minLoop || 1)`，`minLoop: 0` 会被 `||` 吞成 1；改用 `??`。
             二是 `true_choice` 的隐藏项要求 `loopCount≥1`，可 `showEnding()` 在 `true_end` 时把
@@ -803,10 +809,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.111";
+  const GAME_VERSION = "3.5.112";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.112", note: "真结局自由回信按命中关键词个数分支（不再是谁先配到谁赢）；5a/5c 开头不再假定玩家写了哪个字；新增真结局全程 e2e（四条回信分支 + 空输入拦截 + 200 字上限 + true_end 后 loopCount 归零）" },
     { ver: "3.5.111", note: "真结局解锁链修正：minLoop 判定改 ??（0 不再被吞成 1）；樱花信隐藏项只看合成、不再要求 loopCount（真结局会把它清零）；现场在关键词面板合成后关浮层即刷新选项（gayme:compose → closeOverlay 重绘）；新增 npm run test:trueend e2e" },
     { ver: "3.5.110", note: "内容轮汇总（v3.5.76–3.5.110）：三线四章骨架与扩写，诗雨 99 节点/7,656 字、夏织 90/7,890、苏念 87/8,000；补 A/B/C 中段选择与各线三结局，修夏织 treat 支小游戏与苏念画框物理性；本轮起恢复更新日志" },
     { ver: "3.5.75", note: "fflate 拆懒加载：独立 fflate.bundle.js（10,601B/br 4,762B），title boot 后 idle 预取；title raw 20,276→10,590B、br 7,939→3,385B；save-codec 保持同步，未就绪回退并在 fflate-ready 后重读" },
@@ -1842,8 +1849,14 @@
       sendBtn.onclick = () => {
         const content = ta.value.trim();
         if (!content) { flashHint("信件不能为空"); return; }
-        // 关键词检测：根据玩家输入的内容匹配关键词，决定回信分支
-        const matched = (letter.matchings || []).filter(m => m.keywords.some(kw => content.includes(kw)));
+        // 关键词检测：按命中关键词的个数决定回信分支（v3.5.112）
+        // 旧写法取「第一个命中的分支」，玩家写「我想写下那年春天」会先撞上「写下」被判成勇敢；
+        // 改成命中数多的分支优先，同分才按配置顺序，判断依据更接近信里真正写了什么。
+        const matched = (letter.matchings || [])
+          .map((m, order) => ({ m, order, hits: m.keywords.filter((kw) => content.includes(kw)).length }))
+          .filter((x) => x.hits > 0)
+          .sort((a, b) => b.hits - a.hits || a.order - b.order)
+          .map((x) => x.m);
         // 保存信件内容
         Saves.saveLetter(letter.id, { content, matched: matched.map(m => m.id) });
         // 给出回信
