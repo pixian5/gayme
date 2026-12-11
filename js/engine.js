@@ -2,6 +2,12 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.110：修夏织第 5 日「冲一组」小游戏在 treat 支的成立性——A 选择「先停下，去医务室」后，校医刚按出
+            骨膜水肿、她左脚还泡在冰桶里，紧接着 `xz_minigame` 却照旧让她冲一组，等于当场违背自己刚拿到的诊断。
+            新增 `xz_mg_gate`（读 `xz_care`，train→原小游戏，treat→`xz_minigame_treat`）：她把手里的秒表收走
+            「一下都没按」，让「我」跑一组、她坐在看台最下面一级按表，「不用跑快，让我听听落地——我的脚现在发不出
+            那个声」；`xz_after_minigame_treat` 收尾「第三步塌了」「节奏还在——不在我脚上，在我耳朵里」。train 支
+            一字未动。夏织 87→90 节点、7,644→7,890 字；GOOD8/NORMAL8/BAD8 落点不变。
    v3.5.109：夏织 NORMAL 支静养期补一个守承诺的夜晚。`xz_11_normal`（第 21 日老陈又给两周）到 `xz_12_normal`
             （第 35 日全国赛第三）中间原本只有一句「那两周她真的没偷偷加练」，整段两周压在一行里。新增
             `xz_11_normal_2`（第 28 日傍晚 · field）：队里跑六组四百，她坐在看台最下面一级，钉鞋放脚边，
@@ -787,7 +793,7 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.109";
+  const GAME_VERSION = "3.5.110";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [

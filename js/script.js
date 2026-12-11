@@ -4584,7 +4584,7 @@ const SCRIPT = {
     next: "xz_a_treat_2" },
   xz_a_treat_2: { day: 5, time: "afternoon", bg: "hallway", char: "xiazhi", speaker: "", text: "医务室在走廊尽头，门半开着。校医捏着她的踝骨，一节一节按过去，说旧伤叠新伤，再跑就是拿韧带赌。她坐在诊床边，左脚泡进冰桶，没吭声。冰化到一半，她才开口：「那你今天，白来了。」我说没有。她低头看桶里的水，水面晃了一下。校医抬头看我一眼：「这脚不是今天伤的。你们练体育的，都拿疼当成绩。」",
     next: "xz_a_treat_3" },
-  xz_a_treat_3: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "回操场收东西时天已经暗了。她把钉鞋装进塑料袋，打了个结，又解开，把鞋带抽出来单独绕好。走到校门口，她忽然停住：「明天六点半。你别迟到。」说完不等我答，先走了。她走得很快，鞋带在塑料袋里轻轻响。",
+  xz_a_treat_3: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "回操场收东西时天已经暗了。她把钉鞋装进塑料袋，打了个结，又解开，把鞋带抽出来单独绕好。走到校门口，她忽然停住，把我手里那块秒表拿走，看了一眼：「一下都没按。」她把表揣进自己口袋：「先放我这儿。」",
     next: "xz_9_pre" },
   xz_a_train: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "「跑完这组。」她抢在我前面把话堵死，「跑完这组，我就去治。」发令的口型比声音先出来。她冲出去，第一步落得很轻，轻得像在护着什么东西。",
     next: "xz_a_train_2" },
@@ -4596,7 +4596,7 @@ const SCRIPT = {
     next: "xz_9" },
   xz_9: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织", text: "全国赛下个月。我自己报名的，没教练。「你愿意——陪我练到那天吗？」她说「陪」字的时候声音很轻，像怕这个字太重，把我推远。", loopText: ["全国赛下个月。我自己报名的，没教练。你愿意——陪我练到那天吗？",
 "全国赛下个月，她自己报的名。上一轮我当它是邀请；这一轮我才懂，那是她第一次向人伸手——伸手对她，比起跑还要难。",
-"「你愿意陪我练到那天吗？」这一轮我听清了她为什么停顿：她怕的不是我不答应，是又要一个人跑完。"], next: "xz_minigame" },
+"「你愿意陪我练到那天吗？」这一轮我听清了她为什么停顿：她怕的不是我不答应，是又要一个人跑完。"], next: "xz_mg_gate" },
   xz_minigame: {
     day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织",
     text: "先陪我冲一组，看看我的节奏还在不在。她把外套脱下来搭在看台栏杆上，回头等我站到起跑线旁边：「不用计时。你就看着。」",
@@ -4606,6 +4606,23 @@ const SCRIPT = {
     next: "xz_after_minigame"
   },
   xz_after_minigame: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "冲完最后一组，她扶着膝盖喘，汗滴在煤渣上砸出一个个深色的小点。喘匀了，她直起身，把散下来的头发别到耳后：「节奏还在。」她说这话时看着我，不是在告诉自己。我把水递过去，她拧开，先递回来让我喝了一口。空瓶她捏扁，投进垃圾桶，没投中，弯腰捡起来重新投。",
+    next: "xz2_open" },
+
+  /* ===== v3.5.110：第 5 日小游戏前的闸门 =====
+     treat 支她刚从医务室出来（旧伤叠新伤、按到外侧肩膀抖、左脚泡冰桶），
+     再让她「冲一组」就等于让她当场违背自己刚拿到的诊断。改为：我跑，她按下第一次秒表。 */
+  xz_mg_gate: { day: 5, time: "afternoon", if: { var: "xz_care", eq: "train", then: "xz_minigame", else: "xz_minigame_treat" } },
+  xz_minigame_treat: {
+    day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织",
+    text: "「那你跑一组。」她把秒表塞进我手里，又抽回去，「我按。」她走到看台最下面一级坐下，钉鞋的塑料袋放在脚边：「不用跑快。就跑一组，让我听听落地。」她停了一下，「我的脚现在发不出那个声。」",
+    loopText: ["「那你跑一组。」她把秒表塞进我手里，又抽回去，「我按。」",
+    "第二次替她跑。她闭着眼睛听，说落地声比秒表诚实——表只会告诉你多快，不会告诉你哪一步在收。",
+    "第三次替她跑。这一轮我跑到第三步故意收了一点，她果然在看台上开口：「别收。」"],
+    minigame: "running",
+    scoreBonus: { affection: { xiazhi: 3 } },
+    next: "xz_after_minigame_treat"
+  },
+  xz_after_minigame_treat: { day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "", text: "我冲过终点，扶着膝盖喘。她没站起来，秒表在手里按停，屏幕上的数字一眼都没看。「第三步塌了。」她说，「你落地那下总想收，怕响。」我说改不了。她说改不了就有人一直在旁边听。她把秒表扔给我，拎起塑料袋往校门口走，走了几步回头：「节奏还在——不在我脚上，在我耳朵里。」停了一下，「明天六点半。」鞋带在塑料袋里轻轻响。",
     next: "xz2_open" },
 
   /* ===== 夏织线 第 2 章（第 6 日 · 医务室与报名表） ===== */
