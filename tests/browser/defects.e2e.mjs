@@ -370,6 +370,55 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 14 收件箱自由回复按命中数分支 + 否定词护栏（v3.5.113）
+  {
+    const { ctx, page } = await openPage();
+    const r = await page.evaluate(async () => {
+      window.__game.newGame();
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click();
+      await new Promise((res) => setTimeout(res, 300));
+
+      const S = window.Saves;
+      const seed = (msg) => S.saveInbox(Object.assign({}, msg, {
+        deadline: 600000, read: false, replied: null, expired: false, openedAt: null,
+      }));
+      seed(SCRIPT.d2_noon.inbox);
+      seed(SCRIPT.xz_6.inbox);
+
+      const reply = async (id, text) => {
+        window.__game.openOverlay("inbox");
+        await new Promise((res) => setTimeout(res, 250));
+        const item = document.querySelector(`.inbox-msg[data-id="${id}"]`);
+        if (!item) return { error: "找不到消息 " + id };
+        item.click();
+        await new Promise((res) => setTimeout(res, 250));
+        const ta = document.querySelector("#inbox-reply-layer textarea");
+        if (!ta) return { error: "找不到回复框 " + id };
+        ta.value = text;
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        const send = Array.from(document.querySelectorAll("#inbox-reply-layer button"))
+          .find((b) => b.textContent.includes("寄出"));
+        if (!send) return { error: "找不到寄出按钮 " + id };
+        send.click();
+        await new Promise((res) => setTimeout(res, 300));
+        return { replied: S.getInbox().find((m) => m.id === id)?.replied };
+      };
+
+      const d2 = await reply("msg_shiyu_d2", "别急着走，等一等");
+      const xz = await reply("msg_xiazhi_coach", "不能跑了，先治伤");
+      return { d2, xz, memories: S.getMemories().map((m) => m.id) };
+    });
+    const ok = !r.d2?.error && !r.xz?.error
+      && r.d2.replied === "别急着走，等一等"
+      && r.xz.replied === "不能跑了，先治伤"
+      && r.memories.includes("诗雨·停")
+      && !r.memories.includes("诗雨·敢")
+      && r.memories.includes("夏织·教练·歇养")
+      && !r.memories.includes("夏织·教练·陪练");
+    record("收件箱自由回复按命中数分支（否定词不误判）", ok, r);
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

@@ -1401,6 +1401,39 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   // { nodeId: { assignment: { cardId: binId }, correct, tag, ts } }
   ...recordStore(PROOFREAD_KEY, "Proofread", ["assignment", "correct", "tag"]),
 
+  /* ============ v3.5.113 自由回信匹配 ============ */
+  // letter 节点（engine.js 的 showLetter）与收件箱自由回复（ui/panels.js）共用。
+  // 规则：命中关键词多的分支优先；同分回落到配置顺序。
+  // 否定词护栏：「不能跑」「写不下去」「没有戏」里的关键词不算命中，否则
+  // 受伤 / 退缩类的信会被判成「继续跑」；关键词自身以否定词开头
+  //（不用 / 别停 / 没关系 / 不走）仍按原语义计一次。
+  rankReplies(matchings, text) {
+    const content = String(text || "");
+    const negators = ["不", "没", "别", "未", "勿", "莫"];
+    const hit = (keyword) => {
+      if (!keyword) return false;
+      if (negators.includes(keyword[0])) return content.includes(keyword);
+      let from = 0;
+      while (from <= content.length) {
+        const at = content.indexOf(keyword, from);
+        if (at < 0) return false;
+        const before = content.slice(Math.max(0, at - 2), at);
+        if (!negators.some((n) => before.includes(n))) return true;
+        from = at + 1;
+      }
+      return false;
+    };
+    return (Array.isArray(matchings) ? matchings : [])
+      .map((m, order) => ({
+        m,
+        order,
+        hits: (Array.isArray(m.keywords) ? m.keywords : []).filter(hit).length,
+      }))
+      .filter((x) => x.hits > 0)
+      .sort((a, b) => b.hits - a.hits || a.order - b.order)
+      .map((x) => x.m);
+  },
+
   /* ============ 工具 ============ */
   formatTime(ts) {
     const d = new Date(ts);

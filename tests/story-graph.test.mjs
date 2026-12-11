@@ -5,6 +5,8 @@ import test from "node:test";
 
 const source = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8");
 const engineSource = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+const savesSource = fs.readFileSync(new URL("../js/saves.js", import.meta.url), "utf8");
+const panelsSource = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
 const context = { console, window: {} };
 vm.createContext(context);
 vm.runInContext(source + "\nthis.__out = { SCRIPT, START_NODE, KEYWORDS, COMPOSE_RECIPES, ENDINGS, hasAllGoodEndings, isTrueEndUnlocked };", context);
@@ -383,8 +385,14 @@ test("真结局隐藏选项只由「合成樱花信」解锁，不再依赖循�
 
 test("自由回信按命中关键词个数分支，四条回信都接回 true_end（v3.5.112）", () => {
   // 旧逻辑取「第一个命中的分支」：写「我想写下那年春天」会先撞上「写下」被判成勇敢
-  assert.match(engineSource, /\.sort\(\(a, b\) => b\.hits - a\.hits \|\| a\.order - b\.order\)/);
-  assert.match(engineSource, /keywords\.filter\(\(kw\) => content\.includes\(kw\)\)\.length/);
+  // v3.5.113：排序与否定词护栏收进 Saves.rankReplies，letter 与收件箱共用
+  assert.match(savesSource, /rankReplies\(matchings, text\)/);
+  assert.match(savesSource, /\.sort\(\(a, b\) => b\.hits - a\.hits \|\| a\.order - b\.order\)/);
+  assert.match(savesSource, /\.filter\(hit\)\.length/);
+  assert.match(engineSource, /Saves\.rankReplies\(letter\.matchings, content\)/);
+  assert.match(panelsSource, /Saves\.rankReplies\(msg\.matchings, v\)/);
+  assert.doesNotMatch(engineSource, /\(letter\.matchings \|\| \[\]\)/);
+  assert.doesNotMatch(panelsSource, /\(msg\.matchings \|\| \[\]\)\.filter/);
 
   const letter = SCRIPT.true_break_4.letter;
   assert.equal(letter.type, "free");
@@ -401,4 +409,31 @@ test("自由回信按命中关键词个数分支，四条回信都接回 true_en
     while (id && !SCRIPT[id]?.ending && guard++ < 10) id = SCRIPT[id].next;
     assert.equal(SCRIPT[id]?.ending?.id, "true_end", `${reply.id || "默认"} 未接回 true_end`);
   }
+});
+
+test("收件箱自由回复与信件共用命中数排序，否定词不误判（v3.5.113）", () => {
+  // 收件箱三封自由回复此前仍是「第一个命中谁就赢」，同一句话在信件与收件箱里会判成不同分支
+  const kw = (cfg, id) => (cfg.matchings.find((m) => m.id === id)?.keywords) || [];
+  const d2 = SCRIPT.d2_noon.inbox;
+  const sy5 = SCRIPT.sy_5.inbox;
+  const xz6 = SCRIPT.xz_6.inbox;
+
+  // 「别急着走，等一等」：勇敢只中「走」1 个，calm 中「别急」「等」2 个
+  assert.ok(kw(d2, "calm").includes("别走"));
+  // 「写不下去了，先歇歇」：write_on 不能再靠「下去」凑命中；休息支要能接住「写不下去」「睡一觉」
+  assert.ok(!kw(sy5, "write_on").includes("下去"));
+  for (const k of ["写不下去", "写不动", "睡一觉"]) assert.ok(kw(sy5, "take_break").includes(k), `休息支缺少「${k}」`);
+  // 「不能跑了，先治伤」：否定词护栏跳过「能」「跑」，休息支用完整短语接住
+  for (const k of ["不能跑", "没戏"]) assert.ok(kw(xz6, "rest_first").includes(k), `歇养支缺少「${k}」`);
+  // 「我会继续写下去」：写下去要能与「继续」打平后胜出
+  assert.ok(kw(SCRIPT.afterword_reply.letter, "reply_write").includes("写下去"));
+  // 「你可以先试试」：stay 不能再靠泛词「可以」抢走 step 的「试试」
+  assert.ok(!kw(SCRIPT.afterword_mailbox_reply.letter, "mailbox_stay").includes("可以"));
+  assert.ok(kw(SCRIPT.afterword_mailbox_reply.letter, "mailbox_stay").includes("慢慢"));
+
+  // 否定词护栏本身：关键词自身以否定词开头（不用 / 别停 / 没关系 / 不走）仍按原语义计数
+  assert.match(savesSource, /const negators = \["不", "没", "别", "未", "勿", "莫"\]/);
+  assert.match(savesSource, /if \(negators\.includes\(keyword\[0\]\)\) return content\.includes\(keyword\)/);
+  assert.match(savesSource, /const before = content\.slice\(Math\.max\(0, at - 2\), at\)/);
+  assert.match(savesSource, /if \(!negators\.some\(\(n\) => before\.includes\(n\)\)\) return true/);
 });

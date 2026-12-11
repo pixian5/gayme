@@ -924,7 +924,7 @@ const SCRIPT = {
       hint: "写下你的建议…",
       matchings: [
         { id: "brave", keywords: ["敢", "勇气", "试试", "走", "推"], add: { affection: { shiyu: 2 } }, personality: { brave: 2 }, memory: "诗雨·敢", memoryTitle: "回信·推开门" },
-        { id: "calm",  keywords: ["停", "等", "慢慢", "别急"], add: { affection: { shiyu: 1 } }, personality: { kind: 2 }, memory: "诗雨·停", memoryTitle: "回信·等一等" },
+        { id: "calm",  keywords: ["停", "等", "慢慢", "别急", "别走"], add: { affection: { shiyu: 1 } }, personality: { kind: 2 }, memory: "诗雨·停", memoryTitle: "回信·等一等" },
       ]
     },
     // v0.5.0 朋友圈：夏织发布动态
@@ -4219,8 +4219,8 @@ const SCRIPT = {
       type: "free",
       hint: "回她一句…",
       matchings: [
-        { id: "write_on",  keywords: ["写", "继续", "下去", "别停"], add: { affection: { shiyu: 2 } }, personality: { brave: 2, honest: 1 }, memory: "诗雨·凌晨·写下去", memoryTitle: "回信·写下去" },
-        { id: "take_break", keywords: ["停", "歇", "陪", "睡", "休息"], add: { affection: { shiyu: 1 } }, personality: { kind: 2 }, memory: "诗雨·凌晨·歇一歇", memoryTitle: "回信·歇一歇" },
+        { id: "write_on",  keywords: ["写", "继续", "别停"], add: { affection: { shiyu: 2 } }, personality: { brave: 2, honest: 1 }, memory: "诗雨·凌晨·写下去", memoryTitle: "回信·写下去" },
+        { id: "take_break", keywords: ["停", "歇", "陪", "睡", "休息", "写不下去", "写不动", "睡一觉"], add: { affection: { shiyu: 1 } }, personality: { kind: 2 }, memory: "诗雨·凌晨·歇一歇", memoryTitle: "回信·歇一歇" },
       ]
     },
   
@@ -4548,7 +4548,7 @@ const SCRIPT = {
       hint: "老实告诉她…",
       matchings: [
         { id: "yes_run",  keywords: ["能", "跑", "练", "可以", "有"], add: { affection: { xiazhi: 2 } }, personality: { brave: 2, honest: 1 }, memory: "夏织·教练·陪练", memoryTitle: "回信·陪她跑" },
-        { id: "rest_first", keywords: ["停", "歇", "伤", "治", "休息"], add: { affection: { xiazhi: 1 } }, personality: { kind: 2 }, memory: "夏织·教练·歇养", memoryTitle: "回信·先歇伤" },
+        { id: "rest_first", keywords: ["停", "歇", "伤", "治", "休息", "不能跑", "没戏"], add: { affection: { xiazhi: 1 } }, personality: { kind: 2 }, memory: "夏织·教练·歇养", memoryTitle: "回信·先歇伤" },
       ]
     },
     // v0.5.0 朋友圈：夏织深夜动态
@@ -5566,7 +5566,7 @@ const SCRIPT = {
       matchings: [
         { id: "reply_meet", keywords: ["见", "下次", "回来"], next: "afterword_reply_meet" },
         { id: "reply_release", keywords: ["继续", "不用", "远方", "走"], next: "afterword_reply_release" },
-        { id: "reply_write", keywords: ["写", "下一章", "今天", "开始"], next: "afterword_reply_write" }
+        { id: "reply_write", keywords: ["写", "下一章", "今天", "开始", "写下去"], next: "afterword_reply_write" }
       ],
       defaultReply: { next: "afterword_reply_default" }
     }
@@ -5656,7 +5656,7 @@ const SCRIPT = {
       prompt: "✦ 写给回信角的第一位来信者",
       hint: "不要替对方选终点，只写一句能落到今天的话…",
       matchings: [
-        { id: "mailbox_stay", keywords: ["可以", "留下", "留在", "慢一点", "现在"], next: "afterword_mailbox_stay" },
+        { id: "mailbox_stay", keywords: ["留下", "留在", "慢一点", "慢慢", "现在"], next: "afterword_mailbox_stay" },
         { id: "mailbox_step", keywords: ["一步", "试试", "开始", "走走", "先做"], next: "afterword_mailbox_step" },
         { id: "mailbox_listen", keywords: ["听", "陪", "等", "问问", "说说"], next: "afterword_mailbox_listen" }
       ],
