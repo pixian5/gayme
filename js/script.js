@@ -923,7 +923,7 @@ const SCRIPT = {
       type: "free",
       hint: "写下你的建议…",
       matchings: [
-        { id: "brave", keywords: ["敢", "勇气", "试试", "走", "推"], add: { affection: { shiyu: 2 } }, personality: { brave: 2 }, memory: "诗雨·敢", memoryTitle: "回信·推开门" },
+        { id: "brave", keywords: ["敢", "勇气", "试试", "走", "推"], avoid: ["走廊"], add: { affection: { shiyu: 2 } }, personality: { brave: 2 }, memory: "诗雨·敢", memoryTitle: "回信·推开门" },
         { id: "calm",  keywords: ["停", "等", "慢慢", "别急", "别走"], add: { affection: { shiyu: 1 } }, personality: { kind: 2 }, memory: "诗雨·停", memoryTitle: "回信·等一等" },
       ]
     },
@@ -5206,7 +5206,7 @@ const SCRIPT = {
       prompt: "✦ 替学姐回信，也写给自己",
       hint: "写下你想对三年前的学姐，或者三年后的自己说的话…",
       matchings: [
-        { id: "勇敢", keywords: ["敢", "勇气", "走", "回头", "写下"], next: "true_break_5a", memory: "写信-勇敢", memoryTitle: "写给学姐·勇敢" },
+        { id: "勇敢", keywords: ["敢", "勇气", "走", "回头", "写下"], avoid: ["走廊"], next: "true_break_5a", memory: "写信-勇敢", memoryTitle: "写给学姐·勇敢" },
         { id: "放手", keywords: ["放", "松", "不用", "算了", "没关系"], next: "true_break_5b", memory: "写信-放手", memoryTitle: "写给学姐·放手" },
         { id: "想念", keywords: ["想", "念", "记得", "樱花", "春"], next: "true_break_5c", memory: "写信-想念", memoryTitle: "写给学姐·想念" },
       ],
@@ -5386,7 +5386,7 @@ const SCRIPT = {
       hint: "她不缺一封能让她离开的信。她缺一封写给她的信。",
       matchings: [
         { id: "留下", keywords: ["留", "陪", "一起", "不走", "停"], next: "senior_13_stay", memory: "学姐·留下", memoryTitle: "回信·留下" },
-        { id: "自由", keywords: ["走", "自由", "离开", "飞", "春天"], next: "senior_13_go", memory: "学姐·自由", memoryTitle: "回信·自由" },
+        { id: "自由", keywords: ["走", "自由", "离开", "飞", "春天"], avoid: ["走廊"], next: "senior_13_go", memory: "学姐·自由", memoryTitle: "回信·自由" },
         { id: "看见", keywords: ["看见", "名字", "记得", "影子", "你"], next: "senior_13_see", memory: "学姐·看见", memoryTitle: "回信·看见" },
       ],
       defaultReply: { next: "senior_13_default", memory: "学姐·回信", memoryTitle: "回信·致学姐" }
@@ -5565,7 +5565,7 @@ const SCRIPT = {
       hint: "写下你想让她带走的一句话…",
       matchings: [
         { id: "reply_meet", keywords: ["见", "下次", "回来"], next: "afterword_reply_meet" },
-        { id: "reply_release", keywords: ["继续", "不用", "远方", "走"], next: "afterword_reply_release" },
+        { id: "reply_release", keywords: ["继续", "不用", "远方", "走"], avoid: ["走廊"], next: "afterword_reply_release" },
         { id: "reply_write", keywords: ["写", "下一章", "今天", "开始", "写下去"], next: "afterword_reply_write" }
       ],
       defaultReply: { next: "afterword_reply_default" }

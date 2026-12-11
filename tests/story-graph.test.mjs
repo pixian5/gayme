@@ -388,7 +388,7 @@ test("自由回信按命中关键词个数分支，四条回信都接回 true_en
   // v3.5.113：排序与否定词护栏收进 Saves.rankReplies，letter 与收件箱共用
   assert.match(savesSource, /rankReplies\(matchings, text\)/);
   assert.match(savesSource, /\.sort\(\(a, b\) => b\.hits - a\.hits \|\| a\.order - b\.order\)/);
-  assert.match(savesSource, /\.filter\(hit\)\.length/);
+  assert.match(savesSource, /\.filter\(\(k\) => hit\(k, spans\)\)\.length/);
   assert.match(engineSource, /Saves\.rankReplies\(letter\.matchings, content\)/);
   assert.match(panelsSource, /Saves\.rankReplies\(msg\.matchings, v\)/);
   assert.doesNotMatch(engineSource, /\(letter\.matchings \|\| \[\]\)/);
@@ -434,6 +434,27 @@ test("收件箱自由回复与信件共用命中数排序，否定词不误判�
   // 否定词护栏本身：关键词自身以否定词开头（不用 / 别停 / 没关系 / 不走）仍按原语义计数
   assert.match(savesSource, /const negators = \["不", "没", "别", "未", "勿", "莫"\]/);
   assert.match(savesSource, /if \(negators\.includes\(keyword\[0\]\)\) return content\.includes\(keyword\)/);
-  assert.match(savesSource, /const before = content\.slice\(Math\.max\(0, at - 2\), at\)/);
-  assert.match(savesSource, /if \(!negators\.some\(\(n\) => before\.includes\(n\)\)\) return true/);
+});
+
+test("自由回信双重否定与屏蔽词 avoid（v3.5.117）", () => {
+  // ① 屏蔽词：关键词落在 avoid 短语内部（「走廊」里的「走」）不算命中，但不排除整个分支
+  const withAvoid = [
+    [SCRIPT.d2_noon.inbox, "brave"],
+    [SCRIPT.true_break_4.letter, "勇敢"],
+    [SCRIPT.senior_12.letter, "自由"],
+    [SCRIPT.afterword_reply.letter, "reply_release"],
+  ];
+  for (const [cfg, id] of withAvoid) {
+    const m = cfg.matchings.find((x) => x.id === id);
+    assert.equal((m.avoid || []).join(","), "走廊", `${id} 应对「走廊」屏蔽单字「走」`);
+    assert.ok(m.keywords.includes("走"), `${id} 仍应保留「走」关键词，否则屏蔽无意义`);
+  }
+  assert.match(savesSource, /const spans = avoidSpans\(m\.avoid\)/);
+  assert.match(savesSource, /spans\.some\(\(\[start, end\]\) => at < end && start < at \+ keyword\.length\)/);
+  // 只跳过被屏蔽的那一次出现，continue 继续找后面的真命中
+  assert.match(savesSource, /from = at \+ 1;\s*\n\s*continue;/);
+
+  // ② 双重否定：「不是不想走」把否定翻回肯定，仍按命中计一次；「要不是」是条件句不翻
+  assert.match(savesSource, /const doubleNeg = \/\(不是\|并非\|绝非\|未尝\)\$\//);
+  assert.match(savesSource, /return !\(doubleNeg\.test\(before\) && content\[pos - 3\] !== "要"\)/);
 });

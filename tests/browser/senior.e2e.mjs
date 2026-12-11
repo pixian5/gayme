@@ -14,7 +14,8 @@
         就会凭空多出一封 senior_letter_free。
      4) 四个普通分支：senior_4b / senior_4c / senior_9a / senior_9b 各落一次并确认
         都汇回 senior_5 / senior_10，防止改文案时某支的 next 写断。
-     5) 自由信三条 matchings + defaultReply 各走一遍，防止改文案时某支变成不可达。
+     5) 自由信六种写法各走一遍：三条 matchings + defaultReply + 「走廊」（avoid 屏蔽单字
+        「走」后靠「你」落到看见）+「不是不想走」（双重否定翻回肯定落到自由）。
 
    用法：npm run test:senior        （chromium）
         BROWSER=firefox npm run test:senior
@@ -362,15 +363,19 @@ test(`学姐线四个普通分支：senior_4b/4c/9a/9b 都能汇回主线（${en
    - 留下：「留」「陪」「一起」「你」
    - 自由：「走」「春天」
    - 看见：「看见」「你」「影子」
+   - 走廊：「走廊」里的「走」被 avoid 屏蔽，只靠「你」落到「看见」（v3.5.117）
+   - 双重否定：「不想走」被「不是」翻回肯定，落到「自由」（v3.5.117）
    - 默认：一个关键词都不命中 */
 const LETTER_CASES = [
   { label: "留下", input: "我想留下，陪你一起。", branch: "senior_13_stay", matched: "留下", memory: "学姐·留下" },
   { label: "自由", input: "往前走，去看春天。", branch: "senior_13_go", matched: "自由", memory: "学姐·自由" },
   { label: "看见", input: "我看见你的影子。", branch: "senior_13_see", matched: "看见", memory: "学姐·看见" },
+  { label: "走廊", input: "这些年，我一直站在这条走廊上等你。", branch: "senior_13_see", matched: "看见", memory: "学姐·看见" },
+  { label: "双重否定", input: "我不是不想走，只是还没准备好。", branch: "senior_13_go", matched: "自由", memory: "学姐·自由" },
   { label: "默认", input: "海边的风很凉。", branch: "senior_13_default", matched: "", memory: "学姐·回信" },
 ];
 
-test(`学姐线自由信：三条分支 + 默认支都可达（${engineName}）`, { timeout: 180_000 }, async () => {
+test(`学姐线自由信：六种写法各落对分支（三条 + 走廊 + 双重否定 + 默认）（${engineName}）`, { timeout: 240_000 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   try {
     for (const [idx, c] of LETTER_CASES.entries()) {

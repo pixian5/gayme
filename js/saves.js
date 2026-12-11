@@ -1407,28 +1407,62 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   // 否定词护栏：「不能跑」「写不下去」「没有戏」里的关键词不算命中，否则
   // 受伤 / 退缩类的信会被判成「继续跑」；关键词自身以否定词开头
   //（不用 / 别停 / 没关系 / 不走）仍按原语义计一次。
+  /* v3.5.117：自由回信判定再收两道口
+     - 双重否定：「不是不想走」里的「走」被「不想」挡住，但整体是肯定；否定词前紧接
+       「不是 / 并非 / 绝非 / 未尝」时视为肯定，仍计命中（「要不是」不算，见 beforeOne）。
+     - 屏蔽词 avoid：关键词若落在 avoid 短语内部（「走廊」里的「走」）不算命中；只跳过
+       那一次出现，不排除整个分支，避免「想走，但还站在走廊上」被误杀。 */
   rankReplies(matchings, text) {
     const content = String(text || "");
     const negators = ["不", "没", "别", "未", "勿", "莫"];
-    const hit = (keyword) => {
+    const doubleNeg = /(不是|并非|绝非|未尝)$/;
+    const avoidSpans = (list) => {
+      const spans = [];
+      (Array.isArray(list) ? list : []).forEach((phrase) => {
+        if (!phrase) return;
+        let from = 0;
+        while (from <= content.length) {
+          const at = content.indexOf(phrase, from);
+          if (at < 0) break;
+          spans.push([at, at + phrase.length]);
+          from = at + 1;
+        }
+      });
+      return spans;
+    };
+    const hit = (keyword, spans) => {
       if (!keyword) return false;
       if (negators.includes(keyword[0])) return content.includes(keyword);
       let from = 0;
       while (from <= content.length) {
         const at = content.indexOf(keyword, from);
         if (at < 0) return false;
-        const before = content.slice(Math.max(0, at - 2), at);
-        if (!negators.some((n) => before.includes(n))) return true;
+        // 落在屏蔽词内部（「走廊」里的「走」）不算这一次命中
+        if (spans.some(([start, end]) => at < end && start < at + keyword.length)) {
+          from = at + 1;
+          continue;
+        }
+        const blocked = [1, 2].some((gap) => {
+          const pos = at - gap;
+          if (pos < 0 || !negators.includes(content[pos])) return false;
+          const before = content.slice(Math.max(0, pos - 2), pos);
+          // 「不是 / 并非」把否定再翻回肯定；「要不是」是条件句，仍按否定算
+          return !(doubleNeg.test(before) && content[pos - 3] !== "要");
+        });
+        if (!blocked) return true;
         from = at + 1;
       }
       return false;
     };
     return (Array.isArray(matchings) ? matchings : [])
-      .map((m, order) => ({
-        m,
-        order,
-        hits: (Array.isArray(m.keywords) ? m.keywords : []).filter(hit).length,
-      }))
+      .map((m, order) => {
+        const spans = avoidSpans(m.avoid);
+        return {
+          m,
+          order,
+          hits: (Array.isArray(m.keywords) ? m.keywords : []).filter((k) => hit(k, spans)).length,
+        };
+      })
       .filter((x) => x.hits > 0)
       .sort((a, b) => b.hits - a.hits || a.order - b.order)
       .map((x) => x.m);

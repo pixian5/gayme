@@ -2,6 +2,12 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.117：自由回信判定补两道口（`Saves.rankReplies`，7 封自由信 + 3 封收件箱共用）。① 双重否定：
+            「不是不想走」里的「走」被「不想」挡住、整体却是肯定；否定词前紧接「不是 / 并非 /
+            绝非 / 未尝」时翻回肯定计命中（「要不是」是条件句，不翻）。② 屏蔽词 `avoid`：关键词
+            落在短语内部不算命中——「这些年我一直站在走廊上等你」里的「走」不再把信判成「自由」；
+            只跳过那一次出现、不排除整个分支，「想走但还在走廊上」仍能命中。配置只加在四条带单字
+            「走」的分支（d2_noon brave、true_break_4 勇敢、senior_12 自由、afterword_reply release）。
    v3.5.116：学姐线 e2e 补最后两条没点过的路径。① 不写信支——最后一夜选「什么都不做，陪你坐到
             天亮」走 senior_11c，跳过 senior_12 自由信直接进 senior_14 → senior_ending；断言
             `Saves.getLetter("senior_letter_free")` 为空、cg_senior_shadow 与 senior_shadow 照常
@@ -840,10 +846,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.116";
+  const GAME_VERSION = "3.5.117";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.117", note: "自由回信双重否定（不是不想走 → 走计命中，要不是不翻）与屏蔽词 avoid（走廊里的走不算命中，只跳单次出现不排除分支）；仅四条带单字「走」的分支配置 avoid；senior e2e 补走廊/双重否定两例" },
     { ver: "3.5.116", note: "学姐线 e2e 补不写信支（senior_11c 跳过自由信，结局/CG/循环数照常、无 senior_letter_free）与四个普通分支（senior_4b/4c/9a/9b 汇回 senior_5/10）；只改测试" },
     { ver: "3.5.115", note: "学姐线运行时 e2e：入口门槛（loopCount≥1 且 true_unbroken，破环清零后隐藏项消失）、三轮选择全链路到 senior_shadow 结局、自由信三分支 + 默认支；新增 npm run test:senior 并进 CI" },
     { ver: "3.5.114", note: "后日谈全链路 e2e：入口门槛（未解锁隐藏/拒绝）→ 5 个玩法按正确配置点完 → 2 封自由信 → afterword 结局，并核对 4 份玩法记录与 cg_festival；另一条覆盖两封自由信的三分支 + 默认支；新增 npm run test:afterword 并进 CI" },
