@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.5.113",
+  "version": "3.5.114",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -34,7 +34,8 @@
     "test:title-prefetch:firefox": "BROWSER=firefox node tests/browser/title-prefetch.e2e.mjs",
     "test:pwa-install": "node tests/browser/pwa-install.e2e.mjs",
     "test:a11y": "node tests/browser/pwa-a11y.e2e.mjs",
-    "test:perf-budget": "node tests/browser/performance-budget.e2e.mjs"
+    "test:perf-budget": "node tests/browser/performance-budget.e2e.mjs",
+    "test:afterword": "node --test tests/browser/afterword.e2e.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

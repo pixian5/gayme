@@ -2,6 +2,14 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.114：后日谈补上全链路 e2e（`npm run test:afterword`）。此前 afterword 只有 story-graph 的静态
+            可达断言：入口按钮、5 个玩法（明信片 / 时间线 / 回信分拣 / 留言墙 / 校刊校对）、2 封自由信、
+            afterword 结局都没有真实 DOM 交互跑过。新增两条用例：① 未解锁 true_end 时入口隐藏且动作被拒 →
+            解锁后回标题按钮出现 → 真实点击进入 → 按正确配置点完 5 个玩法 → 两封自由信各回一句 → 结局屏，
+            并核对 4 份玩法记录（timeline / triage / wall / proofread）与 cg_festival 真的写入；② 两封自由信
+            的三条 matchings + defaultReply 各回一次，锁住关键词表与 free 信路由（含命中数排序）。
+            走查时撞出一处内容缺口：postcard / timeline 此前走通用分发，玩法层直接盖住对话框，两段引导文字
+            从未显示；改为与 triage 一致，先读完节点文本再开玩法。
    v3.5.113：收件箱自由回复与 letter 节点统一走 `Saves.rankReplies`。v3.5.112 只改了 `showLetter`，
             收件箱三封自由回复（`d2_noon` / `sy_5` / `xz_6` 的 `inbox.matchings`，在 `ui/panels.js`）
             仍是「谁先配到谁赢」——同一句话在两处会判成不同分支。共用函数同时加否定词护栏：
@@ -818,10 +826,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.113";
+  const GAME_VERSION = "3.5.114";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.114", note: "后日谈全链路 e2e：入口门槛（未解锁隐藏/拒绝）→ 5 个玩法按正确配置点完 → 2 封自由信 → afterword 结局，并核对 4 份玩法记录与 cg_festival；另一条覆盖两封自由信的三分支 + 默认支；新增 npm run test:afterword 并进 CI" },
     { ver: "3.5.113", note: "收件箱自由回复与 letter 共用 Saves.rankReplies（此前收件箱仍是第一个命中谁就赢）；新增否定词护栏，不能跑/写不下去/没有戏不再被判成继续跑；收口 5 组关键词；defects e2e 补两条真实回复与 story-graph 第 18 条契约" },
     { ver: "3.5.112", note: "真结局自由回信按命中关键词个数分支（不再是谁先配到谁赢）；5a/5c 开头不再假定玩家写了哪个字；新增真结局全程 e2e（四条回信分支 + 空输入拦截 + 200 字上限 + true_end 后 loopCount 归零）" },
     { ver: "3.5.111", note: "真结局解锁链修正：minLoop 判定改 ??（0 不再被吞成 1）；樱花信隐藏项只看合成、不再要求 loopCount（真结局会把它清零）；现场在关键词面板合成后关浮层即刷新选项（gayme:compose → closeOverlay 重绘）；新增 npm run test:trueend e2e" },
@@ -1559,6 +1568,48 @@
       return;
     }
 
+    // v3.5.114 后日谈明信片 / 时间线：此前走下面的通用分发，玩法层直接盖住对话框，
+    // `afterword_postcard` / `afterword_timeline` 的引导段玩家从未看到。与 triage 一致，
+    // 先把节点文本读完（打字机 + 400ms），再拉起玩法。
+    if (node.postcard) {
+      setScene(node.bg);
+      renderCharacters(node);
+      el.dialogBox.classList.remove("hidden");
+      const sessionId = state.sessionId;
+      state.pendingInteraction = true;
+      typewriter(displayNode.text || "", () => {
+        setTimeout(() => {
+          if (state.inGame && state.sessionId === sessionId && state.currentNode === nodeId) {
+            state.pendingInteraction = false;
+            window.GameKit?.run("postcard", node.postcard, nodeId);
+          }
+        }, 400);
+      });
+      updateDayBar(node);
+      updateHeartBar();
+      return;
+    }
+
+    // v3.5.114 后日谈时间线：同上，先让玩家读到「我们把明信片摊在桌上」再开玩法。
+    if (node.timeline) {
+      setScene(node.bg);
+      renderCharacters(node);
+      el.dialogBox.classList.remove("hidden");
+      const sessionId = state.sessionId;
+      state.pendingInteraction = true;
+      typewriter(displayNode.text || "", () => {
+        setTimeout(() => {
+          if (state.inGame && state.sessionId === sessionId && state.currentNode === nodeId) {
+            state.pendingInteraction = false;
+            window.GameKit?.run("timeline", node.timeline, nodeId);
+          }
+        }, 400);
+      });
+      updateDayBar(node);
+      updateHeartBar();
+      return;
+    }
+
     // v2.7.3 后日谈回信分拣
     if (node.triage) {
       setScene(node.bg);
@@ -1620,7 +1671,7 @@
     }
 
     // 通用玩法分发：所有经 GameKit 注册的已迁移玩法（js/games/*.js）在此统一触发。
-    // 带打字机前置的特殊玩法（triage / wall / proofread）已在上方各自分支处理；
+    // 带打字机前置的特殊玩法（postcard / timeline / triage / wall / proofread）已在上方各自分支处理；
     // 尚未迁移的玩法仍走上方各自的 if (node.xxx) 分支——它们的类型不在注册表里，不会被此循环命中。
     if (window.GameKit) {
       for (const type of window.GameKit.types()) {
