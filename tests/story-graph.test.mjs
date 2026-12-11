@@ -480,3 +480,18 @@ test("否定词作用域扩到整个子句（v3.5.118）", () => {
   const stay = SCRIPT.senior_12.letter.matchings.find((m) => m.id === "留下");
   for (const k of ["别走", "不要走"]) assert.ok(stay.keywords.includes(k), `留下支缺少「${k}」`);
 });
+
+test("夏织 BAD 结局链补回医院两访（v3.5.119）", () => {
+  // 背景：第 28 日消息之后原本直接进结局，「两次去医院」那一段没人看得到，
+  // 结局最后一句「把那双钉鞋放到最上层」因此没有前身。
+  assert.equal(SCRIPT.xz_13_bad.next, "xz_13_bad_b", "消息之后要先经过医院两访，再进结局");
+  assert.equal(SCRIPT.xz_13_bad_b.next, "xz_ending_bad", "医院段之后要接回结局");
+  assert.equal(SCRIPT.xz_13_bad_b.day, 31, "两访要落在消息当天之后，不能同日");
+  assert.equal(SCRIPT.xz_ending_bad.day, 31, "结局不能早于医院段");
+  const bridge = SCRIPT.xz_13_bad_b.text;
+  assert.ok(bridge.includes("转院"), "父亲签字转院是 BAD 的转折，不能丢");
+  assert.ok(bridge.includes("旧钉鞋"), "医院段要交代旧钉鞋，结尾「那双钉鞋」才有着落");
+  assert.match(SCRIPT.xz_ending_bad.text, /那双钉鞋/);
+  // 第 5 日正文里没有肌贴，市赛不能回指一个玩家没见过的场景
+  assert.ok(!SCRIPT.xz4_1.text.includes("第 5 日那天"), "赛前不能回指第 5 日没出现过的肌贴");
+});
