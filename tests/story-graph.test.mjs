@@ -510,3 +510,23 @@ test("剧情图没有清单之外的孤儿（v3.5.120）", () => {
     "不可达节点必须正好是已知清单；新断链请先接线，接线/删除后同步改 tools/story-graph-lib.mjs 与 HANDOFF");
   assert.equal(textChars(SCRIPT, orphans), 315, "已知孤儿字数变了，请同步更新 HANDOFF 与文档");
 });
+
+test("条件门分支键写在 if 内、目标存在、引擎按 if 读取（v3.5.121）", () => {
+  // 来历：v3.5.78 引入条件门起，剧本把 then/else 写在 node.if 里，引擎却只读 node.else，
+  // 于是 21 个条件门的 else 支全部静默失效——玩家走到另一条分支就卡在门节点上（空对话、点不动、不报错）。
+  // 静态可达性审计两条边都在、看不出问题；夏织线 e2e 第一次点 GOOD 结局才暴露。
+  const gates = Object.entries(SCRIPT).filter(([, node]) => node.if);
+  assert.equal(gates.length, 21, "条件门数量变了：请同步更新本条、tests/browser/conditional.e2e.mjs 与 HANDOFF");
+  for (const [id, node] of gates) {
+    const cond = node.if;
+    const thenTarget = cond.then !== undefined ? cond.then : node.then;
+    const elseTarget = cond.else !== undefined ? cond.else : node.else;
+    assert.ok(ids.has(thenTarget), `${id}.then 指向不存在的节点：${thenTarget}`);
+    assert.ok(ids.has(elseTarget), `${id}.else 指向不存在的节点：${elseTarget}`);
+    assert.ok(!node.text, `${id} 是纯判定节点，不该带正文（否则玩家会看到空白对话框）`);
+  }
+  // 引擎源码守卫：必须从 if 内部读分支，并保留节点级回退与缺 else 的告警
+  assert.match(engineSource, /cond\.then !== undefined \? cond\.then : node\.then/);
+  assert.match(engineSource, /cond\.else !== undefined \? cond\.else : node\.else/);
+  assert.match(engineSource, /条件节点缺少 else 分支/);
+});

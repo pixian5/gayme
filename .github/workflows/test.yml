@@ -108,6 +108,10 @@ jobs:
         run: npm run test:afterword
       - name: 学姐线（入口门槛 / 三轮选择 / 自由信三分支 / senior_shadow）
         run: npm run test:senior
+      - name: 夏织线（最终三选一 / GOOD·NORMAL·BAD 三条结局链）
+        run: npm run test:xiazhi
+      - name: 条件门（21 个门 × then/else 42 条分支逐条真实前进）
+        run: npm run test:conditional
       - name: 离线可玩
         run: npm run test:offline
       - name: 离线与 SW 更新（4 条离线 + 3 条更新）

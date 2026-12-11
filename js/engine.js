@@ -2,6 +2,12 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.121：修 21 个条件门的 else 支全部失效。v3.5.78 起，剧本把 then/else 写在 `node.if` 里面，
+            引擎却只读 `node.else`（恒为 undefined）——玩家一走到「另一条分支」就卡死在门节点：对话框空白、
+            点击无反应、控制台也不报错。改为从 if 内读取并保留节点级回退，缺分支时打 warning。静态可达性
+            审计里两条边都在，看不出来；是夏织线结局 e2e 第一次点 GOOD 时暴露（卡在 xz4_if）。同轮补条件门
+            运行时 e2e（21 门 × then/else = 42 条分支逐条真实走）与夏织三结局 e2e（GOOD/NORMAL/BAD 各点到
+            结局屏与 Saves 登记）；五画像试玩五条全部到达结局、0 控制台错误。
    v3.5.120：剧情图可达性审计器（tools/audit-story-graph.mjs + tools/story-graph-lib.mjs）。口径改成
             「任意层级里字符串值等于节点 id 即算边」，覆盖 next/then/else、选项、信件、scoreJump/moodJump、
             thresholds/interpretations/recipes。此前两版审计器漏边，把 common 第 3–5 日（527 节点）与 13 个
@@ -863,10 +869,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.120";
+  const GAME_VERSION = "3.5.121";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.121", note: "条件门 else 支全部失效修复：21 个门把 then/else 写在 node.if 内、引擎只读 node.else，另一条分支会卡死在门节点（空对话、点不动、不报错）；改为 if 内读取 + 节点级回退 + 缺分支告警；补 conditional e2e（42 条分支逐条走）与夏织三结局 e2e；五画像试玩全到结局、0 报错" },
     { ver: "3.5.120", note: "剧情图可达性审计器：任意字符串等于节点 id 即算边（覆盖信件/分数/心情/阈值/配方等结果表），纠正前两轮「527 节点」「13 个结果态节点」的误报与 README 里「引擎不按结果分流」的错误结论；tests 第 22 条守卫锁「不可达只能是已知 8 个夏织第 5 日节点 315 字」" },
     { ver: "3.5.119", note: "夏织 BAD 结局链接回医院两访：xz_13_bad → xz_13_bad_b → xz_ending_bad，转院签字/旧钉鞋/最后那条消息不再被跳过，结局「那双钉鞋」有了前身；两访落在第 31 日、结局同夜；删 xz4_1 里对第 5 日肌贴的悬空回指；story-graph 第 21 条契约" },
     { ver: "3.5.118", note: "自由回信否定作用域扩到整个子句：同一子句内否定词奇数算否定、偶数算双否（不想现在就走 / 我没说不想留下 / 不得不走 都判对），标点止步、最长回看 8 字，但/可是/也/了/过 截断，不管/不仅/不但 里的「不」不算否定，走不了/走不动 按后缀否定跳过；senior_12 留下补「别走」「不要走」；senior e2e 6→10 例" },
@@ -1538,8 +1545,19 @@
       else if (cond.gt !== undefined) matched = (value > cond.gt);
       else if (cond.flag !== undefined) matched = !!Saves.getFlag(cond.flag, false);
       else if (cond.ending !== undefined) matched = Saves.isEndingUnlocked(cond.ending);
-      if (matched) gotoNode(cond.then, options);
-      else if (node.else) gotoNode(node.else, options);
+      // v3.5.121：条件分支只从 node.if 内部读（then/else 都在 if 对象里），
+      // 旧代码读 node.else 恒为 undefined —— 21 个条件门的 else 支全部静默失效、卡死在门节点上。
+      // 兼容旧写法：if 内缺失时回退到节点级 then/else。
+      const thenTarget = cond.then !== undefined ? cond.then : node.then;
+      const elseTarget = cond.else !== undefined ? cond.else : node.else;
+      if (matched) {
+        if (thenTarget !== undefined) gotoNode(thenTarget, options);
+        else console.warn("条件节点缺少 then 分支:", nodeId);
+      } else if (elseTarget !== undefined) {
+        gotoNode(elseTarget, options);
+      } else {
+        console.warn("条件节点缺少 else 分支:", nodeId);
+      }
       return;
     }
 
