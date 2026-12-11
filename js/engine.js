@@ -2,6 +2,14 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.115：学姐线补上运行时 e2e（`npm run test:senior`）。senior_* 是最后一条只有 story-graph 静态可达
+            断言、没有任何真实 DOM 交互的内容链（24 节点）。三条用例：① 入口契约——`d5_route_check` 的
+            隐藏项要求 loopCount≥1 且 true_unbroken 已解锁，缺一条不出现；模拟 true_end 清零 loopCount 后，
+            即使 true_unbroken 仍在结局表里隐藏项也必须消失（这正是打完真结局回第 5 日看不到旧校舍灯的原因）；
+            ② 全链路——真实点击隐藏项进旧校舍 → 替她走完 / 留白 / 去合成那封信三轮选择 → 自由信「看见」
+            → cg_senior_shadow 与 senior_shadow 结局屏，并核对 SIDE ENDING 收尾时 loopCount 会 +1；
+            ③ 自由信三条 matchings（留下 / 自由 / 看见）+ defaultReply 各走一遍。真实点击下入口门槛与
+            循环计数均成立，未改判定逻辑。
    v3.5.114：后日谈补上全链路 e2e（`npm run test:afterword`）。此前 afterword 只有 story-graph 的静态
             可达断言：入口按钮、5 个玩法（明信片 / 时间线 / 回信分拣 / 留言墙 / 校刊校对）、2 封自由信、
             afterword 结局都没有真实 DOM 交互跑过。新增两条用例：① 未解锁 true_end 时入口隐藏且动作被拒 →
@@ -826,10 +834,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.114";
+  const GAME_VERSION = "3.5.115";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.115", note: "学姐线运行时 e2e：入口门槛（loopCount≥1 且 true_unbroken，破环清零后隐藏项消失）、三轮选择全链路到 senior_shadow 结局、自由信三分支 + 默认支；新增 npm run test:senior 并进 CI" },
     { ver: "3.5.114", note: "后日谈全链路 e2e：入口门槛（未解锁隐藏/拒绝）→ 5 个玩法按正确配置点完 → 2 封自由信 → afterword 结局，并核对 4 份玩法记录与 cg_festival；另一条覆盖两封自由信的三分支 + 默认支；新增 npm run test:afterword 并进 CI" },
     { ver: "3.5.113", note: "收件箱自由回复与 letter 共用 Saves.rankReplies（此前收件箱仍是第一个命中谁就赢）；新增否定词护栏，不能跑/写不下去/没有戏不再被判成继续跑；收口 5 组关键词；defects e2e 补两条真实回复与 story-graph 第 18 条契约" },
     { ver: "3.5.112", note: "真结局自由回信按命中关键词个数分支（不再是谁先配到谁赢）；5a/5c 开头不再假定玩家写了哪个字；新增真结局全程 e2e（四条回信分支 + 空输入拦截 + 200 字上限 + true_end 后 loopCount 归零）" },

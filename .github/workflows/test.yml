@@ -106,6 +106,8 @@ jobs:
         run: npm run test:trueend
       - name: 后日谈全链路（入口 / 5 玩法 / 2 封自由信 / 结局）
         run: npm run test:afterword
+      - name: 学姐线（入口门槛 / 三轮选择 / 自由信三分支 / senior_shadow）
+        run: npm run test:senior
       - name: 离线可玩
         run: npm run test:offline
       - name: 离线与 SW 更新（4 条离线 + 3 条更新）
