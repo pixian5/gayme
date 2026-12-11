@@ -2,6 +2,12 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.116：学姐线 e2e 补最后两条没点过的路径。① 不写信支——最后一夜选「什么都不做，陪你坐到
+            天亮」走 senior_11c，跳过 senior_12 自由信直接进 senior_14 → senior_ending；断言
+            `Saves.getLetter("senior_letter_free")` 为空、cg_senior_shadow 与 senior_shadow 照常
+            落地、loopCount 1→2 且不解锁 true_end。② 四个普通分支 senior_4b（陪她坐）/ senior_4c
+            （来看你）/ senior_9a（画窗）/ senior_9b（画路）各直接落一次，确认都汇回 senior_5 或
+            senior_10——它们没有独立结局，价值全在 next 不能写断。只改测试，产品代码零改动。
    v3.5.115：学姐线补上运行时 e2e（`npm run test:senior`）。senior_* 是最后一条只有 story-graph 静态可达
             断言、没有任何真实 DOM 交互的内容链（24 节点）。三条用例：① 入口契约——`d5_route_check` 的
             隐藏项要求 loopCount≥1 且 true_unbroken 已解锁，缺一条不出现；模拟 true_end 清零 loopCount 后，
@@ -834,10 +840,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.115";
+  const GAME_VERSION = "3.5.116";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.116", note: "学姐线 e2e 补不写信支（senior_11c 跳过自由信，结局/CG/循环数照常、无 senior_letter_free）与四个普通分支（senior_4b/4c/9a/9b 汇回 senior_5/10）；只改测试" },
     { ver: "3.5.115", note: "学姐线运行时 e2e：入口门槛（loopCount≥1 且 true_unbroken，破环清零后隐藏项消失）、三轮选择全链路到 senior_shadow 结局、自由信三分支 + 默认支；新增 npm run test:senior 并进 CI" },
     { ver: "3.5.114", note: "后日谈全链路 e2e：入口门槛（未解锁隐藏/拒绝）→ 5 个玩法按正确配置点完 → 2 封自由信 → afterword 结局，并核对 4 份玩法记录与 cg_festival；另一条覆盖两封自由信的三分支 + 默认支；新增 npm run test:afterword 并进 CI" },
     { ver: "3.5.113", note: "收件箱自由回复与 letter 共用 Saves.rankReplies（此前收件箱仍是第一个命中谁就赢）；新增否定词护栏，不能跑/写不下去/没有戏不再被判成继续跑；收口 5 组关键词；defects e2e 补两条真实回复与 story-graph 第 18 条契约" },

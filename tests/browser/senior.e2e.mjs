@@ -2,14 +2,19 @@
    —— 学姐线（senior_*）此前是最后一条只有 story-graph 静态可达断言、没有任何真实 DOM
       交互的内容链：入口隐藏项的解锁条件、三轮选择、自由信三分支、结局屏与 CG 都没被点过。
 
-   覆盖三件事：
+   覆盖五件事：
      1) 入口契约：d5_route_check 的隐藏项要求 loopCount≥1 且已解锁 true_unbroken；
         缺任一条不出现；「破环后」（true_end 清零 loopCount）即使解锁过 true_unbroken
         也不出现——这正是玩家打完真结局回到第 5 日看不到旧校舍灯的原因。
      2) 全链路：满足条件后真实点击隐藏项进入旧校舍 → 三轮选择（替她走完 / 留白 /
         去合成那封信）→ 给学姐写一封「看见」的信 → senior_shadow 结局屏，
         核对 cg_senior_shadow、结局表、记忆与信件记录。
-     3) 自由信三条 matchings + defaultReply 各走一遍，防止改文案时某支变成不可达。
+     3) 不写信支：最后一夜选「陪你坐到天亮」→ senior_11c 跳过自由信直接进
+        senior_14 → senior_ending；这条路径此前没被点过，若被误接进 senior_12
+        就会凭空多出一封 senior_letter_free。
+     4) 四个普通分支：senior_4b / senior_4c / senior_9a / senior_9b 各落一次并确认
+        都汇回 senior_5 / senior_10，防止改文案时某支的 next 写断。
+     5) 自由信三条 matchings + defaultReply 各走一遍，防止改文案时某支变成不可达。
 
    用法：npm run test:senior        （chromium）
         BROWSER=firefox npm run test:senior
@@ -241,6 +246,114 @@ test(`学姐线全链路：隐藏入口 → 三轮选择 → 自由信「看见�
     assert.deepEqual(errors, [], `页面不应有 JS 报错：${errors.join(" | ")}`);
   } finally {
     await ctx.close();
+    await browser.close();
+  }
+});
+
+/* 最后一夜的第三项「什么都不做，陪你坐到天亮」→ senior_11c，跳过 senior_12 自由信。
+   这条路径此前完全没被点过：若 senior_11c 的 next 被误写成 senior_12，玩家会凭空
+   多出一封没写过的信；若把 senior_14 漏掉，CG 与结局就都不落地。 */
+test(`学姐线不写信支：senior_11c 跳过自由信，结局与 CG 照常（${engineName}）`, { timeout: 120_000 }, async () => {
+  const browser = await engine.launch(LAUNCH_OPTS);
+  const ctx = await browser.newContext({ serviceWorkers: "block" });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+
+  try {
+    await bootReady(page);
+    await page.evaluate(() => {
+      window.Saves.setFlag("loopCount", 1);
+      window.__game.state.loopCount = 1;
+      window.Saves.unlockEnding("true_unbroken");
+      window.Saves.setFlag("tutorialSeen", true);
+      window.__game.newGame();
+      window.__game.gotoNode("senior_11");
+    });
+    await page.waitForSelector("#choices .choice-btn", { timeout: 10000 });
+    await page.locator("#choices .choice-btn", { hasText: "陪你坐到天亮" }).click();
+    await waitNode(page, "senior_11c");
+    await page.waitForFunction(
+      () => (document.getElementById("dialog-text")?.textContent || "").includes("今晚我在这儿"),
+      null, { timeout: 8000 });
+
+    // 关键断言：这一支不经过 senior_12，信件记录必须为空
+    const letter = await page.evaluate(() => window.Saves.getLetter("senior_letter_free") || null);
+    assert.equal(letter, null, "不写信支不应产生 senior_letter_free 记录");
+
+    assert.equal(await advanceTo(page, "senior_14"), "senior_14", "senior_11c 应直接走到樱花祭");
+    assert.equal(await page.evaluate(() => window.Saves.isCGUnlocked("cg_senior_shadow")), true,
+      "不写信支同样应解锁「看 见」CG");
+    assert.equal(await advanceTo(page, "senior_ending"), "senior_ending");
+
+    await page.waitForSelector("#ending-screen:not(.hidden)", { timeout: 15000 });
+    assert.match((await page.textContent("#ending-title"))?.trim() || "", /看\s*见/);
+    assert.match((await page.textContent("#ending-type"))?.trim() || "", /SIDE ENDING/);
+    assert.equal(await page.evaluate(() => window.Saves.isEndingUnlocked("senior_shadow")), true,
+      "不写信支同样应写入 senior_shadow 结局表");
+
+    const after = await page.evaluate(() => ({
+      loop: window.__game.state.loopCount,
+      trueEnd: window.Saves.isEndingUnlocked("true_end"),
+    }));
+    assert.equal(after.loop, 2, "不写信支仍是 SIDE ENDING，循环数应 +1");
+    assert.equal(after.trueEnd, false, "不写信支不应解锁 true_end");
+
+    assert.deepEqual(errors, [], `页面不应有 JS 报错：${errors.join(" | ")}`);
+  } finally {
+    await ctx.close();
+    await browser.close();
+  }
+});
+
+/* 四个普通分支各落一次。它们没有独立结局，价值全在「汇回主线」：
+   senior_4b/4c 必须回 senior_5（抽屉里的信），senior_9a/9b 必须回 senior_10（没问出口）。
+   直接 gotoNode 每条只走一步 next，改文案时 next 写断会立刻在这里失败。 */
+const SIDE_BRANCHES = [
+  { node: "senior_4b", snippet: "那就坐一会儿", next: "senior_5", label: "陪她坐一会儿" },
+  { node: "senior_4c", snippet: "半路也是路", next: "senior_5", label: "来看看你" },
+  { node: "senior_9a", snippet: "原来我当年想画的是窗", next: "senior_10", label: "画一扇窗" },
+  { node: "senior_9b", snippet: "走下去本身，也算数", next: "senior_10", label: "画一条路" },
+];
+
+test(`学姐线四个普通分支：senior_4b/4c/9a/9b 都能汇回主线（${engineName}）`, { timeout: 150_000 }, async () => {
+  const browser = await engine.launch(LAUNCH_OPTS);
+  try {
+    for (const c of SIDE_BRANCHES) {
+      const ctx = await browser.newContext({ serviceWorkers: "block" });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+      try {
+        await bootReady(page);
+        await page.evaluate((node) => {
+          window.Saves.setFlag("loopCount", 1);
+          window.__game.state.loopCount = 1;
+          window.Saves.setFlag("tutorialSeen", true);
+          window.__game.newGame();
+          window.__game.gotoNode(node);
+        }, c.node);
+        await waitNode(page, c.node);
+        await page.waitForFunction((snippet) => {
+          const box = document.querySelector("#dialog-box");
+          const text = document.getElementById("dialog-text")?.textContent || "";
+          return !!box && !box.classList.contains("hidden") && text.includes(snippet);
+        }, c.snippet, { timeout: 8000 }).catch(async () => {
+          const st = await page.evaluate(() => ({
+            node: window.__game.state.currentNode,
+            text: (document.getElementById("dialog-text")?.textContent || "").slice(0, 60),
+          }));
+          throw new Error(`[${c.label}] ${c.node} 应显示「${c.snippet}」，实际 ${JSON.stringify(st)}`);
+        });
+
+        assert.equal(await advanceTo(page, c.next), c.next,
+          `[${c.label}] ${c.node} 的 next 应回到 ${c.next}`);
+        assert.deepEqual(errors, [], `[${c.label}] 页面不应有 JS 报错：${errors.join(" | ")}`);
+      } finally {
+        await ctx.close();
+      }
+    }
+  } finally {
     await browser.close();
   }
 });
