@@ -1409,13 +1409,45 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   //（不用 / 别停 / 没关系 / 不走）仍按原语义计一次。
   /* v3.5.117：自由回信判定再收两道口
      - 双重否定：「不是不想走」里的「走」被「不想」挡住，但整体是肯定；否定词前紧接
-       「不是 / 并非 / 绝非 / 未尝」时视为肯定，仍计命中（「要不是」不算，见 beforeOne）。
+       「不是 / 并非 / 绝非 / 未尝」时视为肯定，仍计命中。
      - 屏蔽词 avoid：关键词若落在 avoid 短语内部（「走廊」里的「走」）不算命中；只跳过
-       那一次出现，不排除整个分支，避免「想走，但还站在走廊上」被误杀。 */
+       那一次出现，不排除整个分支，避免「想走，但还站在走廊上」被误杀。
+     v3.5.118：否定作用域从「关键词前 1–2 字」扩到「整个子句」，按否定词个数奇偶判定。
+     旧写法只看 2 字，「不想现在就走」（不 距 走 5 字）会被判成想走，「我没说不想留下」
+     （两个否定词跨 5 字）会被判成不想留。边界表见
+     docs/20261212-0059-否定词作用域边界表-v3.5.118-Doubao.md。
+     - 截断：标点/空白即止，最长回看 8 字；转折并列词（但/但是/可是/不过/而是/却/也/又）
+       与体标记（了/过）之前不算同一作用域。
+     - 奇偶：作用域内否定词奇数判否定，偶数按双重否定算肯定（「不得不走」由此正确）。
+     - 固定搭配里的「不」不算否定（不管/不论/不仅/不但/不同/不少/不断/不停/不如…）。
+     - 后缀否定：关键词紧跟「不 + 了/动/开/下/起/完/住」判否定（走不了/走不动/走不开）。 */
   rankReplies(matchings, text) {
     const content = String(text || "");
     const negators = ["不", "没", "别", "未", "勿", "莫"];
-    const doubleNeg = /(不是|并非|绝非|未尝)$/;
+    const clauseCut = /[，。、！？；：,.!?;:—“”‘’（）()【】…\s]/;
+    const turns = ["但是", "可是", "不过", "而是", "但", "却", "也", "又", "了", "过"];
+    const nonNegAfter = ["管", "论", "仅", "同", "少", "断", "停", "如", "外", "觉"];
+    const suffixNeg = /不[了动开下起完住]/;
+    const NEG_WINDOW = 8;
+    // 同一子句内关键词前面的否定词个数（用于奇偶判定）
+    const negCountAt = (at) => {
+      let count = 0;
+      const end = Math.max(0, at - NEG_WINDOW);
+      for (let pos = at - 1; pos >= end; pos--) {
+        const ch = content[pos];
+        if (clauseCut.test(ch)) break;
+        if (turns.some((t) => pos - t.length + 1 >= 0 && content.slice(pos - t.length + 1, pos + 1) === t)) break;
+        if (negators.includes(ch)) {
+          // 「不管走多远」里的「不」不是否定
+          if (ch === "不" && nonNegAfter.includes(content[pos + 1])) continue;
+          count += 1;
+          continue;
+        }
+        // 「并非 / 绝非」不含否定字，单独计一次
+        if (ch === "非" && (content[pos - 1] === "并" || content[pos - 1] === "绝")) { count += 1; pos -= 1; }
+      }
+      return count;
+    };
     const avoidSpans = (list) => {
       const spans = [];
       (Array.isArray(list) ? list : []).forEach((phrase) => {
@@ -1442,14 +1474,13 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
           from = at + 1;
           continue;
         }
-        const blocked = [1, 2].some((gap) => {
-          const pos = at - gap;
-          if (pos < 0 || !negators.includes(content[pos])) return false;
-          const before = content.slice(Math.max(0, pos - 2), pos);
-          // 「不是 / 并非」把否定再翻回肯定；「要不是」是条件句，仍按否定算
-          return !(doubleNeg.test(before) && content[pos - 3] !== "要");
-        });
-        if (!blocked) return true;
+        // 后缀否定：「走不了 / 走不动 / 走不开」判否定，只跳过这一次出现
+        if (suffixNeg.test(content.slice(at + keyword.length, at + keyword.length + 2))) {
+          from = at + 1;
+          continue;
+        }
+        // 同一子句内否定词个数为奇数才算否定；偶数即双重否定，按肯定计
+        if (negCountAt(at) % 2 === 0) return true;
         from = at + 1;
       }
       return false;

@@ -454,7 +454,29 @@ test("自由回信双重否定与屏蔽词 avoid（v3.5.117）", () => {
   // 只跳过被屏蔽的那一次出现，continue 继续找后面的真命中
   assert.match(savesSource, /from = at \+ 1;\s*\n\s*continue;/);
 
-  // ② 双重否定：「不是不想走」把否定翻回肯定，仍按命中计一次；「要不是」是条件句不翻
-  assert.match(savesSource, /const doubleNeg = \/\(不是\|并非\|绝非\|未尝\)\$\//);
-  assert.match(savesSource, /return !\(doubleNeg\.test\(before\) && content\[pos - 3\] !== "要"\)/);
+  // ② 双重否定：v3.5.118 起改用「同一子句否定词个数奇偶」判定，替代旧的 doubleNeg 写法
+  assert.match(savesSource, /if \(negCountAt\(at\) % 2 === 0\) return true/);
+  assert.match(savesSource, /const NEG_WINDOW = 8/);
+});
+
+test("否定词作用域扩到整个子句（v3.5.118）", () => {
+  // 边界表：docs/20261212-0059-否定词作用域边界表-v3.5.118-Doubao.md
+  // ① 截断：标点/空白止步，转折并列词与体标记（了/过）之前不算同一作用域
+  assert.ok(savesSource.includes("const clauseCut = /["), "否定作用域要按标点截断");
+  assert.ok(savesSource.includes("【】…\\s]/;"), "标点集合要含省略号与空白");
+  assert.match(savesSource, /const turns = \["但是", "可是", "不过", "而是", "但", "却", "也", "又", "了", "过"\]/);
+  // ② 奇偶判定让「不是不想走」「我没说不想留下」「不得不走」都按肯定算
+  assert.match(savesSource, /const negCountAt = \(at\) => \{/);
+  assert.match(savesSource, /for \(let pos = at - 1; pos >= end; pos--\)/);
+  // ③ 固定搭配里的「不」不算否定：不管走多远 / 不仅… / 不但…
+  assert.match(savesSource, /const nonNegAfter = \["管", "论", "仅", "同", "少", "断", "停", "如", "外", "觉"\]/);
+  assert.match(savesSource, /nonNegAfter\.includes\(content\[pos \+ 1\]\)/);
+  // ④ 「并非 / 绝非」不含否定字，单独计一次
+  assert.match(savesSource, /ch === "非" && \(content\[pos - 1\] === "并" \|\| content\[pos - 1\] === "绝"\)/);
+  // ⑤ 后缀否定：走不了 / 走不动 / 走不开，只跳过这一次出现
+  assert.match(savesSource, /const suffixNeg = \/不\[了动开下起完住\]\//);
+  assert.match(savesSource, /if \(suffixNeg\.test\(content\.slice\(at \+ keyword\.length, at \+ keyword\.length \+ 2\)\)\)/);
+  // ⑥ 否定护栏认得「不想走」之后，挽留句要有正面落点
+  const stay = SCRIPT.senior_12.letter.matchings.find((m) => m.id === "留下");
+  for (const k of ["别走", "不要走"]) assert.ok(stay.keywords.includes(k), `留下支缺少「${k}」`);
 });

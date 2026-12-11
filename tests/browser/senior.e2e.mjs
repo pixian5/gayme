@@ -1,4 +1,4 @@
-/* 学姐线 e2e（v3.5.115）
+/* 学姐线 e2e（v3.5.115 起，v3.5.116 / v3.5.118 扩充）
    —— 学姐线（senior_*）此前是最后一条只有 story-graph 静态可达断言、没有任何真实 DOM
       交互的内容链：入口隐藏项的解锁条件、三轮选择、自由信三分支、结局屏与 CG 都没被点过。
 
@@ -14,8 +14,10 @@
         就会凭空多出一封 senior_letter_free。
      4) 四个普通分支：senior_4b / senior_4c / senior_9a / senior_9b 各落一次并确认
         都汇回 senior_5 / senior_10，防止改文案时某支的 next 写断。
-     5) 自由信六种写法各走一遍：三条 matchings + defaultReply + 「走廊」（avoid 屏蔽单字
-        「走」后靠「你」落到看见）+「不是不想走」（双重否定翻回肯定落到自由）。
+     5) 自由信十种写法各走一遍：三条 matchings + defaultReply + 「走廊」（avoid 屏蔽单字
+        「走」后靠「你」落到看见）+「不是不想走」（双重否定落到自由）+ 四条 v3.5.118
+        否定作用域用例（「不想现在就走」「并不是真的想离开」落默认、「我没说不想留下」
+        「别走」落留下）。
 
    用法：npm run test:senior        （chromium）
         BROWSER=firefox npm run test:senior
@@ -372,10 +374,14 @@ const LETTER_CASES = [
   { label: "看见", input: "我看见你的影子。", branch: "senior_13_see", matched: "看见", memory: "学姐·看见" },
   { label: "走廊", input: "这些年，我一直站在这条走廊上等你。", branch: "senior_13_see", matched: "看见", memory: "学姐·看见" },
   { label: "双重否定", input: "我不是不想走，只是还没准备好。", branch: "senior_13_go", matched: "自由", memory: "学姐·自由" },
+  { label: "远处否定", input: "不想现在就走。", branch: "senior_13_default", matched: "", memory: "学姐·回信" },
+  { label: "并非远离", input: "并不是真的想离开。", branch: "senior_13_default", matched: "", memory: "学姐·回信" },
+  { label: "双否挽留", input: "我没说不想留下。", branch: "senior_13_stay", matched: "留下", memory: "学姐·留下" },
+  { label: "挽留", input: "别走。", branch: "senior_13_stay", matched: "留下", memory: "学姐·留下" },
   { label: "默认", input: "海边的风很凉。", branch: "senior_13_default", matched: "", memory: "学姐·回信" },
 ];
 
-test(`学姐线自由信：六种写法各落对分支（三条 + 走廊 + 双重否定 + 默认）（${engineName}）`, { timeout: 240_000 }, async () => {
+test(`学姐线自由信：十种写法各落对分支（三条 + 走廊 + 双重否定 + 远处否定 + 并非 + 双否挽留 + 挽留 + 默认）（${engineName}）`, { timeout: 240_000 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   try {
     for (const [idx, c] of LETTER_CASES.entries()) {

@@ -5385,7 +5385,7 @@ const SCRIPT = {
       prompt: "✦ 给学姐写一封信",
       hint: "她不缺一封能让她离开的信。她缺一封写给她的信。",
       matchings: [
-        { id: "留下", keywords: ["留", "陪", "一起", "不走", "停"], next: "senior_13_stay", memory: "学姐·留下", memoryTitle: "回信·留下" },
+        { id: "留下", keywords: ["留", "陪", "一起", "不走", "停", "别走", "不要走"], next: "senior_13_stay", memory: "学姐·留下", memoryTitle: "回信·留下" },
         { id: "自由", keywords: ["走", "自由", "离开", "飞", "春天"], avoid: ["走廊"], next: "senior_13_go", memory: "学姐·自由", memoryTitle: "回信·自由" },
         { id: "看见", keywords: ["看见", "名字", "记得", "影子", "你"], next: "senior_13_see", memory: "学姐·看见", memoryTitle: "回信·看见" },
       ],

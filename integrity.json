@@ -1,5 +1,5 @@
 {
-  "version": "3.5.117",
+  "version": "3.5.118",
   "algorithm": "sha384",
   "generatedBy": "tools/gen_sri.mjs",
   "assets": []
