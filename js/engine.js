@@ -2,6 +2,16 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.111：修真结局隐藏选项「樱花信」的解锁链。一是 `loopChoice` 的循环门槛写成
+            `state.loopCount >= (extra.minLoop || 1)`，`minLoop: 0` 会被 `||` 吞成 1；改用 `??`。
+            二是 `true_choice` 的隐藏项要求 `loopCount≥1`，可 `showEnding()` 在 `true_end` 时把
+            `loopCount` 清零——打完真结局再进真结局，钥匙明明在手里却永远看不到那一项；改为只看
+            `requires_compose: "樱花信"`（合成本身才是钥匙，`minLoop: 0`）。三是选择项只在节点渲染时
+            生成一次，玩家在 `true_choice` 现场打开关键词面板合成樱花信，关掉浮层也看不到新选项、只能
+            退出重进；现在合成成功后 `panels` 广播 `gayme:compose`，`closeOverlay` 里重绘当前选择。
+            新增 `tests/browser/true-end.e2e.mjs`（真实点击合成链 → 关闭浮层 → 4 个选项 → 进
+            `true_break_loop`）；标题页「真结局」按钮仍只校验三线 GOOD（不合成即走设计好的
+            LOOP 结局「未 破 环」，不是漏判）。
    v3.5.110：修夏织第 5 日「冲一组」小游戏在 treat 支的成立性——A 选择「先停下，去医务室」后，校医刚按出
             骨膜水肿、她左脚还泡在冰桶里，紧接着 `xz_minigame` 却照旧让她冲一组，等于当场违背自己刚拿到的诊断。
             新增 `xz_mg_gate`（读 `xz_care`，train→原小游戏，treat→`xz_minigame_treat`）：她把手里的秒表收走
@@ -793,10 +803,12 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.110";
+  const GAME_VERSION = "3.5.111";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.111", note: "真结局解锁链修正：minLoop 判定改 ??（0 不再被吞成 1）；樱花信隐藏项只看合成、不再要求 loopCount（真结局会把它清零）；现场在关键词面板合成后关浮层即刷新选项（gayme:compose → closeOverlay 重绘）；新增 npm run test:trueend e2e" },
+    { ver: "3.5.110", note: "内容轮汇总（v3.5.76–3.5.110）：三线四章骨架与扩写，诗雨 99 节点/7,656 字、夏织 90/7,890、苏念 87/8,000；补 A/B/C 中段选择与各线三结局，修夏织 treat 支小游戏与苏念画框物理性；本轮起恢复更新日志" },
     { ver: "3.5.75", note: "fflate 拆懒加载：独立 fflate.bundle.js（10,601B/br 4,762B），title boot 后 idle 预取；title raw 20,276→10,590B、br 7,939→3,385B；save-codec 保持同步，未就绪回退并在 fflate-ready 后重读" },
     { ver: "3.5.74", note: "fflate 树摇：只保留存档压缩用到的 zlibSync/unzlibSync/strToU8/strFromU8，32.7KB→10.9KB；title 包 raw 42.4KB→20.3KB、br 14.5KB→7.9KB，接口与 ZL1: 格式不变" },
     { ver: "3.5.73", note: "移除外部推送通知：部署、备份、账号加固脚本只写日志，不再读取推送凭据或发起告警请求" },
@@ -1729,7 +1741,7 @@
     let options = choice.options.slice();
     if (choice.loopChoice && Array.isArray(choice.loopChoice)) {
       choice.loopChoice.forEach((extra) => {
-        if (state.loopCount >= (extra.minLoop || 1)) options.push(extra);
+        if (state.loopCount >= (extra.minLoop ?? 1)) options.push(extra);
       });
     }
 
@@ -1777,6 +1789,20 @@
         .find((b) => !b.disabled && b.offsetParent !== null);
       if (first) first.focus();
     });
+  }
+
+  /* v3.5.111：合成台里新合成一个关键词后，若当前正停在一个选择上，关闭浮层时重绘选项。
+     否则玩家在 true_choice 现场合成「樱花信」，刚解锁的隐藏项也不会出现，只能退出重进才生效。 */
+  let composeDirty = false;
+  window.addEventListener("gayme:compose", () => { composeDirty = true; });
+  function refreshChoicesAfterCompose() {
+    if (!composeDirty) return;
+    composeDirty = false;
+    if (!state.inGame) return;
+    const node = SCRIPT[state.currentNode];
+    if (!node || !node.choice) return;
+    if (el.choices.classList.contains("hidden")) return;
+    showChoices(node.choice, state.currentNode);
   }
 
   /* ============ 信件系统 ============ */
@@ -1840,7 +1866,7 @@
     let options = letter.options.slice();
     if (letter.loopChoice && Array.isArray(letter.loopChoice)) {
       letter.loopChoice.forEach((extra) => {
-        if (state.loopCount >= (extra.minLoop || 1)) options.push(extra);
+        if (state.loopCount >= (extra.minLoop ?? 1)) options.push(extra);
       });
     }
     options.forEach((opt) => {
@@ -2388,6 +2414,7 @@
     document.body.classList.remove("overlay-open");
     resumeParticlesForOverlay();
     overlayMode = null;
+    refreshChoicesAfterCompose();
     const active = document.activeElement;
     if (active && active.closest?.("#overlay")) {
       const target = overlayReturnFocus && overlayReturnFocus.isConnected

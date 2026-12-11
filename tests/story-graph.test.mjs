@@ -362,3 +362,21 @@ test("学姐线全部节点可达且不改真结局判定", () => {
   assert.match(source, /function isTrueEndUnlocked\(\)[\s\S]*?Saves\.isEndingUnlocked\("true_end"\)/);
   assert.doesNotMatch(source, /function isTrueEndUnlocked\(\)[\s\S]*?senior_shadow/);
 });
+
+test("真结局隐藏选项只由「合成樱花信」解锁，不再依赖循环次数（v3.5.111）", () => {
+  const extra = SCRIPT.true_choice.choice.loopChoice[0];
+  assert.equal(extra.minLoop, 0, "隐藏项不应再要求 loopCount≥1");
+  assert.equal(extra.requires_compose, "樱花信", "解锁条件只能是合成樱花信");
+  assert.equal(extra.next, "true_break_loop");
+  // 引擎必须用 ?? 而不是 ||：|| 会把 minLoop: 0 当成 1，写 0 等于没写
+  assert.equal((engineSource.match(/\(extra\.minLoop \?\? 1\)/g) || []).length, 2, "showChoices 与 showLetter 都要改用 ??");
+  // 真结局会把 loopCount 清零：若隐藏项仍要求 loopCount≥1，通关后再进真结局永远看不到它
+  assert.match(engineSource, /ending\.id === "true_end"[\s\S]{0,220}Saves\.setFlag\("loopCount", 0\)/);
+  // 合成成功后面板要广播，引擎关闭浮层时重绘选项（否则现场合成也看不到刚解锁的项）
+  const panelsSource = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
+  assert.match(panelsSource, /dispatchEvent\(new CustomEvent\("gayme:compose"/);
+  assert.match(engineSource, /refreshChoicesAfterCompose\(\);/);
+  // 真结局入口只校验三线 GOOD：不合成即走「未 破 环」，那是设计好的 LOOP 结局，不是漏判
+  assert.equal(SCRIPT.true_ending.ending.id, "true_unbroken");
+  assert.equal(SCRIPT.true_break_ending.ending.id, "true_end");
+});

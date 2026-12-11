@@ -539,6 +539,8 @@ window.SakuraPanels = function (C) {
             playSfx("memory");
           }
           renderKeywords();
+          // v3.5.111：通知引擎——当前若停在选择上，关闭浮层要重绘选项
+          window.dispatchEvent(new CustomEvent("gayme:compose", { detail: { result } }));
         }
       };
     });

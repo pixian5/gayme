@@ -102,6 +102,8 @@ jobs:
         run: npm run test:overflow
       - name: 全图运行时走查
         run: npm run test:graph
+      - name: 真结局隐藏选项（现场合成樱花信）
+        run: npm run test:trueend
       - name: 离线可玩
         run: npm run test:offline
       - name: 离线与 SW 更新（4 条离线 + 3 条更新）

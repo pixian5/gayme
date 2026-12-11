@@ -1,5 +1,5 @@
 {
-  "version": "3.5.110",
+  "version": "3.5.111",
   "maxParallel": 2,
   "firstScreenRequests": 4,
   "assetBase": null,
@@ -8,7 +8,7 @@
     "app": [
       {
         "file": "js/main.bundle.js",
-        "url": "js/main.bundle.js?v=3.5.110",
+        "url": "js/main.bundle.js?v=3.5.111",
         "sources": [
           "js/script.js（入口函数）",
           "vendor:js/perf-mark.js",
@@ -26,7 +26,7 @@
     "post": [
       {
         "file": "js/post.bundle.js",
-        "url": "js/post.bundle.js?v=3.5.110",
+        "url": "js/post.bundle.js?v=3.5.111",
         "sources": [
           "js/script.js（角色/立绘/图鉴/关键词/朋友圈元数据）",
           "vendor:js/saves.js",
@@ -49,14 +49,14 @@
           "js/ui/panels.js",
           "js/gamekit.js"
         ],
-        "bytes": 182799,
-        "brBytes": 43692
+        "bytes": 182874,
+        "brBytes": 43771
       }
     ],
     "title": [
       {
         "file": "js/title.bundle.js",
-        "url": "js/title.bundle.js?v=3.5.110",
+        "url": "js/title.bundle.js?v=3.5.111",
         "sources": [
           "vendor:js/save-codec.js",
           "vendor:js/saves-title.js",
@@ -74,7 +74,7 @@
     "fflate": [
       {
         "file": "js/fflate.bundle.js",
-        "url": "js/fflate.bundle.js?v=3.5.110",
+        "url": "js/fflate.bundle.js?v=3.5.111",
         "sources": [
           "vendor:js/fflate.js"
         ],
@@ -88,7 +88,7 @@
     "engine": [
       {
         "file": "js/engine.bundle.js",
-        "url": "js/engine.bundle.js?v=3.5.110",
+        "url": "js/engine.bundle.js?v=3.5.111",
         "sources": [
           "vendor:js/games/lazy-loader.js",
           "vendor:js/engine.js"
@@ -97,14 +97,14 @@
           "js/games/lazy-loader.js",
           "js/engine.js"
         ],
-        "bytes": 101564,
-        "brBytes": 30852
+        "bytes": 102397,
+        "brBytes": 31195
       }
     ],
     "story": [
       {
         "file": "js/story.bundle.js",
-        "url": "js/story.bundle.js?v=3.5.110",
+        "url": "js/story.bundle.js?v=3.5.111",
         "sources": [
           "js/script.js（SCRIPT 剧本节点）"
         ],
@@ -112,7 +112,7 @@
           "js/script.js"
         ],
         "bytes": 392255,
-        "brBytes": 95237
+        "brBytes": 95245
       }
     ]
   }

@@ -5155,10 +5155,11 @@ const SCRIPT = {
         { text: "一个敢写下自己的人。",       next: "true_6" },
         { text: "一个敢回头看的人。",         next: "true_6" },
       ],
-      // 循环解锁的隐藏选项：必须合成"樱花信"才能打破循环
+      // 打破循环的隐藏选项：解锁条件只有「合成樱花信」本身（v3.5.111 去掉 loopCount 依赖——
+      // 合成才是钥匙，而 true_end 会把 loopCount 清零，旧写法进化后反而看不到这一项）
       loopChoice: [
         {
-          minLoop: 1,
+          minLoop: 0,
           text: "★ 「樱花信」—— 把祭信与未寄信合在一起 ★",
           next: "true_break_loop",
           requires_compose: "樱花信",

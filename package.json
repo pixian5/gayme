@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.5.110",
+  "version": "3.5.111",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -13,6 +13,7 @@
     "test:graph:firefox": "BROWSER=firefox node tests/browser/graph.e2e.mjs",
     "test:mobile": "node tests/browser/mobile.e2e.mjs",
     "test:play": "node tests/browser/playtest.e2e.mjs",
+    "test:trueend": "node --test tests/browser/true-end.e2e.mjs",
     "test:overflow": "node tests/browser/overflow.e2e.mjs",
     "test:defects": "node tests/browser/defects.e2e.mjs",
     "test:persistence": "node tests/browser/persistence.e2e.mjs",
