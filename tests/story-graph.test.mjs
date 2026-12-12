@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
-import { ENTRY_NODES, KNOWN_ORPHANS, reachable, unreachableNodes, textChars } from "../tools/story-graph-lib.mjs";
+import { ENTRY_NODES, reachable, unreachableNodes } from "../tools/story-graph-lib.mjs";
 
 const source = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8");
 const engineSource = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
@@ -497,18 +497,28 @@ test("夏织 BAD 结局链补回医院两访（v3.5.119）", () => {
   assert.ok(!SCRIPT.xz4_1.text.includes("第 5 日那天"), "赛前不能回指第 5 日没出现过的肌贴");
 });
 
-test("剧情图没有清单之外的孤儿（v3.5.120）", () => {
+test("剧情图没有孤儿：所有节点可达（v3.5.126）", () => {
   // 口径：任意层级里字符串值等于节点 id 即算边（覆盖 next/then/else、选项、信件、
   // scoreJump/moodJump、thresholds/interpretations/recipes 结果表）。
   // 这条测试的来历：此前审计器漏边，两次把可达节点误报成孤儿（common 第 3–5 日、
   // 13 个玩法结果态节点）；而真正的断链（夏织 BAD 链接被跳过）反倒没被发现。
+  // v3.5.126：夏织第 5 日两拍旧草稿不再单独挂节点。磨穿的钉鞋与「光脚跑」并进 xz_6（
+  // 它给 BAD 结局「那双钉鞋」做前身）；肌贴、11.8 的来历与照片、旧钉鞋问答删掉——肌贴
+  // 在第 6 日 xz2_3b／市赛 xz4_1 已出现，11.8 来历在 xz_9_pre 已讲过，不重复。8 个孤儿全删，
+  // KNOWN_ORPHANS 清空。夏织线保持 7,986 字（8,000 软上限内），删节点不影响可达字数。
   const seen = reachable(SCRIPT, ENTRY_NODES);
   assert.ok(seen.has("prologue_1") && seen.has("route_shiyu_1") && seen.has("route_xiazhi_1") && seen.has("route_sunian_1"),
     "三个线入口都必须可达，否则说明审计器又漏了边");
   const orphans = unreachableNodes(SCRIPT);
-  assert.deepEqual(orphans.sort(), [...KNOWN_ORPHANS].sort(),
-    "不可达节点必须正好是已知清单；新断链请先接线，接线/删除后同步改 tools/story-graph-lib.mjs 与 HANDOFF");
-  assert.equal(textChars(SCRIPT, orphans), 315, "已知孤儿字数变了，请同步更新 HANDOFF 与文档");
+  assert.deepEqual(orphans, [],
+    `出现不可达节点：${orphans.join(", ")}；新断链先接线，确需保留请加回 KNOWN_ORPHANS 并写进 HANDOFF`);
+  // 并入主链的细节不能丢：磨穿的钉鞋是 BAD 结局最后那双鞋的前身。
+  assert.ok(SCRIPT.xz_6.text.includes("钉鞋前端磨穿"), "xz_6 要交代磨穿的钉鞋，BAD 结局「那双钉鞋」才有前身");
+  assert.ok(SCRIPT.xz_6.text.includes("光脚跑"), "「它要是先退役，我就得光脚跑」这句要留在主链");
+  // 旧孤儿节点不能重新出现（改名重加会把可达字数顶过 8,000）
+  for (const id of ["xz_4b", "xz_4c", "xz_4d", "xz_4e", "xz_6b", "xz_6c", "xz_6d", "xz_6e"]) {
+    assert.equal(SCRIPT[id], undefined, `${id} 是 v3.5.126 删除的旧草稿，不要再加回来`);
+  }
 });
 
 test("条件门分支键写在 if 内、目标存在、引擎按 if 读取（v3.5.121）", () => {

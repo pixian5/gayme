@@ -9,8 +9,9 @@
 // 剧情入口：新游戏、真结局、后日谈；学姐线入口 route_senior_1 由 d5_route_check 的选项进入，不必单列
 export const ENTRY_NODES = ["prologue_1", "true_end_entry", "afterword_entry"];
 
-// 已知孤儿（写好了但暂未接线）：夏织第 5 日两拍。接线或删除后请同步改这里与 tests 第 22 条
-export const KNOWN_ORPHANS = ["xz_4b", "xz_4c", "xz_4d", "xz_4e", "xz_6b", "xz_6c", "xz_6d", "xz_6e"];
+// 已知孤儿（写好了但暂未接线）：v3.5.126 已清零——夏织第 5 日两拍并入主链后，8 个孤儿节点全部删除。
+// 新断链不要再往这里加：先接线，确需保留才登记，并同步改 tests 第 22 条与 HANDOFF。
+export const KNOWN_ORPHANS = [];
 
 export function edgesOf(node, SCRIPT) {
   const out = [];
