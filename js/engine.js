@@ -8,6 +8,9 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.128：给 add 上类型守卫。add 只做数值累加（affection 等），分支判定一律 set / next；
+            v3.5.127 删掉的 flag 就是因为 add 写字符串拼出 "0good"。consistency 第 109 条
+            用花括号配对抽出全部 226 个 add 块，断言里面没有引号值、也没有空 add。
    v3.5.127：清掉两笔死变量。诗雨最终三选一与夏织最终三选一原先还往 state 里写
             flag_sy_route / flag_xz_route，值用 add 写字符串（undefined + "good" 会拼成 "0good"），
             而全库没有任何读取方——结局完全由 next 与 xz_final 决定。删掉 6 处写入，
@@ -896,10 +899,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.127";
+  const GAME_VERSION = "3.5.128";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.128", note: "add 类型守卫：consistency 第 109 条花括号配对抽全部 add 块，断言无字符串值、无空 add；删掉诗雨/夏织两处空 add 残留" },
     { ver: "3.5.127", note: "删除死变量 flag_sy_route / flag_xz_route 的 6 处写入（add 写字符串会拼成 0good、全库无读取方，结局由 next 与 xz_final 决定）；consistency 第 108 条锁键名不得回写" },
     { ver: "3.5.126", note: "夏织第 5 日旧草稿并链：磨穿的钉鞋与「光脚跑」并入 xz_6（给 BAD 结局那双钉鞋做前身），8 个孤儿删除、KNOWN_ORPHANS 清空；同线三处收束后夏织 7,986 字，全图 632 节点 0 孤儿" },
     { ver: "3.5.125", note: "试玩补夏织逆选画像：练完这组/自己签/报替补 → 覆盖 xz2_open/xz3_if/xz4_if/xz11_care 四门 else 支，经 xz_minigame 与 xz_11_good_train 落 xiazhi_good；十画像 5+5 分批全过" },

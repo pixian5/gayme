@@ -338,3 +338,29 @@ test("结局选择不得再写死的路线 flag（v3.5.127 契约）", () => {
   assert.ok(!script.includes("flag_xz_route"), "script.js 不应再写 flag_xz_route（无读取方的死变量）");
   assert.match(script, /xz_final: "good"/, "夏织结局仍应由 xz_final 决定（别把判定也删了）");
 });
+
+test("所有 add 值必须是数字，不得写字符串（v3.5.128 契约）", () => {
+  // 来历：flag_sy_route / flag_xz_route 用 add 写 "good"，undefined + "good" 会拼成 "0good"，
+  // 存档静默留下垃圾值。add 只该做数值累加（affection 等），分支判定用 set / next。
+  const src = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8");
+  const blocks = [];
+  const re = /add:\s*\{/g;
+  let m;
+  while ((m = re.exec(src))) {
+    let i = m.index + m[0].length - 1;
+    const start = i;
+    let depth = 0;
+    for (; i < src.length; i++) {
+      if (src[i] === "{") depth++;
+      else if (src[i] === "}") {
+        depth--;
+        if (depth === 0) { blocks.push(src.slice(start, i + 1)); break; }
+      }
+    }
+  }
+  assert.ok(blocks.length > 100, `只抽到 ${blocks.length} 个 add 块，抽取逻辑可能失效`);
+  const offenders = blocks.filter((b) => /:\s*["']/.test(b));
+  assert.equal(offenders.length, 0,
+    `add 里出现字符串值（会拼成 0good 一类的垃圾存档）：${offenders.slice(0, 3).join(" | ")}`);
+  assert.ok(!src.includes("add: {}"), "空 add 块应删掉，别留在剧本里");
+});

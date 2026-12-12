@@ -4356,7 +4356,7 @@ const SCRIPT = {
       options: [
         { text: "那就让她回头之后，开始活下去。",   next: "sy4_gate",     add: { affection: { shiyu: 3 } } },
         { text: "也许她该先写完半章，再决定。",     next: "sy_10_normal", add: { affection: { shiyu: 2 } } },
-        { text: "也许她真的该消失一次。",           next: "sy_10_bad",    add: {} }
+        { text: "也许她真的该消失一次。",           next: "sy_10_bad" }
       ]
     }
   },
@@ -4694,7 +4694,7 @@ const SCRIPT = {
       options: [
         { text: "我陪你。一直陪你到终点线。",         next: "xz_10_good",   set: { xz_final: "good" },   add: { affection: { xiazhi: 3 } } },
         { text: "我陪你练，但先让老陈点头。",           next: "xz_10_normal", set: { xz_final: "normal" }, add: { affection: { xiazhi: 2 } } },
-        { text: "你不需要别人陪，你自己就够了。",     next: "xz_10_bad",    set: { xz_final: "bad" },    add: {} }
+        { text: "你不需要别人陪，你自己就够了。",     next: "xz_10_bad",    set: { xz_final: "bad" } }
       ]
     }
   },
