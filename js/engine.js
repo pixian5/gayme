@@ -8,6 +8,9 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.129：把 add 的守卫落到运行时的 applyAdd。静态契约只能扫剧本，旧存档或外部脚本
+            仍可能把字符串塞进来；现在逐项校验增量，非数字跳过并告警（同一路径只告一次），
+            旧值不是数字时按 0 起算，顺手把 "0good" 一类坏值救回可继续累加。
    v3.5.128：给 add 上类型守卫。add 只做数值累加（affection 等），分支判定一律 set / next；
             v3.5.127 删掉的 flag 就是因为 add 写字符串拼出 "0good"。consistency 第 109 条
             用花括号配对抽出全部 226 个 add 块，断言里面没有引号值、也没有空 add。
@@ -899,10 +902,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.128";
+  const GAME_VERSION = "3.5.129";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.129", note: "applyAdd 运行时守卫：增量必须是有限数字，非数字跳过并告警（同一路径一次），旧值非数字按 0 起算；engine e2e 注入坏节点验证 0good 不再拼接；consistency 第 110 条锁实现" },
     { ver: "3.5.128", note: "add 类型守卫：consistency 第 109 条花括号配对抽全部 add 块，断言无字符串值、无空 add；删掉诗雨/夏织两处空 add 残留" },
     { ver: "3.5.127", note: "删除死变量 flag_sy_route / flag_xz_route 的 6 处写入（add 写字符串会拼成 0good、全库无读取方，结局由 next 与 xz_final 决定）；consistency 第 108 条锁键名不得回写" },
     { ver: "3.5.126", note: "夏织第 5 日旧草稿并链：磨穿的钉鞋与「光脚跑」并入 xz_6（给 BAD 结局那双钉鞋做前身），8 个孤儿删除、KNOWN_ORPHANS 清空；同线三处收束后夏织 7,986 字，全图 632 节点 0 孤儿" },
@@ -1230,19 +1234,29 @@
     }
     cur[parts[parts.length - 1]] = value;
   }
+  // v3.5.129：add 只接受数字。字符串会拼成 "0good" 之类的垃圾值（旧存档还可能残留），
+  // 这里逐项校验：非数字跳过并告警；旧值不是数字时按 0 起算，顺手把坏存档救回来。
   function applyAdd(add) {
-    if (!add) return;
+    if (!add || typeof add !== "object") return;
+    const warned = new Set();
+    const bump = (path, inc) => {
+      if (typeof inc !== "number" || !Number.isFinite(inc)) {
+        if (!warned.has(path)) {
+          warned.add(path);
+          console.warn(`[gayme] add ${path} 不是数字，已忽略：`, inc);
+        }
+        return;
+      }
+      const cur = getByPath(state.variables, path);
+      const base = typeof cur === "number" && Number.isFinite(cur) ? cur : 0;
+      setByPath(state.variables, path, base + inc);
+    };
     for (const key in add) {
       const val = add[key];
-      if (typeof val === "object" && !Array.isArray(val)) {
-        for (const sub in val) {
-          const path = `${key}.${sub}`;
-          const cur = getByPath(state.variables, path) || 0;
-          setByPath(state.variables, path, cur + val[sub]);
-        }
+      if (val && typeof val === "object" && !Array.isArray(val)) {
+        for (const sub in val) bump(`${key}.${sub}`, val[sub]);
       } else {
-        const cur = getByPath(state.variables, key) || 0;
-        setByPath(state.variables, key, cur + val);
+        bump(key, val);
       }
     }
   }

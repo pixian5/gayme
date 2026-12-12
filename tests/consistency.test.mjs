@@ -364,3 +364,14 @@ test("所有 add 值必须是数字，不得写字符串（v3.5.128 契约）", 
     `add 里出现字符串值（会拼成 0good 一类的垃圾存档）：${offenders.slice(0, 3).join(" | ")}`);
   assert.ok(!src.includes("add: {}"), "空 add 块应删掉，别留在剧本里");
 });
+
+
+test("运行时 applyAdd 必须拦住非数字并告警（v3.5.129 契约）", () => {
+  // 103 条静态契约只能扫剧本；旧存档/第三方脚本仍可能把字符串塞进 add，
+  // 引擎侧必须再做一次数字校验，并顺手把非数字旧值按 0 起算。
+  const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  const body = engine.slice(engine.indexOf("function applyAdd(add)"), engine.indexOf("function applySet(set)"));
+  assert.match(body, /Number\.isFinite\(inc\)/, "applyAdd 必须校验增量是有限数字");
+  assert.match(body, /console\.warn/, "applyAdd 遇到非数字必须告警");
+  assert.match(body, /typeof cur === "number" && Number\.isFinite\(cur\)/, "旧值不是数字时应按 0 起算");
+});

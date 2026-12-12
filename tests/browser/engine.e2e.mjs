@@ -487,6 +487,34 @@ test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () 
   assert.match(kwText, /收集进度/, "关键词面板应显示收集进度");
   console.log("[e2e] 7/7 学姐线入口与结局通过");
 
+  // 6.5) add 非数字守卫（v3.5.129）：字符串不得拼进存档，旧坏值按 0 起算
+  const addWarnings = [];
+  page.on("console", (m) => { if (m.type() === "warning") addWarnings.push(m.text()); });
+  const guarded = await page.evaluate(() => {
+    SCRIPT.__v3129_bad_add = {
+      text: "add guard probe",
+      next: "prologue_1",
+      add: { bogus: "x", affection: { shiyu: 2, xiazhi: "oops" } },
+    };
+    window.__game.newGame();
+    window.__game.state.variables.bogus = "0good"; // 模拟旧存档残留
+    window.__game.gotoNode("__v3129_bad_add");
+    const v = window.__game.state.variables;
+    return { bogus: v.bogus, shiyu: v.affection.shiyu, xiazhi: v.affection.xiazhi };
+  });
+  const repaired = await page.evaluate(() => {
+    SCRIPT.__v3129_bad_add2 = { text: "add repair probe", next: "prologue_1", add: { bogus: 3 } };
+    window.__game.gotoNode("__v3129_bad_add2");
+    return window.__game.state.variables.bogus;
+  });
+  assert.equal(repaired, 3, "旧值 0good 再遇到合法 add 时应按 0 起算，而不是拼成 0good3");
+  assert.equal(guarded.bogus, "0good", "非数字 add 不应改动旧值（保持 0good 也不再拼）");
+  assert.equal(guarded.shiyu, 2, "合法数字 add 应正常累加");
+  assert.equal(guarded.xiazhi, 0, "嵌套里的字符串值应被跳过");
+  assert.ok(addWarnings.some((w) => w.includes("add bogus")), "add 非数字必须告警");
+  assert.ok(addWarnings.some((w) => w.includes("affection.xiazhi")), "嵌套 add 非数字必须告警");
+  console.log("[e2e] 6.5/7 add 非数字守卫通过");
+
   // 7) 全程控制台零错误
   assert.deepEqual(errors, [], "存在控制台错误: " + JSON.stringify(errors.slice(0, 5)));
   // 浏览器与服务器的关闭统一由 test.after 兜底（失败时也能退出进程）
