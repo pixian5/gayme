@@ -2,6 +2,10 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.125：试玩补「夏织逆选」画像（xiazhi_rev）：三处两选项取后一项（练完这组 train / 自己签 her /
+            报替补 bench），最终三选一取 GOOD。一次整局覆盖 xz2_open、xz3_if、xz4_if、xz11_care 四门的
+            else 支，并经 xz_minigame、xz_11_good_train 落 xiazhi_good（362 步 / 84 跳过 / 0 报错）。
+            三条线（诗雨 / 夏织 / 苏念）的 then 与 else 至此全部有真人整局覆盖。
    v3.5.124：试玩再补两条苏念画像。sunan 走「只看画 leave / 不交材料 web / 先按住 hold」并落 BAD
             （sn4_gate_a 的 then 支 → sn4_hold_end）；sunan_web 同前两项但 C 取「松手」（loose），
             经 sn4_gate_b 的 web 支 → sn4_wall 落 NORMAL。苏念三条 else 支与挂墙 NORMAL 首次被真人整局走到。
@@ -882,10 +886,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.124";
+  const GAME_VERSION = "3.5.125";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.125", note: "试玩补夏织逆选画像：练完这组/自己签/报替补 → 覆盖 xz2_open/xz3_if/xz4_if/xz11_care 四门 else 支，经 xz_minigame 与 xz_11_good_train 落 xiazhi_good；十画像 5+5 分批全过" },
     { ver: "3.5.124", note: "试玩补两条苏念画像：sunan（只看画/不交材料/先按住 → sunian_bad）与 sunan_web（只看画/不交材料/松手 → 经 sn4_wall 落 sunian_normal），苏念三条 else 支与挂墙 NORMAL 首次真人整局；九画像 5+4 分批全过" },
     { ver: "3.5.123", note: "试玩加逆选画像（诗雨线）：中段两选项取后一项、最终取 GOOD，一次整局覆盖 sy2_if/sy3_1/sy3_2/sy3_3/sy4_gate 五个 else 支，落点 shiyu_good 375 步/0 报错，断言 syWait/syStudy/syHer" },
     { ver: "3.5.122", note: "试玩补夏织线画像：第 5 日先治脚（treat else 支）第一次被真人整局点到 xiazhi_good（360 步/84 跳过/0 报错），并断言 xiazhiLine 与 xiazhiTreat；六条并行会饿死 fast 快通定时器，改为 5 条一批" },

@@ -314,3 +314,18 @@ test("真人试玩必须覆盖苏念的 leave/web/hold 与挂墙 NORMAL（v3.5.1
   assert.match(src, /visited\.has\("sn4_wall"\)/, "挂墙画像必须断言经过 sn4_wall（web 支的 NORMAL 入口）");
   assert.match(src, /assert\.equal\(by\.sunan_web\.endingId, "sunian_normal"/, "loose+web 必须断言落到苏念 NORMAL");
 });
+
+test("真人试玩必须覆盖夏织的 train/her/bench 三条 else 支（v3.5.125 契约）", () => {
+  // 来历：xiazhi 画像走 treat / me / run，夏织的另外三条（练完这组 / 自己签 / 报替补）
+  // 与诗雨、苏念的 else 支同期冻结，没有一条画像整局走过。xiazhi_rev 三处都取后一项。
+  const src = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(src, /const ALL = \[[^\]]*"xiazhi_rev"/, "试玩画像清单必须含 xiazhi_rev（夏织逆选）");
+  assert.match(src, /persona === "xiazhi_rev"/, "缺少夏织逆选画像的选择偏好");
+  for (const m of ["xzTrain", "xzHer", "xzBench"]) {
+    assert.match(src, new RegExp(`stats\\.${m} = true`), `夏织逆选画像缺少 ${m} 覆盖标记`);
+  }
+  for (const node of ["xz_minigame", "xz2_1_train", "xz3_3_her", "xz4_2_bench", "xz_11_good_train"]) {
+    assert.match(src, new RegExp(`visited\\.has\\("${node}"\\)`), `缺少必经节点断言 ${node}`);
+  }
+  assert.match(src, /assert\.equal\(by\.xiazhi_rev\.endingId, "xiazhi_good"/, "逆选 + GOOD 必须断言落到夏织 GOOD");
+});

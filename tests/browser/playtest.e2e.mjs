@@ -15,6 +15,8 @@
      sunan   苏念逆选：走苏念线，A/B/C 三个两选项都取后一项（只看画 leave / 不交材料 web / 先按住 hold），
               最终三选一取第一项；覆盖 sn_drafts / sn_track / sn_loose 三条 else 支，落 BAD
      sunan_web 苏念挂墙：同上但 C 取「松手」（loose），走 sn4_gate_b 的 web 支 → sn4_wall → NORMAL
+     xiazhi_rev 夏织逆选：走夏织线，三处两选项都取后一项（练完这组 train / 自己签 her / 报替补 bench），
+              最终三选一取 GOOD；覆盖 xz2_open、xz3_if、xz4_if、xz11_care 四门的 else 支
 
    全部走真实点击 / 真实鼠标拖动（Playwright），只做真人会做的动作，不强推。
 
@@ -60,7 +62,7 @@ const engine = engineName === "firefox" ? firefox : chromium;
 test.after(() => { server.close(); server.closeAllConnections?.(); });
 
 const MAX_STEPS = Number(process.env.MAX_STEPS || 1200);   // 单画像步数上限（一周目实测 220~280 步）
-const ALL = ["lazy", "careful", "explore", "fast", "loop", "xiazhi", "reverse", "sunan", "sunan_web"];
+const ALL = ["lazy", "careful", "explore", "fast", "loop", "xiazhi", "reverse", "sunan", "sunan_web", "xiazhi_rev"];
 const ONLY = process.env.PERSONA ? process.env.PERSONA.split(",") : ALL;
 
 /* ---------- 页面内：抓一份「现在屏幕上有什么」的快照 ---------- */
@@ -230,6 +232,7 @@ const LETTER_TEXT = {
   reverse: "这一版我想看。写完再说。",
   sunan: "那张画里的手，可以松开了。",
   sunan_web: "贴出来吧。第一张贴出来最难。",
+  xiazhi_rev: "跑完这组就停。我陪你到终点线。",
   lazy: "嗯，我知道了。",
   careful: "谢谢你把信写给我。这个春天，我会记住的。",
   explore: "我想把这句话原样还给你：写下去比写完重要。",
@@ -257,7 +260,7 @@ async function pickChoice(page, texts, persona, stats) {
   }
   // 苏念逆选画像：走苏念线；两选项一律取后一项（leave / web / hold），最终三选一取第一项
   // —— 苏念的 else 支（leave / web / hold）此前没有一条画像走过（explore 走 read/expo/loose）
-  if (persona === "sunan" || persona === "sunan_web") {
+  if (persona === "sunan" || persona === "sunan_web" || persona === "xiazhi_rev") {
     const route = texts.findIndex((t) => /苏念/.test(t));
     if (route >= 0) { idx = route; if (stats) stats.sunanLine = true; }
     else {
@@ -270,6 +273,18 @@ async function pickChoice(page, texts, persona, stats) {
       if (texts[idx]?.includes("先别交")) stats.snWeb = true;
       if (texts[idx]?.includes("先按住")) stats.snHold = true;
       if (texts[idx]?.includes("松手")) stats.snLoose = true;
+    }
+  }
+  // 夏织逆选画像：走夏织线；三处两选项都取后一项（train / her / bench），最终三选一取第一项 GOOD
+  // —— 夏织的 else 支（练完这组 / 自己签 / 报替补）此前只有 treat / me / run 被整局走过
+  if (persona === "xiazhi_rev") {
+    const route = texts.findIndex((t) => /夏织/.test(t));
+    if (route >= 0) { idx = route; if (stats) stats.xiazhiLine = true; }
+    else idx = texts.length === 2 ? 1 : 0;
+    if (stats) {
+      if (texts[idx]?.includes("练完这组")) stats.xzTrain = true;
+      if (texts[idx]?.includes("表给你")) stats.xzHer = true;
+      if (texts[idx]?.includes("先报替补")) stats.xzBench = true;
     }
   }
   // 夏织线画像：优先进夏织线；夏织第 5 日选择优先「先停下，去医务室」（treat 支，v3.5.121 前会卡死）
@@ -412,7 +427,7 @@ async function runPersona(page, persona) {
     if (s.layers > 0 || s.help || s.fastBar) {
       stats.layerNodes = stats.layerNodes || new Set();
       stats.layerNodes.add(s.node);
-      if (persona === "lazy" || persona === "loop" || persona === "xiazhi" || persona === "reverse" || persona === "sunan" || persona === "sunan_web") {
+      if (persona === "lazy" || persona === "loop" || persona === "xiazhi" || persona === "reverse" || persona === "sunan" || persona === "sunan_web" || persona === "xiazhi_rev") {
         // 懒人全跳过；二周目画像只验证「循环计数 + 既视感文本」，玩法同样走跳过（否则一条线要 8 分钟）
         await skipMinigame(page); stats.skipped++;
         await page.waitForTimeout(120);
@@ -555,6 +570,17 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: 900
       "松手 + 没交材料应经 sn4_gate_b 的 web 支落到 sn4_wall（挂墙 NORMAL）");
     assert.equal(by.sunan_web.endingId, "sunian_normal",
       "松手 + 没交材料应落到苏念 NORMAL（sn4_gate_b → sn4_wall → sn_10_normal）");
+  }
+  if (by.xiazhi_rev) {
+    assert.ok(by.xiazhi_rev.xiazhiLine, "夏织逆选画像没走进夏织线——路线覆盖是假的");
+    assert.ok(by.xiazhi_rev.xzTrain && by.xiazhi_rev.xzHer && by.xiazhi_rev.xzBench,
+      `夏织逆选画像没把 train/her/bench 三条 else 支走全（train=${!!by.xiazhi_rev.xzTrain} her=${!!by.xiazhi_rev.xzHer} bench=${!!by.xiazhi_rev.xzBench}）`);
+    assert.ok(by.xiazhi_rev.visited.has("xz_minigame") && by.xiazhi_rev.visited.has("xz2_1_train"),
+      "「练完这组」应走 xz_mg_gate/xz2_open 的 train 支（xz_minigame → xz2_1_train）");
+    assert.ok(by.xiazhi_rev.visited.has("xz3_3_her"), "「自己签」应走 xz3_if 的 her 支（xz3_3_her）");
+    assert.ok(by.xiazhi_rev.visited.has("xz4_2_bench"), "「报替补」应走 xz4_if 的 bench 支（xz4_2_bench）");
+    assert.ok(by.xiazhi_rev.visited.has("xz_11_good_train"), "train + GOOD 应走 xz11_care 的 train 支（xz_11_good_train）");
+    assert.equal(by.xiazhi_rev.endingId, "xiazhi_good", "逆选后最终取 GOOD，应落到夏织 GOOD");
   }
   console.log(`[play] 全部到达结局：${results.map((r) => `${r.persona}=${r.endingId}`).join("，")}` +
     (by.fast ? ` | 快通自动收尾 ${by.fast.fastAuto} 次` : "") +
