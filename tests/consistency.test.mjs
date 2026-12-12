@@ -329,3 +329,12 @@ test("真人试玩必须覆盖夏织的 train/her/bench 三条 else 支（v3.5.1
   }
   assert.match(src, /assert\.equal\(by\.xiazhi_rev\.endingId, "xiazhi_good"/, "逆选 + GOOD 必须断言落到夏织 GOOD");
 });
+
+test("结局选择不得再写死的路线 flag（v3.5.127 契约）", () => {
+  // 来历：flag_sy_route / flag_xz_route 用 add 写字符串（undefined + "good" 会拼成 "0good"），
+  // 全库没有任何读取方，结局完全由 next / xz_final 决定；v3.5.127 删掉 6 处写入。
+  const script = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8");
+  assert.ok(!script.includes("flag_sy_route"), "script.js 不应再写 flag_sy_route（无读取方的死变量）");
+  assert.ok(!script.includes("flag_xz_route"), "script.js 不应再写 flag_xz_route（无读取方的死变量）");
+  assert.match(script, /xz_final: "good"/, "夏织结局仍应由 xz_final 决定（别把判定也删了）");
+});
