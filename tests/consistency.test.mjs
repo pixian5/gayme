@@ -274,3 +274,13 @@ test("视角切换的门槛记忆都存在（v3.4.20 契约）", () => {
   assert.deepEqual([...new Set(bad)], [], `视角门槛记忆不存在：${bad.join("、")}`);
   assert.ok(nodeIds.length >= 440, `节点数异常（${nodeIds.length}）`);
 });
+
+test("真人试玩必须覆盖夏织线 treat 支（v3.5.122 契约）", () => {
+  // 来历：v3.5.78–v3.5.120 条件门 else 支全失效，五画像里却没有一条走夏织线，
+  // 所以「第 5 日先治脚 → 第 6 日医务室」这条最容易被选到的分支从没被真人点过。
+  const src = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(src, /const ALL = \[[^\]]*"xiazhi"/, "试玩画像清单必须含 xiazhi（夏织线）");
+  assert.match(src, /persona === "xiazhi"/, "缺少夏织画像的选择偏好");
+  assert.match(src, /stats\.xiazhiTreat = true/, "夏织画像必须记录「走 treat 支」");
+  assert.match(src, /assert\.ok\(by\.xiazhi\.xiazhiTreat/, "缺少 treat 支覆盖断言（删掉等于回到没覆盖）");
+});

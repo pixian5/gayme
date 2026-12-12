@@ -8,12 +8,15 @@
      explore 探索：先展开说明栏读一遍再操作；选项优先走苏念线
      fast    快通：二周目 + 快进，什么都不点，看玩法是否自动中性收尾
      loop    二周目：注入全节点已读 + loopCount=2，验证循环计数/既视感文本，并优先走进学姐线隐藏入口
+     xiazhi  夏织线：优先选夏织路线；夏织的选择按默认（第 5 日先治脚 = treat 支），玩法全跳过
+              —— v3.5.78–3.5.120 条件门 else 支全失效时，五画像里没有一条走夏织线，这条分支始终没被真人点过
 
    全部走真实点击 / 真实鼠标拖动（Playwright），只做真人会做的动作，不强推。
 
    用法：npm run test:play                （chromium，五画像全跑，约 3-6 分钟）
         PERSONA=careful npm run test:play （只跑一个画像，排查用）
         PLAY_BASE_URL=https://... PERSONA=lazy npm run test:play（对主站跑单画像整局）
+        PERSONA=xiazhi npm run test:play（只跑夏织线：第 5 日先治脚 → 第 6 日医务室，treat 支）
         BROWSER=firefox npm run test:play
    不进 pre-push 默认集（耗时）；内容/玩法大改后必跑。PREPUSH_PLAY=1 可并入。 */
 import { createServer } from "node:http";
@@ -52,7 +55,7 @@ const engine = engineName === "firefox" ? firefox : chromium;
 test.after(() => { server.close(); server.closeAllConnections?.(); });
 
 const MAX_STEPS = Number(process.env.MAX_STEPS || 1200);   // 单画像步数上限（一周目实测 220~280 步）
-const ALL = ["lazy", "careful", "explore", "fast", "loop"];
+const ALL = ["lazy", "careful", "explore", "fast", "loop", "xiazhi"];
 const ONLY = process.env.PERSONA ? process.env.PERSONA.split(",") : ALL;
 
 /* ---------- 页面内：抓一份「现在屏幕上有什么」的快照 ---------- */
@@ -218,6 +221,7 @@ async function skipMinigame(page) {
 }
 
 const LETTER_TEXT = {
+  xiazhi: "我在看台等你。跑完再说。",
   lazy: "嗯，我知道了。",
   careful: "谢谢你把信写给我。这个春天，我会记住的。",
   explore: "我想把这句话原样还给你：写下去比写完重要。",
@@ -230,6 +234,13 @@ async function pickChoice(page, texts, persona, stats) {
   if (persona === "explore") {
     const found = texts.findIndex((t) => /苏念|美术室/.test(t));
     if (found >= 0) idx = found;
+  }
+  // 夏织线画像：优先进夏织线；夏织第 5 日选择优先「先停下，去医务室」（treat 支，v3.5.121 前会卡死）
+  if (persona === "xiazhi") {
+    const found = texts.findIndex((t) => /夏织/.test(t));
+    if (found >= 0) { idx = found; if (stats) stats.xiazhiLine = true; }
+    const treat = texts.findIndex((t) => /去医务室/.test(t));
+    if (treat >= 0) { idx = treat; if (stats) stats.xiazhiTreat = true; }
   }
   // 二周目画像：优先选隐藏的学姐线入口（v3.4.25 放宽门槛后 loopCount≥2 可见）——给入口改动做 e2e 覆盖
   if (persona === "loop") {
@@ -363,7 +374,7 @@ async function runPersona(page, persona) {
     if (s.layers > 0 || s.help || s.fastBar) {
       stats.layerNodes = stats.layerNodes || new Set();
       stats.layerNodes.add(s.node);
-      if (persona === "lazy" || persona === "loop") {
+      if (persona === "lazy" || persona === "loop" || persona === "xiazhi") {
         // 懒人全跳过；二周目画像只验证「循环计数 + 既视感文本」，玩法同样走跳过（否则一条线要 8 分钟）
         await skipMinigame(page); stats.skipped++;
         await page.waitForTimeout(120);
@@ -418,7 +429,7 @@ function report(r) {
   if (r.fbLayers && r.fbLayers.length) console.log(`       未自动收尾的浮层：${r.fbLayers.join("，")}`);
 }
 
-test(`五画像真人试玩（${engineName}：${ONLY.join("/")}）`, { timeout: 900_000 }, async () => {
+test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: 900_000 }, async () => {
   const browser = await engine.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox','--disable-dev-shm-usage'] });
   const allErrors = [];
 
@@ -445,12 +456,17 @@ test(`五画像真人试玩（${engineName}：${ONLY.join("/")}）`, { timeout: 
     return r;
   };
 
-  let results;
+  let results = [];
   if (process.env.SEQ) {
-    results = [];
     for (const p of ONLY) results.push(await runOne(p));
   } else {
-    results = await Promise.all(ONLY.map(runOne));
+    /* v3.5.122：最多 5 条并行。第 6 条（夏织画像）如果和另外五条一起跑，
+       六个 context 抢 CPU 会让 fast 画像的 80ms 快通定时器大量错过，
+       fastAuto 从 39 掉到 0（实测：六条并行时 fast 兜底 85 次、断言红）。
+       所以按 5 条一批串行跑批次，批次内仍并行。 */
+    for (let i = 0; i < ONLY.length; i += 5) {
+      results.push(...await Promise.all(ONLY.slice(i, i + 5).map(runOne)));
+    }
   }
   await browser.close();
 
@@ -474,6 +490,10 @@ test(`五画像真人试玩（${engineName}：${ONLY.join("/")}）`, { timeout: 
   }
   if (by.loop) {
     assert.ok(by.loop.seniorLine, "二周目画像没走进学姐线入口——门槛改动（playCount>=1 || loopCount>=2）没有 e2e 覆盖");
+  }
+  if (by.xiazhi) {
+    assert.ok(by.xiazhi.xiazhiLine, "夏织画像没走进夏织线——路线覆盖是假的");
+    assert.ok(by.xiazhi.xiazhiTreat, "夏织画像没走到 treat 支——v3.5.121 修过的条件门 else 分支没有真实覆盖");
   }
   console.log(`[play] 全部到达结局：${results.map((r) => `${r.persona}=${r.endingId}`).join("，")}` +
     (by.fast ? ` | 快通自动收尾 ${by.fast.fastAuto} 次` : "") +
