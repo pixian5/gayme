@@ -513,12 +513,26 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: 900
   if (process.env.SEQ) {
     for (const p of ONLY) results.push(await runOne(p));
   } else {
-    /* v3.5.122：最多 5 条并行。第 6 条（夏织画像）如果和另外五条一起跑，
-       六个 context 抢 CPU 会让 fast 画像的 80ms 快通定时器大量错过，
-       fastAuto 从 39 掉到 0（实测：六条并行时 fast 兜底 85 次、断言红）。
-       所以按 5 条一批串行跑批次，批次内仍并行。 */
-    for (let i = 0; i < ONLY.length; i += 5) {
-      results.push(...await Promise.all(ONLY.slice(i, i + 5).map(runOne)));
+    /* v3.5.130：fast 单独一批。五条并行在空闲机器上够用，但机器有负载时
+       80ms 快通定时器仍会被抢——实测 5 条同跑时 fast 兜底 85 次、fastAuto 0、断言红。
+       其余按「轻/重/收尾」分三批，批次内并行、批次间串行，总墙钟约 9 分钟。 */
+    const BATCHES = [
+      ["fast"],
+      ["lazy", "loop", "xiazhi", "reverse"],
+      ["careful", "explore"],
+      ["sunan", "sunan_web", "xiazhi_rev"],
+    ];
+    const plan = ONLY.length <= 2
+      ? [ONLY]
+      : BATCHES.map((b) => b.filter((p) => ONLY.includes(p))).filter((b) => b.length);
+    const planned = new Set(plan.flat());
+    const leftovers = ONLY.filter((p) => !planned.has(p));
+    if (leftovers.length) {
+      if (plan.length) plan[plan.length - 1].push(...leftovers);
+      else plan.push(leftovers);
+    }
+    for (const batch of plan) {
+      results.push(...await Promise.all(batch.map(runOne)));
     }
   }
   await browser.close();

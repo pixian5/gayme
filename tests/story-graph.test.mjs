@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 import test from "node:test";
-import { ENTRY_NODES, reachable, unreachableNodes } from "../tools/story-graph-lib.mjs";
+import { ENTRY_NODES, danglingEdges, reachable, unreachableNodes } from "../tools/story-graph-lib.mjs";
 
 const source = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8");
 const engineSource = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
@@ -539,4 +539,17 @@ test("条件门分支键写在 if 内、目标存在、引擎按 if 读取（v3.
   assert.match(engineSource, /cond\.then !== undefined \? cond\.then : node\.then/);
   assert.match(engineSource, /cond\.else !== undefined \? cond\.else : node\.else/);
   assert.match(engineSource, /条件节点缺少 else 分支/);
+});
+
+test("所有 next/then/else 必须指向存在的节点（v3.5.130 契约）", () => {
+  // 来历：edgesOf 只把「目标存在的字符串」算边，因此拼错的 next 会被静默丢掉——
+  // 节点本身仍可达，审计照样 0 孤儿，运行时却在该节点末尾推不动。
+  // 先造一份带断链的小剧本，确认探测器会红；再扫真实 SCRIPT。
+  const probe = { a: { next: "b" }, b: { next: "missing" }, c: { choice: { options: [{ next: "a" }, { next: "nope" }] } } };
+  const fake = danglingEdges(probe);
+  assert.deepEqual(fake.problems.sort(), ["b.next → missing", "c.choice.options.1.next → nope"].sort(),
+    "断链探测器没有抓到合成样本里的两条");
+  const real = danglingEdges(SCRIPT);
+  assert.ok(real.edges > 800, `只扫到 ${real.edges} 条 next/then/else，抽取口径可能失效`);
+  assert.deepEqual(real.problems, [], `存在指向不存在节点的 next/then/else：${real.problems.slice(0, 8).join(" | ")}`);
 });

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { ENTRY_NODES, KNOWN_ORPHANS, reachable, unreachableNodes, textChars } from "./story-graph-lib.mjs";
+import { ENTRY_NODES, KNOWN_ORPHANS, danglingEdges, reachable, unreachableNodes, textChars } from "./story-graph-lib.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = readFileSync(join(ROOT, "js/script.js"), "utf8").split("function isTrueEndUnlocked")[0];
@@ -26,6 +26,15 @@ for (const id of orphans) {
 }
 console.log(`孤儿字数合计 ${textChars(SCRIPT, orphans)}；已知清单 ${KNOWN_ORPHANS.length} 个`);
 
+// 断链（v3.5.130）：next/then/else 指向不存在的节点，edgesOf 会静默丢掉
+const dangling = danglingEdges(SCRIPT);
+console.log(`断链 ${dangling.problems.length} 条（扫描 ${dangling.edges} 条 next/then/else）`);
+for (const p of dangling.problems) console.log(`  [断链] ${p}`);
+
+if (process.argv.includes("--strict") && dangling.problems.length) {
+  console.error(`发现 ${dangling.problems.length} 条断链：${dangling.problems.slice(0, 8).join(" | ")}`);
+  process.exit(1);
+}
 if (process.argv.includes("--strict") && unexpected.length) {
   console.error(`发现 ${unexpected.length} 个已知清单之外的孤儿：${unexpected.join(", ")}`);
   process.exit(1);

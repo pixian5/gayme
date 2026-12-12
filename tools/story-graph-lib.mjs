@@ -50,3 +50,24 @@ export function textChars(SCRIPT, ids) {
 export function unexpectedOrphans(SCRIPT, allow = KNOWN_ORPHANS) {
   return unreachableNodes(SCRIPT).filter((id) => !allow.includes(id));
 }
+
+// 断链审计（v3.5.130）：edgesOf 只把「目标存在的字符串」算边，拼错的 next 会被静默丢掉。
+// 这里只查结构上确定是边的键：next / then / else（含选项、信件、玩法结果里的同名键）。
+export function danglingEdges(SCRIPT, keys = ["next", "then", "else"]) {
+  const edgeKeys = new Set(keys);
+  const problems = [];
+  let edges = 0;
+  const walk = (value, path) => {
+    if (!value || typeof value !== "object") return;
+    for (const [key, val] of Object.entries(value)) {
+      if (typeof val === "string" && edgeKeys.has(key)) {
+        edges += 1;
+        if (!SCRIPT[val]) problems.push(`${path}.${key} → ${val}`);
+      } else {
+        walk(val, `${path}.${key}`);
+      }
+    }
+  };
+  for (const [id, node] of Object.entries(SCRIPT)) walk(node, id);
+  return { edges, problems };
+}

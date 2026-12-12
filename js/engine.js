@@ -8,6 +8,10 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.130：补断链审计。edgesOf 只把「目标存在的字符串」算边，拼错的 next 会被静默丢掉——
+            节点仍可达、审计仍 0 孤儿，运行时却推不动。story-graph-lib 新增 danglingEdges，
+            只扫结构上确定是边的 next / then / else（选项、信件、玩法结果里的同名键都算），
+            audit --strict 有断链即 exit 1；测试先造合成剧本确认探测器会红，再扫真实 954 条边（0 断链）。
    v3.5.129：把 add 的守卫落到运行时的 applyAdd。静态契约只能扫剧本，旧存档或外部脚本
             仍可能把字符串塞进来；现在逐项校验增量，非数字跳过并告警（同一路径只告一次），
             旧值不是数字时按 0 起算，顺手把 "0good" 一类坏值救回可继续累加。
@@ -902,10 +906,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.129";
+  const GAME_VERSION = "3.5.130";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.130", note: "补断链审计：danglingEdges 扫全部 next/then/else（954 条），拼错的边不再被 edgesOf 静默吞掉；audit --strict 有断链即 exit 1；测试带合成样本先验红" },
     { ver: "3.5.129", note: "applyAdd 运行时守卫：增量必须是有限数字，非数字跳过并告警（同一路径一次），旧值非数字按 0 起算；engine e2e 注入坏节点验证 0good 不再拼接；consistency 第 110 条锁实现" },
     { ver: "3.5.128", note: "add 类型守卫：consistency 第 109 条花括号配对抽全部 add 块，断言无字符串值、无空 add；删掉诗雨/夏织两处空 add 残留" },
     { ver: "3.5.127", note: "删除死变量 flag_sy_route / flag_xz_route 的 6 处写入（add 写字符串会拼成 0good、全库无读取方，结局由 next 与 xz_final 决定）；consistency 第 108 条锁键名不得回写" },
