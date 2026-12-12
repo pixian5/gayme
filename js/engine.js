@@ -8,6 +8,9 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.131：断链审计再扩两类边。moodJump / scoreJump 是「结果 → 节点」直接映射，
+            值本身就是节点 id，没有 next 包一层；不扫就会漏掉心情与分数分流的拼错。
+            扫描从 954 条增到 970 条，仍 0 断链；测试合成样本断言四类断链都能抓到。
    v3.5.130：补断链审计。edgesOf 只把「目标存在的字符串」算边，拼错的 next 会被静默丢掉——
             节点仍可达、审计仍 0 孤儿，运行时却推不动。story-graph-lib 新增 danglingEdges，
             只扫结构上确定是边的 next / then / else（选项、信件、玩法结果里的同名键都算），
@@ -906,10 +909,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.130";
+  const GAME_VERSION = "3.5.131";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.131", note: "断链审计扩到 moodJump/scoreJump 直接映射（970 条边，0 断链）；测试合成样本覆盖 next/then/else/选项/moodJump/scoreJump 四类断链" },
     { ver: "3.5.130", note: "补断链审计：danglingEdges 扫全部 next/then/else（954 条），拼错的边不再被 edgesOf 静默吞掉；audit --strict 有断链即 exit 1；测试带合成样本先验红" },
     { ver: "3.5.129", note: "applyAdd 运行时守卫：增量必须是有限数字，非数字跳过并告警（同一路径一次），旧值非数字按 0 起算；engine e2e 注入坏节点验证 0good 不再拼接；consistency 第 110 条锁实现" },
     { ver: "3.5.128", note: "add 类型守卫：consistency 第 109 条花括号配对抽全部 add 块，断言无字符串值、无空 add；删掉诗雨/夏织两处空 add 残留" },

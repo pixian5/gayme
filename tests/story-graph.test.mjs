@@ -545,11 +545,17 @@ test("所有 next/then/else 必须指向存在的节点（v3.5.130 契约）", (
   // 来历：edgesOf 只把「目标存在的字符串」算边，因此拼错的 next 会被静默丢掉——
   // 节点本身仍可达，审计照样 0 孤儿，运行时却在该节点末尾推不动。
   // 先造一份带断链的小剧本，确认探测器会红；再扫真实 SCRIPT。
-  const probe = { a: { next: "b" }, b: { next: "missing" }, c: { choice: { options: [{ next: "a" }, { next: "nope" }] } } };
+  const probe = {
+    a: { next: "b" },
+    b: { next: "missing" },
+    c: { choice: { options: [{ next: "a" }, { next: "nope" }] } },
+    d: { moodJump: { 激动: "a", 平静: "missing2" }, scoreJump: { good: "b", bad: "missing3" } },
+  };
   const fake = danglingEdges(probe);
-  assert.deepEqual(fake.problems.sort(), ["b.next → missing", "c.choice.options.1.next → nope"].sort(),
-    "断链探测器没有抓到合成样本里的两条");
+  assert.deepEqual(fake.problems.sort(),
+    ["b.next → missing", "c.choice.options.1.next → nope", "d.moodJump.平静 → missing2", "d.scoreJump.bad → missing3"].sort(),
+    "断链探测器没有抓全合成样本里的四条（含 moodJump / scoreJump）");
   const real = danglingEdges(SCRIPT);
-  assert.ok(real.edges > 800, `只扫到 ${real.edges} 条 next/then/else，抽取口径可能失效`);
+  assert.ok(real.edges > 900, `只扫到 ${real.edges} 条边，抽取口径可能失效`);
   assert.deepEqual(real.problems, [], `存在指向不存在节点的 next/then/else：${real.problems.slice(0, 8).join(" | ")}`);
 });

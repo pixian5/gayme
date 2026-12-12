@@ -28,7 +28,7 @@ console.log(`孤儿字数合计 ${textChars(SCRIPT, orphans)}；已知清单 ${K
 
 // 断链（v3.5.130）：next/then/else 指向不存在的节点，edgesOf 会静默丢掉
 const dangling = danglingEdges(SCRIPT);
-console.log(`断链 ${dangling.problems.length} 条（扫描 ${dangling.edges} 条 next/then/else）`);
+console.log(`断链 ${dangling.problems.length} 条（扫描 ${dangling.edges} 条 next/then/else 与结果映射）`);
 for (const p of dangling.problems) console.log(`  [断链] ${p}`);
 
 if (process.argv.includes("--strict") && dangling.problems.length) {

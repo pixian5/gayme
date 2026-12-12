@@ -53,8 +53,9 @@ export function unexpectedOrphans(SCRIPT, allow = KNOWN_ORPHANS) {
 
 // 断链审计（v3.5.130）：edgesOf 只把「目标存在的字符串」算边，拼错的 next 会被静默丢掉。
 // 这里只查结构上确定是边的键：next / then / else（含选项、信件、玩法结果里的同名键）。
-export function danglingEdges(SCRIPT, keys = ["next", "then", "else"]) {
+export function danglingEdges(SCRIPT, keys = ["next", "then", "else"], mapKeys = ["moodJump", "scoreJump"]) {
   const edgeKeys = new Set(keys);
+  const mapKeySet = new Set(mapKeys);
   const problems = [];
   let edges = 0;
   const walk = (value, path) => {
@@ -63,6 +64,13 @@ export function danglingEdges(SCRIPT, keys = ["next", "then", "else"]) {
       if (typeof val === "string" && edgeKeys.has(key)) {
         edges += 1;
         if (!SCRIPT[val]) problems.push(`${path}.${key} → ${val}`);
+      } else if (mapKeySet.has(key) && val && typeof val === "object") {
+        // 结果→节点直接映射（moodJump / scoreJump）：值本身就是节点 id
+        for (const [tag, target] of Object.entries(val)) {
+          if (typeof target !== "string") continue;
+          edges += 1;
+          if (!SCRIPT[target]) problems.push(`${path}.${key}.${tag} → ${target}`);
+        }
       } else {
         walk(val, `${path}.${key}`);
       }
