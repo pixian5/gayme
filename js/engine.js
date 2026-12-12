@@ -2,6 +2,10 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.124：试玩再补两条苏念画像。sunan 走「只看画 leave / 不交材料 web / 先按住 hold」并落 BAD
+            （sn4_gate_a 的 then 支 → sn4_hold_end）；sunan_web 同前两项但 C 取「松手」（loose），
+            经 sn4_gate_b 的 web 支 → sn4_wall 落 NORMAL。苏念三条 else 支与挂墙 NORMAL 首次被真人整局走到。
+            九画像 5+4 分批全过（快通 41、0 报错、约 4.5 分钟），`npm test` 106/106。
    v3.5.123：试玩再加「逆选」画像（reverse）：走诗雨线，中段两选项一律取后一项（不翻稿纸 / 先填表 /
             自己签名），最终三选一取第一项 GOOD。一次整局把 sy2_if、sy3_1_gate、sy3_2_gate、sy3_3_gate、
             sy4_gate 五个门的 else 支全走一遍（此前默认画像只走 then 支），落点 shiyu_good
@@ -878,10 +882,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.123";
+  const GAME_VERSION = "3.5.124";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.124", note: "试玩补两条苏念画像：sunan（只看画/不交材料/先按住 → sunian_bad）与 sunan_web（只看画/不交材料/松手 → 经 sn4_wall 落 sunian_normal），苏念三条 else 支与挂墙 NORMAL 首次真人整局；九画像 5+4 分批全过" },
     { ver: "3.5.123", note: "试玩加逆选画像（诗雨线）：中段两选项取后一项、最终取 GOOD，一次整局覆盖 sy2_if/sy3_1/sy3_2/sy3_3/sy4_gate 五个 else 支，落点 shiyu_good 375 步/0 报错，断言 syWait/syStudy/syHer" },
     { ver: "3.5.122", note: "试玩补夏织线画像：第 5 日先治脚（treat else 支）第一次被真人整局点到 xiazhi_good（360 步/84 跳过/0 报错），并断言 xiazhiLine 与 xiazhiTreat；六条并行会饿死 fast 快通定时器，改为 5 条一批" },
     { ver: "3.5.121", note: "条件门 else 支全部失效修复：21 个门把 then/else 写在 node.if 内、引擎只读 node.else，另一条分支会卡死在门节点（空对话、点不动、不报错）；改为 if 内读取 + 节点级回退 + 缺分支告警；补 conditional e2e（42 条分支逐条走）与夏织三结局 e2e；五画像试玩全到结局、0 报错" },

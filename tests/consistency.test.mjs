@@ -299,3 +299,18 @@ test("真人试玩必须覆盖诗雨的三个 else 支（v3.5.123 契约）", ()
   assert.match(src, /assert\.equal\(by\.reverse\.endingId, "shiyu_good"/,
     "逆选画像必须锁「自己签名 → GOOD」这条 sy4_gate else 支");
 });
+
+test("真人试玩必须覆盖苏念的 leave/web/hold 与挂墙 NORMAL（v3.5.124 契约）", () => {
+  // 来历：苏念三个中段选择默认取第一项（read / expo / loose），
+  // 和诗雨一样只验了 then 支。两条画像分头走：一条 hold → BAD，一条 loose+web → sn4_wall → NORMAL。
+  const src = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(src, /const ALL = \[[^\]]*"sunan"/, "试玩画像清单必须含 sunan（苏念逆选）");
+  assert.match(src, /const ALL = \[[^\]]*"sunan_web"/, "试玩画像清单必须含 sunan_web（苏念挂墙）");
+  assert.match(src, /persona === "sunan" \|\| persona === "sunan_web"/, "缺少苏念画像的选择偏好");
+  for (const m of ["snLeave", "snWeb", "snHold", "snLoose"]) {
+    assert.match(src, new RegExp(`stats\\.${m} = true`), `苏念画像缺少 ${m} 覆盖标记`);
+  }
+  assert.match(src, /assert\.equal\(by\.sunan\.endingId, "sunian_bad"/, "hold 支必须断言落到苏念 BAD");
+  assert.match(src, /visited\.has\("sn4_wall"\)/, "挂墙画像必须断言经过 sn4_wall（web 支的 NORMAL 入口）");
+  assert.match(src, /assert\.equal\(by\.sunan_web\.endingId, "sunian_normal"/, "loose+web 必须断言落到苏念 NORMAL");
+});

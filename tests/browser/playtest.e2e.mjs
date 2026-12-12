@@ -12,6 +12,9 @@
               —— v3.5.78–3.5.120 条件门 else 支全失效时，五画像里没有一条走夏织线，这条分支始终没被真人点过
      reverse 逆选：走诗雨线，中段两选项一律取「后一项」（不翻稿纸 / 先填表 / 自己签名），
               最终三选一取第一项 GOOD；专门覆盖 sy2_if / sy3_1 / sy3_2 / sy3_3 / sy4_gate 的 else 支
+     sunan   苏念逆选：走苏念线，A/B/C 三个两选项都取后一项（只看画 leave / 不交材料 web / 先按住 hold），
+              最终三选一取第一项；覆盖 sn_drafts / sn_track / sn_loose 三条 else 支，落 BAD
+     sunan_web 苏念挂墙：同上但 C 取「松手」（loose），走 sn4_gate_b 的 web 支 → sn4_wall → NORMAL
 
    全部走真实点击 / 真实鼠标拖动（Playwright），只做真人会做的动作，不强推。
 
@@ -57,7 +60,7 @@ const engine = engineName === "firefox" ? firefox : chromium;
 test.after(() => { server.close(); server.closeAllConnections?.(); });
 
 const MAX_STEPS = Number(process.env.MAX_STEPS || 1200);   // 单画像步数上限（一周目实测 220~280 步）
-const ALL = ["lazy", "careful", "explore", "fast", "loop", "xiazhi", "reverse"];
+const ALL = ["lazy", "careful", "explore", "fast", "loop", "xiazhi", "reverse", "sunan", "sunan_web"];
 const ONLY = process.env.PERSONA ? process.env.PERSONA.split(",") : ALL;
 
 /* ---------- 页面内：抓一份「现在屏幕上有什么」的快照 ---------- */
@@ -225,6 +228,8 @@ async function skipMinigame(page) {
 const LETTER_TEXT = {
   xiazhi: "我在看台等你。跑完再说。",
   reverse: "这一版我想看。写完再说。",
+  sunan: "那张画里的手，可以松开了。",
+  sunan_web: "贴出来吧。第一张贴出来最难。",
   lazy: "嗯，我知道了。",
   careful: "谢谢你把信写给我。这个春天，我会记住的。",
   explore: "我想把这句话原样还给你：写下去比写完重要。",
@@ -248,6 +253,23 @@ async function pickChoice(page, texts, persona, stats) {
       if (texts[idx]?.includes("等她递")) stats.syWait = true;
       if (texts[idx]?.includes("先把表填了")) stats.syStudy = true;
       if (texts[idx]?.includes("这名字得你自己签")) stats.syHer = true;
+    }
+  }
+  // 苏念逆选画像：走苏念线；两选项一律取后一项（leave / web / hold），最终三选一取第一项
+  // —— 苏念的 else 支（leave / web / hold）此前没有一条画像走过（explore 走 read/expo/loose）
+  if (persona === "sunan" || persona === "sunan_web") {
+    const route = texts.findIndex((t) => /苏念/.test(t));
+    if (route >= 0) { idx = route; if (stats) stats.sunanLine = true; }
+    else {
+      const loose = texts.findIndex((t) => /松手/.test(t));
+      if (persona === "sunan_web" && loose >= 0) idx = loose;        // C 选择：松手 → loose
+      else idx = texts.length === 2 ? 1 : 0;                         // A/B 取后一项；最终三选一取第一项
+    }
+    if (stats) {
+      if (texts[idx]?.includes("绕过去")) stats.snLeave = true;
+      if (texts[idx]?.includes("先别交")) stats.snWeb = true;
+      if (texts[idx]?.includes("先按住")) stats.snHold = true;
+      if (texts[idx]?.includes("松手")) stats.snLoose = true;
     }
   }
   // 夏织线画像：优先进夏织线；夏织第 5 日选择优先「先停下，去医务室」（treat 支，v3.5.121 前会卡死）
@@ -325,7 +347,7 @@ async function setup(page, persona) {
 }
 
 async function runPersona(page, persona) {
-  const stats = { persona, steps: 0, choices: 0, letters: 0, skipped: 0, played: 0, fallback: 0, fastAuto: 0, idle: 0 };
+  const stats = { persona, steps: 0, choices: 0, letters: 0, skipped: 0, played: 0, fallback: 0, fastAuto: 0, idle: 0, visited: new Set() };
   const t0 = Date.now();
   await setup(page, persona);
   let lastKey = "";
@@ -334,6 +356,7 @@ async function runPersona(page, persona) {
 
   while (stats.steps++ < MAX_STEPS) {
     const s = await snap(page);
+    stats.visited.add(s.node);
     // 卡死检测：节点、浮层、选项数都没变 → 连续 10 步原地打转就判失败
     const key = [s.node, s.layerNames.join(","), s.choices.length, s.confirm.length, s.reading.length].join("|");
     if (key === lastKey) stats.idle++; else { stats.idle = 0; lastKey = key; }
@@ -389,7 +412,7 @@ async function runPersona(page, persona) {
     if (s.layers > 0 || s.help || s.fastBar) {
       stats.layerNodes = stats.layerNodes || new Set();
       stats.layerNodes.add(s.node);
-      if (persona === "lazy" || persona === "loop" || persona === "xiazhi" || persona === "reverse") {
+      if (persona === "lazy" || persona === "loop" || persona === "xiazhi" || persona === "reverse" || persona === "sunan" || persona === "sunan_web") {
         // 懒人全跳过；二周目画像只验证「循环计数 + 既视感文本」，玩法同样走跳过（否则一条线要 8 分钟）
         await skipMinigame(page); stats.skipped++;
         await page.waitForTimeout(120);
@@ -516,6 +539,22 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: 900
       `逆选画像没把诗雨三个 else 支走全（wait=${!!by.reverse.syWait} study=${!!by.reverse.syStudy} her=${!!by.reverse.syHer}）`);
     assert.equal(by.reverse.endingId, "shiyu_good",
       "逆选画像应在「不翻稿纸 + 先填表 + 自己签名」后落到诗雨 GOOD（sy4_gate 的 else 支）");
+  }
+  if (by.sunan) {
+    assert.ok(by.sunan.sunanLine, "苏念逆选画像没走进苏念线——路线覆盖是假的");
+    assert.ok(by.sunan.snLeave && by.sunan.snWeb && by.sunan.snHold,
+      `苏念逆选画像没把 leave/web/hold 三条 else 支走全（leave=${!!by.sunan.snLeave} web=${!!by.sunan.snWeb} hold=${!!by.sunan.snHold}）`);
+    assert.equal(by.sunan.endingId, "sunian_bad",
+      "按住画布（sn_loose=hold）后应落到苏念 BAD（sn4_gate_a 的 then 支 → sn4_hold_end）");
+  }
+  if (by.sunan_web) {
+    assert.ok(by.sunan_web.sunanLine, "苏念挂墙画像没走进苏念线——路线覆盖是假的");
+    assert.ok(by.sunan_web.snLeave && by.sunan_web.snWeb && by.sunan_web.snLoose,
+      `苏念挂墙画像没走全 leave/web/loose（leave=${!!by.sunan_web.snLeave} web=${!!by.sunan_web.snWeb} loose=${!!by.sunan_web.snLoose}）`);
+    assert.ok(by.sunan_web.visited.has("sn4_wall"),
+      "松手 + 没交材料应经 sn4_gate_b 的 web 支落到 sn4_wall（挂墙 NORMAL）");
+    assert.equal(by.sunan_web.endingId, "sunian_normal",
+      "松手 + 没交材料应落到苏念 NORMAL（sn4_gate_b → sn4_wall → sn_10_normal）");
   }
   console.log(`[play] 全部到达结局：${results.map((r) => `${r.persona}=${r.endingId}`).join("，")}` +
     (by.fast ? ` | 快通自动收尾 ${by.fast.fastAuto} 次` : "") +
