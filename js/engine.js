@@ -2,6 +2,10 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.123：试玩再加「逆选」画像（reverse）：走诗雨线，中段两选项一律取后一项（不翻稿纸 / 先填表 /
+            自己签名），最终三选一取第一项 GOOD。一次整局把 sy2_if、sy3_1_gate、sy3_2_gate、sy3_3_gate、
+            sy4_gate 五个门的 else 支全走一遍（此前默认画像只走 then 支），落点 shiyu_good
+            （375 步 / 85 个玩法跳过 / 12 个选择 / 0 报错），并断言 syWait / syStudy / syHer 三条标记。
    v3.5.122：试玩画像补夏织线（PERSONA=xiazhi）。此前五画像没有一条走夏织线，第 5 日「先停下，去医务室」
             （xz_care=treat）这条 else 支从 v3.5.78 写出来到 v3.5.121 修好，从没被真人点过一次；新画像整局
             真实点击到 xiazhi_good（360 步 / 84 个玩法跳过 / 12 个选择 / 0 控制台错误），并断言必须进夏织线
@@ -874,10 +878,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.122";
+  const GAME_VERSION = "3.5.123";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.123", note: "试玩加逆选画像（诗雨线）：中段两选项取后一项、最终取 GOOD，一次整局覆盖 sy2_if/sy3_1/sy3_2/sy3_3/sy4_gate 五个 else 支，落点 shiyu_good 375 步/0 报错，断言 syWait/syStudy/syHer" },
     { ver: "3.5.122", note: "试玩补夏织线画像：第 5 日先治脚（treat else 支）第一次被真人整局点到 xiazhi_good（360 步/84 跳过/0 报错），并断言 xiazhiLine 与 xiazhiTreat；六条并行会饿死 fast 快通定时器，改为 5 条一批" },
     { ver: "3.5.121", note: "条件门 else 支全部失效修复：21 个门把 then/else 写在 node.if 内、引擎只读 node.else，另一条分支会卡死在门节点（空对话、点不动、不报错）；改为 if 内读取 + 节点级回退 + 缺分支告警；补 conditional e2e（42 条分支逐条走）与夏织三结局 e2e；五画像试玩全到结局、0 报错" },
     { ver: "3.5.120", note: "剧情图可达性审计器：任意字符串等于节点 id 即算边（覆盖信件/分数/心情/阈值/配方等结果表），纠正前两轮「527 节点」「13 个结果态节点」的误报与 README 里「引擎不按结果分流」的错误结论；tests 第 22 条守卫锁「不可达只能是已知 8 个夏织第 5 日节点 315 字」" },

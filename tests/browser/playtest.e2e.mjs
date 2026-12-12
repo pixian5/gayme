@@ -10,6 +10,8 @@
      loop    二周目：注入全节点已读 + loopCount=2，验证循环计数/既视感文本，并优先走进学姐线隐藏入口
      xiazhi  夏织线：优先选夏织路线；夏织的选择按默认（第 5 日先治脚 = treat 支），玩法全跳过
               —— v3.5.78–3.5.120 条件门 else 支全失效时，五画像里没有一条走夏织线，这条分支始终没被真人点过
+     reverse 逆选：走诗雨线，中段两选项一律取「后一项」（不翻稿纸 / 先填表 / 自己签名），
+              最终三选一取第一项 GOOD；专门覆盖 sy2_if / sy3_1 / sy3_2 / sy3_3 / sy4_gate 的 else 支
 
    全部走真实点击 / 真实鼠标拖动（Playwright），只做真人会做的动作，不强推。
 
@@ -55,7 +57,7 @@ const engine = engineName === "firefox" ? firefox : chromium;
 test.after(() => { server.close(); server.closeAllConnections?.(); });
 
 const MAX_STEPS = Number(process.env.MAX_STEPS || 1200);   // 单画像步数上限（一周目实测 220~280 步）
-const ALL = ["lazy", "careful", "explore", "fast", "loop", "xiazhi"];
+const ALL = ["lazy", "careful", "explore", "fast", "loop", "xiazhi", "reverse"];
 const ONLY = process.env.PERSONA ? process.env.PERSONA.split(",") : ALL;
 
 /* ---------- 页面内：抓一份「现在屏幕上有什么」的快照 ---------- */
@@ -222,6 +224,7 @@ async function skipMinigame(page) {
 
 const LETTER_TEXT = {
   xiazhi: "我在看台等你。跑完再说。",
+  reverse: "这一版我想看。写完再说。",
   lazy: "嗯，我知道了。",
   careful: "谢谢你把信写给我。这个春天，我会记住的。",
   explore: "我想把这句话原样还给你：写下去比写完重要。",
@@ -234,6 +237,18 @@ async function pickChoice(page, texts, persona, stats) {
   if (persona === "explore") {
     const found = texts.findIndex((t) => /苏念|美术室/.test(t));
     if (found >= 0) idx = found;
+  }
+  // 逆选画像：走诗雨线；中段两选项一律取后一项，最终三选一取第一项（GOOD）
+  // —— 诗雨的 else 支（wait/study/her）在 v3.5.78–v3.5.121 期间同样从没被真人走过
+  if (persona === "reverse") {
+    const route = texts.findIndex((t) => /林诗雨/.test(t));
+    if (route >= 0) { idx = route; if (stats) stats.shiyuLine = true; }
+    else idx = texts.length === 2 ? 1 : 0;
+    if (stats) {
+      if (texts[idx]?.includes("等她递")) stats.syWait = true;
+      if (texts[idx]?.includes("先把表填了")) stats.syStudy = true;
+      if (texts[idx]?.includes("这名字得你自己签")) stats.syHer = true;
+    }
   }
   // 夏织线画像：优先进夏织线；夏织第 5 日选择优先「先停下，去医务室」（treat 支，v3.5.121 前会卡死）
   if (persona === "xiazhi") {
@@ -374,7 +389,7 @@ async function runPersona(page, persona) {
     if (s.layers > 0 || s.help || s.fastBar) {
       stats.layerNodes = stats.layerNodes || new Set();
       stats.layerNodes.add(s.node);
-      if (persona === "lazy" || persona === "loop" || persona === "xiazhi") {
+      if (persona === "lazy" || persona === "loop" || persona === "xiazhi" || persona === "reverse") {
         // 懒人全跳过；二周目画像只验证「循环计数 + 既视感文本」，玩法同样走跳过（否则一条线要 8 分钟）
         await skipMinigame(page); stats.skipped++;
         await page.waitForTimeout(120);
@@ -494,6 +509,13 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: 900
   if (by.xiazhi) {
     assert.ok(by.xiazhi.xiazhiLine, "夏织画像没走进夏织线——路线覆盖是假的");
     assert.ok(by.xiazhi.xiazhiTreat, "夏织画像没走到 treat 支——v3.5.121 修过的条件门 else 分支没有真实覆盖");
+  }
+  if (by.reverse) {
+    assert.ok(by.reverse.shiyuLine, "逆选画像没走进诗雨线——路线覆盖是假的");
+    assert.ok(by.reverse.syWait && by.reverse.syStudy && by.reverse.syHer,
+      `逆选画像没把诗雨三个 else 支走全（wait=${!!by.reverse.syWait} study=${!!by.reverse.syStudy} her=${!!by.reverse.syHer}）`);
+    assert.equal(by.reverse.endingId, "shiyu_good",
+      "逆选画像应在「不翻稿纸 + 先填表 + 自己签名」后落到诗雨 GOOD（sy4_gate 的 else 支）");
   }
   console.log(`[play] 全部到达结局：${results.map((r) => `${r.persona}=${r.endingId}`).join("，")}` +
     (by.fast ? ` | 快通自动收尾 ${by.fast.fastAuto} 次` : "") +

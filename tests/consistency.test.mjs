@@ -284,3 +284,18 @@ test("真人试玩必须覆盖夏织线 treat 支（v3.5.122 契约）", () => {
   assert.match(src, /stats\.xiazhiTreat = true/, "夏织画像必须记录「走 treat 支」");
   assert.match(src, /assert\.ok\(by\.xiazhi\.xiazhiTreat/, "缺少 treat 支覆盖断言（删掉等于回到没覆盖）");
 });
+
+test("真人试玩必须覆盖诗雨的三个 else 支（v3.5.123 契约）", () => {
+  // 来历：诗雨的 wait/study/her 与夏织 treat 同期冻结（条件门 else 支失效），
+  // 默认画像分别走 read/write/me，等于只验了 then 支。逆选画像专门走另一条。
+  const src = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(src, /const ALL = \[[^\]]*"reverse"/, "试玩画像清单必须含 reverse（逆选）");
+  assert.match(src, /persona === "reverse"/, "缺少逆选画像的选择偏好");
+  assert.match(src, /stats\.syWait = true/);
+  assert.match(src, /stats\.syStudy = true/);
+  assert.match(src, /stats\.syHer = true/);
+  assert.match(src, /assert\.ok\(by\.reverse\.syWait && by\.reverse\.syStudy && by\.reverse\.syHer/,
+    "缺少诗雨三条 else 支的覆盖断言");
+  assert.match(src, /assert\.equal\(by\.reverse\.endingId, "shiyu_good"/,
+    "逆选画像必须锁「自己签名 → GOOD」这条 sy4_gate else 支");
+});
