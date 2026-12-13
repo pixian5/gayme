@@ -1,14 +1,17 @@
 # 交接文档（HANDOFF）
 
-> 更新时间：2026-12-14 00:40 CST
-> 仓库：`/workspace`（Trae Linux 沙箱；浅克隆 depth=1）
+> 更新时间：2026-12-14 00:45 CST
+> 仓库：`/home/user/gayme-v3470`（本机）；Trae 沙箱为 `/workspace`（浅克隆 depth=1）
 > 分支：`main`
-> 当前版本：`3.5.140`（文档与测试门禁回填；v3.5.139 已于 2026-12-13 22:51 CST 自动部署上线）
-> 构建指纹：`3.5.140-a808b081`
+> 当前版本：`3.5.141`（断链审计补三条结果边；线上仍是 `3.5.139`，3.5.140/3.5.141 未部署）
+> 构建指纹：`3.5.141-7def5ffa`
 
 ## 1. 当前状态
 
-- 最新一轮 v3.5.138（苏念 web 支补截止）：第 6 日选「先别交」时，省展截止是当天下午五点半；第 8 日天台 `sn3_open_0_web` 原只写「报名表还在桌上」，玩家不懂她为什么还在问「交原件」「系办几点下班」。补四个字（顿号 + 截止了），只改文本，不改 `next`、不新增节点；苏念 **7,995→7,999 字**，仍 90 节点，落点不变。新增 story-graph 第 27 条契约，锁 web 支正文与 `sn3_open_0_track` 的 else。验证：`npm test` **117/117**、`story-graph` 27/27、`audit --strict` 635/635 + 974 边 0 断链、`test:conditional` 2/2（44 支）、`test:play` 十画像 1/1。三线 99/7,656、91/7,986、90/7,999。指纹 `3.5.138-41f397f7`、engine br 34,311B。详见 `docs/20261213-2053-苏念web支补截止-v3.5.138-Doubao.md`。
+- 最新一轮 v3.5.141（断链审计补边）：先扫 `thresholds` / `interpretations` / `recipes`，数组分支目标都叫 `next`，通用递归已覆盖，无需单列；真正漏掉的是三条不叫 next 的直接节点值边——`d4_scent_recall.scentRecall.acknowledgedNext` / `skipNext`、`d4_timecapsule.timecapsule.deliverAt`。旧白名单只查 next/then/else + moodJump/scoreJump，拼错会被静默丢掉。默认键补上三个，审计输出同步；新增 story-graph 第 29 条契约，合成样本 `skipNext` / `deliverAt` 断链先红、真实扫描边数不得低于 **977**。验证：`npm test` **119/119**、`story-graph` 29/29、`audit --strict` 635/635 + **977 边** 0 断链。剧本未改，三线 99/7,656、91/7,986、90/7,999。指纹 `3.5.141-7def5ffa`、engine br 34,681B。**版本说明**：远端 Trae `90146c2` 先占用 3.5.140（文档/门禁回填），本地合并 `95f7d8c` 后把审计轮顺延为 3.5.141；3.5.140 保留为远端文档轮，不改剧情。详见 `docs/20261214-0036-断链审计补三条结果边-v3.5.141-Doubao.md`。
+- 上一轮 v3.5.140（远端 Trae 文档/门禁回填）：修正「未部署」与实际 v3.5.139 已于 2026-12-13 22:51 CST 自动上线的偏差；README/HANDOFF 测试计数 95→118、画像 5→10、节点 441→635 同步；`save-compat` 在无 Chromium 的环境显式跳过 4 条旧档用例（CI/盒子仍真实执行）；备用站 fallback 版本核对写进发版流程。不改剧情与判定；`npm test` 118 项（114 通过 + 4 跳过，本机无浏览器）、`audit --strict` 635/635 + 974 边 0 断链；指纹 `3.5.140-a808b081`；未单独部署。commit `90146c2`。
+- 上一轮 v3.5.139（真结局入口口径）：v3.3.22 changelog 的「真结局线仅 loopCount≥3 可达」是当时的路径；现在 `updateTrueEndAccess()` 与 `handleTitleAction("trueend")` 都只认 `hasAllGoodEndings()`（诗雨/夏织/苏念三线 GOOD），`true_choice` 隐藏项 `minLoop:0` 只认合成樱花信，真结局还会把 `loopCount` 清零。新增 story-graph 第 28 条契约，锁两段入口代码只认 `hasAllGoodEndings`、不得出现 `loopCount`；旧 changelog 原文保留为历史。验证：`npm test` 118/118、`story-graph` 28/28、`test:trueend` 2/2、`audit --strict` 635/635 + 974 边 0 断链；剧本未改。指纹 `3.5.139-3edb0b17`、engine br 34,526B。commit `51d7494`；2026-12-13 22:51 CST 自动部署上线。
+- 更早一轮 v3.5.138（苏念 web 支补截止）：第 6 日选「先别交」时，省展截止是当天下午五点半；第 8 日天台 `sn3_open_0_web` 原只写「报名表还在桌上」，玩家不懂她为什么还在问「交原件」「系办几点下班」。补四个字（顿号 + 截止了），只改文本，不改 `next`、不新增节点；苏念 **7,995→7,999 字**，仍 90 节点，落点不变。新增 story-graph 第 27 条契约，锁 web 支正文与 `sn3_open_0_track` 的 else。验证：`npm test` **117/117**、`story-graph` 27/27、`audit --strict` 635/635 + 974 边 0 断链、`test:conditional` 2/2（44 支）、`test:play` 十画像 1/1。三线 99/7,656、91/7,986、90/7,999。指纹 `3.5.138-41f397f7`、engine br 34,311B。详见 `docs/20261213-2053-苏念web支补截止-v3.5.138-Doubao.md`。
 - 上一轮 v3.5.137（苏念第 11 日物证）：`sn4_2`（第 11 日樱花祭早上、最终三选一之前）原句「不管前面怎么走，她今天都把它带来了」把 `sn_loose` 两支抹平——松手支第 8 日把画留在画架、之后一直画到天黑，画不可能凭空进筒；按住支封筒后没再打开，原句也没给这个物证。改为「松手那回她今早卷进去；按住那回，那天起就没再打开」，整句仍 89 字，不新增节点、不改 `next`/判定；松手支接 `sn_10_good` 抽画，按住支接 `sn4_hold_end` 开筒。新增 story-graph 第 26 条契约，锁两句物证与 `sn4_gate_a` 的 `sn_loose / hold` 分流。验证：`npm test` **116/116**、`story-graph` 26/26、`audit --strict` 635/635 + 974 边 0 断链、`test:conditional` 2/2（44 支）、`test:play` 十画像 1/1。苏念仍 **90 节点 / 7,995 字**（三线 99/7,656、91/7,986、90/7,995）。指纹 `3.5.137-e1e4f62b`、engine br 34,209B。详见 `docs/20261213-1956-苏念第11日松手按住物证-v3.5.137-Doubao.md`。
 - 上一轮 v3.5.136（苏念回响）：`sn_track` 第 2 章第 6 日就定下「交 / 不交省展」，却直到第 4 章 `sn4_open_0` 才读——选「先别交」的玩家，第 8 日天台仍听到同一段「复审要交作品原件」，像她从没做过这个选择。`sn3_open_0` 与 `sn3_open_0b` 之间加纯判定门 `sn3_open_0_track`：`expo` → `sn3_open_0_expo`「回执折成小方块，躺在她的铁盒里。」（16 字），`else` → `sn3_open_0_web`「报名表还在桌上。」（8 字），两支都 `next: sn3_open_0b`。同章把 `sn3_open_1b` 公告栏句 33 字压成「上了楼。」（4 字，−29），新增两句 24 字，净 −5；苏念 **87→90 节点 / 8,000→7,995 字**，全图 **632→635 节点、970→974 条边**。条件门 21→22，`story-graph` 新契约 + 硬断言、`conditional.e2e` 42→44 支同步。验证：`npm test` **115/115**、`story-graph` 25/25、`test:conditional` **2/2**（22 门 × 2 支 = 44 条真实 gotoNode）、`audit --strict` 635/635 + 974 边 0 断链、`test:play` 十画像 1/1（快通 41、0 报错、376s）。指纹 `3.5.136-c54b9370`、engine br 34,102B。详见 `docs/20261213-1751-苏念提交回响-v3.5.136-Doubao.md`。
 - 上一轮 v3.5.135（好感路径修正）：v3.5.134 只按「各选择节点的最大值」求和，漏了选择与结局路径互斥——诗雨 GOOD 不能选「我替你交」（+2→NORMAL），只能选「你自己签」，原 +1，导致 GOOD 最高 9/10。把「你自己签」补到 +2，两分支同分；不改 `next`/`set`/台词/判定。consistency 第 113 条按推荐路径的选项下标逐项求和断言三线各 10，并锁诗雨两个 C 选项同为 2。验证：`npm test` **114/114**、consistency **22/22**、`audit --strict` 632/632 + 970 边 0 断链、`test:xiazhi` 3/3、`test:play` 十画像 1/1（快通 36、0 报错、360s）。指纹 `3.5.135-7a84ed6a`、engine br 34,004B。详见 `docs/20261213-1442-修GOOD路径好感漏洞-v3.5.135-Doubao.md`。
@@ -148,6 +151,20 @@
 - **隐藏项**：`true_choice` 的额外项是 `minLoop: 0` + `requires_compose: "樱花信"`；引擎用 `(extra.minLoop ?? 1)` 判定，不能被 `||` 把 0 当成 1。
 - **清零**：`true_end` 结局会 `Saves.setFlag("loopCount", 0)`；若按旧描述要求 `loopCount≥3`，通关后再进真结局会永久锁死隐藏项。
 - **历史说明**：v3.3.22 changelog 的「仅 loopCount≥3 可达」是当时的路径，保留原文，不作为当前入口条件；`story-graph` 第 28 条契约锁两段入口不出现 `loopCount`。
+
+### 4.5 真结局入口与 `minLoop`
+
+- **当前入口**：标题按钮 `updateTrueEndAccess()` 与 `handleTitleAction("trueend")` 只校验 `hasAllGoodEndings()`（`shiyu_good` / `xiazhi_good` / `sunian_good` 三线 GOOD），不读 `loopCount`。
+- **隐藏项**：`true_choice` 的额外项是 `minLoop: 0` + `requires_compose: "樱花信"`；引擎用 `(extra.minLoop ?? 1)` 判定，不能被 `||` 把 0 当成 1。
+- **清零**：`true_end` 结局会 `Saves.setFlag("loopCount", 0)`；若按旧描述要求 `loopCount≥3`，通关后再进真结局会永久锁死隐藏项。
+- **历史说明**：v3.3.22 changelog 的「仅 loopCount≥3 可达」是当时的路径，保留原文，不作为当前入口条件；`story-graph` 第 28 条契约锁两段入口不出现 `loopCount`。
+
+### 4.6 剧情图断链审计口径
+
+- 可达性用 `edgesOf`：任意层级里，字符串值正好等于某个节点 id 就算一条边，所以 `next`、`then/else`、选项、信件、`moodJump`、`scoreJump`、`thresholds` / `interpretations` / `recipes` 里的 `next` 都能覆盖。
+- 断链审计 `danglingEdges` 需要键名白名单：`next` / `then` / `else` / `acknowledgedNext` / `skipNext` / `deliverAt`，外加整表映射 `moodJump` / `scoreJump`。数组结构不用单列，里面的 `next` 由通用递归查。
+- 不叫 next 的边最容易漏：`scentRecall.acknowledgedNext` / `skipNext`、`timecapsule.deliverAt`；新增类似结构时，先把它加进默认白名单，再补合成样本契约。
+- 当前基线：**635 节点 / 977 条边 / 0 断链 / 0 孤儿**；`KNOWN_ORPHANS` 为空，不要往里加新节点，断链先接线。
 
 ## 5. 环境依赖
 
