@@ -2,6 +2,7 @@
    目标：验证 9 个手动存档槽能整体上传、整体恢复、逐槽读回，并且只改其中一槽时
    其余 8 槽不被覆盖。使用真实 Node 账号服务 + 临时 SQLite + Chromium，不碰线上库。
    运行：npm run test:cloud:slots */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -219,7 +220,7 @@ async function overlaySlots(page, mode) {
 const stamp = Date.now().toString().slice(-8);
 const user = `nine${stamp}`.slice(0, 20);
 
-test("9 槽全量：写入、上传、跨设备恢复、逐槽读回、单槽更新", { timeout: 180000 }, async () => {
+test("9 槽全量：写入、上传、跨设备恢复、逐槽读回、单槽更新", { timeout: TEST_TIMEOUT.m3 }, async () => {
   const A = await newDevice();
   await startGame(A.page);
   await seedNineSlots(A.page);

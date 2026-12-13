@@ -7,6 +7,7 @@
    最后再用小存档恢复一次，确认超限拒绝没有把账号/数据库写坏。
    使用真实 Node 账号服务 + 临时 SQLite + Chromium，不碰线上库。
    运行：npm run test:cloud:large */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -261,7 +262,7 @@ async function restoreExport(page) {
 const stamp = Date.now().toString().slice(-8);
 const user = `lg${stamp}`.slice(0, 20);
 
-test("超大存档：6 MiB 边界、6 MiB+1 提示、9 MiB 请求体 413 后恢复", { timeout: 240000 }, async () => {
+test("超大存档：6 MiB 边界、6 MiB+1 提示、9 MiB 请求体 413 后恢复", { timeout: TEST_TIMEOUT.m4 }, async () => {
   const A = await newDevice();
   await startGame(A.page);
   await seedNineSlots(A.page);

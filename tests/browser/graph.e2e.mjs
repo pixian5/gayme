@@ -4,6 +4,7 @@
         BROWSER=firefox npm run test:graph
         VIEWPORT=390x844 npm run test:graph   （移动端视口走查，v3.4.14）
    不进 pre-push 默认集（耗时）；大版本/内容改动后必跑。PREPUSH_GRAPH=1 可并入。 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
@@ -82,7 +83,7 @@ const LAUNCH_OPTS = {
 
 test.after(() => { server.close(); server.closeAllConnections?.(); });   // 失败路径也要释放端口
 
-test(`全图运行时走查（${engineName}，441 节点）`, { timeout: 300_000 }, async () => {
+test(`全图运行时走查（${engineName}，441 节点）`, { timeout: TEST_TIMEOUT.m5 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   const vpEnv = process.env.VIEWPORT;   // 例：390x844（移动端）
   const ctxOpts = vpEnv ? { viewport: { width: +vpEnv.split("x")[0], height: +vpEnv.split("x")[1] } } : {};

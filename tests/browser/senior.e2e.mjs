@@ -22,6 +22,7 @@
    用法：npm run test:senior        （chromium）
         BROWSER=firefox npm run test:senior
    不进 pre-push 默认集；学姐线 / 选择器 / 结局屏改动后必跑。 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
@@ -119,7 +120,7 @@ async function openRouteCheck(page, { enter = false } = {}) {
   return page.evaluate(() => Array.from(document.querySelectorAll("#choices .choice-btn")).map((b) => b.textContent));
 }
 
-test(`学姐线入口：loopCount 与 true_unbroken 缺一不可，破环后不出现（${engineName}）`, { timeout: 90_000 }, async () => {
+test(`学姐线入口：loopCount 与 true_unbroken 缺一不可，破环后不出现（${engineName}）`, { timeout: TEST_TIMEOUT.m1_5 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const page = await ctx.newPage();
@@ -162,7 +163,7 @@ test(`学姐线入口：loopCount 与 true_unbroken 缺一不可，破环后不�
   }
 });
 
-test(`学姐线全链路：隐藏入口 → 三轮选择 → 自由信「看见」→ senior_shadow 结局（${engineName}）`, { timeout: 240_000 }, async () => {
+test(`学姐线全链路：隐藏入口 → 三轮选择 → 自由信「看见」→ senior_shadow 结局（${engineName}）`, { timeout: TEST_TIMEOUT.m4 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const page = await ctx.newPage();
@@ -252,7 +253,7 @@ test(`学姐线全链路：隐藏入口 → 三轮选择 → 自由信「看见�
 /* 最后一夜的第三项「什么都不做，陪你坐到天亮」→ senior_11c，跳过 senior_12 自由信。
    这条路径此前完全没被点过：若 senior_11c 的 next 被误写成 senior_12，玩家会凭空
    多出一封没写过的信；若把 senior_14 漏掉，CG 与结局就都不落地。 */
-test(`学姐线不写信支：senior_11c 跳过自由信，结局与 CG 照常（${engineName}）`, { timeout: 120_000 }, async () => {
+test(`学姐线不写信支：senior_11c 跳过自由信，结局与 CG 照常（${engineName}）`, { timeout: TEST_TIMEOUT.m2 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const page = await ctx.newPage();
@@ -315,7 +316,7 @@ const SIDE_BRANCHES = [
   { node: "senior_9b", snippet: "走下去本身，也算数", next: "senior_10", label: "画一条路" },
 ];
 
-test(`学姐线四个普通分支：senior_4b/4c/9a/9b 都能汇回主线（${engineName}）`, { timeout: 150_000 }, async () => {
+test(`学姐线四个普通分支：senior_4b/4c/9a/9b 都能汇回主线（${engineName}）`, { timeout: TEST_TIMEOUT.m2_5 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   try {
     for (const c of SIDE_BRANCHES) {
@@ -377,7 +378,7 @@ const LETTER_CASES = [
   { label: "默认", input: "海边的风很凉。", branch: "senior_13_default", matched: "", memory: "学姐·回信" },
 ];
 
-test(`学姐线自由信：十种写法各落对分支（三条 + 走廊 + 双重否定 + 远处否定 + 并非 + 双否挽留 + 挽留 + 默认）（${engineName}）`, { timeout: 240_000 }, async () => {
+test(`学姐线自由信：十种写法各落对分支（三条 + 走廊 + 双重否定 + 远处否定 + 并非 + 双否挽留 + 挽留 + 默认）（${engineName}）`, { timeout: TEST_TIMEOUT.m4 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   try {
     for (const [idx, c] of LETTER_CASES.entries()) {

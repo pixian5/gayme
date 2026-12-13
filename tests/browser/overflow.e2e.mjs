@@ -8,6 +8,7 @@
    用法：npm run test:overflow（需 npx playwright install chromium-headless-shell）
    说明：只查「横向溢出」，纵向滚动属正常；等待 1600ms 是因为玩法浮层在打字机
         结束后才挂载（后日谈三处实测需要 ~1.4s）。 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -64,7 +65,7 @@ test.after(async () => {
   server.closeAllConnections?.();
 });
 
-test(`移动端全部玩法节点无横向溢出（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: 600_000 }, async () => {
+test(`移动端全部玩法节点无横向溢出（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
   browser = await chromium.launch(chromiumLaunchOptions());
   const context = await browser.newContext({
     viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,

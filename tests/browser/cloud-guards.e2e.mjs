@@ -4,6 +4,7 @@
    这里每条路径都是一个带断言的用例——修复后的行为必须保持。
    使用真实 Node 账号服务 + 临时 SQLite，不污染正式库。
    运行：npm run test:cloud */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -181,7 +182,7 @@ const localInfo = (page) => page.evaluate(() => {
 
 /* ================= 用例 ================= */
 
-test("新设备只勾「自动同步」：云端存档不被清空，并提示先从云端恢复", { timeout: 90000 }, async () => {
+test("新设备只勾「自动同步」：云端存档不被清空，并提示先从云端恢复", { timeout: TEST_TIMEOUT.m1_5 }, async () => {
   const user = nextUser("a");
   const A = await newDevice();
   const nodeA = await startGame(A.page, 10);
@@ -216,7 +217,7 @@ test("新设备只勾「自动同步」：云端存档不被清空，并提示�
   await A.ctx.close(); await B.ctx.close();
 });
 
-test("共用设备换账号：不会自动把上一个人的存档传进新账号，由玩家决定", { timeout: 120000 }, async () => {
+test("共用设备换账号：不会自动把上一个人的存档传进新账号，由玩家决定", { timeout: TEST_TIMEOUT.m2 }, async () => {
   const userA = nextUser("oa");
   const userB = nextUser("ob");
   const Bdev = await newDevice();                    // B：已有账号，云端没有存档
@@ -264,7 +265,7 @@ test("共用设备换账号：不会自动把上一个人的存档传进新账�
   await S.ctx.close();
 });
 
-test("清空本地后重新开局：不会覆盖云端存档，自动同步暂停并说明原因", { timeout: 90000 }, async () => {
+test("清空本地后重新开局：不会覆盖云端存档，自动同步暂停并说明原因", { timeout: TEST_TIMEOUT.m1_5 }, async () => {
   const D = await newDevice();
   await startGame(D.page, 10);
   await register(D.page, nextUser("c"));
@@ -294,7 +295,7 @@ test("清空本地后重新开局：不会覆盖云端存档，自动同步暂�
   await D.ctx.close();
 });
 
-test("退出登录可以一并清除本机存档（公用电脑）", { timeout: 60000 }, async () => {
+test("退出登录可以一并清除本机存档（公用电脑）", { timeout: TEST_TIMEOUT.m1 }, async () => {
   const P = await newDevice();
   await startGame(P.page, 8);
   const user = nextUser("l");
@@ -316,7 +317,7 @@ test("退出登录可以一并清除本机存档（公用电脑）", { timeout: 
   await P.ctx.close();
 });
 
-test("历史版本：被替换的云端存档可以恢复到本机，云端不受影响", { timeout: 90000 }, async () => {
+test("历史版本：被替换的云端存档可以恢复到本机，云端不受影响", { timeout: TEST_TIMEOUT.m1_5 }, async () => {
   const E = await newDevice();
   const nodeV1 = await startGame(E.page, 10);
   await register(E.page, nextUser("h"));
@@ -351,7 +352,7 @@ test("历史版本：被替换的云端存档可以恢复到本机，云端不�
   await E.ctx.close();
 });
 
-test("自动同步：没有变化不上传；撞到限流时界面必须提示（修订前：静默失效）", { timeout: 120000 }, async () => {
+test("自动同步：没有变化不上传；撞到限流时界面必须提示（修订前：静默失效）", { timeout: TEST_TIMEOUT.m2 }, async () => {
   const C = await newDevice();
   await startGame(C.page, 10);
   await register(C.page, nextUser("r"));
@@ -398,7 +399,7 @@ test("自动同步：没有变化不上传；撞到限流时界面必须提示�
   await C.ctx.close();
 });
 
-test("自动同步：两次上传之间至少间隔 60 秒（默认节奏）", { timeout: 60000 }, async () => {
+test("自动同步：两次上传之间至少间隔 60 秒（默认节奏）", { timeout: TEST_TIMEOUT.m1 }, async () => {
   const F = await newDevice();
   await startGame(F.page, 10);
   await register(F.page, nextUser("p"));

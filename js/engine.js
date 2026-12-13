@@ -8,6 +8,11 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.144：浏览器用例上限收口。41 处 test() 的 timeout 原本直接写 60s/90s/120s/150s/180s/
+            240s/300s/600s/900s，改一次全局上限要逐个找；抽 tests/browser/test-timeouts.mjs，
+            按分钟命名九档，26 个 e2e 统一引用。只改用例上限，页面内 waitForFunction 的毫秒
+            等待不动；新增 consistency 契约，禁止 test() 再写死数字（测试 121→122）。不涉
+            剧情、判定、节点数。
    v3.5.143：浏览器测试路径收口。26 个 e2e 各自硬编码 chromium-1169 / 只读 CHROME_PATH，Playwright
             revision 一换就整批报 “Executable not found”；抽 tests/browser/browser-paths.mjs，按
             PLAYWRIGHT_BROWSERS_PATH 下 chromium-<数字> 从新到旧找真实 chrome，坏路径不采、找不到
@@ -964,10 +969,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.143";
+  const GAME_VERSION = "3.5.144";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.144", note: "浏览器用例上限收口：41 处 test() timeout 抽到 tests/browser/test-timeouts.mjs 九档常量（m1 到 m15），26 个 e2e 统一引用；页面内等待不动；新增 consistency 契约禁止再写死用例上限，测试 121→122；剧情/判定/节点数不变" },
     { ver: "3.5.143", note: "浏览器测试路径收口：26 个 e2e 共用 tests/browser/browser-paths.mjs，扫描 PLAYWRIGHT_BROWSERS_PATH 下 chromium-<数字> 按版本降序取真实 chrome，坏路径不采、缺失不伪造；PWA 安装性改持久化 user-data 目录（匿名上下文会稳定报 in-incognito）；新增路径契约，测试 120→121；剧情/判定/节点数不变" },
     { ver: "3.5.142", note: "试玩补诗雨 BAD 画像：走诗雨线、最终三选一取「也许她真的该消失一次」，整局真实点击 sy_10_bad → sy4_bad_gate → sy_11_bad → shiyu_bad（372 步 / 54.0s / 0 报错）；consistency 新契约锁画像清单、选消失标记、两个必经节点与结局落点；剧情/判定/节点数不变，测试 119→120" },
     { ver: "3.5.141", note: "断链审计补 scentRecall.acknowledgedNext/skipNext 与 timecapsule.deliverAt 三条非 next 命名结果边，扫描 974→977；thresholds/interpretations/recipes 的 next 由通用递归覆盖；故事图新增第 29 条契约，真实扫描边数不得低于 977；原 v3.5.140 编号被远端文档轮占用，本轮顺延" },

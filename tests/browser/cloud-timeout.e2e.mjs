@@ -8,6 +8,7 @@
    4) 若待核对期间本机换了另一份内容，刷新后旧状态必须作废并进入冲突选择，不能静默覆盖。
    使用真实 Node 账号服务 + 临时 SQLite + Chromium，不碰线上库。
    运行：npm run test:cloud:timeout（可加 GAYME_QA_OUT=qa-results/cloud-timeout-20261207 存截图） */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -176,7 +177,7 @@ async function shot(page, name) {
   await page.screenshot({ path: join(OUT, name), animations: "disabled" });
 }
 
-test("上传超时：响应丢失可核对，未达服务端可重试", { timeout: 120000 }, async () => {
+test("上传超时：响应丢失可核对，未达服务端可重试", { timeout: TEST_TIMEOUT.m2 }, async () => {
   const A = await newDevice();
   const user = `to${Date.now().toString().slice(-8)}`;
   const baseline = await startGame(A.page, 8);

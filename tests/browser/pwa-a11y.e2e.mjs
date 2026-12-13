@@ -7,6 +7,7 @@
    运行：PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright \
          node tests/browser/pwa-a11y.e2e.mjs
 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -154,7 +155,7 @@ async function activeInfo(page) {
   });
 }
 
-test("ROUTE TABS：17 条玩法路由 Tab 入口与焦点顺序", { timeout: 300_000 }, async () => {
+test("ROUTE TABS：17 条玩法路由 Tab 入口与焦点顺序", { timeout: TEST_TIMEOUT.m5 }, async () => {
   const { context, page } = await openFresh();
   let passed = 0;
   try {

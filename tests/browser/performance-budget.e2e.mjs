@@ -7,6 +7,7 @@
    运行：PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright \
          node tests/browser/performance-budget.e2e.mjs
 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -70,7 +71,7 @@ test.after(async () => {
   await site?.close();
 });
 
-test("PERF 4G：首屏可交互 ≤5s，JS heap 峰值 ≤120MB", { timeout: 120_000 }, async () => {
+test("PERF 4G：首屏可交互 ≤5s，JS heap 峰值 ≤120MB", { timeout: TEST_TIMEOUT.m2 }, async () => {
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     serviceWorkers: "block", // 首次访问：不拿 SW 缓存作弊

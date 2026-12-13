@@ -5,6 +5,7 @@
    3. 点击“开始新游戏”后，正式脚本复用同一份缓存，不产生第二次网络下载。
    用法：node tests/browser/title-prefetch.e2e.mjs
 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
@@ -94,7 +95,7 @@ test.after(async () => {
   await new Promise((r) => server.close(r));
 });
 
-test(`首帧预取 post/engine，点击复用缓存（${engineName}）`, { timeout: 60_000 }, async () => {
+test(`首帧预取 post/engine，点击复用缓存（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
   browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -172,7 +173,7 @@ test(`首帧预取 post/engine，点击复用缓存（${engineName}）`, { timeo
   browser = null;
 });
 
-test(`预取在途时立即点击也不重复下载（${engineName}）`, { timeout: 60_000 }, async () => {
+test(`预取在途时立即点击也不重复下载（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
   browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -212,7 +213,7 @@ test(`预取在途时立即点击也不重复下载（${engineName}）`, { timeo
 });
 
 
-test(`首帧预取在 titleReady 之前启动（${engineName}）`, { timeout: 60_000 }, async () => {
+test(`首帧预取在 titleReady 之前启动（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
   browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -259,7 +260,7 @@ test(`首帧预取在 titleReady 之前启动（${engineName}）`, { timeout: 60
 });
 
 
-test(`titleReady 后预取剧情包字节，点击复用缓存（${engineName}）`, { timeout: 60_000 }, async () => {
+test(`titleReady 后预取剧情包字节，点击复用缓存（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
   browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -328,7 +329,7 @@ test(`titleReady 后预取剧情包字节，点击复用缓存（${engineName}�
   browser = null;
 });
 
-test(`?storyprefetch=off 不预取剧情包，点击仍能加载（${engineName}）`, { timeout: 60_000 }, async () => {
+test(`?storyprefetch=off 不预取剧情包，点击仍能加载（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
   browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },

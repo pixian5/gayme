@@ -11,6 +11,7 @@
    用法：npm run test:trueend        （chromium）
         BROWSER=firefox npm run test:trueend
    不进 pre-push 默认集；真结局/合成/选择器改动后必跑。 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
@@ -53,7 +54,7 @@ const LAUNCH_OPTS = {
 
 test.after(() => { server.close(); server.closeAllConnections?.(); });
 
-test(`真结局隐藏选项：现场合成樱花信后立即出现（${engineName}）`, { timeout: 120_000 }, async () => {
+test(`真结局隐藏选项：现场合成樱花信后立即出现（${engineName}）`, { timeout: TEST_TIMEOUT.m2 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const page = await ctx.newPage();
@@ -190,7 +191,7 @@ async function bootTrueRoute(page) {
   await page.waitForTimeout(200);
 }
 
-test(`真结局全程：自由回信四条分支都能抵达 true_end（${engineName}）`, { timeout: 180_000 }, async () => {
+test(`真结局全程：自由回信四条分支都能抵达 true_end（${engineName}）`, { timeout: TEST_TIMEOUT.m3 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   try {
     for (const [idx, c] of BRANCHES.entries()) {

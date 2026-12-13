@@ -2,6 +2,7 @@
    覆盖：自动进度防刷新 / 手动存读档往返 / 多槽位独立性 / 数值随档恢复 /
         导出导入 roundtrip / 损坏存档防御 / 跨标签写冲突 / 快存快捷键。
    运行：npm run test:persistence（串行，单浏览器共享服务） */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
@@ -96,7 +97,7 @@ async function ensureFullSaves(page) {
   await page.waitForTimeout(200);
 }
 
-test("持久化完整性（串行）", { timeout: 120_000 }, async () => {
+test("持久化完整性（串行）", { timeout: TEST_TIMEOUT.m2 }, async () => {
   const R = [];
   const ok = (name, pass, detail) => R.push({ name, pass, detail });
 

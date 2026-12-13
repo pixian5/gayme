@@ -496,3 +496,23 @@ test("三线推荐路径的最终好感必须为 10（v3.5.135 契约）", () =>
   assert.equal(c[0].add?.affection?.shiyu, 2, "诗雨「我替你交」应为 2");
   assert.equal(c[1].add?.affection?.shiyu, 2, "诗雨「你自己签」应为 2（GOOD 路径要能拿满）");
 });
+
+test("浏览器用例上限统一走 test-timeouts.mjs（v3.5.144 契约）", () => {
+  // 来历：41 处 test() 的 timeout 直接写 60s/90s/120s/150s/180s/240s/300s/600s/900s，
+  // 要调一次全局上限就得逐个找；而且容易把「用例上限」和「单个 waitForFunction 等待」
+  // 混在一起。此契约只锁 test() 的第二参数，页面内等待仍可写自己的毫秒值。
+  const files = fs.readdirSync(new URL("./browser", import.meta.url))
+    .filter((name) => name.endsWith(".e2e.mjs"));
+  assert.ok(files.length >= 26, "浏览器 e2e 清单异常，至少应有 26 个");
+  for (const name of files) {
+    const src = fs.readFileSync(new URL(`./browser/${name}`, import.meta.url), "utf8");
+    assert.doesNotMatch(src, /^test\(.*\{ timeout: [0-9_]+ \}/m,
+      `${name} 还有写死的用例上限，请改用 TEST_TIMEOUT.*`);
+  }
+  const helper = fs.readFileSync(new URL("./browser/test-timeouts.mjs", import.meta.url), "utf8");
+  for (const key of ["m1: 60_000", "m1_5: 90_000", "m2: 120_000", "m2_5: 150_000",
+    "m3: 180_000", "m4: 240_000", "m5: 300_000", "m10: 600_000", "m15: 900_000"]) {
+    assert.match(helper, new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")),
+      `test-timeouts.mjs 缺常量 ${key}`);
+  }
+});

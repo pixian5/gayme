@@ -5,6 +5,7 @@
      BROWSER=firefox npm run test:e2e # firefox
    覆盖：页面加载 / 推进链 / 八个玩法模块抽样挂载 / 快存-刷新-读档 / 真结局破环链 /
         学姐线入口与结局 / 控制台零错误。 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
@@ -98,7 +99,7 @@ test.before(async () => {
   }
 });
 
-test(`引擎运行时回归（${engineName}）`, { timeout: 120_000 }, async () => {
+test(`引擎运行时回归（${engineName}）`, { timeout: TEST_TIMEOUT.m2 }, async () => {
   browser = await engine.launch(LAUNCH_OPTS);
   const page = await browser.newPage();
   // v3.4.98：本用例会在 newGame 后立刻 gotoNode，标记后新档同步启动。

@@ -4,6 +4,7 @@
    （共享机器/软件渲染抖动大，避免把性能噪声变成红灯）。
    运行：CHROME_PATH=/usr/bin/chromium node tests/browser/perf.e2e.mjs
         PERF_ASSERT=1 ... 额外断言帧耗时改善 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -72,7 +73,7 @@ const filters = (page) => page.evaluate(() => ({
   dialog: getComputedStyle(document.querySelector("#dialog-box")).backdropFilter,
 }));
 
-test("no-blur 摘掉关键容器模糊，并记录帧耗时 A/B", { timeout: 120_000 }, async () => {
+test("no-blur 摘掉关键容器模糊，并记录帧耗时 A/B", { timeout: TEST_TIMEOUT.m2 }, async () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await ctx.newPage();
   // v3.4.76：性能 A/B 需要“默认有模糊”，把测试机伪装成高配，避免低配自动降级干扰
@@ -111,7 +112,7 @@ test("no-blur 摘掉关键容器模糊，并记录帧耗时 A/B", { timeout: 120
   await ctx.close();
 });
 
-test("4× CPU 帧时间采样回归：样本、阈值与判定一致", { timeout: 120_000 }, async () => {
+test("4× CPU 帧时间采样回归：样本、阈值与判定一致", { timeout: TEST_TIMEOUT.m2 }, async () => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
   await page.addInitScript(() => {

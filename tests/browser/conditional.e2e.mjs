@@ -13,6 +13,7 @@
    用法：npm run test:conditional            （chromium，约 10 秒）
         BROWSER=firefox npm run test:conditional
    不进 npm test 默认集（需要浏览器）；条件门/引擎 gotoNode 改动后必跑。 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
@@ -54,7 +55,7 @@ const LAUNCH_OPTS = {
 
 test.after(() => { server.close(); server.closeAllConnections?.(); });
 
-test(`条件门 44 条分支都能真实前进（${engineName}）`, { timeout: 120000 }, async () => {
+test(`条件门 44 条分支都能真实前进（${engineName}）`, { timeout: TEST_TIMEOUT.m2 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const page = await ctx.newPage();
@@ -127,7 +128,7 @@ test(`条件门 44 条分支都能真实前进（${engineName}）`, { timeout: 1
   }
 });
 
-test(`缺少 else 的条件门要告警而不是静默停住（${engineName}）`, { timeout: 60000 }, async () => {
+test(`缺少 else 的条件门要告警而不是静默停住（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const page = await ctx.newPage();

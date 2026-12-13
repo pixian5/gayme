@@ -16,6 +16,7 @@
    用法：npm run test:xiazhi            （chromium）
         BROWSER=firefox npm run test:xiazhi
    不进 pre-push 默认集；夏织线节点、结局表、结局屏改动后必跑。 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
@@ -140,7 +141,7 @@ async function run(fn) {
   }
 }
 
-test(`夏织线 GOOD：最终三选一 → 终点线 → 终 点 线（${engineName}）`, { timeout: 120000 }, async () => {
+test(`夏织线 GOOD：最终三选一 → 终点线 → 终 点 线（${engineName}）`, { timeout: TEST_TIMEOUT.m2 }, async () => {
   await run(async (page) => {
     const options = await openFinalChoice(page);
     assert.equal(options.length, 3, "最终三选一必须正好三个选项");
@@ -155,7 +156,7 @@ test(`夏织线 GOOD：最终三选一 → 终点线 → 终 点 线（${engineN
   });
 });
 
-test(`夏织线 NORMAL：先让老陈点头 → 第三名（${engineName}）`, { timeout: 120000 }, async () => {
+test(`夏织线 NORMAL：先让老陈点头 → 第三名（${engineName}）`, { timeout: TEST_TIMEOUT.m2 }, async () => {
   await run(async (page) => {
     await openFinalChoice(page);
     await page.locator("#choices .choice-btn", { hasText: "但先让老陈点头" }).click();
@@ -165,7 +166,7 @@ test(`夏织线 NORMAL：先让老陈点头 → 第三名（${engineName}）`, {
   });
 });
 
-test(`夏织线 BAD：两访接回 → 第 31 日 → 一 个 人（${engineName}）`, { timeout: 120000 }, async () => {
+test(`夏织线 BAD：两访接回 → 第 31 日 → 一 个 人（${engineName}）`, { timeout: TEST_TIMEOUT.m2 }, async () => {
   await run(async (page) => {
     await openFinalChoice(page);
     await page.locator("#choices .choice-btn", { hasText: "你自己就够了" }).click();

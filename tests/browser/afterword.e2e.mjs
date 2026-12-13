@@ -13,6 +13,7 @@
    用法：npm run test:afterword        （chromium）
         BROWSER=firefox npm run test:afterword
    不进 pre-push 默认集；后日谈 / GameKit / 自由信改动后必跑。 */
+import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
@@ -99,7 +100,7 @@ async function assignPair(page, kind, leftText, rightText) {
   await page.locator(`.${kind}-reply`, { hasText: rightText }).first().click();
 }
 
-test(`后日谈全链路：入口门槛 → 5 个玩法 → 2 封自由信 → afterword 结局（${engineName}）`, { timeout: 240_000 }, async () => {
+test(`后日谈全链路：入口门槛 → 5 个玩法 → 2 封自由信 → afterword 结局（${engineName}）`, { timeout: TEST_TIMEOUT.m4 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const page = await ctx.newPage();
@@ -312,7 +313,7 @@ const LETTER_CASES = [
   { node: "afterword_mailbox_reply", label: "默认", input: "海边的风很凉。", branch: "afterword_mailbox_default", matched: "" },
 ];
 
-test(`后日谈两封自由信：三条分支 + 默认支都可达（${engineName}）`, { timeout: 180_000 }, async () => {
+test(`后日谈两封自由信：三条分支 + 默认支都可达（${engineName}）`, { timeout: TEST_TIMEOUT.m3 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   try {
     for (const [idx, c] of LETTER_CASES.entries()) {
