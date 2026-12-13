@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import vm from "node:vm";
 import test from "node:test";
 
 /* v2.8.0 新增：版本号与脚本加载的一致性契约，避免发布时漏改版本或漏引脚本 */
@@ -7,6 +8,13 @@ import test from "node:test";
 const html = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
 const packageJson = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 const version = fs.readFileSync(new URL("../VERSION", import.meta.url), "utf8").trim();
+const scriptCtx = { console, window: {} };
+vm.createContext(scriptCtx);
+vm.runInContext(
+  fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8") + "\nthis.__SCRIPT = SCRIPT;",
+  scriptCtx,
+);
+const SCRIPT = scriptCtx.__SCRIPT;
 
 test("版本号在 VERSION / index.html / package.json 三处一致", () => {
   assert.match(version, /^\d+\.\d+\.\d+$/, "VERSION 必须是 x.y.z 格式");
@@ -424,4 +432,28 @@ test("每个 set 键必须至少被读取一次（v3.5.133 契约）", () => {
     if (count <= n) dead.push(`${key}（写 ${n} 次、总出现 ${count} 次）`);
   }
   assert.deepEqual(dead, [], `set 写入后从未被读取的死键：${dead.join("、")}`);
+});
+
+
+test("三线关键选择的好感上限必须正好 10（v3.5.134 契约）", () => {
+  // 来历：v3.5.132 结局屏显示「心动 N / 10」，但 v3.5.133 前的实际最优路线
+  // 只有诗雨 7、夏织 3、苏念 2——GOOD 结局写着 3 / 10，等于告诉玩家「你没走对」。
+  // 契约：每条线关键选择的最大好感之和正好 10；只调关键选择，不动结局判定。
+  const ROUTE_CHOICES = {
+    shiyu: ["sy_choice_a", "sy2_choice_b", "sy3_choice_c", "sy_choice_1"],
+    xiazhi: ["xz_choice_a", "xz2_choice_b", "xz3_choice_c", "xz_choice_1"],
+    sunian: ["sn_choice_a", "sn2_choice_b", "sn3_choice_c"],
+  };
+  for (const [heroine, nodes] of Object.entries(ROUTE_CHOICES)) {
+    let sum = 0;
+    for (const id of nodes) {
+      const opts = SCRIPT[id]?.choice?.options || [];
+      assert.ok(opts.length >= 2, `${id} 应是多选项选择`);
+      sum += Math.max(...opts.map((o) => o.add?.affection?.[heroine] || 0));
+    }
+    assert.equal(sum, 10, `${heroine} 线关键选择的好感上限应为 10，实际 ${sum}`);
+  }
+  const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  assert.match(engine, /const val = Math\.min\(AFFECTION_MAX, Math\.max\(0,/, "结局屏必须截断好感溢出");
+  assert.match(engine, /const shown = Math\.min\(AFFECTION_MAX, Math\.max\(0, h\.val\)\)/, "心跳条也必须截断溢出");
 });

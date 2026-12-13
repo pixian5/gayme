@@ -4235,8 +4235,8 @@ const SCRIPT = {
     choice: {
       prompt: "稿纸就摊在我们之间。",
       options: [
-        { text: "伸手，翻到第一页。",   next: "sy_a_read_1", set: { sy_read: "read" } },
-        { text: "把手收回来，等她递。", next: "sy_a_wait_1", set: { sy_read: "wait" } }
+        { text: "伸手，翻到第一页。",   next: "sy_a_read_1", set: { sy_read: "read" }, add: { affection: { shiyu: 3 } } },
+        { text: "把手收回来，等她递。", next: "sy_a_wait_1", set: { sy_read: "wait" }, add: { affection: { shiyu: 1 } } }
       ]
     }
   },
@@ -4561,8 +4561,8 @@ const SCRIPT = {
     choice: {
       prompt: "她的脚踝已经肿起来了。今天这组，还练吗？",
       options: [
-        { text: "先停下，去医务室。",   next: "xz_a_treat", set: { xz_care: "treat" } },
-        { text: "练完这组再说。",       next: "xz_a_train", set: { xz_care: "train" } }
+        { text: "先停下，去医务室。",   next: "xz_a_treat", set: { xz_care: "treat" }, add: { affection: { xiazhi: 3 } } },
+        { text: "练完这组再说。",       next: "xz_a_train", set: { xz_care: "train" }, add: { affection: { xiazhi: 1 } } }
       ]
     }
   },
@@ -4627,8 +4627,8 @@ const SCRIPT = {
     choice: {
       prompt: "报名表，怎么办？",
       options: [
-        { text: "我替你把名字报上去，先把名额占住。", next: "xz2_b_me_1", set: { xz_signup: "me" } },
-        { text: "表给你，你自己签。",                 next: "xz2_b_her_1", set: { xz_signup: "her" } }
+        { text: "我替你把名字报上去，先把名额占住。", next: "xz2_b_me_1", set: { xz_signup: "me" }, add: { affection: { xiazhi: 1 } } },
+        { text: "表给你，你自己签。",                 next: "xz2_b_her_1", set: { xz_signup: "her" }, add: { affection: { xiazhi: 2 } } }
       ]
     }
   },
@@ -4670,8 +4670,8 @@ const SCRIPT = {
     choice: {
       prompt: "名单怎么报？",
       options: [
-        { text: "让她上，她能跑。",       next: "xz3_c_run",   set: { xz_race: "run" } },
-        { text: "先报替补，等复查。",     next: "xz3_c_bench", set: { xz_race: "bench" } }
+        { text: "让她上，她能跑。",       next: "xz3_c_run",   set: { xz_race: "run" }, add: { affection: { xiazhi: 1 } } },
+        { text: "先报替补，等复查。",     next: "xz3_c_bench", set: { xz_race: "bench" }, add: { affection: { xiazhi: 2 } } }
       ]
     }
   },
@@ -4797,8 +4797,8 @@ const SCRIPT = {
     choice: {
       prompt: "四十七个纸团摊在我脚边。",
       options: [
-        { text: "蹲下去，展开一个。", next: "sn_a_read_1",  set: { sn_drafts: "read" } },
-        { text: "绕过去，只看画。",   next: "sn_a_leave_1", set: { sn_drafts: "leave" } }
+        { text: "蹲下去，展开一个。", next: "sn_a_read_1",  set: { sn_drafts: "read" }, add: { affection: { sunian: 3 } } },
+        { text: "绕过去，只看画。",   next: "sn_a_leave_1", set: { sn_drafts: "leave" }, add: { affection: { sunian: 1 } } }
       ]
     } },
   sn_a_read_1: { day: 5, time: "afternoon", bg: "art_room", speaker: "",
@@ -4901,8 +4901,8 @@ const SCRIPT = {
     choice: {
       prompt: "离五点半还有一个小时。",
       options: [
-        { text: "陪她去行政楼盖章，把材料交上去。", next: "sn2_b_expo_1", set: { sn_track: "expo" } },
-        { text: "先别交。把她的草稿开个网展。",     next: "sn2_b_web_1",  set: { sn_track: "web" } }
+        { text: "陪她去行政楼盖章，把材料交上去。", next: "sn2_b_expo_1", set: { sn_track: "expo" }, add: { affection: { sunian: 3 } } },
+        { text: "先别交。把她的草稿开个网展。",     next: "sn2_b_web_1",  set: { sn_track: "web" }, add: { affection: { sunian: 1 } } }
       ]
     } },
   sn2_b_expo_1: { day: 6, time: "afternoon", bg: "hallway", char: "sunian", speaker: "",
@@ -4956,7 +4956,7 @@ const SCRIPT = {
     choice: {
       prompt: "画布摊在桌上，六颗钉子排成一行，框还立在墙角。",
       options: [
-        { text: "松手。让她出来。",             next: "sn3_c_loose_1", set: { sn_loose: "loose" }, add: { affection: { sunian: 2 } } },
+        { text: "松手。让她出来。",             next: "sn3_c_loose_1", set: { sn_loose: "loose" }, add: { affection: { sunian: 4 } } },
         { text: "先按住。等省展结果下来再说。", next: "sn3_c_hold_1",  set: { sn_loose: "hold" } }
       ]
     } },

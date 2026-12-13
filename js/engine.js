@@ -8,6 +8,12 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.134：把好感经济补满 10 分。三线关键选择原先最多只给诗雨 7 / 夏织 3 / 苏念 2，
+            结局屏出现「♥ 夏织 · 心动 3 / 10」，等于 GOOD 结局还在说「你没走对」。
+            按「每一步都在意她」重排：诗雨 A read +3 / B write 2 / C me 2 / GOOD 3；
+            夏织 A treat +3 / B 自己签 +2 / C 替补 +2 / GOOD 3；苏念 A read +3 / B 交件 +3 / C 松手 +4。
+            每条线关键选择的最大值正好 10，不动结局判定；结局屏与心跳条同时截断溢出值。
+            consistency 第 112 条锁三线关键选择上限 = 10 与两处 Math.min。
    v3.5.133：清掉 9 笔只写不读的死 flag。flag_shiyu_secret / flag_shiyu_grandma / flag_xiazhi_family /
             flag_sunian_block / flag_sunian_brother / flag_parents_reopened / flag_xiazhi_injury（两处写） /
             flag_loop_note / flag_loop_signature，全库既没有 if.flag，也没有 engine/panels 读取。
@@ -916,10 +922,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.133";
+  const GAME_VERSION = "3.5.134";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.134", note: "好感经济补满 10 分：三线关键选择原先最优只有诗雨 7 / 夏织 3 / 苏念 2，重排后各线正好 10；结局屏与心跳条截断溢出；consistency 第 112 条锁关键选择上限与两处 Math.min" },
     { ver: "3.5.133", note: "清掉 9 笔只写不读的死 flag（8 个 set 块）：诗雨秘密/外婆、夏织家庭/旧伤、苏念卡稿/亡兄、父母复婚、循环字条/落款；consistency 第 111 条要求每个 set 键至少被读取一次" },
     { ver: "3.5.132", note: "结局屏加心动小结：三线普通结局显示对应女主的 affection（♥ 夏织 · 心动 N / 10），真结局/后日谈/学姐线不显示；xiazhi e2e 三个结局都断言这条" },
     { ver: "3.5.131", note: "断链审计扩到 moodJump/scoreJump 直接映射（970 条边，0 断链）；测试合成样本覆盖 next/then/else/选项/moodJump/scoreJump 四类断链" },
@@ -1455,9 +1462,10 @@
       { id: "sunian", name: "苏念", color: "#c8a8e0", val: aff.sunian || 0 },
     ];
     el.heartBar.innerHTML = heroines.map(h => {
-      const pct = Math.min(100, (h.val / AFFECTION_MAX) * 100);
-      const hearts = Math.min(5, Math.floor(h.val / 2));
-      return `<div class="heart-row" title="${h.name}: ${h.val}">
+      const shown = Math.min(AFFECTION_MAX, Math.max(0, h.val));
+      const pct = Math.min(100, (shown / AFFECTION_MAX) * 100);
+      const hearts = Math.min(5, Math.floor(shown / 2));
+      return `<div class="heart-row" title="${h.name}: ${shown}">
         <span class="heart-name" style="color:${h.color}">${h.name}</span>
         <div class="heart-track"><div class="heart-fill" style="width:${pct}%;background:${h.color}"></div></div>
         <span class="heart-hearts">${"❤".repeat(hearts)}${"♡".repeat(5 - hearts)}</span>
@@ -2198,7 +2206,8 @@
       { key: "sunian", name: "苏念", color: "#c8a8e0" },
     ].find((h) => ending.id.startsWith(h.key));
     if (heroine) {
-      const val = state.variables.affection?.[heroine.key] ?? 0;
+      // v3.5.134：好感经济补满 10 分后，旧存档或后续加点的溢出值在这里截断，避免出现「12 / 10」。
+      const val = Math.min(AFFECTION_MAX, Math.max(0, state.variables.affection?.[heroine.key] ?? 0));
       affLine.textContent = `♥ ${heroine.name} · 心动 ${val} / ${AFFECTION_MAX}`;
       affLine.style.color = heroine.color;
       affLine.hidden = false;
