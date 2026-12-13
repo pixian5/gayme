@@ -42,7 +42,7 @@
   **只在此部署与测试**）
 - 历史静态镜像（已停更，仅技术存档）：
   https://xbzsb-sakura-letters.static.hf.space/index.html
-- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页；`fallback/` 已是 v3.5.43 完整游戏镜像，不再只是冷却兜底页）
+- 旧 Pages 链接已 301 重定向到当前测试站（gh-pages 分支保留跳转页；`fallback/` 已于 2026-12-14 同步到 v3.5.141 完整游戏镜像，与主站同版本，不再只是冷却兜底页）
 
 ## 运行方式
 
@@ -91,7 +91,7 @@ bash server/ctl.sh stop
 ## 测试
 
 ```bash
-npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（118 项；无 Chromium 时 4 条旧档用例显式跳过）
+npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（120 项；无 Chromium 时 4 条旧档用例显式跳过）
 npm run test:syntax         # 全部 JS 语法检查
 npm run test:e2e            # 真实浏览器运行时回归（chromium；首次需 npx playwright install chromium）
 npm run test:mobile         # 移动端触控回归（390×844 / hasTouch / isMobile，~5s）

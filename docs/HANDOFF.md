@@ -54,7 +54,7 @@
 - 功能脚本：`tools/box_cron_deploy.sh`、`tools/box_backup.sh`、`tools/box_account_harden.sh`。
 - 上一版本 v3.5.72 功能提交：`0476c38`（测试：补齐持久化 e2e 120s 超时）。
 - 线上：`https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/`
-- 线上核对：2026-12-13 22:51 CST 自动部署完成；`/VERSION=3.5.139`；`/api/health` 为 `ok=true/version=3.5.139/database=ok`；首页 `main/title` 均为 `?v=3.5.139-3edb0b17`，与本地构建字节一致；部署摘要 `result OK / selfcheck OK / PROBE delta -12.4%`。
+- 线上核对：2026-12-14 00:42 CST 自动部署完成；`/VERSION=3.5.141`；`/api/health` 为 `ok=true/version=3.5.141/database=ok`；首页 `main/title` 均为 `?v=3.5.141-7def5ffa`，与本地构建字节一致。
 - 发版自检：**20/20 通过**，INP 4× 最大 **56ms**（门限 180ms），首样本 P95 **85ms**（硬门 180ms）；已知告警 1 项：`assetBase` 为空，跳过 CDN chunk 硬校验。
 - 盒子安装副本 `/root/sakura-deploy.sh` 已核对无 `BARK_FILE`、`notify()`、`-X POST`；`/root/.sakura-bark` 已删除，删除前确认服务器脚本无引用。
 
