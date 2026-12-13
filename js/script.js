@@ -852,7 +852,7 @@ const SCRIPT = {
   d2_library_7: { day: 2, time: "morning", bg: "library", speaker: "沈屿", text: "那你为什么还在写？", next: "d2_library_8" },
   d2_library_8: { day: 2, time: "morning", bg: "library", char: "shiyu", speaker: "林诗雨", text: "因为……不写的话，我会忘掉自己是谁。这本小说，是写给我外婆的。她去年走了，是个作家。", loopText: ["因为……不写的话，我会忘掉自己是谁。这本小说，是写给我外婆的。她去年走了，是个作家。",
 "「不写的话，我会忘掉自己是谁。」上一轮我听见的是害怕；这一轮我听见她在说——她已经在忘，所以更要写。",
-"这本小说是写给外婆的。这一轮我才懂：她写的不是外婆，是外婆留给她、她又要留给自己的那支笔。"], next: "d2_library_doodle", set: { flag_shiyu_secret: true, flag_shiyu_grandma: true },
+"这本小说是写给外婆的。这一轮我才懂：她写的不是外婆，是外婆留给她、她又要留给自己的那支笔。"], next: "d2_library_doodle",
     // v3.4.20 视角切换：解锁「序章·诗雨」记忆后可看林诗雨的内心
     perspective: { who: "林诗雨", text: "——说出口了。「写给我外婆的」这五个字，我练了很久。外婆走后，家里没人再提「写」这个字。妈妈说法律系稳。可她没问过我：不写的话，我还是谁。",
       requiresMemoryId: "序章·诗雨", gateTitle: "抽屉里的另一面" },},
@@ -887,14 +887,14 @@ const SCRIPT = {
   d2_field_4: { day: 2, time: "morning", bg: "field", speaker: "沈屿", text: "特招？", next: "d2_field_5" },
   d2_field_5: { day: 2, time: "morning", bg: "field", char: "xiazhi", speaker: "夏织", text: "……嗯。家里那边，挺复杂的。我妈再婚了。只有跑出去，我才能——算了，不说了。陪我跑一组？", loopText: ["……嗯。家里那边，挺复杂的。我妈再婚了。只有跑出去，我才能——算了，不说了。陪我跑一组？",
 "她说「只有跑出去，我才能——」然后停住了。上一轮我以为是跑成绩；这一轮我想，她要跑出的也许是那个家。",
-"「算了，不说了。」这一轮我记住：她每次把话咽回去，都会多跑一组——把没说完的，跑成一圈圈的喘。"], next: "d2_field_6", set: { flag_xiazhi_family: true } },
+"「算了，不说了。」这一轮我记住：她每次把话咽回去，都会多跑一组——把没说完的，跑成一圈圈的喘。"], next: "d2_field_6" },
   d2_field_6: { day: 2, time: "morning", bg: "field", speaker: "", text: "她的笑容在阳光底下很亮，可我总觉得那下面压着什么。跑完后她塞给我一瓶水。", next: "d2_noon" },
 
   d2_art_1: { day: 2, time: "morning", bg: "art_room", char: "sunian", speaker: "", text: "美术室里只有苏念一人。画布上还是那片紫，但角落多了几道焦黑的划痕。", next: "d2_art_2" },
   d2_art_2: { day: 2, time: "morning", bg: "art_room", speaker: "沈屿", text: "昨天那幅……还没画完？", next: "d2_art_3" },
   d2_art_3: { day: 2, time: "morning", bg: "art_room", char: "sunian", speaker: "苏念", text: "画不完。它不让我画完。紫色是我哥哥最喜欢的颜色。他三年前走了。", loopText: ["画不完。它不让我画完。紫色是我哥哥最喜欢的颜色。他三年前走了。",
 "「画不完。它不让我画完。」上一轮我听成托词；这一轮我懂了——不是画布不让，是她不肯让紫色的那一笔结束。",
-"紫色、哥哥、三年前。这一轮我明白：她守着的不是一幅画，是一个再也不会回来的人留下的唯一颜色。"], next: "d2_art_4", set: { flag_sunian_block: true, flag_sunian_brother: true },
+"紫色、哥哥、三年前。这一轮我明白：她守着的不是一幅画，是一个再也不会回来的人留下的唯一颜色。"], next: "d2_art_4",
     // v3.4.20 视角切换：解锁「挣紫」记忆后可看苏念的内心
     perspective: { who: "苏念", text: "「它不让我画完」——这话我没说全。完整的话是：哥哥走了之后，每一幅画到最后一笔，我都会想：这是他看不到的又一笔。画完一幅，就离他远一步。所以我停在三笔之前。",
       requiresMemoryId: ["苏念·海报·取景", "苏念·一笔·用力", "苏念·一笔·安静"], gateTitle: "停在最后一笔" },},
@@ -1136,8 +1136,7 @@ const SCRIPT = {
   d1_night_home: {
     day: 1, time: "night", bg: "home_room", char: null, speaker: "沈屿",
     text: "回到宿舍，父亲发来一句：「住得还习惯吗？」母亲紧跟着问：「晚上吃了吗？」他们没有再把话题丢回「随你便」。我分别回了消息，告诉他们我会照顾好自己，也会在周末打电话。冷战没有立刻结束，但我们终于重新说上了话。",
-    next: "common_day2_morning",
-    set: { flag_parents_reopened: true }
+    next: "common_day2_morning"
   },
 
   /* ============ v0.9.0 心声听诊 ============ */
@@ -1295,7 +1294,7 @@ const SCRIPT = {
   d3_xiazhi_2: { day: 3, time: "morning", bg: "field", speaker: "", text: "她起跑的瞬间，左脚踝微微一滞。但她咬着牙冲完了全程。11.92。", next: "d3_xiazhi_3" },
   d3_xiazhi_3: { day: 3, time: "morning", bg: "field", char: "xiazhi", speaker: "夏织", text: "……还差一点。再来一组。", next: "d3_xiazhi_4" },
   d3_xiazhi_4: { day: 3, time: "morning", bg: "field", speaker: "沈屿", text: "你左脚——", next: "d3_xiazhi_5" },
-  d3_xiazhi_5: { day: 3, time: "morning", bg: "field", char: "xiazhi", speaker: "夏织", text: "没事！旧伤，习惯了。别告诉教练。", next: "d3_xiazhi_6", set: { flag_xiazhi_injury: true },
+  d3_xiazhi_5: { day: 3, time: "morning", bg: "field", char: "xiazhi", speaker: "夏织", text: "没事！旧伤，习惯了。别告诉教练。", next: "d3_xiazhi_6",
     // v3.4.20 视角切换：解锁「夏织·教练」记忆后可看夏织的内心
     perspective: { who: "夏织", text: "——别告诉教练。这话我说得太熟练了，熟练到自己都烦。告诉了，就没有特招；没有特招，我爸打来的钱就没了意义。左脚踝的膏药是我自己贴的，贴了两年，比谁贴得都准。",
       requiresMemoryId: "夏织·教练·陪练", gateTitle: "自己贴的膏药" },},
@@ -4020,14 +4019,12 @@ const SCRIPT = {
     day: 5, time: "morning", bg: "rooftop", speaker: "沈屿",
     text: "我在信封背面写下：「如果今天重复，别把重复当成惩罚。」墨迹落下去时，我不确定这是给未来的自己，还是给那个还没认识我的人。",
     next: "d5_mimic",
-    set: { flag_loop_note: true },
     memory: { id: "循环·背面", title: "信封背面的提醒", text: "回到第 5 日后，你在匿名信封背面写下：别把重复当成惩罚。" }
   },
   d5_loop_signature: {
     day: 5, time: "morning", bg: "rooftop", speaker: "沈屿",
     text: "落款仍只有一个「樱」字。它可能是名字，也可能只是写信的人不敢留下名字时，给自己画的一道影子。你把信折好，决定先听今天会发生什么。",
     next: "d5_mimic",
-    set: { flag_loop_signature: true },
     memory: { id: "循环·落款", title: "只有一个樱字", text: "回到第 5 日后，你重新读匿名信，只看见一个无法确认含义的「樱」字。" }
   },
 
@@ -4529,7 +4526,7 @@ const SCRIPT = {
   xz_6: {
     day: 5, time: "afternoon", bg: "field", char: "xiazhi", speaker: "夏织",
     text: "她弯腰换鞋。钉鞋前端磨穿了，露出里面发白的衬布；鞋底缠过两圈透明胶，胶已经发黄。她把鞋带系得很紧，紧到鞋舌都陷进去。「不跑我去哪？回那个家？我爸小时候带我练跑，摔过一次膝盖，旧伤。我妈再婚之后，那已经不是我的家了。」我问这鞋还能跑？她说：「能。它要是先退役，我就得光脚跑。」",
-    next: "xz_7", set: { flag_xiazhi_injury: true },
+    next: "xz_7",
     // v0.5.0 收件箱：夏织的私信（关于教练辞退）
     inbox: {
       id: "msg_xiazhi_coach",

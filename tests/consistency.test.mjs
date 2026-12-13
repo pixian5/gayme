@@ -375,3 +375,53 @@ test("运行时 applyAdd 必须拦住非数字并告警（v3.5.129 契约）", (
   assert.match(body, /console\.warn/, "applyAdd 遇到非数字必须告警");
   assert.match(body, /typeof cur === "number" && Number\.isFinite\(cur\)/, "旧值不是数字时应按 0 起算");
 });
+
+
+test("每个 set 键必须至少被读取一次（v3.5.133 契约）", () => {
+  // 来历：v3.5.127 只删了两个用 add 写字符串的路线 flag；剧本里还有一批 set: { flag_x: true }，
+  // 全库没有任何读取方——既不是 if.flag，也没有被 engine/panels 取值。写进去只增存档体积。
+  // 契约：每个 set 键的出现次数必须大于写入次数（至少有一次读取），否则就是死状态。
+  const script = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8");
+  const runtime = script + "\n"
+    + fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8") + "\n"
+    + fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
+  const writes = new Map();
+  const re = /set:\s*\{/g;
+  let m;
+  while ((m = re.exec(script))) {
+    let i = m.index + m[0].length - 1;
+    const start = i;
+    let depth = 0;
+    for (; i < script.length; i++) {
+      if (script[i] === "{") depth++;
+      else if (script[i] === "}") {
+        depth--;
+        if (depth === 0) break;
+      }
+    }
+    const body = script.slice(start, i + 1);
+    // 只取顶层键：affection 这种嵌套对象不展开，避免把 shiyu 当成 set 键
+    let d = 0;
+    let cur = "";
+    for (let j = 1; j < body.length - 1; j++) {
+      const c = body[j];
+      if (c === "{") d++;
+      else if (c === "}") d--;
+      if (d === 0) {
+        if (c === ":") {
+          const key = cur.trim();
+          if (/^[A-Za-z_$][\w$]*$/.test(key)) writes.set(key, (writes.get(key) || 0) + 1);
+          cur = "";
+        } else if (c === ",") cur = "";
+        else cur += c;
+      }
+    }
+  }
+  assert.ok(writes.size >= 10, `只抽到 ${writes.size} 个 set 键，抽取逻辑可能失效`);
+  const dead = [];
+  for (const [key, n] of writes) {
+    const count = (runtime.match(new RegExp(key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g")) || []).length;
+    if (count <= n) dead.push(`${key}（写 ${n} 次、总出现 ${count} 次）`);
+  }
+  assert.deepEqual(dead, [], `set 写入后从未被读取的死键：${dead.join("、")}`);
+});

@@ -8,6 +8,11 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.133：清掉 9 笔只写不读的死 flag。flag_shiyu_secret / flag_shiyu_grandma / flag_xiazhi_family /
+            flag_sunian_block / flag_sunian_brother / flag_parents_reopened / flag_xiazhi_injury（两处写） /
+            flag_loop_note / flag_loop_signature，全库既没有 if.flag，也没有 engine/panels 读取。
+            删掉 8 个 set 块；consistency 第 111 条改为「每个 set 键的出现次数必须大于写入次数」，
+            以后新写的键没有读取方会直接红。
    v3.5.132：结局屏补一条心动小结。三线普通结局按 ending.id 前缀取对应女主的 affection，
             显示「♥ 诗雨 · 心动 N / 10」；真结局、后日谈、学姐线不显示。只读既有数值，不改判定。
    v3.5.131：断链审计再扩两类边。moodJump / scoreJump 是「结果 → 节点」直接映射，
@@ -911,10 +916,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.132";
+  const GAME_VERSION = "3.5.133";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.133", note: "清掉 9 笔只写不读的死 flag（8 个 set 块）：诗雨秘密/外婆、夏织家庭/旧伤、苏念卡稿/亡兄、父母复婚、循环字条/落款；consistency 第 111 条要求每个 set 键至少被读取一次" },
     { ver: "3.5.132", note: "结局屏加心动小结：三线普通结局显示对应女主的 affection（♥ 夏织 · 心动 N / 10），真结局/后日谈/学姐线不显示；xiazhi e2e 三个结局都断言这条" },
     { ver: "3.5.131", note: "断链审计扩到 moodJump/scoreJump 直接映射（970 条边，0 断链）；测试合成样本覆盖 next/then/else/选项/moodJump/scoreJump 四类断链" },
     { ver: "3.5.130", note: "补断链审计：danglingEdges 扫全部 next/then/else（954 条），拼错的边不再被 edgesOf 静默吞掉；audit --strict 有断链即 exit 1；测试带合成样本先验红" },
