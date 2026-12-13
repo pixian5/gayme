@@ -576,3 +576,15 @@ test("苏念第 3 章要回应她交没交省展（v3.5.136 契约）", () => {
   assert.equal(SCRIPT.sn3_open_0_expo.next, "sn3_open_0b");
   assert.equal(SCRIPT.sn3_open_0_web.next, "sn3_open_0b");
 });
+
+
+test("苏念第 11 日先说清画是松手后卷的、还是按住后没再开（v3.5.137 契约）", () => {
+  // 来历：sn4_2 原写「画筒立在墙角，里面是那张紫——不管前面怎么走，她今天都把它带来了」，
+  // 两句把 sn_loose 的松手/按住两支抹平：松手支画一直在画架上，不可能凭空进筒；按住支
+  // 从第 8 日封筒后也没再打开。改成同一句里点明两支的物证，总字数仍为 89，不加预算。
+  assert.equal(SCRIPT.sn4_2.next, "sn_choice_1");
+  assert.match(SCRIPT.sn4_2.text, /松手那回她今早卷进去/);
+  assert.match(SCRIPT.sn4_2.text, /按住那回，那天起就没再打开/);
+  assert.equal(SCRIPT.sn4_gate_a.if?.var, "sn_loose");
+  assert.equal(SCRIPT.sn4_gate_a.if?.eq, "hold");
+});
