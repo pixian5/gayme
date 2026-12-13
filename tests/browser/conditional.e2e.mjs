@@ -1,12 +1,12 @@
 /* 条件门运行时 e2e（v3.5.121）
-   —— 背景：引擎的条件节点只读了 `node.else`，而 21 个条件门都把 `else` 写在 `node.if` 里面。
+   —— 背景：引擎的条件节点只读了 `node.else`，而 22 个条件门都把 `else` 写在 `node.if` 里面。
       结果是**所有 else 支静默失效**：玩家一旦走「另一条分支」，就卡死在门节点上——
       对话框是空的，点不动，也不会报错（gotoNode(undefined) 直接 return）。
       这个 bug 从 v3.5.78 引入条件门起就存在，静态可达性审计看不出来（图里两条边都在），
       夏织线 e2e 第一次点 GOOD 结局时才暴露（卡在 xz4_if）。
 
    本文件验两件事：
-     1) 21 个条件门、42 条分支逐条真实走一遍：设变量 → gotoNode(门) → 落点必须等于
+     1) 22 个条件门、44 条分支逐条真实走一遍：设变量 → gotoNode(门) → 落点必须等于
         「按剧本语义手算」的目标（then 支设成匹配值，else 支设成一个永不匹配的哨兵值）。
      2) 缺 else 的门会打 warning 而不是静默停住（防止以后新写的门又漏分支）。
 
@@ -58,7 +58,7 @@ const LAUNCH_OPTS = {
 
 test.after(() => { server.close(); server.closeAllConnections?.(); });
 
-test(`条件门 42 条分支都能真实前进（${engineName}）`, { timeout: 120000 }, async () => {
+test(`条件门 44 条分支都能真实前进（${engineName}）`, { timeout: 120000 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   const ctx = await browser.newContext({ serviceWorkers: "block" });
   const page = await ctx.newPage();
@@ -95,7 +95,7 @@ test(`条件门 42 条分支都能真实前进（${engineName}）`, { timeout: 1
         elseTo: n.if.else !== undefined ? n.if.else : n.else,
       })));
 
-    assert.equal(gates.length, 21, "条件门数量变了：请同步更新本测试与文档里的 42 条分支");
+    assert.equal(gates.length, 22, "条件门数量变了：请同步更新本测试与文档里的 44 条分支");
     const missing = gates.filter((g) => !g.then || !g.elseTo).map((g) => g.id);
     assert.deepEqual(missing, [], "条件门必须同时写 then 与 else");
 
@@ -123,7 +123,7 @@ test(`条件门 42 条分支都能真实前进（${engineName}）`, { timeout: 1
         got.push(`${g.id}:${branch}->${landed.node}`);
       }
     }
-    assert.equal(got.length, 42, "21 个条件门 × 2 条分支必须都走到");
+    assert.equal(got.length, 44, "22 个条件门 × 2 条分支必须都走到");
     assert.deepEqual(errors, [], `页面不应有 JS 报错：${errors.join(" | ")}`);
   } finally {
     await ctx.close();

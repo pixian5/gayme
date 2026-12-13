@@ -526,7 +526,7 @@ test("条件门分支键写在 if 内、目标存在、引擎按 if 读取（v3.
   // 于是 21 个条件门的 else 支全部静默失效——玩家走到另一条分支就卡在门节点上（空对话、点不动、不报错）。
   // 静态可达性审计两条边都在、看不出问题；夏织线 e2e 第一次点 GOOD 结局才暴露。
   const gates = Object.entries(SCRIPT).filter(([, node]) => node.if);
-  assert.equal(gates.length, 21, "条件门数量变了：请同步更新本条、tests/browser/conditional.e2e.mjs 与 HANDOFF");
+  assert.equal(gates.length, 22, "条件门数量变了：请同步更新本条、tests/browser/conditional.e2e.mjs 与 HANDOFF");
   for (const [id, node] of gates) {
     const cond = node.if;
     const thenTarget = cond.then !== undefined ? cond.then : node.then;
@@ -558,4 +558,21 @@ test("所有 next/then/else 必须指向存在的节点（v3.5.130 契约）", (
   const real = danglingEdges(SCRIPT);
   assert.ok(real.edges > 900, `只扫到 ${real.edges} 条边，抽取口径可能失效`);
   assert.deepEqual(real.problems, [], `存在指向不存在节点的 next/then/else：${real.problems.slice(0, 8).join(" | ")}`);
+});
+
+
+test("苏念第 3 章要回应她交没交省展（v3.5.136 契约）", () => {
+  // 来历：sn_track 直到第 4 章 sn4_open_0 才被读取；选「先别交」的玩家，第 8 日天台
+  // 仍听到同一段「复审要交原件」，像她从没做过那个选择。在 sn3_open_0 与 sn3_open_0b
+  // 之间加一个纯判定门，按交件状态给一句物证；两个分支都回到原来的反应。
+  assert.equal(SCRIPT.sn3_open_0.next, "sn3_open_0_track");
+  const gate = SCRIPT.sn3_open_0_track;
+  assert.ok(gate && !gate.text, "sn3_open_0_track 应是纯判定节点，不带正文");
+  assert.equal(gate.if?.var, "sn_track");
+  assert.equal(gate.if?.then, "sn3_open_0_expo");
+  assert.equal(gate.if?.else, "sn3_open_0_web");
+  assert.match(SCRIPT.sn3_open_0_expo.text, /回执/);
+  assert.match(SCRIPT.sn3_open_0_web.text, /报名表/);
+  assert.equal(SCRIPT.sn3_open_0_expo.next, "sn3_open_0b");
+  assert.equal(SCRIPT.sn3_open_0_web.next, "sn3_open_0b");
 });
