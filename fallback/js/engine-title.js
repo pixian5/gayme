@@ -1,13 +1,15 @@
 /* ========================================
-   樱时信笺 · 标题页启动壳（v3.5.14）
+   樱时信笺 · 标题页启动壳（v3.5.69）
    目标：首屏只解析标题页真正需要的东西；完整 engine / 玩法态在
    标题可交互之后（window load + 900ms）或首次点击时加载。
 
-   这里只做四件事：
+   这里只做六件事：
    1. 应用界面设置、显示标题、收件箱/真结局入口；
    2. 绑定标题按钮，动作排队到完整引擎加载完成后执行；
-   3. 异步加载 post.bundle（元数据/存档/浮层）与 engine.bundle；
-   4. 打 first-screen-js / interactive 标记，供首屏度量与外部工具使用。
+   3. 标题就绪后 idle preload story.bundle（只下载，不执行）；
+   4. 标题可见后 post/engine 预取由 main 包首帧负责，本包只兜底；
+   5. 点击时异步加载 post.bundle（元数据/存档/浮层）与 engine.bundle；
+   6. 打 first-screen-js / interactive / prefetch 标记，供首屏度量与外部工具使用。
 
    对外接口 window.Engine 是稳定门面；完整引擎加载后挂到
    window.Engine.game，原有 window.__game 调试接口不变。
@@ -131,18 +133,30 @@
   }
 
   function ensureGame() {
+    // 不在加载前取消 preload：preload 与后续 <script> 是同一 URL 的同一份缓存，
+    // 提前 remove 可能把在途请求一起丢掉，反而让 script 再发一次。加载成功后再清理 DOM。
     // 完整样式只在真正要进游戏/预热时接管；首屏窗口内保持 critical CSS，
     // 避免 style.min.css 的 100+KB 布局欠账压进 run1 首帧。
     activateAsyncCss();
     if (window.Engine && window.Engine.ready && window.Engine.game) {
+      window.__SAKURA_GAME_LOADING__ = false;
+      cancelPrefetchGame();
       return Promise.resolve(window.Engine.game);
     }
     if (gamePromise) return gamePromise;
+    // 首帧预取在 main 包；这里标记“正式加载已开始”，让尚未执行的预取直接让路，
+    // 避免点击后还插低优先级 preload 和正式 script 抢带宽。
+    window.__SAKURA_GAME_LOADING__ = true;
     var base = window.__SAKURA_ASSET_BASE || "";
     var post = window.__SAKURA_POST_READY__
       ? Promise.resolve()
       : injectScript(base + "js/post.bundle.js?v=" + BUILD_VERSION, "sakuraPost");
-    gamePromise = post.then(loadEngine).catch(function (err) {
+    gamePromise = post.then(loadEngine).then(function (game) {
+      window.__SAKURA_GAME_LOADING__ = false;
+      cancelPrefetchGame();
+      return game;
+    }).catch(function (err) {
+      window.__SAKURA_GAME_LOADING__ = false;
       gamePromise = null;
       console.error("[title] 完整引擎加载失败", err);
       throw err;
@@ -207,6 +221,81 @@
     });
   }
 
+  /* ---------- 剧情包预取（v3.5.69：titleReady 后只 preload 字节） ----------
+     story.bundle.js 是点击“开始新游戏”后才注入的 302KB 剧本数据（gzip 约 87KB）。
+     这里只提前下载，不插 <script>、不执行 SCRIPT、不切完整 CSS；点击时 loadStory()
+     会复用同一 URL 的 preload 缓存。默认 titleReady 后 idle 触发，避免和首帧
+     post/engine 预取、标题包抢带宽。?storyprefetch=off 可关闭。 */
+  var STORY_PREFETCH_ATTR = "data-sakura-story-prefetch";
+
+  function storyPrefetchMode() {
+    try {
+      return new URLSearchParams(location.search).get("storyprefetch") === "off" ? "off" : "title";
+    } catch (_) {
+      return "title";
+    }
+  }
+
+  function storyPrefetchAllowed() {
+    if (document.visibilityState === "hidden") return false;
+    if (navigator.connection && navigator.connection.saveData) return false;
+    var type = navigator.connection && navigator.connection.effectiveType;
+    if (type === "slow-2g" || type === "2g") return false;
+    try {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-data: reduce)").matches) return false;
+    } catch (_) { /* 不支持该媒体查询时按允许处理 */ }
+    return true;
+  }
+
+  function scheduleStoryPrefetch() {
+    if (window.__SAKURA_STORY_PREFETCH_SCHEDULED__) return;
+    window.__SAKURA_STORY_PREFETCH_SCHEDULED__ = true;
+    if (storyPrefetchMode() === "off" || !storyPrefetchAllowed()) return;
+    if (window.__SAKURA_GAME_LOADING__) return;
+    var run = function () {
+      // 用户已经点开始/正式加载已开始时，把带宽让给 engine/post/story 正式脚本。
+      if (window.__SAKURA_GAME_LOADING__) return;
+      // engine 已就绪时它自己的 prefetchStory()/loadStory() 会接管，避免重复插 preload。
+      if (window.Engine && window.Engine.ready) return;
+      if (document.querySelector("script[data-sakura-story]")) return;
+      if (document.querySelector("link[" + STORY_PREFETCH_ATTR + "]")) return;
+      var base = window.__SAKURA_ASSET_BASE || "";
+      // v3.5.69：用构建指纹（如 3.5.69-22573867），与 sw.js 的 PRECACHE 键完全一致；
+      // SW 已接管时直接命中预缓存，首次安装也不会再按另一个查询串抓一遍 story。
+      var href = base + "js/story.bundle.js?v=" + BUILD_VERSION;
+      // loadStory() 优先读 __SAKURA_STORY_URL；固定成同一个 URL，避免查询串不同导致二次下载。
+      if (!window.__SAKURA_STORY_URL) window.__SAKURA_STORY_URL = href;
+      var link = document.createElement("link");
+      link.rel = "preload";
+      link.as = "script";
+      link.href = href;
+      link.crossOrigin = "anonymous";
+      link.setAttribute("fetchpriority", "low");
+      link.setAttribute(STORY_PREFETCH_ATTR, "1");
+      link.setAttribute("data-sakura-prefetch-trigger", "title");
+      link.onload = function () { window.__gaymeMark?.("story-prefetch"); };
+      link.onerror = function () { link.remove(); };
+      document.head.appendChild(link);
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout: 800 });
+    } else {
+      setTimeout(run, 0);
+    }
+  }
+
+  /* ---------- 预取入口（v3.5.68：实际调度在 boot-title 首帧） ---------- */
+  function cancelPrefetchGame() {
+    // 正式加载成功后清理 preload 链接；首帧预取由 main 包统一管理。
+    if (window.__sakuraCancelPrefetchGame) window.__sakuraCancelPrefetchGame();
+  }
+
+  function schedulePrefetchGame() {
+    // main 包已在首帧排过预取；这里只是 title.bundle 晚到时的兜底，重复调用会由
+    // prefetchScheduled 去重，不会二次下载。若 main 包异常缺失，则静默跳过。
+    if (window.__sakuraSchedulePrefetchGame) window.__sakuraSchedulePrefetchGame();
+  }
+
   function scheduleWarmLoad() {
     // 首屏度量窗口是 loadEventEnd + 600ms；900ms 后加载，确保完整引擎
     // 的解析/编译不落在首屏长任务里。用户首次点击会立即触发，不等这 900ms。
@@ -215,6 +304,47 @@
     };
     if (document.readyState === "complete") warm();
     else window.addEventListener("load", warm, { once: true });
+  }
+
+  /* ---------- fflate 懒加载块（v3.5.75） ----------
+     压缩库只服务存档压缩（>1MiB 写入或 ZL1: 恢复），不参与首屏解析。
+     boot 完成后 idle 预取并执行，挂 window.fflate；save-codec 保持同步 API，
+     未就绪时先按未压缩值回退，等 sakura:fflate-ready 后 Saves 自动重读。 */
+  var fflatePromise = null;
+  function loadFflate() {
+    if (window.fflate) return Promise.resolve(window.fflate);
+    if (fflatePromise) return fflatePromise;
+    fflatePromise = new Promise(function (resolve, reject) {
+      var base = window.__SAKURA_ASSET_BASE || "";
+      var script = document.createElement("script");
+      script.src = base + "js/fflate.bundle.js?v=" + BUILD_VERSION;
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      script.setAttribute("data-sakura-fflate", "1");
+      script.onload = function () {
+        window.__sakuraFflateReady = true;
+        try { window.dispatchEvent(new Event("sakura:fflate-ready")); } catch (e) { /* 旧浏览器忽略 */ }
+        resolve(window.fflate);
+      };
+      script.onerror = function () {
+        fflatePromise = null;
+        script.remove();
+        reject(new Error("fflate.bundle 加载失败"));
+      };
+      document.head.appendChild(script);
+    });
+    return fflatePromise;
+  }
+  // save-codec 在同步 decode 失败时调用，立即补拉，不等 idle。
+  window.__sakuraEnsureFflate = function () { return loadFflate().catch(function () {}); };
+
+  function scheduleFflatePrefetch() {
+    var run = function () { loadFflate().catch(function () {}); };
+    if (typeof window.requestIdleCallback === "function") {
+      window.requestIdleCallback(run, { timeout: 1200 });
+    } else {
+      setTimeout(run, 200);
+    }
   }
 
   function markInteractive() {
@@ -269,6 +399,9 @@
     window.__gaymePendingTitleAction = null;
     if (pending) setTimeout(function () { runTitleAction(pending); }, 0);
     markInteractive();
+    schedulePrefetchGame();
+    scheduleFflatePrefetch();
+    scheduleStoryPrefetch();
     scheduleWarmLoad();
   }
 

@@ -25,9 +25,15 @@
     blurEffects: true, blurAuto: true,
   });
 
+  // 大存档会以 LZ1: 前缀压缩存储；标题页只读快速存档，也要先解压。
+  function decodeStored(raw) {
+    const codec = window.SavesCodec;
+    return codec && typeof codec.decode === "function" ? codec.decode(raw) : raw;
+  }
+
   function readJson(key, fallback) {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = decodeStored(localStorage.getItem(key));
       return raw ? JSON.parse(raw) : fallback;
     } catch (err) {
       return fallback;
@@ -65,6 +71,13 @@
       flags[name] = value;
       try {
         localStorage.setItem(FLAGS_KEY, JSON.stringify(flags));
+        // v3.5.57：标题页占位 Saves 直接写 localStorage，不经过完整 Saves._write；
+        // 这里补发轻量事件，让已加载的账号模块失效云端包缓存。
+        try {
+          if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+            window.dispatchEvent(new CustomEvent("sakura:local-changed", { detail: { key: FLAGS_KEY } }));
+          }
+        } catch (_) {}
         return true;
       } catch (err) {
         return false;

@@ -334,17 +334,32 @@ function validateImportedRecords(records) {
 }
 
 const SavesHost = typeof window !== "undefined" ? window : globalThis;
+// v3.5.70：fflate/save-codec 只在 title.bundle 中加载；post 包在 title 之后执行，
+// 这里复用 window.SavesCodec，不再重复打包一份压缩库。
+
+// 存档编解码：大 JSON（尤其 6 MiB 云端包）先压缩再写 localStorage，
+// 绕开 Chromium 单 origin 约 5 MiB 的配额；读取时透明解压，旧数据无前缀照常返回。
+function encodeStored(raw) {
+  const codec = SavesHost.SavesCodec;
+  return codec && typeof codec.encode === "function" ? codec.encode(raw) : raw;
+}
+function decodeStored(raw) {
+  const codec = SavesHost.SavesCodec;
+  return codec && typeof codec.decode === "function" ? codec.decode(raw) : raw;
+}
+
 const Saves = Object.assign(SavesHost.Saves || {}, {
   data: createDefaultSaveData(),
   endings: createDefaultEndings(),
   settings: createDefaultSettings(),
   lastStorageError: null,
+  lastImportError: null,
   cache: new Map(),
   _importing: false,
 
   _write(key, value) {
     try {
-      localStorage.setItem(key, value);
+      localStorage.setItem(key, encodeStored(value));
       try { this.cache.set(key, cloneValue(JSON.parse(value))); }
       catch (parseError) { this.cache.delete(key); }
       this.lastStorageError = null;
@@ -353,6 +368,10 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
         && typeof window.dispatchEvent === "function") {
         try { window.dispatchEvent(new CustomEvent("sakura:saved", { detail: { key } })); } catch (_) {}
       }
+      // v3.5.57：非存档键（设置、图鉴、结局、信件等）也要通知账号模块失效包缓存。
+      // 这些键不进 sakura:saved，避免每次改设置都标脏上传；但云端包包含它们，
+      // 若不通知，下一次手动上传可能拿到旧包。单独用轻量事件，只失效不上传。
+      if (!SAVE_EVENT_KEYS.has(key)) this._notifyLocalChanged(key);
       return true;
     } catch (e) {
       this.lastStorageError = e;
@@ -361,11 +380,18 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     }
   },
 
+  _notifyLocalChanged(key) {
+    if (typeof window === "undefined" || typeof window.dispatchEvent !== "function") return;
+    try { window.dispatchEvent(new CustomEvent("sakura:local-changed", { detail: { key } })); } catch (_) {}
+  },
+
   _remove(key) {
     try {
       localStorage.removeItem(key);
       this.cache.delete(key);
       this.lastStorageError = null;
+      // v3.5.57：删除键（含 clearAll/clearAutoSave）不会走 sakura:saved，单独通知缓存失效。
+      this._notifyLocalChanged(key);
       return true;
     } catch (e) {
       this.lastStorageError = e;
@@ -377,7 +403,7 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   _read(key, fallback, isValid) {
     try {
       if (this.cache.has(key)) return cloneValue(this.cache.get(key));
-      const raw = localStorage.getItem(key);
+      const raw = decodeStored(localStorage.getItem(key));
       if (!raw) return cloneValue(fallback);
       const value = JSON.parse(raw);
       if (isValid && !isValid(value)) return cloneValue(fallback);
@@ -394,6 +420,22 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     this._loadSaves();
     this._loadEndings();
     this._loadSettings();
+    this._retryAfterFflate();
+  },
+
+  // v3.5.75：fflate 懒加载块未就绪时，大存档会先按原值回退（空槽）；
+  // 块加载完成后清缓存重读一次，避免内存里一直停留在回退值。
+  _retryAfterFflate() {
+    const codec = SavesHost.SavesCodec;
+    if (!codec || typeof codec.pendingCount !== "function" || codec.pendingCount() <= 0) return;
+    if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    if (window.__sakuraFflateReady || this._fflateRetryBound) return;
+    this._fflateRetryBound = true;
+    window.addEventListener("sakura:fflate-ready", () => {
+      this._fflateRetryBound = false;
+      this.cache.clear();
+      this.init();
+    }, { once: true });
   },
 
   _migrate() {
@@ -407,12 +449,18 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     }));
   },
 
+  // v3.5.58：给账号模块判断“这个键是否属于云端包”。跨标签的 storage 事件
+  // 只有键名，没有业务语义；不能靠前缀猜，否则账号标记、玩法提示等键会误触发失效。
+  isCloudRecordKey(key) {
+    return typeof key === "string" && GAME_STORAGE_KEYS.includes(key);
+  },
+
   exportData() {
     const records = {};
     const failed = [];
     for (const key of GAME_STORAGE_KEYS) {
       try {
-        const raw = localStorage.getItem(key);
+        const raw = decodeStored(localStorage.getItem(key));
         if (raw !== null) records[key] = JSON.parse(raw);
       } catch (e) {
         failed.push(key);
@@ -434,13 +482,14 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   },
 
   importData(payload) {
+    this.lastImportError = null;
     if (!payload || typeof payload !== "object" || Array.isArray(payload)
       || !payload.records || typeof payload.records !== "object" || Array.isArray(payload.records)) return false;
     if (!Number.isInteger(payload.schemaVersion) || payload.schemaVersion < 0 || payload.schemaVersion > STORAGE_SCHEMA_VERSION) return false;
     if (!validateImportedRecords(payload.records)) return false;
     const before = new Map();
     for (const key of GAME_STORAGE_KEYS) {
-      try { before.set(key, localStorage.getItem(key)); }
+      try { before.set(key, decodeStored(localStorage.getItem(key))); }
       catch (e) { return false; }
     }
     // 导入期间禁止触发云同步广播：否则可能把半成品状态上传到云端。
@@ -461,12 +510,19 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
       } catch (e) {
         serialized = null;
       }
-      if (!GAME_STORAGE_KEYS.includes(key) || serialized === null || !this._write(key, serialized)) {
+      if (!GAME_STORAGE_KEYS.includes(key) || serialized === null) {
+        return rollback();
+      }
+      if (!this._write(key, serialized)) {
+        // 在回滚前记录失败原因：rollback 的成功写入会清空 lastStorageError，
+        // 账号模块需要在返回后区分「配额不足」与「格式损坏」。
+        this.lastImportError = { key, error: this.lastStorageError };
         return rollback();
       }
     }
     for (const key of GAME_STORAGE_KEYS) {
       if (!(key in payload.records) && !this._remove(key)) {
+        this.lastImportError = { key, error: this.lastStorageError };
         return rollback();
       }
     }
@@ -480,13 +536,23 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     if (typeof importHandler === "function") {
       try { importHandler(payload); } catch (e) { console.warn("导入会话切换失败:", e); }
     }
+    // v3.5.48：导入期间为防半成品上传关闭了逐键广播，成功后补一次“已导入”事件。
+    // 本地备份导入据此标脏并参与自动同步；云端恢复会在 doDownload 中设置 suppressSync，
+    // 跳过标脏，并在取回成功后 clearDirty。
+    if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+      try {
+        window.dispatchEvent(new CustomEvent("sakura:saved", {
+          detail: { key: STORAGE_KEY, imported: true },
+        }));
+      } catch (_) { /* 事件失败不影响导入结果 */ }
+    }
     return true;
   },
 
   _loadSaves() {
     this.data = createDefaultSaveData();
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = decodeStored(localStorage.getItem(STORAGE_KEY));
       if (raw) {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.slots)) throw new Error("存档结构无效");
@@ -599,7 +665,7 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   _loadEndings() {
     this.endings = createDefaultEndings();
     try {
-      const raw = localStorage.getItem(ENDINGS_KEY);
+      const raw = decodeStored(localStorage.getItem(ENDINGS_KEY));
       if (raw) {
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.unlocked)) throw new Error("结局结构无效");
@@ -669,7 +735,7 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   _loadSettings() {
     this.settings = createDefaultSettings();
     try {
-      const raw = localStorage.getItem(SETTINGS_KEY);
+      const raw = decodeStored(localStorage.getItem(SETTINGS_KEY));
       if (raw) {
         const parsed = JSON.parse(raw);
         this.settings = normalizeSettings(parsed);
@@ -1334,6 +1400,104 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   /* ============ v2.7.6 后日谈校刊校对 ============ */
   // { nodeId: { assignment: { cardId: binId }, correct, tag, ts } }
   ...recordStore(PROOFREAD_KEY, "Proofread", ["assignment", "correct", "tag"]),
+
+  /* ============ v3.5.113 自由回信匹配 ============ */
+  // letter 节点（engine.js 的 showLetter）与收件箱自由回复（ui/panels.js）共用。
+  // 规则：命中关键词多的分支优先；同分回落到配置顺序。
+  // 否定词护栏：「不能跑」「写不下去」「没有戏」里的关键词不算命中，否则
+  // 受伤 / 退缩类的信会被判成「继续跑」；关键词自身以否定词开头
+  //（不用 / 别停 / 没关系 / 不走）仍按原语义计一次。
+  /* v3.5.117：自由回信判定再收两道口
+     - 双重否定：「不是不想走」里的「走」被「不想」挡住，但整体是肯定；否定词前紧接
+       「不是 / 并非 / 绝非 / 未尝」时视为肯定，仍计命中。
+     - 屏蔽词 avoid：关键词若落在 avoid 短语内部（「走廊」里的「走」）不算命中；只跳过
+       那一次出现，不排除整个分支，避免「想走，但还站在走廊上」被误杀。
+     v3.5.118：否定作用域从「关键词前 1–2 字」扩到「整个子句」，按否定词个数奇偶判定。
+     旧写法只看 2 字，「不想现在就走」（不 距 走 5 字）会被判成想走，「我没说不想留下」
+     （两个否定词跨 5 字）会被判成不想留。边界表见
+     docs/20261212-0059-否定词作用域边界表-v3.5.118-Doubao.md。
+     - 截断：标点/空白即止，最长回看 8 字；转折并列词（但/但是/可是/不过/而是/却/也/又）
+       与体标记（了/过）之前不算同一作用域。
+     - 奇偶：作用域内否定词奇数判否定，偶数按双重否定算肯定（「不得不走」由此正确）。
+     - 固定搭配里的「不」不算否定（不管/不论/不仅/不但/不同/不少/不断/不停/不如…）。
+     - 后缀否定：关键词紧跟「不 + 了/动/开/下/起/完/住」判否定（走不了/走不动/走不开）。 */
+  rankReplies(matchings, text) {
+    const content = String(text || "");
+    const negators = ["不", "没", "别", "未", "勿", "莫"];
+    const clauseCut = /[，。、！？；：,.!?;:—“”‘’（）()【】…\s]/;
+    const turns = ["但是", "可是", "不过", "而是", "但", "却", "也", "又", "了", "过"];
+    const nonNegAfter = ["管", "论", "仅", "同", "少", "断", "停", "如", "外", "觉"];
+    const suffixNeg = /不[了动开下起完住]/;
+    const NEG_WINDOW = 8;
+    // 同一子句内关键词前面的否定词个数（用于奇偶判定）
+    const negCountAt = (at) => {
+      let count = 0;
+      const end = Math.max(0, at - NEG_WINDOW);
+      for (let pos = at - 1; pos >= end; pos--) {
+        const ch = content[pos];
+        if (clauseCut.test(ch)) break;
+        if (turns.some((t) => pos - t.length + 1 >= 0 && content.slice(pos - t.length + 1, pos + 1) === t)) break;
+        if (negators.includes(ch)) {
+          // 「不管走多远」里的「不」不是否定
+          if (ch === "不" && nonNegAfter.includes(content[pos + 1])) continue;
+          count += 1;
+          continue;
+        }
+        // 「并非 / 绝非」不含否定字，单独计一次
+        if (ch === "非" && (content[pos - 1] === "并" || content[pos - 1] === "绝")) { count += 1; pos -= 1; }
+      }
+      return count;
+    };
+    const avoidSpans = (list) => {
+      const spans = [];
+      (Array.isArray(list) ? list : []).forEach((phrase) => {
+        if (!phrase) return;
+        let from = 0;
+        while (from <= content.length) {
+          const at = content.indexOf(phrase, from);
+          if (at < 0) break;
+          spans.push([at, at + phrase.length]);
+          from = at + 1;
+        }
+      });
+      return spans;
+    };
+    const hit = (keyword, spans) => {
+      if (!keyword) return false;
+      if (negators.includes(keyword[0])) return content.includes(keyword);
+      let from = 0;
+      while (from <= content.length) {
+        const at = content.indexOf(keyword, from);
+        if (at < 0) return false;
+        // 落在屏蔽词内部（「走廊」里的「走」）不算这一次命中
+        if (spans.some(([start, end]) => at < end && start < at + keyword.length)) {
+          from = at + 1;
+          continue;
+        }
+        // 后缀否定：「走不了 / 走不动 / 走不开」判否定，只跳过这一次出现
+        if (suffixNeg.test(content.slice(at + keyword.length, at + keyword.length + 2))) {
+          from = at + 1;
+          continue;
+        }
+        // 同一子句内否定词个数为奇数才算否定；偶数即双重否定，按肯定计
+        if (negCountAt(at) % 2 === 0) return true;
+        from = at + 1;
+      }
+      return false;
+    };
+    return (Array.isArray(matchings) ? matchings : [])
+      .map((m, order) => {
+        const spans = avoidSpans(m.avoid);
+        return {
+          m,
+          order,
+          hits: (Array.isArray(m.keywords) ? m.keywords : []).filter((k) => hit(k, spans)).length,
+        };
+      })
+      .filter((x) => x.hits > 0)
+      .sort((a, b) => b.hits - a.hits || a.order - b.order)
+      .map((x) => x.m);
+  },
 
   /* ============ 工具 ============ */
   formatTime(ts) {

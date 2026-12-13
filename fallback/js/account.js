@@ -7,6 +7,21 @@
    3) 冲突必须由用户选择：云端覆盖本机 / 本机覆盖云端，不做静默覆盖；
    4) 所有请求同源 Cookie（HttpOnly），非 GET 带 X-Requested-With。
 
+   v3.5.50 跨标签上传锁：
+   12) 同账号上传前先申请账号级互斥锁（Web Locks 优先，老浏览器退化为 localStorage 租约锁）；
+       等锁后重读本机同步锚点，另一个标签已传完则跳过，避免两个标签同时 PUT 撞 409。
+
+   v3.5.63 前端退避：
+   13) 429 优先读标准 Retry-After，JSON retryAfter 兜底；登录锁定按用户名、
+       上传/账号操作按作用域分别倒计时，退避期内禁用对应按钮，自动上传顺延到结束。
+
+   v3.5.47 待核对上传跨刷新保留：
+   11) 超时且核对失败时，把 sha256、修订号和稳定的本机内容指纹按账号写入 localStorage；
+       刷新/重开页面后重试仍先比对，内容一致直接收尾，不重复 PUT；本机已换档则旧状态作废。
+   v3.5.46 长断网自动核对：
+   10) 上传超时、且超时后的 GET 核对也失败时，记住本次 payload 的 sha256；
+       恢复网络后重试前先再拉一次云端元信息，哈希一致则直接按成功收尾，不再撞 409 冲突。
+
    v3.4.55 数据安全（修复四条实测可复现的存档丢失 / 串号路径）：
    5) 用本机覆盖云端前先比「进度量」：本机没有存档、或收集进度比云端少时，
       自动同步与手动上传都必须停下来让玩家选择（与服务端两道保护同口径）；
@@ -32,9 +47,24 @@
   const AUTOSYNC_KEY = "gayme_account_autosync";
   const OWNER_KEY = "gayme_local_owner";       // v3.4.55：本机存档属于哪个账号（用户名小写）
   const DIRTY_KEY = "gayme_cloud_dirty";       // v3.4.55：本机存档自上次成功同步后有没有变化
+  // v3.5.47：待核对上传跨刷新保留。只存哈希与修订号，按账号绑定，不存 6 MiB 整包。
+  const UNCERTAIN_KEY = "gayme_upload_uncertain";
+  // v3.5.50：跨标签上传锁。两个标签共享 localStorage，但不共享 JS 内存；
+  // 自动同步或手动上传同时触发时，必须让同账号的 PUT 串行化。
+  const UPLOAD_LOCK_KEY = "gayme_cloud_upload_lock";
+  const UPLOAD_LOCK_TTL = 120000;              // localStorage 降级锁租约，覆盖 30s 上传超时
+  // v3.5.53：拿到跨标签锁后再让出一个短窗口。localStorage 跨渲染进程同步不是瞬时的，
+  // 上一个标签刚写完云存档元信息就释放锁时，后一个标签可能读到旧 revision，
+  // 于是拿旧 baseRevision 再发一次 PUT，撞 409。50ms 足够让存储同步落地。
+  const UPLOAD_LOCK_SETTLE_MS = 50;
+  const UPLOAD_LOCK_TIMEOUT = Symbol("upload-lock-timeout");
   const REQUEST_TIMEOUT = 15000;
   const UPLOAD_TIMEOUT = 30000;
   const DEBOUNCE_MS = 5000;                    // 存档变化后等多久上传
+  // v3.5.51：接收标签自动补传。源标签自己会在 5s 后上传；如果它在防抖期内被关闭，
+  // 接收标签要接手。延迟 8s 是给源标签的 5s 防抖 + keepalive 上传留出收尾时间，
+  // 避免源标签已经发出 PUT、接收标签又抢着发第二个。
+  const AUTO_CATCHUP_DELAY_MS = 8000;
   const KEEPALIVE_MAX_BYTES = 60 * 1024;       // 带 keepalive 的请求体上限（浏览器约定约 64KB，留余量）
   // v3.4.55 可调参数（测试可经 AccountUI._tune 覆盖）
   const tune = { minUploadIntervalMs: 60000, uploadTimeoutMs: UPLOAD_TIMEOUT };
@@ -73,10 +103,19 @@
     autoError: null,            // 最近一次自动同步失败 { code, text, at }
     dirty: false,               // 本机存档有未上传的变化
     dirtyGen: 0,                // 变化代数：每次存档写入加一，上传成功时据此判断期间有没有新变化
+    catchUpPending: false,      // v3.5.51：本标签是否在替另一个标签补传
     uploadInFlight: false,
+    // v3.5.46：超时且核对失败的上传。只记哈希，不保留整包，避免 6 MiB payload 长期占内存。
+    // 恢复网络后重试前先拉云端元信息比对：哈希一致说明服务端其实已经写入，直接按成功收尾。
+    // v3.5.47：同时写入 localStorage（按账号绑定），刷新/重开页面后仍能先核对再重传。
+    uploadUncertain: null,
     lastUploadAt: 0,
     clearedLocally: false,      // 设置页点过「清空」：自动同步暂停，直到玩家上传或恢复
     restoredVersion: null,      // 刚恢复到本机的历史修订号：自动同步暂停
+    // v3.5.63：前端退避表。按作用域分开，避免登录锁定连坐注册、上传限流误伤改资料。
+    // 值是 { until: 毫秒时间戳, code: 业务错误码 }；只存截止时间，不存请求。
+    backoffs: {},
+    backoffTimer: null,
   };
 
   const ERR_TEXT = {
@@ -94,7 +133,8 @@
     progress_shrink: "本机的收集进度比云端少，不能直接覆盖云端",
     saves_too_large: "存档超过云端大小上限，无法上传",
     request_too_large: "上传内容过大，无法上传",
-    invalid_saves: "存档格式异常，无法上传",
+    invalid_saves: "云端存档格式异常，无法恢复；本机存档未改变",
+    restore_quota: "本机存储空间不足，无法恢复云端存档；本机存档未改变",
     save_corrupted: "云端存档损坏，请联系管理员",
     csrf_blocked: "请求被安全策略拦截，请刷新页面重试",
     json_required: "请求格式错误",
@@ -156,6 +196,168 @@
     return ERR_TEXT[code] || ERR_TEXT.network;
   }
 
+  const RETRY_MAX_SECONDS = 900;
+  const FORM_SCOPES = {
+    login: "login", register: "register", recover: "recover",
+    profile: "account", password: "account", recovery: "account", delete: "account",
+  };
+  const ACTION_SCOPES = {
+    "owner-adopt": "upload", "upload": "upload", "upload-force": "upload",
+    "guard-force": "upload", "guard-force-confirm": "upload",
+    "download": "account", "download-confirm": "account", "refresh-cloud": "account",
+    "revoke-session": "account", "export-data": "account",
+    "logout-keep": "account", "logout-clear": "account",
+  };
+
+  // 标准 Retry-After 允许「秒数」或 HTTP 日期；本项目服务端发秒数，这里两种都接。
+  function parseRetryAfter(raw) {
+    if (raw == null || raw === "") return null;
+    const n = Number(raw);
+    if (Number.isFinite(n)) return Math.max(1, Math.min(RETRY_MAX_SECONDS, Math.ceil(n)));
+    const at = Date.parse(String(raw));
+    if (!Number.isNaN(at)) {
+      const remain = Math.ceil((at - Date.now()) / 1000);
+      return Math.max(1, Math.min(RETRY_MAX_SECONDS, remain));
+    }
+    return null;
+  }
+
+  // 优先标准头；老服务端没有头时继续读 JSON error.data.retryAfter。
+  function responseRetryAfter(res, data) {
+    return parseRetryAfter(res.headers.get("Retry-After"))
+      ?? parseRetryAfter(data && data.error && data.error.data && data.error.data.retryAfter);
+  }
+
+  function loginScope(username) {
+    return `login:${String(username || "").trim().toLowerCase()}`;
+  }
+
+  function backoffRemaining(scope) {
+    const item = scope && state.backoffs[scope];
+    if (!item) return 0;
+    const remain = Math.ceil((item.until - Date.now()) / 1000);
+    if (remain > 0) return remain;
+    delete state.backoffs[scope];
+    return 0;
+  }
+
+  function waitText(seconds) {
+    const sec = Math.max(1, Math.ceil(Number(seconds) || 0));
+    if (sec < 60) return `${sec} 秒`;
+    const min = Math.floor(sec / 60);
+    const rest = sec % 60;
+    return rest ? `${min} 分 ${rest} 秒` : `${min} 分钟`;
+  }
+
+  function baseErrText(code) {
+    // locked_out / rate_limited 的默认文案自带「请 X 后再试」，动态倒计时前先去掉旧尾巴。
+    return errText(code).replace(/，请[^，]*后再试$/, "");
+  }
+
+  function backoffText(code, seconds) {
+    return `${baseErrText(code)}，请 ${waitText(seconds)}后再试`;
+  }
+
+  function ensureBackoffTimer() {
+    if (state.backoffTimer) return;
+    state.backoffTimer = setInterval(tickBackoff, 1000);
+  }
+
+  function startBackoff(scope, e) {
+    const explicit = e && Number(e.retryAfter);
+    const seconds = Number.isFinite(explicit) && explicit > 0
+      ? Math.ceil(explicit)
+      : (e && e.status === 429 ? 60 : 0);   // 老服务端连 JSON retryAfter 都没有时，保守退 60 秒
+    if (!(seconds > 0)) return 0;
+    const capped = Math.max(1, Math.min(RETRY_MAX_SECONDS, seconds));
+    state.backoffs[scope] = { until: Date.now() + capped * 1000, code: e.code || "rate_limited" };
+    ensureBackoffTimer();
+    return capped;
+  }
+
+  function showBackoff(scope, code, seconds) {
+    const sec = Math.max(1, Math.ceil(Number(seconds) || 0));
+    setMessage(backoffText(code, sec));
+    if (state.message) {
+      state.message.backoffScope = scope;
+      state.message.backoffBase = baseErrText(code);
+    }
+    ensureBackoffTimer();
+    syncFormControls();
+  }
+
+  function tickBackoff() {
+    let active = false;
+    for (const scope of Object.keys(state.backoffs)) {
+      if (backoffRemaining(scope) > 0) active = true;
+    }
+    const msg = state.message;
+    if (msg && msg.backoffScope) {
+      const remain = backoffRemaining(msg.backoffScope);
+      if (remain > 0) {
+        msg.text = `${msg.backoffBase}，请 ${waitText(remain)}后再试`;
+        paintMessage();
+      } else {
+        state.message = null;
+        paintMessage();
+      }
+    }
+    syncFormControls();
+    if (!active) {
+      clearInterval(state.backoffTimer);
+      state.backoffTimer = null;
+    }
+  }
+
+  function setError(e, scope) {
+    const sec = startBackoff(scope, e);
+    if (sec > 0) showBackoff(scope, e.code || "rate_limited", sec);
+    else {
+      setMessage(errText(e.code));
+      syncFormControls();
+    }
+  }
+
+  // 登录既有 IP 级限流（login），也有「用户名 + IP」的失败锁定（login:用户名）。
+  // 两个都要看：换用户名可以绕开后者，但不能绕开前者。
+  function loginBlock(form) {
+    const input = form && form.querySelector('input[name="username"]');
+    const username = input ? String(input.value || "").trim() : "";
+    const specificScope = username ? loginScope(username) : null;
+    const candidates = ["login", specificScope].filter(Boolean);
+    for (const scope of candidates) {
+      const remain = backoffRemaining(scope);
+      if (remain > 0) return { scope, code: state.backoffs[scope].code, wait: remain };
+    }
+    return null;
+  }
+
+  function formBlock(kind, form) {
+    if (kind === "login") return loginBlock(form);
+    const scope = FORM_SCOPES[kind];
+    const remain = scope ? backoffRemaining(scope) : 0;
+    return remain > 0 ? { scope, code: state.backoffs[scope].code, wait: remain } : null;
+  }
+
+  // 直接改按钮 disabled，不重绘表单，避免把用户刚输入的用户名/密码冲掉。
+  function syncFormControls() {
+    if (!state.root) return;
+    for (const kind of Object.keys(FORM_SCOPES)) {
+      const form = state.root.querySelector(`form[data-acct-form="${kind}"]`);
+      if (!form) continue;
+      const btn = form.querySelector('button[type="submit"]');
+      if (!btn) continue;
+      btn.disabled = Boolean(state.busy || formBlock(kind, form));
+    }
+    for (const action of Object.keys(ACTION_SCOPES)) {
+      const scope = ACTION_SCOPES[action];
+      const blocked = backoffRemaining(scope) > 0;
+      for (const btn of state.root.querySelectorAll(`[data-acct-action="${action}"]`)) {
+        btn.disabled = Boolean(state.busy || blocked);
+      }
+    }
+  }
+
   async function request(path, { method = "GET", body = null, timeout = REQUEST_TIMEOUT, keepalive = false } = {}) {
     const base = apiBase();
     if (base == null) throw Object.assign(new Error("offline"), { code: "network" });
@@ -190,6 +392,9 @@
       err.code = (data && data.error && data.error.code) || `http_${res.status}`;
       err.status = res.status;
       err.data = data && data.error && data.error.data;
+      // v3.5.63：把标准 Retry-After 带进错误对象，由各业务入口决定怎么退避。
+      const retryAfter = responseRetryAfter(res, data);
+      if (retryAfter != null) err.retryAfter = retryAfter;
       throw err;
     }
     return data;
@@ -228,12 +433,21 @@
   }
 
   // 本机进度量：只读相关的那几个键，不走完整的导出流程（导出每次要解析上百个键）
+  // 大存档会被 saves.js 以 ZL1: 前缀压缩，这里必须先解码再 JSON.parse，
+  // 否则进度量会被读成 0，触发“本机进度比云端少”的误拦。
+  function readStoredJson(key) {
+    const raw = localStorage.getItem(key);
+    if (!raw) return null;
+    const codec = window.SavesCodec;
+    const decoded = codec && typeof codec.decode === "function" ? codec.decode(raw) : raw;
+    return JSON.parse(decoded);
+  }
+
   function localProgress() {
     const records = {};
     for (const key of [SAVES_KEY, AUTOSAVE_KEY, ...COLLECT_KEYS]) {
       try {
-        const raw = localStorage.getItem(key);
-        records[key] = raw ? JSON.parse(raw) : null;
+        records[key] = readStoredJson(key);
       } catch (_) {
         records[key] = null;
       }
@@ -281,7 +495,231 @@
   }
   function clearDirty() {
     state.dirty = false;
+    state.catchUpPending = false;
     try { localStorage.removeItem(DIRTY_KEY); } catch (_) {}
+  }
+
+  /* ---------- v3.5.47 待核对上传：刷新 / 重开页面后仍能先比对再重传 ----------
+     只存 sha256、baseRevision、变化代数和稳定的本机内容指纹，不存整包。
+     账号名一起写入，换账号后不会把别人的待核对状态套过来。 */
+  function dropSavedUploadUncertain() {
+    try { localStorage.removeItem(UNCERTAIN_KEY); } catch (_) {}
+  }
+
+  function clearUploadUncertain() {
+    state.uploadUncertain = null;
+    dropSavedUploadUncertain();
+  }
+
+  function saveUploadUncertain(pending) {
+    state.uploadUncertain = pending;
+    const username = currentUsername();
+    if (!username || !pending || !pending.sha256 || !pending.localKey) return;
+    try {
+      localStorage.setItem(UNCERTAIN_KEY, JSON.stringify({ ...pending, username }));
+    } catch (_) {
+      // 私密模式/配额满时退化为仅内存状态，不阻断上传
+    }
+  }
+
+  function loadUploadUncertain() {
+    let data;
+    try {
+      const raw = localStorage.getItem(UNCERTAIN_KEY);
+      if (!raw) return null;
+      data = JSON.parse(raw);
+    } catch (_) { return null; }
+    const valid = data
+      && data.username === currentUsername()
+      && /^[a-f0-9]{64}$/.test(String(data.sha256 || ""))
+      && /^[a-f0-9]{64}$/.test(String(data.localKey || ""))
+      && Number.isInteger(data.baseRevision) && data.baseRevision >= 0
+      && Number.isInteger(data.gen) && data.gen >= 0;
+    if (!valid) {
+      // 结构坏了、或是另一个账号留下的，直接清掉，避免下次上传误用
+      dropSavedUploadUncertain();
+      return null;
+    }
+    return {
+      sha256: data.sha256,
+      localKey: data.localKey,
+      baseRevision: data.baseRevision,
+      gen: data.gen,
+      at: Number(data.at) || 0,
+    };
+  }
+
+  /* ---------- v3.5.50 跨标签上传锁 ----------
+     同一账号同一浏览器只允许一个标签发 PUT。Web Locks 是首选：
+     它在同源所有标签/窗口之间生效，页面关闭或崩溃时由浏览器自动释放。
+     老浏览器或非安全上下文没有 navigator.locks 时，退化为 localStorage 租约锁。 */
+  function uploadLockName() {
+    return `gayme_cloud_upload:${currentUsername() || "anonymous"}`;
+  }
+
+  function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  function readUploadLease(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      return data && typeof data.owner === "string" && Number.isFinite(Number(data.expires))
+        ? { owner: data.owner, expires: Number(data.expires) }
+        : null;
+    } catch (_) { return null; }
+  }
+
+  function writeUploadLease(key, lease) {
+    try {
+      localStorage.setItem(key, JSON.stringify(lease));
+      return true;
+    } catch (_) { return false; }
+  }
+
+  function releaseUploadLease(key, owner) {
+    try {
+      const current = readUploadLease(key);
+      if (current && current.owner === owner) localStorage.removeItem(key);
+    } catch (_) { /* 配额/隐私模式下忽略 */ }
+  }
+
+  async function withLocalStorageUploadLock(name, task) {
+    const key = `${UPLOAD_LOCK_KEY}:${name}`;
+    const owner = (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function")
+      ? globalThis.crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    const deadline = Date.now() + Math.max(15000, tune.uploadTimeoutMs + 15000);
+    while (Date.now() < deadline) {
+      const current = readUploadLease(key);
+      if (!current || current.expires <= Date.now()) {
+        if (!writeUploadLease(key, { owner, expires: Date.now() + UPLOAD_LOCK_TTL })) {
+          // localStorage 不可写时无法跨标签协调；至少不要阻断本次上传。
+          return task();
+        }
+        await sleep(20);
+        const check = readUploadLease(key);
+        if (check && check.owner === owner) {
+          const heartbeat = setInterval(() => {
+            const now = readUploadLease(key);
+            if (now && now.owner === owner) {
+              writeUploadLease(key, { owner, expires: Date.now() + UPLOAD_LOCK_TTL });
+            }
+          }, Math.max(1000, Math.floor(UPLOAD_LOCK_TTL / 3)));
+          try {
+            await sleep(UPLOAD_LOCK_SETTLE_MS);
+            return await task();
+          } finally {
+            clearInterval(heartbeat);
+            releaseUploadLease(key, owner);
+          }
+        }
+      }
+      await sleep(120 + Math.floor(Math.random() * 80));
+    }
+    return UPLOAD_LOCK_TIMEOUT;
+  }
+
+  async function withUploadLock(task) {
+    const name = uploadLockName();
+    if (navigator.locks && typeof navigator.locks.request === "function") {
+      let started = false;
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller
+        ? setTimeout(() => controller.abort(), Math.max(15000, tune.uploadTimeoutMs + 15000))
+        : null;
+      const options = { mode: "exclusive" };
+      if (controller) options.signal = controller.signal;
+      try {
+        return await navigator.locks.request(name, options, async () => {
+          started = true;
+          await sleep(UPLOAD_LOCK_SETTLE_MS);
+          return task();
+        });
+      } catch (e) {
+        // 任务本身抛错时不能降级重跑，否则会重复上传；只有等待锁被 abort 才返回超时。
+        if (started) throw e;
+        if (e && (e.name === "AbortError" || e.name === "TimeoutError")) return UPLOAD_LOCK_TIMEOUT;
+        console.warn("[gayme-account] Web Locks 不可用，改用 localStorage 锁：", e && e.message);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+    return withLocalStorageUploadLock(name, task);
+  }
+
+  // 拿到锁后同步读一遍共享键：另一个标签可能刚上传完并清了 dirty，
+  // storage 事件还没送到本标签；只靠内存状态会重复 PUT。
+  // 不能只读 DIRTY_KEY：注册后第一次上传前，dirty 可能是由“没有同步锚点”推导出来的，
+  // 此时键还不存在，但本机内容确实要传。
+  function refreshUploadStateFromStorage() {
+    state.localMeta = loadLocalMeta();
+    state.uploadUncertain = loadUploadUncertain();
+    state.autoSync = autoSyncEnabled();
+    state.dirty = hasUnsyncedLocal();
+  }
+
+  // baseRevision 取云端元信息与本机同步锚点的较大值：另一个标签上传成功后，
+  // 本标签的 state.cloud 可能还是旧修订号，但 localStorage 里的 meta 已经是新的。
+  function currentBaseRevision() {
+    const cloud = Number(state.cloud && state.cloud.revision);
+    const meta = Number(state.localMeta && state.localMeta.revision);
+    return Math.max(Number.isFinite(cloud) ? cloud : 0, Number.isFinite(meta) ? meta : 0);
+  }
+
+  function localAlreadySynced() {
+    if (state.dirty) return false;
+    const meta = state.localMeta;
+    return Boolean(meta && meta.fingerprint && meta.fingerprint === localFingerprint());
+  }
+
+  /* v3.5.56：锁后云端校验改成保守模式。
+     背景：localStorage 跨渲染进程传播可能慢于 50ms settle（注入可复现
+     80/160/1000ms 窗口），所以不能只信本机共享锚点，必须拿锁后读云端事实。
+     保守规则：
+     - GET 云端失败 → 返回 unverified，本次不 PUT；宁可晚传，不能用旧锚点赌。
+     - 云端没有存档 → 正常首次上传。
+     - 云端有存档：本机锚点更旧、或本机根本没有锚点时，比对内容；
+       内容一致按已同步收尾，不一致进入冲突，绝不静默覆盖。
+     - 本机锚点与云端同修订号 → 正常上传，不再多做判断。 */
+  async function reconcileCloudAhead(gen) {
+    if (!state.me) return "none";
+    let fetched = false;
+    try {
+      await refreshCloud();
+      fetched = true;
+    } catch (_) { /* 网络失败按 unverified 处理 */ }
+    if (!fetched) return "unverified";
+    if (!state.cloud) return "none";
+    const cloudRev = Number(state.cloud.revision || 0);
+    const localRev = state.localMeta ? Number(state.localMeta.revision || 0) : 0;
+    // 有锚点且云端没有前进：正常本机改动，直接上传。
+    if (state.localMeta && !(cloudRev > localRev)) return "none";
+    // 没有锚点但云端已有存档：多半是换设备/换浏览器登录，必须先比对，不能直接覆盖。
+    if (!state.localMeta && cloudRev <= 0) return "none";
+    const payload = buildCloudPayload();
+    // buildCloudPayload() 的 exportedAt 是本次打包时间；云端 sha256 是上传时那一刻的
+    // 序列化结果。要判断“内容是否同一份”，必须把 exportedAt 对齐到云端那份，
+    // 否则即使 records 完全相同，哈希也必然不同。
+    if (state.cloud.exportedAt) {
+      const cloudExportedAt = Date.parse(state.cloud.exportedAt);
+      if (Number.isFinite(cloudExportedAt)) payload.exportedAt = cloudExportedAt;
+    }
+    let hash = "";
+    try { hash = await payloadSha256(payload); } catch (_) { return "unverified"; }
+    if (hash && state.cloud.sha256 === hash) {
+      afterUpload(state.cloud, gen);
+      return "synced";
+    }
+    state.conflict = {
+      serverRevision: cloudRev,
+      serverUpdatedAt: state.cloud.updatedAt,
+      serverBytes: state.cloud.bytes,
+    };
+    state.autoPaused = true;
+    return "conflict";
   }
 
   /* ---------- v3.4.55 本机存档归属 ---------- */
@@ -335,9 +773,27 @@
     if (text && type === "ok" && typeof window.flashHint === "function") window.flashHint(text);
   }
 
+  /* v3.5.52：接收标签的「待上传」文案收尾。
+     源标签先上传成功时，接收标签可能已经在等上传锁；等它拿到锁再重读共享键，
+     数据已经同步，但 storage 事件可能晚于这次重读，面板会停在「待上传」。
+     这里只在确实还挂着「待上传」时改文案，不覆盖上传失败、冲突或其它提示。 */
+  function settleCatchUpMessage() {
+    const text = String(state.message && state.message.text || "");
+    if (!text.includes("待上传")) return;
+    state.message = { type: "ok", text: "另一标签已上传到云端" };
+    if (state.root && state.root.isConnected) {
+      if (state.root.querySelector(".acct-message")) paintMessage();
+      else render();
+    }
+  }
+
   function setBusy(busy) {
     state.busy = busy;
-    render();
+    if (!state.root) return;
+    // 访客的登录/注册/找回表单不重绘：否则 setBusy(true) 会在发请求前把刚输入的用户名和密码清空，
+    // 也让 429 后的用户名级退避无从判断。账号面板仍重绘，保证所有操作按钮同步禁用。
+    if (state.me && state.view !== "registered") { render(); return; }
+    syncFormControls();
   }
 
   function shortUa(ua) {
@@ -382,6 +838,10 @@
 
   // 登录后发现云端比本机锚点新、且本机有存档 → 修订号冲突，让玩家二选一
   function detectConflict() {
+    // v3.5.47：有待核对的超时上传时先不要弹冲突；重试会先比对哈希，
+    // 一致就是“其实已成功”，不一致才由 resolveUncertainUpload 进入冲突。
+    // 否则刷新后会被这里抢先判成冲突，待核对状态就永远用不上。
+    if (state.uploadUncertain) return;
     const cloud = state.cloud;
     if (!(cloud && (!state.localMeta || cloud.revision > state.localMeta.revision))) return;
     if (localSaveInfo().count === 0) return;
@@ -423,9 +883,13 @@
         state.localMeta = loadLocalMeta();
         state.autoSync = autoSyncEnabled();
         state.dirty = hasUnsyncedLocal();
+        // v3.5.47：刷新/重开页面后恢复待核对上传；只恢复哈希，不重放整包。
+        state.uploadUncertain = loadUploadUncertain();
         state.view = "account";
-        detectConflict();
         applyOwnerPolicy();
+        if (state.ownerMismatch) clearUploadUncertain();
+        else await resolveBootUncertain();
+        detectConflict();
         await refreshSessions();
       }
     } catch (e) {
@@ -513,7 +977,30 @@
   // v3.5.2：本机存档指纹。用于判断「账号模块尚未加载时写下的存档」是否已经同步过。
   // 之前只依赖 gayme_cloud_dirty 标记：模块按需加载，玩家先开局、后打开设置注册/登录时，
   // 早期 quickSave 不会触发模块内的 sakura:saved 监听，dirty=false，自动同步永远不上传。
+  /* v3.5.57：本机云端包缓存。
+     6 MiB 包一次 upload 会多次走 buildCloudPayload() / localFingerprint()：
+     拿锁后 dirty 判定、云端领先比对、afterUpload 写指纹各一次，单次 6 MiB
+     导出/序列化约数百毫秒，叠加起来比 SHA-256 本身大一个数量级。
+     这里按“本机数据代”缓存基础 payload 和指纹；任何 sakura:saved、
+     sakura:local-changed（非存档键写入）、其它标签写 dirty、清空本机
+     都推进 localCacheEpoch，缓存立即失效，不会拿旧包上传。 */
+  let localCacheEpoch = 0;
+  let cachedCloudBase = null;      // { epoch, payload }，payload.records 只读共享
+  let cachedFingerprint = null;    // { epoch, value }
+  const cacheStats = { payloadHit: 0, payloadMiss: 0, fingerprintHit: 0, fingerprintMiss: 0, invalidations: 0 };
+  function invalidateLocalCache() {
+    localCacheEpoch += 1;
+    cachedCloudBase = null;
+    cachedFingerprint = null;
+    cacheStats.invalidations += 1;
+  }
+
   function localFingerprint() {
+    if (cachedFingerprint && cachedFingerprint.epoch === localCacheEpoch) {
+      cacheStats.fingerprintHit += 1;
+      return cachedFingerprint.value;
+    }
+    cacheStats.fingerprintMiss += 1;
     const records = buildCloudPayload().records || {};
     let text = "";
     for (const key of Object.keys(records).sort()) text += key + "=" + JSON.stringify(records[key]) + "\n";
@@ -522,7 +1009,9 @@
       h ^= text.charCodeAt(i);
       h = Math.imul(h, 16777619);
     }
-    return (h >>> 0).toString(16);
+    const value = (h >>> 0).toString(16);
+    cachedFingerprint = { epoch: localCacheEpoch, value };
+    return value;
   }
 
   /* v3.5.44：超时后核对云端是否其实已经写入。
@@ -540,17 +1029,44 @@
     }
   }
 
+  /* 本机内容指纹：去掉每次打包都会变的 exportedAt。
+     v3.5.47 刷新后 dirtyGen 会从 0 重新开始，不能再用它判断“本机是否还是待核对的那份内容”；
+     这个指纹在两个页面生命周期之间稳定，用来防止把过期的待核对状态套到新存档上。
+     自动进度和统计会在页面加载/卸载时自行变化，不属于玩家主动推进，比较时排除；
+     真正的槽位/收集/设置变化仍会让指纹不同。 */
+  const VOLATILE_CONTENT_KEYS = new Set(["sakura_letters_autosave_v2", "sakura_letters_stats_v2"]);
+  async function payloadContentSha256(payload) {
+    if (!payload || typeof payload !== "object") return "";
+    const stable = { ...payload };
+    delete stable.exportedAt;
+    if (stable.records && typeof stable.records === "object") {
+      stable.records = { ...stable.records };
+      for (const key of VOLATILE_CONTENT_KEYS) delete stable.records[key];
+    }
+    return payloadSha256(stable);
+  }
+
   async function reconcileTimedOutUpload(payload, baseRevision, gen) {
+    const hash = await payloadSha256(payload);
+    const localKey = await payloadContentSha256(payload);
     let save = null;
     try {
       const data = await request("/api/saves", { timeout: 8000 });
       save = data && data.save;
     } catch (_) {
+      // v3.5.46：核对 GET 也失败，说明现在没法判断服务端有没有写入。
+      // 记住这份 payload 的哈希，恢复网络后的下一次上传先比对，避免直接撞 409。
+      // v3.5.47：同时记本地内容指纹并落盘，刷新/重开后仍能先核对。
+      if (hash && localKey) saveUploadUncertain({ sha256: hash, localKey, baseRevision, gen, at: Date.now() });
+      else if (hash) state.uploadUncertain = { sha256: hash, baseRevision, gen, at: Date.now() };
       return false;
     }
-    if (!save || Number(save.revision) <= baseRevision) return false;
-    const hash = await payloadSha256(payload);
+    if (!save || Number(save.revision) <= baseRevision) {
+      clearUploadUncertain();
+      return false;
+    }
     if (hash && save.sha256 === hash) {
+      clearUploadUncertain();
       afterUpload(save, gen);
       state.lastUploadAt = Date.now();
       state.history = null;
@@ -560,12 +1076,97 @@
       return true;
     }
     // 云端确实前进了，但不是这份内容：把最新元信息交给冲突块，让玩家选择保留哪一份。
+    clearUploadUncertain();
     state.cloud = save;
     state.conflict = { serverRevision: save.revision, serverUpdatedAt: save.updatedAt, serverBytes: save.bytes };
     state.autoPaused = true;
     render();
     setMessage("上传超时，云端已有更新，请选择保留哪一份");
     return true;
+  }
+
+  /* v3.5.47：长断网恢复后，重试前先确认云端是不是已经有了这份内容。
+     只在上一次上传“超时且核对失败”时触发；正常上传不会额外发 GET。
+     待核对状态可能来自刷新前的 localStorage，所以先用稳定的本机内容指纹确认：
+     本机已经换成另一份存档时，旧状态直接作废，按正常上传走，不能拿旧哈希去套新内容。
+     返回：
+       none         没有待核对上传，继续正常上传
+       stale        本机内容已变化，旧待核对状态作废，继续正常上传
+       not_advanced 云端修订号没前进，上次确实没写进去，继续正常上传
+       matched      云端哈希与本机 payload 一致，按成功收尾（不重复 PUT）
+       conflict     云端前进了但内容不同，进入冲突选择
+       unreachable  现在仍然连不上，保留待核对状态，本次不 PUT */
+  async function resolveUncertainUpload({ announce = true } = {}) {
+    const pending = state.uploadUncertain;
+    if (!pending || !pending.sha256) return { status: "none" };
+    if (pending.localKey) {
+      const currentKey = await payloadContentSha256(buildCloudPayload());
+      if (!currentKey || currentKey !== pending.localKey) {
+        clearUploadUncertain();
+        return { status: "stale" };
+      }
+    }
+    let save = null;
+    try {
+      const data = await request("/api/saves", { timeout: 8000 });
+      save = data && data.save;
+    } catch (_) {
+      return { status: "unreachable", pending };
+    }
+    if (!save || Number(save.revision) <= pending.baseRevision) {
+      clearUploadUncertain();
+      return { status: "not_advanced" };
+    }
+    if (save.sha256 === pending.sha256) {
+      // 刷新后 dirtyGen 会重置。内容指纹一致时，以当前代数收尾；若等待 GET 期间
+      // 本机又写入了新存档，则传 null，让 afterUpload 明确保留「待同步」。
+      let syncedGen = pending.gen;
+      if (pending.localKey) {
+        const afterKey = await payloadContentSha256(buildCloudPayload());
+        syncedGen = afterKey && afterKey === pending.localKey ? state.dirtyGen : null;
+      }
+      clearUploadUncertain();
+      afterUpload(save, syncedGen);
+      state.lastUploadAt = Date.now();
+      state.history = null;
+      if (state.showHistory) loadHistory();
+      if (announce) setMessage("已上传到云端（断网恢复后确认）", "ok");
+      else render();
+      return { status: "matched", sha256: pending.sha256, save };
+    }
+    clearUploadUncertain();
+    state.cloud = save;
+    state.conflict = { serverRevision: save.revision, serverUpdatedAt: save.updatedAt, serverBytes: save.bytes };
+    state.autoPaused = true;
+    render();
+    setMessage("上传超时，云端已有更新，请选择保留哪一份");
+    return { status: "conflict", save };
+  }
+
+  /* v3.5.47：启动/登录后先用 `/me` 已返回的云端元信息解析待核对，不额外发 GET。
+     只有本机内容仍是当时那份才允许自动收尾；本机已换档就清掉旧状态，让 detectConflict
+     重新按“云端比本机锚点新”判断，避免借待核对状态绕过真正的多设备冲突。
+     云端 hash 与本机待核对 hash 一致 → 直接成功；云端前进了但内容不同 → 清掉待核对，
+     交给 detectConflict 弹冲突；云端没前进 → 保留待核对，等重试时再 GET。 */
+  async function resolveBootUncertain() {
+    const pending = state.uploadUncertain;
+    if (!pending || !pending.localKey) return;
+    const currentKey = await payloadContentSha256(buildCloudPayload());
+    if (!currentKey || currentKey !== pending.localKey) {
+      clearUploadUncertain();
+      return;
+    }
+    const cloud = state.cloud;
+    if (!cloud || Number(cloud.revision) <= pending.baseRevision) return;
+    if (cloud.sha256 === pending.sha256) {
+      clearUploadUncertain();
+      afterUpload(cloud, state.dirtyGen);
+      state.lastUploadAt = Date.now();
+      setMessage("已上传到云端（断网恢复后确认）", "ok");
+      return;
+    }
+    // 云端有了别的内容：不能自动覆盖，也不能拿旧待核对状态挡住冲突选择。
+    clearUploadUncertain();
   }
 
   function hasUnsyncedLocal() {
@@ -797,6 +1398,7 @@
     // 注册成功或找回密码后，先强制展示一次性找回码页面，确认保存后再进入账号面板。
     state.root.innerHTML = (state.me && state.view !== "registered") ? renderAccount() : renderGuest();
     paintMessage();
+    syncFormControls();
   }
 
   async function refreshAfterAuth(data) {
@@ -819,9 +1421,12 @@
     state.dirty = hasUnsyncedLocal();
     state.lastUploadAt = 0;
     state.view = "account";
+    state.uploadUncertain = loadUploadUncertain();
+    applyOwnerPolicy();
+    if (state.ownerMismatch) clearUploadUncertain();
+    else await resolveBootUncertain();
     await refreshSessions();
     detectConflict();
-    applyOwnerPolicy();
     // 原实现在这里排定一次自动上传，但此时界面仍是「忙碌」，排定函数一进门就返回，
     // 等于从未执行。v3.4.55：改到登录流程收尾之后（见 doLogin）。
   }
@@ -838,7 +1443,9 @@
       await refreshAfterAuth(data);
       setMessage("登录成功", "ok");
     } catch (e) {
-      setMessage(errText(e.code));
+      // 登录锁定是「用户名 + IP」维度，按用户名单独记；IP 级限流才用全局 login。
+      const scope = e.code === "locked_out" ? loginScope(username) : "login";
+      setError(e, scope);
     } finally {
       setBusy(false);
       // 登录期间本机存档若有未上传的变化，在这里补传（会先过数据保护与存档归属两道检查）
@@ -870,7 +1477,7 @@
       applyOwnerPolicy();
       render();
     } catch (e) {
-      setMessage(errText(e.code));
+      setError(e, "register");
     } finally { setBusy(false); }
   }
 
@@ -891,22 +1498,34 @@
       render();
       setMessage("密码已重置，旧设备已退出；请保存新的找回码", "ok");
     } catch (e) {
-      setMessage(errText(e.code));
+      setError(e, "recover");
     } finally { setBusy(false); }
   }
 
   function buildCloudPayload() {
-    const payload = Saves.exportData();
-    // 云端只保存存档数据，不保存当前设备的瞬时会话快照。
-    delete payload.currentSession;
-    delete payload.incompleteKeys;
-    return payload;
+    const epoch = localCacheEpoch;
+    let base;
+    if (cachedCloudBase && cachedCloudBase.epoch === epoch) {
+      base = cachedCloudBase.payload;
+      cacheStats.payloadHit += 1;
+    } else {
+      base = Saves.exportData();
+      // 云端只保存存档数据，不保存当前设备的瞬时会话快照。
+      delete base.currentSession;
+      delete base.incompleteKeys;
+      cachedCloudBase = { epoch, payload: base };
+      cacheStats.payloadMiss += 1;
+    }
+    // 每次返回新的顶层对象和 exportedAt：reconcileCloudAhead() 会把 exportedAt
+    // 对齐到云端那份，不能污染缓存。records 只读共享，调用方不修改。
+    return { ...base, exportedAt: Date.now() };
   }
 
   // 上传成功后的统一收尾。gen 是发起上传时的变化代数：
   // 上传进行中本机又有新存档的话（代数已变），这次上传的内容里没有它，「待同步」标记必须保留。
   function afterUpload(save, gen) {
     state.cloud = save;
+    clearUploadUncertain();
     state.conflict = null;
     state.guard = null;
     state.confirmGuard = null;
@@ -929,16 +1548,57 @@
      allowEmpty / allowShrink 是玩家在数据保护提示里明确确认后才带的放行标记。 */
   async function doUpload(force = false, { allowEmpty = false, allowShrink = false } = {}) {
     if (!state.me) return;
+    const uploadWait = backoffRemaining("upload");
+    if (uploadWait > 0) {
+      showBackoff("upload", state.backoffs.upload.code, uploadWait);
+      return;
+    }
+    // 手动上传优先：取消可能还在排队的“替另一标签补传”。
+    state.catchUpPending = false;
     // v3.4.55：本机存档属于另一个账号且玩家还没选择时，手动上传也不能绕过——
     // 必须先在「上传到当前账号 / 留在本机」里明确选一个
     if (state.ownerMismatch) {
       setMessage(`此浏览器上的存档属于账号 ${state.ownerMismatch}，请先在上方选择是否上传到当前账号`);
       return;
     }
+    // v3.5.46：上次上传超时且核对失败，先确认云端是否其实已经有这份内容。
+    // 这一步只发生在“不确定”状态，正常上传不会多一次 GET。
+    let precheckBusy = false;
+    if (state.uploadUncertain) {
+      precheckBusy = true;
+      setBusy(true);
+      let pending;
+      try {
+        pending = await resolveUncertainUpload({ announce: false });
+      } catch (_) {
+        setBusy(false);
+        setMessage("网络仍未恢复，云端状态未确认；本地存档不受影响");
+        return;
+      }
+      if (pending.status === "unreachable") {
+        setBusy(false);
+        setMessage("网络仍未恢复，云端状态未确认；本地存档不受影响");
+        return;
+      }
+      if (pending.status === "conflict") {
+        setBusy(false);
+        return;
+      }
+      if (pending.status === "matched") {
+        // 云端已有这份内容。afterUpload 会按 dirtyGen 判断上传期间本机有没有新变化：
+        // 代数一致 → dirty 已清，直接成功；代数变了 → dirty 仍在，继续把新内容传上去。
+        if (!state.dirty) {
+          setBusy(false);
+          setMessage("已上传到云端（断网恢复后确认）", "ok");
+          return;
+        }
+      }
+    }
     if (!allowEmpty && !allowShrink) {
       const blocked = localBlocked(localProgress());
       if (blocked) {
         // v3.4.55：本机没有存档、或收集进度比云端少——不能直接覆盖，先让玩家确认
+        if (precheckBusy) setBusy(false);
         state.guard = blocked;
         state.confirmGuard = { ...blocked, force };
         state.autoPaused = true;
@@ -948,40 +1608,79 @@
         return;
       }
     }
-    const baseRevision = state.cloud ? state.cloud.revision : 0;
-    const gen = state.dirtyGen;
-    const payload = buildCloudPayload();
-    setBusy(true); setMessage("");
-    try {
-      const data = await request("/api/saves", {
-        method: "PUT",
-        timeout: tune.uploadTimeoutMs,
-        body: { data: payload, baseRevision, force, allowEmpty, allowShrink },
-      });
-      afterUpload(data.save, gen);
-      state.lastUploadAt = Date.now();
-      state.history = null;
-      if (state.showHistory) loadHistory();
-      render();
-      setMessage("已上传到云端", "ok");
-    } catch (e) {
-      if (e.code === "save_conflict" && e.data) {
-        state.conflict = e.data;
-        state.autoPaused = true;
+    // v3.5.50：跨标签上传锁。等待期间另一个标签可能已经传完，
+    // 拿到锁后先重读 localStorage；同一份内容已同步就跳过，避免第二个修订号。
+    const lockResult = await withUploadLock(async () => {
+      refreshUploadStateFromStorage();
+      if (localAlreadySynced()) {
+        setBusy(false);
+        // v3.5.53：另一个标签已经传完时，本标签的 state.cloud 可能还停在旧 revision。
+        // 面板会显示「本机存档已是最新」却仍写旧云端版本，容易让玩家以为没同步。
+        // 这里补一次云端元信息刷新；失败也不影响“已同步”的判断。
+        await refreshCloud().catch(() => null);
+        render();
+        setMessage("本机存档已是最新，无需重复上传", "ok");
+        return;
+      }
+      const gen = state.dirtyGen;
+      const ahead = await reconcileCloudAhead(gen);
+      if (ahead === "synced") {
+        setBusy(false);
+        render();
+        setMessage("本机存档已是最新，无需重复上传", "ok");
+        return;
+      }
+      if (ahead === "conflict") {
+        setBusy(false);
         render();
         setMessage("云端已被其它设备更新，请选择保留哪一份");
-      } else if ((e.code === "empty_overwrite" || e.code === "progress_shrink") && e.data) {
-        state.guard = normalizeGuard(e.code, e.data);
-        state.autoPaused = true;
-        render();
-        setMessage(errText(e.code));
-      } else if (e.code === "timeout") {
-        const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
-        if (!handled) setMessage("上传超时，云端状态未确认；本地存档不受影响");
-      } else {
-        setMessage(errText(e.code));
+        return;
       }
-    } finally { setBusy(false); }
+      if (ahead === "unverified") {
+        setBusy(false);
+        render();
+        setMessage("云端状态未确认，本次未上传；本地存档不受影响");
+        return;
+      }
+      const baseRevision = currentBaseRevision();
+      const payload = buildCloudPayload();
+      setBusy(true); setMessage("");
+      try {
+        const data = await request("/api/saves", {
+          method: "PUT",
+          timeout: tune.uploadTimeoutMs,
+          body: { data: payload, baseRevision, force, allowEmpty, allowShrink },
+        });
+        afterUpload(data.save, gen);
+        state.lastUploadAt = Date.now();
+        state.history = null;
+        if (state.showHistory) loadHistory();
+        render();
+        setMessage("已上传到云端", "ok");
+      } catch (e) {
+        if (e.code === "save_conflict" && e.data) {
+          state.conflict = e.data;
+          state.autoPaused = true;
+          render();
+          setMessage("云端已被其它设备更新，请选择保留哪一份");
+        } else if ((e.code === "empty_overwrite" || e.code === "progress_shrink") && e.data) {
+          state.guard = normalizeGuard(e.code, e.data);
+          state.autoPaused = true;
+          render();
+          setMessage(errText(e.code));
+        } else if (e.code === "timeout") {
+          const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
+          if (!handled) setMessage("上传超时，云端状态未确认；本地存档不受影响");
+        } else {
+          setError(e, "upload");
+        }
+      } finally { setBusy(false); }
+    });
+    if (lockResult === UPLOAD_LOCK_TIMEOUT) {
+      setBusy(false);
+      setMessage("另一个标签正在上传，请稍后再试");
+      render();
+    }
   }
 
   // 恢复到本机。revision 为空 = 云端最新；否则是历史版本（只恢复到本机，云端不变）
@@ -994,7 +1693,15 @@
       state.suppressSync = true;
       const ok = Saves.importData(data.data);
       state.suppressSync = false;
-      if (!ok) throw Object.assign(new Error("invalid"), { code: "invalid_saves" });
+      if (!ok) {
+        const importError = Saves.lastImportError && Saves.lastImportError.error;
+        const quota = importError && (
+          importError.name === "QuotaExceededError"
+          || importError.name === "NS_ERROR_DOM_QUOTA_REACHED"
+          || /quota/i.test(String(importError.message || ""))
+        );
+        throw Object.assign(new Error("invalid"), { code: quota ? "restore_quota" : "invalid_saves" });
+      }
       // 导入一成功就清「待同步」并记归属（此时本机内容 == 取回的那一份），不等后面的网络请求
       setOwner();
       clearDirty();
@@ -1033,7 +1740,7 @@
       }
     } catch (e) {
       state.suppressSync = false;
-      setMessage(errText(e.code));
+      setError(e, "account");
       render();
     } finally { setBusy(false); }
   }
@@ -1055,7 +1762,7 @@
       render();
       setMessage("云端状态已刷新", "ok");
     } catch (e) {
-      setMessage(errText(e.code));
+      setError(e, "account");
     } finally { setBusy(false); }
   }
 
@@ -1068,7 +1775,7 @@
       state.me = { ...state.me, ...data.user };
       render();
       setMessage("昵称已更新", "ok");
-    } catch (e) { setMessage(errText(e.code)); }
+    } catch (e) { setError(e, "account"); }
     finally { setBusy(false); }
   }
 
@@ -1085,7 +1792,7 @@
       await refreshSessions();
       render();
       setMessage("密码已修改，其它设备已退出", "ok");
-    } catch (e) { setMessage(errText(e.code)); }
+    } catch (e) { setError(e, "account"); }
     finally { setBusy(false); }
   }
 
@@ -1099,7 +1806,7 @@
       form.reset();
       render();
       setMessage("新找回码已生成，请立即保存", "ok");
-    } catch (e) { setMessage(errText(e.code)); }
+    } catch (e) { setError(e, "account"); }
     finally { setBusy(false); }
   }
 
@@ -1110,7 +1817,7 @@
       await refreshSessions();
       render();
       setMessage("该设备已退出登录", "ok");
-    } catch (e) { setMessage(errText(e.code)); }
+    } catch (e) { setError(e, "account"); }
     finally { setBusy(false); }
   }
 
@@ -1126,7 +1833,7 @@
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("账号数据已导出", "ok");
-    } catch (e) { setMessage(errText(e.code)); }
+    } catch (e) { setError(e, "account"); }
     finally { setBusy(false); }
   }
 
@@ -1143,12 +1850,15 @@
       render();
       setMessage("账号已注销，本机存档仍保留", "ok");
     } catch (e) {
-      setMessage(errText(e.code));
+      setError(e, "account");
     } finally { setBusy(false); }
   }
 
   function resetAuthState() {
     clearTimeout(state.autoTimer); state.autoTimer = null;
+    if (state.backoffTimer) { clearInterval(state.backoffTimer); state.backoffTimer = null; }
+    state.backoffs = {};
+    clearUploadUncertain();
     state.me = null;
     state.session = null;
     state.cloud = null;
@@ -1183,10 +1893,11 @@
       state.suppressSync = true;
       try { Saves.clearAll(); } catch (_) {}
       state.suppressSync = false;
+      invalidateLocalCache();
       // 账号模块自己的标记一并清掉：归属、待同步、各账号的同步锚点、自动同步偏好
       try {
         for (const key of Object.keys(localStorage)) {
-          if (key === OWNER_KEY || key === DIRTY_KEY || key === AUTOSYNC_KEY || key.startsWith("gayme_cloud_meta:")) {
+          if (key === OWNER_KEY || key === DIRTY_KEY || key === AUTOSYNC_KEY || key === UNCERTAIN_KEY || key.startsWith("gayme_cloud_meta:")) {
             localStorage.removeItem(key);
           }
         }
@@ -1214,11 +1925,18 @@
   }
 
   /* 存档变化后安排一次上传：DEBOUNCE_MS 内没有新变化就传。
-     delayMs 指定等待时间（限流重试、间隔顺延时用）。 */
+     delayMs 指定等待时间（限流重试、间隔顺延时用）。
+     v3.5.51：接收标签的补传要等 AUTO_CATCHUP_DELAY_MS，不能按普通 5s 防抖抢跑。 */
   function scheduleAutoUpload(delayMs = null) {
     const blocker = autoSyncBlocker();
     if (blocker === "off" || blocker === "owner" || blocker === "paused") return;
     clearTimeout(state.autoTimer);
+    const baseWait = delayMs != null
+      ? delayMs
+      : (state.catchUpPending ? AUTO_CATCHUP_DELAY_MS : DEBOUNCE_MS);
+    // v3.5.63：上传 429 退避期内不再按普通防抖抢跑，统一顺延到 Retry-After 结束。
+    const uploadWait = backoffRemaining("upload") * 1000;
+    const wait = uploadWait > 0 ? Math.max(baseWait, uploadWait + 1000) : baseWait;
     state.autoTimer = setTimeout(() => {
       state.autoTimer = null;
       const now = autoSyncBlocker();
@@ -1228,7 +1946,7 @@
       const remain = tune.minUploadIntervalMs - (Date.now() - state.lastUploadAt);
       if (remain > 0) { scheduleAutoUpload(remain); return; }
       autoUpload();
-    }, delayMs != null ? delayMs : DEBOUNCE_MS);
+    }, wait);
   }
 
   function handleAutoFailure(e) {
@@ -1246,9 +1964,15 @@
     }
     // v3.4.55：其余失败原先被直接吞掉——玩家以为在同步，其实早就停了。现在一律显示在面板上。
     if (e.code === "rate_limited") {
-      const minutes = Math.max(1, Math.ceil(Number(e.data && e.data.retryAfter || 60) / 60));
+      // v3.5.63：优先标准 Retry-After，JSON retryAfter 继续兼容；没有头/字段时保守退 60 秒。
+      const seconds = Math.max(1, Math.min(RETRY_MAX_SECONDS,
+        Math.ceil(Number(e.retryAfter || (e.data && e.data.retryAfter) || 60))));
+      const minutes = Math.max(1, Math.ceil(seconds / 60));
       state.autoError = { code: e.code, text: `操作太频繁，约 ${minutes} 分钟后自动重试`, at: new Date().toISOString() };
-      scheduleAutoUpload(Math.max(5, Number(e.data && e.data.retryAfter || 60)) * 1000 + 1000);
+      state.backoffs.upload = { until: Date.now() + seconds * 1000, code: e.code };
+      ensureBackoffTimer();
+      syncFormControls();
+      scheduleAutoUpload(seconds * 1000 + 1000);
       return;
     }
     if (e.code === "unauthenticated" || e.code === "http_401") {
@@ -1260,47 +1984,129 @@
   }
 
   async function autoUpload({ keepalive = false } = {}) {
-    if (autoSyncBlocker()) return;
-    // v3.4.55：没有变化就不上传。原先每次排定都会整包上传，修订号与限流额度被白白消耗。
-    if (!state.dirty) return;
-    // 数据保护先行在本机判断，省一次注定被拒的请求（服务端还有同样的检查兜底）
-    const blocked = localBlocked(localProgress());
-    if (blocked) {
-      state.guard = blocked;
-      state.autoPaused = true;
-      setMessage("自动同步暂停：" + errText(blocked.code));
+    // v3.5.63：退避期内不重试；页面关闭时直接放弃，等下次打开/下次变化再传。
+    const uploadWait = backoffRemaining("upload");
+    if (uploadWait > 0) {
+      if (!keepalive) scheduleAutoUpload(uploadWait * 1000 + 1000);
       return;
     }
-    // 先记代数再打包：打包之后发生的存档写入都不在这次上传的内容里
-    const gen = state.dirtyGen;
-    const payload = buildCloudPayload();
-    const baseRevision = state.cloud ? state.cloud.revision : 0;
-    const startedAt = Date.now();
-    state.uploadInFlight = true;
-    try {
-      const data = await request("/api/saves", {
-        method: "PUT", timeout: tune.uploadTimeoutMs, keepalive,
-        body: { data: payload, baseRevision, force: false },
-      });
-      afterUpload(data.save, gen);
-      state.lastUploadAt = startedAt;
-      // 上传期间又有新变化：接着安排下一次（会遵守最小间隔）
-      if (state.dirty) scheduleAutoUpload();
-    } catch (e) {
-      if (e.code === "timeout") {
-        const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
-        if (handled) {
-          // 超时核对期间本机又有新存档：继续排下一次；已被冲突/暂停挡住时 schedule 会自行返回。
+    if (autoSyncBlocker()) return;
+    // v3.4.55：没有变化就不上传。原先每次排定都会整包上传，修订号与限流额度被白白消耗。
+    // v3.5.47：有待核对上传时即使 dirty 已被刷新流程清掉，也要先把云端状态确认完。
+    if (!state.dirty && !state.uploadUncertain) {
+      state.catchUpPending = false;
+      settleCatchUpMessage();
+      return;
+    }
+    // v3.5.51：这次上传是不是替另一个标签补传；成功后给玩家一个明确提示。
+    const catchUp = state.catchUpPending;
+    state.catchUpPending = false;
+    // v3.5.46：上一次上传超时且核对失败，先看云端是否其实已经写入；一致就不再重复 PUT。
+    if (state.uploadUncertain) {
+      const pending = await resolveUncertainUpload();
+      if (pending.status === "unreachable") {
+        handleAutoFailure({ code: "network" });
+        return;
+      }
+      if (pending.status === "conflict") return;
+      if (pending.status === "matched") {
+        if (state.dirty) scheduleAutoUpload();
+        else settleCatchUpMessage();
+        return;
+      }
+    }
+    const lockResult = await withUploadLock(async () => {
+      // 等锁期间另一个标签可能已上传成功；必须重读共享键再决定要不要 PUT。
+      refreshUploadStateFromStorage();
+      if (!state.dirty && !state.uploadUncertain) {
+        settleCatchUpMessage();
+        return;
+      }
+      if (state.uploadUncertain) {
+        const pending = await resolveUncertainUpload();
+        if (pending.status === "unreachable") {
+          handleAutoFailure({ code: "network" });
+          return;
+        }
+        if (pending.status === "conflict") return;
+        if (pending.status === "matched") {
           if (state.dirty) scheduleAutoUpload();
+          else settleCatchUpMessage();
+          return;
+        }
+        if (!state.dirty) {
+          settleCatchUpMessage();
+          return;
+        }
+      }
+      // 数据保护先行在本机判断，省一次注定被拒的请求（服务端还有同样的检查兜底）
+      const blocked = localBlocked(localProgress());
+      if (blocked) {
+        state.guard = blocked;
+        state.autoPaused = true;
+        setMessage("自动同步暂停：" + errText(blocked.code));
+        return;
+      }
+      // 先记代数再打包：打包之后发生的存档写入都不在这次上传的内容里
+      const gen = state.dirtyGen;
+      const ahead = await reconcileCloudAhead(gen);
+      if (ahead === "synced") {
+        if (state.dirty) scheduleAutoUpload();
+        else settleCatchUpMessage();
+        if (state.root && state.root.isConnected) render();
+        return;
+      }
+      if (ahead === "conflict") {
+        setMessage("自动同步暂停：云端已被其它设备更新，请选择保留哪一份");
+        // v3.5.55：setMessage 只重绘提示节点；冲突按钮/被暂停的自动同步开关
+        // 需要整块重绘，否则自动路径进入冲突后面板仍显示旧操作区。
+        if (state.root && state.root.isConnected) render();
+        return;
+      }
+      if (ahead === "unverified") {
+        // 保守：云端读不到就不 PUT，避免拿旧锚点覆盖；稍后重试。
+        state.autoError = { code: "cloud_unverified", text: "云端状态未确认，稍后重试", at: new Date().toISOString() };
+        setMessage("自动同步暂停：云端状态未确认，稍后重试");
+        scheduleAutoUpload(10000);
+        if (state.root && state.root.isConnected) render();
+        return;
+      }
+      const payload = buildCloudPayload();
+      const baseRevision = currentBaseRevision();
+      const startedAt = Date.now();
+      state.uploadInFlight = true;
+      try {
+        const data = await request("/api/saves", {
+          method: "PUT", timeout: tune.uploadTimeoutMs, keepalive,
+          body: { data: payload, baseRevision, force: false },
+        });
+        afterUpload(data.save, gen);
+        state.lastUploadAt = startedAt;
+        if (catchUp) {
+          state.message = { type: "ok", text: "已自动补传另一标签的存档" };
+        }
+        // 上传期间又有新变化：接着安排下一次（会遵守最小间隔）
+        if (state.dirty) scheduleAutoUpload();
+      } catch (e) {
+        if (e.code === "timeout") {
+          const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
+          if (handled) {
+            // 超时核对期间本机又有新存档：继续排下一次；已被冲突/暂停挡住时 schedule 会自行返回。
+            if (state.dirty) scheduleAutoUpload();
+          } else {
+            handleAutoFailure(e);
+          }
         } else {
           handleAutoFailure(e);
         }
-      } else {
-        handleAutoFailure(e);
+      } finally {
+        state.uploadInFlight = false;
+        if (state.root && state.root.isConnected) render();
       }
-    } finally {
-      state.uploadInFlight = false;
-      if (state.root && state.root.isConnected) render();
+    });
+    if (lockResult === UPLOAD_LOCK_TIMEOUT) {
+      state.autoError = { code: "upload_locked", text: "另一个标签正在上传，稍后重试", at: new Date().toISOString() };
+      scheduleAutoUpload(3000);
     }
   }
 
@@ -1322,6 +2128,8 @@
   // 自动同步必须暂停，否则重新开局的第一次自动存档就会把空状态推上云端。
   function onLocalCleared() {
     if (!state.me) return;
+    // v3.5.57：设置页直接调 Saves.clearAll()，不会走 sakura:saved；这里必须手动失效。
+    invalidateLocalCache();
     clearTimeout(state.autoTimer);
     state.autoTimer = null;
     state.clearedLocally = true;
@@ -1359,7 +2167,10 @@
       const form = e.target.closest && e.target.closest("form[data-acct-form]");
       if (!form || !state.root.contains(form)) return;
       e.preventDefault();
+      if (state.busy) return;
       const kind = form.dataset.acctForm;
+      const blocked = formBlock(kind, form);
+      if (blocked) { showBackoff(blocked.scope, blocked.code, blocked.wait); return; }
       if (kind === "login") doLogin(form);
       else if (kind === "register") doRegister(form);
       else if (kind === "recover") doRecover(form);
@@ -1432,6 +2243,18 @@
       else if (action === "retry-health") { state.ready = false; state.health = "unknown"; boot(); }
     });
 
+    // 登录用户名改变后立刻重算「这个用户名是否仍被锁定」，换号登录不必等刷新。
+    state.root.addEventListener("input", (e) => {
+      const form = e.target.closest && e.target.closest('form[data-acct-form="login"]');
+      if (!form) return;
+      // 原来那个用户名的锁定文案不再适用于新用户名时，及时收掉，避免按钮已可用但提示还在倒计时。
+      if (!formBlock("login", form) && state.message && String(state.message.backoffScope || "").startsWith("login:")) {
+        state.message = null;
+        paintMessage();
+      }
+      syncFormControls();
+    });
+
     state.root.addEventListener("change", (e) => {
       const box = e.target.closest && e.target.closest("[data-acct-auto]");
       if (!box || !state.root.contains(box)) return;
@@ -1471,12 +2294,81 @@
     bind();
   }
 
-  window.addEventListener("sakura:saved", () => {
+  // v3.5.57：非存档键的写入（设置/图鉴/结局等）只让包缓存失效，不标脏、不排上传。
+  window.addEventListener("sakura:local-changed", () => {
+    if (!ACCOUNT_ENABLED) return;
+    invalidateLocalCache();
+  });
+
+  window.addEventListener("sakura:saved", (event) => {
     if (!ACCOUNT_ENABLED) return;   // 账号功能关闭时连「待同步」标记都不用写
+    // v3.5.57：本机存档写入（含 suppressSync 的云端恢复/导入）必须让包缓存失效；
+    // 即使不标 dirty，也不能拿恢复前的旧包去比对或上传。
+    invalidateLocalCache();
     // v3.4.55：记下「有未上传的变化」。没有变化的排定不再上传。
-    if (!state.suppressSync) markDirty();
+    // v3.5.48：本地备份导入成功也会补发一次 sakura:saved（detail.imported=true），
+    // 让导入后立即标脏并参与自动同步；云端恢复设置了 suppressSync，不会在这里标脏。
+    if (!state.suppressSync) {
+      markDirty();
+      // 导入可能发生在标题页设置里，账号面板不会像游戏内导入那样被关闭重开；
+      // 这里主动重绘一次，玩家不用退出再进就能看到「待同步」。
+      if (event?.detail?.imported && state.root && state.root.isConnected) {
+        state.message = { type: "ok", text: "备份已导入，待上传到云端" };
+        render();
+      }
+    }
     scheduleAutoUpload();
   });
+
+  /* v3.5.49：多标签页同步。
+     storage 事件只在“其它标签”里触发；本标签自己的写入不会回放。
+     另一个标签导入本地备份或普通存档后，会先写存档键，再由账号模块写 DIRTY_KEY。
+     Saves 的 storage 监听会先重载存档聚合对象；这里再补上账号层的「待同步」状态，
+     避免玩家必须切回原标签或刷新才能看到本机已变化。
+     v3.5.51：接收标签也排一次补传。源标签会在 5s 防抖后自己传；若它在防抖内被关闭，
+     就由本标签在 8s 后接手。两标签同时排定由 v3.5.50 上传锁串行化，后拿锁的会跳过。 */
+  window.addEventListener("storage", (event) => {
+    if (!ACCOUNT_ENABLED || !state.me) return;
+    const isDirtyKey = event.key === DIRTY_KEY;
+    const isAccountKey = event.key === null || event.key === OWNER_KEY
+      || event.key === AUTOSYNC_KEY || event.key === UNCERTAIN_KEY
+      || (event.key && event.key.startsWith("gayme_cloud_meta:"));
+    // v3.5.58：其它标签写设置/图鉴/旗标等云端记录键时，也要让本标签缓存失效。
+    // 之前只监听 dirty/账号键，跨标签改设置后本标签仍拿旧 payload，手动上传会丢设置。
+    const isCloudKey = typeof Saves !== "undefined" && typeof Saves.isCloudRecordKey === "function"
+      && Saves.isCloudRecordKey(event.key);
+    if (!isDirtyKey && !isAccountKey && !isCloudKey) return;
+    // v3.5.57：其它标签写 dirty 说明本机存档变了；清空 site data 也要失效缓存。
+    if (event.key === null || isCloudKey || (isDirtyKey && event.newValue === "1")) invalidateLocalCache();
+    // 非存档键（设置/图鉴/旗标）和清空删除只失效，不参与 dirty 重算：
+    // 否则改设置会被当成“待上传存档”，与 v3.5.57「只失效、不标脏」的语义冲突。
+    if (isCloudKey && !isDirtyKey && event.key !== null) {
+      if (state.root && state.root.isConnected) render();
+      return;
+    }
+    state.localMeta = loadLocalMeta();
+    state.autoSync = autoSyncEnabled();
+    state.uploadUncertain = loadUploadUncertain();
+    if (isDirtyKey && event.newValue === "1") {
+      // 另一个标签确实写了本机存档：标脏，并让本标签正在上传的任务失效。
+      state.dirty = true;
+      state.dirtyGen += 1;
+      state.catchUpPending = true;
+      state.message = { type: "ok", text: "本机存档已变化，待上传到云端" };
+    } else {
+      // DIRTY_KEY 被清掉或账号元信息变化：用本机指纹重算，不能盲目信 localStorage，
+      // 因为另一个标签可能刚上传完，而本标签的旧上传任务还没收尾。
+      state.dirty = hasUnsyncedLocal();
+      if (!state.dirty) {
+        state.catchUpPending = false;
+        settleCatchUpMessage();
+      }
+    }
+    // 本标签是接收方时也排一次；自动同步关闭、归属冲突或已暂停时 schedule 会自行返回。
+    if (state.dirty) scheduleAutoUpload();
+    if (state.root && state.root.isConnected) render();
+  });
+
   window.addEventListener("i18nchange", () => { if (state.root && state.root.isConnected) render(); });
 
   // 页面转后台 / 关闭时补传。等页面脚本都跑完再注册：
@@ -1503,5 +2395,7 @@
     onLocalCleared,
     // v3.4.55：测试用——调整同步节奏参数
     _tune(overrides) { Object.assign(tune, overrides || {}); },
+    // v3.5.57：测试用——本机包/指纹缓存命中统计
+    _cacheStats() { return { epoch: localCacheEpoch, ...cacheStats }; },
   };
 })();

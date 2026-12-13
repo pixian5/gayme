@@ -2,6 +2,9 @@
 
 > **v3.5.14 现状（2026-12-05 01:46 CST）**：首屏仍按 3 请求（HTML + main + style.css）；main raw 3,749B / br 1,415B；标题页 DOM/主包执行后立即显示，title bundle 在 `first-screen-js` 之后由 `requestIdleCallback` 预热；4× CPU 三次最长首屏 **82/49/46ms**（三次全部 <150ms），interactive **483/424/414ms**（三次全部 <1000ms）。标题壳的 pointerdown 预取会激活完整 CSS、造成 81.5px 重排并吞掉点击，已删除；完整引擎只在 click 或 load+900ms 加载。下文 v3.5.1 的包体/分段明细仅作历史对照，不再代表当前构建。详见 [docs/20261205-0146-标题页提前显示与pointerdown抢跑修复-Doubao.md](docs/20261205-0146-标题页提前显示与pointerdown抢跑修复-Doubao.md)。
 
+> **v3.5.45 包体更新（2026-12-07 14:05 CST）**：新增 `js/fflate.js` + `js/save-codec.js` 后，main raw 3,749 B / br 1,415 B 不变；title raw 40,473 B / br 13,965 B；post raw 215,763 B / br 55,335 B；engine raw 95,089 B / br 28,548 B。首屏关键请求仍为 3（HTML + main + style.css），title/post 都不计入首屏三请求；本轮未重跑 4× CPU 首屏样本，不把旧样本当 v3.5.45 新结论。
+
+
 **版本：v3.5.1（线上仍 3.5.0；3.5.1 首屏字节与 3.5.0 相同）**
 **测量对象：本地构建 `http://127.0.0.1:8098/`；线上数值以 verify_release 为准**
 **测量时间：2026-12-03 17:51 CST**

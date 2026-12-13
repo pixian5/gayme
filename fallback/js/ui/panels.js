@@ -539,6 +539,8 @@ window.SakuraPanels = function (C) {
             playSfx("memory");
           }
           renderKeywords();
+          // v3.5.111：通知引擎——当前若停在选择上，关闭浮层要重绘选项
+          window.dispatchEvent(new CustomEvent("gayme:compose", { detail: { result } }));
         }
       };
     });
@@ -837,8 +839,9 @@ window.SakuraPanels = function (C) {
           if (!v) { flashHint("不能为空"); return; }
           clearInterval(timer);
           Saves.markInboxReplied(msg.id, v);
-          // 关键词检测
-          const matched = (msg.matchings || []).filter(m => m.keywords.some(kw => v.includes(kw)));
+          // 关键词检测：与 letter 节点共用 Saves.rankReplies（v3.5.113）
+          // 此前这里仍是「第一个命中谁就赢」，同一句话在收件箱和信件里会判成不同分支。
+          const matched = Saves.rankReplies(msg.matchings, v);
           if (matched.length > 0 && matched[0].add) applyAdd(matched[0].add);
           if (matched.length > 0 && matched[0].personality) {
             for (const dim in matched[0].personality) Saves.addPersonality(dim, matched[0].personality[dim]);
