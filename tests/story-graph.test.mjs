@@ -588,3 +588,14 @@ test("苏念第 11 日先说清画是松手后卷的、还是按住后没再开�
   assert.equal(SCRIPT.sn4_gate_a.if?.var, "sn_loose");
   assert.equal(SCRIPT.sn4_gate_a.if?.eq, "hold");
 });
+
+
+test("苏念 web 支第 8 日要认出截止已过（v3.5.138 契约）", () => {
+  // 来历：sn_track=web 是第 6 日「先别交」，截止当天 5:30；第 8 日天台原只写
+  // 「报名表还在桌上」，没交代截止，玩家会不懂她为什么还在问「交原件」和
+  // 「系办几点下班」。补「截止了」三个字，把「没交」的后果落到台面上；
+  // 不改 next、不加节点，苏念 7,995→7,999，仍在 8,000 内。
+  assert.equal(SCRIPT.sn3_open_0_web.next, "sn3_open_0b");
+  assert.match(SCRIPT.sn3_open_0_web.text, /报名表还在桌上，截止了/);
+  assert.equal(SCRIPT.sn3_open_0_track.if?.else, "sn3_open_0_web");
+});

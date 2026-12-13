@@ -4935,7 +4935,7 @@ const SCRIPT = {
     next: "sn3_open_0_track" },
   sn3_open_0_track: { day: 8, time: "morning", bg: "rooftop", if: { var: "sn_track", eq: "expo", then: "sn3_open_0_expo", else: "sn3_open_0_web" } },
   sn3_open_0_expo: { day: 8, time: "morning", bg: "rooftop", speaker: "", text: "回执折成小方块，躺在她的铁盒里。", next: "sn3_open_0b" },
-  sn3_open_0_web: { day: 8, time: "morning", bg: "rooftop", speaker: "", text: "报名表还在桌上。", next: "sn3_open_0b" },
+  sn3_open_0_web: { day: 8, time: "morning", bg: "rooftop", speaker: "", text: "报名表还在桌上，截止了。", next: "sn3_open_0b" },
   sn3_open_0b: { day: 8, time: "morning", bg: "rooftop", char: "sunian", speaker: "",
     text: "她没马上接话。过了一会儿从口袋里摸出手机，翻到那张照片，把屏幕转过来对着太阳：「对着光看，底下有笔画。」她用手指在那块黑上按了按，「涂了三年。我以为涂掉就没了。」然后站起来，拍了拍外套下摆，没说去哪儿，往楼梯口走。走到一半回头：「系办几点下班？」我说四点。她点了下头。",
     next: "sn3_open_1" },
