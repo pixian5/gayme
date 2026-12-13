@@ -3,7 +3,8 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.139**（内部技术测试版；锁真结局入口口径——v3.3.22 changelog 的「真结局线仅 loopCount≥3 可达」是历史路径，当前标题按钮与 `trueend` 动作都只认三线 GOOD，不读 `loopCount`；隐藏项 `minLoop:0` 只认合成樱花信。新增 story-graph 第 28 条契约，锁两段入口代码只认 `hasAllGoodEndings`、不出现 `loopCount`；旧 changelog 原文保留作历史。`npm test` **118/118**、story-graph 28/28、trueend 2/2；审计 635/635、974 条边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999；指纹 `3.5.139-3edb0b17`；未部署）
+- 当前版本：**v3.5.140**（内部技术测试版；文档与测试门禁回填，不改剧情与判定——README/HANDOFF 修正「未部署」与实际 v3.5.139 已于 2026-12-13 22:51 CST 自动上线的偏差；测试计数 95→118、画像 5→10、全图节点 441→635 同步；`save-compat` 在无 Chromium 的环境显式跳过 4 条旧档用例（CI 与盒子仍真实执行），不再假红；备用站 fallback 版本核对写进发版流程。`npm test` **118 项：114 通过 + 4 跳过（本机无浏览器）**、`test:syntax` 通过、`audit --strict` 635/635 + 974 条边 0 断链；指纹 `3.5.140-a808b081`；推送后盒子 cron 自动部署）
+- 上一版本 v3.5.139（内部技术测试版；锁真结局入口口径——v3.3.22 changelog 的「真结局线仅 loopCount≥3 可达」是历史路径，当前标题按钮与 `trueend` 动作都只认三线 GOOD，不读 `loopCount`；隐藏项 `minLoop:0` 只认合成樱花信。新增 story-graph 第 28 条契约，锁两段入口代码只认 `hasAllGoodEndings`、不出现 `loopCount`；旧 changelog 原文保留作历史。`npm test` **118/118**、story-graph 28/28、trueend 2/2；审计 635/635、974 条边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999；指纹 `3.5.139-3edb0b17`；**已部署** 2026-12-13 22:51 CST，线上 `/VERSION=3.5.139`、health `database=ok`、首页指纹一致）
 - 上一版本 v3.5.119（内部技术测试版；夏织 BAD 结局链接回医院两访——`xz_13_bad` 原本直接进 `xz_ending_bad`，139 字的两次去医院/转院签字/旧钉鞋没人看得到；接回 `xz_13_bad → xz_13_bad_b → xz_ending_bad`，两访挪到第 31 日傍晚、结局同夜；文本压到 112 字，夏织 90→91 节点、7,890→7,989 字；另删 `xz4_1` 对第 5 日肌贴的悬空回指。`npm test` 101/101；指纹 `3.5.119-48d0d7c8`；未部署）
 - 上一版本 v3.5.118（内部技术测试版；自由回信否定作用域从「关键词前 1–2 字」扩到「整个子句」并按否定词个数奇偶判定——标点/空白止步、最长回看 8 字，`但/可是/不过/而是/却/也/又/了/过` 截断；`并不是真的想离开` 不再判成想走，`我没说不想留下` 能落到留下，`走不了/走不动/走不开` 按后缀否定跳过；`不管/不仅/不但` 里的「不」不算否定；`senior_12.留下` 补「别走」「不要走」；先落 14 句边界表再改代码。`npm test` **100/100**、`test:senior` **5/5**（自由信 10 个写法）；指纹 `3.5.118-383e73ef`；未部署）
 - 上一版本 v3.5.117（内部技术测试版；自由回信判定补两道口——① 双重否定「不是不想走」翻回肯定，`不是/并非/绝非/未尝` 四种前导，「要不是」条件句不翻；② 屏蔽词 `avoid`：关键词落在短语内部不算命中，「走廊」里的「走」不再把等待判成离开，只跳单次出现不排除分支；四处带单字「走」的分支配 `avoid: ["走廊"]`。`npm test` **99/99**、`test:senior` **5/5**（自由信 6 个写法）；指纹 `3.5.117-5111cf15`；未部署）
@@ -88,7 +89,7 @@ bash server/ctl.sh stop
 ## 测试
 
 ```bash
-npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（95 项）
+npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（118 项；无 Chromium 时 4 条旧档用例显式跳过）
 npm run test:syntax         # 全部 JS 语法检查
 npm run test:e2e            # 真实浏览器运行时回归（chromium；首次需 npx playwright install chromium）
 npm run test:mobile         # 移动端触控回归（390×844 / hasTouch / isMobile，~5s）
@@ -179,8 +180,8 @@ BROWSER=firefox npm run test:e2e    # Firefox 内核回归（需 npx playwright 
 npm run test:mobile                 # 移动端触控回归 ~5s
 npm run test:overflow               # 窄屏玩法溢出扫描 ~150s（390×844 扫全部 95 个玩法节点）
 npm run test:defects                # 缺陷回归 11 项（线索/导入导出/XSS/音量/多标签/离线）~20s
-npm run test:graph                  # 441 节点全图走查 ~28s
-npm run test:play                   # 五画像真人试玩 ~863s（本机 2026-11-29 实测；careful/explore 各约 855s）
+npm run test:graph                  # 635 节点全图走查 ~28s
+npm run test:play                   # 十画像真人试玩 ~863s（本机 2026-11-29 实测；careful/explore 各约 855s）
 ```
 
 - 环境要求：Node ≥ 22（本机基线 v24.21）、npm ≥ 10；运行时无需构建，不需要 Python / 虚拟环境；只改首屏资源时跑 `python3 tools/build_bundles.py`（或 `tools/bump_version.py` 自动触发）
