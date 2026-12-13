@@ -290,6 +290,8 @@ test(`后日谈全链路：入口门槛 → 5 个玩法 → 2 封自由信 → a
     assert.equal(await advanceTo(page, "afterword_ending"), "afterword_ending");
     await page.waitForSelector("#ending-screen:not(.hidden)", { timeout: 15000 });
     assert.match((await page.textContent("#ending-title"))?.trim() || "", /樱\s*海\s*以\s*后/);
+    assert.equal(await page.evaluate(() => document.getElementById("ending-affection")?.hidden), true,
+      "后日谈不应显示三线的心动小结");
     assert.match((await page.textContent("#ending-type"))?.trim() || "", /AFTERWORD/);
     assert.equal(await page.evaluate(() => window.Saves.isEndingUnlocked("afterword")), true,
       "afterword 应写入结局表");

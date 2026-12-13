@@ -244,6 +244,8 @@ test(`真结局全程：自由回信四条分支都能抵达 true_end（${engine
         assert.equal(endingNode, "true_break_ending", `[${c.label}] 应一路走到 true_break_ending`);
         await page.waitForSelector("#ending-screen:not(.hidden)", { timeout: 10000 });
         assert.match((await page.textContent("#ending-title"))?.trim() || "", /樱\s*花\s*信/);
+        assert.equal(await page.evaluate(() => document.getElementById("ending-affection")?.hidden), true,
+          "真结局不应显示三线的心动小结");
         assert.match((await page.textContent("#ending-type"))?.trim() || "", /TRUE/);
         const after = await page.evaluate(() => ({
           unlocked: window.Saves.isEndingUnlocked("true_end"),

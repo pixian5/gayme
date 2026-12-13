@@ -118,6 +118,9 @@ async function expectEnding(page, { id, title, type }) {
   assert.match((await page.textContent("#ending-type"))?.trim() || "", type);
   assert.equal(await page.evaluate((eid) => window.Saves.isEndingUnlocked(eid), id), true,
     `Saves 里应登记 ${id}`);
+  // v3.5.132：夏织三个结局都应带心动小结（只显示夏织那条，不显示另外两条线的数值）
+  const aff = (await page.textContent("#ending-affection"))?.trim() || "";
+  assert.match(aff, /♥ 夏织 · 心动 \d+ \/ 10/, "结局屏应显示夏织的心动小结");
 }
 
 const withPage = () => {

@@ -8,6 +8,8 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.132：结局屏补一条心动小结。三线普通结局按 ending.id 前缀取对应女主的 affection，
+            显示「♥ 诗雨 · 心动 N / 10」；真结局、后日谈、学姐线不显示。只读既有数值，不改判定。
    v3.5.131：断链审计再扩两类边。moodJump / scoreJump 是「结果 → 节点」直接映射，
             值本身就是节点 id，没有 next 包一层；不扫就会漏掉心情与分数分流的拼错。
             扫描从 954 条增到 970 条，仍 0 断链；测试合成样本断言四类断链都能抓到。
@@ -909,10 +911,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.131";
+  const GAME_VERSION = "3.5.132";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.132", note: "结局屏加心动小结：三线普通结局显示对应女主的 affection（♥ 夏织 · 心动 N / 10），真结局/后日谈/学姐线不显示；xiazhi e2e 三个结局都断言这条" },
     { ver: "3.5.131", note: "断链审计扩到 moodJump/scoreJump 直接映射（970 条边，0 断链）；测试合成样本覆盖 next/then/else/选项/moodJump/scoreJump 四类断链" },
     { ver: "3.5.130", note: "补断链审计：danglingEdges 扫全部 next/then/else（954 条），拼错的边不再被 edgesOf 静默吞掉；audit --strict 有断链即 exit 1；测试带合成样本先验红" },
     { ver: "3.5.129", note: "applyAdd 运行时守卫：增量必须是有限数字，非数字跳过并告警（同一路径一次），旧值非数字按 0 起算；engine e2e 注入坏节点验证 0good 不再拼接；consistency 第 110 条锁实现" },
@@ -2174,6 +2177,29 @@
       loopHint.style.cssText = "text-align:center;margin-top:18px;font-size:13px;color:rgba(255,200,220,0.5);letter-spacing:4px;";
       el.endingScreen.querySelector(".ending-content").appendChild(loopHint);
     }
+    // v3.5.132：结局屏给出一条心动小结（只对三线普通结局显示；真结局/后日谈/学姐线不显示）。
+    // 数据是一直在心跳条上显示的好感值，这里只是把它留在结局屏上，不改任何判定。
+    let affLine = document.getElementById("ending-affection");
+    if (!affLine) {
+      affLine = document.createElement("div");
+      affLine.id = "ending-affection";
+      affLine.style.cssText = "text-align:center;margin:-16px 0 22px;font-size:14px;letter-spacing:3px;font-weight:600;";
+      el.endingScreen.querySelector(".ending-content").insertBefore(affLine, loopHint);
+    }
+    const heroine = [
+      { key: "shiyu", name: "诗雨", color: "#a8c5e8" },
+      { key: "xiazhi", name: "夏织", color: "#f0b878" },
+      { key: "sunian", name: "苏念", color: "#c8a8e0" },
+    ].find((h) => ending.id.startsWith(h.key));
+    if (heroine) {
+      const val = state.variables.affection?.[heroine.key] ?? 0;
+      affLine.textContent = `♥ ${heroine.name} · 心动 ${val} / ${AFFECTION_MAX}`;
+      affLine.style.color = heroine.color;
+      affLine.hidden = false;
+    } else {
+      affLine.hidden = true;
+    }
+
     if (ending.id === "true_end") {
       loopHint.textContent = "✦ 你打破了时间的循环 ✦";
       loopHint.style.color = "#ffd88a";
