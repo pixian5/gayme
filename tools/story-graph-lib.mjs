@@ -51,9 +51,11 @@ export function unexpectedOrphans(SCRIPT, allow = KNOWN_ORPHANS) {
   return unreachableNodes(SCRIPT).filter((id) => !allow.includes(id));
 }
 
-// 断链审计（v3.5.130）：edgesOf 只把「目标存在的字符串」算边，拼错的 next 会被静默丢掉。
+// 断链审计（v3.5.130 / v3.5.140）：edgesOf 只把「目标存在的字符串」算边，拼错的 next 会被静默丢掉。
 // 这里只查结构上确定是边的键：next / then / else（含选项、信件、玩法结果里的同名键）。
-export function danglingEdges(SCRIPT, keys = ["next", "then", "else"], mapKeys = ["moodJump", "scoreJump"]) {
+// v3.5.140 补三个非 next 命名的结果边：scentRecall.acknowledgedNext / skipNext、timecapsule.deliverAt。
+// thresholds/interpretations/recipes 里的 next 由通用递归覆盖，不需要单列；它们没有别的直接节点值键。
+export function danglingEdges(SCRIPT, keys = ["next", "then", "else", "acknowledgedNext", "skipNext", "deliverAt"], mapKeys = ["moodJump", "scoreJump"]) {
   const edgeKeys = new Set(keys);
   const mapKeySet = new Set(mapKeys);
   const problems = [];

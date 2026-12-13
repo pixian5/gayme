@@ -8,6 +8,11 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.140：断链审计补三条非 next 命名的结果边——`scentRecall.acknowledgedNext` /
+            `skipNext`、`timecapsule.deliverAt`。旧白名单只查 next/then/else，这三条若
+            拼错会被静默丢掉；现在审计从 974 条扫到 977 条。thresholds/interpretations/
+            recipes 里的 next 由通用递归覆盖，不再单列。新增 story-graph 第 29 条契约，
+            合成样本先红、真实扫描边数不得低于 977。
    v3.5.139：锁真结局入口口径。v3.3.22 changelog 的「仅 loopCount≥3 可达」是当时的
             历史路径；现在标题按钮 updateTrueEndAccess 与 trueend 动作都只认三线 GOOD，
             不读 loopCount。新增契约：两段代码只认 hasAllGoodEndings、不出现 loopCount；
@@ -944,10 +949,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.139";
+  const GAME_VERSION = "3.5.140";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.140", note: "断链审计补 scentRecall.acknowledgedNext/skipNext 与 timecapsule.deliverAt 三条非 next 命名结果边，扫描 974→977；thresholds/interpretations/recipes 的 next 由通用递归覆盖；新增第 29 条契约，真实扫描边数不得低于 977" },
     { ver: "3.5.139", note: "锁真结局入口口径：v3.3.22 的「仅 loopCount≥3 可达」是历史路径，现在标题按钮与 trueend 动作只认三线 GOOD、不读 loopCount；新增契约锁两段代码只认 hasAllGoodEndings，旧 changelog 保留作历史" },
     { ver: "3.5.138", note: "苏念 web 支第 8 日补「截止了」：第 6 日先别交、省展截止当天 5:30，第 8 日天台原只写报名表还在桌上，她仍问交原件与系办下班，动机悬空；补四字后 7,999 字，仍 90 节点，落点不变；新契约锁 web 支与门 else" },
     { ver: "3.5.137", note: "补苏念第 11 日开场的松手/按住物证：原句抹平两支、松手支画不可能凭空进筒；改写为「松手那回她今早卷进去；按住那回，那天起就没再打开」，整句 89 字不变，苏念仍 90 节点/7,995 字；新契约锁 sn4_2 两句与 sn4_gate_a 的 sn_loose 判定" },

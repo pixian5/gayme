@@ -620,3 +620,21 @@ test("真结局入口只认三线 GOOD，不认 loopCount≥3（v3.5.139 口径�
   // 历史 changelog 保留原文，不再作为当前入口条件；本契约防止有人按旧描述把 loopCount 加回来。
   assert.match(source, /function hasAllGoodEndings\(\)[\s\S]{0,220}shiyu_good[\s\S]{0,160}xiazhi_good[\s\S]{0,160}sunian_good/);
 });
+
+
+test("scentRecall 的 acknowledgedNext/skipNext 与 timecapsule.deliverAt 也要查断链（v3.5.140 契约）", () => {
+  // 来历：这三条边不叫 next/then/else，旧审计的 keys 白名单漏掉了它们；edgesOf 仍会把
+  // 「目标存在」的字符串算边，所以真实图一直是可达的；一旦拼错目标，边被静默丢掉，
+  // 目标节点若还有别的入口就查不出来。合成样本先红，再扫真实 977 条。
+  const probe = {
+    a: { scentRecall: { acknowledgedNext: "a", skipNext: "missing4" } },
+    b: { timecapsule: { deliverAt: "missing5" } },
+  };
+  const fake = danglingEdges(probe);
+  assert.equal(fake.edges, 3);
+  assert.deepEqual(fake.problems.sort(),
+    ["a.scentRecall.skipNext → missing4", "b.timecapsule.deliverAt → missing5"].sort());
+  const real = danglingEdges(SCRIPT);
+  assert.ok(real.edges >= 977, `只扫到 ${real.edges} 条边：acknowledgedNext/skipNext/deliverAt 可能又被漏掉`);
+  assert.deepEqual(real.problems, []);
+});
