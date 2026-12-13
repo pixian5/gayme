@@ -599,3 +599,24 @@ test("苏念 web 支第 8 日要认出截止已过（v3.5.138 契约）", () => 
   assert.match(SCRIPT.sn3_open_0_web.text, /报名表还在桌上，截止了/);
   assert.equal(SCRIPT.sn3_open_0_track.if?.else, "sn3_open_0_web");
 });
+
+
+test("真结局入口只认三线 GOOD，不认 loopCount≥3（v3.5.139 口径）", () => {
+  // 来历：v3.3.22 changelog 写「真结局线仅 loopCount≥3 可达」，是当时的实际路径；
+  // 现在标题页只校验三线 GOOD，handleTitleAction("trueend") 也只校验同一个函数。
+  // 这不是漏判：不合成樱花信会走 true_unbroken，是设计好的 LOOP 结局，必须保留提示。
+  assert.equal(typeof context.__out.hasAllGoodEndings, "function");
+  const updateStart = engineSource.indexOf("function updateTrueEndAccess()");
+  assert.ok(updateStart > 0, "找不到 updateTrueEndAccess");
+  const updateBody = engineSource.slice(updateStart, updateStart + 520);
+  assert.match(updateBody, /hasAllGoodEndings\(\)/, "标题按钮必须按三线 GOOD 显隐");
+  assert.doesNotMatch(updateBody, /loopCount/, "标题按钮不应再读 loopCount");
+  const actionStart = engineSource.indexOf('else if (a === "trueend")');
+  assert.ok(actionStart > 0, "找不到标题页 trueend 动作");
+  const actionBody = engineSource.slice(actionStart, actionStart + 620);
+  assert.match(actionBody, /if \(!hasAllGoodEndings\(\)\)/, "动作必须先校验三线 GOOD");
+  assert.match(actionBody, /先完成三位女主的 GOOD 结局/);
+  assert.doesNotMatch(actionBody, /loopCount/, "动作不应再读 loopCount");
+  // 历史 changelog 保留原文，不再作为当前入口条件；本契约防止有人按旧描述把 loopCount 加回来。
+  assert.match(source, /function hasAllGoodEndings\(\)[\s\S]{0,220}shiyu_good[\s\S]{0,160}xiazhi_good[\s\S]{0,160}sunian_good/);
+});
