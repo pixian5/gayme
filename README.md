@@ -3,7 +3,8 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.144**（内部技术测试版；浏览器用例上限收口——41 处 `test()` 的 timeout 原本散在 19 个 e2e，从 60s 到 900s 共九档；抽到 `tests/browser/test-timeouts.mjs`，按分钟命名 `m1`–`m15`，26 个 e2e 统一引用。只改用例上限，页面内 `waitForFunction` / click 的毫秒等待未动，断言不因放大上限而变松。`consistency` 新增契约禁止再写死数字，`npm test` **122/122**；`audit --strict` 635/635 + 977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999；指纹 `3.5.144-f8a57008`；已随 push 由盒子 cron 自动部署，线上 `/VERSION=3.5.144`、health `database=ok`、首页指纹 `?v=3.5.144-f8a57008`）
+- 当前版本：**v3.5.145**（内部技术测试版；诗雨 BAD 结局补旧书摊与图书馆空桌——原链在最终选择后只剩 35 字概述，空课桌、没署名的稿纸、旧书摊这些前文物证都没再出现。新增 `sy_13_bad`（摊主记得她买走外婆集子时说过「以后还来」）与 `sy_13_bad_2`（靠窗空桌留着指甲划痕，稿纸最上面一页仍无署名），结局收在她带走的那本集子上；不加分支、不改判定。诗雨 99/7,656→**101/7,891**，全图 **637 节点 / 979 边**；`npm test` **123/123**、`audit --strict` 637/637 + 979 边 0 断链；`PERSONA=shiyu_bad` 整局 **373 步 / 58.8s / 0 报错**；指纹 `3.5.145-f26fc374`）
+- 上一版本 v3.5.144（内部技术测试版；浏览器用例上限收口——41 处 `test()` 的 timeout 原本散在 19 个 e2e，从 60s 到 900s 共九档；抽到 `tests/browser/test-timeouts.mjs`，按分钟命名 `m1`–`m15`，26 个 e2e 统一引用。只改用例上限，页面内 `waitForFunction` / click 的毫秒等待未动，断言不因放大上限而变松。`consistency` 新增契约禁止再写死数字，`npm test` **122/122**；`audit --strict` 635/635 + 977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999；指纹 `3.5.144-f8a57008`；已随 push 由盒子 cron 自动部署，线上 `/VERSION=3.5.144`、health `database=ok`、首页指纹 `?v=3.5.144-f8a57008`）
 - 上一版本 v3.5.143（内部技术测试版；浏览器测试路径收口——26 个 e2e unified `tests/browser/browser-paths.mjs`，显式路径先验存在，否则按 `chromium-<数字>` 版本降序扫描，坏路径不采、缺失不伪造；PWA 安装性改持久化 user-data 上下文，匿名上下文的 `in-incognito` 不再淹断言，6/6。`npm test` **121/121**；不传 `CHROME_PATH` 跑通 20+ 套件；`audit --strict` 635/635 + 977 边 0 断链；剧本未改；指纹 `3.5.143-a064f7be`；已于 2026-12-14 03:12 CST 随 push 由盒子 cron 自动部署）
 - 上一版本 v3.5.142（内部技术测试版；试玩补诗雨 BAD 画像——此前 `shiyu_bad` 只有 story-graph 静态可达断言，`lazy` 走 NORMAL、`reverse` 走 GOOD，没有人把「也许她真的该消失一次」真点下去。新增 `PERSONA=shiyu_bad`：走诗雨线、最终三选一取「消失」，整局真实点击覆盖 `sy_10_bad → sy4_bad_gate → sy_11_bad → shiyu_bad`，**372 步 / 54.0s / 跳过 85 / 选项 12 / 0 报错**；全量 11 画像 **11/11、0 报错、421s**。`npm test` **120/120**（新增第 114 条契约锁画像清单、选消失标记、两个必经节点与结局落点）；`audit --strict` 635/635、977 边 0 断链；剧本未改；指纹 `3.5.142-1359e17d`；已于 2026-12-14 01:06 CST 随 push 由盒子 cron 自动部署）
 - 上一版本 v3.5.141（内部技术测试版；断链审计补三条非 next 命名结果边——`scentRecall.acknowledgedNext` / `skipNext`、`timecapsule.deliverAt`，扫描 974→**977** 条；`thresholds` / `interpretations` / `recipes` 的分支目标都叫 `next`，已被通用递归覆盖，无需单列。新增 story-graph 第 29 条契约，合成样本先红、真实扫描不得低于 977。`npm test` **119/119**、story-graph 29/29；`audit --strict` 635/635、977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999；指纹 `3.5.141-7def5ffa`；已于 2026-12-14 00:42 CST 随 push 由盒子 cron 自动部署，线上 `/VERSION=3.5.141`、health `database=ok`、首页指纹一致）
@@ -93,7 +94,7 @@ bash server/ctl.sh stop
 ## 测试
 
 ```bash
-npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（122 项；无 Chromium 时 4 条旧档用例显式跳过）
+npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（123 项；无 Chromium 时 4 条旧档用例显式跳过）
 npm run test:syntax         # 全部 JS 语法检查
 npm run test:e2e            # 真实浏览器运行时回归（chromium；首次需 npx playwright install chromium）
 npm run test:mobile         # 移动端触控回归（390×844 / hasTouch / isMobile，~5s）
@@ -215,6 +216,7 @@ npm run test:play                   # 十画像真人试玩 ~863s（本机 2026-
 
 > 交接入口：[docs/HANDOFF.md](docs/HANDOFF.md)（当前版本、未完成项、已否决方案、关键路径、环境依赖、验证命令）
 
+**诗雨 BAD 结局补旧书摊与空桌（v3.5.145，2026-12-14 06:54）**：BAD 链此前是 `sy_11_bad` 空课桌 → `sy_12_bad` 抽屉稿纸 → `sy_ending_bad` 三十五字总结；最终选择之后没有一处实地痕迹，情绪靠「听说」撑着，比夏织 BAD（医院两访 + 柜顶钉鞋）和苏念 BAD（画筒 + 换柜）都薄。补两拍：校门口旧书摊摊主记得她，说她买走外婆集子时给过五块、讲过「以后还来」；图书馆靠窗桌空着，桌角留着她写不出东西时用指甲划的痕，抽屉里那页仍没有署名。结局保留「北方 / 法律系」，收在她带走的那本集子上。不加分支、不改落点；诗雨 **+2 节点 / +235 字 = 101 / 7,891**，仍 8,000 内；全图 **637 节点 / 979 边**；新增第 30 条契约，`npm test` **123/123**，`PERSONA=shiyu_bad` 整局 **373 步 / 58.8s / 0 报错**。详见 [BAD 结局补拍](docs/20261214-0654-诗雨BAD结局补旧书摊与空桌-v3.5.145-Doubao.md)、[当前开发进度](docs/20261214-0654-当前开发进度-Doubao.md)、[下一步待实现](docs/20261214-0654-下一步待实现-Doubao.md)。
 **浏览器用例上限收口（v3.5.144，2026-12-14 04:50）**：41 处 `test()` 的 timeout 原先散在 19 个 e2e（60s ×5、90s ×5、120s ×18、150s ×1、180s ×4、240s ×5、300s ×2、600s ×1、900s ×1），改一次全局上限要逐个找，还容易把「用例上限」和「单个 `waitForFunction` 等待」混着改。新增 `tests/browser/test-timeouts.mjs` 九档常量（m1–m15），41 处全部替换；页面内等待一个没动。`consistency` 新契约扫描 26 个 e2e，禁止 `test(..., { timeout: 数字 })` 再出现；`npm test` **122/122**。不传 `CHROME_PATH` 验证 play 1/1、xiazhi 3/3、account 2/2、senior 5/5 全过；audit 635/635 + 977 边 0 断链；剧本未改。详见 [浏览器用例上限收口](docs/20261214-0450-浏览器用例上限收口-v3.5.144-Doubao.md)、[当前开发进度](docs/20261214-0450-当前开发进度-Doubao.md)、[下一步待实现](docs/20261214-0450-下一步待实现-Doubao.md)。
 
 **浏览器测试路径收口（v3.5.143，2026-12-14 03:08）**：本机 `playwright` 1.64 期望的 revision 与预装 `chromium-1169` 不一致，`chromium.launch()` 直接报 `Executable not found`；此前 26 个 e2e 各写一份硬编码或只读 `CHROME_PATH`。新增 `tests/browser/browser-paths.mjs`（显式路径先验存在 → 扫描 `chromium-<数字>` 按版本降序 → 系统 Chrome → 空串），26 个 e2e 全部接入，硬编码归零。顺带修 PWA 安装性：普通 `newContext()` 是匿名上下文，旧 Chromium 稳定返回 `in-incognito`，该用例改持久化 user-data 目录，6/6。`npm test` **121/121**；不传 `CHROME_PATH` 复跑 play/engine/graph/xiazhi/conditional/trueend/afterword/senior/persistence/cloud/offline/settings/a11y/pwa-install 等 20+ 套件全绿；`test:e2e:firefox` 1/1 确认未把 Chromium 路径注入 Firefox。详见 [浏览器测试路径收口](docs/20261214-0308-浏览器测试路径收口-v3.5.143-Doubao.md)、[当前开发进度](docs/20261214-0308-当前开发进度-Doubao.md)、[下一步待实现](docs/20261214-0308-下一步待实现-Doubao.md)。
@@ -1241,14 +1243,14 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.144，2026-12-14 04:50）**：0 孤儿、0 断链（635 节点 / **977 条边**），22 个条件门 else 支全修好、44 条分支真实走过，三线 then/else 全覆盖，死 flag 0（仅剩 10 个有读取方的 set 键），好感三线推荐路径均可补满 10（含诗雨 GOOD），结局屏有心动小结；诗雨 BAD 链已补整局真人点击覆盖（第 114 条契约）；浏览器路径与用例上限均已收口。剩下发版、persistence 耗时、fflate 口径复核待定。
+**当前状态（v3.5.145，2026-12-14 06:54）**：0 孤儿、0 断链（637 节点 / **979 条边**），22 个条件门 else 支全修好、44 条分支真实走过，三线 then/else 全覆盖，死 flag 0（仅剩 10 个有读取方的 set 键），好感三线推荐路径均可补满 10（含诗雨 GOOD），结局屏有心动小结；诗雨 BAD 链已补整局真人点击覆盖（第 114 条契约）；浏览器路径与用例上限均已收口。诗雨 BAD 结局已补两拍实地痕迹；剩下发版核对、persistence 耗时待推进。
 
-1. **P0 线上观察（3.5.144 已部署）**：3.5.144 已于 2026-12-14 20:55 CST 由盒子 cron 自动部署，核对 `/VERSION=3.5.144`、`/api/health` 的 `version=3.5.144`/`database=ok`、首页 `?v=3.5.144-f8a57008` 均一致；下一轮用真实流量观察首屏与存档链路。后续发版走 **push `origin main` → 盒子 cron 每 3 分钟自动拉取**，或手动 `bash tools/deploy_box.sh`；`tools/deploy.sh` 已废弃，勿用。
+1. **P0 线上核对（3.5.145 待部署）**：3.5.144 已于 2026-12-14 20:55 CST 自动部署；3.5.145 推送后由盒子 cron 自动拉取，核对 `/VERSION=3.5.145`、`/api/health` 的 `version=3.5.145`/`database=ok`、首页 `?v=3.5.145-f26fc374`。后续发版走 **push `origin main` → 盒子 cron 每 3 分钟自动拉取**，或手动 `bash tools/deploy_box.sh`；`tools/deploy.sh` 已废弃，勿用。
 2. **P1 `affection` 定位（需拍板）**：现在能补满 10，但只显示，不参与判定；要不要让它影响结局分支是玩法变更，拍板前不碰。
-3. **P2 工程存量**：`minLoop` 旧口径已完成（v3.5.139）；断链审计补 thresholds/interpretations/recipes 已完成（v3.5.141，实补 `acknowledgedNext`/`skipNext`/`deliverAt`，扫描 977 条）；支线好感溢出是否在 `applyAdd` 封顶（待定）；苏念 `sn_loose` 早期回响已完成（v3.5.137）；web 支截止后果已完成（v3.5.138，苏念只剩 1 字余量）。
-4. **P3 内容余量**：诗雨 7,656（剩 344）、夏织 7,986（剩 14）、苏念 7,999（剩 1）；加字一律同线先减。
+3. **P2 工程存量**：`minLoop` 旧口径已完成（v3.5.139）；断链审计补 thresholds/interpretations/recipes 已完成（v3.5.141，实补 `acknowledgedNext`/`skipNext`/`deliverAt`，现扫描 979 条）；支线好感溢出是否在 `applyAdd` 封顶（待定）；苏念 `sn_loose` 早期回响已完成（v3.5.137）；web 支截止后果已完成（v3.5.138，苏念只剩 1 字余量）。
+4. **P3 内容余量**：诗雨 7,891（剩 109）、夏织 7,986（剩 14）、苏念 7,999（剩 1）；加字一律同线先减。
 
-详见 [下一步待实现](docs/20261213-1442-下一步待实现-Doubao.md)、[当前开发进度](docs/20261213-1442-当前开发进度-Doubao.md)。
+详见 [下一步待实现](docs/20261214-0654-下一步待实现-Doubao.md)、[当前开发进度](docs/20261214-0654-当前开发进度-Doubao.md)。
 
 **上一状态（内容路线，2026-12-09 起）**：三线按骨架 4 章 × 8 场景、每线 7,000–8,000 字扩写，每线 3 个中段选择 + 1 个最终三选一、各 3 结局；v3.5.107 后三线全部进入区间。
 

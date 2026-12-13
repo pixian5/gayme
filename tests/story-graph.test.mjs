@@ -638,3 +638,23 @@ test("scentRecall 的 acknowledgedNext/skipNext 与 timecapsule.deliverAt 也要
   assert.ok(real.edges >= 977, `只扫到 ${real.edges} 条边：acknowledgedNext/skipNext/deliverAt 可能又被漏掉`);
   assert.deepEqual(real.problems, []);
 });
+
+
+test("诗雨 BAD 结局补旧书摊与空桌收尾（v3.5.145 契约）", () => {
+  // 来历：BAD 链原本 sy_11_bad（空课桌）→ sy_12_bad（抽屉稿纸）→ sy_ending_bad（三十五字总结），
+  // 最终选择之后只剩三句概述，情绪落得太快。补两拍实地痕迹——旧书摊主的「她说以后还来」、
+  // 图书馆空桌与指甲划痕——再让结局收在她带走的那本外婆集子上；不加分支、不改落点。
+  assert.equal(SCRIPT.sy_12_bad.next, "sy_13_bad");
+  assert.equal(SCRIPT.sy_13_bad.next, "sy_13_bad_2");
+  assert.equal(SCRIPT.sy_13_bad_2.next, "sy_ending_bad");
+  assert.equal(SCRIPT.sy_13_bad.day, 18);
+  assert.equal(SCRIPT.sy_13_bad_2.day, 18);
+  assert.match(SCRIPT.sy_13_bad.text, /旧书摊/);
+  assert.match(SCRIPT.sy_13_bad.text, /那本集子，她给过五块，说以后还来/);
+  assert.match(SCRIPT.sy_13_bad_2.text, /靠窗那张桌子空着/);
+  assert.match(SCRIPT.sy_13_bad_2.text, /用指甲划的/);
+  assert.match(SCRIPT.sy_ending_bad.text, /北方一座很远的城市/);
+  assert.match(SCRIPT.sy_ending_bad.text, /五块钱的旧书都抱得那么紧/);
+  assert.ok(SCRIPT.sy_13_bad.text.length >= 100, "旧书摊一拍不应退回概述");
+  assert.ok(SCRIPT.sy_13_bad_2.text.length >= 80, "空桌一拍不应退回概述");
+});

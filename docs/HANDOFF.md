@@ -1,14 +1,15 @@
 # 交接文档（HANDOFF）
 
-> 更新时间：2026-12-14 00:45 CST
+> 更新时间：2026-12-14 06:54 CST
 > 仓库：`/home/user/gayme-v3470`（本机）；Trae 沙箱为 `/workspace`（浅克隆 depth=1）
 > 分支：`main`
-> 当前版本：`3.5.144`（浏览器用例上限收口；已随 push 由盒子 cron 自动部署，线上 `/VERSION=3.5.144`、health `database=ok`、首页指纹 `?v=3.5.144-f8a57008`）
-> 构建指纹：`3.5.144-f8a57008`
+> 当前版本：`3.5.145`（诗雨 BAD 结局补旧书摊与空桌；已推送双远端，待盒子 cron 部署）
+> 构建指纹：`3.5.145-f26fc374`
 
 ## 1. 当前状态
 
-- 最新一轮 v3.5.144（浏览器用例上限收口）：41 处 `test()` 的 timeout 原本散在 19 个 e2e（60s ×5、90s ×5、120s ×18、150s ×1、180s ×4、240s ×5、300s ×2、600s ×1、900s ×1）；抽到 `tests/browser/test-timeouts.mjs` 九档（m1–m15），26 个 e2e 统一引用，页面内 `waitForFunction` / click 毫秒等待未动。`consistency` 新契约扫描 26 个 e2e，禁止 `test(..., { timeout: 数字 })` 再出现；`npm test` **122/122**。不传 `CHROME_PATH` 验证 play 1/1（54.8s）、xiazhi 3/3、account 2/2、senior 5/5 全过；audit 635/635 + 977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999。指纹 `3.5.144-f8a57008`、engine br 35,259B；已部署（20:55 CST 线上核对一致）。详见 `docs/20261214-0450-浏览器用例上限收口-v3.5.144-Doubao.md`。
+- 最新一轮 v3.5.145（诗雨 BAD 结局补拍）：原链 `sy_11_bad`（雨天空课桌）→ `sy_12_bad`（抽屉稿纸末行）→ `sy_ending_bad`（35 字「听说她去了北方」），最终选择之后没有任何实地痕迹，比夏织 BAD（医院两访 + 柜顶钉鞋 140 字）、苏念 BAD（画筒 + 换柜 57 字）都薄。补两拍：校门口旧书摊摊主记得她，说她买走外婆集子时给过五块、讲过「以后还来」；图书馆靠窗桌空着，桌角留着她写不出东西时用指甲划的痕，抽屉里那页仍无署名。结局保留「北方 / 法律系」，收在她带走的那本集子上。`sy_12_bad.next` 改指新节点，不加分支、不改判定；诗雨 99/7,656→**101/7,891**（+235 字，余 109），全图 **637 节点 / 979 边**；新增 story-graph 第 30 条契约，`npm test` **123/123**、audit 637/637 + 979 边 0 断链；`PERSONA=shiyu_bad` **373 步 / 58.8s / 跳过 85 / 选项 12 / 0 报错**。指纹 `3.5.145-f26fc374`、engine br 35,461B、story br 94,974B；待部署。详见 `docs/20261214-0654-诗雨BAD结局补旧书摊与空桌-v3.5.145-Doubao.md`。
+- 上一轮 v3.5.144（浏览器用例上限收口）：41 处 `test()` 的 timeout 原本散在 19 个 e2e（60s ×5、90s ×5、120s ×18、150s ×1、180s ×4、240s ×5、300s ×2、600s ×1、900s ×1）；抽到 `tests/browser/test-timeouts.mjs` 九档（m1–m15），26 个 e2e 统一引用，页面内 `waitForFunction` / click 毫秒等待未动。`consistency` 新契约扫描 26 个 e2e，禁止 `test(..., { timeout: 数字 })` 再出现；`npm test` **122/122**。不传 `CHROME_PATH` 验证 play 1/1（54.8s）、xiazhi 3/3、account 2/2、senior 5/5 全过；audit 635/635 + 977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999。指纹 `3.5.144-f8a57008`、engine br 35,259B；已部署（20:55 CST 线上核对一致）。详见 `docs/20261214-0450-浏览器用例上限收口-v3.5.144-Doubao.md`。
 - 上一轮 v3.5.143（浏览器测试路径收口）：本机 playwright 1.64 期望 revision 与预装 `chromium-1169` 不一致，`chromium.launch()` 报 `Executable not found`；26 个 e2e 此前各写一份硬编码或只读 `CHROME_PATH`。新增 `tests/browser/browser-paths.mjs`：显式 `GAYME_CHROMIUM`/`CHROME_PATH`/`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` 先验存在 → 扫描 `PLAYWRIGHT_BROWSERS_PATH` 下 `chromium-<数字>` 按版本降序 → 系统 Chrome → 空串；找不伪造。26 个 e2e 全部接入，`grep chromium-1169/CHROME_PATH` 归零；PWA 安装性改持久化 user-data 上下文，避开匿名上下文稳定返回的 `in-incognito`，6/6。`npm test` **121/121**；不传 `CHROME_PATH` 跑通 play/engine/graph/xiazhi/conditional/trueend/afterword/senior/persistence/cloud/offline/settings/a11y/pwa-install 等 20+ 套件；`test:e2e:firefox` 1/1。audit 635/635 + 977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999。指纹 `3.5.143-a064f7be`、engine br 35,133B；**03:12 CST 自动部署，线上 `/VERSION=3.5.143`、health `database=ok`**。详见 `docs/20261214-0308-浏览器测试路径收口-v3.5.143-Doubao.md`。
 - 上一轮 v3.5.142（试玩补诗雨 BAD 画像）：`shiyu_bad` 此前只有 story-graph 静态可达断言，lazy 走 NORMAL、reverse 走 GOOD，没有画像把「也许她真的该消失一次」点下去；两个签名落点、第 12–17 日没去追的那几天、第 18 日雨天缺席都未被整局真实点击。新增 `PERSONA=shiyu_bad`（走诗雨线、最终三选一取消失、玩法全跳过），断言必须经过 `sy_10_bad` 与 `sy_11_bad`、落点 `shiyu_bad`；consistency 第 114 条锁画像清单、`syBad` 标记、两个必经节点与结局落点。画像单跑 **372 步 / 54.0s / 跳过 85 / 0 报错**，全量 11 画像 **11/11、0 报错、421s**；`npm test` **120/120**；audit 635/635 + 977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999。指纹 `3.5.142-1359e17d`、engine br 34,994B；**01:06 CST 自动部署，线上 `/VERSION=3.5.142`、health `database=ok`**。详见 `docs/20261214-0052-试玩补诗雨BAD画像-v3.5.142-Doubao.md`。
 - 上一轮 v3.5.141（断链审计补边）：先扫 `thresholds` / `interpretations` / `recipes`，数组分支目标都叫 `next`，通用递归已覆盖，无需单列；真正漏掉的是三条不叫 next 的直接节点值边——`d4_scent_recall.scentRecall.acknowledgedNext` / `skipNext`、`d4_timecapsule.timecapsule.deliverAt`。旧白名单只查 next/then/else + moodJump/scoreJump，拼错会被静默丢掉。默认键补上三个，审计输出同步；新增 story-graph 第 29 条契约，合成样本 `skipNext` / `deliverAt` 断链先红、真实扫描边数不得低于 **977**。验证：`npm test` **119/119**、`story-graph` 29/29、`audit --strict` 635/635 + **977 边** 0 断链。剧本未改，三线 99/7,656、91/7,986、90/7,999。指纹 `3.5.141-7def5ffa`、engine br 34,681B。**版本说明**：远端 Trae `90146c2` 先占用 3.5.140（文档/门禁回填），本地合并 `95f7d8c` 后把审计轮顺延为 3.5.141；3.5.140 保留为远端文档轮，不改剧情。详见 `docs/20261214-0036-断链审计补三条结果边-v3.5.141-Doubao.md`。
@@ -39,7 +40,7 @@
 - 上一轮 v3.5.117（功能轮）：自由回信判定补两道口，都在唯一入口 `Saves.rankReplies`（7 封自由信 + 3 封收件箱共用）。① **双重否定**：「不是不想走」的「走」被「不想」挡住但整体是肯定，否定词前紧接「不是 / 并非 / 绝非 / 未尝」时翻回肯定计命中；「要不是」是条件句不翻（`content[pos - 3] !== "要"`）。② **屏蔽词 `avoid`**：关键词落在短语区间内只跳过那一次出现、不排除整支——「这些年我一直站在走廊上等你」的「走」不再命中自由支，靠「你」落到「看见」；「想走但还在走廊上」仍能命中。配置只加在四条带单字「走」的分支：`d2_noon.brave`、`true_break_4.勇敢`、`senior_12.自由`、`afterword_reply.reply_release`，均 `avoid: ["走廊"]`。`story-graph` 第 17 条同步源码形态、新增第 19 条契约；`test:senior` 自由信 4→6 例。验证 `npm test` **99/99**、`test:senior` **5/5**；三线字数不变（诗雨 99/7,656、夏织 90/7,890、苏念 87/8,000）；post br +170B、engine br +106B。详见 `docs/20261211-2303-自由回信双重否定与屏蔽词-v3.5.117-Doubao.md`。
 - 上一轮 v3.5.116：学姐线 e2e 补最后两条没点过的路径，`tests/browser/senior.e2e.mjs` 由 3 条增至 **5 条**。① 不写信支：最后一夜「什么都不做，陪你坐到天亮」走 `senior_11c`，跳过 `senior_12` 自由信直接进 `senior_14 → senior_ending`；断言 `Saves.getLetter("senior_letter_free")` 为空、`cg_senior_shadow` 与 `senior_shadow` 照常落地、`loopCount` 1→2 且不解锁 `true_end`。② 四个普通分支：`senior_4b` / `senior_4c` / `senior_9a` / `senior_9b` 各起独立 context 直接落一次，断言特征句与 `next` 都汇回 `senior_5` / `senior_10`。产品代码零改动；`js/engine.js` 只加头注释与 changelog。验证 `npm test` 98/98、`test:senior` 5/5（5.0s + 38.2s + 5.5s + 29.1s + 12.6s），升版前后各跑一次均过；三线字数不变。详见 `docs/20261211-2220-学姐线不写信支与四分支e2e-v3.5.116-Doubao.md`。
 - 上一轮 v3.5.115：学姐线（`senior_*`，24 节点）补上运行时 e2e（`npm run test:senior`，`tests/browser/senior.e2e.mjs`，端口 41797，3 条用例约 55s）。① 入口契约：`d5_route_check` 隐藏项要求 `loopCount≥1` 且 `true_unbroken` 已解锁，缺一不出；模拟 `true_end` 清零 `loopCount` 后，即使 `true_unbroken` 仍在结局表里也必须消失（「打完真结局回第 5 日看不到旧校舍灯」是设计）。② 全链路：真实点击隐藏项 → 旧校舍 → 替她走完 / 留白 / 去合成那封信三轮选择 → 自由信「看见」→ `cg_senior_shadow` 与 `senior_shadow` 结局屏；顺带锁住 SIDE ENDING 收尾 `loopCount` 1→2、不解锁 `true_end`。③ 自由信三条 `matchings`（留下 / 自由 / 看见）+ `defaultReply` 各走一遍（含空输入拦截）。未改判定逻辑；`js/engine.js` 只加头注释与 changelog。验证 `npm test` 98/98、`test:senior` 3/3（3.3s + 38.6s + 12.6s），升版前后各跑一次均过；三线字数不变；CI 已加 `test:senior`（改 workflow，推 GitHub 走 SSH）。详见 `docs/20261211-2203-学姐线运行时e2e-v3.5.115-Doubao.md`。
-- **v3.5.74–v3.5.110 是内容轮，v3.5.111–v3.5.144 是功能/测试/修正轮**（真结局解锁链 + 自由回信判定 + 收件箱统一 + 后日谈 e2e + 学姐线 e2e + 学姐线剩余分支 e2e + 双重否定/屏蔽词 + 否定作用域 + 文档与门禁回填 + 断链审计补边）；v3.5.139 于 **2026-12-13 22:51 CST 自动部署上线**，v3.5.140 文档轮被 3.5.141 覆盖，3.5.141 于 **2026-12-14 00:42 CST 自动部署**，**3.5.142 于 2026-12-14 01:06 CST 自动部署**，**3.5.143 于 2026-12-14 03:12 CST 自动部署**（线上 `/VERSION=3.5.143`、health `database=ok`）；手动通道 `bash tools/deploy_box.sh`，**不要用已废弃的 `tools/deploy.sh`**。
+- **v3.5.74–v3.5.110 是内容轮，v3.5.111–v3.5.145 是功能/测试/修正轮**（真结局解锁链 + 自由回信判定 + 收件箱统一 + 后日谈 e2e + 学姐线 e2e + 学姐线剩余分支 e2e + 双重否定/屏蔽词 + 否定作用域 + 文档与门禁回填 + 断链审计补边）；v3.5.139 于 **2026-12-13 22:51 CST 自动部署上线**，v3.5.140 文档轮被 3.5.141 覆盖，3.5.141 于 **2026-12-14 00:42 CST 自动部署**，**3.5.142 于 2026-12-14 01:06 CST 自动部署**，**3.5.143 于 2026-12-14 03:12 CST 自动部署**（线上 `/VERSION=3.5.143`、health `database=ok`）；手动通道 `bash tools/deploy_box.sh`，**不要用已废弃的 `tools/deploy.sh`**。
 - 上一轮 v3.5.114：后日谈（afterword）补上全链路 e2e（`npm run test:afterword`，`tests/browser/afterword.e2e.mjs`）。此前 afterword 只有 story-graph 静态可达断言——入口按钮、5 个玩法（明信片 / 时间线 / 分拣 / 留言墙 / 校对）、2 封自由信、结局屏都没被真实 DOM 碰过。用例 1：未解锁 `true_end` 时按钮隐藏、直接调动作只提示；解锁后回标题按钮出现、真实点击进入；按正确配置点完 5 个玩法；两封自由信各回一句；走到「樱海以后」；核对 `timeline` / `triage` / `wall` / `proofread` 四份记录与 `cg_festival` 真的写入。用例 2：两封自由信的三条 `matchings` + `defaultReply` 各走一遍（含空输入与 200 字上限）。**走查撞出一处内容缺口**：`afterword_postcard` / `afterword_timeline` 走 `gotoNode` 通用分发，`createShell` 立刻隐藏对话框，两段叙事引导（「学姐寄来一张明信片……」「我们把明信片摊在桌上……」）玩家从未看到；已补显式分支（与 triage 一致：先 typewriter 节点文本，400ms 后再开玩法），测试在玩法出现前断言引导文字已渲染。验证：`npm test` 98/98、`test:afterword` 2/2（69.8s + 22.5s）、`test:trueend` 2/2。三线字数不变。
 - 上一轮 v3.5.113：v3.5.112 只修了 `showLetter`，收件箱三封自由回复（`d2_noon` / `sy_5` / `xz_6`，在 `ui/panels.js` 的 `showInboxReply`）仍是「第一个命中谁就赢」——同一句话写进信件和收件箱会落到不同分支。把判定抽成 `Saves.rankReplies`，engine 与 panels 共用；并加否定词护栏（关键词出现在「不 / 没 / 别 / 未 / 勿 / 莫」后 1–2 字内不计命中，`不用` / `别停` / `没关系` / `不走` 这类自身以否定词开头的关键词仍计数）。「不能跑了，先治伤」过去按 2:2 平票落到「陪她跑」，现在落到「歇养」。关键词收口 5 组（`xz_6` 补不能跑 / 没戏，`sy_5` 去掉泛词「下去」并补写不下去 / 写不动 / 睡一觉，`d2_noon` 补别走，`afterword_reply` 补写下去，`afterword_mailbox_reply` 去掉泛词「可以」补「慢慢」）。新增 defects e2e 两条真实点击回复（别急着走 → `诗雨·停`；不能跑 → `夏织·教练·歇养`）与 story-graph 第 18 条。`npm test` 98/98、`story-graph` 18/18、`test:defects` 14/15 + 1 环境跳过、`test:trueend` 2/2（3.7s + 102.6s）；三线字数不变。
 - 上一轮 v3.5.112：补齐真结局全程 e2e（`true_end_entry → true_break_ending`，四条回信分支 + 空输入拦截 + 200 字上限 + 破环后 `loopCount` 归零），走查中撞出 `true_break_4` 的分支按配置顺序取第一个命中——勇敢关键词里的单字「走」让「走廊」被判成勇敢、回信却说「你写的第一个字是敢」。改为按命中关键词个数排序（同分按配置顺序）；`true_break_5a`／`5c` 开场改成不假定玩家具体写了哪个字；`story-graph` 新增第 17 条契约。`npm test` 97/97、`story-graph` 17/17、`test:trueend` 2/2（全程 94.7s）；三线字数不变（诗雨 99/7,656、夏织 90/7,890、苏念 87/8,000）。学姐线口径：破环后需任意普通结局满足 `minLoop`，且必须曾解锁 `true_unbroken`，否则不打开是设计。
@@ -75,11 +76,11 @@
 - 可选：只让第 4/5 节加载 post；或让 `ensureFullSaves()` 在 post 已加载时早退。
 - 硬约束：不能把关键词/槽位断言退回标题门面；缩短耗时不等于放宽断言。
 
-### P3 fflate 按需加载
+### P3 fflate 口径（已核清，关闭）
 
-- 现状：`fflate` 与 `save-codec` 仍完整留在 `title.bundle.js`，普通首访会初始化；v3.5.70 只解决了 title/post 重复。
-- 目标：评估“检测到 `ZL1:` 才加载”的按需 chunk 或最小 ESM。
-- 风险：会改变压缩存档用户的标题初始化时序，需单独拍板，不与测试超时混做。
+- v3.5.75 已把 `fflate` 拆成独立 `js/fflate.bundle.js`（10,601B / br 4,762B，sourceFiles 仅 `js/fflate.js`）；title 在 boot 后 idle 预取，title.bundle 只含 `save-codec.js` / `saves-title.js` / `engine-title.js`（10,590B / br 3,385B），不再内联 fflate。
+- 2026-12-14 v3.5.145 复核 `js/build-manifest.json` 与实际 bundle 一致；`consistency` / `static` 已有契约禁止 fflate 回内联或进首屏 preload。此前「仍完整留在 title」的描述作废。
+- 不再做「检测到 `ZL1:` 才加载」的按需 chunk：会改变压缩存档用户的标题初始化时序，收益与风险不划算。
 
 ### P4 浏览器内核解析复用（已完成 v3.5.143）
 
@@ -106,7 +107,7 @@
 
 `index.html` → `js/main.bundle.js` → `js/title.bundle.js` → `js/post.bundle.js` / `js/engine.bundle.js` → `js/story.bundle.js`
 
-- `title.bundle.js` 唯一持有 `fflate` 与 `save-codec`；post 复用它挂出的 `window.SavesCodec` / `window.fflate`。
+- `title.bundle.js` 只持有 `save-codec`；`fflate` 已独立为 `js/fflate.bundle.js`，boot 后 idle 预取并挂出 `window.fflate`，post 复用 `window.SavesCodec`。
 - 账号模块按需加载；刷新后断言完整存档 API 前，要先 `Engine.ensureLoaded()` 并等 post 的 `Saves`。
 
 ### 4.2 存档链
