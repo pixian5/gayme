@@ -4,6 +4,7 @@
    这里每条路径都是一个带断言的用例——修复后的行为必须保持。
    使用真实 Node 账号服务 + 临时 SQLite，不污染正式库。
    运行：npm run test:cloud */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -34,10 +35,7 @@ async function waitHealth(timeoutMs = 15000) {
 
 test.before(async () => {
   const { chromium } = await import("playwright");
-  const localChromium = process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
-    "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-  ].find((p) => existsSync(p));
-  browser = await chromium.launch({ ...(localChromium ? { executablePath: localChromium } : {}) });
+  browser = await chromium.launch({ ...chromiumLaunchOptions() });
   tmpDir = await mkdtemp(join(tmpdir(), "gayme-cloud-e2e-"));
   server = spawn(process.execPath, ["server/index.mjs"], {
     cwd: ROOT,

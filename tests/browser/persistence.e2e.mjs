@@ -2,6 +2,7 @@
    覆盖：自动进度防刷新 / 手动存读档往返 / 多槽位独立性 / 数值随档恢复 /
         导出导入 roundtrip / 损坏存档防御 / 跨标签写冲突 / 快存快捷键。
    运行：npm run test:persistence（串行，单浏览器共享服务） */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -38,33 +39,7 @@ const errors = [];
    但 Playwright 1.64 需要的 chromium_headless_shell-1248 可能只在用户缓存里。
    先按显式环境变量，再按 Playwright 期望路径，最后在常见缓存根目录里找同 revision；
    都找不到时保留默认 launch，让 Playwright 自己报缺失，避免掩盖真实环境问题。 */
-function findChromiumExecutable() {
-  const explicit = process.env.GAYME_CHROMIUM || process.env.CHROME_PATH;
-  if (explicit && existsSync(explicit)) return explicit;
-  const expected = chromium.executablePath();
-  if (existsSync(expected)) return expected;
-  const roots = [
-    process.env.PLAYWRIGHT_BROWSERS_PATH,
-    join(homedir(), ".cache", "ms-playwright"),
-    "/opt/vm/preinstall/ms-playwright",
-  ].filter(Boolean);
-  const revisionDir = expected.split(/[\\/]/).find((part) => part.startsWith("chromium_headless_shell-"));
-  for (const root of roots) {
-    if (!existsSync(root)) continue;
-    const candidates = [];
-    if (revisionDir) candidates.push(join(root, revisionDir, "chrome-headless-shell-linux64", "chrome-headless-shell"));
-    // 兼容盒子预装的旧版完整 Chromium；headless shell 缺失时仍能跑持久化回归。
-    for (const name of readdirSync(root)) {
-      if (!name.startsWith("chromium-") || name.startsWith("chromium_headless_shell-")) continue;
-      candidates.push(join(root, name, "chrome-linux", "chrome"));
-      candidates.push(join(root, name, "chrome-linux64", "chrome"));
-    }
-    const hit = candidates.find((candidate) => existsSync(candidate));
-    if (hit) return hit;
-  }
-  return "";
-}
-const CHROMIUM_PATH = findChromiumExecutable();
+
 
 test.after(async () => {
   try { await browser?.close(); } catch {}
@@ -73,8 +48,7 @@ test.after(async () => {
 });
 
 test.before(async () => {
-  browser = await chromium.launch({
-    ...(CHROMIUM_PATH ? { executablePath: CHROMIUM_PATH } : {}),
+  browser = await chromium.launch({ ...chromiumLaunchOptions(),
     args: [
       "--no-sandbox",
       "--autoplay-policy=no-user-gesture-required",

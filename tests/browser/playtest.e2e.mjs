@@ -29,6 +29,7 @@
         PERSONA=xiazhi npm run test:play（只跑夏织线：第 5 日先治脚 → 第 6 日医务室，treat 支）
         BROWSER=firefox npm run test:play
    不进 pre-push 默认集（耗时）；内容/玩法大改后必跑。PREPUSH_PLAY=1 可并入。 */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
@@ -495,7 +496,7 @@ function report(r) {
 }
 
 test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: 900_000 }, async () => {
-  const browser = await engine.launch({ executablePath: process.env.CHROME_PATH, args: ['--no-sandbox','--disable-dev-shm-usage'] });
+  const browser = await engine.launch({ ...(engineName === "chromium" ? chromiumLaunchOptions() : {}), args: ['--no-sandbox','--disable-dev-shm-usage'] });
   const allErrors = [];
 
   /* 每个画像独立 context：localStorage 互不干扰（快通/二周目画像要注入「全节点已读」）。

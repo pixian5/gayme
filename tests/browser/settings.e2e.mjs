@@ -3,6 +3,7 @@
         旧档缺键默认开启 / 导入（localStorage 直写，走 normalizeSettings）保留 false /
         与「减少动效」互相独立。
    运行：CHROME_PATH=/usr/bin/chromium node tests/browser/settings.e2e.mjs */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
@@ -48,7 +49,7 @@ test.after(async () => {
   await new Promise((r) => server.close(r));
 });
 test.before(async () => {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: [
+  browser = await chromium.launch({ ...chromiumLaunchOptions(), args: [
     "--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required",
     "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
     "--disable-backgrounding-occluded-windows" ] });
@@ -158,7 +159,7 @@ test("8 核 + 弱 GPU 黑名单：照样自动关模糊", async () => {
 test("CI 回归：headless SwiftShader 命中 WEAK_GPU_PATTERNS 并自动 no-blur", async () => {
   // 固定用 SwiftShader 启动，避免 CI 机器有没有 GPU 导致本用例时绿时红。
   // 这是“真软件渲染”路径，不伪造 renderer、不设 __GPU_TIER_OVERRIDE。
-  const swift = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: [
+  const swift = await chromium.launch({ ...chromiumLaunchOptions(), args: [
     "--no-sandbox", "--disable-dev-shm-usage", "--use-angle=swiftshader",
     "--enable-unsafe-swiftshader", "--disable-background-timer-throttling" ] });
   try {

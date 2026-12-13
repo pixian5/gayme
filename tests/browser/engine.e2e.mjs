@@ -5,6 +5,7 @@
      BROWSER=firefox npm run test:e2e # firefox
    覆盖：页面加载 / 推进链 / 八个玩法模块抽样挂载 / 快存-刷新-读档 / 真结局破环链 /
         学姐线入口与结局 / 控制台零错误。 */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -41,11 +42,7 @@ const { chromium, firefox } = await import("playwright");
 const engineName = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
 const engine = engineName === "firefox" ? firefox : chromium;
 // 本机 Playwright revision 与预装浏览器不一致时，允许显式指定 Chromium；CI 不传则走默认。
-const LOCAL_CHROMIUM = engineName === "chromium" && (
-  process.env.GAYME_CHROMIUM || process.env.CHROME_PATH || [
-    "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-  ].find((p) => existsSync(p))
-);
+const LOCAL_CHROMIUM = engineName === "chromium" ? findChromiumPath() : "";
 
 // PLAYWRIGHT_BROWSERS_PATH 可能只预装 Chromium，Firefox 实际在 ~/.cache/ms-playwright。
 // 先按 Playwright 期望的 revision 找，再退到任意已安装的 firefox-*，避免本机误报缺内核。

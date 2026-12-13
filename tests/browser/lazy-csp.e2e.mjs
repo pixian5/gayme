@@ -10,6 +10,7 @@
          node tests/browser/lazy-csp.e2e.mjs
          BROWSER=firefox node tests/browser/lazy-csp.e2e.mjs
 */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
@@ -95,9 +96,7 @@ const { chromium, firefox } = await import("playwright");
 const engineName = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
 const engine = engineName === "firefox" ? firefox : chromium;
 // 本机 Playwright 包与预装浏览器 revision 不一致时允许显式指定；CI 不传走默认。
-const LOCAL_CHROMIUM = engineName === "chromium" && (process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
-  "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-].find((p) => existsSync(p)));
+const LOCAL_CHROMIUM = engineName === "chromium" ? findChromiumPath() : "";
 
 // 有些执行环境把 PLAYWRIGHT_BROWSERS_PATH 指向只有 Chromium 的预装目录，
 // 但 Firefox 实际装在 ~/.cache/ms-playwright。这里按当前 Playwright 期望的

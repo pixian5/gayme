@@ -16,6 +16,7 @@
    用法：npm run test:xiazhi            （chromium）
         BROWSER=firefox npm run test:xiazhi
    不进 pre-push 默认集；夏织线节点、结局表、结局屏改动后必跑。 */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -48,12 +49,7 @@ const { chromium, firefox } = await import("playwright");
 const engineName = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
 const engine = engineName === "firefox" ? firefox : chromium;
 
-const LOCAL_CHROMIUM = engineName === "chromium"
-  ? (process.env.GAYME_CHROMIUM || process.env.CHROME_PATH || [
-      "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-      "/opt/browser/chrome",
-    ].find((p) => existsSync(p)))
-  : "";
+const LOCAL_CHROMIUM = engineName === "chromium" ? findChromiumPath() : "";
 const LAUNCH_OPTS = {
   ...(LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {}),
   ...(engineName === "chromium" ? { args: ["--no-sandbox", "--disable-dev-shm-usage"] } : {}),

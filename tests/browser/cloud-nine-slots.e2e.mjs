@@ -2,6 +2,7 @@
    目标：验证 9 个手动存档槽能整体上传、整体恢复、逐槽读回，并且只改其中一槽时
    其余 8 槽不被覆盖。使用真实 Node 账号服务 + 临时 SQLite + Chromium，不碰线上库。
    运行：npm run test:cloud:slots */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -37,10 +38,7 @@ async function waitHealth(timeoutMs = 15000) {
 
 test.before(async () => {
   const { chromium } = await import("playwright");
-  const localChromium = process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
-    "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-  ].find((p) => existsSync(p));
-  browser = await chromium.launch({ ...(localChromium ? { executablePath: localChromium } : {}) });
+  browser = await chromium.launch({ ...chromiumLaunchOptions() });
   tmpDir = await mkdtemp(join(tmpdir(), "gayme-nine-slots-"));
   server = spawn(process.execPath, ["server/index.mjs"], {
     cwd: ROOT,

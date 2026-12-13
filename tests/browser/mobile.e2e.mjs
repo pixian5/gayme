@@ -2,6 +2,7 @@
    覆盖：标题页触控开始 / 8 个代表玩法浮层挂载 + 跳过按钮可点且在视口内 /
         菜单浮层触控开关 + 面板不越界 / 无横向溢出 / 动态视口高度 / 0 控制台错误。
    用法：npm run test:mobile（需 npx playwright install chromium-headless-shell） */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
@@ -40,7 +41,7 @@ test.after(async () => {
 });
 
 test("移动端触控与布局回归（390×844）", { timeout: 120_000 }, async () => {
-  browser = await chromium.launch();
+  browser = await chromium.launch(chromiumLaunchOptions());
   const context = await browser.newContext({
     viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
   });

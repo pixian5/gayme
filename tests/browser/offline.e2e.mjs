@@ -3,6 +3,7 @@
    与 defects.e2e 第 10 项的区别：那项在测试环境 SW 接管时序不稳会跳过；
    本套件用更长等待 + 主动 reload 循环确保接管，再断网走完整验证，不允许跳过。
    运行：npm run test:offline */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
@@ -33,7 +34,7 @@ const URL = BASE_URL || `http://127.0.0.1:${PORT}`;
 const { chromium } = await import("playwright");
 
 test("离线端到端（SW + 媒体缓存）", async () => {
-  const browser = await chromium.launch({ args: [
+  const browser = await chromium.launch({ ...chromiumLaunchOptions(), args: [
     "--no-sandbox",
     "--autoplay-policy=no-user-gesture-required",
   ] });

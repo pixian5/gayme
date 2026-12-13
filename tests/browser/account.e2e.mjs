@@ -3,6 +3,7 @@
         上传本机存档到云端 → 新浏览器上下文登录 → 从云端恢复 →
         退出登录。使用真实 Node 账号服务 + 临时 SQLite，不污染正式库。
    运行：npm run test:account:e2e */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -63,7 +64,7 @@ test.after(async () => {
 
 test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120_000 }, async () => {
   const { chromium } = await import("playwright");
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  const browser = await chromium.launch({ ...chromiumLaunchOptions() });
   const username = "e2e_ui_" + Date.now().toString().slice(-9);
   const password = "Passw0rd!";
   const errors = [];
@@ -441,7 +442,7 @@ test("账号注册、云存档上传、换设备恢复与退出", { timeout: 120
 
 test("前端按 Retry-After 退避：标准头优先、JSON 兜底、按钮禁用与倒计时恢复", { timeout: 60000 }, async () => {
   const { chromium } = await import("playwright");
-  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+  const browser = await chromium.launch({ ...chromiumLaunchOptions() });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   const errors = [];

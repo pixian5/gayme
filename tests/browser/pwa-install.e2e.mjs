@@ -13,9 +13,11 @@
    运行：PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright \
          node tests/browser/pwa-install.e2e.mjs
 */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { dirname, extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -74,7 +76,7 @@ let site;
 let browser;
 test.before(async () => {
   site = await startSite();
-  browser = await chromium.launch({
+  browser = await chromium.launch({ ...chromiumLaunchOptions(),
     headless: true,
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
   });
@@ -144,8 +146,20 @@ test("MANIFEST：start_url/standalone/id 与 192+512 any/maskable 齐全", async
 });
 
 test("CHROME INSTALLABILITY：安装性错误 0", async () => {
-  const { context, page } = await newPage();
+  /* 安装性必须在「非 incognito」上下文里查：普通 browser.newContext() 是匿名上下文，
+     旧版 Chromium 会稳定返回 in-incognito，把真正的安装性错误淹掉。
+     这里单独开一个持久化 user-data 目录，查完即删，不影响其余用例。 */
+  const userDataDir = await mkdtemp(join(tmpdir(), "gayme-pwa-install-"));
+  const context = await chromium.launchPersistentContext(userDataDir, {
+    ...chromiumLaunchOptions(),
+    headless: true,
+    viewport: { width: 390, height: 844 },
+    args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
+  });
+  const page = context.pages()[0] || await context.newPage();
   try {
+    await page.goto(site.base + "/", { waitUntil: "domcontentloaded" });
+    await page.waitForFunction(() => !!window.__game, null, { timeout: 30_000 });
     await readyWorker(page);
     const cdp = await context.newCDPSession(page);
     const manifest = await cdp.send("Page.getAppManifest");
@@ -157,6 +171,7 @@ test("CHROME INSTALLABILITY：安装性错误 0", async () => {
     console.log("PWA_INSTALLABILITY 0 errors；display=kStandalone");
   } finally {
     await context.close();
+    await rm(userDataDir, { recursive: true, force: true });
   }
 });
 

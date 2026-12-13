@@ -7,6 +7,7 @@
    最后再用小存档恢复一次，确认超限拒绝没有把账号/数据库写坏。
    使用真实 Node 账号服务 + 临时 SQLite + Chromium，不碰线上库。
    运行：npm run test:cloud:large */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -44,10 +45,7 @@ async function waitHealth(timeoutMs = 15000) {
 
 test.before(async () => {
   const { chromium } = await import("playwright");
-  const localChromium = process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
-    "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-  ].find((p) => existsSync(p));
-  browser = await chromium.launch({ ...(localChromium ? { executablePath: localChromium } : {}) });
+  browser = await chromium.launch({ ...chromiumLaunchOptions() });
   tmpDir = await mkdtemp(join(tmpdir(), "gayme-cloud-large-"));
   server = spawn(process.execPath, ["server/index.mjs"], {
     cwd: ROOT,

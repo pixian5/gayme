@@ -4,6 +4,7 @@
         BROWSER=firefox npm run test:graph
         VIEWPORT=390x844 npm run test:graph   （移动端视口走查，v3.4.14）
    不进 pre-push 默认集（耗时）；大版本/内容改动后必跑。PREPUSH_GRAPH=1 可并入。 */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -71,11 +72,7 @@ function findFirefoxExecutable() {
 
 const LOCAL_FIREFOX = engineName === "firefox" ? findFirefoxExecutable() : "";
 // 本机 Playwright revision 与预装 Chromium 不一致时允许显式指定；CI 不传则走 Playwright 默认。
-const LOCAL_CHROMIUM = engineName === "chromium" ? (
-  process.env.GAYME_CHROMIUM || process.env.CHROME_PATH || [
-    "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-  ].find((p) => existsSync(p))
-) : "";
+const LOCAL_CHROMIUM = engineName === "chromium" ? findChromiumPath() : "";
 const LOCAL_BROWSER = engineName === "firefox" ? LOCAL_FIREFOX : LOCAL_CHROMIUM;
 const LAUNCH_OPTS = {
   ...(LOCAL_BROWSER ? { executablePath: LOCAL_BROWSER } : {}),

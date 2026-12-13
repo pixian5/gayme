@@ -4,6 +4,7 @@
    （共享机器/软件渲染抖动大，避免把性能噪声变成红灯）。
    运行：CHROME_PATH=/usr/bin/chromium node tests/browser/perf.e2e.mjs
         PERF_ASSERT=1 ... 额外断言帧耗时改善 */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
@@ -39,7 +40,7 @@ test.after(async () => {
   server.closeAllConnections?.();
 });
 test.before(async () => {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH, args: [
+  browser = await chromium.launch({ ...chromiumLaunchOptions(), args: [
     "--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required",
     "--disable-background-timer-throttling", "--disable-renderer-backgrounding",
     "--disable-backgrounding-occluded-windows" ] });

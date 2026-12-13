@@ -5,6 +5,7 @@
    3. 点击“开始新游戏”后，正式脚本复用同一份缓存，不产生第二次网络下载。
    用法：node tests/browser/title-prefetch.e2e.mjs
 */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -44,9 +45,7 @@ const engineName = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
 const engine = engineName === "firefox" ? firefox : chromium;
 
 // Chromium 允许显式指定本机可执行文件；Firefox 走下面的缓存回退。
-const LOCAL_CHROMIUM = engineName === "chromium" && (process.env.GAYME_CHROMIUM || process.env.CHROME_PATH || [
-  "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-].find((p) => existsSync(p)));
+const LOCAL_CHROMIUM = engineName === "chromium" ? findChromiumPath() : "";
 
 // 当前环境的 PLAYWRIGHT_BROWSERS_PATH 可能只预装 Chromium，
 // Firefox 实际在 ~/.cache/ms-playwright。按 Playwright 期望 revision 先找，

@@ -3,6 +3,7 @@
    串行执行，避免多个 test 并发共享同一浏览器导致上下文竞争。
    覆盖：线索挂载 / 合成词 XSS / 收件箱注入 / 导出会话 / 导入切换 /
         非法备份拒绝 / 音量滑杆 / 温度跳过 / 多标签 / 离线 / 收件箱校验。 */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -35,9 +36,7 @@ const URL = `http://127.0.0.1:${PORT}`;
 
 const { chromium } = await import("playwright");
 // 本机 Playwright 包与预装浏览器 revision 不一致时允许显式指定；CI 不传走默认。
-const LOCAL_CHROMIUM = process.env.CHROME_PATH || process.env.GAYME_CHROMIUM || [
-  "/opt/vm/preinstall/ms-playwright/chromium-1169/chrome-linux/chrome",
-].find((p) => existsSync(p));
+const LOCAL_CHROMIUM = findChromiumPath();
 let browser = null;
 
 test.after(async () => {
@@ -47,7 +46,7 @@ test.after(async () => {
 });
 
 test.before(async () => {
-  browser = await chromium.launch({ ...(LOCAL_CHROMIUM ? { executablePath: LOCAL_CHROMIUM } : {}), args: [
+  browser = await chromium.launch({ ...chromiumLaunchOptions(), args: [
     "--no-sandbox",
     "--autoplay-policy=no-user-gesture-required",
     "--disable-background-timer-throttling",

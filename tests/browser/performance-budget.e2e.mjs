@@ -7,6 +7,7 @@
    运行：PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright \
          node tests/browser/performance-budget.e2e.mjs
 */
+import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -59,7 +60,7 @@ test.before(async () => {
       server.close(() => done());
     }),
   };
-  browser = await chromium.launch({ executablePath: process.env.CHROME_PATH,
+  browser = await chromium.launch({ ...chromiumLaunchOptions(),
     headless: true,
     args: ["--no-sandbox", "--disable-dev-shm-usage", "--autoplay-policy=no-user-gesture-required"],
   });
