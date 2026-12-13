@@ -457,3 +457,28 @@ test("三线关键选择的好感上限必须正好 10（v3.5.134 契约）", ()
   assert.match(engine, /const val = Math\.min\(AFFECTION_MAX, Math\.max\(0,/, "结局屏必须截断好感溢出");
   assert.match(engine, /const shown = Math\.min\(AFFECTION_MAX, Math\.max\(0, h\.val\)\)/, "心跳条也必须截断溢出");
 });
+
+
+test("三线推荐路径的最终好感必须为 10（v3.5.135 契约）", () => {
+  // 来历：v3.5.134 把关键选择的「各节点最大值」补到 10，但诗雨的 GOOD 路径不能选
+  // sy3_choice_c 的「我替你交」（+2，会走 NORMAL），只能选「你自己签」（原 +1），
+  // 于是 GOOD 结局最多 9 / 10。把「自己签」补到 +2，并锁住每条推荐路径的实际总和。
+  const BEST_PATHS = {
+    shiyu: [["sy_choice_a", 0], ["sy2_choice_b", 0], ["sy3_choice_c", 1], ["sy_choice_1", 0]],
+    xiazhi: [["xz_choice_a", 0], ["xz2_choice_b", 1], ["xz3_choice_c", 1], ["xz_choice_1", 0]],
+    sunian: [["sn_choice_a", 0], ["sn2_choice_b", 0], ["sn3_choice_c", 0]],
+    };
+  for (const [heroine, path] of Object.entries(BEST_PATHS)) {
+    let sum = 0;
+    for (const [id, index] of path) {
+      const opt = SCRIPT[id]?.choice?.options?.[index];
+      assert.ok(opt, `${id} 缺少第 ${index} 个选项`);
+      sum += opt.add?.affection?.[heroine] || 0;
+    }
+    assert.equal(sum, 10, `${heroine} 线推荐路径的好感应为 10，实际 ${sum}`);
+  }
+  // 诗雨「自己签」与「我替你交」同分：前者走 GOOD、后者走 NORMAL，不该用好感惩罚正确选择。
+  const c = SCRIPT.sy3_choice_c.choice.options;
+  assert.equal(c[0].add?.affection?.shiyu, 2, "诗雨「我替你交」应为 2");
+  assert.equal(c[1].add?.affection?.shiyu, 2, "诗雨「你自己签」应为 2（GOOD 路径要能拿满）");
+});

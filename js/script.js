@@ -4321,7 +4321,7 @@ const SCRIPT = {
       prompt: "纸袋在她手里。教务处四点关门，现在是九点半。",
       options: [
         { text: "我替你去交。签你的笔名。",           next: "sy3_c_me_1",  set: { sy_submit: "me" },  add: { affection: { shiyu: 2 } } },
-        { text: "这名字得你自己签。签不下去就不交。", next: "sy3_c_her_1", set: { sy_submit: "her" }, add: { affection: { shiyu: 1 } } }
+        { text: "这名字得你自己签。签不下去就不交。", next: "sy3_c_her_1", set: { sy_submit: "her" }, add: { affection: { shiyu: 2 } } }
       ]
     }
   },
