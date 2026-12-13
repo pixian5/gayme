@@ -17,6 +17,9 @@
      sunan_web 苏念挂墙：同上但 C 取「松手」（loose），走 sn4_gate_b 的 web 支 → sn4_wall → NORMAL
      xiazhi_rev 夏织逆选：走夏织线，三处两选项都取后一项（练完这组 train / 自己签 her / 报替补 bench），
               最终三选一取 GOOD；覆盖 xz2_open、xz3_if、xz4_if、xz11_care 四门的 else 支
+     shiyu_bad 诗雨 BAD：走诗雨线，最终三选一取「也许她真的该消失一次」，
+              整局真实点击覆盖 sy_10_bad → sy4_bad_gate → sy_11_bad → shiyu_bad 这条此前只在
+              story-graph 静态可达断言里的结局链
 
    全部走真实点击 / 真实鼠标拖动（Playwright），只做真人会做的动作，不强推。
 
@@ -62,7 +65,7 @@ const engine = engineName === "firefox" ? firefox : chromium;
 test.after(() => { server.close(); server.closeAllConnections?.(); });
 
 const MAX_STEPS = Number(process.env.MAX_STEPS || 1200);   // 单画像步数上限（一周目实测 220~280 步）
-const ALL = ["lazy", "careful", "explore", "fast", "loop", "xiazhi", "reverse", "sunan", "sunan_web", "xiazhi_rev"];
+const ALL = ["lazy", "careful", "explore", "fast", "loop", "xiazhi", "reverse", "shiyu_bad", "sunan", "sunan_web", "xiazhi_rev"];
 const ONLY = process.env.PERSONA ? process.env.PERSONA.split(",") : ALL;
 
 /* ---------- 页面内：抓一份「现在屏幕上有什么」的快照 ---------- */
@@ -233,6 +236,7 @@ const LETTER_TEXT = {
   sunan: "那张画里的手，可以松开了。",
   sunan_web: "贴出来吧。第一张贴出来最难。",
   xiazhi_rev: "跑完这组就停。我陪你到终点线。",
+  shiyu_bad: "也许她真的该消失一次。写完再说。",
   lazy: "嗯，我知道了。",
   careful: "谢谢你把信写给我。这个春天，我会记住的。",
   explore: "我想把这句话原样还给你：写下去比写完重要。",
@@ -257,6 +261,14 @@ async function pickChoice(page, texts, persona, stats) {
       if (texts[idx]?.includes("先把表填了")) stats.syStudy = true;
       if (texts[idx]?.includes("这名字得你自己签")) stats.syHer = true;
     }
+  }
+  // 诗雨 BAD 画像：走诗雨线；前面两选项保持默认，最终三选一取「消失」那一项
+  // —— shiyu_bad 此前只有 story-graph 的可达断言，没有任何一条整局真人点击走过
+  if (persona === "shiyu_bad") {
+    const route = texts.findIndex((t) => /林诗雨/.test(t));
+    if (route >= 0) { idx = route; if (stats) stats.shiyuLine = true; }
+    const gone = texts.findIndex((t) => /消失/.test(t));
+    if (gone >= 0) { idx = gone; if (stats) stats.syBad = true; }
   }
   // 苏念逆选画像：走苏念线；两选项一律取后一项（leave / web / hold），最终三选一取第一项
   // —— 苏念的 else 支（leave / web / hold）此前没有一条画像走过（explore 走 read/expo/loose）
@@ -427,7 +439,7 @@ async function runPersona(page, persona) {
     if (s.layers > 0 || s.help || s.fastBar) {
       stats.layerNodes = stats.layerNodes || new Set();
       stats.layerNodes.add(s.node);
-      if (persona === "lazy" || persona === "loop" || persona === "xiazhi" || persona === "reverse" || persona === "sunan" || persona === "sunan_web" || persona === "xiazhi_rev") {
+      if (["lazy", "loop", "xiazhi", "reverse", "shiyu_bad", "sunan", "sunan_web", "xiazhi_rev"].includes(persona)) {
         // 懒人全跳过；二周目画像只验证「循环计数 + 既视感文本」，玩法同样走跳过（否则一条线要 8 分钟）
         await skipMinigame(page); stats.skipped++;
         await page.waitForTimeout(120);
@@ -519,6 +531,7 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: 900
     const BATCHES = [
       ["fast"],
       ["lazy", "loop", "xiazhi", "reverse"],
+      ["shiyu_bad"],
       ["careful", "explore"],
       ["sunan", "sunan_web", "xiazhi_rev"],
     ];
@@ -568,6 +581,14 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: 900
       `逆选画像没把诗雨三个 else 支走全（wait=${!!by.reverse.syWait} study=${!!by.reverse.syStudy} her=${!!by.reverse.syHer}）`);
     assert.equal(by.reverse.endingId, "shiyu_good",
       "逆选画像应在「不翻稿纸 + 先填表 + 自己签名」后落到诗雨 GOOD（sy4_gate 的 else 支）");
+  }
+  if (by.shiyu_bad) {
+    assert.ok(by.shiyu_bad.shiyuLine && by.shiyu_bad.syBad,
+      `诗雨 BAD 画像没走全（line=${!!by.shiyu_bad.shiyuLine} badChoice=${!!by.shiyu_bad.syBad}）`);
+    assert.ok(by.shiyu_bad.visited.has("sy_10_bad") && by.shiyu_bad.visited.has("sy_11_bad"),
+      "诗雨 BAD 画像必须经过 sy_10_bad 与 sy_11_bad（结局链不能只靠 next 直达）");
+    assert.equal(by.shiyu_bad.endingId, "shiyu_bad",
+      "最终选「也许她真的该消失一次」应落到诗雨 BAD（sy_10_bad → sy_11_bad → shiyu_bad）");
   }
   if (by.sunan) {
     assert.ok(by.sunan.sunanLine, "苏念逆选画像没走进苏念线——路线覆盖是假的");

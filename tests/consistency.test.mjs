@@ -338,6 +338,20 @@ test("真人试玩必须覆盖夏织的 train/her/bench 三条 else 支（v3.5.1
   assert.match(src, /assert\.equal\(by\.xiazhi_rev\.endingId, "xiazhi_good"/, "逆选 + GOOD 必须断言落到夏织 GOOD");
 });
 
+test("真人试玩必须覆盖诗雨 BAD 全程（v3.5.142 契约）", () => {
+  // 来历：诗雨的 BAD 链（sy_10_bad → sy4_bad_gate → sy_11_bad → shiyu_bad）此前只有
+  // story-graph 的静态可达断言；lazy 走 NORMAL、reverse 走 GOOD，没有一条画像把
+  // 「也许她真的该消失一次」真点下去，签名的两种落点与雨天缺席都没被整局走过。
+  const src = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(src, /const ALL = \[[^\]]*"shiyu_bad"/, "试玩画像清单必须含 shiyu_bad（诗雨 BAD）");
+  assert.match(src, /persona === "shiyu_bad"/, "缺少诗雨 BAD 画像的选择偏好");
+  assert.match(src, /stats\.syBad = true/, "诗雨 BAD 画像必须记录「选消失」");
+  assert.match(src, /visited\.has\("sy_10_bad"\) && .*visited\.has\("sy_11_bad"\)/,
+    "诗雨 BAD 画像必须断言经过 sy_10_bad 与 sy_11_bad");
+  assert.match(src, /assert\.equal\(by\.shiyu_bad\.endingId, "shiyu_bad"/,
+    "最终选消失必须断言落到诗雨 BAD");
+});
+
 test("结局选择不得再写死的路线 flag（v3.5.127 契约）", () => {
   // 来历：flag_sy_route / flag_xz_route 用 add 写字符串（undefined + "good" 会拼成 "0good"），
   // 全库没有任何读取方，结局完全由 next / xz_final 决定；v3.5.127 删掉 6 处写入。

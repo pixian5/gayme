@@ -3,7 +3,8 @@
 > 一款以「写信 / 回信」为核心交互的 HTML5 视觉小说：校园群像 + 时间循环 + 多结局。
 > 在樱海学园的樱花季里，帮助三位女主角走出各自的困境，并最终写下自己。
 
-- 当前版本：**v3.5.141**（内部技术测试版；断链审计补三条非 next 命名结果边——`scentRecall.acknowledgedNext` / `skipNext`、`timecapsule.deliverAt`，扫描 974→**977** 条；`thresholds` / `interpretations` / `recipes` 的分支目标都叫 `next`，已被通用递归覆盖，无需单列。新增 story-graph 第 29 条契约，合成样本先红、真实扫描不得低于 977。`npm test` **119/119**、story-graph 29/29；`audit --strict` 635/635、977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999；指纹 `3.5.141-7def5ffa`；已于 2026-12-14 00:42 CST 随 push 由盒子 cron 自动部署，线上 `/VERSION=3.5.141`、health `database=ok`、首页指纹一致）
+- 当前版本：**v3.5.142**（内部技术测试版；试玩补诗雨 BAD 画像——此前 `shiyu_bad` 只有 story-graph 静态可达断言，`lazy` 走 NORMAL、`reverse` 走 GOOD，没有人把「也许她真的该消失一次」真点下去。新增 `PERSONA=shiyu_bad`：走诗雨线、最终三选一取「消失」，整局真实点击覆盖 `sy_10_bad → sy4_bad_gate → sy_11_bad → shiyu_bad`，**372 步 / 54.0s / 跳过 85 / 选项 12 / 0 报错**；全量 11 画像 **11/11、0 报错、421s**。`npm test` **120/120**（新增第 114 条契约锁画像清单、选消失标记、两个必经节点与结局落点）；`audit --strict` 635/635、977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999；指纹 `3.5.142-1359e17d`；推 origin 后由盒子 cron 自动部署，部署后核对线上 `/VERSION`、health、首页指纹）
+- 上一版本 v3.5.141（内部技术测试版；断链审计补三条非 next 命名结果边——`scentRecall.acknowledgedNext` / `skipNext`、`timecapsule.deliverAt`，扫描 974→**977** 条；`thresholds` / `interpretations` / `recipes` 的分支目标都叫 `next`，已被通用递归覆盖，无需单列。新增 story-graph 第 29 条契约，合成样本先红、真实扫描不得低于 977。`npm test` **119/119**、story-graph 29/29；`audit --strict` 635/635、977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999；指纹 `3.5.141-7def5ffa`；已于 2026-12-14 00:42 CST 随 push 由盒子 cron 自动部署，线上 `/VERSION=3.5.141`、health `database=ok`、首页指纹一致）
 - 上一版本 v3.5.140（内部技术测试版；远端 Trae 文档/门禁回填，不改剧情与判定——修正「未部署」与实际 v3.5.139 已上线的偏差；测试计数 95→118、画像 5→10、节点 441→635 同步；`save-compat` 无 Chromium 显式跳过 4 条旧档用例；备用站版本核对写进发版流程。`npm test` 118 项：114 通过 + 4 跳过（无浏览器）、`audit --strict` 635/635 + 974 边 0 断链；指纹 `3.5.140-a808b081`；推送后由盒子 cron 拉取，随后被 3.5.141 覆盖上线）
 - 上一版本 v3.5.139（内部技术测试版；锁真结局入口口径——v3.3.22 changelog 的「真结局线仅 loopCount≥3 可达」是历史路径，当前标题按钮与 `trueend` 动作都只认三线 GOOD，不读 `loopCount`；隐藏项 `minLoop:0` 只认合成樱花信。新增 story-graph 第 28 条契约，锁两段入口代码只认 `hasAllGoodEndings`、不出现 `loopCount`；旧 changelog 原文保留作历史。`npm test` **118/118**、story-graph 28/28、trueend 2/2；审计 635/635、974 条边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999；指纹 `3.5.139-3edb0b17`；**已部署** 2026-12-13 22:51 CST，线上 `/VERSION=3.5.139`、health `database=ok`、首页指纹一致）
 - 上一版本 v3.5.119（内部技术测试版；夏织 BAD 结局链接回医院两访——`xz_13_bad` 原本直接进 `xz_ending_bad`，139 字的两次去医院/转院签字/旧钉鞋没人看得到；接回 `xz_13_bad → xz_13_bad_b → xz_ending_bad`，两访挪到第 31 日傍晚、结局同夜；文本压到 112 字，夏织 90→91 节点、7,890→7,989 字；另删 `xz4_1` 对第 5 日肌贴的悬空回指。`npm test` 101/101；指纹 `3.5.119-48d0d7c8`；未部署）
@@ -211,6 +212,8 @@ npm run test:play                   # 十画像真人试玩 ~863s（本机 2026-
 ## 【当前开发进度】
 
 > 交接入口：[docs/HANDOFF.md](docs/HANDOFF.md)（当前版本、未完成项、已否决方案、关键路径、环境依赖、验证命令）
+
+**试玩补诗雨 BAD 画像（v3.5.142，2026-12-14 00:52）**：诗雨 BAD 链此前只有 `story-graph` 静态可达断言，`lazy`（NORMAL）与 `reverse`（GOOD）都没有把「也许她真的该消失一次」点下去；两个签名落点（代签被追责 / 自签瞒住家里）、第 12–17 日没去追的那几天、第 18 日雨天缺席，从未被整局真实点击覆盖。新增 `PERSONA=shiyu_bad`（走诗雨线、最终三选一取消失、玩法全跳过），断言必须经过 `sy_10_bad` 与 `sy_11_bad`、落点 `shiyu_bad`；consistency 第 114 条锁画像清单、`syBad` 标记、两个必经节点与结局落点。画像单跑 **372 步 / 54.0s / 0 报错**，全量 11 画像 **11/11、0 报错、421s**；`npm test` **120/120**；audit 635/635 + 977 边 0 断链；剧本未改。详见 [试玩补诗雨 BAD 画像](docs/20261214-0052-试玩补诗雨BAD画像-v3.5.142-Doubao.md)、[当前开发进度](docs/20261214-0052-当前开发进度-Doubao.md)、[下一步待实现](docs/20261214-0052-下一步待实现-Doubao.md)。
 
 **断链审计补三条结果边（v3.5.141，2026-12-14 00:36 开工 / 00:45 收口）**：先扫 `thresholds` / `interpretations` / `recipes`，数组分支目标都叫 `next`，已被 `danglingEdges` 通用递归覆盖，不需要单列。真正的盲区是三条不叫 next 的直接节点值边：`d4_scent_recall.scentRecall.acknowledgedNext`、`skipNext` 与 `d4_timecapsule.timecapsule.deliverAt`；旧白名单只查 next/then/else + moodJump/scoreJump，拼错会被静默丢掉，目标节点若还有别的入口，孤儿审计也不会红。本轮把三个键补进默认白名单，审计输出同步；新增 story-graph 第 29 条契约：合成样本 `skipNext` / `deliverAt` 断链必须先红，真实扫描边数不得低于 977。`npm test` 119/119、story-graph 29/29、audit 635/635 + 977 边 0 断链。**版本说明**：远端 Trae 提交 `90146c2` 已占用 3.5.140（文档/门禁回填），本地先合并（`95f7d8c`）再把审计轮顺延为 3.5.141。详见 [断链审计补边](docs/20261214-0036-断链审计补三条结果边-v3.5.141-Doubao.md)、[当前开发进度](docs/20261214-0036-当前开发进度-Doubao.md)、[下一步待实现](docs/20261214-0036-下一步待实现-Doubao.md)。
 
@@ -1232,12 +1235,12 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.141，2026-12-14 00:45）**：0 孤儿、0 断链（635 节点 / **977 条边**，审计已覆盖 `acknowledgedNext` / `skipNext` / `deliverAt`），22 个条件门 else 支全修好、44 条分支真实走过，三线 then/else 全覆盖，死 flag 0（仅剩 10 个有读取方的 set 键），好感三线推荐路径均可补满 10（含诗雨 GOOD），结局屏有心动小结，苏念第 3 章回应交件状态、第 11 日回应松手/按住、web 支回应截止；真结局入口口径已锁（只认三线 GOOD）。剩下发版与支线好感溢出待定。
+**当前状态（v3.5.142，2026-12-14 00:52）**：0 孤儿、0 断链（635 节点 / **977 条边**，审计已覆盖 `acknowledgedNext` / `skipNext` / `deliverAt`），22 个条件门 else 支全修好、44 条分支真实走过，三线 then/else 全覆盖，死 flag 0（仅剩 10 个有读取方的 set 键），好感三线推荐路径均可补满 10（含诗雨 GOOD），结局屏有心动小结；诗雨 BAD 链已补整局真人点击覆盖（第 114 条契约）。剩下发版与支线好感溢出待定。
 
-1. **P0 线上核对（已完成 2026-12-14 00:42 CST）**：`3.5.141` 已由盒子 cron 自动部署——线上 `/VERSION=3.5.141`、`/api/health` `database=ok`、首页指纹 `3.5.141-7def5ffa`、标题正常。后续发版仍走 **push `origin main` → 盒子 cron 每 3 分钟自动拉取**，或手动 `bash tools/deploy_box.sh`；`tools/deploy.sh` 已废弃，勿用。
+1. **P0 线上核对（3.5.142 待部署）**：3.5.141 已于 2026-12-14 00:42 CST 自动部署；3.5.142 推送后由盒子 cron 自动拉取，部署后核对 `/VERSION=3.5.142`、`/api/health` 的 `version`/`database=ok` 与首页 `?v=3.5.142-1359e17d`。后续发版走 **push `origin main` → 盒子 cron 每 3 分钟自动拉取**，或手动 `bash tools/deploy_box.sh`；`tools/deploy.sh` 已废弃，勿用。
 2. **P1 `affection` 定位（需拍板）**：现在能补满 10，但只显示，不参与判定；要不要让它影响结局分支是玩法变更，拍板前不碰。
 3. **P2 工程存量**：`minLoop` 旧口径已完成（v3.5.139）；断链审计补 thresholds/interpretations/recipes 已完成（v3.5.141，实补 `acknowledgedNext`/`skipNext`/`deliverAt`，扫描 977 条）；支线好感溢出是否在 `applyAdd` 封顶（待定）；苏念 `sn_loose` 早期回响已完成（v3.5.137）；web 支截止后果已完成（v3.5.138，苏念只剩 1 字余量）。
-4. **P3 内容余量**：诗雨 7,656（剩 344）、夏织 7,986（剩 14）、苏念 8,000（上沿）；加字一律同线先减。
+4. **P3 内容余量**：诗雨 7,656（剩 344）、夏织 7,986（剩 14）、苏念 7,999（剩 1）；加字一律同线先减。
 
 详见 [下一步待实现](docs/20261213-1442-下一步待实现-Doubao.md)、[当前开发进度](docs/20261213-1442-当前开发进度-Doubao.md)。
 
