@@ -8,7 +8,8 @@
       chromium-<数字>，按版本号从新到旧找真实存在的 chrome 二进制；最后回退系统 Chrome。
       找不到就返回空串，交回 Playwright 默认逻辑，绝不伪造路径。 */
 import { existsSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { homedir } from "node:os";
+import { basename, dirname, join } from "node:path";
 
 const ENV_KEYS = ["GAYME_CHROMIUM", "CHROME_PATH", "PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH"];
 let cachedPath;
@@ -78,4 +79,60 @@ export function resetChromiumPathCache() {
 export function chromiumLaunchOptions() {
   const executablePath = findChromiumPath();
   return executablePath ? { executablePath } : {};
+}
+
+/* Firefox 路径解析（v3.5.149 从 engine/graph/lazy-csp/title-prefetch 四处副本收口）
+   —— 背景：PLAYWRIGHT_BROWSERS_PATH 常常只预装 Chromium，Firefox 落在 ~/.cache/ms-playwright；
+      Playwright 按自己锁的 revision 找不到就报「Executable not found」。四处各抄一份后，
+      playtest 一直没抄，`BROWSER=firefox npm run test:play` 这条写进用法注释的入口实际跑不起来。
+   —— 规则：GAYME_FIREFOX 优先 → Playwright 期望路径 → 按 revision 拼两个常见缓存根 →
+      扫任意已安装的 firefox-*（取版本最大）。找不到返回空串，交回 Playwright 默认逻辑。
+      需要传 playwright 的 firefox 模块进来（要用它的 executablePath() 拿 revision）。 */
+let cachedFirefoxPath;
+
+export function findFirefoxPath(ff) {
+  if (cachedFirefoxPath !== undefined) return cachedFirefoxPath;
+  const resolve = () => {
+    const expected = ff.executablePath();
+    const revision = basename(dirname(dirname(expected)));
+    const direct = [
+      process.env.GAYME_FIREFOX,
+      expected,
+      join(homedir(), ".cache", "ms-playwright", revision, "firefox", "firefox"),
+      join("/opt/vm/preinstall/ms-playwright", revision, "firefox", "firefox"),
+    ].find((p) => p && existsSync(p));
+    if (direct) return direct;
+
+    const roots = [
+      process.env.PLAYWRIGHT_BROWSERS_PATH,
+      join(homedir(), ".cache", "ms-playwright"),
+      "/opt/vm/preinstall/ms-playwright",
+    ].filter(Boolean);
+    const found = [];
+    for (const root of roots) {
+      if (!existsSync(root)) continue;
+      for (const name of readdirSync(root)) {
+        if (!name.startsWith("firefox-")) continue;
+        const candidate = join(root, name, "firefox", "firefox");
+        if (existsSync(candidate)) found.push(candidate);
+      }
+    }
+    return found.sort().at(-1) || "";
+  };
+  cachedFirefoxPath = resolve();
+  return cachedFirefoxPath;
+}
+
+/* 统一的 launch 参数：Chromium 专用的 --no-sandbox / --disable-dev-shm-usage 绝不传给 Firefox。
+   modules 传 { firefox } 即可（firefox 模块用于取 revision）。 */
+export function browserLaunchOptions(engineName, modules = {}) {
+  if (engineName === "firefox") {
+    const executablePath = modules.firefox ? findFirefoxPath(modules.firefox) : "";
+    return { headless: true, ...(executablePath ? { executablePath } : {}) };
+  }
+  return {
+    headless: true,
+    ...chromiumLaunchOptions(),
+    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+  };
 }

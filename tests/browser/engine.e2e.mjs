@@ -6,7 +6,7 @@
    覆盖：页面加载 / 推进链 / 八个玩法模块抽样挂载 / 快存-刷新-读档 / 真结局破环链 /
         学姐线入口与结局 / 控制台零错误。 */
 import { TEST_TIMEOUT } from "./test-timeouts.mjs";
-import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
+import { browserLaunchOptions } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -43,41 +43,8 @@ const { chromium, firefox } = await import("playwright");
 const engineName = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
 const engine = engineName === "firefox" ? firefox : chromium;
 // 本机 Playwright revision 与预装浏览器不一致时，允许显式指定 Chromium；CI 不传则走默认。
-const LOCAL_CHROMIUM = engineName === "chromium" ? findChromiumPath() : "";
-
-// PLAYWRIGHT_BROWSERS_PATH 可能只预装 Chromium，Firefox 实际在 ~/.cache/ms-playwright。
-// 先按 Playwright 期望的 revision 找，再退到任意已安装的 firefox-*，避免本机误报缺内核。
-function findFirefoxExecutable() {
-  const expected = firefox.executablePath();
-  const revision = basename(dirname(dirname(expected)));
-  const direct = [
-    process.env.GAYME_FIREFOX,
-    expected,
-    join(homedir(), ".cache", "ms-playwright", revision, "firefox", "firefox"),
-    join("/opt/vm/preinstall/ms-playwright", revision, "firefox", "firefox"),
-  ].find((p) => p && existsSync(p));
-  if (direct) return direct;
-
-  const roots = [
-    process.env.PLAYWRIGHT_BROWSERS_PATH,
-    join(homedir(), ".cache", "ms-playwright"),
-    "/opt/vm/preinstall/ms-playwright",
-  ].filter(Boolean);
-  const found = [];
-  for (const root of roots) {
-    if (!existsSync(root)) continue;
-    for (const name of readdirSync(root)) {
-      if (!name.startsWith("firefox-")) continue;
-      const candidate = join(root, name, "firefox", "firefox");
-      if (existsSync(candidate)) found.push(candidate);
-    }
-  }
-  return found.sort().at(-1) || "";
-}
-
-const LOCAL_FIREFOX = engineName === "firefox" ? findFirefoxExecutable() : "";
-const LOCAL_BROWSER = engineName === "firefox" ? LOCAL_FIREFOX : LOCAL_CHROMIUM;
-const LAUNCH_OPTS = LOCAL_BROWSER ? { executablePath: LOCAL_BROWSER } : {};
+// v3.5.149：统一走 browser-paths（Firefox 回退顺序 + Chromium 专用参数隔离）。
+const LAUNCH_OPTS = browserLaunchOptions(engineName, { firefox });
 
 // 清理兜底：无论测试成败都关闭浏览器与静态服务器，避免 node 进程挂着不退出
 let browser = null;

@@ -8,6 +8,12 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.149：跨内核启动参数收口。Firefox 可执行文件回退顺序（GAYME_FIREFOX → Playwright
+            期望路径 → 两个缓存根 → 任意 firefox-*）原本在 engine/graph/lazy-csp/title-prefetch
+            各抄一份，playtest 一直没抄，还把 Chromium 的 --no-sandbox 传给 Firefox——
+            `BROWSER=firefox npm run test:play` 这条写进用法注释的入口实际跑不起来。
+            现统一收进 tests/browser/browser-paths.mjs 的 browserLaunchOptions()，五处共用；
+            consistency 第 28 条禁止再抄副本/再传 Chromium 参数。只改测试基建，不涉产品。
    v3.5.148：跨内核回归并硬化全图走查门禁。Firefox 三套件全过：graph 637 节点 0 坏节点、
             lazy-csp 3/3、title-prefetch 5/5。graph 标题原写死「441 节点」、断言只要求
             >400，删 200 个节点也能过；标题去掉数字，MIN_NODES=637 锁当前基线，
@@ -987,10 +993,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.148";
+  const GAME_VERSION = "3.5.149";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.149", note: "跨内核启动参数收口：Firefox 可执行文件回退顺序与 Chromium 专用参数统一收进 tests/browser/browser-paths.mjs 的 browserLaunchOptions()，engine/graph/lazy-csp/title-prefetch/playtest 五处共用；修好 BROWSER=firefox npm run test:play 跑不起来的用法；consistency 第 28 条防回退；只改测试基建" },
     { ver: "3.5.148", note: "跨内核回归 + 全图走查门禁硬化：Firefox graph 637 节点 0 坏、lazy-csp 3/3、title-prefetch 5/5；graph 标题去掉写死的 441，MIN_NODES=637 锁基线，断言从 >400 收紧，consistency 第 27 条防回退；只改测试/文档" },
     { ver: "3.5.147", note: "结局浮层观察项核清：fast 的 echo/dream「未自动收尾」只是快通兜底触发记录，skipMinigame 已收掉；旧版补断言实测结局 layerNames 为空，不存在残留。日志改为「快通兜底浮层（已收尾）」，playtest 每画像断言结局无残留浮层，consistency 第 26 条锁断言与日志语义；不改产品代码" },
     { ver: "3.5.146", note: "持久化 e2e 推进等待事件化：advance() 不再每节点固定等 260ms，改为跳过打字后等 isTyping=false、点击推进后等 currentNode 真变化，保留两次真实 DOM 点击；test:persistence 55s→24.8s（8/8），新增 consistency 第 25 条禁止退回固定 sleep；剧情/判定/节点数不变" },

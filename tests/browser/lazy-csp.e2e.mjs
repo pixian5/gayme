@@ -10,7 +10,7 @@
          node tests/browser/lazy-csp.e2e.mjs
          BROWSER=firefox node tests/browser/lazy-csp.e2e.mjs
 */
-import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
+import { browserLaunchOptions } from "./browser-paths.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
@@ -96,52 +96,10 @@ const { chromium, firefox } = await import("playwright");
 const engineName = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
 const engine = engineName === "firefox" ? firefox : chromium;
 // 本机 Playwright 包与预装浏览器 revision 不一致时允许显式指定；CI 不传走默认。
-const LOCAL_CHROMIUM = engineName === "chromium" ? findChromiumPath() : "";
-
-// 有些执行环境把 PLAYWRIGHT_BROWSERS_PATH 指向只有 Chromium 的预装目录，
-// 但 Firefox 实际装在 ~/.cache/ms-playwright。这里按当前 Playwright 期望的
-// revision 先找同版本缓存，再退到任意已安装的 firefox-*，避免 CI 之外的环境误报缺内核。
-function findFirefoxExecutable() {
-  const expected = firefox.executablePath();
-  const revision = basename(dirname(dirname(expected)));
-  const direct = [
-    process.env.GAYME_FIREFOX,
-    expected,
-    join(homedir(), ".cache", "ms-playwright", revision, "firefox", "firefox"),
-    join("/opt/vm/preinstall/ms-playwright", revision, "firefox", "firefox"),
-  ].find((p) => p && existsSync(p));
-  if (direct) return direct;
-
-  const roots = [
-    process.env.PLAYWRIGHT_BROWSERS_PATH,
-    join(homedir(), ".cache", "ms-playwright"),
-    "/opt/vm/preinstall/ms-playwright",
-  ].filter(Boolean);
-  const found = [];
-  for (const root of roots) {
-    if (!existsSync(root)) continue;
-    for (const name of readdirSync(root)) {
-      if (!name.startsWith("firefox-")) continue;
-      const candidate = join(root, name, "firefox", "firefox");
-      if (existsSync(candidate)) found.push(candidate);
-    }
-  }
-  return found.sort().at(-1) || "";
-}
-
-const LOCAL_FIREFOX = engineName === "firefox" ? findFirefoxExecutable() : "";
-const LOCAL_BROWSER = engineName === "firefox" ? LOCAL_FIREFOX : LOCAL_CHROMIUM;
-
-// Chromium 的 --no-sandbox / --disable-dev-shm-usage 不能传给 Firefox；
-// Firefox 使用 Playwright 默认 headless 参数即可。
+// v3.5.149：统一走 browser-paths（Firefox 回退顺序 + Chromium 专用参数隔离）。
+const LAUNCH_OPTS = browserLaunchOptions(engineName, { firefox });
 async function launchBrowser() {
-  return engine.launch({
-    headless: true,
-    ...(LOCAL_BROWSER ? { executablePath: LOCAL_BROWSER } : {}),
-    ...(engineName === "chromium"
-      ? { args: ["--no-sandbox", "--disable-dev-shm-usage"] }
-      : {}),
-  });
+  return engine.launch(LAUNCH_OPTS);
 }
 
 

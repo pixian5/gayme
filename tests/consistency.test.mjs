@@ -549,3 +549,29 @@ test("全图走查的节点下限与标题不再写死旧数字（v3.5.148 契�
   assert.doesNotMatch(src, /，441 节点/, "标题不得再写死 441");
   assert.doesNotMatch(src, /ids\.length > 400/, "不得退回宽松的 >400");
 });
+
+test("跨内核启动参数只允许有一份（v3.5.149 契约）", () => {
+  // 来历：Firefox 可执行文件回退顺序被复制到 engine/graph/lazy-csp/title-prefetch 四处，
+  // playtest 没抄，还无条件把 Chromium 的 --no-sandbox 传给 Firefox——
+  // `BROWSER=firefox npm run test:play` 这条写在用法注释里的入口实际跑不起来。
+  const dir = new URL("./browser/", import.meta.url);
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".mjs"));
+  const shared = fs.readFileSync(new URL("./browser/browser-paths.mjs", import.meta.url), "utf8");
+  assert.match(shared, /export function browserLaunchOptions\(/, "统一入口必须留在 browser-paths");
+  assert.match(shared, /export function findFirefoxPath\(/, "Firefox 回退顺序只允许有一份");
+
+  // 五个跨内核入口必须都走统一函数；它们也不得自己塞 Chromium 参数（会漏给 Firefox）。
+  // 只跑 Chromium 的 e2e 仍可直接传参，这里不干涉。
+  for (const name of ["engine.e2e.mjs", "graph.e2e.mjs", "lazy-csp.e2e.mjs", "title-prefetch.e2e.mjs", "playtest.e2e.mjs"]) {
+    const src = fs.readFileSync(new URL(`./browser/${name}`, import.meta.url), "utf8");
+    assert.match(src, /browserLaunchOptions\(engineName/, `${name} 必须用 browserLaunchOptions(engineName)`);
+    assert.doesNotMatch(src, /"--disable-dev-shm-usage"/, `${name} 的 Chromium 参数必须交给 browserLaunchOptions`);
+  }
+
+  // 任何人不得再复制一份 Firefox 路径解析。
+  for (const name of files) {
+    if (name === "browser-paths.mjs") continue;
+    const src = fs.readFileSync(new URL(`./browser/${name}`, import.meta.url), "utf8");
+    assert.doesNotMatch(src, /function findFirefoxExecutable\(/, `${name} 不得复制 Firefox 路径解析`);
+  }
+});

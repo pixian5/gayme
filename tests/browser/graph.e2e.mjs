@@ -5,7 +5,7 @@
         VIEWPORT=390x844 npm run test:graph   （移动端视口走查，v3.4.14）
    不进 pre-push 默认集（耗时）；大版本/内容改动后必跑。PREPUSH_GRAPH=1 可并入。 */
 import { TEST_TIMEOUT } from "./test-timeouts.mjs";
-import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
+import { browserLaunchOptions } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -41,45 +41,9 @@ const { chromium, firefox } = await import("playwright");
 const engineName = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
 const engine = engineName === "firefox" ? firefox : chromium;
 
-// PLAYWRIGHT_BROWSERS_PATH 可能只预装 Chromium，Firefox 实际在 ~/.cache/ms-playwright。
-// 与 engine/lazy-csp 测试共用同一套回退顺序，避免本机误报缺内核。
-function findFirefoxExecutable() {
-  const expected = firefox.executablePath();
-  const revision = basename(dirname(dirname(expected)));
-  const direct = [
-    process.env.GAYME_FIREFOX,
-    expected,
-    join(homedir(), ".cache", "ms-playwright", revision, "firefox", "firefox"),
-    join("/opt/vm/preinstall/ms-playwright", revision, "firefox", "firefox"),
-  ].find((p) => p && existsSync(p));
-  if (direct) return direct;
 
-  const roots = [
-    process.env.PLAYWRIGHT_BROWSERS_PATH,
-    join(homedir(), ".cache", "ms-playwright"),
-    "/opt/vm/preinstall/ms-playwright",
-  ].filter(Boolean);
-  const found = [];
-  for (const root of roots) {
-    if (!existsSync(root)) continue;
-    for (const name of readdirSync(root)) {
-      if (!name.startsWith("firefox-")) continue;
-      const candidate = join(root, name, "firefox", "firefox");
-      if (existsSync(candidate)) found.push(candidate);
-    }
-  }
-  return found.sort().at(-1) || "";
-}
-
-const LOCAL_FIREFOX = engineName === "firefox" ? findFirefoxExecutable() : "";
-// 本机 Playwright revision 与预装 Chromium 不一致时允许显式指定；CI 不传则走 Playwright 默认。
-const LOCAL_CHROMIUM = engineName === "chromium" ? findChromiumPath() : "";
-const LOCAL_BROWSER = engineName === "firefox" ? LOCAL_FIREFOX : LOCAL_CHROMIUM;
-const LAUNCH_OPTS = {
-  ...(LOCAL_BROWSER ? { executablePath: LOCAL_BROWSER } : {}),
-  // Chromium 专用参数不能传给 Firefox。
-  ...(engineName === "chromium" ? { args: ["--no-sandbox", "--disable-dev-shm-usage"] } : {}),
-};
+// v3.5.149：Firefox 路径与 Chromium 专用参数统一由 browser-paths 决定，本文件不再各写一份。
+const LAUNCH_OPTS = browserLaunchOptions(engineName, { firefox });
 
 test.after(() => { server.close(); server.closeAllConnections?.(); });   // 失败路径也要释放端口
 

@@ -30,7 +30,7 @@
         BROWSER=firefox npm run test:play
    不进 pre-push 默认集（耗时）；内容/玩法大改后必跑。PREPUSH_PLAY=1 可并入。 */
 import { TEST_TIMEOUT } from "./test-timeouts.mjs";
-import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
+import { browserLaunchOptions } from "./browser-paths.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
@@ -498,8 +498,13 @@ function report(r) {
   if (r.fbLayers && r.fbLayers.length) console.log(`       快通兜底浮层（已收尾）：${r.fbLayers.join("，")}`);
 }
 
-test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: TEST_TIMEOUT.m15 }, async () => {
-  const browser = await engine.launch({ ...(engineName === "chromium" ? chromiumLaunchOptions() : {}), args: ['--no-sandbox','--disable-dev-shm-usage'] });
+// v3.5.149：Firefox 整局 11 画像实测 780.7s（Chromium 463.9s），m15 只剩 119s 余量，
+// 换 m30 兜住慢机器；页面内等待不受影响，断言没有变松。
+test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
+  { timeout: engineName === "firefox" ? TEST_TIMEOUT.m30 : TEST_TIMEOUT.m15 }, async () => {
+  // v3.5.149：以前这里无条件把 Chromium 的 --no-sandbox/--disable-dev-shm-usage 传给 Firefox，
+  // 且没有 Firefox 可执行文件回退，`BROWSER=firefox npm run test:play` 这条用法实际跑不起来。
+  const browser = await engine.launch(browserLaunchOptions(engineName, { firefox }));
   const allErrors = [];
 
   /* 每个画像独立 context：localStorage 互不干扰（快通/二周目画像要注入「全节点已读」）。
