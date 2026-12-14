@@ -3,12 +3,12 @@
 > 更新时间：2026-12-15 00:50 CST
 > 仓库：`/home/user/gayme-v3470`（本机）；Trae 沙箱为 `/workspace`（浅克隆 depth=1）
 > 分支：`main`
-> 当前版本：`3.5.152`（chunk 挂着不返回也有出路：8s 提示、45s 超时跳过、迟到模块不再开浮层；已 push 待盒子 cron 部署，部署后核对 `/VERSION=3.5.152`）
+> 当前版本：`3.5.152`（chunk 挂着不返回也有出路；已随 push 由盒子 cron 自动部署，线上 `/VERSION=3.5.152`、health `database=ok`、首页 `?v=3.5.152-4ccf8511`，线上 lazy 370 步 / 56.9s / chunk失败 0）
 > 构建指纹：`3.5.152-4ccf8511`
 
 ## 1. 当前状态
 
-- 最新一轮 v3.5.152（chunk 挂着不返回也要有出路）：重试只能接住 reject，挂住时 Promise 不落地、占位 handler 什么都不做，玩家面对空屏（与 v3.5.150 修的死点同表现）。现进玩法挂两个看护：8 秒提示「正在加载」、45 秒按失败处理走同一条跳过并记 `timeout`；`settled` 守卫保证超时后迟到的模块不再开浮层；三条路径都清计时器。新增 lazy-csp 挂起用例（路由永不 fulfill + 毫秒级看护），consistency 第 31 条。`npm test` **130/130**、audit **637/637 + 979 边 0 断链**、懒加载双内核各 **6/6**、本地 fast 205 步/63.2s。指纹 `3.5.152-4ccf8511`、engine br 36,783B。详见 `docs/20261215-0050-chunk挂着不返回也要有出路-v3.5.152-Doubao.md`。
+- 最新一轮 v3.5.152（chunk 挂着不返回也要有出路）：重试只能接住 reject，挂住时 Promise 不落地、占位 handler 什么都不做，玩家面对空屏（与 v3.5.150 修的死点同表现）。现进玩法挂两个看护：8 秒提示「正在加载」、45 秒按失败处理走同一条跳过并记 `timeout`；`settled` 守卫保证超时后迟到的模块不再开浮层；三条路径都清计时器。新增 lazy-csp 挂起用例（路由永不 fulfill + 毫秒级看护），consistency 第 31 条。`npm test` **130/130**、audit **637/637 + 979 边 0 断链**、懒加载双内核各 **6/6**、本地 fast 205 步/63.2s。指纹 `3.5.152-4ccf8511`、engine br 36,783B；已部署（00:54 CST 线上核对一致，lazy 370 步 / 56.9s / chunk失败 0）。详见 `docs/20261215-0050-chunk挂着不返回也要有出路-v3.5.152-Doubao.md`。
 - 上一轮 v3.5.151（线上整局验收 + chunk 失败可观测）：线上构建跑完整 11 画像 **11/11、0 控制台错误、3,731 步、545.7s**，九个落点与本地一致，`explore` 406 步 / 206.0s 正常。但无法确认这局是否再撞 503（上轮靠“卡住”倒推），故把失败做成数据：`__GAME_LAZY__.failures`（模块/节点/原因/是否跳过/重试次数）+ `retried`（总数与分模块），playtest 每画像输出 `chunk失败 N 重试 M`，只记录不判红；lazy-csp 持续 503 用例补记录断言，consistency 第 30 条锁结构。`npm test` **129/129**、audit **637/637 + 979 边 0 断链**、懒加载双内核各 **5/5**；本地 fast 203 步/62.2s。指纹 `3.5.151-5043a34f`、engine br 36,519B；已部署（23:03 CST 线上核对一致，`careful` 新指标 0/0）。详见 `docs/20261214-2259-线上整局验收与chunk失败可观测-v3.5.151-Doubao.md`。
 - 上一轮 v3.5.150（玩法 chunk 加载失败不再卡死）：对线上构建跑整局，`explore` 19 秒卡在 `d3_spectrum`；线上静态托管**偶发 503**（`js/games/imagery.js` 一次 503、重试即 200），而 lazy-loader 一次失败只 `flashHint`，不重试、不推进，跳过按钮又在未打开的浮层里，玩家只能刷新。现退避重试两次（`RETRY_DELAYS=[300,900]`，`retry=N` 绕开失败缓存条目）、CSP 拦截不重试；彻底失败按节点 `next` 走 `GameKit.jumpNext` 跳过并提示「已跳过这一小段」。`npm test` **128/128**、audit **637/637 + 979 边 0 断链**、`test:lazy:csp` 与 Firefox 版各 **5/5**（新增偶发 503、持续失败两条），本地 fast 204 步 / 64.8s / 0 报错。指纹 `3.5.150-a351f785`、engine br 36,283B；已部署（19:04 CST 线上核对一致，`explore` 线上 408 步 / 175.1s / 0 报错）。详见 `docs/20261214-1900-玩法chunk加载失败不再卡死-v3.5.150-Doubao.md`。
 - 上一轮 v3.5.149（跨内核试玩跑通与启动参数收口）：`BROWSER=firefox npm run test:play` 写在用法注释里但跑不起来——playtest 没有 Firefox 可执行文件回退，还把 Chromium 的 `--no-sandbox`/`--disable-dev-shm-usage` 传给 Firefox；这段回退顺序在 engine/graph/lazy-csp/title-prefetch 已各抄一份。现收进 `tests/browser/browser-paths.mjs` 的 `findFirefoxPath()` / `browserLaunchOptions()`，五处共用，consistency 第 28 条防回退；Firefox 整局 780.7s 逼近 900s，新增 `TEST_TIMEOUT.m30` 给 Firefox。**Firefox 全量 11 画像首次跑通：11/11、0 控制台错误、3,358 步、780.7s**；Firefox graph 637/0 坏、lazy-csp 3/3、title-prefetch 5/5、engine 1/1；Chromium graph 637/0 坏、fast 201 步/61.4s。`npm test` **127/127**、audit **637/637 + 979 边 0 断链**；产品、剧情、判定、UI 未改。指纹 `3.5.149-5ed675eb`；已部署（17:08 CST 线上核对一致）。详见 `docs/20261214-1703-跨内核试玩跑通与启动参数收口-v3.5.149-Doubao.md`。
@@ -65,7 +65,7 @@
 - 功能脚本：`tools/box_cron_deploy.sh`、`tools/box_backup.sh`、`tools/box_account_harden.sh`。
 - 上一版本 v3.5.72 功能提交：`0476c38`（测试：补齐持久化 e2e 120s 超时）。
 - 线上：`https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/`
-- 线上核对：2026-12-14 23:03 CST 自动部署完成；`/VERSION=3.5.151`；`/api/health` 为 `ok=true/version=3.5.151/database=ok`；首页指纹 `?v=3.5.151-5043a34f`，与本地构建一致。
+- 线上核对：2026-12-15 00:54 CST 自动部署完成；`/VERSION=3.5.152`；`/api/health` 为 `ok=true/version=3.5.152/database=ok`；首页指纹 `?v=3.5.152-4ccf8511`，与本地构建一致。
 - 发版自检：**20/20 通过**，INP 4× 最大 **56ms**（门限 180ms），首样本 P95 **85ms**（硬门 180ms）；已知告警 1 项：`assetBase` 为空，跳过 CDN chunk 硬校验。
 - 盒子安装副本 `/root/sakura-deploy.sh` 已核对无 `BARK_FILE`、`notify()`、`-X POST`；`/root/.sakura-bark` 已删除，删除前确认服务器脚本无引用。
 
