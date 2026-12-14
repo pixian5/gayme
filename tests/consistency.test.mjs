@@ -516,3 +516,14 @@ test("浏览器用例上限统一走 test-timeouts.mjs（v3.5.144 契约）", ()
       `test-timeouts.mjs 缺常量 ${key}`);
   }
 });
+
+test("持久化推进改为等节点变化，不再固定 sleep（v3.5.146 契约）", () => {
+  // 来历：advance() 每个节点固定等 260ms，95 个节点约 25s；机器一慢还得再加。
+  // 改成「点击跳过打字 → 等 isTyping 落回 false → 点击推进 → 等 currentNode 真变化」，
+  // 保留两次真实 DOM 点击，只把盲等换成事件驱动；防止以后为了稳又退回固定 sleep。
+  const src = fs.readFileSync(new URL("./browser/persistence.e2e.mjs", import.meta.url), "utf8");
+  assert.match(src, /!window\.__game\.state\.isTyping/, "必须等打字状态结束");
+  assert.match(src, /window\.__game\.state\.currentNode !== prev/, "必须等节点真正变化");
+  assert.doesNotMatch(src, /await page\.waitForTimeout\(260\)/, "不得退回固定 260ms 盲等");
+  assert.match(src, /document\.getElementById\("dialog-box"\)/, "推进仍要走真实对话框点击");
+});

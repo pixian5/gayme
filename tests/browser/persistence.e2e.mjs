@@ -75,14 +75,23 @@ async function freshPage(extra = {}) {
   return { ctx, page, pageErrors };
 }
 
-/* 点对话框推进 n 个节点（跳字+前进两次点击算一步） */
+/* 点对话框推进 n 个节点（跳字+前进两次点击算一步）
+   v3.5.146：不再用固定 260ms sleep 等节点切换。第一次点击跳过打字，等 isTyping 落回 false；
+   第二次点击推进，再等 currentNode 真正变化。等待上限只防卡死，正常路径是事件驱动的。
+   这里保留两次真实 DOM 点击——持久化测试要的是真实操作产生的状态，不是直接改 currentNode。 */
 async function advance(page, n) {
   for (let i = 0; i < n; i++) {
+    const before = await page.evaluate(() => window.__game.state.currentNode);
     await page.evaluate(() => {
       const dlg = document.getElementById("dialog-box");
-      if (dlg && !dlg.classList.contains("hidden")) { dlg.click(); setTimeout(() => dlg.click(), 100); }
+      if (dlg && !dlg.classList.contains("hidden")) dlg.click();
     });
-    await page.waitForTimeout(260);
+    await page.waitForFunction(() => !window.__game.state.isTyping, null, { timeout: 1000 });
+    await page.evaluate(() => {
+      const dlg = document.getElementById("dialog-box");
+      if (dlg && !dlg.classList.contains("hidden")) dlg.click();
+    });
+    await page.waitForFunction((prev) => window.__game.state.currentNode !== prev, before, { timeout: 2000 });
   }
 }
 

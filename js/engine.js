@@ -8,6 +8,10 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.146：持久化 e2e 推进等待事件化。advance() 原来每个节点固定等 260ms，95 个推进节点
+            约 25s；改成第一次点击跳过打字后等 isTyping=false、第二次点击推进后等 currentNode
+            真正变化，仍保留两次真实 DOM 点击。test:persistence 55s→24.8s（8/8），新增
+            consistency 第 25 条契约禁止退回固定 260ms 盲等；剧情/判定/节点数不变。
    v3.5.145：诗雨 BAD 结局补完。原链 sy_11_bad（空课桌）→ sy_12_bad（抽屉稿纸）→ sy_ending_bad
             只有三十五字总结，最终选择之后情绪落得太快。补两拍实地痕迹：旧书摊主记得她、
             说她买走外婆集子时讲过「以后还来」；图书馆靠窗空桌留着指甲划痕，抽屉里那页
@@ -974,10 +978,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.145";
+  const GAME_VERSION = "3.5.146";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.146", note: "持久化 e2e 推进等待事件化：advance() 不再每节点固定等 260ms，改为跳过打字后等 isTyping=false、点击推进后等 currentNode 真变化，保留两次真实 DOM 点击；test:persistence 55s→24.8s（8/8），新增 consistency 第 25 条禁止退回固定 sleep；剧情/判定/节点数不变" },
     { ver: "3.5.145", note: "诗雨 BAD 结局补完：在「没来上学→抽屉稿纸」后加旧书摊与图书馆空桌两拍——摊主记得她买走外婆集子时说过「以后还来」，靠窗桌角留着她写不出东西时用指甲划的痕；结局收在她带走的那本集子上。不加分支、不改落点；诗雨 7,656→7,891 字 / 101 节点，全图 637 节点 / 979 边，新增第 30 条契约" },
     { ver: "3.5.144", note: "浏览器用例上限收口：41 处 test() timeout 抽到 tests/browser/test-timeouts.mjs 九档常量（m1 到 m15），26 个 e2e 统一引用；页面内等待不动；新增 consistency 契约禁止再写死用例上限，测试 121→122；剧情/判定/节点数不变" },
     { ver: "3.5.143", note: "浏览器测试路径收口：26 个 e2e 共用 tests/browser/browser-paths.mjs，扫描 PLAYWRIGHT_BROWSERS_PATH 下 chromium-<数字> 按版本降序取真实 chrome，坏路径不采、缺失不伪造；PWA 安装性改持久化 user-data 目录（匿名上下文会稳定报 in-incognito）；新增路径契约，测试 120→121；剧情/判定/节点数不变" },
