@@ -593,3 +593,20 @@ test("玩法 chunk 加载失败必须重试并在彻底失败后跳过（v3.5.15
   assert.match(e2e, /懒加载 chunk 偶发 503/, "必须有用例覆盖偶发 503 后重试成功");
   assert.match(e2e, /懒加载 chunk 持续失败/, "必须有用例覆盖持续失败后跳过不卡死");
 });
+
+test("玩法 chunk 失败必须可读（v3.5.151 契约）", () => {
+  // v3.5.150 加了重试与跳过，但线上是否真发生过 503 只能靠“试玩卡住”倒推。
+  // 现在失败要落到 __GAME_LAZY__.failures、重试数落到 retried，且试玩日志要报出来。
+  const loader = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(loader, /const failures = \[\];/, "必须有 failures 记录");
+  assert.match(loader, /const retried = \{ total: 0, byModule: \{\} \};/, "必须有 retried 计数");
+  assert.match(loader, /failures\.push\(\{/, "最终失败要落一条记录");
+  assert.match(loader, /retried\.byModule\[name\] = /, "重试要按模块计数");
+
+  const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(play, /chunk失败 \$\{/, "试玩日志必须报出 chunk 失败数");
+  assert.match(play, /lazy\.retried\?\.total/, "试玩日志必须报出重试次数");
+
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /result\.failures\[0\]\.retries, 2/, "降级用例必须核对记录里的重试次数");
+});

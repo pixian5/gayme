@@ -420,6 +420,8 @@ test(`懒加载 chunk 持续失败（${engineName}）：跳过这一小段，玩
       current: window.__game.state.currentNode,
       loaded: window.__GAME_LAZY__.loaded.has("direct"),
       hint: document.body.textContent.includes("已跳过这一小段"),
+      failures: window.__GAME_LAZY__.failures || [],
+      retries: window.__GAME_LAZY__.retried?.total || 0,
     };
   });
 
@@ -429,5 +431,11 @@ test(`懒加载 chunk 持续失败（${engineName}）：跳过这一小段，玩
   assert.equal(result.current, "common_day3_morning", `玩家应落在下一节点，实际 ${result.current}`);
   assert.equal(result.hint, true, "缺少「已跳过这一小段」提示");
   assert.ok(hits >= 3, `应至少重试到第 3 次才放弃，实际 ${hits} 次`);
+  // v3.5.151：失败与重试必须能被读出来，线上排查不再靠“卡住”倒推。
+  assert.equal(result.failures.length, 1, `应记录 1 条 chunk 失败，实际 ${JSON.stringify(result.failures)}`);
+  assert.equal(result.failures[0].module, "direct");
+  assert.equal(result.failures[0].skipped, true, "记录里要标明这次是跳过收尾");
+  assert.equal(result.failures[0].retries, 2, "记录里要写明重试次数");
+  assert.equal(result.retries, 2);
   console.log(`[${engineName}] LAZY_DEGRADE ok；${hits} 次 503 → 落到 common_day3_morning`);
 }));

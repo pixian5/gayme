@@ -492,7 +492,9 @@ function report(r) {
   console.log(`[play] ${r.persona.padEnd(7)} → ${r.endingId || (r.stuckAt ? "卡在 " + r.stuckAt : "未到结局")}` +
     ` | ${r.steps} 步 / ${r.secs}s | 玩法 跳过${r.skipped} 完成${r.played} 兜底${r.fallback} 快通${r.fastAuto}` +
     ` | 选项${r.choices} 回信${r.letters} | 浮层节点 ${r.layerNodes ? r.layerNodes.size : 0}` +
-    (r.seniorLine ? " | 学姐线已进入" : "") + ` | 控制台错误 ${r.errors.length}`);
+    (r.seniorLine ? " | 学姐线已进入" : "") + ` | chunk失败 ${r.chunk?.failures?.length || 0} 重试 ${r.chunk?.retries || 0}` +
+    ` | 控制台错误 ${r.errors.length}`);
+  if (r.chunk?.failures?.length) console.log(`       chunk 失败明细：${r.chunk.failures.join("，")}`);
   if (!r.endingId) console.log(`       最近节点：${(r.trail || []).slice(-25).join(" → ")}` +
     (r.stuckLayers ? `\n       卡住时的浮层：${r.stuckLayers.join(" / ")}` : ""));
   if (r.fbLayers && r.fbLayers.length) console.log(`       快通兜底浮层（已收尾）：${r.fbLayers.join("，")}`);
@@ -523,6 +525,15 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
     await page.goto(BASE_URL);
     await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 15000 });
     const r = await runPersona(page, persona);
+    // v3.5.151：整局结束时读一次玩法 chunk 的失败/重试计数。
+    // 线上偶发 503 以前只能靠“卡住”倒推，现在每个画像都能直接报出来（有失败不判红，只记录）。
+    r.chunk = await page.evaluate(() => {
+      const lazy = window.__GAME_LAZY__ || {};
+      return {
+        failures: (lazy.failures || []).map((f) => `${f.module}:${f.reason.slice(0, 24)}`),
+        retries: lazy.retried?.total || 0,
+      };
+    }).catch(() => ({ failures: [], retries: 0 }));
     r.errors = errors.slice(0, 5);
     allErrors.push(...errors.map((e) => `[${persona}] ${e}`));
     report(r);

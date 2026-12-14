@@ -112,6 +112,12 @@
         也不影响首次成功时的 URL 与 SW 预缓存键。 */
   const RETRY_DELAYS = [300, 900];
 
+  /* v3.5.151：把失败与重试记下来，别只留在控制台。
+     上一轮线上排查只能靠“试玩卡住”这个现象倒推，事后无法知道到底哪个 chunk 失败了几次；
+     现在 __GAME_LAZY__.failures / retried 可以直接读，自动化与线上排查都靠它。 */
+  const failures = [];
+  const retried = { total: 0, byModule: {} };
+
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   function importModuleOnce(name, attempt) {
@@ -134,7 +140,11 @@
   async function importModule(name) {
     let lastError = null;
     for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt += 1) {
-      if (attempt > 0) await sleep(RETRY_DELAYS[attempt - 1]);
+      if (attempt > 0) {
+        retried.total += 1;
+        retried.byModule[name] = (retried.byModule[name] || 0) + 1;
+        await sleep(RETRY_DELAYS[attempt - 1]);
+      }
       const violationsBefore = cspViolations.length;
       try {
         return await importModuleOnce(name, attempt);
@@ -188,6 +198,15 @@
             ? "玩法资源加载失败，已跳过这一小段"
             : "玩法资源加载失败，请检查网络后重试";
         console.error(`[games] ${moduleName} 加载失败（${type}）: ${reason}`, err);
+        failures.push({
+          module: moduleName,
+          type,
+          nodeId: nodeId || "",
+          reason,
+          skipped,
+          retries: retried.byModule[moduleName] || 0,
+          at: Date.now(),
+        });
         window.GameKit.host?.flashHint?.(reason);
       });
       return true;
@@ -203,6 +222,8 @@
     loaded,
     loadModule,
     retryDelays: RETRY_DELAYS.slice(),
+    failures,
+    retried,
     moduleOf: (type) => typeToModule.get(type) || null,
   };
 })();
