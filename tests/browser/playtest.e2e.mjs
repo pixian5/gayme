@@ -408,6 +408,8 @@ async function runPersona(page, persona) {
       stats.endingId = s.endingId || (await page.evaluate(() => (SCRIPT[window.__game.state.currentNode] || {}).ending?.id || null));
       // 快通画像：记录结局时的 skipMode——若被中途关掉，「已读快通」的覆盖就是假的
       stats.skipOn = await page.evaluate(() => !!window.__game.state.skipMode);
+      // v3.5.147：结局时不应再有 echo/dream 等玩法浮层残留（背景/立绘/线索层不算）
+      stats.endingLayers = s.layerNames;
       stats.secs = ((Date.now() - t0) / 1000).toFixed(1);
       return stats;
     }
@@ -493,7 +495,7 @@ function report(r) {
     (r.seniorLine ? " | 学姐线已进入" : "") + ` | 控制台错误 ${r.errors.length}`);
   if (!r.endingId) console.log(`       最近节点：${(r.trail || []).slice(-25).join(" → ")}` +
     (r.stuckLayers ? `\n       卡住时的浮层：${r.stuckLayers.join(" / ")}` : ""));
-  if (r.fbLayers && r.fbLayers.length) console.log(`       未自动收尾的浮层：${r.fbLayers.join("，")}`);
+  if (r.fbLayers && r.fbLayers.length) console.log(`       快通兜底浮层（已收尾）：${r.fbLayers.join("，")}`);
 }
 
 test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: TEST_TIMEOUT.m15 }, async () => {
@@ -560,6 +562,7 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`, { timeout: TES
     assert.ok(!r.stuckAt, `${r.persona} 画像卡在节点 ${r.stuckAt}（连续 11 步无进展）`);
     assert.ok(r.endingId, `${r.persona} 画像未走到任何结局`);
     assert.deepEqual(r.errors, [], `${r.persona} 画像控制台报错：${r.errors.join(" | ")}`);
+    assert.deepEqual(r.endingLayers, [], `${r.persona} 画像结局时仍残留浮层：${(r.endingLayers || []).join(" / ")}`);
   }
   assert.deepEqual(allErrors, [], `控制台错误 ${allErrors.length} 条：\n  ${allErrors.slice(0, 10).join("\n  ")}`);
 

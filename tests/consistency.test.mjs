@@ -527,3 +527,15 @@ test("持久化推进改为等节点变化，不再固定 sleep（v3.5.146 契�
   assert.doesNotMatch(src, /await page\.waitForTimeout\(260\)/, "不得退回固定 260ms 盲等");
   assert.match(src, /document\.getElementById\("dialog-box"\)/, "推进仍要走真实对话框点击");
 });
+
+test("结局无残留浮层断言与快通日志语义（v3.5.147 契约）", () => {
+  // 来历：全量回归日志里的「未自动收尾的浮层：echo-layer，dream-layer」其实是
+  // 快通画像碰到的兜底触发记录，skipMinigame 当时已把这些层收掉；旧版补断言实测
+  // fast 结局时 layerNames 为空，并不存在结局残留。日志标签会误导排障，改成
+  // 「快通兜底浮层（已收尾）」，同时每画像都断言结局时没有残留浮层。
+  const src = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(src, /stats\.endingLayers = s\.layerNames/, "playtest 必须记录结局时的浮层");
+  assert.match(src, /assert\.deepEqual\(r\.endingLayers, \[\]/, "结局必须断言无残留浮层");
+  assert.match(src, /快通兜底浮层（已收尾）/, "兜底日志要标明已收尾");
+  assert.doesNotMatch(src, /未自动收尾的浮层/, "不得再保留误导性的「未自动收尾」标签");
+});
