@@ -636,7 +636,7 @@ test("开局脚本加载必须有退避重试（v3.5.153 契约）", () => {
   const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   assert.match(engine, /const STORY_RETRY_DELAYS = \[300, 900\];/, "剧本重试退避要显式写在这里");
   assert.match(engine, /window\.__STORY_LOAD__ = storyLoadStats;/, "剧本加载次数要可读");
-  assert.match(engine, /function loadStoryOnce\(attempt\)/, "单次加载要独立成函数，便于重试");
+  assert.match(engine, /function loadStoryOnce\(attempt, timeoutMs\)/, "单次加载要独立成函数，便于重试与看护");
   assert.match(engine, /searchParams\.set\("retry", String\(attempt\)\)/, "重试要带 retry=N 绕开失败缓存");
   assert.match(engine, /storyLoadPromise = null;\s*\n\s*throw lastError/, "全部失败后要清 promise，让再点能重来");
   assert.match(engine, /剧本加载失败，请检查网络后点一次继续/, "提示必须告诉玩家怎么继续");
@@ -652,4 +652,21 @@ test("开局脚本加载必须有退避重试（v3.5.153 契约）", () => {
   assert.match(lazy, /剧本包持续 503/, "必须有用例覆盖剧本包持续失败后停下并允许再点重来");
   const titleE2e = fs.readFileSync(new URL("./browser/title-prefetch.e2e.mjs", import.meta.url), "utf8");
   assert.match(titleE2e, /engine\.bundle 偶发 503 也要重试后进游戏/, "必须有用例覆盖标题壳脚本重试");
+});
+
+test("剧本包必须有自己的看护（v3.5.154 契约）", () => {
+  // v3.5.153 把重试补齐了，但重试只能接住 reject：请求挂着时 script 既不 onload
+  // 也不 onerror，loadStory 停在第一次 await，玩家点了按钮什么都不发生。
+  const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  assert.match(engine, /const STORY_WATCHDOG = Object\.assign\(\{ slow: 8000, attempt: 20000, giveUp: 45000 \}/,
+    "看护三段要显式写在这里，且可被 __STORY_TIMEOUTS__ 覆盖");
+  assert.match(engine, /剧本资源正在加载，网络慢时会多等一会儿/, "慢网必须先给一句反馈");
+  assert.match(engine, /storyLoadStats\.timeouts \+= 1/, "超时要单独计数，别混进普通失败");
+  assert.match(engine, /if \(timedOut\) return;   \/\/ 已经按超时收手/, "超时后迟到的脚本不能再算成功");
+  assert.match(engine, /const deadline = Date\.now\(\) \+ STORY_WATCHDOG\.giveUp;/,
+    "要有整体预算，避免三次尝试各等满单次上限");
+
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /剧本包挂住不返回/, "必须有用例覆盖剧本包挂住");
+  assert.match(e2e, /__STORY_TIMEOUTS__/, "用例要把看护压到毫秒级");
 });

@@ -8,6 +8,12 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.154：剧本包补看护。重试只接得住 reject——请求挂着不返回时 script 既不 onload
+            也不 onerror，loadStory 停在第一次 await：玩家点「开始新游戏」什么都不发生，
+            没提示也没第二次尝试。现与玩法 chunk 同一口径：8 秒先提示「剧本资源正在加载」，
+            单次最多 20 秒、整体 45 秒收手；超时按失败处理并摘掉 script（迟到的模块不
+            再算成功），仍走 300/900ms 重试，`__STORY_LOAD__.timeouts` 记次数。
+            三个值可用 window.__STORY_TIMEOUTS__ 覆盖（测试压到毫秒级）。
    v3.5.153：开局脚本加载全线补退避重试。剧本包（95KB，整局最要紧的一包）原来一次 503
             就只弹「剧本加载失败，请检查网络后重试」，玩家得自己再点一次按钮；标题壳的
             engine/post/fflate 三个脚本更是一次失败就 reject。现在统一 300/900ms 退避两次、
@@ -1018,10 +1024,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.153";
+  const GAME_VERSION = "3.5.154";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.154", note: "剧本包补看护：重试只接得住 reject，请求挂着时 script 既不 onload 也不 onerror，点「开始新游戏」什么都不发生。现 8 秒提示「剧本资源正在加载」、单次 20 秒、整体 45 秒收手，超时按失败处理并摘掉迟到脚本，仍走退避重试；__STORY_LOAD__.timeouts 记次数，可用 __STORY_TIMEOUTS__ 覆盖" },
     { ver: "3.5.153", note: "开局脚本加载补退避重试：剧本包 95KB 原来一次 503 只弹一句提示，玩家得自己再点；标题壳的 engine/post/fflate 更是一次失败就 reject。现统一 300/900ms 退避两次、retry=N 绕开坏缓存，剧本全失败后清 promise 让再点能重来，提示改「点一次继续」；__STORY_LOAD__ / __SCRIPT_LOAD__ 记 attempts/failures。剧情与判定不变" },
     { ver: "3.5.152", note: "玩法 chunk 挂着不返回也有出路：重试只能处理请求失败，连接半死时 Promise 不落地，占位 handler 什么都不做，玩家面对空屏。现 8 秒提示「正在加载」、45 秒超时按失败处理并跳过，记 timeout；超时后迟到的模块不再开浮层" },
     { ver: "3.5.151", note: "玩法 chunk 失败可观测：每次最终失败记进 __GAME_LAZY__.failures（模块/节点/原因/是否跳过/重试次数），重试数记进 retried；playtest 每画像输出「chunk失败 N 重试 M」。此前线上是否真发生 503 只能靠卡住倒推。不判红只记录" },
@@ -1312,8 +1319,17 @@
         两次退避（300/900ms），重试带 retry=N 绕开失败缓存条目；
         全部失败才 reject，并告诉玩家「点一次继续」——按钮就是重试入口。 */
   const STORY_RETRY_DELAYS = [300, 900];
-  const storyLoadStats = { attempts: 0, failures: 0 };
+  const storyLoadStats = { attempts: 0, failures: 0, timeouts: 0 };
   window.__STORY_LOAD__ = storyLoadStats;
+
+  /* v3.5.154：剧本包也要有看护。重试只能接住 reject——如果请求发出去就挂着
+     （连接半死、代理吞包），script 既不 onload 也不 onerror，loadStory 永远停在
+     第一次 await 上：标题页点「开始新游戏」后什么都不发生，既没提示也不会再重试。
+     与玩法 chunk 同一口径：8 秒先给一句反馈，单次最多 20 秒，整体 45 秒收手；
+     超时按失败处理、清掉 script（迟到的模块不再认作成功），仍走退避重试。 */
+  const STORY_WATCHDOG = Object.assign({ slow: 8000, attempt: 20000, giveUp: 45000 },
+    window.__STORY_TIMEOUTS__ || {});
+  let storySlowHinted = false;
 
   function storyUrl(attempt) {
     const base = window.__SAKURA_ASSET_BASE || "";
@@ -1326,9 +1342,36 @@
     return url.href;
   }
 
-  function loadStoryOnce(attempt) {
+  function loadStoryOnce(attempt, timeoutMs) {
     return new Promise((resolve, reject) => {
       const script = document.createElement("script");
+      let settled = false;
+      let timedOut = false;
+      const clearTimers = () => {
+        clearTimeout(slowTimer);
+        clearTimeout(giveUpTimer);
+      };
+      const finish = (fn, value) => {
+        if (settled) return;
+        settled = true;
+        clearTimers();
+        fn(value);
+      };
+      // 8 秒还没回来：先告诉玩家在等，不要让人对着不动的标题页猜。
+      const slowTimer = setTimeout(() => {
+        if (settled || storySlowHinted) return;
+        storySlowHinted = true;
+        flashHint("剧本资源正在加载，网络慢时会多等一会儿", 2400);
+      }, STORY_WATCHDOG.slow);
+      const giveUpTimer = setTimeout(() => {
+        if (settled) return;
+        timedOut = true;
+        storyLoadStats.timeouts += 1;
+        // 迟到的脚本摘掉：即便之后 onload，也不能被当成这次加载成功。
+        script.remove();
+        finish(reject, new Error("story bundle 加载超时"));
+      }, Math.max(1, timeoutMs || STORY_WATCHDOG.attempt));
+
       script.src = storyUrl(attempt);
       script.async = true;
       script.crossOrigin = "anonymous";
@@ -1336,17 +1379,19 @@
       script.onload = () => {
         // v3.5.69：剧情包已执行，清掉 titleReady 后插入的 preload 壳，避免 DOM 残留。
         document.querySelectorAll('link[data-sakura-story-prefetch]').forEach((link) => link.remove());
+        if (timedOut) return;   // 已经按超时收手，迟到的这份不算数
         if (!window.__SAKURA_STORY__ || !SCRIPT || Object.keys(SCRIPT).length === 0) {
           script.remove();
-          reject(new Error("story bundle 未注入 SCRIPT"));
+          finish(reject, new Error("story bundle 未注入 SCRIPT"));
           return;
         }
-        resolve(SCRIPT);
+        finish(resolve, SCRIPT);
       };
       script.onerror = () => {
+        if (timedOut) return;
         document.querySelectorAll('link[data-sakura-story-prefetch]').forEach((link) => link.remove());
         script.remove();
-        reject(new Error("story bundle 加载失败"));
+        finish(reject, new Error("story bundle 加载失败"));
       };
       document.head.appendChild(script);
     });
@@ -1357,14 +1402,22 @@
     if (storyLoadPromise) return storyLoadPromise;
     storyLoadPromise = (async () => {
       let lastError = null;
+      storySlowHinted = false;   // 每轮重新给一次「正在加载」反馈
+      // 整体预算：三次尝试加起来最多 giveUp 毫秒，避免「每试一次等 20 秒」叠到一分多钟。
+      const deadline = Date.now() + STORY_WATCHDOG.giveUp;
       for (let attempt = 0; attempt <= STORY_RETRY_DELAYS.length; attempt += 1) {
         if (attempt > 0) {
           await new Promise((r) => setTimeout(r, STORY_RETRY_DELAYS[attempt - 1]));
           console.info(`[story] 第 ${attempt} 次重试剧本包`);
         }
+        const remaining = deadline - Date.now();
+        if (remaining <= 0) {
+          lastError = lastError || new Error("story bundle 加载超时");
+          break;
+        }
         storyLoadStats.attempts += 1;
         try {
-          const loaded = await loadStoryOnce(attempt);
+          const loaded = await loadStoryOnce(attempt, Math.min(STORY_WATCHDOG.attempt, remaining));
           storyReady = true;
           return loaded;
         } catch (err) {

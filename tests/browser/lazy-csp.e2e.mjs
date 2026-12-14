@@ -565,3 +565,47 @@ test(`剧本包持续 503（${engineName}）：三次收手、提示点一次继
   assert.equal(hits, 6);
   console.log(`[${engineName}] STORY_DEGRADE ok；一轮 3 次收手，再点重来，共 ${hits} 次请求`);
 }));
+
+// v3.5.154：重试只能接住 reject。请求发出去就挂着时 script 既不 onload 也不 onerror，
+// loadStory 停在第一次 await 上——玩家点了「开始新游戏」什么都不发生，没有提示、
+// 也没有第二次尝试。看护口径与玩法 chunk 一致：8s 先给反馈、单次 20s、整体 45s 收手。
+test(`剧本包挂住不返回（${engineName}）：先提示在等，到点收手且再点能重来`, () => withApp(async ({ site, page }) => {
+  let hits = 0;
+  await page.route("**/js/story.bundle.js*", async () => {
+    hits += 1;   // 什么都不 fulfill：模拟「请求挂住」
+  });
+  // 把三段看护压到毫秒级，一条用例几秒跑完，不用真等 45 秒。
+  await page.addInitScript(() => {
+    window.__STORY_TIMEOUTS__ = { slow: 200, attempt: 700, giveUp: 1600 };
+  });
+
+  await page.goto(`${site.base}/?storyprefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__game && typeof window.__game.ensureStory === "function", null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    let message = "";
+    const startedAt = Date.now();
+    try { await window.__game.ensureStory(); } catch (err) { message = String((err && err.message) || err); }
+    return {
+      message,
+      elapsed: Date.now() - startedAt,
+      stats: Object.assign({}, window.__STORY_LOAD__),
+      hint: document.getElementById("flash-hint")?.textContent || "",
+      ready: window.__game.isStoryReady(),
+    };
+  });
+
+  assert.match(result.message, /加载超时/, `挂住必须按超时收手，实际「${result.message}」`);
+  assert.equal(result.ready, false, "超时后不能标记剧本已就绪");
+  assert.ok(result.stats.timeouts >= 1, `必须记下超时次数，实际 ${JSON.stringify(result.stats)}`);
+  assert.ok(result.stats.failures >= 1, `超时要算一次失败，实际 ${JSON.stringify(result.stats)}`);
+  assert.ok(result.elapsed < 6000, `整体预算必须收手，实际等了 ${result.elapsed}ms`);
+  assert.match(result.hint, /剧本资源正在加载|剧本加载失败/, `挂住期间必须有反馈，实际「${result.hint}」`);
+  assert.ok(hits >= 2, `超时后应继续重试其它尝试，实际只发了 ${hits} 次请求`);
+
+  // 清过 promise 才允许「再点一次」；否则玩家拿到的是同一个 rejected promise。
+  const before = await page.evaluate(() => window.__STORY_LOAD__.attempts);
+  await page.evaluate(() => { window.__game.ensureStory().catch(() => {}); });
+  await page.waitForFunction((n) => window.__STORY_LOAD__.attempts > n, before, { timeout: 20000 });
+  console.log(`[${engineName}] STORY_WATCHDOG ok；${hits} 次请求 / ${result.stats.timeouts} 次超时 / ${result.elapsed}ms 收手`);
+}));
