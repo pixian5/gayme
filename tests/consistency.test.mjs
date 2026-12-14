@@ -628,3 +628,28 @@ test("挂着不返回的 chunk 必须有看护（v3.5.152 契约）", () => {
   assert.match(e2e, /懒加载 chunk 挂住不返回/, "必须有用例覆盖“挂住不返回”");
   assert.match(e2e, /__GAME_LAZY_TIMEOUTS__/, "用例要把看护时长压到毫秒级");
 });
+
+test("开局脚本加载必须有退避重试（v3.5.153 契约）", () => {
+  // v3.5.150~152 把玩法 chunk 的重试/跳过/看护补齐了，但开局最要紧的两包还是裸加载：
+  // 剧本包一次 503 只弹一句提示、让玩家自己再点；标题壳的 engine/post/fflate 更是一次
+  // 失败就 reject。这里锁住“同口径重试”，防止回退成裸 injectScript。
+  const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  assert.match(engine, /const STORY_RETRY_DELAYS = \[300, 900\];/, "剧本重试退避要显式写在这里");
+  assert.match(engine, /window\.__STORY_LOAD__ = storyLoadStats;/, "剧本加载次数要可读");
+  assert.match(engine, /function loadStoryOnce\(attempt\)/, "单次加载要独立成函数，便于重试");
+  assert.match(engine, /searchParams\.set\("retry", String\(attempt\)\)/, "重试要带 retry=N 绕开失败缓存");
+  assert.match(engine, /storyLoadPromise = null;\s*\n\s*throw lastError/, "全部失败后要清 promise，让再点能重来");
+  assert.match(engine, /剧本加载失败，请检查网络后点一次继续/, "提示必须告诉玩家怎么继续");
+
+  const title = fs.readFileSync(new URL("../js/engine-title.js", import.meta.url), "utf8");
+  assert.match(title, /var SCRIPT_RETRY_DELAYS = \[300, 900\];/, "标题壳三个脚本也要同一套退避");
+  assert.match(title, /window\.__SCRIPT_LOAD__ =/, "脚本加载次数要可读");
+  assert.match(title, /function injectScriptOnce\(url, datasetKey, attempt\)/, "单次注入要独立成函数");
+  assert.match(title, /fflatePromise = injectScript\(/, "fflate 必须走同一条重试路径");
+
+  const lazy = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(lazy, /剧本包偶发 503/, "必须有用例覆盖剧本包偶发 503 后重试成功");
+  assert.match(lazy, /剧本包持续 503/, "必须有用例覆盖剧本包持续失败后停下并允许再点重来");
+  const titleE2e = fs.readFileSync(new URL("./browser/title-prefetch.e2e.mjs", import.meta.url), "utf8");
+  assert.match(titleE2e, /engine\.bundle 偶发 503 也要重试后进游戏/, "必须有用例覆盖标题壳脚本重试");
+});

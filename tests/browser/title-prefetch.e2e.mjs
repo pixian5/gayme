@@ -329,3 +329,48 @@ test(`?storyprefetch=off 不预取剧情包，点击仍能加载（${engineName}
   await browser.close();
   browser = null;
 });
+
+// v3.5.153：开局第一个脚本（engine.bundle）原来一次失败就 reject，标题页只弹
+// 「游戏模块加载失败，请检查网络后重试」。托管偶发 503 时，玩家点几次全凭运气。
+test(`engine.bundle 偶发 503 也要重试后进游戏（${engineName}）`, { timeout: TEST_TIMEOUT.m1_5 }, async () => {
+  browser = await engine.launch(LAUNCH_OPTS);
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  const page = await context.newPage();
+  const attempts = [];
+  await page.route("**/js/engine.bundle.js*", async (route) => {
+    // 只统计 <script> 请求：?prefetch=off 之外，首帧预取还会用 <link rel=preload>
+    // 拉同一个地址（不算 script），把它算进来会让重试序列看起来像 ["0","0","1"]。
+    if (route.request().resourceType() !== "script") {
+      await route.continue();
+      return;
+    }
+    const url = new URL(route.request().url());
+    attempts.push(url.searchParams.get("retry") || "0");
+    if (attempts.length <= 2) {
+      await route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" });
+      return;
+    }
+    await route.continue();
+  });
+  const pageErrors = [];
+  page.on("pageerror", (e) => pageErrors.push("pageerror: " + e.message));
+
+  // ?prefetch=off 关掉首帧 <link rel=preload>，否则预取先命中 503 或先缓存成功，
+  // 都让「脚本重试」这件事没法单独观察。
+  await page.goto(`http://localhost:${PORT}/?prefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.Engine && window.Engine._titleReady === true, null, { timeout: 15_000 });
+  await page.click('#title-screen button[data-action="new"]');
+  await page.waitForFunction(() => window.__gaymeStoryStarted === true, null, { timeout: 20_000 });
+
+  assert.deepEqual(attempts, ["0", "1", "2"], `engine 应重试到第 3 次，实际 ${JSON.stringify(attempts)}`);
+  const stats = await page.evaluate(() => Object.assign({}, window.__SCRIPT_LOAD__));
+  assert.equal(stats.failures, 2, `应记 2 次失败，实际 ${JSON.stringify(stats)}`);
+  assert.deepEqual(pageErrors, [], `重试期间不应有 pageerror：${pageErrors.join(" | ")}`);
+  console.log(`[${engineName}] ENGINE_RETRY ok；engine 请求 ${attempts.length} 次（2 次 503 后成功）`);
+  await context.close();
+  await browser.close();
+  browser = null;
+});

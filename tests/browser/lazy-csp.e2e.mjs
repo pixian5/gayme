@@ -484,3 +484,84 @@ test(`懒加载 chunk 挂住不返回（${engineName}）：先提示加载中，
   assert.equal(result.failures[0].skipped, true);
   console.log(`[${engineName}] LAZY_TIMEOUT ok；250ms 提示 → 1500ms 跳过 → ${result.current}`);
 }));
+
+// v3.5.153：剧本包是整局最关键的 95KB，原来一次 503 就只弹一句「剧本加载失败」，
+// 玩家只能自己再点一次按钮，点下去成不成全看运气。现在与玩法 chunk 同口径：
+// 300/900ms 退避两次，重试带 retry=N 绕开失败缓存条目。
+test(`剧本包偶发 503（${engineName}）：退避重试后照常开局`, () => withApp(async ({ site, page, errors }) => {
+  const attempts = [];
+  await page.route("**/js/story.bundle.js*", async (route) => {
+    const url = new URL(route.request().url());
+    attempts.push({ retry: url.searchParams.get("retry") || "0", version: url.searchParams.get("v") || "" });
+    if (attempts.length <= 2) {
+      await route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" });
+      return;
+    }
+    // 剧本包走 CDN 外链（本用例的构建把 js/ 指向假 CDN），放行要 fallback 回
+    // routeCdnToRepo 那条路由，continue() 会真的去打 jsdelivr（404/timeout）。
+    await route.fallback();
+  });
+
+  // ?storyprefetch=off 关掉标题页 idle 预取，请求次数只由本用例触发，计数不打架。
+  await page.goto(`${site.base}/?storyprefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__game && typeof window.__game.ensureStory === "function", null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    await window.__game.ensureStory();
+    return {
+      ready: window.__game.isStoryReady(),
+      stats: window.__STORY_LOAD__,
+      nodes: Object.keys(window.__SAKURA_STORY__ || {}).length,
+    };
+  });
+
+  assert.equal(result.ready, true, `两次 503 之后剧本应当加载成功；请求=${JSON.stringify(attempts)}`);
+  assert.deepEqual(attempts.map((item) => item.retry), ["0", "1", "2"],
+    `重试应带递增 retry 参数，实际 ${JSON.stringify(attempts)}`);
+  assert.equal(result.stats.attempts, 3, `应记录 3 次尝试，实际 ${JSON.stringify(result.stats)}`);
+  assert.equal(result.stats.failures, 2, `应记录 2 次失败，实际 ${JSON.stringify(result.stats)}`);
+  assert.ok(result.nodes > 600, `剧本节点数异常：${result.nodes}`);
+  assert.ok(attempts.every((item) => item.version === attempts[0].version && item.version),
+    `重试必须保留同一版本串：${JSON.stringify(attempts)}`);
+  // 浏览器自己会给两次 503 打「Failed to load resource」，那是本用例刻意制造的；
+  // 除它之外不应再有任何报错（尤其不能有 pageerror）。
+  const realErrors = errors.filter((item) => !/Failed to load resource: the server responded with a status of 503/.test(item));
+  assert.deepEqual(realErrors, [], `重试期间不应有其它报错：${realErrors.join(" | ")}`);
+  console.log(`[${engineName}] STORY_RETRY ok；3 次请求（2 次 503 后成功），节点 ${result.nodes}`);
+}));
+
+// 持续失败也必须停下来：3 次就收手，不能无限重试；提示要写明「点一次继续」，
+// 且下一次点击（newGame）必须能重新开始尝试，而不是永久记住失败。
+test(`剧本包持续 503（${engineName}）：三次收手、提示点一次继续、再点能重来`, () => withApp(async ({ site, page }) => {
+  let hits = 0;
+  await page.route("**/js/story.bundle.js*", async (route) => {
+    hits += 1;
+    await route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" });
+  });
+
+  await page.goto(`${site.base}/?storyprefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__game && typeof window.__game.ensureStory === "function", null, { timeout: 30000 });
+
+  const firstRound = await page.evaluate(async () => {
+    let message = "";
+    try { await window.__game.ensureStory(); } catch (err) { message = String((err && err.message) || err); }
+    return { message, stats: Object.assign({}, window.__STORY_LOAD__), ready: window.__game.isStoryReady() };
+  });
+
+  assert.match(firstRound.message, /story bundle 加载失败/);
+  assert.equal(firstRound.ready, false, "全部失败后不应标记为已就绪");
+  assert.equal(firstRound.stats.attempts, 3, `一轮最多 3 次尝试，实际 ${JSON.stringify(firstRound.stats)}`);
+  assert.equal(firstRound.stats.failures, 3);
+  assert.equal(hits, 3, `一轮应只发 3 次请求，实际 ${hits} 次`);
+
+  await page.evaluate(() => { window.__game.newGame(); });
+  await page.waitForFunction(
+    () => (document.getElementById("flash-hint")?.textContent || "").includes("点一次继续"),
+    null,
+    { timeout: 20000 },
+  );
+  const secondRound = await page.evaluate(() => Object.assign({}, window.__STORY_LOAD__));
+  assert.equal(secondRound.attempts, 6, `再点一次必须重新发起 3 次尝试，实际 ${JSON.stringify(secondRound)}`);
+  assert.equal(hits, 6);
+  console.log(`[${engineName}] STORY_DEGRADE ok；一轮 3 次收手，再点重来，共 ${hits} 次请求`);
+}));

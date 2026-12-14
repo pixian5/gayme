@@ -13,6 +13,9 @@
 
    对外接口 window.Engine 是稳定门面；完整引擎加载后挂到
    window.Engine.game，原有 window.__game 调试接口不变。
+
+   v3.5.153：injectScript 补退避重试（300/900ms，retry=N 绕开失败缓存），
+   engine / post / fflate 三个脚本共用；fflate 也改走同一条加载路径。
    ======================================== */
 (function () {
   "use strict";
@@ -105,10 +108,25 @@
   }
 
   /* ---------- 按需加载 ---------- */
-  function injectScript(url, datasetKey) {
+  /* v3.5.153：开局三个脚本（engine/post/fflate）与剧本包统一补退避重试。
+     —— 原来 injectScript 一次失败就 reject，标题页只弹“游戏模块加载失败，请检查网络后重试”，
+        玩家唯一能做的是再点一次按钮；而托管偶发 503 时这一下能不能成全看运气。
+        重试带 retry=N 绕开失败的缓存条目，首次请求 URL 不变（SW 预缓存键不受影响）。 */
+  var SCRIPT_RETRY_DELAYS = [300, 900];
+  var scriptLoadStats = window.__SCRIPT_LOAD__ = window.__SCRIPT_LOAD__ || { attempts: 0, failures: 0 };
+
+  function injectScriptOnce(url, datasetKey, attempt) {
     return new Promise(function (resolve, reject) {
       var script = document.createElement("script");
-      script.src = url;
+      var src = url;
+      if (attempt) {
+        try {
+          var u = new URL(url, document.baseURI);
+          u.searchParams.set("retry", String(attempt));
+          src = u.href;
+        } catch (e) { /* 保留原地址 */ }
+      }
+      script.src = src;
       script.async = true;
       script.crossOrigin = "anonymous";
       script.dataset[datasetKey] = "1";
@@ -119,6 +137,27 @@
       };
       document.head.appendChild(script);
     });
+  }
+
+  function injectScript(url, datasetKey) {
+    return (async function () {
+      var lastError = null;
+      for (var attempt = 0; attempt <= SCRIPT_RETRY_DELAYS.length; attempt += 1) {
+        if (attempt > 0) {
+          await new Promise(function (r) { setTimeout(r, SCRIPT_RETRY_DELAYS[attempt - 1]); });
+        }
+        scriptLoadStats.attempts += 1;
+        try {
+          await injectScriptOnce(url, datasetKey, attempt);
+          return;
+        } catch (err) {
+          lastError = err;
+          scriptLoadStats.failures += 1;
+          console.warn("[title] 脚本加载失败（第 " + (attempt + 1) + " 次）", url, err);
+        }
+      }
+      throw lastError || new Error("资源加载失败：" + url);
+    })();
   }
 
   function loadEngine() {
@@ -314,25 +353,17 @@
   function loadFflate() {
     if (window.fflate) return Promise.resolve(window.fflate);
     if (fflatePromise) return fflatePromise;
-    fflatePromise = new Promise(function (resolve, reject) {
-      var base = window.__SAKURA_ASSET_BASE || "";
-      var script = document.createElement("script");
-      script.src = base + "js/fflate.bundle.js?v=" + BUILD_VERSION;
-      script.async = true;
-      script.crossOrigin = "anonymous";
-      script.setAttribute("data-sakura-fflate", "1");
-      script.onload = function () {
+    var base = window.__SAKURA_ASSET_BASE || "";
+    fflatePromise = injectScript(base + "js/fflate.bundle.js?v=" + BUILD_VERSION, "sakuraFflate")
+      .then(function () {
         window.__sakuraFflateReady = true;
         try { window.dispatchEvent(new Event("sakura:fflate-ready")); } catch (e) { /* 旧浏览器忽略 */ }
-        resolve(window.fflate);
-      };
-      script.onerror = function () {
+        return window.fflate;
+      })
+      .catch(function (err) {
         fflatePromise = null;
-        script.remove();
-        reject(new Error("fflate.bundle 加载失败"));
-      };
-      document.head.appendChild(script);
-    });
+        throw err;
+      });
     return fflatePromise;
   }
   // save-codec 在同步 decode 失败时调用，立即补拉，不等 idle。

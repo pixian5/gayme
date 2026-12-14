@@ -8,6 +8,12 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.153：开局脚本加载全线补退避重试。剧本包（95KB，整局最要紧的一包）原来一次 503
+            就只弹「剧本加载失败，请检查网络后重试」，玩家得自己再点一次按钮；标题壳的
+            engine/post/fflate 三个脚本更是一次失败就 reject。现在统一 300/900ms 退避两次、
+            重试带 retry=N 绕开失败缓存条目，剧本全部失败后清掉 promise 让「再点一次」能重来，
+            提示改成「请检查网络后点一次继续」；__STORY_LOAD__/__SCRIPT_LOAD__ 暴露 attempts
+            与 failures，线上偶发失败可核对。剧情、判定、节点数不变。
    v3.5.152：玩法 chunk「挂着不返回」也要有出路。v3.5.150 的重试只处理“请求失败”，
             遇到连接半死/代理吞包时 Promise 既不 resolve 也不 reject，占位 handler
             什么都不做——浮层不开、无提示、节点不推进，玩家面对空屏，与之前那个
@@ -1012,10 +1018,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.152";
+  const GAME_VERSION = "3.5.153";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.153", note: "开局脚本加载补退避重试：剧本包 95KB 原来一次 503 只弹一句提示，玩家得自己再点；标题壳的 engine/post/fflate 更是一次失败就 reject。现统一 300/900ms 退避两次、retry=N 绕开坏缓存，剧本全失败后清 promise 让再点能重来，提示改「点一次继续」；__STORY_LOAD__ / __SCRIPT_LOAD__ 记 attempts/failures。剧情与判定不变" },
     { ver: "3.5.152", note: "玩法 chunk 挂着不返回也有出路：重试只能处理请求失败，连接半死时 Promise 不落地，占位 handler 什么都不做，玩家面对空屏。现 8 秒提示「正在加载」、45 秒超时按失败处理并跳过，记 timeout；超时后迟到的模块不再开浮层" },
     { ver: "3.5.151", note: "玩法 chunk 失败可观测：每次最终失败记进 __GAME_LAZY__.failures（模块/节点/原因/是否跳过/重试次数），重试数记进 retried；playtest 每画像输出「chunk失败 N 重试 M」。此前线上是否真发生 503 只能靠卡住倒推。不判红只记录" },
     { ver: "3.5.150", note: "玩法 chunk 加载失败不再卡死：线上静态托管偶发 503 会让懒加载 import 失败，原来只提示一句、不重试也不推进，玩家永远停在那个玩法节点（线上实测卡在 d3_spectrum）。现退避重试两次（retry=N 绕开失败缓存），CSP 拦截不重试；仍失败按节点 next 跳过这一小段并提示。GameKit 外露 jumpNext；lazy-csp 补偶发 503 与持续失败两条 e2e" },
@@ -1297,15 +1304,32 @@
      SCRIPT 由 js/story.bundle.js 在进入游戏、读档、后日谈时注入。 */
   let storyReady = false;
   let storyLoadPromise = null;
-  function loadStory() {
-    if (storyReady) return Promise.resolve(SCRIPT);
-    if (storyLoadPromise) return storyLoadPromise;
-    storyLoadPromise = new Promise((resolve, reject) => {
+
+  /* v3.5.153：剧本包也要有重试，和玩法 chunk 同一口径。
+     —— 剧本包是整局最关键的 95KB；托管偶发 503 时原来一次失败就只弹一句
+        「剧本加载失败，请检查网络后重试」，玩家只能自己再点一次按钮，
+        点下去成不成全看运气。玩法 chunk 已经有退避重试了，这里补齐：
+        两次退避（300/900ms），重试带 retry=N 绕开失败缓存条目；
+        全部失败才 reject，并告诉玩家「点一次继续」——按钮就是重试入口。 */
+  const STORY_RETRY_DELAYS = [300, 900];
+  const storyLoadStats = { attempts: 0, failures: 0 };
+  window.__STORY_LOAD__ = storyLoadStats;
+
+  function storyUrl(attempt) {
+    const base = window.__SAKURA_ASSET_BASE || "";
+    // v3.5.69：与标题页预取共用构建指纹，命中 sw.js 的同一缓存键；旧入口无指纹时回退版本号。
+    const buildVersion = window.__SAKURA_BUILD_VERSION || GAME_VERSION;
+    const raw = window.__SAKURA_STORY_URL || `${base}js/story.bundle.js?v=${buildVersion}`;
+    if (!attempt) return raw;
+    const url = new URL(raw, document.baseURI);
+    url.searchParams.set("retry", String(attempt));
+    return url.href;
+  }
+
+  function loadStoryOnce(attempt) {
+    return new Promise((resolve, reject) => {
       const script = document.createElement("script");
-      const base = window.__SAKURA_ASSET_BASE || "";
-      // v3.5.69：与标题页预取共用构建指纹，命中 sw.js 的同一缓存键；旧入口无指纹时回退版本号。
-      const buildVersion = window.__SAKURA_BUILD_VERSION || GAME_VERSION;
-      script.src = window.__SAKURA_STORY_URL || `${base}js/story.bundle.js?v=${buildVersion}`;
+      script.src = storyUrl(attempt);
       script.async = true;
       script.crossOrigin = "anonymous";
       script.dataset.sakuraStory = "1";
@@ -1313,27 +1337,51 @@
         // v3.5.69：剧情包已执行，清掉 titleReady 后插入的 preload 壳，避免 DOM 残留。
         document.querySelectorAll('link[data-sakura-story-prefetch]').forEach((link) => link.remove());
         if (!window.__SAKURA_STORY__ || !SCRIPT || Object.keys(SCRIPT).length === 0) {
-          storyLoadPromise = null;
           script.remove();
           reject(new Error("story bundle 未注入 SCRIPT"));
           return;
         }
-        storyReady = true;
         resolve(SCRIPT);
       };
       script.onerror = () => {
-        storyLoadPromise = null;
         document.querySelectorAll('link[data-sakura-story-prefetch]').forEach((link) => link.remove());
         script.remove();
         reject(new Error("story bundle 加载失败"));
       };
       document.head.appendChild(script);
     });
+  }
+
+  function loadStory() {
+    if (storyReady) return Promise.resolve(SCRIPT);
+    if (storyLoadPromise) return storyLoadPromise;
+    storyLoadPromise = (async () => {
+      let lastError = null;
+      for (let attempt = 0; attempt <= STORY_RETRY_DELAYS.length; attempt += 1) {
+        if (attempt > 0) {
+          await new Promise((r) => setTimeout(r, STORY_RETRY_DELAYS[attempt - 1]));
+          console.info(`[story] 第 ${attempt} 次重试剧本包`);
+        }
+        storyLoadStats.attempts += 1;
+        try {
+          const loaded = await loadStoryOnce(attempt);
+          storyReady = true;
+          return loaded;
+        } catch (err) {
+          lastError = err;
+          storyLoadStats.failures += 1;
+          console.warn(`[story] 剧本包加载失败（第 ${attempt + 1} 次）`, err);
+        }
+      }
+      storyLoadPromise = null;
+      throw lastError || new Error("story bundle 加载失败");
+    })();
+    storyLoadPromise.catch(() => {});   // 预取路径不会有人 await，避免未处理拒绝
     return storyLoadPromise;
   }
   function storyFailed(err) {
     console.error("[story] 剧本加载失败", err);
-    flashHint("剧本加载失败，请检查网络后重试");
+    flashHint("剧本加载失败，请检查网络后点一次继续");
   }
   function prefetchStory() {
     if (storyReady || storyLoadPromise) return;
