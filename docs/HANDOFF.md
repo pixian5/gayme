@@ -1,6 +1,6 @@
 # 交接文档（HANDOFF）
 
-> 更新时间：2026-12-14 09:25 CST
+> 更新时间：2026-12-14 11:12 CST
 > 仓库：`/home/user/gayme-v3470`（本机）；Trae 沙箱为 `/workspace`（浅克隆 depth=1）
 > 分支：`main`
 > 当前版本：`3.5.146`（持久化 e2e 推进等待事件化；已随 push 由盒子 cron 自动部署，线上 `/VERSION=3.5.146`、health `database=ok`、首页指纹 `?v=3.5.146-f9426dd6`）
@@ -8,6 +8,7 @@
 
 ## 1. 当前状态
 
+- 最近验证（v3.5.146 全量 11 画像，2026-12-14 11:12）：`npm run test:play` **11/11 到达结局、0 控制台错误、3,923 步、450.8s**。逐画像落点：fast shiyu_normal 205 步 / 61.3s（快通 37、兜底 2）、reverse shiyu_good 362 / 75.8s、xiazhi xiazhi_good 346 / 76.2s、lazy shiyu_normal 354 / 77.0s、loop shiyu_normal 365 / 78.9s（学姐线进入）、shiyu_bad shiyu_bad 377 / 55.4s（新两拍真实覆盖）、careful shiyu_normal 408 / 177.7s、explore sunian_good 410 / 181.4s、sunan sunian_bad 369 / 61.9s、sunan_web sunian_normal 367 / 62.0s、xiazhi_rev xiazhi_good 360 / 62.0s。观察项：fast 结束时 `echo-layer`、`dream-layer` 未自动收尾，结局屏 z-index 50 盖住、不影响可见，下一轮 `showEnding()` 补 `removeActiveInteractionLayers()` 并加断言。未改源码，版本仍 3.5.146；详见 `docs/20261214-1112-全量11画像回归-v3.5.146-Doubao.md`。
 - 最新一轮 v3.5.146（持久化推进等待事件化）：`test:persistence` 的 `advance()` 原来每个节点固定「点击→100ms→点击→260ms 盲等」，8 个用例共 95 个推进节点，光等待约 25s，实测 **54.9s**；机器慢时不够、快时白等。改为第一次点击跳字后等 `isTyping=false`，第二次点击推进后等 `currentNode` 真变化，仍保留两次真实 DOM 点击；1s/2s 上限只作失败兜底。`test:persistence` **8/8、24.8s（−55%）**；新增 consistency 第 25 条禁止退回固定 sleep；`npm test` **124/124**、audit 637/637 + 979 边 0 断链。剧本未改（诗雨 101/7,891、夏织 91/7,986、苏念 90/7,999）。指纹 `3.5.146-f9426dd6`、engine br 35,565B；已部署（09:30 CST 线上核对一致）。详见 `docs/20261214-0925-持久化推进等待事件化-v3.5.146-Doubao.md`。
 - 上一轮 v3.5.145（诗雨 BAD 结局补拍）：原链 `sy_11_bad`（雨天空课桌）→ `sy_12_bad`（抽屉稿纸末行）→ `sy_ending_bad`（35 字「听说她去了北方」），最终选择之后没有任何实地痕迹，比夏织 BAD（医院两访 + 柜顶钉鞋 140 字）、苏念 BAD（画筒 + 换柜 57 字）都薄。补两拍：校门口旧书摊摊主记得她，说她买走外婆集子时给过五块、讲过「以后还来」；图书馆靠窗桌空着，桌角留着她写不出东西时用指甲划的痕，抽屉里那页仍无署名。结局保留「北方 / 法律系」，收在她带走的那本集子上。`sy_12_bad.next` 改指新节点，不加分支、不改判定；诗雨 99/7,656→**101/7,891**（+235 字，余 109），全图 **637 节点 / 979 边**；新增 story-graph 第 30 条契约，`npm test` **123/123**、audit 637/637 + 979 边 0 断链；`PERSONA=shiyu_bad` **373 步 / 58.8s / 跳过 85 / 选项 12 / 0 报错**。指纹 `3.5.145-f26fc374`、engine br 35,461B、story br 94,974B；已部署（06:58 CST 线上核对一致）。详见 `docs/20261214-0654-诗雨BAD结局补旧书摊与空桌-v3.5.145-Doubao.md`。
 - 上一轮 v3.5.144（浏览器用例上限收口）：41 处 `test()` 的 timeout 原本散在 19 个 e2e（60s ×5、90s ×5、120s ×18、150s ×1、180s ×4、240s ×5、300s ×2、600s ×1、900s ×1）；抽到 `tests/browser/test-timeouts.mjs` 九档（m1–m15），26 个 e2e 统一引用，页面内 `waitForFunction` / click 毫秒等待未动。`consistency` 新契约扫描 26 个 e2e，禁止 `test(..., { timeout: 数字 })` 再出现；`npm test` **122/122**。不传 `CHROME_PATH` 验证 play 1/1（54.8s）、xiazhi 3/3、account 2/2、senior 5/5 全过；audit 635/635 + 977 边 0 断链；剧本未改，三线 99/7,656、91/7,986、90/7,999。指纹 `3.5.144-f8a57008`、engine br 35,259B；已部署（20:55 CST 线上核对一致）。详见 `docs/20261214-0450-浏览器用例上限收口-v3.5.144-Doubao.md`。
