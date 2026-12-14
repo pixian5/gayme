@@ -575,3 +575,21 @@ test("跨内核启动参数只允许有一份（v3.5.149 契约）", () => {
     assert.doesNotMatch(src, /function findFirefoxExecutable\(/, `${name} 不得复制 Firefox 路径解析`);
   }
 });
+
+test("玩法 chunk 加载失败必须重试并在彻底失败后跳过（v3.5.150 契约）", () => {
+  // 来历：线上静态托管偶发 503，lazy-loader 原来一次失败只 flashHint，不重试也不推进，
+  // 玩家永远停在那个玩法节点（线上整局试玩卡在 d3_spectrum）。
+  const loader = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(loader, /const RETRY_DELAYS = \[/, "懒加载必须保留退避重试");
+  assert.match(loader, /url\.searchParams\.set\("retry"/, "重试要带 retry 参数，绕开失败的缓存条目");
+  assert.match(loader, /function skipBrokenNode\(/, "彻底失败后必须能跳过这一小段");
+  assert.match(loader, /cspViolations\.length > violationsBefore/, "CSP 拦截不该重试");
+  assert.match(loader, /已跳过这一小段/, "跳过时要有明确提示");
+
+  const kit = fs.readFileSync(new URL("../js/gamekit.js", import.meta.url), "utf8");
+  assert.match(kit, /flashHint, attachHelpBar, jumpNext, host/, "GameKit 必须外露 jumpNext 给懒加载兜底");
+
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /懒加载 chunk 偶发 503/, "必须有用例覆盖偶发 503 后重试成功");
+  assert.match(e2e, /懒加载 chunk 持续失败/, "必须有用例覆盖持续失败后跳过不卡死");
+});

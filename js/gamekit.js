@@ -387,5 +387,7 @@
     return `${verb || "已处理"} ${count} / ${total}`;
   }
 
-  window.GameKit = { attachHost, register, has, types, run, createShell, showReading, formatProgress, escapeHtml, flashHint, attachHelpBar, host };
+  // v3.5.150：jumpNext 外露给 lazy-loader——玩法 chunk 连续加载失败时要能按节点 next 跳过这一小段，
+  // 否则玩家会停在「浮层没打开、节点也推不动」的死点上。
+  window.GameKit = { attachHost, register, has, types, run, createShell, showReading, formatProgress, escapeHtml, flashHint, attachHelpBar, jumpNext, host };
 })();

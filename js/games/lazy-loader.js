@@ -104,11 +104,22 @@
     return cssPromise;
   }
 
-  function importModule(name) {
+  /* v3.5.150：加上退避重试。
+     —— 来历：线上静态托管偶发返回 503（实测 /js/games/imagery.js 一次 503、重试即 200）。
+        原来一次 import 失败就只剩一句提示：玩法浮层根本没打开，节点也推不动，
+        玩家会永远停在那个玩法节点上（线上试玩实测卡在 d3_spectrum）。
+     —— 重试带 retry=N 查询串：既绕开浏览器/Service Worker 里那条失败的缓存条目，
+        也不影响首次成功时的 URL 与 SW 预缓存键。 */
+  const RETRY_DELAYS = [300, 900];
+
+  const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  function importModuleOnce(name, attempt) {
     const mod = MODULES[name];
     if (!mod) return Promise.reject(new Error(`未知玩法模块: ${name}`));
     const url = new URL(mod.file, document.baseURI);
     if (VERSION) url.searchParams.set("v", VERSION);
+    if (attempt > 0) url.searchParams.set("retry", String(attempt));
     // 经典 IIFE 作为 ES module 执行时只依赖 window.GameKit，无 import/export；
     // 动态 import 能利用浏览器模块缓存，并让 SW 按 URL 精确缓存。
     return import(url.href).then(() => {
@@ -118,6 +129,34 @@
       loaded.add(name);
       return true;
     });
+  }
+
+  async function importModule(name) {
+    let lastError = null;
+    for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt += 1) {
+      if (attempt > 0) await sleep(RETRY_DELAYS[attempt - 1]);
+      const violationsBefore = cspViolations.length;
+      try {
+        return await importModuleOnce(name, attempt);
+      } catch (err) {
+        lastError = err;
+        // CSP 拦截是策略问题，重试只会再撞一次同一堵墙、还多刷几条控制台错误。
+        if (cspViolations.length > violationsBefore) throw err;
+      }
+    }
+    throw lastError || new Error(`${name} 加载失败`);
+  }
+
+  /* 连续失败后的兜底：按节点自己的 next 跳过这一小段。
+     和「跳过这个玩法」按钮走同一条 jumpNext，不另造一套推进逻辑；
+     节点没有 next 时返回 false，调用方据此提示“请重试”，不假装已经跳过。 */
+  function skipBrokenNode(nodeId) {
+    if (!nodeId) return false;
+    const node = window.__SAKURA_STORY__?.[nodeId];
+    const next = node?.next || node?.fallback?.next || "";
+    if (!next || typeof window.GameKit?.jumpNext !== "function") return false;
+    window.GameKit.jumpNext(nodeId);
+    return true;
   }
 
   function loadModule(name) {
@@ -142,9 +181,12 @@
         window.GameKit.run(type, config, nodeId);
       }).catch((err) => {
         const lastCsp = cspViolations[cspViolations.length - 1];
+        const skipped = lastCsp ? false : skipBrokenNode(nodeId);
         const reason = lastCsp
           ? `玩法资源加载失败：CSP 拦截（${lastCsp.directive}）`
-          : "玩法资源加载失败，请检查网络后重试";
+          : skipped
+            ? "玩法资源加载失败，已跳过这一小段"
+            : "玩法资源加载失败，请检查网络后重试";
         console.error(`[games] ${moduleName} 加载失败（${type}）: ${reason}`, err);
         window.GameKit.host?.flashHint?.(reason);
       });
@@ -160,6 +202,7 @@
     cspViolations,
     loaded,
     loadModule,
+    retryDelays: RETRY_DELAYS.slice(),
     moduleOf: (type) => typeToModule.get(type) || null,
   };
 })();

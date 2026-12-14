@@ -364,3 +364,70 @@ test(`CSP 负例（${engineName}）：懒加载 chunk 被 script-src 拦截并�
   );
   console.log(`[${engineName}] CSP_LAZY_BLOCK ok；directive=${result.violations.map((item) => item.directive).join(",")}`);
 }));
+
+// v3.5.150：线上静态托管偶发 503，会让玩法 chunk 加载失败；原来一次失败就只剩一句提示，
+// 浮层没打开、节点也推不动，玩家永远停在那个玩法上（线上试玩实测卡在 d3_spectrum）。
+test(`懒加载 chunk 偶发 503（${engineName}）：退避重试后照常进玩法`, () => withApp(async ({ site, page }) => {
+  const attempts = [];
+  await page.route("**/js/games/direct.js*", async (route) => {
+    const url = new URL(route.request().url());
+    attempts.push({
+      retry: url.searchParams.get("retry") || "0",
+      version: url.searchParams.get("v") || "",
+    });
+    if (attempts.length <= 2) {
+      await route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" });
+      return;
+    }
+    await route.continue();
+  });
+
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
+  assert.equal(await page.evaluate(() => window.__GAME_LAZY__.loaded.has("direct")), false,
+    "direct 不应在首屏已加载");
+
+  const lazyVersion = await page.evaluate(() => window.__GAME_LAZY__.version);
+  const loaded = await page.evaluate(() => window.__GAME_LAZY__.loadModule("direct"));
+  assert.equal(loaded, true, `两次 503 之后应当重试成功；请求=${JSON.stringify(attempts)}`);
+  assert.deepEqual(attempts.map((item) => item.retry), ["0", "1", "2"],
+    `重试应带递增 retry 参数，实际 ${JSON.stringify(attempts)}`);
+  // 版本串是构建指纹（3.5.150-xxxx），不是 VERSION 文件里的裸版本号，跟 __GAME_LAZY__.version 比。
+  assert.ok(attempts.every((item) => item.version === lazyVersion),
+    `重试必须保留同一版本串（期望 ${lazyVersion}）：${JSON.stringify(attempts)}`);
+  console.log(`[${engineName}] LAZY_RETRY ok；${attempts.length} 次请求（2 次 503 后成功）`);
+}));
+
+test(`懒加载 chunk 持续失败（${engineName}）：跳过这一小段，玩家不卡死`, () => withApp(async ({ site, page }) => {
+  let hits = 0;
+  await page.route("**/js/games/direct.js*", async (route) => {
+    hits += 1;
+    await route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" });
+  });
+
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    await window.__game.ensureStory();
+    const jumped = [];
+    const original = window.GameKit.host.gotoNode;
+    window.GameKit.host.gotoNode = (id) => { jumped.push(id); return original(id); };
+    await window.__game.gotoNode("d3_spectrum");
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    return {
+      jumped,
+      current: window.__game.state.currentNode,
+      loaded: window.__GAME_LAZY__.loaded.has("direct"),
+      hint: document.body.textContent.includes("已跳过这一小段"),
+    };
+  });
+
+  assert.equal(result.loaded, false, "持续 503 的 chunk 不应被标记为已加载");
+  assert.ok(result.jumped.includes("common_day3_morning"),
+    `失败后必须按节点 next 推进，实际 ${JSON.stringify(result.jumped)}`);
+  assert.equal(result.current, "common_day3_morning", `玩家应落在下一节点，实际 ${result.current}`);
+  assert.equal(result.hint, true, "缺少「已跳过这一小段」提示");
+  assert.ok(hits >= 3, `应至少重试到第 3 次才放弃，实际 ${hits} 次`);
+  console.log(`[${engineName}] LAZY_DEGRADE ok；${hits} 次 503 → 落到 common_day3_morning`);
+}));
