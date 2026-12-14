@@ -16,6 +16,10 @@
 
    v3.5.153：injectScript 补退避重试（300/900ms，retry=N 绕开失败缓存），
    engine / post / fflate 三个脚本共用；fflate 也改走同一条加载路径。
+   v3.5.155：injectScript 再补看护（8 秒提示 / 单次 20 秒 / 整体 45 秒收手）。
+   重试只接得住 reject，脚本请求挂住时点击后标题页会永远停在「正在展开信笺…」；
+   现在超时按失败处理并摘掉迟到脚本，__SCRIPT_LOAD__.timeouts 计数，
+   失败文案改为「请检查网络后点一次重试」（再点确实会重新发起）。
    ======================================== */
 (function () {
   "use strict";
@@ -113,11 +117,41 @@
         玩家唯一能做的是再点一次按钮；而托管偶发 503 时这一下能不能成全看运气。
         重试带 retry=N 绕开失败的缓存条目，首次请求 URL 不变（SW 预缓存键不受影响）。 */
   var SCRIPT_RETRY_DELAYS = [300, 900];
-  var scriptLoadStats = window.__SCRIPT_LOAD__ = window.__SCRIPT_LOAD__ || { attempts: 0, failures: 0 };
+  var scriptLoadStats = window.__SCRIPT_LOAD__ = window.__SCRIPT_LOAD__ || { attempts: 0, failures: 0, timeouts: 0 };
 
-  function injectScriptOnce(url, datasetKey, attempt) {
+  /* v3.5.155：标题壳脚本也要有看护。重试只接得住 reject——engine.bundle 请求挂着时
+     <script> 既不 onload 也不 onerror，点击后标题页永远停在「正在展开信笺…」，
+     既不重试也没有终点。与剧本包同一口径：8 秒先给反馈、单次 20 秒、整体 45 秒收手；
+     超时按失败处理并摘掉迟到的脚本，仍走退避重试。三个值可用 __SCRIPT_TIMEOUTS__ 覆盖。 */
+  var SCRIPT_WATCHDOG = Object.assign({ slow: 8000, attempt: 20000, giveUp: 45000 },
+    window.__SCRIPT_TIMEOUTS__ || {});
+  var scriptSlowHinted = false;
+
+  function injectScriptOnce(url, datasetKey, attempt, timeoutMs) {
     return new Promise(function (resolve, reject) {
       var script = document.createElement("script");
+      var settled = false;
+      var timedOut = false;
+      var clearTimers = function () { clearTimeout(slowTimer); clearTimeout(giveUpTimer); };
+      var finish = function (fn, value) {
+        if (settled) return;
+        settled = true;
+        clearTimers();
+        fn(value);
+      };
+      var slowTimer = setTimeout(function () {
+        if (settled || scriptSlowHinted) return;
+        scriptSlowHinted = true;
+        flashHint("游戏资源正在加载，网络慢时会多等一会儿", 2400);
+      }, SCRIPT_WATCHDOG.slow);
+      var giveUpTimer = setTimeout(function () {
+        if (settled) return;
+        timedOut = true;
+        scriptLoadStats.timeouts += 1;
+        script.remove();
+        finish(reject, new Error("资源加载超时：" + url));
+      }, Math.max(1, timeoutMs || SCRIPT_WATCHDOG.attempt));
+
       var src = url;
       if (attempt) {
         try {
@@ -130,10 +164,14 @@
       script.async = true;
       script.crossOrigin = "anonymous";
       script.dataset[datasetKey] = "1";
-      script.onload = function () { resolve(); };
+      script.onload = function () {
+        if (timedOut) return;   // 已经按超时收手，迟到的这份不算数
+        finish(resolve);
+      };
       script.onerror = function () {
+        if (timedOut) return;
         script.remove();
-        reject(new Error("资源加载失败：" + url));
+        finish(reject, new Error("资源加载失败：" + url));
       };
       document.head.appendChild(script);
     });
@@ -142,13 +180,20 @@
   function injectScript(url, datasetKey) {
     return (async function () {
       var lastError = null;
+      scriptSlowHinted = false;   // 每轮重新给一次“正在加载”反馈
+      var deadline = Date.now() + SCRIPT_WATCHDOG.giveUp;
       for (var attempt = 0; attempt <= SCRIPT_RETRY_DELAYS.length; attempt += 1) {
         if (attempt > 0) {
           await new Promise(function (r) { setTimeout(r, SCRIPT_RETRY_DELAYS[attempt - 1]); });
         }
+        var remaining = deadline - Date.now();
+        if (remaining <= 0) {
+          lastError = lastError || new Error("资源加载超时：" + url);
+          break;
+        }
         scriptLoadStats.attempts += 1;
         try {
-          await injectScriptOnce(url, datasetKey, attempt);
+          await injectScriptOnce(url, datasetKey, attempt, Math.min(SCRIPT_WATCHDOG.attempt, remaining));
           return;
         } catch (err) {
           lastError = err;
@@ -220,7 +265,7 @@
         run();
       }
     }).catch(function () {
-      flashHint("游戏模块加载失败，请检查网络后重试", 2400);
+      flashHint("游戏模块加载失败，请检查网络后点一次重试", 2600);
     });
   }
 

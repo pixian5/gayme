@@ -644,7 +644,7 @@ test("开局脚本加载必须有退避重试（v3.5.153 契约）", () => {
   const title = fs.readFileSync(new URL("../js/engine-title.js", import.meta.url), "utf8");
   assert.match(title, /var SCRIPT_RETRY_DELAYS = \[300, 900\];/, "标题壳三个脚本也要同一套退避");
   assert.match(title, /window\.__SCRIPT_LOAD__ =/, "脚本加载次数要可读");
-  assert.match(title, /function injectScriptOnce\(url, datasetKey, attempt\)/, "单次注入要独立成函数");
+  assert.match(title, /function injectScriptOnce\(url, datasetKey, attempt, timeoutMs\)/, "单次注入要独立成函数，便于重试与看护");
   assert.match(title, /fflatePromise = injectScript\(/, "fflate 必须走同一条重试路径");
 
   const lazy = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
@@ -669,4 +669,21 @@ test("剧本包必须有自己的看护（v3.5.154 契约）", () => {
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /剧本包挂住不返回/, "必须有用例覆盖剧本包挂住");
   assert.match(e2e, /__STORY_TIMEOUTS__/, "用例要把看护压到毫秒级");
+});
+
+test("标题壳脚本必须有自己的看护（v3.5.155 契约）", () => {
+  // v3.5.153 加了重试，但重试只接得住 reject：engine.bundle 挂着时 script 既不
+  // onload 也不 onerror，点击后标题页永远停在「正在展开信笺…」。
+  const title = fs.readFileSync(new URL("../js/engine-title.js", import.meta.url), "utf8");
+  assert.match(title, /var SCRIPT_WATCHDOG = Object\.assign\(\{ slow: 8000, attempt: 20000, giveUp: 45000 \}/,
+    "看护三段要显式写在这里，且可被 __SCRIPT_TIMEOUTS__ 覆盖");
+  assert.match(title, /游戏资源正在加载，网络慢时会多等一会儿/, "慢网必须先给一句反馈");
+  assert.match(title, /scriptLoadStats\.timeouts \+= 1/, "超时要单独计数");
+  assert.match(title, /if \(timedOut\) return;   \/\/ 已经按超时收手/, "超时后迟到的脚本不能再算成功");
+  assert.match(title, /var deadline = Date\.now\(\) \+ SCRIPT_WATCHDOG\.giveUp;/, "要有整体预算");
+  assert.match(title, /请检查网络后点一次重试/, "失败文案要告诉玩家再点一次就行");
+
+  const e2e = fs.readFileSync(new URL("./browser/title-prefetch.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /engine\.bundle 挂住不返回/, "必须有用例覆盖标题壳脚本挂住");
+  assert.match(e2e, /__SCRIPT_TIMEOUTS__/, "用例要把看护压到毫秒级");
 });

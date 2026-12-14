@@ -374,3 +374,50 @@ test(`engine.bundle 偶发 503 也要重试后进游戏（${engineName}）`, { t
   await browser.close();
   browser = null;
 });
+
+// v3.5.155：v3.5.153 给标题壳脚本加了重试，但重试只接得住 reject。engine.bundle
+// 请求挂着时 <script> 既不 onload 也不 onerror，点击后标题页永远停在「正在展开信笺…」，
+// 既不重试也没有终点——和剧本包 v3.5.154 修的是同一个洞，只是更早一层。
+test(`engine.bundle 挂住不返回（${engineName}）：先提示在等，到点收手并能再点`, { timeout: TEST_TIMEOUT.m1_5 }, async () => {
+  browser = await engine.launch(LAUNCH_OPTS);
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  const page = await context.newPage();
+  let hits = 0;
+  // 什么都不 fulfill：模拟「请求挂住」（abort 会走 onerror，测不到看护）
+  await page.route("**/js/engine.bundle.js*", async () => { hits += 1; });
+  await page.addInitScript(() => {
+    window.__SCRIPT_TIMEOUTS__ = { slow: 200, attempt: 700, giveUp: 1600 };
+  });
+
+  await page.goto(`http://localhost:${PORT}/?prefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.Engine && window.Engine._titleReady === true, null, { timeout: 15_000 });
+  await page.click('#title-screen button[data-action="new"]');
+
+  // 先出现「正在加载」这类反馈，最终落到失败提示——不能静默。
+  await page.waitForFunction(
+    () => /游戏资源正在加载|游戏模块加载失败/.test(document.getElementById("flash-hint")?.textContent || ""),
+    null,
+    { timeout: 15_000 },
+  );
+  await page.waitForFunction(
+    () => (document.getElementById("flash-hint")?.textContent || "").includes("游戏模块加载失败"),
+    null,
+    { timeout: 20_000 },
+  );
+  const stats = await page.evaluate(() => Object.assign({}, window.__SCRIPT_LOAD__));
+  assert.ok(stats.timeouts >= 1, `必须记下超时，实际 ${JSON.stringify(stats)}`);
+  assert.ok(stats.attempts >= 2, `超时后仍要继续尝试其它次数，实际 ${JSON.stringify(stats)}`);
+  assert.ok(hits >= 2, `应发出至少 2 次请求，实际 ${hits} 次`);
+
+  // 失败后 g 必须被清空：再点一次要重新发起，而不是拿到同一个 rejected promise。
+  const before = stats.attempts;
+  await page.click('#title-screen button[data-action="new"]');
+  await page.waitForFunction((n) => window.__SCRIPT_LOAD__.attempts > n, before, { timeout: 20_000 });
+  console.log(`[${engineName}] SCRIPT_WATCHDOG ok；${hits} 次请求 / ${stats.timeouts} 次超时后收手，再点重新发起`);
+  await context.close();
+  await browser.close();
+  browser = null;
+});
