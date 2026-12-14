@@ -3,12 +3,12 @@
 > 更新时间：2026-12-14 19:00 CST
 > 仓库：`/home/user/gayme-v3470`（本机）；Trae 沙箱为 `/workspace`（浅克隆 depth=1）
 > 分支：`main`
-> 当前版本：`3.5.150`（玩法 chunk 加载失败不再卡死：退避重试两次 + 彻底失败跳过这一小段；已 push 待盒子 cron 部署，部署后核对 `/VERSION=3.5.150`）
+> 当前版本：`3.5.150`（玩法 chunk 加载失败不再卡死；已随 push 由盒子 cron 自动部署，线上 `/VERSION=3.5.150`、health `database=ok`、首页 `?v=3.5.150-a351f785`，线上复跑 `explore` 408 步 / 175.1s / sunian_good）
 > 构建指纹：`3.5.150-a351f785`
 
 ## 1. 当前状态
 
-- 最新一轮 v3.5.150（玩法 chunk 加载失败不再卡死）：对线上构建跑整局，`explore` 19 秒卡在 `d3_spectrum`；线上静态托管**偶发 503**（`js/games/imagery.js` 一次 503、重试即 200），而 lazy-loader 一次失败只 `flashHint`，不重试、不推进，跳过按钮又在未打开的浮层里，玩家只能刷新。现退避重试两次（`RETRY_DELAYS=[300,900]`，`retry=N` 绕开失败缓存条目）、CSP 拦截不重试；彻底失败按节点 `next` 走 `GameKit.jumpNext` 跳过并提示「已跳过这一小段」。`npm test` **128/128**、audit **637/637 + 979 边 0 断链**、`test:lazy:csp` 与 Firefox 版各 **5/5**（新增偶发 503、持续失败两条），本地 fast 204 步 / 64.8s / 0 报错。指纹 `3.5.150-a351f785`、engine br 36,283B。详见 `docs/20261214-1900-玩法chunk加载失败不再卡死-v3.5.150-Doubao.md`。
+- 最新一轮 v3.5.150（玩法 chunk 加载失败不再卡死）：对线上构建跑整局，`explore` 19 秒卡在 `d3_spectrum`；线上静态托管**偶发 503**（`js/games/imagery.js` 一次 503、重试即 200），而 lazy-loader 一次失败只 `flashHint`，不重试、不推进，跳过按钮又在未打开的浮层里，玩家只能刷新。现退避重试两次（`RETRY_DELAYS=[300,900]`，`retry=N` 绕开失败缓存条目）、CSP 拦截不重试；彻底失败按节点 `next` 走 `GameKit.jumpNext` 跳过并提示「已跳过这一小段」。`npm test` **128/128**、audit **637/637 + 979 边 0 断链**、`test:lazy:csp` 与 Firefox 版各 **5/5**（新增偶发 503、持续失败两条），本地 fast 204 步 / 64.8s / 0 报错。指纹 `3.5.150-a351f785`、engine br 36,283B；已部署（19:04 CST 线上核对一致，`explore` 线上 408 步 / 175.1s / 0 报错）。详见 `docs/20261214-1900-玩法chunk加载失败不再卡死-v3.5.150-Doubao.md`。
 - 上一轮 v3.5.149（跨内核试玩跑通与启动参数收口）：`BROWSER=firefox npm run test:play` 写在用法注释里但跑不起来——playtest 没有 Firefox 可执行文件回退，还把 Chromium 的 `--no-sandbox`/`--disable-dev-shm-usage` 传给 Firefox；这段回退顺序在 engine/graph/lazy-csp/title-prefetch 已各抄一份。现收进 `tests/browser/browser-paths.mjs` 的 `findFirefoxPath()` / `browserLaunchOptions()`，五处共用，consistency 第 28 条防回退；Firefox 整局 780.7s 逼近 900s，新增 `TEST_TIMEOUT.m30` 给 Firefox。**Firefox 全量 11 画像首次跑通：11/11、0 控制台错误、3,358 步、780.7s**；Firefox graph 637/0 坏、lazy-csp 3/3、title-prefetch 5/5、engine 1/1；Chromium graph 637/0 坏、fast 201 步/61.4s。`npm test` **127/127**、audit **637/637 + 979 边 0 断链**；产品、剧情、判定、UI 未改。指纹 `3.5.149-5ed675eb`；已部署（17:08 CST 线上核对一致）。详见 `docs/20261214-1703-跨内核试玩跑通与启动参数收口-v3.5.149-Doubao.md`。
 - 上一轮 v3.5.148（跨内核回归与图走查门禁硬化）：Firefox `graph` **1/1（637 节点 / 0 坏 / 12.4s）**、`lazy:csp` **3/3**、`title-prefetch` **5/5**，三套串行 **58.9s**；Chromium graph 同步 **1/1（637 节点 / 0 坏 / 12.3s）**。跑 graph 发现标题写死「441 节点」、实际已 637，断言只要求 `ids.length > 400`，删 200 多个节点也能过；标题去掉数字，新增 `MIN_NODES=637`、断言改为 `>= MIN_NODES`，`playtest` 头注释与 `tools/hf-space-readme.md` 同步 637，consistency 第 27 条防回退。`npm test` **126/126**、audit **637/637 + 979 边 0 断链**；只改测试/文档，产品、剧情、判定、UI 未改；未重跑 11 画像（v3.5.147 的 11/11、3,906 步、463.9s 仍有效）。指纹 `3.5.148-904e84d1`、engine bundle br 35,806B；已部署（15:02 CST 线上核对一致）。详见 `docs/20261214-1457-跨内核回归与图走查门禁硬化-v3.5.148-Doubao.md`。
 - 上一轮 v3.5.147（结局浮层观察项核清）：v3.5.146 全量回归里 `fast` 打印「未自动收尾的浮层：echo-layer，dream-layer」，上一轮文档误写成结局残留。把旧版 `ffbd6e6` 拉临时 worktree 补结局断言，单跑 `fast` 实测 **204 步 / 62.8s / endingLayers=[]**——旧版结局没有残留，两层只是快通兜底触发时 `skipMinigame` 已收掉的记录。因此撤回临时 `showEnding()` 清理，产品代码行为不变；`playtest` 每画像新增 `stats.endingLayers` 并断言为空，日志改为「快通兜底浮层（已收尾）」，`consistency` 第 26 条锁断言与日志语义。`npm test` **125/125**、audit 637/637 + 979 边 0 断链；fast 单跑 204 步 / 61.1s；全量 11 画像 **11/11、0 报错、3,906 步、463.9s**。剧本未改。指纹 `3.5.147-c87cd8aa`、engine br 35,702B；已部署（13:13 CST 线上核对一致）。详见 `docs/20261214-1308-结局浮层观察项核清-v3.5.147-Doubao.md`。
@@ -63,7 +63,7 @@
 - 功能脚本：`tools/box_cron_deploy.sh`、`tools/box_backup.sh`、`tools/box_account_harden.sh`。
 - 上一版本 v3.5.72 功能提交：`0476c38`（测试：补齐持久化 e2e 120s 超时）。
 - 线上：`https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/`
-- 线上核对：2026-12-14 17:08 CST 自动部署完成；`/VERSION=3.5.149`；`/api/health` 为 `ok=true/version=3.5.149/database=ok`；首页指纹 `?v=3.5.149-5ed675eb`，与本地构建一致。
+- 线上核对：2026-12-14 19:04 CST 自动部署完成；`/VERSION=3.5.150`；`/api/health` 为 `ok=true/version=3.5.150/database=ok`；首页指纹 `?v=3.5.150-a351f785`，与本地构建一致。
 - 发版自检：**20/20 通过**，INP 4× 最大 **56ms**（门限 180ms），首样本 P95 **85ms**（硬门 180ms）；已知告警 1 项：`assetBase` 为空，跳过 CDN chunk 硬校验。
 - 盒子安装副本 `/root/sakura-deploy.sh` 已核对无 `BARK_FILE`、`notify()`、`-X POST`；`/root/.sakura-bark` 已删除，删除前确认服务器脚本无引用。
 
