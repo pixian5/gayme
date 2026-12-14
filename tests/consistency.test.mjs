@@ -600,7 +600,8 @@ test("玩法 chunk 失败必须可读（v3.5.151 契约）", () => {
   const loader = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
   assert.match(loader, /const failures = \[\];/, "必须有 failures 记录");
   assert.match(loader, /const retried = \{ total: 0, byModule: \{\} \};/, "必须有 retried 计数");
-  assert.match(loader, /failures\.push\(\{/, "最终失败要落一条记录");
+  assert.match(loader, /function recordFailure\(/, "最终失败要统一走 recordFailure 落记录");
+  assert.match(loader, /failures\.push\(Object\.assign\(\{/, "记录要带模块/节点/原因/是否跳过/重试次数");
   assert.match(loader, /retried\.byModule\[name\] = /, "重试要按模块计数");
 
   const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
@@ -609,4 +610,21 @@ test("玩法 chunk 失败必须可读（v3.5.151 契约）", () => {
 
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /result\.failures\[0\]\.retries, 2/, "降级用例必须核对记录里的重试次数");
+});
+
+test("挂着不返回的 chunk 必须有看护（v3.5.152 契约）", () => {
+  // 重试只能处理“请求失败”；请求挂住时 Promise 不落地，占位 handler 什么都不做，
+  // 玩家面对空屏。必须有“慢提示 + 超时跳过”，且超时后迟到的模块不能再开浮层。
+  const loader = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(loader, /const WATCHDOG = Object\.assign\(\{ slow: 8000, giveUp: 45000 \}/,
+    "看护时长要显式写在这里，且可被 __GAME_LAZY_TIMEOUTS__ 覆盖");
+  assert.match(loader, /正在加载，网络慢时会多等一会儿/, "慢网要先给一句反馈");
+  assert.match(loader, /giveUpTimer = setTimeout\(/, "必须有超时兜底");
+  assert.match(loader, /timeout: true, waitedMs: WATCHDOG\.giveUp/, "超时要记成 timeout 而不是普通失败");
+  assert.match(loader, /if \(settled\) return;\s*\n\s*settled = true;\s*\n\s*clearWatchdogs\(\);/, "成功后必须清掉看护计时器");
+  assert.match(loader, /已经超时跳过时，模块又回来了也不能再开浮层/, "超时后迟到模块不能再开浮层");
+
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /懒加载 chunk 挂住不返回/, "必须有用例覆盖“挂住不返回”");
+  assert.match(e2e, /__GAME_LAZY_TIMEOUTS__/, "用例要把看护时长压到毫秒级");
 });

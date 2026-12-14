@@ -8,6 +8,12 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.152：玩法 chunk「挂着不返回」也要有出路。v3.5.150 的重试只处理“请求失败”，
+            遇到连接半死/代理吞包时 Promise 既不 resolve 也不 reject，占位 handler
+            什么都不做——浮层不开、无提示、节点不推进，玩家面对空屏，与之前那个
+            卡死点表现一致。现加两个看护：8 秒未回来先提示「正在加载」，
+            45 秒仍无音讯按失败处理、走同一条跳过路径并记 timeout；
+            超时后再回来的模块不再开浮层（玩家已在下一节点）。
    v3.5.151：玩法 chunk 的失败与重试变成可读数据。v3.5.150 加了重试与跳过，
             但线上是否真的发生过 503 只能靠“试玩卡住”倒推——这次把每次最终失败
             记进 __GAME_LAZY__.failures（模块、节点、原因、是否跳过、重试次数），
@@ -1006,10 +1012,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.151";
+  const GAME_VERSION = "3.5.152";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.152", note: "玩法 chunk 挂着不返回也有出路：重试只能处理请求失败，连接半死时 Promise 不落地，占位 handler 什么都不做，玩家面对空屏。现 8 秒提示「正在加载」、45 秒超时按失败处理并跳过，记 timeout；超时后迟到的模块不再开浮层" },
     { ver: "3.5.151", note: "玩法 chunk 失败可观测：每次最终失败记进 __GAME_LAZY__.failures（模块/节点/原因/是否跳过/重试次数），重试数记进 retried；playtest 每画像输出「chunk失败 N 重试 M」。此前线上是否真发生 503 只能靠卡住倒推。不判红只记录" },
     { ver: "3.5.150", note: "玩法 chunk 加载失败不再卡死：线上静态托管偶发 503 会让懒加载 import 失败，原来只提示一句、不重试也不推进，玩家永远停在那个玩法节点（线上实测卡在 d3_spectrum）。现退避重试两次（retry=N 绕开失败缓存），CSP 拦截不重试；仍失败按节点 next 跳过这一小段并提示。GameKit 外露 jumpNext；lazy-csp 补偶发 503 与持续失败两条 e2e" },
     { ver: "3.5.149", note: "跨内核启动参数收口：Firefox 可执行文件回退顺序与 Chromium 专用参数统一收进 tests/browser/browser-paths.mjs 的 browserLaunchOptions()，engine/graph/lazy-csp/title-prefetch/playtest 五处共用；修好 BROWSER=firefox npm run test:play 跑不起来的用法；consistency 第 28 条防回退；只改测试基建" },

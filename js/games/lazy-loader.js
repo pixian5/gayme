@@ -112,6 +112,15 @@
         也不影响首次成功时的 URL 与 SW 预缓存键。 */
   const RETRY_DELAYS = [300, 900];
 
+  /* v3.5.152：卡住与失败不是一回事。
+     —— 重试只能处理“请求失败”；如果请求一直挂着不返回（弱网、连接半死、代理吞包），
+        Promise 既不 resolve 也不 reject，占位 handler 什么也不会做：浮层不开、没提示、
+        节点不推进，玩家面对一个空屏，和 v3.5.150 修的那个死点表现一模一样。
+     —— 这里加两个看护点：8 秒还没回来先给一句“正在加载”；45 秒仍没回来按失败处理，
+        走同一条跳过路径。慢网用户最多多等一会儿，不会永远等。
+     —— 测试用 window.__GAME_LAZY_TIMEOUTS__ 覆盖成毫秒级，不用真等 45 秒。 */
+  const WATCHDOG = Object.assign({ slow: 8000, giveUp: 45000 }, window.__GAME_LAZY_TIMEOUTS__ || {});
+
   /* v3.5.151：把失败与重试记下来，别只留在控制台。
      上一轮线上排查只能靠“试玩卡住”这个现象倒推，事后无法知道到底哪个 chunk 失败了几次；
      现在 __GAME_LAZY__.failures / retried 可以直接读，自动化与线上排查都靠它。 */
@@ -182,14 +191,57 @@
     return loadPromises.get(name);
   }
 
+  function recordFailure(moduleName, type, nodeId, reason, skipped, extra) {
+    failures.push(Object.assign({
+      module: moduleName,
+      type,
+      nodeId: nodeId || "",
+      reason,
+      skipped,
+      retries: retried.byModule[moduleName] || 0,
+      at: Date.now(),
+    }, extra || {}));
+  }
+
   function installStub(type, moduleName) {
     if (window.GameKit.has(type)) return;
     window.GameKit.register(type, (config, nodeId) => {
+      let settled = false;         // 已运行 / 已超时跳过，二者只能发生一次
+      let slowTimer = 0;
+      let giveUpTimer = 0;
+      const clearWatchdogs = () => {
+        if (slowTimer) clearTimeout(slowTimer);
+        if (giveUpTimer) clearTimeout(giveUpTimer);
+      };
+
+      slowTimer = setTimeout(() => {
+        if (settled) return;
+        window.GameKit.host?.flashHint?.("玩法资源正在加载，网络慢时会多等一会儿");
+      }, WATCHDOG.slow);
+
+      giveUpTimer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        clearWatchdogs();
+        const skipped = skipBrokenNode(nodeId);
+        const reason = skipped ? "玩法资源加载超时，已跳过这一小段" : "玩法资源加载超时，请检查网络后重试";
+        console.error(`[games] ${moduleName} 加载超时（${type}）: ${reason}`);
+        recordFailure(moduleName, type, nodeId, reason, skipped, { timeout: true, waitedMs: WATCHDOG.giveUp });
+        window.GameKit.host?.flashHint?.(reason);
+      }, WATCHDOG.giveUp);
+
       loadModule(moduleName).then(() => {
+        // 已经超时跳过时，模块又回来了也不能再开浮层——玩家已经在下一节点。
+        if (settled) return;
+        settled = true;
+        clearWatchdogs();
         if (!window.GameKit.has(type)) throw new Error(`占位玩法未注册: ${type}`);
         // 此时真实 handler 已覆盖占位；再走一次 run 执行玩法。
         window.GameKit.run(type, config, nodeId);
       }).catch((err) => {
+        if (settled) return;
+        settled = true;
+        clearWatchdogs();
         const lastCsp = cspViolations[cspViolations.length - 1];
         const skipped = lastCsp ? false : skipBrokenNode(nodeId);
         const reason = lastCsp
@@ -198,15 +250,7 @@
             ? "玩法资源加载失败，已跳过这一小段"
             : "玩法资源加载失败，请检查网络后重试";
         console.error(`[games] ${moduleName} 加载失败（${type}）: ${reason}`, err);
-        failures.push({
-          module: moduleName,
-          type,
-          nodeId: nodeId || "",
-          reason,
-          skipped,
-          retries: retried.byModule[moduleName] || 0,
-          at: Date.now(),
-        });
+        recordFailure(moduleName, type, nodeId, reason, skipped);
         window.GameKit.host?.flashHint?.(reason);
       });
       return true;
@@ -224,6 +268,7 @@
     retryDelays: RETRY_DELAYS.slice(),
     failures,
     retried,
+    watchdog: Object.assign({}, WATCHDOG),
     moduleOf: (type) => typeToModule.get(type) || null,
   };
 })();

@@ -439,3 +439,48 @@ test(`懒加载 chunk 持续失败（${engineName}）：跳过这一小段，玩
   assert.equal(result.retries, 2);
   console.log(`[${engineName}] LAZY_DEGRADE ok；${hits} 次 503 → 落到 common_day3_morning`);
 }));
+
+// v3.5.152：请求「挂着不返回」比重试更阴——Promise 不 resolve 也不 reject，
+// 占位 handler 什么也不做，玩家面对空屏（和 v3.5.150 修的卡死表现一致）。
+test(`懒加载 chunk 挂住不返回（${engineName}）：先提示加载中，超时后跳过`, () => withApp(async ({ site, page }) => {
+  // 永不 fulfill：模拟连接半死 / 代理吞包。
+  await page.route("**/js/games/direct.js*", () => {});
+  // 默认 8s/45s 太慢，压到毫秒级；必须在 lazy-loader 执行前注入。
+  await page.addInitScript(() => { window.__GAME_LAZY_TIMEOUTS__ = { slow: 250, giveUp: 1500 }; });
+
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
+  assert.deepEqual(
+    await page.evaluate(() => window.__GAME_LAZY__.watchdog),
+    { slow: 250, giveUp: 1500 },
+    "注入的看护时长应生效",
+  );
+
+  const result = await page.evaluate(async () => {
+    await window.__game.ensureStory();
+    const hints = [];
+    const jumped = [];
+    const showHint = window.GameKit.host.flashHint;
+    const go = window.GameKit.host.gotoNode;
+    window.GameKit.host.flashHint = (text) => { hints.push(text); return showHint(text); };
+    window.GameKit.host.gotoNode = (id) => { jumped.push(id); return go(id); };
+    await window.__game.gotoNode("d3_spectrum");
+    await new Promise((resolve) => setTimeout(resolve, 1900));
+    return {
+      hints,
+      jumped,
+      current: window.__game.state.currentNode,
+      failures: window.__GAME_LAZY__.failures || [],
+    };
+  });
+
+  assert.ok(result.hints.some((text) => text.includes("正在加载")),
+    `卡住期间应先提示正在加载，实际 ${JSON.stringify(result.hints)}`);
+  assert.ok(result.hints.some((text) => text.includes("加载超时，已跳过这一小段")),
+    `超时后要明确说跳过，实际 ${JSON.stringify(result.hints)}`);
+  assert.equal(result.current, "common_day3_morning", `超时后应落到下一节点，实际 ${result.current}`);
+  assert.equal(result.failures.length, 1, `应记录 1 条超时，实际 ${JSON.stringify(result.failures)}`);
+  assert.equal(result.failures[0].timeout, true, "记录里要标明是超时而非报错");
+  assert.equal(result.failures[0].skipped, true);
+  console.log(`[${engineName}] LAZY_TIMEOUT ok；250ms 提示 → 1500ms 跳过 → ${result.current}`);
+}));
