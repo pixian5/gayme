@@ -17,7 +17,7 @@ short_description: 以写信/回信为核心交互的 HTML5 视觉小说（校�
 **点上面的「App」标签，或直接访问 https://xbzsb-sakura-letters.static.hf.space/index.html 开始游玩。**
 
 - 纯前端零构建：浏览器直接运行，无需后端；存档在 localStorage（9 槽位 + 自动进度）
-- 内容规模：441 个剧情节点、13 个结局、92 种互动玩法、11 张 CG、11 个关键词合成
+- 内容规模：637 个剧情节点、13 个结局、92 种互动玩法、11 张 CG、11 个关键词合成
 - 音频：5 首免版权 BGM（Patrick de Arteaga，CC BY 4.0，署名见游戏「关于」页）
 - 支持 PWA 离线游玩、键盘无障碍、多周目差异化文本、图鉴收集统计
 

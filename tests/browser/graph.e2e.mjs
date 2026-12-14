@@ -1,4 +1,4 @@
-/* 全图运行时走查（v3.4.9）：443 个节点逐一在真实浏览器执行，
+/* 全图运行时走查（v3.4.9）：把 SCRIPT 里全部节点逐一在真实浏览器执行，
    抓「数据侧 OK 但运行时崩」类回归（v2.9.0 教训）。
    用法：npm run test:graph            （chromium，约 40-60s）
         BROWSER=firefox npm run test:graph
@@ -83,7 +83,11 @@ const LAUNCH_OPTS = {
 
 test.after(() => { server.close(); server.closeAllConnections?.(); });   // 失败路径也要释放端口
 
-test(`全图运行时走查（${engineName}，441 节点）`, { timeout: TEST_TIMEOUT.m5 }, async () => {
+// v3.5.148：原写死「441 节点」早已过时（实际 637），且断言只要求 >400——
+// 删掉 200 个节点也能过。标题去掉数字，下限收紧到当前基线，内容增删时显式改这里。
+const MIN_NODES = 637;
+
+test(`全图运行时走查（${engineName}）`, { timeout: TEST_TIMEOUT.m5 }, async () => {
   const browser = await engine.launch(LAUNCH_OPTS);
   const vpEnv = process.env.VIEWPORT;   // 例：390x844（移动端）
   const ctxOpts = vpEnv ? { viewport: { width: +vpEnv.split("x")[0], height: +vpEnv.split("x")[1] } } : {};
@@ -106,7 +110,7 @@ test(`全图运行时走查（${engineName}，441 节点）`, { timeout: TEST_TI
   });
 
   const ids = await page.evaluate(() => Object.keys(SCRIPT));
-  assert.ok(ids.length > 400, `剧本节点数异常（${ids.length}）`);
+  assert.ok(ids.length >= MIN_NODES, `剧本节点数 ${ids.length}，低于 v3.5.148 基线 ${MIN_NODES}；删剧情请先更新基线`);
   console.log(`[graph] ${engineName} 走查 ${ids.length} 节点…`);
 
   // 节点间清理：取消全部生命周期（GameKit 浮层）+ 移除漏网层/选项/视角按钮。

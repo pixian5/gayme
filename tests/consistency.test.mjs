@@ -539,3 +539,13 @@ test("结局无残留浮层断言与快通日志语义（v3.5.147 契约）", ()
   assert.match(src, /快通兜底浮层（已收尾）/, "兜底日志要标明已收尾");
   assert.doesNotMatch(src, /未自动收尾的浮层/, "不得再保留误导性的「未自动收尾」标签");
 });
+
+test("全图走查的节点下限与标题不再写死旧数字（v3.5.148 契约）", () => {
+  // 来历：graph.e2e 标题写死「441 节点」、实际已 637；断言只要求 >400，
+  // 一次删掉 200 个节点也能通过。标题要去掉数字，下限用 MIN_NODES 锁当前基线。
+  const src = fs.readFileSync(new URL("./browser/graph.e2e.mjs", import.meta.url), "utf8");
+  assert.match(src, /const MIN_NODES = 637/, "graph 走查必须锁当前节点下限");
+  assert.match(src, /ids\.length >= MIN_NODES/, "断言必须用 MIN_NODES，不能退回 >400");
+  assert.doesNotMatch(src, /，441 节点/, "标题不得再写死 441");
+  assert.doesNotMatch(src, /ids\.length > 400/, "不得退回宽松的 >400");
+});
