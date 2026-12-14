@@ -3,12 +3,12 @@
 > 更新时间：2026-12-14 17:03 CST
 > 仓库：`/home/user/gayme-v3470`（本机）；Trae 沙箱为 `/workspace`（浅克隆 depth=1）
 > 分支：`main`
-> 当前版本：`3.5.149`（跨内核试玩跑通与启动参数收口；只改测试基建与版本说明；已 push 待盒子 cron 部署，部署后核对 `/VERSION=3.5.149`）
+> 当前版本：`3.5.149`（跨内核试玩跑通与启动参数收口；只改测试基建与版本说明；已随 push 由盒子 cron 自动部署，线上 `/VERSION=3.5.149`、health `database=ok`、首页指纹 `?v=3.5.149-5ed675eb`）
 > 构建指纹：`3.5.149-5ed675eb`
 
 ## 1. 当前状态
 
-- 最新一轮 v3.5.149（跨内核试玩跑通与启动参数收口）：`BROWSER=firefox npm run test:play` 写在用法注释里但跑不起来——playtest 没有 Firefox 可执行文件回退，还把 Chromium 的 `--no-sandbox`/`--disable-dev-shm-usage` 传给 Firefox；这段回退顺序在 engine/graph/lazy-csp/title-prefetch 已各抄一份。现收进 `tests/browser/browser-paths.mjs` 的 `findFirefoxPath()` / `browserLaunchOptions()`，五处共用，consistency 第 28 条防回退；Firefox 整局 780.7s 逼近 900s，新增 `TEST_TIMEOUT.m30` 给 Firefox。**Firefox 全量 11 画像首次跑通：11/11、0 控制台错误、3,358 步、780.7s**；Firefox graph 637/0 坏、lazy-csp 3/3、title-prefetch 5/5、engine 1/1；Chromium graph 637/0 坏、fast 201 步/61.4s。`npm test` **127/127**、audit **637/637 + 979 边 0 断链**；产品、剧情、判定、UI 未改。指纹 `3.5.149-5ed675eb`；待部署核对。详见 `docs/20261214-1703-跨内核试玩跑通与启动参数收口-v3.5.149-Doubao.md`。
+- 最新一轮 v3.5.149（跨内核试玩跑通与启动参数收口）：`BROWSER=firefox npm run test:play` 写在用法注释里但跑不起来——playtest 没有 Firefox 可执行文件回退，还把 Chromium 的 `--no-sandbox`/`--disable-dev-shm-usage` 传给 Firefox；这段回退顺序在 engine/graph/lazy-csp/title-prefetch 已各抄一份。现收进 `tests/browser/browser-paths.mjs` 的 `findFirefoxPath()` / `browserLaunchOptions()`，五处共用，consistency 第 28 条防回退；Firefox 整局 780.7s 逼近 900s，新增 `TEST_TIMEOUT.m30` 给 Firefox。**Firefox 全量 11 画像首次跑通：11/11、0 控制台错误、3,358 步、780.7s**；Firefox graph 637/0 坏、lazy-csp 3/3、title-prefetch 5/5、engine 1/1；Chromium graph 637/0 坏、fast 201 步/61.4s。`npm test` **127/127**、audit **637/637 + 979 边 0 断链**；产品、剧情、判定、UI 未改。指纹 `3.5.149-5ed675eb`；已部署（17:08 CST 线上核对一致）。详见 `docs/20261214-1703-跨内核试玩跑通与启动参数收口-v3.5.149-Doubao.md`。
 - 上一轮 v3.5.148（跨内核回归与图走查门禁硬化）：Firefox `graph` **1/1（637 节点 / 0 坏 / 12.4s）**、`lazy:csp` **3/3**、`title-prefetch` **5/5**，三套串行 **58.9s**；Chromium graph 同步 **1/1（637 节点 / 0 坏 / 12.3s）**。跑 graph 发现标题写死「441 节点」、实际已 637，断言只要求 `ids.length > 400`，删 200 多个节点也能过；标题去掉数字，新增 `MIN_NODES=637`、断言改为 `>= MIN_NODES`，`playtest` 头注释与 `tools/hf-space-readme.md` 同步 637，consistency 第 27 条防回退。`npm test` **126/126**、audit **637/637 + 979 边 0 断链**；只改测试/文档，产品、剧情、判定、UI 未改；未重跑 11 画像（v3.5.147 的 11/11、3,906 步、463.9s 仍有效）。指纹 `3.5.148-904e84d1`、engine bundle br 35,806B；已部署（15:02 CST 线上核对一致）。详见 `docs/20261214-1457-跨内核回归与图走查门禁硬化-v3.5.148-Doubao.md`。
 - 上一轮 v3.5.147（结局浮层观察项核清）：v3.5.146 全量回归里 `fast` 打印「未自动收尾的浮层：echo-layer，dream-layer」，上一轮文档误写成结局残留。把旧版 `ffbd6e6` 拉临时 worktree 补结局断言，单跑 `fast` 实测 **204 步 / 62.8s / endingLayers=[]**——旧版结局没有残留，两层只是快通兜底触发时 `skipMinigame` 已收掉的记录。因此撤回临时 `showEnding()` 清理，产品代码行为不变；`playtest` 每画像新增 `stats.endingLayers` 并断言为空，日志改为「快通兜底浮层（已收尾）」，`consistency` 第 26 条锁断言与日志语义。`npm test` **125/125**、audit 637/637 + 979 边 0 断链；fast 单跑 204 步 / 61.1s；全量 11 画像 **11/11、0 报错、3,906 步、463.9s**。剧本未改。指纹 `3.5.147-c87cd8aa`、engine br 35,702B；已部署（13:13 CST 线上核对一致）。详见 `docs/20261214-1308-结局浮层观察项核清-v3.5.147-Doubao.md`。
 - 上一验证（v3.5.146 全量 11 画像，2026-12-14 11:12）：`npm run test:play` **11/11 到达结局、0 控制台错误、3,923 步、450.8s**。逐画像落点：fast shiyu_normal 205 步 / 61.3s（快通 37、兜底 2）、reverse shiyu_good 362 / 75.8s、xiazhi xiazhi_good 346 / 76.2s、lazy shiyu_normal 354 / 77.0s、loop shiyu_normal 365 / 78.9s（学姐线进入）、shiyu_bad shiyu_bad 377 / 55.4s（新两拍真实覆盖）、careful shiyu_normal 408 / 177.7s、explore sunian_good 410 / 181.4s、sunan sunian_bad 369 / 61.9s、sunan_web sunian_normal 367 / 62.0s、xiazhi_rev xiazhi_good 360 / 62.0s。观察项：fast 结束时 `echo-layer`、`dream-layer` 未自动收尾，结局屏 z-index 50 盖住、不影响可见，下一轮 `showEnding()` 补 `removeActiveInteractionLayers()` 并加断言。未改源码，版本仍 3.5.146；详见 `docs/20261214-1112-全量11画像回归-v3.5.146-Doubao.md`。
@@ -62,7 +62,7 @@
 - 功能脚本：`tools/box_cron_deploy.sh`、`tools/box_backup.sh`、`tools/box_account_harden.sh`。
 - 上一版本 v3.5.72 功能提交：`0476c38`（测试：补齐持久化 e2e 120s 超时）。
 - 线上：`https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/`
-- 线上核对：2026-12-14 15:02 CST 自动部署完成；`/VERSION=3.5.148`；`/api/health` 为 `ok=true/version=3.5.148/database=ok`；首页指纹 `?v=3.5.148-904e84d1`，与本地构建一致。
+- 线上核对：2026-12-14 17:08 CST 自动部署完成；`/VERSION=3.5.149`；`/api/health` 为 `ok=true/version=3.5.149/database=ok`；首页指纹 `?v=3.5.149-5ed675eb`，与本地构建一致。
 - 发版自检：**20/20 通过**，INP 4× 最大 **56ms**（门限 180ms），首样本 P95 **85ms**（硬门 180ms）；已知告警 1 项：`assetBase` 为空，跳过 CDN chunk 硬校验。
 - 盒子安装副本 `/root/sakura-deploy.sh` 已核对无 `BARK_FILE`、`notify()`、`-X POST`；`/root/.sakura-bark` 已删除，删除前确认服务器脚本无引用。
 
