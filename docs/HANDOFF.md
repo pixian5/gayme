@@ -3,12 +3,12 @@
 > 更新时间：2026-12-15 00:50 CST
 > 仓库：`/home/user/gayme-v3470`（本机）；Trae 沙箱为 `/workspace`（浅克隆 depth=1）
 > 分支：`main`
-> 当前版本：`3.5.157`（标题包补重试与看护；本地 135/135、title-prefetch 双内核 9/9，待 push 后由盒子 cron 部署）
+> 当前版本：`3.5.157`（标题包补重试与看护；本地 135/135、title-prefetch 双内核 9/9，已部署（11:22 CST 线上核对一致））
 > 构建指纹：`3.5.157-cd170265`
 
 ## 1. 当前状态
 
-- 最新一轮 v3.5.157（标题包补重试与看护）：`title.bundle.js` 原来一次 onerror 只提示「请刷新后重试」、挂住时点击永远停在「正在展开信笺…」。现 300/900ms 退避 + `retry=N`、`BOOT_WATCHDOG={slow:8000, attempt:20000, giveUp:45000}`；`settled/timedOut` 守卫、失败清 `titlePromise` 让再点能重来；`__BOOT_LOAD__` 计数，`__BOOT_TIMEOUTS__` 可覆盖。consistency 第 36 条。`npm test` **135/135**、audit **637/637 + 979 边**、title-prefetch 双内核 **9/9**、本地 fast 201 步/64.8s。指纹 `3.5.157-cd170265`，**main br 1,946→2,422B**（+476B 容错进主包）。详见 `docs/20261215-1118-标题包补重试与看护-v3.5.157-Doubao.md`。
+- 最新一轮 v3.5.157（标题包补重试与看护）：`title.bundle.js` 原来一次 onerror 只提示「请刷新后重试」、挂住时点击永远停在「正在展开信笺…」。现 300/900ms 退避 + `retry=N`、`BOOT_WATCHDOG={slow:8000, attempt:20000, giveUp:45000}`；`settled/timedOut` 守卫、失败清 `titlePromise` 让再点能重来；`__BOOT_LOAD__` 计数，`__BOOT_TIMEOUTS__` 可覆盖。consistency 第 36 条。`npm test` **135/135**、audit **637/637 + 979 边**、title-prefetch 双内核 **9/9**、本地 fast 201 步/64.8s。指纹 `3.5.157-cd170265`，**main br 1,946→2,422B**（+476B 容错进主包）。已部署：11:22 CST 线上 `/VERSION=3.5.157`、health `database=ok`、首页 `?v=3.5.157-cd170265` 一致，线上 fast 202 步 / 61.8s / 0 报错。详见 `docs/20261215-1118-标题包补重试与看护-v3.5.157-Doubao.md`。
 - 最新一轮 v3.5.156（线上 11 画像全量验收 + 看护指标进日志）：线上 3.5.155 跑全量 **11/11、0 报错、3,938 步、墙钟 476.9s**，落点与 3.5.151 基线一致、`chunk失败 0 重试 0` 全为 0（careful 404/179.1s、explore 406/182.7s）。随后把 `__STORY_LOAD__` 与 `__SCRIPT_LOAD__.timeouts` 打进 `[play]` 行（`剧本加载 N 次（失败 F 超时 T，脚本超时 S）`），只记录不判红；consistency 第 35 条。`npm test` **134/134**、audit **637/637 + 979 边**、本地 fast 204/63.4s、lazy 370/56.2s。指纹 `3.5.156-f952b3e9`。详见 `docs/20261215-0901-线上11画像全量验收与看护指标进日志-v3.5.156-Doubao.md`。
 - 最新一轮 v3.5.155（标题壳脚本补超时看护）：`injectScript()` 只认 onload/onerror，`engine.bundle` 挂住时点击后标题页永远停在「正在展开信笺…」。现 `SCRIPT_WATCHDOG={slow:8000, attempt:20000, giveUp:45000}`：8 秒提示、单次 20 秒、整体 45 秒收手；`settled/timedOut` 守卫让迟到脚本不算成功并摘掉，`__SCRIPT_LOAD__.timeouts` 计数，`__SCRIPT_TIMEOUTS__` 可覆盖；失败文案改「点一次重试」。consistency 第 34 条。`npm test` **133/133**、audit **637/637 + 979 边**、title-prefetch 双内核 **7/7**、lazy-csp 9/9、本地 fast 205 步/61.3s。指纹 `3.5.155-d4faa056`。详见 `docs/20261215-0648-标题壳脚本补超时看护-v3.5.155-Doubao.md`。
 - 最新一轮 v3.5.154（剧本包补超时看护）：v3.5.153 的重试只接得住 reject，请求挂着时 script 既不 onload 也不 onerror，`loadStory` 停在第一次 await——点「开始新游戏」什么都不发生。现 `STORY_WATCHDOG={slow:8000, attempt:20000, giveUp:45000}`：8 秒提示、单次 20 秒、整体 45 秒收手（每次取 `min(attempt, remaining)`）；`settled` 守卫让迟到脚本不算成功并摘掉，`__STORY_LOAD__.timeouts` 记次数，`__STORY_TIMEOUTS__` 可覆盖。consistency 第 33 条。`npm test` **132/132**、audit **637/637 + 979 边 0 断链**、懒加载双内核各 **9/9**、本地 fast 204 步/64.8s。指纹 `3.5.154-bdefb7ea`、engine br 37,453B。详见 `docs/20261215-0448-剧本包补超时看护-v3.5.154-Doubao.md`。
