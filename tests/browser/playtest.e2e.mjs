@@ -493,6 +493,8 @@ function report(r) {
     ` | ${r.steps} 步 / ${r.secs}s | 玩法 跳过${r.skipped} 完成${r.played} 兜底${r.fallback} 快通${r.fastAuto}` +
     ` | 选项${r.choices} 回信${r.letters} | 浮层节点 ${r.layerNodes ? r.layerNodes.size : 0}` +
     (r.seniorLine ? " | 学姐线已进入" : "") + ` | chunk失败 ${r.chunk?.failures?.length || 0} 重试 ${r.chunk?.retries || 0}` +
+    ` | 剧本加载 ${r.chunk?.storyAttempts || 0} 次` +
+    `（失败 ${r.chunk?.storyFailures || 0} 超时 ${r.chunk?.storyTimeouts || 0}，脚本超时 ${r.chunk?.scriptTimeouts || 0}）` +
     ` | 控制台错误 ${r.errors.length}`);
   if (r.chunk?.failures?.length) console.log(`       chunk 失败明细：${r.chunk.failures.join("，")}`);
   if (!r.endingId) console.log(`       最近节点：${(r.trail || []).slice(-25).join(" → ")}` +
@@ -529,11 +531,19 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
     // 线上偶发 503 以前只能靠“卡住”倒推，现在每个画像都能直接报出来（有失败不判红，只记录）。
     r.chunk = await page.evaluate(() => {
       const lazy = window.__GAME_LAZY__ || {};
+      const story = window.__STORY_LOAD__ || {};
+      const scripts = window.__SCRIPT_LOAD__ || {};
       return {
         failures: (lazy.failures || []).map((f) => `${f.module}:${f.reason.slice(0, 24)}`),
         retries: lazy.retried?.total || 0,
+        // v3.5.156：剧本包与标题壳脚本的看护也要能报出来——三轮容错改动后，
+        // 线上是否真触发过超时不该再靠“感觉没卡”判断。
+        storyAttempts: story.attempts || 0,
+        storyFailures: story.failures || 0,
+        storyTimeouts: story.timeouts || 0,
+        scriptTimeouts: scripts.timeouts || 0,
       };
-    }).catch(() => ({ failures: [], retries: 0 }));
+    }).catch(() => ({ failures: [], retries: 0, storyAttempts: 0, storyFailures: 0, storyTimeouts: 0, scriptTimeouts: 0 }));
     r.errors = errors.slice(0, 5);
     allErrors.push(...errors.map((e) => `[${persona}] ${e}`));
     report(r);

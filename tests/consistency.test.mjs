@@ -687,3 +687,15 @@ test("标题壳脚本必须有自己的看护（v3.5.155 契约）", () => {
   assert.match(e2e, /engine\.bundle 挂住不返回/, "必须有用例覆盖标题壳脚本挂住");
   assert.match(e2e, /__SCRIPT_TIMEOUTS__/, "用例要把看护压到毫秒级");
 });
+
+test("剧本与脚本看护要进试玩日志（v3.5.156 契约）", () => {
+  // 三轮容错改动（3.5.153 重试 / 3.5.154 剧本看护 / 3.5.155 脚本看护）之后，
+  // 线上是否真触发过超时不该再靠“感觉没卡”判断——每个画像都要报出来。
+  const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(play, /window\.__STORY_LOAD__ \|\| \{\}/, "必须读剧本加载计数");
+  assert.match(play, /window\.__SCRIPT_LOAD__ \|\| \{\}/, "必须读标题壳脚本加载计数");
+  assert.match(play, /storyTimeouts: story\.timeouts \|\| 0/, "要读剧本超时次数");
+  assert.match(play, /scriptTimeouts: scripts\.timeouts \|\| 0/, "要读脚本超时次数");
+  assert.match(play, /剧本加载 \$\{r\.chunk\?\.storyAttempts \|\| 0\} 次/, "日志必须报出剧本加载次数");
+  assert.match(play, /超时 \$\{r\.chunk\?\.storyTimeouts \|\| 0\}/, "日志必须报出剧本超时");
+});
