@@ -770,3 +770,60 @@ test(`玩法包没回来时读档到同一节点不能叠出两个浮层（${eng
   assert.ok(hits >= 1, "应当真的请求过 perception 包");
   console.log(`[${engineName}] PENDING_RELOAD_SAME_NODE ok；读档回同一节点只开 1 个 dreamweave-layer，staleOpens=1`);
 }));
+
+// v3.5.166：8 秒看护提示只该给「还在等这个节点」的人看。
+// 返回标题后 currentNode=null、读档换节点后 currentNode 是别的节点——旧代码 slowTimer 只看 settled，
+// 提示照样弹（探针实测：标题页上 inGame=false、node=null 时仍收到「玩法资源正在加载…」）。
+test(`玩法包挂住时返回标题或读档换节点，迟到的加载提示不能弹在别的界面上（${engineName}）`, () => withApp(async ({ site, page }) => {
+  // 永不 fulfill：模拟连接半死；看护压到毫秒级（slow=300ms）便于测试。
+  await page.route("**/js/games/perception.js*", () => {});
+  await page.addInitScript(() => { window.__GAME_LAZY_TIMEOUTS__ = { slow: 300, giveUp: 5000 }; });
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const finishTyping = async () => { for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await wait(100); await wait(100); };
+    await window.__game.ensureStory();
+    const notes = [];
+    const showHint = window.GameKit.host.flashHint;
+    window.GameKit.host.flashHint = (text) => {
+      notes.push({ text, inGame: !!window.__game.state.inGame, node: window.__game.state.currentNode });
+      return showHint(text);
+    };
+    window.__game.newGame();
+    await wait(300);
+    await window.__game.gotoNode("d2_evening");
+    await finishTyping();
+    const dialog = document.getElementById("dialog-box");
+
+    // ① 进玩法节点（perception 永不回来）→ 立刻返回标题 → 等 slow=300ms 到点
+    notes.length = 0;
+    dialog.click();
+    await wait(100);
+    window.__game.backToTitle();
+    await wait(600);
+    const titleHints = notes.filter((n) => n.text.includes("正在加载"));
+
+    // ② 再来一次：在 d2_evening 存档 → 进玩法节点 → 立刻读档回 d2_evening（换节点）→ 等 300ms 到点
+    window.__game.newGame();
+    await wait(300);
+    await window.__game.gotoNode("d2_evening");
+    await finishTyping();
+    window.__game.saveToSlot(0);
+    notes.length = 0;
+    dialog.click();
+    await wait(100);
+    window.__game.loadFromSlot(0);
+    await wait(600);
+    const plainNodeHints = notes.filter((n) => n.text.includes("正在加载"));
+
+    return { titleHints, plainNodeHints, after: { node: window.__game.state.currentNode, inGame: window.__game.state.inGame } };
+  });
+
+  assert.deepEqual(result.titleHints, [], `标题页上不该弹玩法加载提示，实际 ${JSON.stringify(result.titleHints)}`);
+  assert.deepEqual(result.plainNodeHints, [], `读档换到普通节点后不该再弹旧节点的加载提示，实际 ${JSON.stringify(result.plainNodeHints)}`);
+  assert.equal(result.after.node, "d2_evening", `读档后应停在普通节点，实际 ${result.after.node}`);
+  assert.equal(result.after.inGame, true, "读档后应在游戏内");
+  console.log(`[${engineName}] PENDING_SLOW_HINT_STALE ok；返回标题 / 读档换节点后都不再弹迟到提示`);
+}));

@@ -845,3 +845,14 @@ test("玩法包没回来时读档到同一节点不能叠出两个浮层（v3.5.
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /玩法包没回来时读档到同一节点不能叠出两个浮层/, "要有读档回同一节点的回归用例");
 });
+
+test("迟到的加载提示不能弹在标题页或别的节点上（v3.5.166 契约）", () => {
+  // 8 秒看护 slowTimer 原来只看 settled：返回标题（currentNode=null）或读档换节点后照样弹
+  // 「玩法资源正在加载，网络慢时会多等一会儿」（探针实测标题页 inGame=false 时仍收到）。
+  const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  const slowBlock = lazy.match(/slowTimer = setTimeout\(\(\) => \{[\s\S]*?\}, WATCHDOG\.slow\);/);
+  assert.ok(slowBlock, "要有 8 秒慢提示看护");
+  assert.match(slowBlock[0], /if \(nodeChangedSince\(nodeId, entrySeq\)\) return;/, "慢提示前也要看节点是否已换走");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /玩法包挂住时返回标题或读档换节点，迟到的加载提示不能弹在别的界面上/, "要有迟到的提示的回归用例");
+});

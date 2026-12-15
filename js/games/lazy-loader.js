@@ -260,6 +260,9 @@
 
       slowTimer = setTimeout(() => {
         if (settled) return;
+        // v3.5.166：玩家可能早就返回标题 / 读档换节点了——提示只给还在等这个节点的人看。
+        // 否则 8 秒后会在标题页或别的节点上凭空弹一句「玩法资源正在加载，网络慢时会多等一会儿」。
+        if (nodeChangedSince(nodeId, entrySeq)) return;
         window.GameKit.host?.flashHint?.("玩法资源正在加载，网络慢时会多等一会儿");
       }, WATCHDOG.slow);
 

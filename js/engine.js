@@ -8,6 +8,12 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.166：8 秒看护提示只该给「还在等这个节点」的人看。旧 slowTimer 只看 settled：
+            玩家进了玩法节点后等得不耐烦，返回标题（currentNode=null）或读档换到别的节点，
+            8 秒一到标题页 / 新节点上照样弹出「玩法资源正在加载，网络慢时会多等一会儿」
+            （探针实测标题页 inGame=false 时仍收到）。现 slowTimer 也走 nodeChangedSince
+            （currentNode + nodeEnterSeq 两道判定），节点已换走就闭嘴；超时兜底原本就有同样守卫。
+            新增第 45 条契约与回归用例；玩法与剧情不变。
    v3.5.165：玩法包没回来时读档到同一节点，会叠出两个浮层。只比 state.currentNode 不够——
             读档 restoring 回同一节点时 currentNode 当然还是它，上一次占位以为「没换走」
             照样开层，新一次进入也开一次（实测两个 dreamweave-layer）。现引擎每真进一次节点
@@ -1077,10 +1083,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.165";
+  const GAME_VERSION = "3.5.166";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.166", note: "8 秒看护提示只该给还在等这个节点的人看：slowTimer 也走 nodeChangedSince（currentNode + nodeEnterSeq），返回标题 / 读档换节点后不再弹出迟到的「玩法资源正在加载」；新增第 45 条契约与回归用例；玩法与剧情不变" },
     { ver: "3.5.165", note: "玩法包没回来时读档到同一节点会叠出两个浮层：只比 currentNode 拦住读档回同一节点；现引擎每进一次节点把 state.nodeEnterSeq +1，占位记下序号，序号变了也算已换走（记 staleOpens）。新增第 44 条契约与回归用例；玩法与剧情不变" },
     { ver: "3.5.164", note: "试玩回归一条画像失败不再吞掉后续批次：每批 allSettled 收集失败（batchFailures）其余照跑，browser.close() 进 finally 防进程吊死，goto 只等 domcontentloaded（60s）、引擎就绪等待放宽到 30s。新增第 43 条契约；只改测试脚本，游戏行为不变" },
     { ver: "3.5.163", note: "补 3.5.162 的漏：加载间隙返回标题时 currentNode 为 null 被当成「没换走」，包回来会在标题页开浮层。现严格比对 currentNode，换走后不再动对话框，只记 staleOpens；游戏玩法与剧情不变" },
