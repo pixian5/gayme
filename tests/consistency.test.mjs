@@ -757,3 +757,17 @@ test("标题包加载指标要进试玩日志（v3.5.159 契约）", () => {
   // 只记录不判红：正常局面恒为 1/0/0，异常要能看见但不能把整轮回归判死。
   assert.doesNotMatch(play, /assert[^\n]*bootFailures/, "标题包失败次数不得作为断言条件");
 });
+
+test("试玩回归失败也要自己收尾并留证（v3.5.160 契约）", () => {
+  // 2026-12-15 线上全量回归：careful/explore 批次里一个 draw 选项被 constellation 浮层截住，
+  // 报错只有 locator 超时；且失败后 context 没关，node 进程吊住不退出，整轮时间被吃掉。
+  const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(play, /import \{ closePageQuietly \} from "\.\/close-guard\.mjs";/, "试玩要接 close-guard");
+  assert.match(play, /} finally \{\n\s+\/\/ v3\.5\.160/, "runOne 必须在 finally 里收尾");
+  assert.match(play, /await closePageQuietly\(page, ctx, null\)/, "只关上下文，browser 是共用的");
+  assert.doesNotMatch(play, /await ctx\.close\(\);/, "不能再在末尾手动关上下文（失败时会漏）");
+  // 选项被截住时必须先取证：当前节点 / 命中元素 / 还挂着的玩法浮层
+  assert.match(play, /async function dumpChoiceIntercept\(page\)/, "缺少选项点击取证函数");
+  assert.match(play, /document\.elementFromPoint\(cx, cy\)/, "取证要看命中元素");
+  assert.match(play, /选项点击被拦截 text=/, "报错要带上选项文本与节点");
+});

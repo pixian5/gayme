@@ -31,6 +31,7 @@
    不进 pre-push 默认集（耗时）；内容/玩法大改后必跑。PREPUSH_PLAY=1 可并入。 */
 import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { browserLaunchOptions } from "./browser-paths.mjs";
+import { closePageQuietly } from "./close-guard.mjs";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join } from "node:path";
@@ -317,13 +318,51 @@ async function pickChoice(page, texts, persona, stats) {
   await page.waitForFunction(() => document.querySelectorAll("#choices button").length > 0, null, { timeout: 8000 }).catch(() => {});
   const btn = page.locator("#choices button").nth(idx);
   const t0 = Date.now();
-  await btn.click({ timeout: 8000 });
+  try {
+    await btn.click({ timeout: 8000 });
+  } catch (err) {
+    // v3.5.160：选项点不动时先取证再抛——2026-12-15 线上全量回归里出现过一次
+    // 「constellation 浮层截住选项点击」，当时只有一句 locator 超时，查不出是哪一层没关。
+    const diag = await dumpChoiceIntercept(page);
+    const msg = `选项点击被拦截 text=${texts[idx] || ""} node=${diag.node} top=${diag.topEl} layers=${JSON.stringify(diag.layers)}`;
+    console.log(`[diag] ${msg}`);
+    throw new Error(`${msg}｜原始错误：${String(err && err.message || err).split("\n")[0]}`);
+  }
   const dt = Date.now() - t0;
   if (stats && dt > 1000) {
     stats.slowClicks = (stats.slowClicks || 0) + 1;
     stats.slowClickMax = Math.max(stats.slowClickMax || 0, dt);
   }
   return texts[idx] || "";
+}
+
+/* v3.5.160：选项点不动时取证——当前节点、命中元素、还挂着的玩法浮层。
+   线上回归里「浮层没关挡住选项」只表现为 locator 超时，事后完全看不出是哪一层。 */
+async function dumpChoiceIntercept(page) {
+  try {
+    return await page.evaluate(() => {
+      const btn = document.querySelector("#choices button");
+      const rect = btn?.getBoundingClientRect();
+      const cx = rect ? rect.left + rect.width / 2 : 0;
+      const cy = rect ? rect.top + rect.height / 2 : 0;
+      const top = document.elementFromPoint(cx, cy);
+      const layers = [...document.querySelectorAll(".game-layer")].map((el) => {
+        const b = el.getBoundingClientRect();
+        return {
+          id: el.id,
+          cls: String(el.className).replace(/\s+/g, "."),
+          rect: [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)],
+        };
+      });
+      return {
+        node: (window.__game && window.__game.state && window.__game.state.currentNode) || "",
+        topEl: top ? `${top.tagName}#${top.id || ""}.${String(top.className || "").replace(/\s+/g, ".")}` : "",
+        layers,
+      };
+    });
+  } catch (err) {
+    return { error: String(err && err.message || err), layers: [] };
+  }
 }
 
 async function answerLetter(page, persona) {
@@ -520,6 +559,16 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
   const runOne = async (persona) => {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
+    try {
+      return await playOne(persona, page);
+    } finally {
+      // v3.5.160：断言/点击失败也要关上下文——2026-12-15 线上回归失败后进程吊住不退出，
+      // 卷进整轮时间（与 v3.5.158 close-guard 同一课）。browser 是共用的，不能在这里关。
+      await closePageQuietly(page, ctx, null);
+    }
+  };
+
+  const playOne = async (persona, page) => {
     const errors = [];
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
     page.on("console", (m) => {
@@ -556,7 +605,6 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
     r.errors = errors.slice(0, 5);
     allErrors.push(...errors.map((e) => `[${persona}] ${e}`));
     report(r);
-    await ctx.close();
     return r;
   };
 
