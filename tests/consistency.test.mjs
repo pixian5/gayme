@@ -699,3 +699,23 @@ test("剧本与脚本看护要进试玩日志（v3.5.156 契约）", () => {
   assert.match(play, /剧本加载 \$\{r\.chunk\?\.storyAttempts \|\| 0\} 次/, "日志必须报出剧本加载次数");
   assert.match(play, /超时 \$\{r\.chunk\?\.storyTimeouts \|\| 0\}/, "日志必须报出剧本超时");
 });
+
+test("标题包必须有重试与看护（v3.5.157 契约）", () => {
+  // 加载链第一包最裸：原来一次 onerror 只 flash 一句、不重试；挂住时连 onerror
+  // 都没有，点击后永远停在「正在展开信笺…」。
+  const boot = fs.readFileSync(new URL("../js/boot-title.js", import.meta.url), "utf8");
+  assert.match(boot, /var BOOT_RETRY_DELAYS = \[300, 900\];/, "标题包要有退避重试");
+  assert.match(boot, /var BOOT_WATCHDOG = Object\.assign\(\{ slow: 8000, attempt: 20000, giveUp: 45000 \}/,
+    "看护三段要显式写在这里，且可被 __BOOT_TIMEOUTS__ 覆盖");
+  assert.match(boot, /searchParams\.set\("retry", String\(attempt\)\)/, "重试要带 retry=N 绕开失败缓存");
+  assert.match(boot, /bootLoadStats\.timeouts \+= 1/, "超时要单独计数");
+  assert.match(boot, /标题资源正在加载，网络慢时会多等一会儿/, "慢网必须先给一句反馈");
+  assert.match(boot, /if \(timedOut\) return;/, "超时后迟到的脚本不能再算成功");
+  assert.match(boot, /titlePromise = null;   \/\/ 清掉单例，点一次能重来/, "失败要清单例，再点能重来");
+  assert.match(boot, /请检查网络后点一次重试/, "失败文案要告诉玩家再点一次");
+
+  const e2e = fs.readFileSync(new URL("./browser/title-prefetch.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /title\.bundle 偶发 503/, "必须有用例覆盖标题包偶发 503");
+  assert.match(e2e, /title\.bundle 挂住不返回/, "必须有用例覆盖标题包挂住");
+  assert.match(e2e, /__BOOT_TIMEOUTS__/, "用例要把看护压到毫秒级");
+});

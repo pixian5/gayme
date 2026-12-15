@@ -421,3 +421,83 @@ test(`engine.bundle 挂住不返回（${engineName}）：先提示在等，到�
   await browser.close();
   browser = null;
 });
+
+// v3.5.157：标题包是整条加载链的第一包，原来一次 onerror 只 flash 一句、不重试。
+test(`title.bundle 偶发 503（${engineName}）：退避重试后标题页照常就绪`, { timeout: TEST_TIMEOUT.m1_5 }, async () => {
+  browser = await engine.launch(LAUNCH_OPTS);
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  const page = await context.newPage();
+  const attempts = [];
+  await page.route("**/js/title.bundle.js*", async (route) => {
+    if (route.request().resourceType() !== "script") { await route.continue(); return; }
+    const url = new URL(route.request().url());
+    attempts.push(url.searchParams.get("retry") || "0");
+    if (attempts.length <= 2) {
+      await route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" });
+      return;
+    }
+    await route.continue();
+  });
+
+  await page.goto(`http://localhost:${PORT}/?prefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => window.Engine && window.Engine._titleReady === true, null, { timeout: 25_000 });
+  // Firefox 在 503 之后会自己把同一 URL 再打一次（没有 retry 参数），
+  // 所以请求序列可能是 ["0","0","1"]；只要去重后是从 0 递增、且确实出现了重试参数即可。
+  const unique = [...new Set(attempts)];
+  assert.equal(unique[0], "0", `首次请求不应带 retry 参数：${JSON.stringify(attempts)}`);
+  assert.ok(unique.length >= 2, `必须出现重试请求：${JSON.stringify(attempts)}`);
+  assert.deepEqual(unique, unique.slice().sort((a, b) => Number(a) - Number(b)),
+    `retry 参数必须递增：${JSON.stringify(attempts)}`);
+  const stats = await page.evaluate(() => Object.assign({}, window.__BOOT_LOAD__));
+  assert.ok(stats.failures >= 1, `应记下失败次数，实际 ${JSON.stringify(stats)}`);
+  assert.equal(await page.evaluate(() => window.__BOOT_LOAD__.attempts), unique.length,
+    `我们自己的尝试次数应与去重后的 retry 数一致：${JSON.stringify(attempts)} / ${JSON.stringify(stats)}`);
+  const startVisible = await page.locator('#title-screen button[data-action="new"]').isVisible();
+  assert.equal(startVisible, true, "标题页按钮必须可见可点");
+  console.log(`[${engineName}] BOOT_RETRY ok；title 请求 ${attempts.length} 次（2 次 503 后成功）`);
+  await context.close();
+  await browser.close();
+  browser = null;
+});
+
+// 挂住时连 onerror 都没有：点击后只会永远停在「正在展开信笺…」。
+test(`title.bundle 挂住不返回（${engineName}）：先提示在等，到点收手并能再点`, { timeout: TEST_TIMEOUT.m1_5 }, async () => {
+  browser = await engine.launch(LAUNCH_OPTS);
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    serviceWorkers: "block",
+  });
+  const page = await context.newPage();
+  let hits = 0;
+  await page.route("**/js/title.bundle.js*", async () => { hits += 1; });
+  await page.addInitScript(() => {
+    window.__BOOT_TIMEOUTS__ = { slow: 200, attempt: 700, giveUp: 1600 };
+  });
+
+  await page.goto(`http://localhost:${PORT}/?prefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(
+    () => /标题资源正在加载|标题模块加载/.test(document.getElementById("flash-hint")?.textContent || ""),
+    null,
+    { timeout: 15_000 },
+  );
+  await page.waitForFunction(
+    () => (document.getElementById("flash-hint")?.textContent || "").includes("标题模块加载超时"),
+    null,
+    { timeout: 20_000 },
+  );
+  const stats = await page.evaluate(() => Object.assign({}, window.__BOOT_LOAD__));
+  assert.ok(stats.timeouts >= 1, `必须记下超时，实际 ${JSON.stringify(stats)}`);
+  assert.ok(stats.attempts >= 2, `超时后仍要继续尝试，实际 ${JSON.stringify(stats)}`);
+  assert.ok(hits >= 2, `应发出至少 2 次请求，实际 ${hits}`);
+
+  const before = stats.attempts;
+  await page.click('#title-screen button[data-action="new"]');
+  await page.waitForFunction((n) => window.__BOOT_LOAD__.attempts > n, before, { timeout: 20_000 });
+  console.log(`[${engineName}] BOOT_WATCHDOG ok；${hits} 次请求 / ${stats.timeouts} 次超时后收手，再点重新发起`);
+  await context.close();
+  await browser.close();
+  browser = null;
+});

@@ -4,6 +4,11 @@
    显示静态标题页、用 requestIdleCallback 预热 title.bundle。标题页的
    完整逻辑（设置/存档入口/按钮动作）在 title.bundle 里，避免首屏主包
    解析标题壳与游戏态代码。
+
+   v3.5.157：ensureTitle 补退避重试（300/900ms，retry=N）与看护
+   （8 秒提示 / 单次 20 秒 / 整体 45 秒）。原来一次 onerror 只 flash 一句
+   「标题模块加载失败，请刷新后重试」，请求挂住时连 onerror 都不来，
+   点击后永远停在「正在展开信笺…」。计数挂 window.__BOOT_LOAD__。
    ======================================== */
 (function () {
   "use strict";
@@ -140,32 +145,106 @@
     hint.style.opacity = "1";
   }
 
-  function ensureTitle() {
-    if (titlePromise) return titlePromise;
-    titlePromise = new Promise(function (resolve, reject) {
+  /* v3.5.157：标题包也要有重试与看护——它是整条加载链的第一包，也是最裸的一包。
+     原来一次 onerror 只 flash 一句「标题模块加载失败，请刷新后重试」，不重试；
+     请求挂住时连 onerror 都没有，点击后永远停在「正在展开信笺…」。
+     与 engine/post/fflate 同一口径：300/900ms 退避 + retry=N，8 秒提示、
+     单次 20 秒、整体 45 秒收手；计数挂 window.__BOOT_LOAD__ 供试玩核对。 */
+  var BOOT_RETRY_DELAYS = [300, 900];
+  var BOOT_WATCHDOG = Object.assign({ slow: 8000, attempt: 20000, giveUp: 45000 },
+    window.__BOOT_TIMEOUTS__ || {});
+  var bootLoadStats = window.__BOOT_LOAD__ = window.__BOOT_LOAD__ || { attempts: 0, failures: 0, timeouts: 0 };
+  var bootSlowHinted = false;
+
+  function titleUrl(attempt) {
+    var raw = (window.__SAKURA_ASSET_BASE || "") + "js/title.bundle.js?v=" + BUILD_VERSION;
+    if (!attempt) return raw;
+    try {
+      var u = new URL(raw, document.baseURI);
+      u.searchParams.set("retry", String(attempt));
+      return u.href;
+    } catch (e) { return raw; }
+  }
+
+  function loadTitleOnce(attempt, timeoutMs) {
+    return new Promise(function (resolve, reject) {
       var script = document.createElement("script");
-      script.src = (window.__SAKURA_ASSET_BASE || "") + "js/title.bundle.js?v=" + BUILD_VERSION;
+      var settled = false;
+      var timedOut = false;
+      var clearTimers = function () { clearTimeout(slowTimer); clearTimeout(giveUpTimer); };
+      var finish = function (fn, value) {
+        if (settled) return;
+        settled = true;
+        clearTimers();
+        fn(value);
+      };
+      var slowTimer = setTimeout(function () {
+        if (settled || bootSlowHinted) return;
+        bootSlowHinted = true;
+        flash("标题资源正在加载，网络慢时会多等一会儿");
+      }, BOOT_WATCHDOG.slow);
+      var giveUpTimer = setTimeout(function () {
+        if (settled) return;
+        timedOut = true;
+        bootLoadStats.timeouts += 1;
+        script.remove();   // 迟到的脚本摘掉，不再算成功
+        finish(reject, new Error("title.bundle 加载超时"));
+      }, Math.max(1, timeoutMs || BOOT_WATCHDOG.attempt));
+
+      script.src = titleUrl(attempt);
       script.async = true;
       script.crossOrigin = "anonymous";
       script.dataset.sakuraTitle = "1";
       script.onload = function () {
+        if (timedOut) return;
         if (!window.Engine || !window.Engine._titleReady) {
-          reject(new Error("title.bundle 未注册 window.Engine"));
+          finish(reject, new Error("title.bundle 未注册 window.Engine"));
           return;
         }
-        resolve(window.Engine);
+        finish(resolve, window.Engine);
       };
       script.onerror = function () {
-        titlePromise = null;
+        if (timedOut) return;
         script.remove();
-        reject(new Error("title.bundle 加载失败"));
+        finish(reject, new Error("title.bundle 加载失败"));
       };
       document.head.appendChild(script);
-    }).catch(function (err) {
+    });
+  }
+
+  function ensureTitle() {
+    if (titlePromise) return titlePromise;
+    titlePromise = (async function () {
+      var lastError = null;
+      bootSlowHinted = false;
+      var deadline = Date.now() + BOOT_WATCHDOG.giveUp;
+      for (var attempt = 0; attempt <= BOOT_RETRY_DELAYS.length; attempt += 1) {
+        if (attempt > 0) {
+          await new Promise(function (r) { setTimeout(r, BOOT_RETRY_DELAYS[attempt - 1]); });
+        }
+        var remaining = deadline - Date.now();
+        if (remaining <= 0) {
+          lastError = lastError || new Error("title.bundle 加载超时");
+          break;
+        }
+        bootLoadStats.attempts += 1;
+        try {
+          await loadTitleOnce(attempt, Math.min(BOOT_WATCHDOG.attempt, remaining));
+          return window.Engine;
+        } catch (err) {
+          lastError = err;
+          bootLoadStats.failures += 1;
+          console.warn("[boot] 标题模块加载失败（第 " + (attempt + 1) + " 次）", err);
+        }
+      }
+      throw lastError || new Error("title.bundle 加载失败");
+    })().catch(function (err) {
+      titlePromise = null;   // 清掉单例，点一次能重来
       console.error("[boot] 标题模块加载失败", err);
       // 标题模块失败时至少让静态标题页露出来，避免 boot 屏永久遮挡。
       document.body.classList.remove("booting");
-      flash("标题模块加载失败，请刷新后重试");
+      flash(/超时/.test(String(err && err.message)) ? "标题模块加载超时，请检查网络后点一次重试"
+        : "标题模块加载失败，请检查网络后点一次重试");
       throw err;
     });
     return titlePromise;
