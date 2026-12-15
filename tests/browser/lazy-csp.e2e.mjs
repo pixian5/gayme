@@ -610,3 +610,55 @@ test(`剧本包挂住不返回（${engineName}）：先提示在等，到点收�
   await page.waitForFunction((n) => window.__STORY_LOAD__.attempts > n, before, { timeout: 20000 });
   console.log(`[${engineName}] STORY_WATCHDOG ok；${hits} 次请求 / ${result.stats.timeouts} 次超时 / ${result.elapsed}ms 收手`);
 }));
+
+// v3.5.162：玩法包没回来时，玩法节点「看起来像」普通对白节点——对话框还停在上一节点的文字上。
+// 玩家习惯性再点一下就走 advance() → gotoNode(node.next)，整个玩法被静默跳过；
+// 包回来后又照着旧 nodeId 开浮层，dreamweave-layer 叠在 tarot-layer 上（实测）。
+test(`玩法包没回来时点对白不会把玩法节点点过去（${engineName}）`, () => withApp(async ({ site, page }) => {
+  let hits = 0;
+  await page.route("**/js/games/perception.js*", async (route) => {
+    hits += 1;
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    await route.continue();
+  });
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await window.__game.ensureStory();
+    window.__game.newGame();
+    await wait(300);
+    await window.__game.gotoNode("d2_evening");
+    for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await wait(100); // 等这一句打完
+    await wait(100);
+    const dialog = document.getElementById("dialog-box");
+    const snap = () => ({
+      node: window.__game.state.currentNode,
+      dialogHidden: dialog.classList.contains("hidden"),
+      pendingInteraction: window.__game.state.pendingInteraction,
+      pending: window.__GAME_LAZY__.pending(),
+      layers: [...document.querySelectorAll(".game-layer")].map((e) => e.id),
+    });
+    dialog.click();                         // → d2_dreamweave（perception 还在路上）
+    await wait(150);
+    const inGap = snap();
+    dialog.click();                         // 玩家在空白期又点了一下
+    await wait(150);
+    const afterClick = snap();
+    await wait(1500);                       // 等 perception 回来
+    const afterLoad = snap();
+    return { inGap, afterClick, afterLoad, stale: (window.__GAME_LAZY__.staleOpens || []).length };
+  });
+
+  assert.equal(result.inGap.node, "d2_dreamweave", `应当已进入玩法节点，实际 ${result.inGap.node}`);
+  assert.deepEqual(result.inGap.pending, ["perception"], "此刻 perception 应当还在加载中");
+  assert.equal(result.inGap.dialogHidden, true, "加载间隙必须先把对话框藏起来，不能停在上一节点的文字上");
+  assert.equal(result.inGap.pendingInteraction, true, "加载间隙必须挂起推进");
+  assert.equal(result.afterClick.node, "d2_dreamweave", "间隙里点对白不能把玩法节点点过去");
+  assert.equal(result.afterLoad.node, "d2_dreamweave", "包回来后应仍在这个玩法节点上");
+  assert.deepEqual(result.afterLoad.layers, ["dreamweave-layer"], `只该开当前节点的浮层，实际 ${JSON.stringify(result.afterLoad.layers)}`);
+  assert.equal(result.stale, 0, "不该出现「节点已换走」的迟到开层");
+  assert.ok(hits >= 1, "应当真的请求过 perception 包");
+  console.log(`[${engineName}] PENDING_GAP_CLICK ok；间隙点击后仍在 d2_dreamweave，包回来只开 dreamweave-layer`);
+}));

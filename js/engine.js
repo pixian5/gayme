@@ -8,6 +8,12 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.162：玩法包没回来时，点对白会把玩法节点点过去。通用玩法分发不隐藏对话框
+            （隐藏本来是 createShell 干的），占位 handler 接管的那几秒对话框还停在上一节点的
+            文字上；玩家再点一下就走 advance() → gotoNode(node.next)，整个玩法被静默跳过
+            （实测 d2_dreamweave 点成 d3_tarot），包回来后又照旧 nodeId 开浮层，
+            dreamweave-layer 叠在 tarot-layer 上。现占位期先藏对话框并挂 pendingInteraction，
+            包回来时若节点已换走则放弃开层并记进 staleOpens；新增第 41 条契约与 lazy-csp 回归用例。
    v3.5.161：卡在玩法节点先分清「在加载」还是「真卡死」。3.5.160 线上全量回归里 sunan
             卡在 d3_rubbing：26 秒、浮层 0、对白 0、控制台 0 错误；同批 sunan_web 同一节点
             正常开浮层 85 次。玩法节点既不建浮层也不出对白，玩法包没回来时屏幕本来就是空的，
@@ -1055,10 +1061,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.161";
+  const GAME_VERSION = "3.5.162";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.162", note: "玩法包没回来时点对白会把玩法节点点过去：占位期藏对话框并挂 pendingInteraction，包回来时节点已换走则放弃开层（记 staleOpens）。新增第 41 条契约与 lazy-csp 回归用例；游戏玩法与剧情不变" },
     { ver: "3.5.161", note: "卡在玩法节点先分清在加载还是真卡死：lazy-loader 暴露 __GAME_LAZY__.pending()，试玩 pending 非空按等加载计（上限 50 秒），卡住时补「加载 / 界面」两条取证行。修的是观测与误判，游戏行为不变" },
     { ver: "3.5.160", note: "试玩回归失败要自己收尾并留证：runOne 在 finally 里关上下文（close-guard），选项点击被浮层截住时先取证——当前节点、elementFromPoint 命中元素、仍挂着的 .game-layer 列表——再抛出。修的是自动化健壮性，游戏行为不变" },
     { ver: "3.5.159", note: "标题包加载指标进试玩日志：[play] 行新增「标题加载 N 次（失败 F 超时 T）」，读 __BOOT_LOAD__。此前标题包是唯一不进日志的加载环节——它挂住时玩家连标题页都进不去，而整局试玩照跑，事后看不出重试过几次。只记录不判红，正常局面恒为 1/0/0；只改测试与日志" },

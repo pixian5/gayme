@@ -787,3 +787,20 @@ test("卡在玩法节点先分清在加载还是真卡死（v3.5.161 契约）",
   assert.match(play, /卡住时的加载：pending=/, "日志要报出卡住时的加载状态");
   assert.match(play, /卡住时的界面：node=/, "日志要报出卡住时的对话框与浮层状态");
 });
+
+test("玩法包没回来时点对白不能把玩法节点点过去（v3.5.162 契约）", () => {
+  // 通用玩法分发不隐藏对话框（隐藏本来是 createShell 干的）：玩法包没回来的那几秒，
+  // 对话框还停在上一节点的文字上，玩家习惯性再点一下就走 advance() → gotoNode(node.next)，
+  // 整个玩法被静默跳过（实测 d2_dreamweave 一下点成 d3_tarot，包回来后 dreamweave-layer 叠在 tarot-layer 上）。
+  const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(lazy, /function holdUiForPendingLoad\(\)/, "占位期要有「收住界面」");
+  assert.match(lazy, /dialog\?\.classList\.add\("hidden"\)/, "占位期要藏对话框");
+  assert.match(lazy, /state\.pendingInteraction = true/, "占位期要挂起推进");
+  assert.match(lazy, /const dialogWasHidden = holdUiForPendingLoad\(\);/, "占位 handler 一进来就要收住界面");
+  assert.match(lazy, /function nodeChangedSince\(nodeId\)/, "要有「节点已换走」判定");
+  assert.match(lazy, /if \(nodeChangedSince\(nodeId\)\) \{/, "迟到 / 超时前要看节点是否还在");
+  assert.match(lazy, /releaseUiAfterPendingLoad\(dialogWasHidden\);\n\s+\/\/ 此时真实 handler/, "交还真实 handler 前先把界面恢复原样");
+  assert.match(lazy, /staleOpens\.push\(/, "放弃迟到开层要单独记账");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /玩法包没回来时点对白不会把玩法节点点过去/, "要有加载间隙点击的回归用例");
+});

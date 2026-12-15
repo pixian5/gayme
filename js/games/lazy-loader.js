@@ -203,6 +203,37 @@
     }, extra || {}));
   }
 
+  /* v3.5.162：占位期间的界面「收住 / 放开」。
+     —— 通用玩法分发不隐藏对话框（隐藏本来是 createShell 干的），玩法包没回来的那几秒，
+        对话框还停在上一节点的文字上；玩家习惯性再点一下就走 advance() → gotoNode(node.next)，
+        整个玩法节点被静默跳过（实测 d2_dreamweave 一下点成 d3_tarot）。
+     —— 收住：藏对话框 + 挂 pendingInteraction（advance() 与空格/回车都因此停住）。
+        放开：只把对话框恢复成进入本节点前的样子（keepDialog 的玩法要看到它），并清 pendingInteraction，
+        交还给真实 handler；没能跳过时也靠它把界面还给玩家。 */
+  function holdUiForPendingLoad() {
+    const dialog = document.getElementById("dialog-box");
+    const wasHidden = !dialog || dialog.classList.contains("hidden");
+    dialog?.classList.add("hidden");
+    const state = window.__game?.state;
+    if (state) state.pendingInteraction = true;
+    return wasHidden;
+  }
+  function releaseUiAfterPendingLoad(wasHidden) {
+    if (!wasHidden) document.getElementById("dialog-box")?.classList.remove("hidden");
+    const state = window.__game?.state;
+    if (state) state.pendingInteraction = false;
+  }
+
+  /* v3.5.162：玩家已经不在这个节点上了（读档 / 重开 / 别处跳转），迟到的包不能再开浮层。
+     以前会照着旧 nodeId 调 GameKit.run，旧节点的浮层直接盖在新节点上
+     （实测 dreamweave-layer 与 tarot-layer 叠在一起）。 */
+  function nodeChangedSince(nodeId) {
+    if (!nodeId) return false;
+    const current = window.__game?.state?.currentNode;
+    return !!current && current !== nodeId;
+  }
+  const staleOpens = [];
+
   function installStub(type, moduleName) {
     if (window.GameKit.has(type)) return;
     window.GameKit.register(type, (config, nodeId) => {
@@ -214,6 +245,9 @@
         if (giveUpTimer) clearTimeout(giveUpTimer);
       };
 
+      // 占位接管的第一件事：把界面收住，别让这一秒的「空白期」被点过去
+      const dialogWasHidden = holdUiForPendingLoad();
+
       slowTimer = setTimeout(() => {
         if (settled) return;
         window.GameKit.host?.flashHint?.("玩法资源正在加载，网络慢时会多等一会儿");
@@ -223,7 +257,9 @@
         if (settled) return;
         settled = true;
         clearWatchdogs();
+        if (nodeChangedSince(nodeId)) { releaseUiAfterPendingLoad(dialogWasHidden); return; }
         const skipped = skipBrokenNode(nodeId);
+        if (!skipped) releaseUiAfterPendingLoad(dialogWasHidden);
         const reason = skipped ? "玩法资源加载超时，已跳过这一小段" : "玩法资源加载超时，请检查网络后重试";
         console.error(`[games] ${moduleName} 加载超时（${type}）: ${reason}`);
         recordFailure(moduleName, type, nodeId, reason, skipped, { timeout: true, waitedMs: WATCHDOG.giveUp });
@@ -235,15 +271,29 @@
         if (settled) return;
         settled = true;
         clearWatchdogs();
+        if (nodeChangedSince(nodeId)) {
+          releaseUiAfterPendingLoad(dialogWasHidden);
+          staleOpens.push({ module: moduleName, type, nodeId: nodeId || "", at: Date.now() });
+          console.warn(`[games] ${moduleName} 包回来了但节点已切换（${nodeId} → ${window.__game?.state?.currentNode}），不再开浮层`);
+          return;
+        }
         if (!window.GameKit.has(type)) throw new Error(`占位玩法未注册: ${type}`);
+        // 先把界面恢复原样，再交给真实 handler（createShell 自己决定要不要藏对话框）
+        releaseUiAfterPendingLoad(dialogWasHidden);
         // 此时真实 handler 已覆盖占位；再走一次 run 执行玩法。
         window.GameKit.run(type, config, nodeId);
       }).catch((err) => {
         if (settled) return;
         settled = true;
         clearWatchdogs();
+        if (nodeChangedSince(nodeId)) {
+          releaseUiAfterPendingLoad(dialogWasHidden);
+          staleOpens.push({ module: moduleName, type, nodeId: nodeId || "", at: Date.now(), failed: true });
+          return;
+        }
         const lastCsp = cspViolations[cspViolations.length - 1];
         const skipped = lastCsp ? false : skipBrokenNode(nodeId);
+        if (!skipped) releaseUiAfterPendingLoad(dialogWasHidden);
         const reason = lastCsp
           ? `玩法资源加载失败：CSP 拦截（${lastCsp.directive}）`
           : skipped
@@ -271,6 +321,8 @@
     retryDelays: RETRY_DELAYS.slice(),
     failures,
     retried,
+    // v3.5.162：包回来时节点已经换走、因此放弃开浮层的记录（不算失败，单独记账）
+    staleOpens,
     watchdog: Object.assign({}, WATCHDOG),
     moduleOf: (type) => typeToModule.get(type) || null,
   };
