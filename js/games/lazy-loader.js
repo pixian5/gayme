@@ -121,6 +121,54 @@
      —— 测试用 window.__GAME_LAZY_TIMEOUTS__ 覆盖成毫秒级，不用真等 45 秒。 */
   const WATCHDOG = Object.assign({ slow: 8000, giveUp: 45000 }, window.__GAME_LAZY_TIMEOUTS__ || {});
 
+  /* v3.5.167：加载间隙的可见提示条。
+     —— v3.5.162 为了不让玩家把玩法节点点过去，占位期把对话框藏了；可玩法包慢的时候
+        （弱网 / 连接半死）这段时间屏幕上是纯空白：没有对白、没有浮层，直到 8 秒慢提示才有一句话，
+        玩家不知道自己是在等、还是卡住了。现在占位超过 WAIT_TIP.delay 毫秒就挂一个小提示条
+        「玩法准备中…」：包回来 / 超时 / 失败收尾时由占位自己收起；返回标题、读档换节点、重开
+        这类「占位还挂着但玩家已经走了」的情况由看门狗定时器按 nodeChangedSince 收走。
+     —— 故意不给 class 属性、id 也不以 -layer 结尾：engine 的 hasActiveInteractionLayer() 与试玩的
+        浮层统计都按「#game 下 class 以 -layer 结尾的子节点」认互动层，提示条不能被当成浮层。
+     —— 测试用 window.__GAME_LAZY_TIMEOUTS__.waitTip 覆盖延迟（毫秒）。 */
+  const WAIT_TIP = {
+    id: "lazy-wait-tip",
+    text: "玩法准备中…",
+    delay: Number.isFinite(Number((window.__GAME_LAZY_TIMEOUTS__ || {}).waitTip))
+      ? Number(window.__GAME_LAZY_TIMEOUTS__.waitTip)
+      : 300,
+  };
+  // 同一时刻只留一个提示条：activeTip = { el, owner: { nodeId, entrySeq }, watch }
+  let activeTip = null;
+  function hideWaitTip(el) {
+    if (!activeTip) return;
+    if (el && activeTip.el !== el) return;   // 传了 el 就只收自己挂的那一条
+    clearInterval(activeTip.watch);
+    activeTip.el.remove();
+    activeTip = null;
+  }
+  function showWaitTip(owner) {
+    if (activeTip) {
+      // 上一条的主人已经换走（提示等看门狗来收的那几十毫秒里新占位又进来了）：直接顶掉
+      if (!nodeChangedSince(activeTip.owner.nodeId, activeTip.owner.entrySeq)) return null;
+      hideWaitTip();
+    }
+    const tip = document.createElement("div");
+    tip.id = WAIT_TIP.id;
+    tip.setAttribute("role", "status");
+    tip.setAttribute("aria-live", "polite");
+    tip.style.cssText = "position:absolute;left:50%;bottom:24%;transform:translateX(-50%);padding:10px 24px;background:rgba(20,18,32,0.9);border:1px solid rgba(255,200,220,0.4);border-radius:20px;color:#ffd8e4;font-size:15px;line-height:1.7;letter-spacing:2px;z-index:12;pointer-events:none;white-space:nowrap;";
+    tip.textContent = WAIT_TIP.text;
+    (document.getElementById("game") || document.body).appendChild(tip);
+    activeTip = { el: tip, owner, watch: 0 };
+    // 占位如果一直不 settle（模块挂住）而玩家已经返回标题 / 读档走了，靠这里把提示条收走
+    const watch = setInterval(() => {
+      if (!tip.isConnected || activeTip?.el !== tip) { clearInterval(watch); return; }
+      if (nodeChangedSince(owner.nodeId, owner.entrySeq)) hideWaitTip(tip);
+    }, 200);
+    activeTip.watch = watch;
+    return tip;
+  }
+
   /* v3.5.151：把失败与重试记下来，别只留在控制台。
      上一轮线上排查只能靠“试玩卡住”这个现象倒推，事后无法知道到底哪个 chunk 失败了几次；
      现在 __GAME_LAZY__.failures / retried 可以直接读，自动化与线上排查都靠它。 */
@@ -250,13 +298,23 @@
       let settled = false;         // 已运行 / 已超时跳过，二者只能发生一次
       let slowTimer = 0;
       let giveUpTimer = 0;
+      let tipTimer = 0;            // v3.5.167：延迟挂出「玩法准备中…」的定时器
+      let tipEl = null;            // 本占位自己挂出的提示条（收尾只收这一条）
       const clearWatchdogs = () => {
         if (slowTimer) clearTimeout(slowTimer);
         if (giveUpTimer) clearTimeout(giveUpTimer);
+        if (tipTimer) clearTimeout(tipTimer);
+        if (tipEl) { hideWaitTip(tipEl); tipEl = null; }
       };
 
       // 占位接管的第一件事：把界面收住，别让这一秒的「空白期」被点过去
       const dialogWasHidden = holdUiForPendingLoad();
+      // v3.5.167：空白期超过 WAIT_TIP.delay 还没回来就给个看得见的反馈，别让玩家对着空屏猜
+      tipTimer = setTimeout(() => {
+        if (settled) return;
+        if (nodeChangedSince(nodeId, entrySeq)) return;
+        tipEl = showWaitTip({ nodeId, entrySeq });
+      }, WAIT_TIP.delay);
 
       slowTimer = setTimeout(() => {
         if (settled) return;
@@ -337,6 +395,8 @@
     // v3.5.162：包回来时节点已经换走、因此放弃开浮层的记录（不算失败，单独记账）
     staleOpens,
     watchdog: Object.assign({}, WATCHDOG),
+    // v3.5.167：空白期提示条的配置（延迟 / 文案 / DOM id），供自动化与排查读取
+    waitTip: { id: WAIT_TIP.id, text: WAIT_TIP.text, delay: WAIT_TIP.delay },
     moduleOf: (type) => typeToModule.get(type) || null,
   };
 })();

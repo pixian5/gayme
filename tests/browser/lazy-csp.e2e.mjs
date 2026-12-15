@@ -827,3 +827,118 @@ test(`玩法包挂住时返回标题或读档换节点，迟到的加载提示�
   assert.equal(result.after.inGame, true, "读档后应在游戏内");
   console.log(`[${engineName}] PENDING_SLOW_HINT_STALE ok；返回标题 / 读档换节点后都不再弹迟到提示`);
 }));
+
+// v3.5.167：v3.5.162 把占位期的对话框藏了之后，玩法包慢时屏幕是一片空白（没有对白也没有浮层），
+// 直到 8 秒慢提示才有一句话。现在占位超过 300ms 就挂一条「玩法准备中…」，包回来即收。
+test(`玩法包慢回来时，加载间隙要有「玩法准备中…」提示条，包回来就收起（${engineName}）`, () => withApp(async ({ site, page }) => {
+  await page.route("**/js/games/perception.js*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    await route.continue();
+  });
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await window.__game.ensureStory();
+    window.__game.newGame();
+    await wait(300);
+    await window.__game.gotoNode("d2_evening");
+    for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await wait(100);
+    await wait(100);
+    const tip = () => document.getElementById("lazy-wait-tip");
+    const snap = () => ({
+      node: window.__game.state.currentNode,
+      tipText: tip()?.textContent || null,
+      tipPointerEvents: tip() ? getComputedStyle(tip()).pointerEvents : null,
+      role: tip()?.getAttribute("role") || null,
+      // 试玩与引擎认互动层的口径：class 或 id 以 -layer 结尾 / .mg-overlay
+      layerHits: [...document.querySelectorAll("#game [id$='-layer'], #game [class$='-layer'], #game .mg-overlay")]
+        .map((e) => e.id || e.className)
+        .filter((n) => !["bg-layer", "char-layer", "clue-layer"].includes(n)).length,   // 常驻背景/立绘/线索层不算互动层
+      dialogHidden: document.getElementById("dialog-box").classList.contains("hidden"),
+    });
+    const before = snap();
+    document.getElementById("dialog-box").click();   // → d2_dreamweave（perception 还要 1.2 秒才回来）
+    await wait(150);
+    const early = snap();                            // 还没到 300ms：不该闪出提示条
+    await wait(400);
+    const waiting = snap();                          // 过 300ms：提示条应当挂着
+    let layer = null;
+    for (let i = 0; i < 40; i += 1) {
+      await wait(100);
+      layer = document.querySelector(".game-layer")?.id || null;
+      if (layer) break;
+    }
+    await wait(100);
+    const loaded = snap();
+    return { before, early, waiting, loaded, layer, waitTip: window.__GAME_LAZY__.waitTip };
+  });
+
+  assert.equal(result.waitTip.delay, 300, `默认提示延迟应为 300ms，实际 ${JSON.stringify(result.waitTip)}`);
+  assert.equal(result.waitTip.text, "玩法准备中…", "提示文案应为「玩法准备中…」");
+  assert.equal(result.before.tipText, null, "普通对白节点上不该有玩法加载提示条");
+  assert.equal(result.early.tipText, null, "加载才 150ms 不该闪出提示条（避免快网用户看到一闪而过）");
+  assert.equal(result.waiting.node, "d2_dreamweave", `过 300ms 时应仍在玩法节点上等包，实际 ${result.waiting.node}`);
+  assert.equal(result.waiting.tipText, "玩法准备中…", `空白期应显示「玩法准备中…」，实际 ${JSON.stringify(result.waiting.tipText)}`);
+  assert.equal(result.waiting.tipPointerEvents, "none", "提示条不能挡住点击");
+  assert.equal(result.waiting.role, "status", "提示条应带 role=status，读屏能播报");
+  assert.equal(result.waiting.dialogHidden, true, "提示条出现时对话框仍应藏着");
+  assert.equal(result.waiting.layerHits, 0, "提示条不能被当成互动层（id/class 不能以 -layer 结尾）");
+  assert.equal(result.layer, "dreamweave-layer", `包回来后应正常开出玩法浮层，实际 ${result.layer}`);
+  assert.equal(result.loaded.tipText, null, "包回来、浮层开出后提示条必须收起");
+  console.log(`[${engineName}] PENDING_WAIT_TIP ok；150ms 无提示 → 300ms 起显示「玩法准备中…」→ 包回来收起并开 dreamweave-layer`);
+}));
+
+// v3.5.167：占位一直不 settle（模块挂住）时，玩家返回标题 / 读档换节点后提示条也不能留在屏幕上。
+test(`玩法包挂住时返回标题或读档换节点，提示条要跟着收走（${engineName}）`, () => withApp(async ({ site, page }) => {
+  await page.route("**/js/games/perception.js*", () => {});
+  await page.addInitScript(() => { window.__GAME_LAZY_TIMEOUTS__ = { slow: 4000, giveUp: 8000, waitTip: 200 }; });
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const finishTyping = async () => { for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await wait(100); await wait(100); };
+    const tipText = () => document.getElementById("lazy-wait-tip")?.textContent || null;
+    await window.__game.ensureStory();
+    window.__game.newGame();
+    await wait(300);
+    await window.__game.gotoNode("d2_evening");
+    await finishTyping();
+    const dialog = document.getElementById("dialog-box");
+
+    // ① 进玩法节点 → 等提示条挂出来 → 返回标题 → 提示条必须消失，再等也不再冒出来
+    dialog.click();
+    await wait(450);
+    const onGap = tipText();
+    window.__game.backToTitle();
+    await wait(450);
+    const onTitle = tipText();
+    await wait(400);
+    const onTitleLater = tipText();
+
+    // ② 在 d2_evening 存档 → 进玩法节点 → 提示条挂出 → 读档回 d2_evening：提示条同样要收起
+    window.__game.newGame();
+    await wait(300);
+    await window.__game.gotoNode("d2_evening");
+    await finishTyping();
+    window.__game.saveToSlot(0);
+    dialog.click();
+    await wait(450);
+    const onGap2 = tipText();
+    window.__game.loadFromSlot(0);
+    await wait(450);
+    const afterLoad = tipText();
+    return { onGap, onTitle, onTitleLater, onGap2, afterLoad, node: window.__game.state.currentNode, inGame: window.__game.state.inGame };
+  });
+
+  assert.equal(result.onGap, "玩法准备中…", `加载间隙应能看到提示条，实际 ${JSON.stringify(result.onGap)}`);
+  assert.equal(result.onTitle, null, `返回标题后提示条必须收走，实际 ${JSON.stringify(result.onTitle)}`);
+  assert.equal(result.onTitleLater, null, "返回标题后再等一会儿也不能再冒出提示条");
+  assert.equal(result.onGap2, "玩法准备中…", `第二次进间隙仍应显示提示条，实际 ${JSON.stringify(result.onGap2)}`);
+  assert.equal(result.afterLoad, null, `读档换到普通节点后提示条必须收走，实际 ${JSON.stringify(result.afterLoad)}`);
+  assert.equal(result.node, "d2_evening");
+  assert.equal(result.inGame, true);
+  console.log(`[${engineName}] PENDING_WAIT_TIP_STALE ok；挂住的提示条在返回标题 / 读档换节点后都会收走`);
+}));

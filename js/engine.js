@@ -8,6 +8,12 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.167：玩法包慢时，加载间隙别只给一片空屏。v3.5.162 占位期把对话框藏了之后，包没回来
+            那几秒屏幕上没有对白也没有浮层（弱网 / 连接半死时能持续数秒），直到 8 秒慢提示才有
+            一句话，玩家分不清在等还是卡住。现 lazy-loader 占位超过 300ms 就挂一条「玩法准备中…」
+            提示条（role=status、不挡点击、不算互动层）：包回来 / 超时 / 失败收尾即收，
+            返回标题 / 读档换节点 / 重开则由看门狗按 nodeChangedSince 收走。新增第 46 条契约
+            与 lazy-csp 回归用例；玩法与剧情不变。
    v3.5.166：8 秒看护提示只该给「还在等这个节点」的人看。旧 slowTimer 只看 settled：
             玩家进了玩法节点后等得不耐烦，返回标题（currentNode=null）或读档换到别的节点，
             8 秒一到标题页 / 新节点上照样弹出「玩法资源正在加载，网络慢时会多等一会儿」
@@ -1083,10 +1089,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.166";
+  const GAME_VERSION = "3.5.167";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.167", note: "玩法包慢时加载间隙不再只剩空屏：占位超过 300ms 挂出「玩法准备中…」提示条（role=status、不挡点击、不算互动层），包回来 / 超时 / 失败收尾即收，返回标题 / 读档换节点由看门狗按 nodeChangedSince 收走；新增第 46 条契约与 lazy-csp 回归用例；玩法与剧情不变" },
     { ver: "3.5.166", note: "8 秒看护提示只该给还在等这个节点的人看：slowTimer 也走 nodeChangedSince（currentNode + nodeEnterSeq），返回标题 / 读档换节点后不再弹出迟到的「玩法资源正在加载」；新增第 45 条契约与回归用例；玩法与剧情不变" },
     { ver: "3.5.165", note: "玩法包没回来时读档到同一节点会叠出两个浮层：只比 currentNode 拦住读档回同一节点；现引擎每进一次节点把 state.nodeEnterSeq +1，占位记下序号，序号变了也算已换走（记 staleOpens）。新增第 44 条契约与回归用例；玩法与剧情不变" },
     { ver: "3.5.164", note: "试玩回归一条画像失败不再吞掉后续批次：每批 allSettled 收集失败（batchFailures）其余照跑，browser.close() 进 finally 防进程吊死，goto 只等 domcontentloaded（60s）、引擎就绪等待放宽到 30s。新增第 43 条契约；只改测试脚本，游戏行为不变" },

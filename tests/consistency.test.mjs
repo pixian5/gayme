@@ -856,3 +856,18 @@ test("迟到的加载提示不能弹在标题页或别的节点上（v3.5.166 �
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /玩法包挂住时返回标题或读档换节点，迟到的加载提示不能弹在别的界面上/, "要有迟到的提示的回归用例");
 });
+
+test("加载间隙要有看得见的「玩法准备中…」提示条，且不能算互动层（v3.5.167 契约）", () => {
+  // v3.5.162 占位期藏了对话框后，玩法包慢时屏幕是纯空白，直到 8 秒慢提示才有一句话。
+  const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(lazy, /const WAIT_TIP = \{[\s\S]*?id: "lazy-wait-tip",[\s\S]*?text: "玩法准备中…",[\s\S]*?\};/, "要有独立的提示条配置（id 不以 -layer 结尾、文案「玩法准备中…」）");
+  assert.match(lazy, /tipTimer = setTimeout\(\(\) => \{[\s\S]*?tipEl = showWaitTip\(\{ nodeId, entrySeq \}\);\s*\}, WAIT_TIP\.delay\);/, "占位要延迟挂出提示条");
+  assert.match(lazy, /if \(tipEl\) \{ hideWaitTip\(tipEl\); tipEl = null; \}/, "收尾（包回来 / 超时 / 失败）要收起提示条");
+  assert.match(lazy, /if \(nodeChangedSince\(owner\.nodeId, owner\.entrySeq\)\) hideWaitTip\(tip\);/s, "占位没 settle 但节点已换走时，看门狗要把提示条收走");
+  // 提示条不能带 class 属性：engine 的 hasActiveInteractionLayer 与试玩的浮层统计都按 class/id 以 -layer 结尾认互动层
+  assert.doesNotMatch(lazy.match(/const tip = document\.createElement\("div"\);[\s\S]*?tip\.textContent/)[0], /className\s*=/, "提示条不能设 class（避免被当成 -layer 互动层）");
+  assert.match(lazy, /waitTip: \{ id: WAIT_TIP\.id, text: WAIT_TIP\.text, delay: WAIT_TIP\.delay \}/, "__GAME_LAZY__ 要暴露 waitTip 供测试与排查读取");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /玩法包慢回来时，加载间隙要有「玩法准备中…」提示条，包回来就收起/, "要有提示条出现与收起的回归用例");
+  assert.match(e2e, /玩法包挂住时返回标题或读档换节点，提示条要跟着收走/, "要有提示条在换节点后收走的回归用例");
+});
