@@ -607,8 +607,10 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
       if (m.text().includes("Navigated away from page")) return;   // Firefox 刷新良性噪音
       errors.push("console: " + m.text());
     });
-    await page.goto(BASE_URL);
-    await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 15000 });
+    // v3.5.164：线上偶发「load」迟迟不落地（30s 超时）——改为不等全部子资源，只等 DOM 就绪；
+    // 引擎就绪交给下一句 waitForFunction（15s→30s）。页面变慢时不再一上来就把整条画像判死。
+    await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 30000 });
     const r = await runPersona(page, persona);
     // v3.5.151：整局结束时读一次玩法 chunk 的失败/重试计数。
     // 线上偶发 503 以前只能靠“卡住”倒推，现在每个画像都能直接报出来（有失败不判红，只记录）。
@@ -664,33 +666,56 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
   };
 
   let results = [];
-  if (process.env.SEQ) {
-    for (const p of ONLY) results.push(await runOne(p));
-  } else {
-    /* v3.5.130：fast 单独一批。五条并行在空闲机器上够用，但机器有负载时
-       80ms 快通定时器仍会被抢——实测 5 条同跑时 fast 兜底 85 次、fastAuto 0、断言红。
-       其余按「轻/重/收尾」分三批，批次内并行、批次间串行，总墙钟约 9 分钟。 */
-    const BATCHES = [
-      ["fast"],
-      ["lazy", "loop", "xiazhi", "reverse"],
-      ["shiyu_bad"],
-      ["careful", "explore"],
-      ["sunan", "sunan_web", "xiazhi_rev"],
-    ];
-    const plan = ONLY.length <= 2
-      ? [ONLY]
-      : BATCHES.map((b) => b.filter((p) => ONLY.includes(p))).filter((b) => b.length);
-    const planned = new Set(plan.flat());
-    const leftovers = ONLY.filter((p) => !planned.has(p));
-    if (leftovers.length) {
-      if (plan.length) plan[plan.length - 1].push(...leftovers);
-      else plan.push(leftovers);
+  /* v3.5.164：一条画像失败不能把后面的批次一起吞掉，也不能把 browser 留在那儿。
+     —— 3.5.163 线上全量：careful 在 page.goto 上偶发超时 → Promise.all 立刻 reject →
+        测试抛错跳过 browser.close() → node 进程吊到外层 20 分钟 timeout 才被杀，
+        后面的 sunan / sunan_web / xiazhi_rev 根本没跑。
+     —— 现在每批 allSettled：失败的记进 batchFailures，其余批次照跑；browser.close() 进 finally。 */
+  const batchFailures = [];
+  const collectSettled = (settled, personas) => {
+    settled.forEach((item, i) => {
+      if (item.status === "fulfilled") results.push(item.value);
+      else batchFailures.push({ persona: personas[i], error: item.reason });
+    });
+  };
+  try {
+    if (process.env.SEQ) {
+      for (const p of ONLY) {
+        const [item] = await Promise.allSettled([runOne(p)]);
+        collectSettled([item], [p]);
+      }
+    } else {
+      /* v3.5.130：fast 单独一批。五条并行在空闲机器上够用，但机器有负载时
+         80ms 快通定时器仍会被抢——实测 5 条同跑时 fast 兜底 85 次、fastAuto 0、断言红。
+         其余按「轻/重/收尾」分三批，批次内并行、批次间串行，总墙钟约 9 分钟。 */
+      const BATCHES = [
+        ["fast"],
+        ["lazy", "loop", "xiazhi", "reverse"],
+        ["shiyu_bad"],
+        ["careful", "explore"],
+        ["sunan", "sunan_web", "xiazhi_rev"],
+      ];
+      const plan = ONLY.length <= 2
+        ? [ONLY]
+        : BATCHES.map((b) => b.filter((p) => ONLY.includes(p))).filter((b) => b.length);
+      const planned = new Set(plan.flat());
+      const leftovers = ONLY.filter((p) => !planned.has(p));
+      if (leftovers.length) {
+        if (plan.length) plan[plan.length - 1].push(...leftovers);
+        else plan.push(leftovers);
+      }
+      for (const batch of plan) {
+        collectSettled(await Promise.allSettled(batch.map(runOne)), batch);
+      }
     }
-    for (const batch of plan) {
-      results.push(...await Promise.all(batch.map(runOne)));
-    }
+  } finally {
+    // 无论成功、失败还是被中断，浏览器都必须关：否则那条 IPC 连接会让 node 进程一直挂着
+    await browser.close();
   }
-  await browser.close();
+
+  for (const f of batchFailures) {
+    console.error(`[play] ${f.persona} 画像没跑完：${String(f.error?.message || f.error).split("\n")[0]}`);
+  }
 
   // v3.4.48：控制台错误非空时打印全文（此前只印数量，排障需要原文）
   if (allErrors.length) console.log("CONSOLE_ERRORS", JSON.stringify(allErrors, null, 1));
@@ -702,6 +727,8 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
     assert.deepEqual(r.errors, [], `${r.persona} 画像控制台报错：${r.errors.join(" | ")}`);
     assert.deepEqual(r.endingLayers, [], `${r.persona} 画像结局时仍残留浮层：${(r.endingLayers || []).join(" / ")}`);
   }
+  assert.equal(batchFailures.length, 0,
+    `有 ${batchFailures.length} 条画像没跑完：${batchFailures.map((f) => `${f.persona}（${String(f.error?.message || f.error).split("\n")[0]}）`).join("；")}`);
   assert.deepEqual(allErrors, [], `控制台错误 ${allErrors.length} 条：\n  ${allErrors.slice(0, 10).join("\n  ")}`);
 
   /* 画像特有断言：防止「测试跑了但覆盖是假的」——

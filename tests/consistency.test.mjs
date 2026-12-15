@@ -819,3 +819,16 @@ test("返回标题时的迟到包不能在标题页开浮层（v3.5.163 契约�
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /玩法包没回来时返回标题，包回来不能在标题页开浮层/, "要有返回标题的回归用例");
 });
+
+test("试玩回归一条失败不能吞掉后续批次也不能吊住进程（v3.5.164 契约）", () => {
+  // 3.5.163 线上全量：careful 在 page.goto 等 load 上偶发 30 秒超时 → Promise.all 立刻 reject →
+  // 抛错跳过 browser.close() → node 进程吊到外层 timeout 才被杀，后续三条画像没跑。
+  const src = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(src, /Promise\.allSettled\(batch\.map\(runOne\)\)/, "每批要用 allSettled 收集成败");
+  assert.doesNotMatch(src, /Promise\.all\(batch\.map\(runOne\)\)/, "不能用 Promise.all：一条失败会吞掉后面所有批次");
+  assert.match(src, /const batchFailures = \[\];/, "失败要收集进 batchFailures");
+  assert.match(src, /\} finally \{\n\s+\/\/[^\n]*\n\s+await browser\.close\(\);/, "browser.close() 必须在 finally 里");
+  assert.match(src, /assert\.equal\(batchFailures\.length, 0/, "结尾要统一断言 batchFailures 为空");
+  assert.match(src, /page\.goto\(BASE_URL, \{ waitUntil: "domcontentloaded", timeout: 60000 \}\)/, "goto 不能等 load：改等 domcontentloaded");
+  assert.match(src, /window\.__game, null, \{ timeout: 30000 \}\)/, "引擎就绪等待放宽到 30 秒");
+});
