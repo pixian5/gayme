@@ -8,6 +8,11 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.165：玩法包没回来时读档到同一节点，会叠出两个浮层。只比 state.currentNode 不够——
+            读档 restoring 回同一节点时 currentNode 当然还是它，上一次占位以为「没换走」
+            照样开层，新一次进入也开一次（实测两个 dreamweave-layer）。现引擎每真进一次节点
+            把 state.nodeEnterSeq +1，占位进入时记下序号，序号变了也算已换走（记 staleOpens）。
+            新增第 44 条契约与回归用例；玩法与剧情不变。
    v3.5.164：试玩回归里一条画像失败不能把后面整批吞掉，也不能把 browser 留在那儿。
             3.5.163 线上全量：careful 在 page.goto 等「load」上偶发 30 秒超时 → Promise.all 立刻
             reject → 测试抛错跳过 browser.close() → node 进程吊到外层 timeout 才被杀，后面的
@@ -1072,10 +1077,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.164";
+  const GAME_VERSION = "3.5.165";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.165", note: "玩法包没回来时读档到同一节点会叠出两个浮层：只比 currentNode 拦住读档回同一节点；现引擎每进一次节点把 state.nodeEnterSeq +1，占位记下序号，序号变了也算已换走（记 staleOpens）。新增第 44 条契约与回归用例；玩法与剧情不变" },
     { ver: "3.5.164", note: "试玩回归一条画像失败不再吞掉后续批次：每批 allSettled 收集失败（batchFailures）其余照跑，browser.close() 进 finally 防进程吊死，goto 只等 domcontentloaded（60s）、引擎就绪等待放宽到 30s。新增第 43 条契约；只改测试脚本，游戏行为不变" },
     { ver: "3.5.163", note: "补 3.5.162 的漏：加载间隙返回标题时 currentNode 为 null 被当成「没换走」，包回来会在标题页开浮层。现严格比对 currentNode，换走后不再动对话框，只记 staleOpens；游戏玩法与剧情不变" },
     { ver: "3.5.162", note: "玩法包没回来时点对白会把玩法节点点过去：占位期藏对话框并挂 pendingInteraction，包回来时节点已换走则放弃开层（记 staleOpens）。新增第 41 条契约与 lazy-csp 回归用例；游戏玩法与剧情不变" },
@@ -1347,6 +1353,10 @@
     loopCount: Saves.getFlag("loopCount", 0), // 剧情内循环次数（每次非真结局+1）
     perspectiveActive: false, // 视角切换：当前是否在对方视角
     sessionId: 0,
+    // v3.5.165：每次真正进入节点（含读档 restoring 同一节点）都 +1。
+    // 玩法占位加载期间若又进了一次同一节点（读档回同一节点 / 空白界面重放），
+    // 上一次的占位据此知道自己已过期，不再开第二个浮层。
+    nodeEnterSeq: 0,
   };
 
   // v3.4.98：newGame 首帧延后执行；外部若立刻 gotoNode（调试/e2e），
@@ -1812,6 +1822,9 @@
     clearTimeout(state.autoTimer);
     state.currentNode = nodeId;
     state.pendingInteraction = false;
+    // v3.5.165：只要真正进了一次节点（含 restoring 读档回同一节点）就换一个新序号，
+    // 让此前还在等玩法包的那次占位作废（否则同一节点会开出两个 dreamweave-layer）。
+    state.nodeEnterSeq = (state.nodeEnterSeq || 0) + 1;
 
     if (!restoring) {
       // 只有首次进入节点才应用状态变更；读档只负责恢复画面。

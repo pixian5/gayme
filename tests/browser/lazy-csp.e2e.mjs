@@ -712,3 +712,61 @@ test(`玩法包没回来时返回标题，包回来不能在标题页开浮层�
   assert.ok(hits >= 1, "应当真的请求过 perception 包");
   console.log(`[${engineName}] PENDING_TITLE_STALE ok；返回标题后包回来：0 浮层 / staleOpens=1`);
 }));
+
+// v3.5.165：3.5.162/163 的「节点已换走」只比 state.currentNode——
+// 读档 restoring 回同一节点时 currentNode 当然还是它，上一次占位以为「没换走」照常开层，
+// 新一次进入也开一次：实测 d2_dreamweave 上叠出两个 dreamweave-layer。
+// 引擎现在每真进一次节点把 state.nodeEnterSeq +1，占位记下进入时的序号，对不上就算已换走。
+test(`玩法包没回来时读档到同一节点不能叠出两个浮层（${engineName}）`, () => withApp(async ({ site, page }) => {
+  let hits = 0;
+  await page.route("**/js/games/perception.js*", async (route) => {
+    hits += 1;
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    await route.continue();
+  });
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await window.__game.ensureStory();
+    window.__game.newGame();
+    await wait(300);
+    await window.__game.gotoNode("d2_evening");
+    for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await wait(100);
+    await wait(100);
+    const dialog = document.getElementById("dialog-box");
+    const snap = () => ({
+      node: window.__game.state.currentNode,
+      dialogHidden: dialog.classList.contains("hidden"),
+      pendingInteraction: window.__game.state.pendingInteraction,
+      pending: window.__GAME_LAZY__.pending(),
+      layers: [...document.querySelectorAll(".game-layer")].map((e) => e.id),
+      stale: (window.__GAME_LAZY__.staleOpens || []).length,
+      seq: window.__game.state.nodeEnterSeq,
+    });
+    dialog.click();                                // → d2_dreamweave（perception 还在路上）
+    await wait(150);
+    const inGap = snap();
+    window.__game.saveToSlot(0);                   // 在玩法节点上存一个档
+    window.__game.loadFromSlot(0);                 // 马上读回来——读档到「同一节点」
+    await wait(200);
+    const afterLoad = snap();
+    await wait(1500);                              // 包回来
+    const afterPkg = snap();
+    return { inGap, afterLoad, afterPkg };
+  });
+
+  assert.equal(result.inGap.node, "d2_dreamweave", `应当已进入玩法节点，实际 ${result.inGap.node}`);
+  assert.deepEqual(result.inGap.pending, ["perception"], "此刻 perception 应当还在加载中");
+  assert.deepEqual(result.inGap.layers, [], "间隙里不该有浮层");
+  assert.equal(result.afterLoad.node, "d2_dreamweave", "读档后应仍在同一节点");
+  assert.deepEqual(result.afterPkg.layers, ["dreamweave-layer"],
+    `同一节点只该有一个浮层，实际 ${JSON.stringify(result.afterPkg.layers)}`);
+  assert.ok(result.afterLoad.seq > result.inGap.seq, "读档回同一节点也要换新序号，占位才知道自己过期了");
+  assert.equal(result.afterPkg.stale, 1, `被读档顶替的那次占位要记进 staleOpens，实际 ${result.afterPkg.stale}`);
+  assert.equal(result.afterPkg.node, "d2_dreamweave", "包回来后应仍在这个玩法节点上");
+  assert.equal(result.afterPkg.pendingInteraction, false, "界面应已交还真实玩法（推进锁要放开）");
+  assert.ok(hits >= 1, "应当真的请求过 perception 包");
+  console.log(`[${engineName}] PENDING_RELOAD_SAME_NODE ok；读档回同一节点只开 1 个 dreamweave-layer，staleOpens=1`);
+}));

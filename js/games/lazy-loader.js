@@ -228,18 +228,25 @@
      以前会照着旧 nodeId 调 GameKit.run，旧节点的浮层直接盖在新节点上
      （实测 dreamweave-layer 与 tarot-layer 叠在一起）。
      v3.5.163：返回标题时 currentNode 是 null——旧写法 `!!current && …` 把 null 当成「没变」，
-     于是包回来后在标题页上开了个 dreamweave-layer。现在只要状态在，就严格比对 currentNode。 */
-  function nodeChangedSince(nodeId) {
+     于是包回来后在标题页上开了个 dreamweave-layer。现在只要状态在，就严格比对 currentNode。
+     v3.5.165：读档回「同一节点」（restoring）时 currentNode 还是这个节点 ID，只比它拦不住——
+     上一次占位以为「没换走」照常开层，新一次进入也开一次，实测叠出两个 dreamweave-layer。
+     引擎现在每真进一次节点就把 state.nodeEnterSeq +1；占位进来时记下当时的序号，
+     序号对不上同样算「已换走」。 */
+  function nodeChangedSince(nodeId, entrySeq) {
     if (!nodeId) return false;
     const state = window.__game?.state;
     if (!state) return false;              // 拿不到引擎状态（非页面环境）就按原行为继续
-    return state.currentNode !== nodeId;
+    if (state.currentNode !== nodeId) return true;   // 换了节点 / 返回标题（null）
+    return entrySeq !== undefined && entrySeq !== null && state.nodeEnterSeq !== entrySeq;
   }
   const staleOpens = [];
 
   function installStub(type, moduleName) {
     if (window.GameKit.has(type)) return;
     window.GameKit.register(type, (config, nodeId) => {
+      // v3.5.165：记下进入这一刻的节点序号——读档 restoring 回同一节点会换成新序号
+      const entrySeq = window.__game?.state?.nodeEnterSeq;
       let settled = false;         // 已运行 / 已超时跳过，二者只能发生一次
       let slowTimer = 0;
       let giveUpTimer = 0;
@@ -261,7 +268,7 @@
         settled = true;
         clearWatchdogs();
         // 节点已换走（返回标题 / 读档 / 重开）：界面已由新节点或标题页自己接管，这里什么都不动，也别按旧节点再跳
-        if (nodeChangedSince(nodeId)) return;
+        if (nodeChangedSince(nodeId, entrySeq)) return;
         const skipped = skipBrokenNode(nodeId);
         if (!skipped) releaseUiAfterPendingLoad(dialogWasHidden);
         const reason = skipped ? "玩法资源加载超时，已跳过这一小段" : "玩法资源加载超时，请检查网络后重试";
@@ -275,7 +282,7 @@
         if (settled) return;
         settled = true;
         clearWatchdogs();
-        if (nodeChangedSince(nodeId)) {
+        if (nodeChangedSince(nodeId, entrySeq)) {
           // 不动界面：新节点（或标题页）已经自己设好了对话框显隐，乱放开会把它弄脏
           staleOpens.push({ module: moduleName, type, nodeId: nodeId || "", at: Date.now() });
           console.warn(`[games] ${moduleName} 包回来了但节点已切换（${nodeId} → ${window.__game?.state?.currentNode}），不再开浮层`);
@@ -290,7 +297,7 @@
         if (settled) return;
         settled = true;
         clearWatchdogs();
-        if (nodeChangedSince(nodeId)) {
+        if (nodeChangedSince(nodeId, entrySeq)) {
           staleOpens.push({ module: moduleName, type, nodeId: nodeId || "", at: Date.now(), failed: true });
           return;
         }

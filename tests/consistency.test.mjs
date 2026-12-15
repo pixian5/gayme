@@ -797,8 +797,8 @@ test("玩法包没回来时点对白不能把玩法节点点过去（v3.5.162 �
   assert.match(lazy, /dialog\?\.classList\.add\("hidden"\)/, "占位期要藏对话框");
   assert.match(lazy, /state\.pendingInteraction = true/, "占位期要挂起推进");
   assert.match(lazy, /const dialogWasHidden = holdUiForPendingLoad\(\);/, "占位 handler 一进来就要收住界面");
-  assert.match(lazy, /function nodeChangedSince\(nodeId\)/, "要有「节点已换走」判定");
-  assert.match(lazy, /if \(nodeChangedSince\(nodeId\)\) \{/, "迟到 / 超时前要看节点是否还在");
+  assert.match(lazy, /function nodeChangedSince\(nodeId, entrySeq\)/, "要有「节点已换走」判定");
+  assert.match(lazy, /if \(nodeChangedSince\(nodeId, entrySeq\)\) \{/, "迟到 / 超时前要看节点是否还在");
   assert.match(lazy, /releaseUiAfterPendingLoad\(dialogWasHidden\);\n\s+\/\/ 此时真实 handler/, "交还真实 handler 前先把界面恢复原样");
   assert.match(lazy, /staleOpens\.push\(/, "放弃迟到开层要单独记账");
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
@@ -810,12 +810,12 @@ test("返回标题时的迟到包不能在标题页开浮层（v3.5.163 契约�
   // backToTitle 把 currentNode 置 null，null 被当成「没变」→ 包回来后照着旧 nodeId
   // 在标题页上开出了 dreamweave-layer（实测）。现在只要引擎状态在就严格比对 currentNode。
   const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
-  assert.match(lazy, /return state\.currentNode !== nodeId;/, "「已换走」要严格比对 currentNode（null 也算换走）");
+  assert.match(lazy, /if \(state\.currentNode !== nodeId\) return true;/, "「已换走」要严格比对 currentNode（null 也算换走）");
   assert.doesNotMatch(lazy, /!!current && current !== nodeId/, "不能再把 null 当成「没变」");
   // 节点已换走时不能再动对话框：新节点 / 标题页已经自己设好显隐
-  const staleThen = lazy.match(/if \(nodeChangedSince\(nodeId\)\) \{\n\s+\/\/ 不动界面[^\n]*\n\s+staleOpens\.push[\s\S]*?return;\n\s+\}/);
+  const staleThen = lazy.match(/if \(nodeChangedSince\(nodeId, entrySeq\)\) \{\n\s+\/\/ 不动界面[^\n]*\n\s+staleOpens\.push[\s\S]*?return;\n\s+\}/);
   assert.ok(staleThen, "stale 分支要先记 staleOpens 再 return");
-  assert.ok(!/nodeChangedSince\(nodeId\)\) \{\s*releaseUiAfterPendingLoad/.test(lazy), "stale 分支不能放开对话框");
+  assert.ok(!/nodeChangedSince\(nodeId, entrySeq\)\) \{\s*releaseUiAfterPendingLoad/.test(lazy), "stale 分支不能放开对话框");
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /玩法包没回来时返回标题，包回来不能在标题页开浮层/, "要有返回标题的回归用例");
 });
@@ -831,4 +831,17 @@ test("试玩回归一条失败不能吞掉后续批次也不能吊住进程（v3
   assert.match(src, /assert\.equal\(batchFailures\.length, 0/, "结尾要统一断言 batchFailures 为空");
   assert.match(src, /page\.goto\(BASE_URL, \{ waitUntil: "domcontentloaded", timeout: 60000 \}\)/, "goto 不能等 load：改等 domcontentloaded");
   assert.match(src, /window\.__game, null, \{ timeout: 30000 \}\)/, "引擎就绪等待放宽到 30 秒");
+});
+
+test("玩法包没回来时读档到同一节点不能叠出两个浮层（v3.5.165 契约）", () => {
+  // 只比 state.currentNode 拦不住「读档 restoring 回同一节点」：currentNode 当然还是它，
+  // 上一次占位以为「没换走」照常开层，新一次进入也开一次 → 实测两个 dreamweave-layer。
+  const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  assert.match(engine, /state\.nodeEnterSeq = \(state\.nodeEnterSeq \|\| 0\) \+ 1;/, "每次真进节点都要把 nodeEnterSeq +1");
+  assert.match(engine, /state\.currentNode = nodeId;\n\s+state\.pendingInteraction = false;\n(?:\s*\/\/[^\n]*\n){1,3}\s+state\.nodeEnterSeq = /, "nodeEnterSeq 要在 gotoNode 真进节点处递增（含 restoring）");
+  const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(lazy, /const entrySeq = window\.__game\?\.state\?\.nodeEnterSeq;/, "占位进入时要记下节点序号");
+  assert.match(lazy, /return entrySeq !== undefined && entrySeq !== null && state\.nodeEnterSeq !== entrySeq;/, "序号对不上也算「已换走」");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /玩法包没回来时读档到同一节点不能叠出两个浮层/, "要有读档回同一节点的回归用例");
 });
