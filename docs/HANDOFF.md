@@ -3,12 +3,12 @@
 > 更新时间：2026-12-15 00:50 CST
 > 仓库：`/home/user/gayme-v3470`（本机）；Trae 沙箱为 `/workspace`（浅克隆 depth=1）
 > 分支：`main`
-> 当前版本：`3.5.159`（标题包指标进试玩日志；本地 137/137，待 push 后由盒子 cron 部署）
+> 当前版本：`3.5.159`（标题包指标进试玩日志；本地 137/137，已部署（18:50 CST 线上核对一致））
 > 构建指纹：`3.5.159-e27a7d9f`
 
 ## 1. 当前状态
 
-- 最新一轮 v3.5.159（标题包指标进试玩日志）：`[play]` 行新增 `| 标题加载 N 次（失败 F 超时 T）`，读 `__BOOT_LOAD__`；此前标题包是唯一不进日志的加载环节，它挂了玩家连标题页都进不去而试玩照跑。只记录不判红（正常恒 `1/0/0`）；consistency 第 **38** 条锁字段并禁止写成断言。`npm test` **137/137**、audit **637/637 + 979 边**、本地 fast 204/60.9s。指纹 `3.5.159-e27a7d9f`，产品代码零改动。详见 `docs/20261215-1848-标题包指标进试玩日志-v3.5.159-Doubao.md`。
+- 最新一轮 v3.5.159（标题包指标进试玩日志）：`[play]` 行新增 `| 标题加载 N 次（失败 F 超时 T）`，读 `__BOOT_LOAD__`；此前标题包是唯一不进日志的加载环节，它挂了玩家连标题页都进不去而试玩照跑。只记录不判红（正常恒 `1/0/0`）；consistency 第 **38** 条锁字段并禁止写成断言。`npm test` **137/137**、audit **637/637 + 979 边**、本地 fast 204/60.9s。指纹 `3.5.159-e27a7d9f`，产品代码零改动。已部署：18:50 CST 线上 `/VERSION=3.5.159`、health `database=ok`、首页 `?v=3.5.159-e27a7d9f` 一致，线上 fast 205 步 / 57.5s / 0 报错，新字段线上可见。详见 `docs/20261215-1848-标题包指标进试玩日志-v3.5.159-Doubao.md`。
 - 最新一轮 v3.5.158（测试基建收尾护栏）：上一轮 Firefox 下「503」用例断言失败 → `context.close()` 没执行 → 下一条「挂住」用例的 route 永不 fulfill → 进程吊 20+ 分钟。现新增 `tests/browser/close-guard.mjs`（先 `unrouteAll({behavior:"ignoreErrors"})`、再给 close 加 5 秒死线），`title-prefetch` 九条用例走 `withPage`、`lazy-csp` 的 `withApp` 同口径，均挂 `finally`；consistency 第 **37** 条禁止用例自己 launch/close。`npm test` **136/136**、audit **637/637 + 979 边**、双内核各 **9/9**（Firefox title 31.2s）、本地 fast 206/60.9s。指纹 `3.5.158-6c4ee9b5`，产品代码零改动。已部署：12:55 CST 线上 `/VERSION=3.5.158`、health `database=ok`、首页 `?v=3.5.158-6c4ee9b5` 一致，线上 fast 207 步 / 62.2s / 0 报错。详见 `docs/20261215-1245-测试基建收尾护栏-v3.5.158-Doubao.md`。
 - 最新一轮 v3.5.157（标题包补重试与看护）：`title.bundle.js` 原来一次 onerror 只提示「请刷新后重试」、挂住时点击永远停在「正在展开信笺…」。现 300/900ms 退避 + `retry=N`、`BOOT_WATCHDOG={slow:8000, attempt:20000, giveUp:45000}`；`settled/timedOut` 守卫、失败清 `titlePromise` 让再点能重来；`__BOOT_LOAD__` 计数，`__BOOT_TIMEOUTS__` 可覆盖。consistency 第 36 条。`npm test` **135/135**、audit **637/637 + 979 边**、title-prefetch 双内核 **9/9**、本地 fast 201 步/64.8s。指纹 `3.5.157-cd170265`，**main br 1,946→2,422B**（+476B 容错进主包）。已部署：11:22 CST 线上 `/VERSION=3.5.157`、health `database=ok`、首页 `?v=3.5.157-cd170265` 一致，线上 fast 202 步 / 61.8s / 0 报错。详见 `docs/20261215-1118-标题包补重试与看护-v3.5.157-Doubao.md`。
 - 最新一轮 v3.5.156（线上 11 画像全量验收 + 看护指标进日志）：线上 3.5.155 跑全量 **11/11、0 报错、3,938 步、墙钟 476.9s**，落点与 3.5.151 基线一致、`chunk失败 0 重试 0` 全为 0（careful 404/179.1s、explore 406/182.7s）。随后把 `__STORY_LOAD__` 与 `__SCRIPT_LOAD__.timeouts` 打进 `[play]` 行（`剧本加载 N 次（失败 F 超时 T，脚本超时 S）`），只记录不判红；consistency 第 35 条。`npm test` **134/134**、audit **637/637 + 979 边**、本地 fast 204/63.4s、lazy 370/56.2s。指纹 `3.5.156-f952b3e9`。详见 `docs/20261215-0901-线上11画像全量验收与看护指标进日志-v3.5.156-Doubao.md`。
