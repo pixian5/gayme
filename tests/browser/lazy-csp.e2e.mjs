@@ -662,3 +662,53 @@ test(`玩法包没回来时点对白不会把玩法节点点过去（${engineNam
   assert.ok(hits >= 1, "应当真的请求过 perception 包");
   console.log(`[${engineName}] PENDING_GAP_CLICK ok；间隙点击后仍在 d2_dreamweave，包回来只开 dreamweave-layer`);
 }));
+
+// v3.5.163：3.5.162 的「节点已换走」判定漏了返回标题——backToTitle 把 currentNode 置 null，
+// 旧写法 `!!current && current !== nodeId` 把 null 当成「没变」，包回来后照着旧 nodeId
+// 在标题页上开出了 dreamweave-layer（实测）。
+test(`玩法包没回来时返回标题，包回来不能在标题页开浮层（${engineName}）`, () => withApp(async ({ site, page }) => {
+  let hits = 0;
+  await page.route("**/js/games/perception.js*", async (route) => {
+    hits += 1;
+    await new Promise((resolve) => setTimeout(resolve, 900));
+    await route.continue();
+  });
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await window.__game.ensureStory();
+    window.__game.newGame();
+    await wait(300);
+    await window.__game.gotoNode("d2_evening");
+    for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await wait(100);
+    await wait(100);
+    document.getElementById("dialog-box").click();    // → d2_dreamweave（perception 还在路上）
+    await wait(150);
+    const inGap = { node: window.__game.state.currentNode, pending: window.__GAME_LAZY__.pending() };
+    window.__game.backToTitle();                      // 等得不耐烦，返回标题
+    await wait(100);
+    const atTitle = { node: window.__game.state.currentNode, inGame: window.__game.state.inGame };
+    await wait(1500);                                 // 包回来了
+    return {
+      inGap, atTitle,
+      after: {
+        layers: [...document.querySelectorAll(".game-layer")].map((e) => e.id),
+        stale: (window.__GAME_LAZY__.staleOpens || []).length,
+        inGame: window.__game.state.inGame,
+        titleHidden: document.getElementById("title-screen")?.classList.contains("hidden"),
+      },
+    };
+  });
+
+  assert.equal(result.inGap.node, "d2_dreamweave", `应当已进入玩法节点，实际 ${result.inGap.node}`);
+  assert.deepEqual(result.inGap.pending, ["perception"], "此刻 perception 应当还在加载中");
+  assert.equal(result.atTitle.node, null, "返回标题后 currentNode 应为 null");
+  assert.deepEqual(result.after.layers, [], `标题页上不能出现玩法浮层，实际 ${JSON.stringify(result.after.layers)}`);
+  assert.equal(result.after.stale, 1, `迟到的包要记进 staleOpens，实际 ${result.after.stale}`);
+  assert.equal(result.after.inGame, false, "应当仍在标题页（不在游戏内）");
+  assert.equal(result.after.titleHidden, false, "标题页应当可见");
+  assert.ok(hits >= 1, "应当真的请求过 perception 包");
+  console.log(`[${engineName}] PENDING_TITLE_STALE ok；返回标题后包回来：0 浮层 / staleOpens=1`);
+}));

@@ -804,3 +804,18 @@ test("玩法包没回来时点对白不能把玩法节点点过去（v3.5.162 �
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /玩法包没回来时点对白不会把玩法节点点过去/, "要有加载间隙点击的回归用例");
 });
+
+test("返回标题时的迟到包不能在标题页开浮层（v3.5.163 契约）", () => {
+  // 3.5.162 的 nodeChangedSince 写的是 `!!current && current !== nodeId`：
+  // backToTitle 把 currentNode 置 null，null 被当成「没变」→ 包回来后照着旧 nodeId
+  // 在标题页上开出了 dreamweave-layer（实测）。现在只要引擎状态在就严格比对 currentNode。
+  const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(lazy, /return state\.currentNode !== nodeId;/, "「已换走」要严格比对 currentNode（null 也算换走）");
+  assert.doesNotMatch(lazy, /!!current && current !== nodeId/, "不能再把 null 当成「没变」");
+  // 节点已换走时不能再动对话框：新节点 / 标题页已经自己设好显隐
+  const staleThen = lazy.match(/if \(nodeChangedSince\(nodeId\)\) \{\n\s+\/\/ 不动界面[^\n]*\n\s+staleOpens\.push[\s\S]*?return;\n\s+\}/);
+  assert.ok(staleThen, "stale 分支要先记 staleOpens 再 return");
+  assert.ok(!/nodeChangedSince\(nodeId\)\) \{\s*releaseUiAfterPendingLoad/.test(lazy), "stale 分支不能放开对话框");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /玩法包没回来时返回标题，包回来不能在标题页开浮层/, "要有返回标题的回归用例");
+});

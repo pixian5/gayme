@@ -224,13 +224,16 @@
     if (state) state.pendingInteraction = false;
   }
 
-  /* v3.5.162：玩家已经不在这个节点上了（读档 / 重开 / 别处跳转），迟到的包不能再开浮层。
+  /* v3.5.162：玩家已经不在这个节点上了（返回标题 / 读档 / 重开 / 别处跳转），迟到的包不能再开浮层。
      以前会照着旧 nodeId 调 GameKit.run，旧节点的浮层直接盖在新节点上
-     （实测 dreamweave-layer 与 tarot-layer 叠在一起）。 */
+     （实测 dreamweave-layer 与 tarot-layer 叠在一起）。
+     v3.5.163：返回标题时 currentNode 是 null——旧写法 `!!current && …` 把 null 当成「没变」，
+     于是包回来后在标题页上开了个 dreamweave-layer。现在只要状态在，就严格比对 currentNode。 */
   function nodeChangedSince(nodeId) {
     if (!nodeId) return false;
-    const current = window.__game?.state?.currentNode;
-    return !!current && current !== nodeId;
+    const state = window.__game?.state;
+    if (!state) return false;              // 拿不到引擎状态（非页面环境）就按原行为继续
+    return state.currentNode !== nodeId;
   }
   const staleOpens = [];
 
@@ -257,7 +260,8 @@
         if (settled) return;
         settled = true;
         clearWatchdogs();
-        if (nodeChangedSince(nodeId)) { releaseUiAfterPendingLoad(dialogWasHidden); return; }
+        // 节点已换走（返回标题 / 读档 / 重开）：界面已由新节点或标题页自己接管，这里什么都不动，也别按旧节点再跳
+        if (nodeChangedSince(nodeId)) return;
         const skipped = skipBrokenNode(nodeId);
         if (!skipped) releaseUiAfterPendingLoad(dialogWasHidden);
         const reason = skipped ? "玩法资源加载超时，已跳过这一小段" : "玩法资源加载超时，请检查网络后重试";
@@ -272,7 +276,7 @@
         settled = true;
         clearWatchdogs();
         if (nodeChangedSince(nodeId)) {
-          releaseUiAfterPendingLoad(dialogWasHidden);
+          // 不动界面：新节点（或标题页）已经自己设好了对话框显隐，乱放开会把它弄脏
           staleOpens.push({ module: moduleName, type, nodeId: nodeId || "", at: Date.now() });
           console.warn(`[games] ${moduleName} 包回来了但节点已切换（${nodeId} → ${window.__game?.state?.currentNode}），不再开浮层`);
           return;
@@ -287,7 +291,6 @@
         settled = true;
         clearWatchdogs();
         if (nodeChangedSince(nodeId)) {
-          releaseUiAfterPendingLoad(dialogWasHidden);
           staleOpens.push({ module: moduleName, type, nodeId: nodeId || "", at: Date.now(), failed: true });
           return;
         }
