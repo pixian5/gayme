@@ -771,3 +771,19 @@ test("试玩回归失败也要自己收尾并留证（v3.5.160 契约）", () =>
   assert.match(play, /document\.elementFromPoint\(cx, cy\)/, "取证要看命中元素");
   assert.match(play, /选项点击被拦截 text=/, "报错要带上选项文本与节点");
 });
+
+test("卡在玩法节点先分清在加载还是真卡死（v3.5.161 契约）", () => {
+  // 3.5.160 线上全量回归：sunan 卡在 d3_rubbing，26 秒 / 浮层 0 / 对白 0 / 控制台 0 错误，
+  // 同一批的 sunan_web 却正常开了 85 个浮层。差别只有「那一刻玩法包还没回来」——
+  // 玩法节点既不建浮层也不出对白，屏幕本来就是空的，被判成死循环是误判。
+  const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(lazy, /pending: \(\) => \[\.\.\.loadPromises\.keys\(\)\]\.filter\(\(name\) => !loaded\.has\(name\)\)/,
+    "lazy-loader 必须暴露正在加载中的模块");
+  const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(play, /lazyPending = window\.__GAME_LAZY__\?\.pending\?\.\(\) \|\| \[\]/, "快照要读加载中的模块");
+  assert.match(play, /if \(s\.lazyPending\.length\) \{/, "待加载时必须走等待分支");
+  assert.match(play, /Date\.now\(\) - stats\.loadingSince < 50000/, "等待必须有上限，不能无限等");
+  assert.match(play, /stats\.stuckPending = s\.lazyPending\.slice\(\)/, "卡住时要记下当时没回来的包");
+  assert.match(play, /卡住时的加载：pending=/, "日志要报出卡住时的加载状态");
+  assert.match(play, /卡住时的界面：node=/, "日志要报出卡住时的对话框与浮层状态");
+});

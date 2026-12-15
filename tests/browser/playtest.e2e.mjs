@@ -83,8 +83,12 @@ const SNAPSHOT = `(() => {
   const help = document.querySelector(".game-help-bar");
   const enabled = (sel) => [...document.querySelectorAll(sel)].filter((b) => !b.disabled).map((b) => (b.textContent || "").trim());
   const node = SCRIPT[g.state.currentNode] || {};
+  // v3.5.161：玩法 chunk 还在路上时，屏幕上确实什么都没有——但这不叫卡死。
+  let lazyPending = [];
+  try { lazyPending = window.__GAME_LAZY__?.pending?.() || []; } catch (_) { lazyPending = []; }
   return {
     node: g.state.currentNode,
+    lazyPending,
     hasEnding: !!node.ending,
     endingId: node.ending ? node.ending.id : null,
     endingShown: vis("ending-screen"),
@@ -425,12 +429,30 @@ async function runPersona(page, persona) {
   while (stats.steps++ < MAX_STEPS) {
     const s = await snap(page);
     stats.visited.add(s.node);
+    // v3.5.161：chunk 正在加载 ≠ 卡死。
+    // 3.5.160 线上全量回归里 sunan 卡在 d3_rubbing：26 秒、浮层 0、对白 0、控制台 0 错误，
+    // 同一轮的 sunan_web 却正常开了 85 个浮层。差别只在那一刻玩法包还没回来——
+    // 玩法节点既不建浮层也不出对白，屏幕本来就是空的，于是被判成「连续 11 步无进展」。
+    // 现在 pending 非空就按「等加载」计，最多等 50 秒；50 秒还没回来才判红
+    // （产品侧 45 秒会自己按 next 跳过，正常走不到 50 秒）。
+    if (s.lazyPending.length) {
+      if (!stats.loadingSince) stats.loadingSince = Date.now();
+      stats.loadingWait = (stats.loadingWait || 0) + 1;
+      if (Date.now() - stats.loadingSince < 50000) {
+        lastKey = "";             // 加载结束后重新计数，别把「在等」算成原地打转
+        await page.waitForTimeout(200);
+        continue;
+      }
+    } else {
+      stats.loadingSince = 0;
+    }
     // 卡死检测：节点、浮层、选项数都没变 → 连续 10 步原地打转就判失败
     const key = [s.node, s.layerNames.join(","), s.choices.length, s.confirm.length, s.reading.length].join("|");
     if (key === lastKey) stats.idle++; else { stats.idle = 0; lastKey = key; }
     if (stats.idle > 10) {
       stats.stuckAt = s.node;
       stats.stuckLayers = s.layerNames;
+      stats.stuckPending = s.lazyPending.slice();
       stats.trail = trail.slice(-40);
       stats.secs = ((Date.now() - t0) / 1000).toFixed(1);
       return stats;
@@ -537,10 +559,19 @@ function report(r) {
     // v3.5.159：标题包（title.bundle）原来是唯一不进日志的加载环节——它挂住时玩家连标题页都进不去，
     // 但整局试玩能跑通，事后完全看不出这一次标题包重试过几次。
     ` | 标题加载 ${r.chunk?.bootAttempts || 0} 次（失败 ${r.chunk?.bootFailures || 0} 超时 ${r.chunk?.bootTimeouts || 0}）` +
-    ` | 控制台错误 ${r.errors.length}`);
+    ` | 控制台错误 ${r.errors.length}` +
+    (r.loadingWait ? ` | 等加载 ${r.loadingWait} 拍` : ""));
   if (r.chunk?.failures?.length) console.log(`       chunk 失败明细：${r.chunk.failures.join("，")}`);
   if (!r.endingId) console.log(`       最近节点：${(r.trail || []).slice(-25).join(" → ")}` +
     (r.stuckLayers ? `\n       卡住时的浮层：${r.stuckLayers.join(" / ")}` : ""));
+  if (r.stuckState) {
+    const s = r.stuckState;
+    console.log(`       卡住时的加载：pending=[${s.pending.join(",")}] loaded=[${s.loaded.join(",")}]` +
+      ` failures=${s.failures} lazyLoader=${s.lazyLoader ? "有" : "无"} GameKit=${s.hasGameKit ? s.types + " 型" : "无"}`);
+    console.log(`       卡住时的界面：node=${s.nodeId} keys=[${s.nodeKeys.join(",")}]` +
+      ` dialog="${s.dialogClass}" text="${s.typedText}" 层=[${s.layers.join(",")}]` +
+      ` #game=[${s.gameChildren.join(",")}]`);
+  }
   if (r.fbLayers && r.fbLayers.length) console.log(`       快通兜底浮层（已收尾）：${r.fbLayers.join("，")}`);
 }
 
@@ -602,6 +633,30 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
         bootTimeouts: boot.timeouts || 0,
       };
     }).catch(() => ({ failures: [], retries: 0, storyAttempts: 0, storyFailures: 0, storyTimeouts: 0, scriptTimeouts: 0, bootAttempts: 0, bootFailures: 0, bootTimeouts: 0 }));
+    // v3.5.161：卡住时必须能区分「包没回来 / 回来了但浮层没开 / 根本不是玩法节点」。
+    // 上一轮只有「浮层为空」这一条信息，只能猜；这次把注册表、加载中、对话框与层列表一起打出来。
+    if (r.stuckAt) {
+      r.stuckState = await page.evaluate(() => {
+        const lazy = window.__GAME_LAZY__ || {};
+        const dialog = document.getElementById("dialog-box");
+        const game = document.getElementById("game");
+        const nodeId = window.__game?.state?.currentNode || "";
+        return {
+          pending: (lazy.pending?.() || []),
+          loaded: lazy.loaded ? [...lazy.loaded] : [],
+          failures: (lazy.failures || []).length,
+          hasGameKit: !!window.GameKit,
+          types: (window.GameKit?.types?.() || []).length,
+          lazyLoader: !!window.__GAME_LAZY__,
+          nodeId,
+          nodeKeys: Object.keys(window.SCRIPT?.[nodeId] || {}).slice(0, 14),
+          dialogClass: dialog ? dialog.className : "(缺失)",
+          typedText: (document.getElementById("dialog-text")?.textContent || "").slice(0, 20),
+          layers: game ? [...game.querySelectorAll(".game-layer")].map((e) => e.id) : [],
+          gameChildren: game ? [...game.children].map((e) => e.id || e.className).slice(0, 10) : [],
+        };
+      }).catch(() => null);
+    }
     r.errors = errors.slice(0, 5);
     allErrors.push(...errors.map((e) => `[${persona}] ${e}`));
     report(r);

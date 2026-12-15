@@ -264,6 +264,9 @@
     modules: MODULES,
     cspViolations,
     loaded,
+    // v3.5.161：暴露「正在加载中」的模块名——卡在玩法节点时，最先要分清的是
+    // 「chunk 还没回来（等）」还是「chunk 回来了但浮层没开（真卡死）」，两者的处置完全不同。
+    pending: () => [...loadPromises.keys()].filter((name) => !loaded.has(name)),
     loadModule,
     retryDelays: RETRY_DELAYS.slice(),
     failures,
