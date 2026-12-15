@@ -11,6 +11,7 @@
          BROWSER=firefox node tests/browser/lazy-csp.e2e.mjs
 */
 import { browserLaunchOptions } from "./browser-paths.mjs";
+import { closePageQuietly } from "./close-guard.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createServer } from "node:http";
@@ -179,15 +180,15 @@ async function openApp(browser) {
 async function withApp(fn) {
   const site = await startSite();
   let browser;
-  let context;
+  let app;
   try {
     browser = await launchBrowser();
-    const app = await openApp(browser);
-    context = app.context;
+    app = await openApp(browser);
     return await fn({ ...app, site });
   } finally {
-    await context?.close();
-    await browser?.close();
+    // v3.5.158：挂住类用例的 route 永不 fulfill，close() 会等 handler 落地；
+    // 先摘路由再限时关闭，断言失败时进程也能正常退出（见 close-guard.mjs）。
+    await closePageQuietly(app?.page, app?.context, browser);
     await site.close();
   }
 }

@@ -719,3 +719,27 @@ test("标题包必须有重试与看护（v3.5.157 契约）", () => {
   assert.match(e2e, /title\.bundle 挂住不返回/, "必须有用例覆盖标题包挂住");
   assert.match(e2e, /__BOOT_TIMEOUTS__/, "用例要把看护压到毫秒级");
 });
+
+test("挂住类 e2e 必须能自己收尾（v3.5.158 契约）", () => {
+  // v3.5.157 实测：Firefox 下 503 用例断言失败 → context.close() 没执行 →
+  // 「挂住」用例那条永不 fulfill 的 route 悬着 → 进程吊了 20 多分钟。
+  // 规矩：e2e 里出现 hang 型 route 的文件，收尾必须走 close-guard（先摘路由、再限时关闭）；
+  // 用例本身不得自己 launch/close，避免断言失败时漏掉 finally。
+  const guard = fs.readFileSync(new URL("./browser/close-guard.mjs", import.meta.url), "utf8");
+  assert.match(guard, /behavior: "ignoreErrors"/, "收尾要先摘路由且不等挂起的 handler");
+  assert.match(guard, /export const CLOSE_DEADLINE = 5_000;/, "关闭动作要有死线");
+  assert.match(guard, /timer\.unref\?\.\(\)/, "死线计时器不能把进程留住");
+
+  const titleE2e = fs.readFileSync(new URL("./browser/title-prefetch.e2e.mjs", import.meta.url), "utf8");
+  assert.match(titleE2e, /import \{ closePageQuietly \} from "\.\/close-guard\.mjs";/, "title-prefetch 要接 close-guard");
+  assert.match(titleE2e, /await closePageQuietly\(page, context, browser\)/, "finally 里必须调 closePageQuietly");
+  assert.doesNotMatch(titleE2e, /await context\.close\(\);/, "用例不能再自己关上下文（失败时会漏）");
+  const titleTests = titleE2e.match(/^test\(`/gm) || [];
+  const titleWrapped = titleE2e.match(/\}, \(\) => withPage\(async \(page\) => \{/g) || [];
+  assert.equal(titleWrapped.length, titleTests.length,
+    `每条用例都要走 withPage：用例 ${titleTests.length}、包装 ${titleWrapped.length}`);
+
+  const lazyE2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(lazyE2e, /import \{ closePageQuietly \} from "\.\/close-guard\.mjs";/, "lazy-csp 要接 close-guard");
+  assert.match(lazyE2e, /await closePageQuietly\(app\?\.page, app\?\.context, browser\)/, "withApp 要用 close-guard 收尾");
+});

@@ -8,6 +8,12 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.158：测试基建收尾护栏（tests/browser/close-guard.mjs）。v3.5.157 用 Firefox 跑
+            title-prefetch 时，「503」用例断言失败 → context.close() 没执行 → 下一条「挂住」
+            用例里那条永不 fulfill 的 route 一直悬着，Playwright 让进程吊了 20 多分钟。现统一：
+            收尾先 unrouteAll({ behavior: "ignoreErrors" }) 摘路由、再给 close 加 5 秒死线；
+            title-prefetch 九条用例改走 withPage、lazy-csp 的 withApp 同口径，都挂在 finally 里；
+            新增第 37 条契约禁止用例自己 launch/close。只改测试，游戏行为与剧情不变。
    v3.5.157：标题包（title.bundle）补退避重试与看护（boot-title.js）。它是加载链第一包：
             原来一次失败只 flash 一句「请刷新后重试」，挂住时点击后永远停在「正在展开
             信笺…」。现 300/900ms 退避 + retry=N，8 秒提示、单次 20 秒、整体 45 秒收手，
@@ -1034,10 +1040,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.157";
+  const GAME_VERSION = "3.5.158";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.158", note: "测试基建收尾护栏：v3.5.157 用 Firefox 跑 title-prefetch 时，503 用例断言失败 → context.close() 没执行 → 「挂住」用例那条永不 fulfill 的 route 悬着，进程吊了 20 多分钟。现新增 tests/browser/close-guard.mjs（先 unrouteAll 摘路由、再给 close 加 5 秒死线），title-prefetch 九条用例统一走 withPage、lazy-csp 的 withApp 同口径，挂在 finally 里；新增第 37 条契约禁止用例自己 launch/close。只改测试，游戏行为与剧情不变" },
     { ver: "3.5.157", note: "标题包补重试与看护：title.bundle 是加载链第一包，原来一次失败只提示「请刷新后重试」、挂住时点击后永远停在「正在展开信笺…」。现 300/900ms 退避 + retry=N，8 秒提示、单次 20 秒、整体 45 秒收手，失败清单例让再点能重来；__BOOT_LOAD__ 记 attempts/failures/timeouts，__BOOT_TIMEOUTS__ 可覆盖" },
     { ver: "3.5.156", note: "试玩日志补剧本/脚本指标：每画像结束读 __STORY_LOAD__ 与 __SCRIPT_LOAD__.timeouts 打进行内（剧本加载 N 次 / 失败 / 超时 / 脚本超时），线上偶发失败不必再靠卡住倒推。只改测试与日志" },
     { ver: "3.5.155", note: "标题壳脚本补看护：engine/post/fflate 请求挂住时 script 既不 onload 也不 onerror，点击后永远停在「正在展开信笺…」。现 8 秒提示「游戏资源正在加载」、单次 20 秒、整体 45 秒收手，超时摘掉迟到脚本并走退避重试，__SCRIPT_LOAD__.timeouts 记次数，__SCRIPT_TIMEOUTS__ 可覆盖；失败文案改「点一次重试」" },

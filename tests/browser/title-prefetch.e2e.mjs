@@ -7,6 +7,7 @@
 */
 import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { browserLaunchOptions } from "./browser-paths.mjs";
+import { closePageQuietly } from "./close-guard.mjs";
 import { createServer } from "node:http";
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
@@ -50,19 +51,32 @@ const engine = engineName === "firefox" ? firefox : chromium;
 const LAUNCH_OPTS = browserLaunchOptions(engineName, { firefox });
 
 let browser = null;
-test.after(async () => {
-  try { await browser?.close(); } catch { /* 已关闭则忽略 */ }
-  server.closeAllConnections?.();
-  await new Promise((r) => server.close(r));
-});
 
-test(`首帧预取 post/engine，点击复用缓存（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
+// v3.5.158：用例不再自己 launch/close，统一走 withPage。
+// 断言失败也要执行 finally，否则挂住用例的 route 悬着会把进程吊住（v3.5.157 实测 20+ 分钟）。
+async function withPage(fn) {
   browser = await engine.launch(LAUNCH_OPTS);
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     serviceWorkers: "block",
   });
   const page = await context.newPage();
+  try {
+    return await fn(page);
+  } finally {
+    // 挂住的 route 会让 close() 等 handler 落地；先摘路由，再限时关闭（见 close-guard.mjs）。
+    await closePageQuietly(page, context, browser);
+    browser = null;
+  }
+}
+
+test.after(async () => {
+  try { await browser?.close(); } catch { /* 已关闭则忽略 */ }
+  server.closeAllConnections?.();
+  await new Promise((r) => server.close(r));
+});
+
+test(`首帧预取 post/engine，点击复用缓存（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, () => withPage(async (page) => {
   const errors = [];
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => {
@@ -129,18 +143,9 @@ test(`首帧预取 post/engine，点击复用缓存（${engineName}）`, { timeo
   assert.equal(errors.length, 0, errors.join("\n"));
 
   console.log(`[${engineName}] TITLE_PREFETCH | post=${afterCounts.post} | engine=${afterCounts.engine} | trigger=${before.prefetchTrigger} | cssBefore=${before.cssMedia} | engineReadyBefore=${before.engineReady} | postReadyBefore=${before.postReady} | prefetchMark=${before.prefetchMark} | storyStarted=true`);
-  await context.close();
-  await browser.close();
-  browser = null;
-});
+}));
 
-test(`预取在途时立即点击也不重复下载（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
-  browser = await engine.launch(LAUNCH_OPTS);
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: "block",
-  });
-  const page = await context.newPage();
+test(`预取在途时立即点击也不重复下载（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, () => withPage(async (page) => {
   const seen = [];
   page.on("request", (req) => {
     const pathname = new URL(req.url()).pathname;
@@ -168,19 +173,10 @@ test(`预取在途时立即点击也不重复下载（${engineName}）`, { timeo
   assert.equal(counts.post, 1, `预取在途时 post 不应重复下载，实际 ${counts.post}`);
   assert.equal(counts.engine, 1, `预取在途时 engine 不应重复下载，实际 ${counts.engine}`);
   console.log(`[${engineName}] TITLE_PREFETCH_EARLY | post=${counts.post} | engine=${counts.engine} | storyStarted=true`);
-  await context.close();
-  await browser.close();
-  browser = null;
-});
+}));
 
 
-test(`首帧预取在 titleReady 之前启动（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
-  browser = await engine.launch(LAUNCH_OPTS);
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: "block",
-  });
-  const page = await context.newPage();
+test(`首帧预取在 titleReady 之前启动（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, () => withPage(async (page) => {
   const seen = [];
   page.on("request", (req) => {
     const pathname = new URL(req.url()).pathname;
@@ -215,19 +211,10 @@ test(`首帧预取在 titleReady 之前启动（${engineName}）`, { timeout: TE
   assert.equal(counts.post, 1, `首帧预取后 post 不应重复下载，实际 ${counts.post}`);
   assert.equal(counts.engine, 1, `首帧预取后 engine 不应重复下载，实际 ${counts.engine}`);
   console.log(`[${engineName}] TITLE_PREFETCH_FIRST_FRAME | post=${counts.post} | engine=${counts.engine} | titleReadyBefore=false | cssBefore=${early.cssMedia} | storyStarted=true`);
-  await context.close();
-  await browser.close();
-  browser = null;
-});
+}));
 
 
-test(`titleReady 后预取剧情包字节，点击复用缓存（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
-  browser = await engine.launch(LAUNCH_OPTS);
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: "block",
-  });
-  const page = await context.newPage();
+test(`titleReady 后预取剧情包字节，点击复用缓存（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, () => withPage(async (page) => {
   // 关掉 load+900ms 自动预热，避免它在断言前把 story 正式注入；只测 titleReady 的 preload 壳。
   await page.addInitScript(() => {
     const orig = window.setTimeout;
@@ -285,18 +272,9 @@ test(`titleReady 后预取剧情包字节，点击复用缓存（${engineName}�
   assert.equal(storyRequests.length, 1, `点击后剧情包不应重复下载，实际 ${storyRequests.length}`);
   assert.equal(errors.length, 0, errors.join("\n"));
   console.log(`[${engineName}] STORY_PREFETCH | story=${storyRequests.length} | trigger=${before.trigger} | cssBefore=${before.cssMedia} | engineReadyBefore=${before.engineReady} | storyReadyBefore=${before.storyReady} | storyStarted=true`);
-  await context.close();
-  await browser.close();
-  browser = null;
-});
+}));
 
-test(`?storyprefetch=off 不预取剧情包，点击仍能加载（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, async () => {
-  browser = await engine.launch(LAUNCH_OPTS);
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: "block",
-  });
-  const page = await context.newPage();
+test(`?storyprefetch=off 不预取剧情包，点击仍能加载（${engineName}）`, { timeout: TEST_TIMEOUT.m1 }, () => withPage(async (page) => {
   await page.addInitScript(() => {
     const orig = window.setTimeout;
     window.setTimeout = function (fn, delay, ...args) {
@@ -325,20 +303,11 @@ test(`?storyprefetch=off 不预取剧情包，点击仍能加载（${engineName}
   assert.equal(storyRequests.length, 1, `off 模式点击后应正常请求 1 次，实际 ${storyRequests.length}`);
   assert.equal(errors.length, 0, errors.join("\n"));
   console.log(`[${engineName}] STORY_PREFETCH_OFF | story=${storyRequests.length} | preload=0 | storyStarted=true`);
-  await context.close();
-  await browser.close();
-  browser = null;
-});
+}));
 
 // v3.5.153：开局第一个脚本（engine.bundle）原来一次失败就 reject，标题页只弹
 // 「游戏模块加载失败，请检查网络后重试」。托管偶发 503 时，玩家点几次全凭运气。
-test(`engine.bundle 偶发 503 也要重试后进游戏（${engineName}）`, { timeout: TEST_TIMEOUT.m1_5 }, async () => {
-  browser = await engine.launch(LAUNCH_OPTS);
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: "block",
-  });
-  const page = await context.newPage();
+test(`engine.bundle 偶发 503 也要重试后进游戏（${engineName}）`, { timeout: TEST_TIMEOUT.m1_5 }, () => withPage(async (page) => {
   const attempts = [];
   await page.route("**/js/engine.bundle.js*", async (route) => {
     // 只统计 <script> 请求：?prefetch=off 之外，首帧预取还会用 <link rel=preload>
@@ -370,21 +339,12 @@ test(`engine.bundle 偶发 503 也要重试后进游戏（${engineName}）`, { t
   assert.equal(stats.failures, 2, `应记 2 次失败，实际 ${JSON.stringify(stats)}`);
   assert.deepEqual(pageErrors, [], `重试期间不应有 pageerror：${pageErrors.join(" | ")}`);
   console.log(`[${engineName}] ENGINE_RETRY ok；engine 请求 ${attempts.length} 次（2 次 503 后成功）`);
-  await context.close();
-  await browser.close();
-  browser = null;
-});
+}));
 
 // v3.5.155：v3.5.153 给标题壳脚本加了重试，但重试只接得住 reject。engine.bundle
 // 请求挂着时 <script> 既不 onload 也不 onerror，点击后标题页永远停在「正在展开信笺…」，
 // 既不重试也没有终点——和剧本包 v3.5.154 修的是同一个洞，只是更早一层。
-test(`engine.bundle 挂住不返回（${engineName}）：先提示在等，到点收手并能再点`, { timeout: TEST_TIMEOUT.m1_5 }, async () => {
-  browser = await engine.launch(LAUNCH_OPTS);
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: "block",
-  });
-  const page = await context.newPage();
+test(`engine.bundle 挂住不返回（${engineName}）：先提示在等，到点收手并能再点`, { timeout: TEST_TIMEOUT.m1_5 }, () => withPage(async (page) => {
   let hits = 0;
   // 什么都不 fulfill：模拟「请求挂住」（abort 会走 onerror，测不到看护）
   await page.route("**/js/engine.bundle.js*", async () => { hits += 1; });
@@ -417,19 +377,10 @@ test(`engine.bundle 挂住不返回（${engineName}）：先提示在等，到�
   await page.click('#title-screen button[data-action="new"]');
   await page.waitForFunction((n) => window.__SCRIPT_LOAD__.attempts > n, before, { timeout: 20_000 });
   console.log(`[${engineName}] SCRIPT_WATCHDOG ok；${hits} 次请求 / ${stats.timeouts} 次超时后收手，再点重新发起`);
-  await context.close();
-  await browser.close();
-  browser = null;
-});
+}));
 
 // v3.5.157：标题包是整条加载链的第一包，原来一次 onerror 只 flash 一句、不重试。
-test(`title.bundle 偶发 503（${engineName}）：退避重试后标题页照常就绪`, { timeout: TEST_TIMEOUT.m1_5 }, async () => {
-  browser = await engine.launch(LAUNCH_OPTS);
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: "block",
-  });
-  const page = await context.newPage();
+test(`title.bundle 偶发 503（${engineName}）：退避重试后标题页照常就绪`, { timeout: TEST_TIMEOUT.m1_5 }, () => withPage(async (page) => {
   const attempts = [];
   await page.route("**/js/title.bundle.js*", async (route) => {
     if (route.request().resourceType() !== "script") { await route.continue(); return; }
@@ -458,19 +409,10 @@ test(`title.bundle 偶发 503（${engineName}）：退避重试后标题页照�
   const startVisible = await page.locator('#title-screen button[data-action="new"]').isVisible();
   assert.equal(startVisible, true, "标题页按钮必须可见可点");
   console.log(`[${engineName}] BOOT_RETRY ok；title 请求 ${attempts.length} 次（2 次 503 后成功）`);
-  await context.close();
-  await browser.close();
-  browser = null;
-});
+}));
 
 // 挂住时连 onerror 都没有：点击后只会永远停在「正在展开信笺…」。
-test(`title.bundle 挂住不返回（${engineName}）：先提示在等，到点收手并能再点`, { timeout: TEST_TIMEOUT.m1_5 }, async () => {
-  browser = await engine.launch(LAUNCH_OPTS);
-  const context = await browser.newContext({
-    viewport: { width: 390, height: 844 },
-    serviceWorkers: "block",
-  });
-  const page = await context.newPage();
+test(`title.bundle 挂住不返回（${engineName}）：先提示在等，到点收手并能再点`, { timeout: TEST_TIMEOUT.m1_5 }, () => withPage(async (page) => {
   let hits = 0;
   await page.route("**/js/title.bundle.js*", async () => { hits += 1; });
   await page.addInitScript(() => {
@@ -497,7 +439,4 @@ test(`title.bundle 挂住不返回（${engineName}）：先提示在等，到点
   await page.click('#title-screen button[data-action="new"]');
   await page.waitForFunction((n) => window.__BOOT_LOAD__.attempts > n, before, { timeout: 20_000 });
   console.log(`[${engineName}] BOOT_WATCHDOG ok；${hits} 次请求 / ${stats.timeouts} 次超时后收手，再点重新发起`);
-  await context.close();
-  await browser.close();
-  browser = null;
-});
+}));
