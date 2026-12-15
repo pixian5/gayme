@@ -8,6 +8,10 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.159：标题包加载指标进试玩日志。[play] 行新增「标题加载 N 次（失败 F 超时 T）」，
+            读 __BOOT_LOAD__（v3.5.157 引入）；此前它挂住时玩家连标题页都进不去，而整局
+            试玩照跑，事后完全看不出这一局重试过。只记录不判红，正常局面恒为 1/0/0。
+            新增第 38 条契约。只改测试与日志，游戏行为与剧情不变。
    v3.5.158：测试基建收尾护栏（tests/browser/close-guard.mjs）。v3.5.157 用 Firefox 跑
             title-prefetch 时，「503」用例断言失败 → context.close() 没执行 → 下一条「挂住」
             用例里那条永不 fulfill 的 route 一直悬着，Playwright 让进程吊了 20 多分钟。现统一：
@@ -1040,10 +1044,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.158";
+  const GAME_VERSION = "3.5.159";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.159", note: "标题包加载指标进试玩日志：[play] 行新增「标题加载 N 次（失败 F 超时 T）」，读 __BOOT_LOAD__。此前标题包是唯一不进日志的加载环节——它挂住时玩家连标题页都进不去，而整局试玩照跑，事后看不出重试过几次。只记录不判红，正常局面恒为 1/0/0；只改测试与日志" },
     { ver: "3.5.158", note: "测试基建收尾护栏：v3.5.157 用 Firefox 跑 title-prefetch 时，503 用例断言失败 → context.close() 没执行 → 「挂住」用例那条永不 fulfill 的 route 悬着，进程吊了 20 多分钟。现新增 tests/browser/close-guard.mjs（先 unrouteAll 摘路由、再给 close 加 5 秒死线），title-prefetch 九条用例统一走 withPage、lazy-csp 的 withApp 同口径，挂在 finally 里；新增第 37 条契约禁止用例自己 launch/close。只改测试，游戏行为与剧情不变" },
     { ver: "3.5.157", note: "标题包补重试与看护：title.bundle 是加载链第一包，原来一次失败只提示「请刷新后重试」、挂住时点击后永远停在「正在展开信笺…」。现 300/900ms 退避 + retry=N，8 秒提示、单次 20 秒、整体 45 秒收手，失败清单例让再点能重来；__BOOT_LOAD__ 记 attempts/failures/timeouts，__BOOT_TIMEOUTS__ 可覆盖" },
     { ver: "3.5.156", note: "试玩日志补剧本/脚本指标：每画像结束读 __STORY_LOAD__ 与 __SCRIPT_LOAD__.timeouts 打进行内（剧本加载 N 次 / 失败 / 超时 / 脚本超时），线上偶发失败不必再靠卡住倒推。只改测试与日志" },

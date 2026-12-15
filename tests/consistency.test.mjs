@@ -743,3 +743,17 @@ test("挂住类 e2e 必须能自己收尾（v3.5.158 契约）", () => {
   assert.match(lazyE2e, /import \{ closePageQuietly \} from "\.\/close-guard\.mjs";/, "lazy-csp 要接 close-guard");
   assert.match(lazyE2e, /await closePageQuietly\(app\?\.page, app\?\.context, browser\)/, "withApp 要用 close-guard 收尾");
 });
+
+test("标题包加载指标要进试玩日志（v3.5.159 契约）", () => {
+  // v3.5.157 给标题包补了重试与看护，但它是唯一不进 [play] 行的加载环节：
+  // 它挂住时玩家连标题页都进不去，而整局试玩照跑，事后完全看不出这一局重试过几次。
+  const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(play, /window\.__BOOT_LOAD__ \|\| \{\}/, "必须读标题包加载计数");
+  assert.match(play, /bootAttempts: boot\.attempts \|\| 0/, "要记标题包尝试次数");
+  assert.match(play, /bootFailures: boot\.failures \|\| 0/, "要记标题包失败次数");
+  assert.match(play, /bootTimeouts: boot\.timeouts \|\| 0/, "要记标题包超时次数");
+  assert.match(play, /标题加载 \$\{r\.chunk\?\.bootAttempts \|\| 0\} 次/, "日志必须报出标题包加载次数");
+  assert.match(play, /超时 \$\{r\.chunk\?\.bootTimeouts \|\| 0\}/, "日志必须报出标题包超时");
+  // 只记录不判红：正常局面恒为 1/0/0，异常要能看见但不能把整轮回归判死。
+  assert.doesNotMatch(play, /assert[^\n]*bootFailures/, "标题包失败次数不得作为断言条件");
+});

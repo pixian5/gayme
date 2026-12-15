@@ -495,6 +495,9 @@ function report(r) {
     (r.seniorLine ? " | 学姐线已进入" : "") + ` | chunk失败 ${r.chunk?.failures?.length || 0} 重试 ${r.chunk?.retries || 0}` +
     ` | 剧本加载 ${r.chunk?.storyAttempts || 0} 次` +
     `（失败 ${r.chunk?.storyFailures || 0} 超时 ${r.chunk?.storyTimeouts || 0}，脚本超时 ${r.chunk?.scriptTimeouts || 0}）` +
+    // v3.5.159：标题包（title.bundle）原来是唯一不进日志的加载环节——它挂住时玩家连标题页都进不去，
+    // 但整局试玩能跑通，事后完全看不出这一次标题包重试过几次。
+    ` | 标题加载 ${r.chunk?.bootAttempts || 0} 次（失败 ${r.chunk?.bootFailures || 0} 超时 ${r.chunk?.bootTimeouts || 0}）` +
     ` | 控制台错误 ${r.errors.length}`);
   if (r.chunk?.failures?.length) console.log(`       chunk 失败明细：${r.chunk.failures.join("，")}`);
   if (!r.endingId) console.log(`       最近节点：${(r.trail || []).slice(-25).join(" → ")}` +
@@ -533,6 +536,7 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
       const lazy = window.__GAME_LAZY__ || {};
       const story = window.__STORY_LOAD__ || {};
       const scripts = window.__SCRIPT_LOAD__ || {};
+      const boot = window.__BOOT_LOAD__ || {};
       return {
         failures: (lazy.failures || []).map((f) => `${f.module}:${f.reason.slice(0, 24)}`),
         retries: lazy.retried?.total || 0,
@@ -542,8 +546,13 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
         storyFailures: story.failures || 0,
         storyTimeouts: story.timeouts || 0,
         scriptTimeouts: scripts.timeouts || 0,
+        // v3.5.159：标题包是加载链第一包，v3.5.157 补了重试与看护却没进日志；
+        // 这组数正常局面恒为 1/0/0，一旦大于 1 就说明这一次开局标题页真的失败/超时过。
+        bootAttempts: boot.attempts || 0,
+        bootFailures: boot.failures || 0,
+        bootTimeouts: boot.timeouts || 0,
       };
-    }).catch(() => ({ failures: [], retries: 0, storyAttempts: 0, storyFailures: 0, storyTimeouts: 0, scriptTimeouts: 0 }));
+    }).catch(() => ({ failures: [], retries: 0, storyAttempts: 0, storyFailures: 0, storyTimeouts: 0, scriptTimeouts: 0, bootAttempts: 0, bootFailures: 0, bootTimeouts: 0 }));
     r.errors = errors.slice(0, 5);
     allErrors.push(...errors.map((e) => `[${persona}] ${e}`));
     report(r);
