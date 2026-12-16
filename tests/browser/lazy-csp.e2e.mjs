@@ -1191,3 +1191,111 @@ test(`玩法包挂住到慢提示时，要并行发换 URL 的对冲请求，先
   assert.equal(result.dialogHidden, true, "真实玩法 createShell 应已接管（隐藏对话框）");
   console.log(`[${engineName}] LAZY_HEDGE ok；${result.layerAt}ms 开层（原请求挂住，对冲 ${retryUrls[0].replace(/^https?:\/\/[^/]+/, "")} 成功），failures 0`);
 }));
+
+// v3.5.170 修正（线上首跑暴露）：对冲成功必须兑现「当前这轮 loadModule 的闸门」，不能只喊自己那个占位。
+// 线上复现路径：上一节点（如 d2_dreamweave）超时作废时发出的对冲请求在后台迟到地成功，此时玩家已到
+// 下一节点（d3_tarot）的占位、正在等新一轮 loadModule（P2）——旧写法只把 loaded 标上并把 loadPromises
+// 换成已兑现，却没人通知 P2，占位一直不 settle：界面被收住（对话框 hidden）、浮层不开、节点卡住。
+// 本用例：让「旧占位发出的第一条对冲」挂住并保留路由，等新占位 d4_shiyu_collage 就位后再放行它 →
+// 新占位应立刻被放行并开出 #collage-layer（不得再等自己的 giveUp）。
+test(`过期的对冲请求迟到成功，也要放行当前占位立刻开层（不能卡在上一个占位的旧 Promise 上）（${engineName}）`, () => withApp(async ({ site, page }) => {
+  const hungUrls = [];
+  const freshUrls = [];
+  const hedgeUrls = [];
+  let firstHedgeResolve = null;
+  let firstHedgeHeld = false;
+  await page.route("**/js/games/direct.js*", async (route) => {
+    const url = route.request().url();
+    const m = /[?&]retry=(\d+)/.exec(url);
+    if (!m) { hungUrls.push(url); return; }                    // 首次正常请求：永挂
+    if (m[1] === "1") { freshUrls.push(url); return; }         // 作废后新一轮的首次请求：也永挂（让新占位一直等 P2）
+    if (!firstHedgeHeld) {
+      firstHedgeHeld = true;
+      hedgeUrls.push(url);
+      // 第一条对冲（来自上一节点占位）：先扣住，等新占位就位后由测试放行
+      await new Promise((resolve) => { firstHedgeResolve = resolve; });
+      return route.continue();
+    }
+    hedgeUrls.push(url);
+    return;                                                    // 之后的其它对冲请求：永挂
+  });
+  await page.addInitScript(() => { window.__GAME_LAZY_TIMEOUTS__ = { slow: 250, giveUp: 1200 }; });
+
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  // 第一段：进 d3_spectrum → 250ms 慢提示发第一条对冲（被扣住）→ 1200ms 超时作废并跳过到 common_day3_morning
+  const first = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await window.__game.ensureStory();
+    window.__game.newGame();
+    await wait(200);
+    await window.__game.gotoNode("d3_spectrum");
+    await wait(1800);
+    return {
+      node: window.__game.state.currentNode,
+      failures: window.__GAME_LAZY__.failures.length,
+      hungRetries: Object.assign({}, window.__GAME_LAZY__.hungRetries),
+      hedged: JSON.parse(JSON.stringify(window.__GAME_LAZY__.hedged)),
+      loaded: [...window.__GAME_LAZY__.loaded],
+    };
+  });
+  assert.equal(first.node, "common_day3_morning", `第一次超时应先跳到下一节点，实际 ${first.node}`);
+  assert.equal(first.failures, 1, `第一次超时应记 1 条失败，实际 ${first.failures}`);
+  assert.deepEqual(first.hungRetries, { direct: 1 }, `direct 应记作废 1 次，实际 ${JSON.stringify(first.hungRetries)}`);
+  assert.deepEqual(first.hedged, { total: 1, succeeded: 0, byModule: { direct: 1 } }, `第一条对冲已发出未回来，实际 ${JSON.stringify(first.hedged)}`);
+  assert.equal(first.loaded.includes("direct"), false, "此时 direct 还没加载成功");
+
+  // 第二段：进同模块的 d4_shiyu_collage → 新占位等新一轮 loadModule（retry=1 也挂住）→ 300ms 后再发一条对冲（也挂住）
+  const second = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await window.__game.gotoNode("d4_shiyu_collage");
+    await wait(700); // 覆盖 slow=250 的第二次对冲发出
+    return {
+      node: window.__game.state.currentNode,
+      layerBefore: !!document.getElementById("collage-layer"),
+      pending: window.__GAME_LAZY__.pending(),
+      hedged: JSON.parse(JSON.stringify(window.__GAME_LAZY__.hedged)),
+      dialogHidden: document.getElementById("dialog-box")?.classList.contains("hidden"),
+    };
+  });
+  assert.equal(second.node, "d4_shiyu_collage", "新占位进入后应停在 d4_shiyu_collage 等待");
+  assert.equal(second.layerBefore, false, "两条请求都挂住时此刻还不该有浮层");
+  assert.deepEqual(second.pending, ["direct"], `新占位应在等 direct（新一轮 P2），实际 ${JSON.stringify(second.pending)}`);
+  assert.equal(second.dialogHidden, true, "占位期对话框应被收住");
+  assert.equal(second.hedged.total, 2, `应已发出 2 条对冲（旧占位 1 + 新占位 1），实际 ${JSON.stringify(second.hedged)}`);
+  assert.equal(firstHedgeHeld, true, "第一条对冲请求应被路由扣住，等待放行");
+
+  // 放行那条「过期对冲」：它是上一节点占位发出的，但模块此刻真正加载成功，必须放行当前占位
+  firstHedgeResolve();
+  const third = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    let layerAt = 0;
+    const t0 = Date.now();
+    for (let i = 0; i < 40; i += 1) {
+      if (document.getElementById("collage-layer")) { layerAt = Date.now() - t0; break; }
+      await wait(50);
+    }
+    await wait(900); // 超过 giveUp=1200 的观察窗：放行后看护应已收手，不再记超时/跳过
+    return {
+      layerAt,
+      layer: !!document.getElementById("collage-layer"),
+      node: window.__game.state.currentNode,
+      failures: window.__GAME_LAZY__.failures.length,
+      hedged: JSON.parse(JSON.stringify(window.__GAME_LAZY__.hedged)),
+      loaded: [...window.__GAME_LAZY__.loaded],
+      pending: window.__GAME_LAZY__.pending(),
+      dialogHidden: document.getElementById("dialog-box")?.classList.contains("hidden"),
+      pendingInteraction: !!window.__game.state.pendingInteraction,
+    };
+  });
+  assert.equal(third.layer, true, "过期对冲迟到成功后，当前占位应被放行并开出 #collage-layer（不能一直等 P2 挂到自己的 giveUp）");
+  assert.ok(third.layerAt > 0 && third.layerAt < 1500, `放行后开层应在 1.5 秒内发生，实际 ${third.layerAt}ms`);
+  assert.equal(third.node, "d4_shiyu_collage", `开层后应停在 d4_shiyu_collage，实际 ${third.node}`);
+  assert.equal(third.failures, 1, `应仍只有第一次超时那 1 条失败，实际 ${third.failures}`);
+  assert.deepEqual(third.hedged, { total: 2, succeeded: 1, byModule: { direct: 2 } }, `对冲计数应为发出 2 / 成功 1，实际 ${JSON.stringify(third.hedged)}`);
+  assert.equal(third.loaded.includes("direct"), true, `direct 应已标为已加载，实际 ${JSON.stringify(third.loaded)}`);
+  assert.deepEqual(third.pending, [], `放行后不应仍有挂起项，实际 ${JSON.stringify(third.pending)}`);
+  assert.equal(third.pendingInteraction, false, "开层后占位挂的 pendingInteraction 应已放开");
+  console.log(`[${engineName}] LAZY_STALE_HEDGE_GATE ok；旧对冲迟到成功 → 当前占位 ${third.layerAt}ms 内开层，failures 仍 1`);
+}));

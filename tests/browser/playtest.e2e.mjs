@@ -436,7 +436,13 @@ async function runPersona(page, persona) {
     // 现在 pending 非空就按「等加载」计，最多等 50 秒；50 秒还没回来才判红
     // （产品侧 45 秒会自己按 next 跳过，正常走不到 50 秒）。
     if (s.lazyPending.length) {
-      if (!stats.loadingSince) stats.loadingSince = Date.now();
+      // v3.5.171：等加载预算按「节点」重置——两个同模块玩法节点背靠背超时（d2_dreamweave → d3_tarot）时，
+      // 中间 pending 一刻都没空过，原来 loadingSince 不重置，50 秒总预算被第一段 45 秒吃掉大半，
+      // 第二段才等 5 秒就落到卡死判定（线上 3.5.170 全量里 sunan 就因此被误报「卡在 d3_tarot」）。
+      if (!stats.loadingSince || stats.loadingNode !== s.node) {
+        stats.loadingSince = Date.now();
+        stats.loadingNode = s.node;
+      }
       stats.loadingWait = (stats.loadingWait || 0) + 1;
       if (Date.now() - stats.loadingSince < 50000) {
         lastKey = "";             // 加载结束后重新计数，别把「在等」算成原地打转
@@ -445,6 +451,7 @@ async function runPersona(page, persona) {
       }
     } else {
       stats.loadingSince = 0;
+      stats.loadingNode = null;
     }
     // 卡死检测：节点、浮层、选项数都没变 → 连续 10 步原地打转就判失败
     const key = [s.node, s.layerNames.join(","), s.choices.length, s.confirm.length, s.reading.length].join("|");

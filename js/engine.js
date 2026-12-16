@@ -8,6 +8,14 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.171：修 v3.5.170 线上首跑暴露的「过期对冲卡死」。3.5.170 的对冲成功只喊自己那个占位，
+            可上一节点超时作废后发出的旧对冲常在新节点占位（如 d3_tarot）就位后才成功：
+            旧占位已 settle 不再理，新占位等在旧 loadModule Promise 上永不 settle——模块明明
+            已 loaded + 注册，界面却被收住（对话框 hidden）、浮层不开，lazy 与 sunan 两个画像
+            在线上全量双双卡在 d3_tarot。现 loadModule 每轮载入建一道闸门 token.releaseGate，
+            对冲成功时兑现当前令牌的闸门（任何等待者都放行），占位回到直接等 loadModule；
+            新增 lazy-csp 第 19 条（过期对冲迟到成功 → 当前占位 50ms 内开层）+ 第 49 条契约更新；
+            反证撤修复即挂；玩法与剧情不变。
    v3.5.170：慢到慢提示那一刻（默认 8 秒）还没回来，别干等 45 秒再跳过整段玩法。
             v3.5.168 线上全量首次跑时 sunan_web 的 nature.js 挂住 >45s，看护链只能跳过
             constellation——那段玩法对玩家就是丢了。现 lazy-loader 在慢提示回调里同时
@@ -1111,10 +1119,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.170";
+  const GAME_VERSION = "3.5.171";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.171", note: "修 3.5.170 线上首跑暴露的过期对冲卡死：对冲成功原来只兑现自己那个占位的 hedgePromise，旧占位超时作废后发出的对冲迟到成功时，新节点占位（d3_tarot）还等在旧 loadModule Promise 上永不 settle（界面被收住、浮层不开、节点卡住，lazy/sunan 双双复现）；现 loadModule 每轮建闸门 token.releaseGate，对冲成功兑现当前令牌闸门放行所有等待者，占位只等 loadModule；新增 lazy-csp 第 19 条（50ms 内开层）+ 第 49 条契约更新；反证撤修复即挂；玩法与剧情不变" },
     { ver: "3.5.170", note: "慢到看护慢提示（默认 8 秒）还没回来时不再干等 45 秒跳过整段玩法：lazy-loader 在慢提示回调里并行发一条换 URL（retry=N，不与 retry=1/2 撞键）的对冲请求，与原 loadModule 赛跑，对冲先回来就照常开层、清看护、不记失败（__GAME_LAZY__.hedged 记 total/succeeded/byModule）；对冲失败不报错，原请求与 45 秒看护链照旧；新增 lazy-csp 回归用例与第 49 条契约；玩法与剧情不变" },
     { ver: "3.5.169", note: "一个玩法包挂死一次不再让整个模块报废一整局：原来超时跳过（giveUp 45s）后挂住的 import 仍留在 loadPromises 里，之后再进同模块玩法节点只能再等 45 秒再跳过；现超时即作废这次载入（令牌 cancelled 停掉旧重试循环、摘掉缓存项但不误删新一轮）、hungRetries[name]+1，下次载入换 retry=N 号 URL 重新发请求；__GAME_LAZY__.hungRetries 可查；新增 lazy-csp 回归用例与第 48 条契约；玩法与剧情不变" },
     { ver: "3.5.168", note: "结果面板开着时按 Esc / 点跳过 / 自动兜底原走默认 next，丢掉 finish 匹配到的分支 next（剧本 18 处：d4_puzzle、d5_perfume、d7_echoloc、d15_flag、proofread 等）；现 gamekit.js createShell 统一走 exitNode()：结算过按 resultNext、没结算按默认 next；新增 lazy-csp 回归用例与第 47 条契约；玩法与剧情不变" },

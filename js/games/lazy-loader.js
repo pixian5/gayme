@@ -246,8 +246,11 @@
     if (!loadPromises.has(name)) {
       console.info(`[games] 按需加载 ${name}（${MODULES[name]?.types?.length || 0} 个玩法）`);
       const token = { cancelled: false };
+      // v3.5.170：这一轮载入的「闸门」——对冲请求先回来时由 hedgeModule 兑现它，
+      // 让正在等 loadModule 的所有调用方（占位 handler）立刻走成功路径，而不是死等原请求。
+      const gate = new Promise((resolve) => { token.releaseGate = resolve; });
       loadTokens.set(name, token);
-      const p = Promise.all([ensureGamesCss(), importModule(name, token)]).then(() => true).catch((err) => {
+      const p = Promise.race([Promise.all([ensureGamesCss(), importModule(name, token)]).then(() => true), gate]).then((v) => v === true).catch((err) => {
         // v3.5.169：只清自己这一条——超时作废后旧请求可能很晚才 reject，不能误删新一轮的缓存项
         if (loadPromises.get(name) === p) loadPromises.delete(name);
         throw err;
@@ -286,9 +289,16 @@
     return importModuleOnce(name, seq).then(() => {
       hedged.succeeded += 1;
       if (loaded.has(name)) {
-        // 对冲成功：缓存项换成已兑现、旧令牌作废，挂在旧 Promise 上的占位由调用方立刻收尾
+        // v3.5.170 修正：对冲成功要走「当前这轮 loadModule 的闸门」放行，而不是只喊自己那个占位。
+        // 线上 3.5.170 首跑暴露：上一位占位超时作废后才发回的旧对冲成功时，当前 d3_tarot 的占位
+        // 还在等自己那一轮 loadModule（及其令牌），结果模块明明已 loaded+注册，占位却一直不 settle，
+        // 界面被收住（对话框 hidden）、玩家卡在该节点。现在令牌带 releaseGate，成功时兑现当前等待者。
         const token = loadTokens.get(name);
-        if (token) { token.cancelled = true; loadTokens.delete(name); }
+        if (token) {
+          token.cancelled = true;
+          loadTokens.delete(name);
+          if (typeof token.releaseGate === "function") token.releaseGate(true);
+        }
         loadPromises.set(name, Promise.resolve(true));
       }
       return true;
@@ -357,8 +367,6 @@
       let tipTimer = 0;            // v3.5.167：延迟挂出「玩法准备中…」的定时器
       let tipEl = null;            // 本占位自己挂出的提示条（收尾只收这一条）
       let hedgeDone = false;       // v3.5.170：本次占位是否已发过对冲请求
-      let hedgeResolve = null;     // 对冲成功时兑现，让与 loadModule 的赛跑立刻收尾
-      const hedgePromise = new Promise((resolve) => { hedgeResolve = resolve; });
       const clearWatchdogs = () => {
         if (slowTimer) clearTimeout(slowTimer);
         if (giveUpTimer) clearTimeout(giveUpTimer);
@@ -381,10 +389,11 @@
         // 否则 8 秒后会在标题页或别的节点上凭空弹一句「玩法资源正在加载，网络慢时会多等一会儿」。
         if (nodeChangedSince(nodeId, entrySeq)) return;
         window.GameKit.host?.flashHint?.("玩法资源正在加载，网络慢时会多等一会儿");
-        // v3.5.170：慢到这一拍还没回来，就并行发一条换 URL 的对冲请求；对冲先回来则照常开层
+        // v3.5.170：慢到这一拍还没回来，就并行发一条换 URL 的对冲请求；对冲先回来时
+        // 由 hedgeModule 兑现当前这轮 loadModule 的闸门，下面的 .then 立刻照常开层
         if (hedgeDone || loaded.has(moduleName)) return;
         hedgeDone = true;
-        hedgeModule(moduleName).then((ok) => { if (ok) hedgeResolve(true); });
+        hedgeModule(moduleName);
       }, WATCHDOG.slow);
 
       giveUpTimer = setTimeout(() => {
@@ -404,8 +413,8 @@
         window.GameKit.host?.flashHint?.(reason);
       }, WATCHDOG.giveUp);
 
-      // v3.5.170：原请求与对冲请求赛跑，谁先回来走谁的成功路径
-      Promise.race([loadModule(moduleName), hedgePromise]).then(() => {
+      // v3.5.170：loadModule 内部已把原请求与对冲闸门赛跑，谁先回来走谁的成功路径
+      loadModule(moduleName).then(() => {
         // 已经超时跳过时，模块又回来了也不能再开浮层——玩家已经在下一节点。
         if (settled) return;
         settled = true;

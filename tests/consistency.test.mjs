@@ -916,12 +916,28 @@ test("慢提示时刻要发换 URL 的对冲请求，先回来就照常开层（
   const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
   assert.match(lazy, /const hedged = \{ total: 0, succeeded: 0, byModule: \{\} \};/, "要有对冲请求计数");
   assert.match(lazy, /function hedgeModule\(name\) \{[\s\S]*?const seq = \(hungRetries\[name\] \|\| 0\) \+ RETRY_DELAYS\.length \+ 1 \+ hedgeSeq;/, "对冲序号不能与正常重试的 retry=1/2 撞键");
-  assert.match(lazy, /return importModuleOnce\(name, seq\)\.then\(\(\) => \{[\s\S]*?hedged\.succeeded \+= 1;[\s\S]*?loadPromises\.set\(name, Promise\.resolve\(true\)\);/, "对冲成功要记成功数并把缓存项换成已兑现");
+  // v3.5.171：对冲成功要走「当前这轮 loadModule 的闸门」放行——不能只喊自己那个占位（过期对冲迟到成功时当前占位会卡死）
+  assert.match(lazy, /return importModuleOnce\(name, seq\)\.then\(\(\) => \{[\s\S]*?hedged\.succeeded \+= 1;[\s\S]*?if \(typeof token\.releaseGate === "function"\) token\.releaseGate\(true\);[\s\S]*?loadPromises\.set\(name, Promise\.resolve\(true\)\);/, "对冲成功要记成功数、兑现当前令牌闸门并把缓存项换成已兑现");
+  assert.match(lazy, /const gate = new Promise\(\(resolve\) => \{ token\.releaseGate = resolve; \}\);/, "loadModule 每轮载入要建闸门");
+  assert.match(lazy, /Promise\.race\(\[Promise\.all\(\[ensureGamesCss\(\), importModule\(name, token\)\]\)\.then\(\(\) => true\), gate\]\)/, "loadModule 内部要让原请求与闸门赛跑");
   const slow = lazy.match(/slowTimer = setTimeout\(\(\) => \{[\s\S]*?\}, WATCHDOG\.slow\);/);
   assert.ok(slow, "要有慢提示看护");
-  assert.match(slow[0], /if \(hedgeDone \|\| loaded\.has\(moduleName\)\) return;[\s\S]*?hedgeModule\(moduleName\)\.then\(\(ok\) => \{ if \(ok\) hedgeResolve\(true\); \}\);/, "慢提示回调要发对冲（节点已换走时前面已 return，不发）；每个占位只发一次");
-  assert.match(lazy, /Promise\.race\(\[loadModule\(moduleName\), hedgePromise\]\)\.then\(\(\) => \{/, "占位要在原请求与对冲之间赛跑，谁先回来走谁的成功路径");
+  assert.match(slow[0], /if \(hedgeDone \|\| loaded\.has\(moduleName\)\) return;[\s\S]*?hedgeDone = true;[\s\S]*?hedgeModule\(moduleName\);/, "慢提示回调要发对冲（节点已换走时前面已 return，不发）；每个占位只发一次");
+  assert.match(lazy, /\/\/ v3\.5\.170：loadModule 内部已把原请求与对冲闸门赛跑[^\n]*\n\s*loadModule\(moduleName\)\.then\(\(\) => \{/, "占位回到直接等 loadModule（闸门兑现即走成功路径）");
+  assert.doesNotMatch(lazy, /hedgeResolve|hedgePromise/, "占位不再自建对冲 Promise（v3.5.170 首版写法会让过期对冲救不到当前占位）");
   assert.match(lazy, /hedged,\n/, "__GAME_LAZY__ 要暴露 hedged 供测试与排查读取");
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /玩法包挂住到慢提示时，要并行发换 URL 的对冲请求，先回来就照常开层/, "要有对冲加载的回归用例");
+  assert.match(e2e, /过期的对冲请求迟到成功，也要放行当前占位立刻开层/, "要有过期对冲迟到成功放行当前占位的回归用例（v3.5.171）");
+});
+
+test("试玩的等加载预算按节点重置，不跨节点累计（v3.5.171 契约）", () => {
+  // 两个同模块玩法节点背靠背超时（d2_dreamweave → d3_tarot）时 pending 一刻没空过；原来 loadingSince
+  // 不重置，50 秒总预算被第一段 45 秒吃掉大半，第二段才等几秒就被判「卡在 d3_tarot」（3.5.170 线上 sunan 误报）。
+  const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(play, /if \(!stats\.loadingSince \|\| stats\.loadingNode !== s\.node\) \{\s*\n\s*stats\.loadingSince = Date\.now\(\);\s*\n\s*stats\.loadingNode = s\.node;/, "进入新节点的等加载时要把 loadingSince 重置并把 loadingNode 记成当前节点");
+  assert.match(play, /stats\.loadingSince = 0;\s*\n\s*stats\.loadingNode = null;/, "pending 清空时一并清 loadingNode");
+  // 同时锁住 3.5.171 的闸门修复：占位不再自建对冲 Promise，对冲成功兑现当前令牌闸门
+  const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(lazy, /if \(typeof token\.releaseGate === "function"\) token\.releaseGate\(true\);/, "对冲成功要兑现当前令牌闸门（v3.5.171）");
 });
