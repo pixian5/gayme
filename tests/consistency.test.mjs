@@ -909,3 +909,19 @@ test("挂死超时后要作废这次载入，让同模块的后续玩法节点�
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /玩法包挂死超时后，同模块的后续玩法节点要能换 URL 重新加载并照常开层/, "要有挂死后同模块恢复的回归用例");
 });
+
+test("慢提示时刻要发换 URL 的对冲请求，先回来就照常开层（v3.5.170 契约）", () => {
+  // 挂住 >45s 时看护链只能跳过整段玩法（ constellation 等内容对玩家就是丢了）；慢到慢提示那一刻
+  // 并行发一条换 URL 的请求，若只是连接半死，新 URL 往往很快回来，就能照常开层。
+  const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(lazy, /const hedged = \{ total: 0, succeeded: 0, byModule: \{\} \};/, "要有对冲请求计数");
+  assert.match(lazy, /function hedgeModule\(name\) \{[\s\S]*?const seq = \(hungRetries\[name\] \|\| 0\) \+ RETRY_DELAYS\.length \+ 1 \+ hedgeSeq;/, "对冲序号不能与正常重试的 retry=1/2 撞键");
+  assert.match(lazy, /return importModuleOnce\(name, seq\)\.then\(\(\) => \{[\s\S]*?hedged\.succeeded \+= 1;[\s\S]*?loadPromises\.set\(name, Promise\.resolve\(true\)\);/, "对冲成功要记成功数并把缓存项换成已兑现");
+  const slow = lazy.match(/slowTimer = setTimeout\(\(\) => \{[\s\S]*?\}, WATCHDOG\.slow\);/);
+  assert.ok(slow, "要有慢提示看护");
+  assert.match(slow[0], /if \(hedgeDone \|\| loaded\.has\(moduleName\)\) return;[\s\S]*?hedgeModule\(moduleName\)\.then\(\(ok\) => \{ if \(ok\) hedgeResolve\(true\); \}\);/, "慢提示回调要发对冲（节点已换走时前面已 return，不发）；每个占位只发一次");
+  assert.match(lazy, /Promise\.race\(\[loadModule\(moduleName\), hedgePromise\]\)\.then\(\(\) => \{/, "占位要在原请求与对冲之间赛跑，谁先回来走谁的成功路径");
+  assert.match(lazy, /hedged,\n/, "__GAME_LAZY__ 要暴露 hedged 供测试与排查读取");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /玩法包挂住到慢提示时，要并行发换 URL 的对冲请求，先回来就照常开层/, "要有对冲加载的回归用例");
+});

@@ -266,6 +266,35 @@
     hungRetries[name] = (hungRetries[name] || 0) + 1;
   }
 
+  /* v3.5.170：慢到「慢提示」那一刻（默认 8 秒）还没回来，别干等 45 秒再跳过整段玩法——
+     并行再发一条换 URL（retry=N）的「对冲请求」，哪条先回来算哪条。
+     —— 来历：v3.5.168 线上全量首次跑时 sunan_web 的 nature.js 挂住 >45s，看护链只能跳过
+        constellation，那段玩法对玩家就是丢了；若只是连接半死，另开一条新 URL 往往很快回来。
+     —— 序号取「作废基数 + 重试档数 + 对冲序号」，不会和正常重试的 retry=1/2 撞键
+        （同 URL 会并回模块表里那条挂住的旧请求，对冲必须换一条没发过的 URL）。
+     —— 对冲失败不报错也不记失败：原请求与 45 秒看护链照旧；两条都回来时模块可能执行两次，
+        玩法模块都是 IIFE 只做 register()（同实现覆盖注册表，无顶层全局副作用），可接受。 */
+  const hedged = { total: 0, succeeded: 0, byModule: {} };
+  let hedgeSeq = 0;
+
+  function hedgeModule(name) {
+    if (loaded.has(name)) return Promise.resolve(true);
+    hedgeSeq += 1;
+    const seq = (hungRetries[name] || 0) + RETRY_DELAYS.length + 1 + hedgeSeq;
+    hedged.total += 1;
+    hedged.byModule[name] = (hedged.byModule[name] || 0) + 1;
+    return importModuleOnce(name, seq).then(() => {
+      hedged.succeeded += 1;
+      if (loaded.has(name)) {
+        // 对冲成功：缓存项换成已兑现、旧令牌作废，挂在旧 Promise 上的占位由调用方立刻收尾
+        const token = loadTokens.get(name);
+        if (token) { token.cancelled = true; loadTokens.delete(name); }
+        loadPromises.set(name, Promise.resolve(true));
+      }
+      return true;
+    }).catch(() => false);
+  }
+
   function recordFailure(moduleName, type, nodeId, reason, skipped, extra) {
     failures.push(Object.assign({
       module: moduleName,
@@ -327,6 +356,9 @@
       let giveUpTimer = 0;
       let tipTimer = 0;            // v3.5.167：延迟挂出「玩法准备中…」的定时器
       let tipEl = null;            // 本占位自己挂出的提示条（收尾只收这一条）
+      let hedgeDone = false;       // v3.5.170：本次占位是否已发过对冲请求
+      let hedgeResolve = null;     // 对冲成功时兑现，让与 loadModule 的赛跑立刻收尾
+      const hedgePromise = new Promise((resolve) => { hedgeResolve = resolve; });
       const clearWatchdogs = () => {
         if (slowTimer) clearTimeout(slowTimer);
         if (giveUpTimer) clearTimeout(giveUpTimer);
@@ -349,6 +381,10 @@
         // 否则 8 秒后会在标题页或别的节点上凭空弹一句「玩法资源正在加载，网络慢时会多等一会儿」。
         if (nodeChangedSince(nodeId, entrySeq)) return;
         window.GameKit.host?.flashHint?.("玩法资源正在加载，网络慢时会多等一会儿");
+        // v3.5.170：慢到这一拍还没回来，就并行发一条换 URL 的对冲请求；对冲先回来则照常开层
+        if (hedgeDone || loaded.has(moduleName)) return;
+        hedgeDone = true;
+        hedgeModule(moduleName).then((ok) => { if (ok) hedgeResolve(true); });
       }, WATCHDOG.slow);
 
       giveUpTimer = setTimeout(() => {
@@ -368,7 +404,8 @@
         window.GameKit.host?.flashHint?.(reason);
       }, WATCHDOG.giveUp);
 
-      loadModule(moduleName).then(() => {
+      // v3.5.170：原请求与对冲请求赛跑，谁先回来走谁的成功路径
+      Promise.race([loadModule(moduleName), hedgePromise]).then(() => {
         // 已经超时跳过时，模块又回来了也不能再开浮层——玩家已经在下一节点。
         if (settled) return;
         settled = true;
@@ -427,6 +464,8 @@
     watchdog: Object.assign({}, WATCHDOG),
     // v3.5.169：超时作废次数（每作废一次，下次载入的 retry 序号基数 +1，换 URL 重发）
     hungRetries,
+    // v3.5.170：慢提示时刻发出的换 URL 对冲请求计数（发出 / 成功 / 按模块）
+    hedged,
     // v3.5.167：空白期提示条的配置（延迟 / 文案 / DOM id），供自动化与排查读取
     waitTip: { id: WAIT_TIP.id, text: WAIT_TIP.text, delay: WAIT_TIP.delay },
     moduleOf: (type) => typeToModule.get(type) || null,

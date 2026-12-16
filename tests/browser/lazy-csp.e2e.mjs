@@ -1052,15 +1052,22 @@ test(`结果面板上的退出出口要按本次匹配的分支 next 跳，不�
 // 应换 retry=1 号 URL 重新发请求并正常开浮层（不再等第二个 giveUp）。
 test(`玩法包挂死超时后，同模块的后续玩法节点要能换 URL 重新加载并照常开层（${engineName}）`, () => withApp(async ({ site, page }) => {
   const hungUrls = [];
+  const hedgeUrls = [];
   const retryUrls = [];
+  // v3.5.170 起：挂住期间看护会在慢提示时刻发一条带 retry 的对冲请求——这里把对冲请求也挂住
+  // （模拟两条连接都半死），只放行超时作废后重新载入的那条 retry=1，才能走到 v3.5.169 的作废路径。
   await page.route("**/js/games/direct.js*", (route) => {
     const url = route.request().url();
-    if (/[?&]retry=/.test(url)) {
+    if (/[?&]retry=1(&|$)/.test(url)) {
       retryUrls.push(url);
       return route.continue();
     }
+    if (/[?&]retry=/.test(url)) {
+      hedgeUrls.push(url);
+      return; // 对冲请求也永不 fulfill
+    }
     hungUrls.push(url);
-    return; // 第一条请求永不 fulfill：模拟连接半死 / 代理吞包
+    return; // 首条请求永不 fulfill：模拟连接半死 / 代理吞包
   });
   await page.addInitScript(() => { window.__GAME_LAZY_TIMEOUTS__ = { slow: 250, giveUp: 1500 }; });
 
@@ -1073,7 +1080,7 @@ test(`玩法包挂死超时后，同模块的后续玩法节点要能换 URL 重
     window.__game.newGame();
     await wait(200);
 
-    // 第一次：d3_spectrum（direct 模块）挂住 → 250ms 提示 → 1500ms 跳过到 common_day3_morning
+    // 第一次：d3_spectrum（direct 模块）挂住 → 250ms 提示 + 对冲（也被挂住）→ 1500ms 跳过到 common_day3_morning
     await window.__game.gotoNode("d3_spectrum");
     await wait(1900);
     const first = {
@@ -1081,6 +1088,7 @@ test(`玩法包挂死超时后，同模块的后续玩法节点要能换 URL 重
       failures: window.__GAME_LAZY__.failures.length,
       pending: window.__GAME_LAZY__.pending(),
       hungRetries: Object.assign({}, window.__GAME_LAZY__.hungRetries),
+      hedged: JSON.parse(JSON.stringify(window.__GAME_LAZY__.hedged)),
     };
 
     // 第二次：同模块另一个玩法节点 d4_shiyu_collage —— 应立刻换 retry=1 号 URL 重新载入并开层
@@ -1103,15 +1111,83 @@ test(`玩法包挂死超时后，同模块的后续玩法节点要能换 URL 重
   });
 
   assert.equal(hungUrls.length, 1, `首次载入应只发 1 条不带 retry 的请求，实际 ${JSON.stringify(hungUrls)}`);
-  assert.equal(retryUrls.length >= 1, true, `第二次载入应换带 retry 的 URL 重新发请求，实际 ${JSON.stringify(retryUrls)}`);
-  assert.ok(/[?&]retry=1(&|$)/.test(retryUrls[0]), `第二次载入的 retry 序号应从 1 起，实际 ${retryUrls[0]}`);
+  assert.equal(hedgeUrls.length, 1, `慢提示时刻应发出 1 条对冲请求（本用例里它也被挂住），实际 ${JSON.stringify(hedgeUrls)}`);
+  assert.equal(retryUrls.length >= 1, true, `超时作废后的第二次载入应换 retry=1 的 URL 重新发请求，实际 ${JSON.stringify(retryUrls)}`);
+  assert.ok(/[?&]retry=1(&|$)/.test(retryUrls[0]), `作废后重新载入的 retry 序号应从 1 起，实际 ${retryUrls[0]}`);
   assert.equal(result.first.node, "common_day3_morning", `超时后应先落到下一节点，实际 ${result.first.node}`);
   assert.equal(result.first.failures, 1, `第一次超时应只记 1 条失败，实际 ${result.first.failures}`);
   assert.deepEqual(result.first.hungRetries, { direct: 1 }, `超时后应记 direct 作废 1 次，实际 ${JSON.stringify(result.first.hungRetries)}`);
+  assert.deepEqual(result.first.hedged, { total: 1, succeeded: 0, byModule: { direct: 1 } }, `对冲发出 1 次但未回来，应记 total=1/succeeded=0，实际 ${JSON.stringify(result.first.hedged)}`);
   assert.equal(result.second.layerSeen, true, "同模块的后续玩法节点应重新加载成功并开出浮层（不应再被永挂 Promise 拖住）");
   assert.equal(result.second.node, "d4_shiyu_collage", `开层后应停在本节点，不应再被超时跳过，实际 ${result.second.node}`);
   assert.equal(result.second.loaded.includes("direct"), true, `direct 模块应已标记为已加载，实际 ${JSON.stringify(result.second.loaded)}`);
   assert.equal(result.second.failures, 1, `第二次载入成功不应再新增失败记录，实际 ${result.second.failures}`);
   assert.deepEqual(result.second.pending, [], `重新加载成功后不应仍有挂起项，实际 ${JSON.stringify(result.second.pending)}`);
-  console.log(`[${engineName}] LAZY_HUNG_RECOVER ok；d3_spectrum 挂住 1500ms 跳过 → d4_shiyu_collage 换 ${retryUrls[0]} 重新加载并开层`);
+  console.log(`[${engineName}] LAZY_HUNG_RECOVER ok；d3_spectrum 挂住（含对冲共 2 条都挂）1500ms 跳过 → d4_shiyu_collage 换 ${retryUrls[0]} 重新加载并开层`);
+}));
+
+// v3.5.170：慢到「慢提示」那一拍（默认 8 秒）还没回来，别干等 45 秒再跳过整段玩法——
+// 并行再发一条换 URL（retry=N）的对冲请求，哪条先回来算哪条。
+// 本用例：direct.js 首条请求永不返回（挂住）；到 slow=300ms 慢提示时应发出带 retry 的对冲请求，
+// 路由放行带 retry 的请求（延迟 300ms 回包）→ 浮层应在 1 秒多点内正常开出，节点不被跳过。
+test(`玩法包挂住到慢提示时，要并行发换 URL 的对冲请求，先回来就照常开层（${engineName}）`, () => withApp(async ({ site, page }) => {
+  const hungUrls = [];
+  const retryUrls = [];
+  await page.route("**/js/games/direct.js*", async (route) => {
+    const url = route.request().url();
+    if (/[?&]retry=/.test(url)) {
+      retryUrls.push(url);
+      await new Promise((r) => setTimeout(r, 300));
+      return route.continue();
+    }
+    hungUrls.push(url);
+    return; // 首条请求永不 fulfill：模拟连接半死
+  });
+  await page.addInitScript(() => { window.__GAME_LAZY_TIMEOUTS__ = { slow: 300, giveUp: 5000 }; });
+
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await window.__game.ensureStory();
+    window.__game.newGame();
+    await wait(200);
+    const t0 = Date.now();
+    await window.__game.gotoNode("d3_spectrum");
+    let layerAt = 0;
+    for (let i = 0; i < 60; i += 1) {
+      if (document.getElementById("spectrum-layer")) { layerAt = Date.now() - t0; break; }
+      await wait(50);
+    }
+    await wait(800); // 超过 giveUp=5000 的一圈外观察：对冲成功后看护链应已收手，不再记超时
+    return {
+      layerAt,
+      layer: !!document.getElementById("spectrum-layer"),
+      node: window.__game.state.currentNode,
+      inGame: window.__game.state.inGame,
+      failures: window.__GAME_LAZY__.failures.length,
+      hedged: JSON.parse(JSON.stringify(window.__GAME_LAZY__.hedged)),
+      loaded: [...window.__GAME_LAZY__.loaded],
+      pending: window.__GAME_LAZY__.pending(),
+      dialogHidden: document.getElementById("dialog-box")?.classList.contains("hidden"),
+      pendingInteraction: !!window.__game.state.pendingInteraction,
+    };
+  });
+
+  assert.equal(hungUrls.length, 1, `首条请求应只发 1 条不带 retry 的，实际 ${JSON.stringify(hungUrls)}`);
+  assert.equal(retryUrls.length >= 1, true, `慢提示后应发出带 retry 的对冲请求，实际 ${JSON.stringify(retryUrls)}`);
+  assert.ok(/[?&]retry=[0-9]+(&|$)/.test(retryUrls[0]), `对冲请求要带数字 retry 序号换 URL，实际 ${retryUrls[0]}`);
+  assert.ok(!/[?&]retry=[12](&|$)/.test(retryUrls[0]), `对冲序号不能与正常重试的 retry=1/2 撞键（同 URL 会并回挂住的旧请求），实际 ${retryUrls[0]}`);
+  assert.equal(result.layer, true, "对冲请求先回来后应照常开出玩法浮层（spectrum-layer）");
+  assert.ok(result.layerAt > 0 && result.layerAt < 3000, `开层应发生在 3 秒内（对冲 300ms 发 + 300ms 回），实际 ${result.layerAt}ms`);
+  assert.equal(result.node, "d3_spectrum", `开层后应停在玩法节点，实际 ${result.node}`);
+  assert.equal(result.inGame, true, "应仍在游戏内");
+  assert.equal(result.failures, 0, `对冲成功不应记任何超时/失败，实际 ${result.failures}`);
+  assert.deepEqual(result.hedged, { total: 1, succeeded: 1, byModule: { direct: 1 } }, `对冲计数应为发出 1 / 成功 1，实际 ${JSON.stringify(result.hedged)}`);
+  assert.equal(result.loaded.includes("direct"), true, `direct 模块应标为已加载，实际 ${JSON.stringify(result.loaded)}`);
+  assert.deepEqual(result.pending, [], `对冲成功后不应仍有挂起项，实际 ${JSON.stringify(result.pending)}`);
+  assert.equal(result.pendingInteraction, false, "开层后占位挂的 pendingInteraction 应已放开");
+  assert.equal(result.dialogHidden, true, "真实玩法 createShell 应已接管（隐藏对话框）");
+  console.log(`[${engineName}] LAZY_HEDGE ok；${result.layerAt}ms 开层（原请求挂住，对冲 ${retryUrls[0].replace(/^https?:\/\/[^/]+/, "")} 成功），failures 0`);
 }));

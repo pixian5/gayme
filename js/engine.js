@@ -8,6 +8,13 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.170：慢到慢提示那一刻（默认 8 秒）还没回来，别干等 45 秒再跳过整段玩法。
+            v3.5.168 线上全量首次跑时 sunan_web 的 nature.js 挂住 >45s，看护链只能跳过
+            constellation——那段玩法对玩家就是丢了。现 lazy-loader 在慢提示回调里同时
+            并行发一条换 URL（retry=N）的「对冲请求」，与原请求赛跑：对冲先回来就照常开层
+            （__GAME_LAZY__.hedged 记发出 / 成功 / 按模块）；对冲失败不报错不记失败，
+            原请求与 45 秒看护链照旧；对冲序号 = 作废基数 + 重试档数 + 对冲序号，不与正常
+            重试的 retry=1/2 撞键。新增 lazy-csp 回归用例 + 第 49 条契约；玩法与剧情不变。
    v3.5.169：一个玩法包挂死一次，整个模块不能跟着报废一整局。v3.5.168 线上全量首次跑时
             sunan_web 的 nature.js 挂住 >45s，看护链按设计跳过 constellation 让玩家继续；但那条
             import 既不 resolve 也不 reject，loadPromises 里永远留着它——之后再进同模块玩法节点
@@ -1104,10 +1111,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.169";
+  const GAME_VERSION = "3.5.170";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.170", note: "慢到看护慢提示（默认 8 秒）还没回来时不再干等 45 秒跳过整段玩法：lazy-loader 在慢提示回调里并行发一条换 URL（retry=N，不与 retry=1/2 撞键）的对冲请求，与原 loadModule 赛跑，对冲先回来就照常开层、清看护、不记失败（__GAME_LAZY__.hedged 记 total/succeeded/byModule）；对冲失败不报错，原请求与 45 秒看护链照旧；新增 lazy-csp 回归用例与第 49 条契约；玩法与剧情不变" },
     { ver: "3.5.169", note: "一个玩法包挂死一次不再让整个模块报废一整局：原来超时跳过（giveUp 45s）后挂住的 import 仍留在 loadPromises 里，之后再进同模块玩法节点只能再等 45 秒再跳过；现超时即作废这次载入（令牌 cancelled 停掉旧重试循环、摘掉缓存项但不误删新一轮）、hungRetries[name]+1，下次载入换 retry=N 号 URL 重新发请求；__GAME_LAZY__.hungRetries 可查；新增 lazy-csp 回归用例与第 48 条契约；玩法与剧情不变" },
     { ver: "3.5.168", note: "结果面板开着时按 Esc / 点跳过 / 自动兜底原走默认 next，丢掉 finish 匹配到的分支 next（剧本 18 处：d4_puzzle、d5_perfume、d7_echoloc、d15_flag、proofread 等）；现 gamekit.js createShell 统一走 exitNode()：结算过按 resultNext、没结算按默认 next；新增 lazy-csp 回归用例与第 47 条契约；玩法与剧情不变" },
     { ver: "3.5.167", note: "玩法包慢时加载间隙不再只剩空屏：占位超过 300ms 挂出「玩法准备中…」提示条（role=status、不挡点击、不算互动层），包回来 / 超时 / 失败收尾即收，返回标题 / 读档换节点由看门狗按 nodeChangedSince 收走；新增第 46 条契约与 lazy-csp 回归用例；玩法与剧情不变" },
