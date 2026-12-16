@@ -8,6 +8,14 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.169：一个玩法包挂死一次，整个模块不能跟着报废一整局。v3.5.168 线上全量首次跑时
+            sunan_web 的 nature.js 挂住 >45s，看护链按设计跳过 constellation 让玩家继续；但那条
+            import 既不 resolve 也不 reject，loadPromises 里永远留着它——之后再进同模块玩法节点
+            （星图 / 风筝 / 萤火……）拿到的仍是这条永挂 Promise，只能再等 45 秒再被跳过。
+            现 lazy-loader 超时跳过时作废这次载入：旧循环令牌 cancelled 不再后台重试；摘掉缓存项
+            （只清自己那一条，旧请求晚到 reject 不误删新一轮）；hungRetries[name]+1，下次 import
+            从 retry=N 号 URL 起跳（同 URL 再 import 只会并回那条挂住的旧请求，必须换 URL）。
+            新增 lazy-csp 回归用例 + 第 48 条契约；正常首次载入 URL 与此前一致，玩法与剧情不变。
    v3.5.168：结果面板还开着时的退出出口不再丢分支。finish() 传进来的 matched.next 有时与
             节点默认 next 不同（剧本里有 18 处，玩法侧如 d4_puzzle / d5_perfume / d7_echoloc /
             d15_flag / afterword_proofread 的成功失败分支）；可结果面板上按 Esc、点到还挂着的
@@ -1096,10 +1104,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.168";
+  const GAME_VERSION = "3.5.169";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.169", note: "一个玩法包挂死一次不再让整个模块报废一整局：原来超时跳过（giveUp 45s）后挂住的 import 仍留在 loadPromises 里，之后再进同模块玩法节点只能再等 45 秒再跳过；现超时即作废这次载入（令牌 cancelled 停掉旧重试循环、摘掉缓存项但不误删新一轮）、hungRetries[name]+1，下次载入换 retry=N 号 URL 重新发请求；__GAME_LAZY__.hungRetries 可查；新增 lazy-csp 回归用例与第 48 条契约；玩法与剧情不变" },
     { ver: "3.5.168", note: "结果面板开着时按 Esc / 点跳过 / 自动兜底原走默认 next，丢掉 finish 匹配到的分支 next（剧本 18 处：d4_puzzle、d5_perfume、d7_echoloc、d15_flag、proofread 等）；现 gamekit.js createShell 统一走 exitNode()：结算过按 resultNext、没结算按默认 next；新增 lazy-csp 回归用例与第 47 条契约；玩法与剧情不变" },
     { ver: "3.5.167", note: "玩法包慢时加载间隙不再只剩空屏：占位超过 300ms 挂出「玩法准备中…」提示条（role=status、不挡点击、不算互动层），包回来 / 超时 / 失败收尾即收，返回标题 / 读档换节点由看门狗按 nodeChangedSince 收走；新增第 46 条契约与 lazy-csp 回归用例；玩法与剧情不变" },
     { ver: "3.5.166", note: "8 秒看护提示只该给还在等这个节点的人看：slowTimer 也走 nodeChangedSince（currentNode + nodeEnterSeq），返回标题 / 读档换节点后不再弹出迟到的「玩法资源正在加载」；新增第 45 条契约与回归用例；玩法与剧情不变" },

@@ -1043,3 +1043,75 @@ test(`结果面板上的退出出口要按本次匹配的分支 next 跳，不�
   assert.equal(result.skipEarly.layers, 0, "中途 Esc 后浮层应已关闭");
   console.log(`[${engineName}] READING_EXIT_NEXT ok；Esc / 继续 / 结算后跳过 都按匹配分支 → d2_evening；未结算 Esc → 默认 ${result.skipEarly.node}`);
 }));
+
+// v3.5.169：一个玩法包挂死一次，整个模块不能跟着报废一整局。
+// 来历：v3.5.168 线上全量首次跑时 sunan_web 的 nature.js 挂住 >45s，看护链按设计跳过 constellation
+// 让玩家继续；但那条 import 既不 resolve 也不 reject，loadPromises 里永远留着它——之后每次再进
+// 同模块玩法节点拿到的还是这条永挂 Promise，只能再等一个 45 秒再被跳过。
+// 本用例：direct.js 第一条请求永不返回 → 超时跳过；随后进同模块的另一个玩法节点 d4_shiyu_collage，
+// 应换 retry=1 号 URL 重新发请求并正常开浮层（不再等第二个 giveUp）。
+test(`玩法包挂死超时后，同模块的后续玩法节点要能换 URL 重新加载并照常开层（${engineName}）`, () => withApp(async ({ site, page }) => {
+  const hungUrls = [];
+  const retryUrls = [];
+  await page.route("**/js/games/direct.js*", (route) => {
+    const url = route.request().url();
+    if (/[?&]retry=/.test(url)) {
+      retryUrls.push(url);
+      return route.continue();
+    }
+    hungUrls.push(url);
+    return; // 第一条请求永不 fulfill：模拟连接半死 / 代理吞包
+  });
+  await page.addInitScript(() => { window.__GAME_LAZY_TIMEOUTS__ = { slow: 250, giveUp: 1500 }; });
+
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    await window.__game.ensureStory();
+    window.__game.newGame();
+    await wait(200);
+
+    // 第一次：d3_spectrum（direct 模块）挂住 → 250ms 提示 → 1500ms 跳过到 common_day3_morning
+    await window.__game.gotoNode("d3_spectrum");
+    await wait(1900);
+    const first = {
+      node: window.__game.state.currentNode,
+      failures: window.__GAME_LAZY__.failures.length,
+      pending: window.__GAME_LAZY__.pending(),
+      hungRetries: Object.assign({}, window.__GAME_LAZY__.hungRetries),
+    };
+
+    // 第二次：同模块另一个玩法节点 d4_shiyu_collage —— 应立刻换 retry=1 号 URL 重新载入并开层
+    await window.__game.gotoNode("d4_shiyu_collage");
+    let layerSeen = false;
+    for (let i = 0; i < 40; i += 1) {
+      if (document.getElementById("collage-layer")) { layerSeen = true; break; }
+      await wait(100);
+    }
+    await wait(200);
+    const second = {
+      node: window.__game.state.currentNode,
+      layerSeen,
+      loaded: [...window.__GAME_LAZY__.loaded],
+      failures: window.__GAME_LAZY__.failures.length,
+      pending: window.__GAME_LAZY__.pending(),
+      hungRetries: Object.assign({}, window.__GAME_LAZY__.hungRetries),
+    };
+    return { first, second };
+  });
+
+  assert.equal(hungUrls.length, 1, `首次载入应只发 1 条不带 retry 的请求，实际 ${JSON.stringify(hungUrls)}`);
+  assert.equal(retryUrls.length >= 1, true, `第二次载入应换带 retry 的 URL 重新发请求，实际 ${JSON.stringify(retryUrls)}`);
+  assert.ok(/[?&]retry=1(&|$)/.test(retryUrls[0]), `第二次载入的 retry 序号应从 1 起，实际 ${retryUrls[0]}`);
+  assert.equal(result.first.node, "common_day3_morning", `超时后应先落到下一节点，实际 ${result.first.node}`);
+  assert.equal(result.first.failures, 1, `第一次超时应只记 1 条失败，实际 ${result.first.failures}`);
+  assert.deepEqual(result.first.hungRetries, { direct: 1 }, `超时后应记 direct 作废 1 次，实际 ${JSON.stringify(result.first.hungRetries)}`);
+  assert.equal(result.second.layerSeen, true, "同模块的后续玩法节点应重新加载成功并开出浮层（不应再被永挂 Promise 拖住）");
+  assert.equal(result.second.node, "d4_shiyu_collage", `开层后应停在本节点，不应再被超时跳过，实际 ${result.second.node}`);
+  assert.equal(result.second.loaded.includes("direct"), true, `direct 模块应已标记为已加载，实际 ${JSON.stringify(result.second.loaded)}`);
+  assert.equal(result.second.failures, 1, `第二次载入成功不应再新增失败记录，实际 ${result.second.failures}`);
+  assert.deepEqual(result.second.pending, [], `重新加载成功后不应仍有挂起项，实际 ${JSON.stringify(result.second.pending)}`);
+  console.log(`[${engineName}] LAZY_HUNG_RECOVER ok；d3_spectrum 挂住 1500ms 跳过 → d4_shiyu_collage 换 ${retryUrls[0]} 重新加载并开层`);
+}));

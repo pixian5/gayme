@@ -175,14 +175,26 @@
   const failures = [];
   const retried = { total: 0, byModule: {} };
 
+  /* v3.5.169：挂死的包不能让整个模块在这一局里跟着报废。
+     —— 来历：v3.5.168 线上全量第一次跑时 sunan_web 的 nature.js 挂住 >45s，看护链按设计跳过
+        constellation 让玩家继续；但那条 import 既不 resolve 也不 reject，loadPromises 里永远留着
+        它——之后每次再进同模块的玩法节点（如星图 / 风筝 / 萤火……）拿到的还是这条永挂的 Promise，
+        只能再等一个 45 秒再被跳过。
+     —— 处置：超时跳过时把这次载入作废（invalidateHungModule）：令牌置 cancelled 让旧循环不再
+        后台重试；摘掉 loadPromises 缓存项；hungRetries[name] +1，下次 import 换到 retry=N 号 URL
+        —— 同 URL 再 import 只会并回模块表里那条还挂着的旧请求，必须换 URL 才重新发得出去。 */
+  const hungRetries = {};      // 模块名 → 超时作废次数（也是下次载入的 retry 序号基数）
+  const loadTokens = new Map(); // 模块名 → 当前这次载入的令牌
+
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-  function importModuleOnce(name, attempt) {
+  function importModuleOnce(name, attemptNo) {
     const mod = MODULES[name];
     if (!mod) return Promise.reject(new Error(`未知玩法模块: ${name}`));
     const url = new URL(mod.file, document.baseURI);
     if (VERSION) url.searchParams.set("v", VERSION);
-    if (attempt > 0) url.searchParams.set("retry", String(attempt));
+    // v3.5.169：序号=超时作废基数+本次重试数；首次正常载入序号为 0，URL 与从前完全一致
+    if (attemptNo > 0) url.searchParams.set("retry", String(attemptNo));
     // 经典 IIFE 作为 ES module 执行时只依赖 window.GameKit，无 import/export；
     // 动态 import 能利用浏览器模块缓存，并让 SW 按 URL 精确缓存。
     return import(url.href).then(() => {
@@ -194,17 +206,20 @@
     });
   }
 
-  async function importModule(name) {
+  async function importModule(name, token) {
     let lastError = null;
+    const base = hungRetries[name] || 0;
     for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt += 1) {
       if (attempt > 0) {
         retried.total += 1;
         retried.byModule[name] = (retried.byModule[name] || 0) + 1;
         await sleep(RETRY_DELAYS[attempt - 1]);
       }
+      // v3.5.169：这次载入已被超时作废（别的节点已开了新一轮）——旧循环不再后台重试
+      if (token?.cancelled) throw lastError || new Error(`${name} 载入已作废`);
       const violationsBefore = cspViolations.length;
       try {
-        return await importModuleOnce(name, attempt);
+        return await importModuleOnce(name, base + attempt);
       } catch (err) {
         lastError = err;
         // CSP 拦截是策略问题，重试只会再撞一次同一堵墙、还多刷几条控制台错误。
@@ -230,13 +245,25 @@
     if (loaded.has(name)) return Promise.resolve(true);
     if (!loadPromises.has(name)) {
       console.info(`[games] 按需加载 ${name}（${MODULES[name]?.types?.length || 0} 个玩法）`);
-      const p = Promise.all([ensureGamesCss(), importModule(name)]).then(() => true).catch((err) => {
-        loadPromises.delete(name);
+      const token = { cancelled: false };
+      loadTokens.set(name, token);
+      const p = Promise.all([ensureGamesCss(), importModule(name, token)]).then(() => true).catch((err) => {
+        // v3.5.169：只清自己这一条——超时作废后旧请求可能很晚才 reject，不能误删新一轮的缓存项
+        if (loadPromises.get(name) === p) loadPromises.delete(name);
         throw err;
       });
       loadPromises.set(name, p);
     }
     return loadPromises.get(name);
+  }
+
+  /* v3.5.169：超时跳过时作废这次挂住的载入（见 hungRetries 注释）。 */
+  function invalidateHungModule(name) {
+    if (loaded.has(name)) return;
+    const token = loadTokens.get(name);
+    if (token) { token.cancelled = true; loadTokens.delete(name); }
+    loadPromises.delete(name);
+    hungRetries[name] = (hungRetries[name] || 0) + 1;
   }
 
   function recordFailure(moduleName, type, nodeId, reason, skipped, extra) {
@@ -328,6 +355,9 @@
         if (settled) return;
         settled = true;
         clearWatchdogs();
+        // v3.5.169：不管玩家还在不在这个节点，挂住的这条 import 都要作废——而且必须在 skipBrokenNode
+        // 之前：跳过会同步进入下一节点，下一节点若又是同模块玩法，占位会立刻 loadModule，得让它拿到新一轮。
+        invalidateHungModule(moduleName);
         // 节点已换走（返回标题 / 读档 / 重开）：界面已由新节点或标题页自己接管，这里什么都不动，也别按旧节点再跳
         if (nodeChangedSince(nodeId, entrySeq)) return;
         const skipped = skipBrokenNode(nodeId);
@@ -395,6 +425,8 @@
     // v3.5.162：包回来时节点已经换走、因此放弃开浮层的记录（不算失败，单独记账）
     staleOpens,
     watchdog: Object.assign({}, WATCHDOG),
+    // v3.5.169：超时作废次数（每作废一次，下次载入的 retry 序号基数 +1，换 URL 重发）
+    hungRetries,
     // v3.5.167：空白期提示条的配置（延迟 / 文案 / DOM id），供自动化与排查读取
     waitTip: { id: WAIT_TIP.id, text: WAIT_TIP.text, delay: WAIT_TIP.delay },
     moduleOf: (type) => typeToModule.get(type) || null,

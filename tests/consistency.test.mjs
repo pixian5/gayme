@@ -888,3 +888,24 @@ test("结果面板的退出出口要按本次匹配的分支 next 跳（v3.5.168
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /结果面板上的退出出口要按本次匹配的分支 next 跳，不能落回默认 next/, "要有结果面板退出按分支 next 的回归用例");
 });
+
+test("挂死超时后要作废这次载入，让同模块的后续玩法节点换 URL 重来（v3.5.169 契约）", () => {
+  // 挂着不返回的 import 既不 resolve 也不 reject，原来 loadPromises 里永远留着它：超时跳过之后，
+  // 再进同模块玩法节点拿到的仍是那条永挂 Promise → 又等 45 秒再被跳过，一个模块一局报废。
+  const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(lazy, /const hungRetries = \{\};[\s\S]*?const loadTokens = new Map\(\);/, "要有超时作废基数与载入令牌");
+  assert.match(lazy, /function invalidateHungModule\(name\) \{[\s\S]*?token\.cancelled = true;[\s\S]*?loadPromises\.delete\(name\);[\s\S]*?hungRetries\[name\] = \(hungRetries\[name\] \|\| 0\) \+ 1;/, "作废：令牌 cancelled + 摘缓存项 + 作废基数 +1");
+  const giveUp = lazy.match(/giveUpTimer = setTimeout\(\(\) => \{[\s\S]*?\}, WATCHDOG\.giveUp\);/);
+  assert.ok(giveUp, "要有超时兜底看护");
+  const inv = giveUp[0].indexOf("invalidateHungModule(moduleName);");
+  const skip = giveUp[0].indexOf("skipBrokenNode(nodeId)");
+  assert.ok(inv > 0, "超时兜底里要作废挂住的载入");
+  assert.ok(inv < skip, "作废必须发生在 skipBrokenNode 之前——跳过会同步进下一节点，下一节点可能就是同模块玩法，占位会立刻 loadModule");
+  assert.match(lazy, /const base = hungRetries\[name\] \|\| 0;/, "importModule 要从作废基数起算 URL 序号");
+  assert.match(lazy, /if \(attemptNo > 0\) url\.searchParams\.set\("retry", String\(attemptNo\)\);/, "首次正常载入不带 retry，作废/重试后带 retry=N 换 URL");
+  assert.match(lazy, /if \(loadPromises\.get\(name\) === p\) loadPromises\.delete\(name\);/, "旧请求晚到 reject 只能清自己那一条，不能误删新一轮缓存项");
+  assert.match(lazy, /if \(token\?\.cancelled\) throw lastError \|\| new Error\(`\$\{name\} 载入已作废`\);/, "已作废的旧重试循环不许再后台重试");
+  assert.match(lazy, /hungRetries,\n/, "__GAME_LAZY__ 要暴露 hungRetries 供测试与排查读取");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /玩法包挂死超时后，同模块的后续玩法节点要能换 URL 重新加载并照常开层/, "要有挂死后同模块恢复的回归用例");
+});
