@@ -10,6 +10,8 @@
            不再为每个已迁移玩法手写分发分支。
    v2.9.1：createShell 支持 keepDialog（直跳型玩法保持对话框可见的原行为）；
            暴露 host 宿主桥对象，直跳型玩法的条件跳转 / 加成可直接调用宿主能力。
+   v3.5.168：createShell 的所有退出出口（Esc / 跳过按钮 / 已读快通 / 自动兜底 / 结果面板「继续」）
+           统一走 exitNode()：finish() 结算过就按 matched.next 分支跳，没结算才按节点默认 next。
    ======================================== */
 (function () {
   "use strict";
@@ -104,6 +106,19 @@
       lifecycle = window.GameLifecycle.register(layer, () => { cleanup(); });
     }
 
+    /* v3.5.168：结算后的统一出口。
+       finish() 传进来的 matched.next 有时与节点默认 next 不同（剧本里有 18 处，玩法侧如
+       d4_puzzle / d5_perfume / d7_echoloc / d15_flag / afterword_proofread 的成功失败分支）。
+       结果面板还开着时，玩家按 Esc、点到还挂着的「跳过这个玩法」、或停留太久触发自动收尾，
+       原来走的都是 jumpNext(nodeId, undefined) → 默认 next，刚匹配到的分支就被丢掉了。
+       现在所有出口都走 exitNode()：结算过就按 resultNext 跳，没结算才按默认 next。 */
+    let resultSettled = false;
+    let resultNext;
+    function exitNode() {
+      cleanup();
+      jumpNext(nodeId, resultSettled ? resultNext : undefined);
+    }
+
     /* v3.4.16 统一说明栏 + 跳过：所有玩法自动获得
        —— 「怎么看懂」：折叠式操作/目标说明（js/game-help.js 按 kind 取，可被 options.help 覆盖）
        —— 「怎么脱身」：跳过按钮 → 中性收尾（不写记录、不加成，直达 next） */
@@ -112,8 +127,7 @@
     const helpData = options.help || window.GAME_HELP?.[kind] || window.GAME_HELP?.[nodeId];
     const helpBar = attachHelpBar(kind, helpData, () => {
       if (cleaned) return;
-      cleanup();
-      jumpNext(nodeId, undefined);
+      exitNode();
     });
 
     /* v3.4.42 手势玩法首次演示：涂抹/拖动类玩法文字说明不够直观，首次进入时
@@ -133,8 +147,7 @@
       (document.getElementById("game") || document.body).appendChild(bar);
       let fastTimer = setTimeout(() => {
         if (cleaned || !layer.isConnected) return;
-        cleanup();
-        jumpNext(nodeId, undefined);
+        exitNode();
       }, 300);
       fastCancel = () => { clearTimeout(fastTimer); bar.remove(); };
       bar.addEventListener("click", fastCancel, { once: true });
@@ -153,8 +166,7 @@
     const autoSkipTimer = setTimeout(() => {
       if (cleaned || !layer.isConnected) return;
       flashHint("已自动跳过这个玩法，继续剧情");
-      cleanup();
-      jumpNext(nodeId, undefined);
+      exitNode();
     }, AUTO_SKIP_MS);
 
     /* 幂等清理：移除浮层 → 执行取消钩子 → 注销生命周期 */
@@ -180,8 +192,7 @@
       e.preventDefault();
       e.stopPropagation();
       if (cleaned) return;
-      cleanup();
-      jumpNext(nodeId, undefined);
+      exitNode();
     });
 
     /* 统一收尾：写入记录 → 应用数值/性格/记忆 → 展示结果面板 → 关闭并跳转
@@ -191,6 +202,8 @@
       if (cleaned || finishing) return;   // 同一次交互只结算一次
       finishing = true;
       const matched = result || {};
+      resultSettled = true;      // v3.5.168：之后无论点「继续」还是按 Esc，都按这次匹配的 next 分支走
+      resultNext = matched.next;
       if (typeof matched.record === "function") matched.record();
       // 结果音效（v2.9.7）：完美 / 失败两档，其余静默
       window.GameSfx?.play(matched.tag === "perfect" ? "success"
@@ -210,7 +223,7 @@
         layer,
         prefix,
         matched,
-        onClose: () => { cleanup(); jumpNext(nodeId, matched.next); },
+        onClose: () => { exitNode(); },
       });
     }
 

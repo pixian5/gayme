@@ -871,3 +871,20 @@ test("加载间隙要有看得见的「玩法准备中…」提示条，且不�
   assert.match(e2e, /玩法包慢回来时，加载间隙要有「玩法准备中…」提示条，包回来就收起/, "要有提示条出现与收起的回归用例");
   assert.match(e2e, /玩法包挂住时返回标题或读档换节点，提示条要跟着收走/, "要有提示条在换节点后收走的回归用例");
 });
+
+test("结果面板的退出出口要按本次匹配的分支 next 跳（v3.5.168 契约）", () => {
+  // finish() 的 matched.next 有时与节点默认 next 不同（剧本 18 处）；结果面板上按 Esc / 点跳过 / 自动兜底
+  // 原来一律 jumpNext(nodeId, undefined) → 默认 next，刚匹配到的分支被丢掉。
+  const gk = fs.readFileSync(new URL("../js/gamekit.js", import.meta.url), "utf8");
+  assert.match(gk, /let resultSettled = false;\s*\n\s*let resultNext;/, "createShell 要记下是否结算过、以及本次分支 next");
+  assert.match(gk, /function exitNode\(\) \{\s*\n\s*cleanup\(\);\s*\n\s*jumpNext\(nodeId, resultSettled \? resultNext : undefined\);/, "exitNode：结算过按 resultNext，没结算按默认 next");
+  assert.match(gk, /resultSettled = true;[^\n]*\n\s*resultNext = matched\.next;/, "finish 要记住 matched.next");
+  // 五处出口都走 exitNode，不许再各写各的 jumpNext(nodeId, undefined)
+  const shellBody = gk.slice(gk.indexOf("function createShell"), gk.indexOf("function showReading"));
+  assert.equal((shellBody.match(/exitNode\(\);/g) || []).length, 5, "Esc / 跳过 / 快通 / 自动兜底 / 结果面板继续 五处出口都走 exitNode()");
+  // 只查真正的调用行（注释里提到旧写法不算）
+  assert.doesNotMatch(shellBody, /^\s*jumpNext\(nodeId, undefined\);/m, "出口不许再直接 jumpNext(nodeId, undefined)");
+  assert.doesNotMatch(shellBody, /^\s*jumpNext\(nodeId, matched\.next\);/m, "结果面板「继续」也不单独写，统一走 exitNode()");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /结果面板上的退出出口要按本次匹配的分支 next 跳，不能落回默认 next/, "要有结果面板退出按分支 next 的回归用例");
+});

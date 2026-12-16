@@ -8,6 +8,13 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.168：结果面板还开着时的退出出口不再丢分支。finish() 传进来的 matched.next 有时与
+            节点默认 next 不同（剧本里有 18 处，玩法侧如 d4_puzzle / d5_perfume / d7_echoloc /
+            d15_flag / afterword_proofread 的成功失败分支）；可结果面板上按 Esc、点到还挂着的
+            「跳过这个玩法」、或停留过久自动收尾，原来一律 jumpNext(nodeId, undefined) 走默认
+            next，刚匹配到的分支被丢掉。现 gamekit.js 的 createShell 统一走 exitNode()：
+            结算过（resultSettled）就按 resultNext 跳，没结算才按默认 next；五处出口同一口径。
+            新增 lazy-csp 回归用例 + 第 47 条契约；玩法与剧情不变。
    v3.5.167：玩法包慢时，加载间隙别只给一片空屏。v3.5.162 占位期把对话框藏了之后，包没回来
             那几秒屏幕上没有对白也没有浮层（弱网 / 连接半死时能持续数秒），直到 8 秒慢提示才有
             一句话，玩家分不清在等还是卡住。现 lazy-loader 占位超过 300ms 就挂一条「玩法准备中…」
@@ -1089,10 +1096,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.167";
+  const GAME_VERSION = "3.5.168";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.168", note: "结果面板开着时按 Esc / 点跳过 / 自动兜底原走默认 next，丢掉 finish 匹配到的分支 next（剧本 18 处：d4_puzzle、d5_perfume、d7_echoloc、d15_flag、proofread 等）；现 gamekit.js createShell 统一走 exitNode()：结算过按 resultNext、没结算按默认 next；新增 lazy-csp 回归用例与第 47 条契约；玩法与剧情不变" },
     { ver: "3.5.167", note: "玩法包慢时加载间隙不再只剩空屏：占位超过 300ms 挂出「玩法准备中…」提示条（role=status、不挡点击、不算互动层），包回来 / 超时 / 失败收尾即收，返回标题 / 读档换节点由看门狗按 nodeChangedSince 收走；新增第 46 条契约与 lazy-csp 回归用例；玩法与剧情不变" },
     { ver: "3.5.166", note: "8 秒看护提示只该给还在等这个节点的人看：slowTimer 也走 nodeChangedSince（currentNode + nodeEnterSeq），返回标题 / 读档换节点后不再弹出迟到的「玩法资源正在加载」；新增第 45 条契约与回归用例；玩法与剧情不变" },
     { ver: "3.5.165", note: "玩法包没回来时读档到同一节点会叠出两个浮层：只比 currentNode 拦住读档回同一节点；现引擎每进一次节点把 state.nodeEnterSeq +1，占位记下序号，序号变了也算已换走（记 staleOpens）。新增第 44 条契约与回归用例；玩法与剧情不变" },

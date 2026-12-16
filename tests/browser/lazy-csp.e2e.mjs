@@ -942,3 +942,104 @@ test(`玩法包挂住时返回标题或读档换节点，提示条要跟着收�
   assert.equal(result.inGame, true);
   console.log(`[${engineName}] PENDING_WAIT_TIP_STALE ok；挂住的提示条在返回标题 / 读档换节点后都会收走`);
 }));
+
+// v3.5.168：结果面板还开着时的退出出口（Esc / 点「跳过这个玩法」/ 停留过久自动收尾）原来一律
+// jumpNext(nodeId, undefined) → 节点默认 next，把 finish 匹配到的 matched.next 分支丢掉了。
+// 剧本里有 18 处分支覆盖 next（d4_puzzle / d5_perfume / d7_echoloc / d15_flag / proofread 等）。
+// 这里借 constellation（d1_night_stars）把「信·起笔→北辰→信·落笔」这条星图的 next 改成与
+// 节点默认 next 不同的合法节点，验证三条出口都按本次匹配的分支跳。
+test(`结果面板上的退出出口要按本次匹配的分支 next 跳，不能落回默认 next（${engineName}）`, () => withApp(async ({ site, page }) => {
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const finishTyping = async () => { for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await wait(100); await wait(100); };
+    await window.__game.ensureStory();
+    const story = window.__SAKURA_STORY__;
+    const cs = story.d1_night_stars.constellation;
+    const patched = cs.constellations.find((c) => c.tag === "letter_only");
+    patched.next = "d2_evening";            // 该节点默认 next 是 d1_night_home
+    const defaultNext = story.d1_night_stars.next;
+
+    // 走一遍：newGame → d2_evening（过场对白，保证从游戏内正常进入）→ 进入玩法节点
+    // 进入后连「信·起笔 → 北辰 → 信·落笔」三颗星 → 解读星图 → 结果面板出现，返回当前状态
+    const runToReading = async () => {
+      window.__game.newGame();
+      await wait(300);
+      await window.__game.gotoNode("d2_evening");
+      await finishTyping();
+      await window.__game.gotoNode("d1_night_stars");
+      for (let i = 0; i < 100 && !document.getElementById("constellation-layer"); i += 1) await wait(100);
+      const layer = document.getElementById("constellation-layer");
+      for (let i = 0; i < 30 && !layer; i += 1) await wait(100);
+      const stars = [...layer.querySelectorAll(".cs-star")];
+      const byName = (n) => stars.find((s) => (s.querySelector(".cs-star-name")?.textContent || "") === n);
+      byName("信·起笔").click();
+      byName("北辰").click();
+      byName("信·落笔").click();
+      const confirm = layer.querySelector(".cs-confirm");
+      const confirmEnabled = !confirm.disabled;
+      confirm.click();
+      await wait(150);
+      return {
+        layer,
+        confirmEnabled,
+        readingShown: !!layer.querySelector(".cs-reading"),
+        readingText: layer.querySelector(".cs-reading-text")?.textContent || "",
+        node: window.__game.state.currentNode,
+      };
+    };
+
+    // ① 结果面板上按 Esc（浮层常驻 tabindex=-1，开局 rAF 会把焦点放上去，Esc 由浮层的 keydown 接住）
+    const r1 = await runToReading();
+    r1.layer.focus();
+    r1.layer.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await wait(200);
+    const esc = { node: window.__game.state.currentNode, layers: document.querySelectorAll(".game-layer").length };
+
+    // ② 结果面板上点「继续」
+    const r2 = await runToReading();
+    r2.layer.querySelector(".cs-reading-close").click();
+    await wait(200);
+    const cont = { node: window.__game.state.currentNode, layers: document.querySelectorAll(".game-layer").length };
+
+    // ③ 结果面板还开着时点「跳过这个玩法」
+    const r3 = await runToReading();
+    const skipBtn = document.querySelector(".gh-skip");
+    const skipVisible = !!skipBtn && skipBtn.isConnected;
+    skipBtn?.click();
+    await wait(200);
+    const skip = { node: window.__game.state.currentNode, layers: document.querySelectorAll(".game-layer").length };
+
+    // ④ 对照：没结算就按 Esc（中途放弃）仍走节点默认 next
+    window.__game.newGame();
+    await wait(300);
+    await window.__game.gotoNode("d2_evening");
+    await finishTyping();
+    await window.__game.gotoNode("d1_night_stars");
+    for (let i = 0; i < 100 && !document.getElementById("constellation-layer"); i += 1) await wait(100);
+    const plainLayer = document.getElementById("constellation-layer");
+    plainLayer.focus();
+    plainLayer.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    await wait(200);
+    const skipEarly = { node: window.__game.state.currentNode, layers: document.querySelectorAll(".game-layer").length };
+
+    return { defaultNext, patchedNext: patched.next, r1: { confirmEnabled: r1.confirmEnabled, readingShown: r1.readingShown }, esc, r2: { readingShown: r2.readingShown }, cont, skipVisible, skip, skipEarly };
+  });
+
+  assert.equal(result.defaultNext, "d1_night_home", "对照：d1_night_stars 默认 next 应为 d1_night_home");
+  assert.equal(result.patchedNext, "d2_evening", "测试里应已把 letter_only 分支的 next 改到 d2_evening");
+  assert.equal(result.r1.confirmEnabled, true, "连满 3 颗星后「解读星图」应可点");
+  assert.equal(result.r1.readingShown, true, "结算后应出现结果面板");
+  assert.equal(result.esc.layers, 0, "Esc 后玩法浮层应已关闭");
+  assert.equal(result.esc.node, "d2_evening", `Esc 关结果面板应按本次匹配的分支 next 跳（d2_evening），实际 ${result.esc.node}（默认 next 是 ${result.defaultNext}）`);
+  assert.equal(result.cont.node, "d2_evening", `点「继续」应按本次匹配的分支 next 跳（d2_evening），实际 ${result.cont.node}`);
+  assert.equal(result.cont.layers, 0, "点「继续」后浮层应已关闭");
+  assert.equal(result.skipVisible, true, "结果面板还开着时「跳过这个玩法」仍挂在 DOM 上");
+  assert.equal(result.skip.node, "d2_evening", `结果面板上点跳过也应按本次匹配的分支 next 跳（d2_evening），实际 ${result.skip.node}`);
+  assert.equal(result.skip.layers, 0, "点跳过后浮层应已关闭");
+  assert.equal(result.skipEarly.node, "d1_night_home", `没结算就按 Esc（放弃玩法）仍应走节点默认 next，实际 ${result.skipEarly.node}`);
+  assert.equal(result.skipEarly.layers, 0, "中途 Esc 后浮层应已关闭");
+  console.log(`[${engineName}] READING_EXIT_NEXT ok；Esc / 继续 / 结算后跳过 都按匹配分支 → d2_evening；未结算 Esc → 默认 ${result.skipEarly.node}`);
+}));
