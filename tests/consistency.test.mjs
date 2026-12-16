@@ -941,3 +941,18 @@ test("试玩的等加载预算按节点重置，不跨节点累计（v3.5.171 �
   const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
   assert.match(lazy, /if \(typeof token\.releaseGate === "function"\) token\.releaseGate\(true\);/, "对冲成功要兑现当前令牌闸门（v3.5.171）");
 });
+
+test("玩法结算后要收走说明栏、跳过按钮并停掉兜底计时器（v3.5.172 契约）", () => {
+  // finish() 之后结果面板出现，但说明栏（含「跳过这个玩法」）仍挂在 DOM 上，60s 停留提醒与 180s
+  // 自动跳过计时器也没停；读结果时会被提示去跳过，3 分钟后被「已自动跳过」直接关掉。
+  const gk = fs.readFileSync(new URL("../js/gamekit.js", import.meta.url), "utf8");
+  const shell = gk.slice(gk.indexOf("function createShell"), gk.indexOf("function showReading"));
+  assert.match(gk, /let helpBar = attachHelpBar\(kind, helpData, \(\) => \{/, "说明栏引用要可置空（结算时收走）");
+  assert.match(gk, /const kitTimeouts = \(typeof window !== "undefined" && window\.__GAME_KIT_TIMEOUTS__\) \|\| \{\};/, "超时参数可由 __GAME_KIT_TIMEOUTS__ 覆盖（仅 e2e）");
+  const fin = shell.match(/function finish\(result\) \{[\s\S]*?\n    \}\n/);
+  assert.ok(fin, "要有 finish()");
+  assert.match(fin[0], /clearTimeout\(nudgeTimer\);\s*\n\s*clearTimeout\(autoSkipTimer\);\s*\n\s*fastCancel\?\.\(\);\s*\n\s*helpBar\?\.remove\(\);\s*\n\s*helpBar = null;/, "finish 要停掉停留提醒 / 自动跳过 / 快通计时器，并收走说明栏（含跳过按钮）");
+  assert.match(fin[0], /layer\.querySelector\(`\.\$\{prefix\}-reading-close`\)\?\.focus\?\.\(\{ preventScroll: true \}\);/, "结果出现后焦点要落到「继续」按钮");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /玩法结算后要收走说明栏与跳过按钮，并停掉停留提醒和自动跳过计时器/, "要有结果结算清理的回归用例（v3.5.172）");
+});

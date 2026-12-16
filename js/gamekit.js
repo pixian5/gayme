@@ -12,6 +12,8 @@
            暴露 host 宿主桥对象，直跳型玩法的条件跳转 / 加成可直接调用宿主能力。
    v3.5.168：createShell 的所有退出出口（Esc / 跳过按钮 / 已读快通 / 自动兜底 / 结果面板「继续」）
            统一走 exitNode()：finish() 结算过就按 matched.next 分支跳，没结算才按节点默认 next。
+   v3.5.172：结算后收走说明栏（含「跳过这个玩法」），停掉 60 秒停留提醒与 180 秒自动跳过计时器，
+           结果面板出现即把焦点移到「继续」——读结果时不再被误导或 3 分钟后以「已自动跳过」踢出。
    ======================================== */
 (function () {
   "use strict";
@@ -97,7 +99,8 @@
     if (!options.keepDialog) document.getElementById("dialog-box")?.classList.add("hidden");
     document.getElementById("game").appendChild(layer);
     // 焦点进入浮层；这里只把容器作为起点，Tab 会落到内部第一个可操作控件。
-    requestAnimationFrame(() => { if (!cleaned) { try { layer.focus({ preventScroll: true }); } catch (_) {} } });
+    // v3.5.172：若这一帧内已经结算（结果面板已出现、焦点已给「继续」），迟到的 rAF 不许再把焦点抢回壳上。
+    requestAnimationFrame(() => { if (!cleaned && !resultSettled) { try { layer.focus({ preventScroll: true }); } catch (_) {} } });
 
     let cleaned = false;
     let lifecycle = null;
@@ -125,7 +128,7 @@
     /* 注意：玩法普遍在 createShell 后执行 layer.innerHTML = ...，会覆盖 layer 内部节点，
        因此说明栏挂到 #game 下作为兄弟节点（随 cleanup 一并移除），不放进 layer 内。 */
     const helpData = options.help || window.GAME_HELP?.[kind] || window.GAME_HELP?.[nodeId];
-    const helpBar = attachHelpBar(kind, helpData, () => {
+    let helpBar = attachHelpBar(kind, helpData, () => {
       if (cleaned) return;
       exitNode();
     });
@@ -156,8 +159,10 @@
     /* 无进展兜底：长时间未收尾时先高亮跳过按钮，再自动中性收尾。
        触摸/手势类玩法（风筝、星图、排序）在未达成条件时确认键不可用，
        此前只能反复尝试；这里给玩家与自动化一条确定的退出路径。 */
-    const SKIP_NUDGE_MS = 60000;
-    const AUTO_SKIP_MS = 180000;
+    // v3.5.172：超时参数可由 window.__GAME_KIT_TIMEOUTS__ 覆盖，仅供 e2e 用短时间验证计时器行为。
+    const kitTimeouts = (typeof window !== "undefined" && window.__GAME_KIT_TIMEOUTS__) || {};
+    const SKIP_NUDGE_MS = Number(kitTimeouts.nudge) > 0 ? Number(kitTimeouts.nudge) : 60000;
+    const AUTO_SKIP_MS = Number(kitTimeouts.autoSkip) > 0 ? Number(kitTimeouts.autoSkip) : 180000;
     const nudgeTimer = setTimeout(() => {
       if (cleaned || !layer.isConnected) return;
       helpBar?.classList.add("gh-nudge");
@@ -219,12 +224,22 @@
         window.Saves.saveMemory(matched.memory.id, matched.memory.text);
         host.flashHint?.(`✦ 新记忆：${matched.memory.title}`);
       }
+      // v3.5.172：结算后收走说明栏（含「跳过这个玩法」），停掉停留提醒 / 自动跳过 / 快通计时器。
+      // 结果面板是让玩家读结果的：不能还挂着「跳过这个玩法」，更不能 60 秒后提示去跳过、
+      // 180 秒后以「已自动跳过这个玩法」把人直接踢出结果页。Esc 仍可退出（走 exitNode 按 resultNext）。
+      clearTimeout(nudgeTimer);
+      clearTimeout(autoSkipTimer);
+      fastCancel?.();
+      helpBar?.remove();
+      helpBar = null;
       showReading({
         layer,
         prefix,
         matched,
         onClose: () => { exitNode(); },
       });
+      // 结果出现后焦点落到「继续」：说明栏/跳过被收走后键盘焦点不悬空，Enter / Esc 都落在结果面板上。
+      layer.querySelector(`.${prefix}-reading-close`)?.focus?.({ preventScroll: true });
     }
 
     /* v3.4.21 确认按钮提示：按钮灰置（disabled）时补 title/aria-disabled 说明，

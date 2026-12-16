@@ -1004,13 +1004,13 @@ test(`结果面板上的退出出口要按本次匹配的分支 next 跳，不�
     await wait(200);
     const cont = { node: window.__game.state.currentNode, layers: document.querySelectorAll(".game-layer").length };
 
-    // ③ 结果面板还开着时点「跳过这个玩法」
+    // ③ v3.5.172：结算后说明栏（含「跳过这个玩法」）要收走，结果面板上不再出现跳过按钮
     const r3 = await runToReading();
-    const skipBtn = document.querySelector(".gh-skip");
-    const skipVisible = !!skipBtn && skipBtn.isConnected;
-    skipBtn?.click();
+    const skipVisible = !!document.querySelector(".gh-skip") && document.querySelector(".gh-skip").isConnected;
+    const helpBarAfterFinish = !!document.querySelector(".game-help-bar");
+    r3.layer.querySelector(".cs-reading-close").click();
     await wait(200);
-    const skip = { node: window.__game.state.currentNode, layers: document.querySelectorAll(".game-layer").length };
+    const afterFinishCont = { node: window.__game.state.currentNode, layers: document.querySelectorAll(".game-layer").length };
 
     // ④ 对照：没结算就按 Esc（中途放弃）仍走节点默认 next
     window.__game.newGame();
@@ -1025,7 +1025,7 @@ test(`结果面板上的退出出口要按本次匹配的分支 next 跳，不�
     await wait(200);
     const skipEarly = { node: window.__game.state.currentNode, layers: document.querySelectorAll(".game-layer").length };
 
-    return { defaultNext, patchedNext: patched.next, r1: { confirmEnabled: r1.confirmEnabled, readingShown: r1.readingShown }, esc, r2: { readingShown: r2.readingShown }, cont, skipVisible, skip, skipEarly };
+    return { defaultNext, patchedNext: patched.next, r1: { confirmEnabled: r1.confirmEnabled, readingShown: r1.readingShown }, esc, r2: { readingShown: r2.readingShown }, cont, skipVisible, helpBarAfterFinish, afterFinishCont, skipEarly };
   });
 
   assert.equal(result.defaultNext, "d1_night_home", "对照：d1_night_stars 默认 next 应为 d1_night_home");
@@ -1036,12 +1036,13 @@ test(`结果面板上的退出出口要按本次匹配的分支 next 跳，不�
   assert.equal(result.esc.node, "d2_evening", `Esc 关结果面板应按本次匹配的分支 next 跳（d2_evening），实际 ${result.esc.node}（默认 next 是 ${result.defaultNext}）`);
   assert.equal(result.cont.node, "d2_evening", `点「继续」应按本次匹配的分支 next 跳（d2_evening），实际 ${result.cont.node}`);
   assert.equal(result.cont.layers, 0, "点「继续」后浮层应已关闭");
-  assert.equal(result.skipVisible, true, "结果面板还开着时「跳过这个玩法」仍挂在 DOM 上");
-  assert.equal(result.skip.node, "d2_evening", `结果面板上点跳过也应按本次匹配的分支 next 跳（d2_evening），实际 ${result.skip.node}`);
-  assert.equal(result.skip.layers, 0, "点跳过后浮层应已关闭");
+  assert.equal(result.skipVisible, false, "v3.5.172：结算后「跳过这个玩法」应从 DOM 上收走，结果面板上不再挂着跳过按钮");
+  assert.equal(result.helpBarAfterFinish, false, "v3.5.172：结算后整条玩法说明栏应已收走");
+  assert.equal(result.afterFinishCont.node, "d2_evening", `结果面板点「继续」应按本次匹配的分支 next 跳（d2_evening），实际 ${result.afterFinishCont.node}`);
+  assert.equal(result.afterFinishCont.layers, 0, "点「继续」后浮层应已关闭");
   assert.equal(result.skipEarly.node, "d1_night_home", `没结算就按 Esc（放弃玩法）仍应走节点默认 next，实际 ${result.skipEarly.node}`);
   assert.equal(result.skipEarly.layers, 0, "中途 Esc 后浮层应已关闭");
-  console.log(`[${engineName}] READING_EXIT_NEXT ok；Esc / 继续 / 结算后跳过 都按匹配分支 → d2_evening；未结算 Esc → 默认 ${result.skipEarly.node}`);
+  console.log(`[${engineName}] READING_EXIT_NEXT ok；Esc / 继续 都按匹配分支 → d2_evening；结算后说明栏与跳过按钮已收走；未结算 Esc → 默认 ${result.skipEarly.node}`);
 }));
 
 // v3.5.169：一个玩法包挂死一次，整个模块不能跟着报废一整局。
@@ -1298,4 +1299,106 @@ test(`过期的对冲请求迟到成功，也要放行当前占位立刻开层�
   assert.deepEqual(third.pending, [], `放行后不应仍有挂起项，实际 ${JSON.stringify(third.pending)}`);
   assert.equal(third.pendingInteraction, false, "开层后占位挂的 pendingInteraction 应已放开");
   console.log(`[${engineName}] LAZY_STALE_HEDGE_GATE ok；旧对冲迟到成功 → 当前占位 ${third.layerAt}ms 内开层，failures 仍 1`);
+}));
+
+// v3.5.172：玩法 finish() 之后结果面板出现，但说明栏（含「跳过这个玩法」）原样挂在 DOM 上，
+// 60 秒停留提醒与 180 秒自动跳过计时器也没停——读结果时会被提示去跳过，3 分钟后更会被
+// 「已自动跳过这个玩法」直接关掉结果面板跳走。现 finish() 立即停掉 nudge / autoSkip / 快通计时器、
+// 收走说明栏，并把焦点移到「继续」。这里用 __GAME_KIT_TIMEOUTS__ 把 60s/180s 缩到 250ms/700ms：
+// ① 未结算时计时器仍照常生效（先 nudge，再 autoSkip 到默认 next）；
+// ② 结算后等过两个计时器，结果面板仍在、节点没动、说明栏与跳过按钮不在；
+// ③ 点「继续」仍按本次匹配的分支 next 跳。
+test(`玩法结算后要收走说明栏与跳过按钮，并停掉停留提醒和自动跳过计时器（${engineName}）`, () => withApp(async ({ site, page }) => {
+  await page.addInitScript(() => { window.__GAME_KIT_TIMEOUTS__ = { nudge: 250, autoSkip: 700 }; });
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const finishTyping = async () => { for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await wait(100); await wait(100); };
+    await window.__game.ensureStory();
+    const story = window.__SAKURA_STORY__;
+    story.d1_night_stars.constellation.constellations.find((c) => c.tag === "letter_only").next = "d2_evening";
+    const defaultNext = story.d1_night_stars.next;
+
+    const enterStars = async () => {
+      window.__game.newGame();
+      await wait(250);
+      await window.__game.gotoNode("d2_evening");
+      await finishTyping();
+      await window.__game.gotoNode("d1_night_stars");
+      for (let i = 0; i < 100 && !document.getElementById("constellation-layer"); i += 1) await wait(50);
+      await wait(80);   // 等壳的入场 rAF 焦点落定，贴近真人操作节奏
+      return document.getElementById("constellation-layer");
+    };
+
+    // ① 没结算：nudge 先亮，autoSkip 按时兜底退出，走默认 next
+    const layer1 = await enterStars();
+    const skipDuring = !!document.querySelector(".gh-skip");
+    await wait(380);
+    const nudged = !!document.querySelector(".game-help-bar.gh-nudge");
+    let autoSkippedAt = 0;
+    const t0 = Date.now();
+    for (let i = 0; i < 60; i += 1) {
+      if (window.__game.state.currentNode !== "d1_night_stars") { autoSkippedAt = Date.now() - t0 + 380; break; }
+      await wait(50);
+    }
+    await wait(120);
+    const auto = { nudged, autoSkippedAt, node: window.__game.state.currentNode, layers: document.querySelectorAll(".game-layer").length, layerGone: !layer1.isConnected };
+
+    // ② 结算：连「信·起笔 → 北辰 → 信·落笔」→ 解读星图；结果面板出现等过 250ms / 700ms 仍应留着
+    const layer2 = await enterStars();
+    const stars = [...layer2.querySelectorAll(".cs-star")];
+    const byName = (n) => stars.find((s) => (s.querySelector(".cs-star-name")?.textContent || "") === n);
+    byName("信·起笔").click();
+    byName("北辰").click();
+    byName("信·落笔").click();
+    layer2.querySelector(".cs-confirm").click();
+    await wait(150);
+    const justFinished = {
+      reading: !!layer2.querySelector(".cs-reading"),
+      helpBar: !!document.querySelector(".game-help-bar"),
+      skip: !!document.querySelector(".gh-skip"),
+      focusClose: !!document.activeElement && document.activeElement.classList.contains("cs-reading-close"),
+      node: window.__game.state.currentNode,
+    };
+    await wait(1300);   // 远超 nudge=250 与 autoSkip=700
+    const afterWait = {
+      layerConnected: layer2.isConnected,
+      reading: !!layer2.querySelector(".cs-reading"),
+      helpBar: !!document.querySelector(".game-help-bar"),
+      skip: !!document.querySelector(".gh-skip"),
+      nudged: !!document.querySelector(".gh-nudge"),
+      layers: document.querySelectorAll(".game-layer").length,
+      node: window.__game.state.currentNode,
+      pendingInteraction: !!window.__game.state.pendingInteraction,
+    };
+    layer2.querySelector(".cs-reading-close").click();
+    await wait(250);
+    const afterContinue = { node: window.__game.state.currentNode, layers: document.querySelectorAll(".game-layer").length };
+    return { defaultNext, skipDuring, auto, justFinished, afterWait, afterContinue };
+  });
+
+  assert.equal(result.defaultNext, "d1_night_home", "对照：d1_night_stars 默认 next 应为 d1_night_home");
+  assert.equal(result.skipDuring, true, "未结算时「跳过这个玩法」应仍在（计时器与说明栏只在结算后才收）");
+  assert.equal(result.auto.nudged, true, "未结算时 60s 停留提醒（缩为 250ms）应照常亮起 gh-nudge");
+  // 计时从 createShell 起算（300ms 轮询发现层 + 等 80ms rAF + 380ms 观察），从记时点算约 700ms − 这两段提前量
+  assert.ok(result.auto.autoSkippedAt >= 450 && result.auto.autoSkippedAt < 1200, `未结算时自动跳过应在 700ms 档触发（记时点起算 450–1200ms），实际 ${result.auto.autoSkippedAt}ms`);
+  assert.equal(result.auto.node, "d1_night_home", `未结算自动跳过应走默认 next（d1_night_home），实际 ${result.auto.node}`);
+  assert.equal(result.auto.layers, 0, "未结算自动跳过应关掉玩法浮层");
+  assert.equal(result.auto.layerGone, true, "未结算自动跳过后层应脱离 DOM");
+  assert.equal(result.justFinished.reading, true, "结算后结果面板应出现");
+  assert.equal(result.justFinished.helpBar, false, "结算后说明栏应立即收走");
+  assert.equal(result.justFinished.skip, false, "结算后「跳过这个玩法」应立即收走");
+  assert.equal(result.justFinished.focusClose, true, "结算后焦点应落在结果面板的「继续」按钮上");
+  assert.equal(result.afterWait.layerConnected, true, "结果面板等过 60s/180s 计时器档后仍应留在页面上");
+  assert.equal(result.afterWait.reading, true, "结果面板内容应仍可见");
+  assert.equal(result.afterWait.helpBar, false, "等待期间说明栏不应回来");
+  assert.equal(result.afterWait.skip, false, "等待期间跳过按钮不应回来");
+  assert.equal(result.afterWait.nudged, false, "结算后不应再挂 60s 停留提醒 gh-nudge");
+  assert.equal(result.afterWait.layers, 1, "结算后等过计时器档仍应只有结果那一个浮层（没被自动跳过关掉）");
+  assert.equal(result.afterWait.node, "d1_night_stars", `结算后不应被自动跳过带离节点，实际 ${result.afterWait.node}`);
+  assert.equal(result.afterContinue.node, "d2_evening", `点「继续」仍应按匹配分支跳（d2_evening），实际 ${result.afterContinue.node}`);
+  assert.equal(result.afterContinue.layers, 0, "点「继续」后浮层应关闭");
+  console.log(`[${engineName}] SETTLED_CLEANUP ok；未结算 ${result.auto.autoSkippedAt}ms 自动跳过 → ${result.auto.node}；结算后等 1.3s 结果面板仍在、无说明栏/跳过、焦点在继续 → ${result.afterContinue.node}`);
 }));
