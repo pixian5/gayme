@@ -29,7 +29,7 @@
         PERSONA=xiazhi npm run test:play（只跑夏织线：第 5 日先治脚 → 第 6 日医务室，treat 支）
         BROWSER=firefox npm run test:play
    不进 pre-push 默认集（耗时）；内容/玩法大改后必跑。PREPUSH_PLAY=1 可并入。 */
-import { TEST_TIMEOUT } from "./test-timeouts.mjs";
+import { TEST_TIMEOUT, PAGE_TIMEOUT } from "./test-timeouts.mjs";
 import { browserLaunchOptions } from "./browser-paths.mjs";
 import { closePageQuietly } from "./close-guard.mjs";
 import { createServer } from "node:http";
@@ -651,8 +651,9 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
     });
     // v3.5.164：线上偶发「load」迟迟不落地（30s 超时）——改为不等全部子资源，只等 DOM 就绪；
     // 引擎就绪交给下一句 waitForFunction（15s→30s）。页面变慢时不再一上来就把整条画像判死。
-    await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: 60000 });
-    await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 30000 });
+    // v3.5.174：goto 与引擎就绪两档等待上限收进 test-timeouts.mjs 的 PAGE_TIMEOUT（数值不变）。
+    await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT.goto });
+    await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: PAGE_TIMEOUT.engineReady });
     const r = await runPersona(page, persona);
     // v3.5.151：整局结束时读一次玩法 chunk 的失败/重试计数。
     // 线上偶发 503 以前只能靠“卡住”倒推，现在每个画像都能直接报出来（有失败不判红，只记录）。

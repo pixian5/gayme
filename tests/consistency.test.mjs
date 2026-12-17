@@ -829,8 +829,8 @@ test("试玩回归一条失败不能吞掉后续批次也不能吊住进程（v3
   assert.match(src, /const batchFailures = \[\];/, "失败要收集进 batchFailures");
   assert.match(src, /\} finally \{\n\s+\/\/[^\n]*\n\s+await browser\.close\(\);/, "browser.close() 必须在 finally 里");
   assert.match(src, /assert\.equal\(batchFailures\.length, 0/, "结尾要统一断言 batchFailures 为空");
-  assert.match(src, /page\.goto\(BASE_URL, \{ waitUntil: "domcontentloaded", timeout: 60000 \}\)/, "goto 不能等 load：改等 domcontentloaded");
-  assert.match(src, /window\.__game, null, \{ timeout: 30000 \}\)/, "引擎就绪等待放宽到 30 秒");
+  assert.match(src, /page\.goto\(BASE_URL, \{ waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT\.goto \}\)/, "goto 不能等 load：改等 domcontentloaded，上限走 PAGE_TIMEOUT.goto");
+  assert.match(src, /window\.__game, null, \{ timeout: PAGE_TIMEOUT\.engineReady \}\)/, "引擎就绪等待放宽到 30 秒，上限走 PAGE_TIMEOUT.engineReady");
 });
 
 test("玩法包没回来时读档到同一节点不能叠出两个浮层（v3.5.165 契约）", () => {
@@ -970,4 +970,17 @@ test("试玩的等加载诊断要按节点记拍数与真实耗时（v3.5.173 �
   assert.match(play, /等加载 \$\{r\.loadingWait\} 拍\$\{formatLoadingBreakdown\(r\)\}/, "[play] 行要带上按节点分布");
   assert.match(play, /stats\.stuckLoading = stats\.loadingSince\s*\n\s*\? \{ node: stats\.loadingNode, waitedMs: Date\.now\(\) - stats\.loadingSince, ticks: stats\.loadingByNode\[stats\.loadingNode\] \|\| 0, pending: s\.lazyPending\.slice\(\) \}/, "等满预算落进卡死判定时要留下等加载节点/耗时/拍数");
   assert.match(play, /卡住时的等加载：node=\$\{r\.stuckLoading\.node\} waited=\$\{r\.stuckLoading\.waitedMs\}ms ticks=\$\{r\.stuckLoading\.ticks\}/, "卡住取证要打印等加载行");
+});
+
+test("试玩的页面导航与引擎就绪等待上限收进 test-timeouts.mjs（v3.5.174 契约）", () => {
+  // 来历：playtest 的 page.goto 60000 与 waitForFunction 30000 直接写在调用处，
+  // 线上盒子抖动要调 goto 上限时得翻调用处，还容易和 TEST_TIMEOUT 用例上限混着改。
+  const helper = fs.readFileSync(new URL("./browser/test-timeouts.mjs", import.meta.url), "utf8");
+  assert.match(helper, /export const PAGE_TIMEOUT = \{\s*\n\s*goto: 60_000,\s*\n\s*engineReady: 30_000,\s*\n\};/, "test-timeouts.mjs 要导出 PAGE_TIMEOUT.goto=60000 / engineReady=30000");
+  const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(play, /import \{ TEST_TIMEOUT, PAGE_TIMEOUT \} from "\.\/test-timeouts\.mjs";/, "playtest 要引入 PAGE_TIMEOUT");
+  assert.match(play, /page\.goto\(BASE_URL, \{ waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT\.goto \}\)/, "goto 要用 PAGE_TIMEOUT.goto");
+  assert.match(play, /window\.__game, null, \{ timeout: PAGE_TIMEOUT\.engineReady \}\)/, "引擎就绪等待要用 PAGE_TIMEOUT.engineReady");
+  assert.doesNotMatch(play, /page\.goto\([^\n]*timeout: 60000/, "playtest 不能再在 goto 调用里写死 60000");
+  assert.doesNotMatch(play, /window\.__game, null, \{ timeout: 30000 \}\)/, "playtest 不能再在引擎就绪等待里写死 30000");
 });

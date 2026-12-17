@@ -8,6 +8,11 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.174：试玩的页面导航与引擎就绪等待上限收进 tests/browser/test-timeouts.mjs 的 PAGE_TIMEOUT
+            （goto 60_000 / engineReady 30_000，数值不变），原来 60000 / 30000 直接写在 playtest
+            调用处，线上盒子抖动要调 goto 时得翻调用处、也容易与 TEST_TIMEOUT 用例上限混改；
+            新增第 53 条契约锁导入与引用，第 50 条（v3.5.164）同步改走常量。仅测试脚本与头注，
+            玩法与剧情不变。
    v3.5.173：试玩回归的「等加载」诊断按节点记账。v3.5.172 线上验收受盒子抖动影响时日志只报
             「等加载 792 拍」，看不出卡在哪个节点、是几段等待、真实等了多久。现 playtest 记录
             loadingByNode / loadingOrder / loadingMsByNode / loadingRuns：[play] 行展开为
@@ -1131,10 +1136,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.173";
+  const GAME_VERSION = "3.5.174";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.174", note: "试玩的页面导航与引擎就绪等待上限收进 tests/browser/test-timeouts.mjs 的 PAGE_TIMEOUT（goto 60_000 / engineReady 30_000，数值不变），不再写死在 playtest 调用处，线上盒子抖动调 goto 上限不必翻调用处，也不与 TEST_TIMEOUT 用例上限混改；新增第 53 条契约锁导入与引用；仅改测试脚本与头注，玩法与剧情不变" },
     { ver: "3.5.173", note: "试玩回归「等加载」诊断按节点记账：[play] 行展开为「等加载 N 拍（M 段：node A 拍/Xs）」，卡住取证补「卡住时的等加载」行（node/waited/ticks/pending），便于线上日志直接定位慢在哪个节点、等了多久；仅改测试脚本与日志，玩法与剧情不变" },
     { ver: "3.5.172", note: "玩法结算后不再把「跳过这个玩法」和自动跳过留着：结果面板出现后说明栏原样挂着，60 秒停留提醒与 180 秒自动跳过计时器也未停，读结果时会被提示去跳过、3 分钟后被「已自动跳过这个玩法」直接关掉；现 finish() 立即停掉 nudge / autoSkip / 快通计时器、收走说明栏并把焦点移到「继续」，Esc 仍按 resultNext 退出；新增 __GAME_KIT_TIMEOUTS__（仅 e2e 缩短计时）与 lazy-csp 回归用例 + 第 51 条契约；玩法与剧情不变" },
     { ver: "3.5.171", note: "修 3.5.170 线上首跑暴露的过期对冲卡死：对冲成功原来只兑现自己那个占位的 hedgePromise，旧占位超时作废后发出的对冲迟到成功时，新节点占位（d3_tarot）还等在旧 loadModule Promise 上永不 settle（界面被收住、浮层不开、节点卡住，lazy/sunan 双双复现）；现 loadModule 每轮建闸门 token.releaseGate，对冲成功兑现当前令牌闸门放行所有等待者，占位只等 loadModule；新增 lazy-csp 第 19 条（50ms 内开层）+ 第 49 条契约更新；反证撤修复即挂；玩法与剧情不变" },

@@ -18,3 +18,13 @@ export const TEST_TIMEOUT = {
   // 只是把「整条用例最多等多久」放大，页面内等待不受影响。
   m30: 1_800_000,
 };
+
+/* 页面导航 / 引擎就绪的等待上限（v3.5.174）
+   —— 这两档原来直接写在 playtest.e2e.mjs 的调用处（page.goto 60000、waitForFunction 30000）。
+      它们不是「整条用例上限」，而是单次导航/就绪等待：goto 等 domcontentloaded（不等 load），
+      引擎就绪 30s 给慢机器 / 线上盒子留余量。收进来后线上盒子抖动要调 goto 不用翻调用处，
+      也不会误改断言或把用例上限一起放大。单位毫秒。 */
+export const PAGE_TIMEOUT = {
+  goto: 60_000,
+  engineReady: 30_000,
+};
