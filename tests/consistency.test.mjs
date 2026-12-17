@@ -935,8 +935,9 @@ test("试玩的等加载预算按节点重置，不跨节点累计（v3.5.171 �
   // 两个同模块玩法节点背靠背超时（d2_dreamweave → d3_tarot）时 pending 一刻没空过；原来 loadingSince
   // 不重置，50 秒总预算被第一段 45 秒吃掉大半，第二段才等几秒就被判「卡在 d3_tarot」（3.5.170 线上 sunan 误报）。
   const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
-  assert.match(play, /if \(!stats\.loadingSince \|\| stats\.loadingNode !== s\.node\) \{\s*\n\s*stats\.loadingSince = Date\.now\(\);\s*\n\s*stats\.loadingNode = s\.node;/, "进入新节点的等加载时要把 loadingSince 重置并把 loadingNode 记成当前节点");
-  assert.match(play, /stats\.loadingSince = 0;\s*\n\s*stats\.loadingNode = null;/, "pending 清空时一并清 loadingNode");
+  assert.match(play, /if \(!stats\.loadingSince \|\| stats\.loadingNode !== s\.node\) \{\s*\n\s*closeLoadingRun\(\);[^\n]*\n\s*stats\.loadingSince = Date\.now\(\);\s*\n\s*stats\.loadingNode = s\.node;/, "进入新节点的等加载时先把上一段结算掉，再把 loadingSince 重置并把 loadingNode 记成当前节点");
+  assert.match(play, /closeLoadingRun = \(\) => \{[\s\S]*?stats\.loadingSince = 0; stats\.loadingNode = null;/, "离开等待 / 切节点时要清 loadingSince 与 loadingNode");
+  assert.match(play, /\} else \{\s*\n\s*closeLoadingRun\(\);\s*\n\s*\}/, "pending 清空时走 closeLoadingRun 结算并清 loadingNode");
   // 同时锁住 3.5.171 的闸门修复：占位不再自建对冲 Promise，对冲成功兑现当前令牌闸门
   const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
   assert.match(lazy, /if \(typeof token\.releaseGate === "function"\) token\.releaseGate\(true\);/, "对冲成功要兑现当前令牌闸门（v3.5.171）");
@@ -955,4 +956,18 @@ test("玩法结算后要收走说明栏、跳过按钮并停掉兜底计时器�
   assert.match(fin[0], /layer\.querySelector\(`\.\$\{prefix\}-reading-close`\)\?\.focus\?\.\(\{ preventScroll: true \}\);/, "结果出现后焦点要落到「继续」按钮");
   const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
   assert.match(e2e, /玩法结算后要收走说明栏与跳过按钮，并停掉停留提醒和自动跳过计时器/, "要有结果结算清理的回归用例（v3.5.172）");
+});
+
+test("试玩的等加载诊断要按节点记拍数与真实耗时（v3.5.173 契约）", () => {
+  // v3.5.172 线上受盒子抖动影响出现过「等加载 792 拍」却看不出卡在哪个节点、几段等待；
+  // 现试玩按节点累计拍数与真实毫秒，写进 [play] 行（N 拍（M 段：node A 拍/Xs））与卡住取证。
+  const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(play, /loadingWait: 0, loadingByNode: \{\}, loadingOrder: \[\], loadingMsByNode: \{\}, loadingRuns: 0, loadingSince: 0, loadingNode: null,/, "stats 要初始化按节点等加载账本");
+  assert.match(play, /const closeLoadingRun = \(\) => \{[\s\S]*?stats\.loadingMsByNode\[stats\.loadingNode\] = \(stats\.loadingMsByNode\[stats\.loadingNode\] \|\| 0\) \+ ms;[\s\S]*?stats\.loadingRuns \+= 1;/, "结束时要把真实耗时累加到节点并记段数");
+  assert.match(play, /closeLoadingRun\(\);        \/\/ 上一段（别的节点）先结算耗时\s*\n\s*stats\.loadingSince = Date\.now\(\);/, "换节点等加载前先结算上一段");
+  assert.match(play, /if \(!stats\.loadingOrder\.includes\(s\.node\)\) stats\.loadingOrder\.push\(s\.node\);\s*\n\s*\}\s*\n\s*stats\.loadingWait \+= 1;\s*\n\s*stats\.loadingByNode\[s\.node\] = \(stats\.loadingByNode\[s\.node\] \|\| 0\) \+ 1;/, "每个等待拍要记到当前节点并保序");
+  assert.match(play, /function formatLoadingBreakdown\(r\) \{[\s\S]*?`\$\{node\} \$\{ticks\} 拍\/\$\{\(ms \/ 1000\)\.toFixed\(1\)\}s`/, "要按节点格式化为「N 拍/Xs」");
+  assert.match(play, /等加载 \$\{r\.loadingWait\} 拍\$\{formatLoadingBreakdown\(r\)\}/, "[play] 行要带上按节点分布");
+  assert.match(play, /stats\.stuckLoading = stats\.loadingSince\s*\n\s*\? \{ node: stats\.loadingNode, waitedMs: Date\.now\(\) - stats\.loadingSince, ticks: stats\.loadingByNode\[stats\.loadingNode\] \|\| 0, pending: s\.lazyPending\.slice\(\) \}/, "等满预算落进卡死判定时要留下等加载节点/耗时/拍数");
+  assert.match(play, /卡住时的等加载：node=\$\{r\.stuckLoading\.node\} waited=\$\{r\.stuckLoading\.waitedMs\}ms ticks=\$\{r\.stuckLoading\.ticks\}/, "卡住取证要打印等加载行");
 });

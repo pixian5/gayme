@@ -4,7 +4,7 @@
    应用代码（js/、css/）条目必须带与 index.html 相同的 `?v=<VERSION>-<内容指纹>`，
    否则 SW 安装会按裸路径再抓一遍，首访把同批 JS/CSS 下载两次。
    指纹由 tools/asset_fingerprint.py 计算（v3.4.83 起）。 */
-const CACHE_VERSION = "sakura-v3.5.172";   // 核心层缓存（bump 工具自动同步）
+const CACHE_VERSION = "sakura-v3.5.173";   // 核心层缓存（bump 工具自动同步）
 const MEDIA_CACHE = "sakura-media";        // 媒体层缓存：跨版本沿用，不随发版清空
 // 免费 InstaBox 盒 max-run 冷却时返回 409；这是独立于主站的纯静态兜底页。
 // 只在 SW 已接管后生效；首访没有 SW 时仍会看到平台自己的 409 响应。
@@ -25,25 +25,25 @@ const PRECACHE = [
   "index.html",
   "manifest.webmanifest",
   "favicon.svg",
-  "css/style.min.css?v=3.5.172-6c2176ba",
-  "css/fonts-core.css?v=3.5.172",
-  "css/games.css?v=3.5.172-6c2176ba",
-  "css/fonts-extra.css?v=3.5.172",
-  "js/main.bundle.js?v=3.5.172-6c2176ba",
-  "js/post.bundle.js?v=3.5.172-6c2176ba",
-  "js/title.bundle.js?v=3.5.172-6c2176ba",
-  "js/fflate.bundle.js?v=3.5.172-6c2176ba",
-  "js/engine.bundle.js?v=3.5.172-6c2176ba",
-  "js/story.bundle.js?v=3.5.172-6c2176ba",
-  "js/ui/about-route.js?v=3.5.172-6c2176ba",
-  "js/games/afterword.js?v=3.5.172-6c2176ba",
-  "js/games/senses.js?v=3.5.172-6c2176ba",
-  "js/games/craft.js?v=3.5.172-6c2176ba",
-  "js/games/nature.js?v=3.5.172-6c2176ba",
-  "js/games/perception.js?v=3.5.172-6c2176ba",
-  "js/games/mechanism.js?v=3.5.172-6c2176ba",
-  "js/games/imagery.js?v=3.5.172-6c2176ba",
-  "js/games/direct.js?v=3.5.172-6c2176ba",
+  "css/style.min.css?v=3.5.173-a1a4d42f",
+  "css/fonts-core.css?v=3.5.173",
+  "css/games.css?v=3.5.173-a1a4d42f",
+  "css/fonts-extra.css?v=3.5.173",
+  "js/main.bundle.js?v=3.5.173-a1a4d42f",
+  "js/post.bundle.js?v=3.5.173-a1a4d42f",
+  "js/title.bundle.js?v=3.5.173-a1a4d42f",
+  "js/fflate.bundle.js?v=3.5.173-a1a4d42f",
+  "js/engine.bundle.js?v=3.5.173-a1a4d42f",
+  "js/story.bundle.js?v=3.5.173-a1a4d42f",
+  "js/ui/about-route.js?v=3.5.173-a1a4d42f",
+  "js/games/afterword.js?v=3.5.173-a1a4d42f",
+  "js/games/senses.js?v=3.5.173-a1a4d42f",
+  "js/games/craft.js?v=3.5.173-a1a4d42f",
+  "js/games/nature.js?v=3.5.173-a1a4d42f",
+  "js/games/perception.js?v=3.5.173-a1a4d42f",
+  "js/games/mechanism.js?v=3.5.173-a1a4d42f",
+  "js/games/imagery.js?v=3.5.173-a1a4d42f",
+  "js/games/direct.js?v=3.5.173-a1a4d42f",
 ];
 
 // v3.4.93：CDN 构建下 4 个 app bundle 的 PRECACHE 是绝对 jsDelivr URL。

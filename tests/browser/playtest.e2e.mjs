@@ -419,12 +419,25 @@ async function setup(page, persona) {
 }
 
 async function runPersona(page, persona) {
-  const stats = { persona, steps: 0, choices: 0, letters: 0, skipped: 0, played: 0, fallback: 0, fastAuto: 0, idle: 0, visited: new Set() };
+  const stats = {
+    persona, steps: 0, choices: 0, letters: 0, skipped: 0, played: 0, fallback: 0, fastAuto: 0, idle: 0, visited: new Set(),
+    // v3.5.173：等加载按节点记账（拍数 + 真实耗时），排查线上「等加载 N 拍」时能直接看出卡在哪个节点、等了多久。
+    loadingWait: 0, loadingByNode: {}, loadingOrder: [], loadingMsByNode: {}, loadingRuns: 0, loadingSince: 0, loadingNode: null,
+  };
   const t0 = Date.now();
   await setup(page, persona);
   let lastKey = "";
   let lastNode = null;
   const trail = [];   // 最近走过的节点（失败时打印，便于定位死循环）
+  // 结束当前这段等加载，把真实耗时记到触发等待的节点上（同节点多段会累加，段数另记）。
+  const closeLoadingRun = () => {
+    if (!stats.loadingSince || !stats.loadingNode) { stats.loadingSince = 0; stats.loadingNode = null; return; }
+    const ms = Date.now() - stats.loadingSince;
+    stats.loadingMsByNode[stats.loadingNode] = (stats.loadingMsByNode[stats.loadingNode] || 0) + ms;
+    stats.loadingRuns += 1;
+    stats.loadingSince = 0;
+    stats.loadingNode = null;
+  };
 
   while (stats.steps++ < MAX_STEPS) {
     const s = await snap(page);
@@ -440,18 +453,20 @@ async function runPersona(page, persona) {
       // 中间 pending 一刻都没空过，原来 loadingSince 不重置，50 秒总预算被第一段 45 秒吃掉大半，
       // 第二段才等 5 秒就落到卡死判定（线上 3.5.170 全量里 sunan 就因此被误报「卡在 d3_tarot」）。
       if (!stats.loadingSince || stats.loadingNode !== s.node) {
+        closeLoadingRun();        // 上一段（别的节点）先结算耗时
         stats.loadingSince = Date.now();
         stats.loadingNode = s.node;
+        if (!stats.loadingOrder.includes(s.node)) stats.loadingOrder.push(s.node);
       }
-      stats.loadingWait = (stats.loadingWait || 0) + 1;
+      stats.loadingWait += 1;
+      stats.loadingByNode[s.node] = (stats.loadingByNode[s.node] || 0) + 1;
       if (Date.now() - stats.loadingSince < 50000) {
         lastKey = "";             // 加载结束后重新计数，别把「在等」算成原地打转
         await page.waitForTimeout(200);
         continue;
       }
     } else {
-      stats.loadingSince = 0;
-      stats.loadingNode = null;
+      closeLoadingRun();
     }
     // 卡死检测：节点、浮层、选项数都没变 → 连续 10 步原地打转就判失败
     const key = [s.node, s.layerNames.join(","), s.choices.length, s.confirm.length, s.reading.length].join("|");
@@ -460,6 +475,11 @@ async function runPersona(page, persona) {
       stats.stuckAt = s.node;
       stats.stuckLayers = s.layerNames;
       stats.stuckPending = s.lazyPending.slice();
+      // v3.5.173：卡住那一瞬若还在等加载（等满 50s 预算后落进卡死判定），把节点/耗时/拍数留下
+      stats.stuckLoading = stats.loadingSince
+        ? { node: stats.loadingNode, waitedMs: Date.now() - stats.loadingSince, ticks: stats.loadingByNode[stats.loadingNode] || 0, pending: s.lazyPending.slice() }
+        : null;
+      closeLoadingRun();
       stats.trail = trail.slice(-40);
       stats.secs = ((Date.now() - t0) / 1000).toFixed(1);
       return stats;
@@ -478,6 +498,7 @@ async function runPersona(page, persona) {
       stats.skipOn = await page.evaluate(() => !!window.__game.state.skipMode);
       // v3.5.147：结局时不应再有 echo/dream 等玩法浮层残留（背景/立绘/线索层不算）
       stats.endingLayers = s.layerNames;
+      closeLoadingRun();
       stats.secs = ((Date.now() - t0) / 1000).toFixed(1);
       return stats;
     }
@@ -551,9 +572,22 @@ async function runPersona(page, persona) {
     await page.waitForTimeout(250);
   }
   stats.timeout = true;
+  closeLoadingRun();
   stats.trail = trail.slice(-40);
   stats.secs = ((Date.now() - t0) / 1000).toFixed(1);
   return stats;
+}
+
+/* v3.5.173：等加载按节点展开成「N 拍 / Xs」，线上日志不再只有总拍数看不出卡在哪。 */
+function formatLoadingBreakdown(r) {
+  const order = r.loadingOrder || [];
+  if (!order.length) return "";
+  const parts = order.map((node) => {
+    const ticks = (r.loadingByNode && r.loadingByNode[node]) || 0;
+    const ms = (r.loadingMsByNode && r.loadingMsByNode[node]) || 0;
+    return `${node} ${ticks} 拍/${(ms / 1000).toFixed(1)}s`;
+  });
+  return `（${r.loadingRuns || order.length} 段：${parts.join("，")}）`;
 }
 
 function report(r) {
@@ -567,8 +601,9 @@ function report(r) {
     // 但整局试玩能跑通，事后完全看不出这一次标题包重试过几次。
     ` | 标题加载 ${r.chunk?.bootAttempts || 0} 次（失败 ${r.chunk?.bootFailures || 0} 超时 ${r.chunk?.bootTimeouts || 0}）` +
     ` | 控制台错误 ${r.errors.length}` +
-    (r.loadingWait ? ` | 等加载 ${r.loadingWait} 拍` : ""));
+    (r.loadingWait ? ` | 等加载 ${r.loadingWait} 拍${formatLoadingBreakdown(r)}` : ""));
   if (r.chunk?.failures?.length) console.log(`       chunk 失败明细：${r.chunk.failures.join("，")}`);
+  if (r.stuckLoading) console.log(`       卡住时的等加载：node=${r.stuckLoading.node} waited=${r.stuckLoading.waitedMs}ms ticks=${r.stuckLoading.ticks} pending=[${r.stuckLoading.pending.join(",")}]`);
   if (!r.endingId) console.log(`       最近节点：${(r.trail || []).slice(-25).join(" → ")}` +
     (r.stuckLayers ? `\n       卡住时的浮层：${r.stuckLayers.join(" / ")}` : ""));
   if (r.stuckState) {
