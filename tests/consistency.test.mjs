@@ -984,3 +984,25 @@ test("试玩的页面导航与引擎就绪等待上限收进 test-timeouts.mjs�
   assert.doesNotMatch(play, /page\.goto\([^\n]*timeout: 60000/, "playtest 不能再在 goto 调用里写死 60000");
   assert.doesNotMatch(play, /window\.__game, null, \{ timeout: 30000 \}\)/, "playtest 不能再在引擎就绪等待里写死 30000");
 });
+
+test("玩法结果面板要补齐读屏语义，焦点落到「继续」时能念出结算文案（v3.5.175 契约）", () => {
+  // 结算后焦点落在「继续」按钮上，原来读屏只念「继续 按钮」，听不到刚结算出的标题与说明；
+  // 结果面板原是无语义 div。现 showReading 给面板 role=group（外层玩法层已是 dialog，不嵌套）、
+  // 标题/正文各挂唯一 id 并由面板 aria-labelledby/describedby 关联，「继续」再用 aria-describedby
+  // 指向标题与正文。刻意不挂实时状态语义：动态插入的实时区初始内容常不播报，还会与焦点朗读重复。
+  const gk = fs.readFileSync(new URL("../js/gamekit.js", import.meta.url), "utf8");
+  const show = gk.slice(gk.indexOf("let readingSerial = 0;"), gk.indexOf("/* ---------- 进度文案"));
+  assert.match(show, /let readingSerial = 0;\s*\n\s*function showReading/, "要有只增的 readingSerial 给每次结果面板发唯一 id");
+  assert.match(show, /const uid = `\$\{prefix\}-reading-\$\{\+\+readingSerial\}`;/, "id 要带 prefix 与递增序号");
+  assert.match(show, /reading\.setAttribute\("role", "group"\);/, "结果面板用 role=group（不在 dialog 里再嵌套 dialog）");
+  assert.match(show, /reading\.setAttribute\("aria-labelledby", titleId\);/, "面板 aria-labelledby 要指向标题 id");
+  assert.match(show, /reading\.setAttribute\("aria-describedby", textId\);/, "面板 aria-describedby 要指向正文 id");
+  assert.match(show, /class="\$\{prefix\}-reading-title" id="\$\{titleId\}"/, "标题要挂唯一 id");
+  assert.match(show, /class="\$\{prefix\}-reading-text" id="\$\{textId\}"/, "正文要挂唯一 id");
+  assert.match(show, /class="\$\{prefix\}-reading-close" type="button" aria-describedby="\$\{titleId\} \$\{textId\}"/, "「继续」按钮要用 aria-describedby 指向标题与正文");
+  assert.doesNotMatch(show, /setAttribute\("role", "dialog"\)/, "结果面板不许再声明 role=dialog（外层玩法层已经是 dialog）");
+  assert.doesNotMatch(show, /setAttribute\("role", "status"\)|aria-live/, "结果面板刻意不挂实时状态语义（初始内容常不播报且与焦点朗读重复）");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /结果面板应为 role=group（不在 dialog 里再嵌套 dialog）/, "lazy-csp 要断言结果面板的读屏语义（v3.5.175）");
+  assert.match(e2e, /「继续」按钮的 aria-describedby 要同时指向标题与正文 id/, "lazy-csp 要断言「继续」按钮的 aria-describedby");
+});

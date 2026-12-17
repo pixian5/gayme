@@ -397,12 +397,24 @@
   }
 
   /* 统一结果面板（prefix 决定类名前缀，如 br / tc / fd / postcard） */
+  /* v3.5.175：结果面板补无障碍语义。结算后焦点落在「继续」按钮上，原来读屏只会念「继续 按钮」，
+     刚结算出的标题与说明完全听不到。外层玩法层已是 role="dialog"，这里用 role="group"（不嵌套 dialog），
+     标题/正文各带唯一 id 由面板 aria-labelledby / aria-describedby 关联；「继续」按钮再用
+     aria-describedby 指向标题与正文，焦点一落上去就把结果念出来，按 Enter 照旧继续。
+     不挂实时状态语义：动态插入的实时区初始内容常不被播报，还会与焦点朗读重复。 */
+  let readingSerial = 0;
   function showReading({ layer, prefix, matched, onClose }) {
     const reading = document.createElement("div");
     reading.className = `${prefix}-reading`;
-    reading.innerHTML = `<div class="${prefix}-reading-title">${escapeHtml(matched.label || "")}</div>
-      <div class="${prefix}-reading-text">${escapeHtml(matched.text || "")}</div>
-      <button class="${prefix}-reading-close" type="button">继续</button>`;
+    const uid = `${prefix}-reading-${++readingSerial}`;
+    const titleId = `${uid}-title`;
+    const textId = `${uid}-text`;
+    reading.setAttribute("role", "group");
+    reading.setAttribute("aria-labelledby", titleId);
+    reading.setAttribute("aria-describedby", textId);
+    reading.innerHTML = `<div class="${prefix}-reading-title" id="${titleId}">${escapeHtml(matched.label || "")}</div>
+      <div class="${prefix}-reading-text" id="${textId}">${escapeHtml(matched.text || "")}</div>
+      <button class="${prefix}-reading-close" type="button" aria-describedby="${titleId} ${textId}">继续</button>`;
     reading.querySelector(`.${prefix}-reading-close`).addEventListener("click", () => {
       reading.remove();
       onClose();

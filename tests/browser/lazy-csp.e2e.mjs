@@ -1355,12 +1355,29 @@ test(`玩法结算后要收走说明栏与跳过按钮，并停掉停留提醒�
     byName("信·落笔").click();
     layer2.querySelector(".cs-confirm").click();
     await wait(150);
+    const readingEl = layer2.querySelector(".cs-reading");
+    const readingTitle = readingEl?.querySelector(".cs-reading-title");
+    const readingText = readingEl?.querySelector(".cs-reading-text");
+    const readingClose = readingEl?.querySelector(".cs-reading-close");
     const justFinished = {
       reading: !!layer2.querySelector(".cs-reading"),
       helpBar: !!document.querySelector(".game-help-bar"),
       skip: !!document.querySelector(".gh-skip"),
       focusClose: !!document.activeElement && document.activeElement.classList.contains("cs-reading-close"),
       node: window.__game.state.currentNode,
+      // v3.5.175：结果面板的无障碍语义（role=group + 标题/正文 id 关联 + 「继续」aria-describedby）
+      a11y: {
+        layerRole: layer2.getAttribute("role"),
+        role: readingEl?.getAttribute("role") || "",
+        labelledby: readingEl?.getAttribute("aria-labelledby") || "",
+        describedby: readingEl?.getAttribute("aria-describedby") || "",
+        titleId: readingTitle?.id || "",
+        textId: readingText?.id || "",
+        titleText: readingTitle?.textContent || "",
+        textText: readingText?.textContent || "",
+        closeDescribedby: readingClose?.getAttribute("aria-describedby") || "",
+        idCount: readingEl ? readingEl.querySelectorAll("[id]").length : 0,
+      },
     };
     await wait(1300);   // 远超 nudge=250 与 autoSkip=700
     const afterWait = {
@@ -1391,6 +1408,18 @@ test(`玩法结算后要收走说明栏与跳过按钮，并停掉停留提醒�
   assert.equal(result.justFinished.helpBar, false, "结算后说明栏应立即收走");
   assert.equal(result.justFinished.skip, false, "结算后「跳过这个玩法」应立即收走");
   assert.equal(result.justFinished.focusClose, true, "结算后焦点应落在结果面板的「继续」按钮上");
+  // v3.5.175：结果面板的读屏语义——外层玩法层仍是 dialog，结果面板本身用 role=group 不嵌套 dialog；
+  // 标题/正文各带唯一 id，面板与「继续」按钮同时引用，焦点落上按钮时能把本次结算文案念出来。
+  const a11y = result.justFinished.a11y;
+  assert.equal(a11y.layerRole, "dialog", "外层玩法层应仍是 role=dialog");
+  assert.equal(a11y.role, "group", "结果面板应为 role=group（不在 dialog 里再嵌套 dialog）");
+  assert.ok(a11y.titleId && a11y.textId && a11y.titleId !== a11y.textId, `结果面板标题/正文要各有唯一 id，实际 ${JSON.stringify(a11y)}`);
+  assert.equal(a11y.labelledby, a11y.titleId, "面板 aria-labelledby 要指向标题 id");
+  assert.equal(a11y.describedby, a11y.textId, "面板 aria-describedby 要指向正文 id");
+  assert.equal(a11y.closeDescribedby, `${a11y.titleId} ${a11y.textId}`, "「继续」按钮的 aria-describedby 要同时指向标题与正文 id");
+  assert.ok(a11y.titleText.includes("只有信"), `标题应是本次结算出的「——只有信的形状」，实际「${a11y.titleText}」`);
+  assert.ok(a11y.textText.includes("三颗星连成信") && a11y.textText.length > 10, `正文应是本次结算出的说明，实际「${a11y.textText}」`);
+  assert.equal(a11y.idCount, 2, "结果面板内只应给标题与正文各挂一个 id");
   assert.equal(result.afterWait.layerConnected, true, "结果面板等过 60s/180s 计时器档后仍应留在页面上");
   assert.equal(result.afterWait.reading, true, "结果面板内容应仍可见");
   assert.equal(result.afterWait.helpBar, false, "等待期间说明栏不应回来");
@@ -1400,5 +1429,5 @@ test(`玩法结算后要收走说明栏与跳过按钮，并停掉停留提醒�
   assert.equal(result.afterWait.node, "d1_night_stars", `结算后不应被自动跳过带离节点，实际 ${result.afterWait.node}`);
   assert.equal(result.afterContinue.node, "d2_evening", `点「继续」仍应按匹配分支跳（d2_evening），实际 ${result.afterContinue.node}`);
   assert.equal(result.afterContinue.layers, 0, "点「继续」后浮层应关闭");
-  console.log(`[${engineName}] SETTLED_CLEANUP ok；未结算 ${result.auto.autoSkippedAt}ms 自动跳过 → ${result.auto.node}；结算后等 1.3s 结果面板仍在、无说明栏/跳过、焦点在继续 → ${result.afterContinue.node}`);
+  console.log(`[${engineName}] SETTLED_CLEANUP ok；未结算 ${result.auto.autoSkippedAt}ms 自动跳过 → ${result.auto.node}；结算后等 1.3s 结果面板仍在、无说明栏/跳过、焦点在继续（读屏 group+labelledby/describedby 已关联） → ${result.afterContinue.node}`);
 }));
