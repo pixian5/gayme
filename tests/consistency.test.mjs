@@ -1048,3 +1048,23 @@ test("玩法浮层退出后要把焦点交还给新节点（v3.5.177 契约）",
   assert.match(e2e, /选项节点的焦点应落在首个选项按钮上（不被对白兜底抢走）/, "lazy-csp 要断言选项节点焦点仍落首个选项");
   assert.match(e2e, /「跳过这个玩法」跳回对白节点后焦点也应落在 #dialog-text/, "lazy-csp 要断言跳过也交还焦点");
 });
+
+test("单独跑构建脚本也要保留资源指纹，不能退回裸版本号（v3.5.178 契约）", () => {
+  const build = fs.readFileSync(new URL("../tools/build_bundles.py", import.meta.url), "utf8");
+  const fp = fs.readFileSync(new URL("../tools/asset_fingerprint.py", import.meta.url), "utf8");
+  const bump = fs.readFileSync(new URL("../tools/bump_version.py", import.meta.url), "utf8");
+  // build_bundles 结尾默认自动调用 asset_fingerprint.py --apply-only，且必须在 gen_sri 之后
+  assert.match(build, /if not os\.environ\.get\("GAYME_SKIP_FINGERPRINT"\):/, "build_bundles 结尾要默认自动重算指纹");
+  assert.match(build, /"asset_fingerprint\.py"\), "--apply-only"\]/, "build_bundles 要以 --apply-only 调 asset_fingerprint");
+  assert.match(build, /^import sys$/m, "build_bundles 要导入 sys（调用 asset_fingerprint 用）");
+  assert.ok(build.indexOf("GAYME_SKIP_FINGERPRINT") > build.lastIndexOf("gen_sri.mjs"), "自动指纹要排在 gen_sri 之后");
+  // asset_fingerprint 拆出 apply_fingerprint()；默认先构建（带 GAYME_SKIP_FINGERPRINT=1 防重复），--apply-only 只写指纹
+  assert.match(fp, /def apply_fingerprint\(\):/, "asset_fingerprint 要拆出 apply_fingerprint()");
+  assert.match(fp, /if "--apply-only" not in sys\.argv\[1:\]:[\s\S]*?GAYME_SKIP_FINGERPRINT="1"/, "asset_fingerprint 默认构建要带 GAYME_SKIP_FINGERPRINT=1");
+  assert.match(fp, /if __name__ == "__main__":\n    main\(\)/, "asset_fingerprint 入口保持 main()");
+  // bump_version 结尾仍走 asset_fingerprint.py（不传 --apply-only，由它先重建再算指纹）
+  assert.match(bump, /"asset_fingerprint\.py"\)\]/, "bump_version 结尾仍要调用 asset_fingerprint.py");
+  assert.ok(!/"asset_fingerprint\.py"\s*,\s*"--apply-only"/.test(bump), "bump_version 不应跳过重建");
+  // 提交态 index.html 的 js/css 资源 URL 必须带 `<VERSION>-<8位指纹>`
+  assert.match(html, new RegExp(`\\?v=${version.replaceAll(".", "\\.")}-[0-9a-f]{8}`), "index.html 的资源 URL 要带内容指纹");
+});

@@ -8,12 +8,20 @@
   避免“版本号没变、immutable 缓存却命中旧文件”的经典事故；
 - 只改 js/ 与 css/ 条目，字体条目 `?v=3.4.51` 等保持不动（@font-face URL 不变）。
 
+v3.5.178：拆出 `apply_fingerprint()` 并新增 `--apply-only`（只重算并写入指纹、不重建）。
+`build_bundles.py` 结尾在未设置 GAYME_SKIP_FINGERPRINT 时会自动调用 `--apply-only`，
+这样单独跑 build_bundles.py 也会保留 `<版本>-<8位内容指纹>`，不再把 index.html / sw.js
+的 `?v=` 退回裸版本；`bump_version.py` 发起的构建带 GAYME_SKIP_FINGERPRINT=1，由 bump
+结尾统一算一次指纹，口径与顺序不变。
+
 用法：
     python3 tools/asset_fingerprint.py
-    python3 tools/bump_version.py 3.4.84   # bump 结尾会自动调用本工具
+    python3 tools/asset_fingerprint.py --apply-only   # 只重算指纹，不重建（v3.5.178）
+    python3 tools/bump_version.py 3.4.84   # bump 结尾会自动调用本工具（先重建再算指纹）
 """
 
 import hashlib
+import os
 import pathlib
 import re
 import subprocess
@@ -47,11 +55,10 @@ def build_hash(files):
     return digest.hexdigest()[:8]
 
 
-def main():
+def apply_fingerprint():
+    """v3.5.178：按当前 js/css 内容重算指纹并写回 index.html / sw.js，再刷新 SRI。"""
     if not re.match(r"^\d+\.\d+\.\d+$", VERSION):
         raise SystemExit(f"VERSION 不是 x.y.z：{VERSION}")
-    # v3.4.84：指纹前先生成 vendor/app 两包与内联 CSS；保证哈希覆盖真正发布的文件。
-    subprocess.run([sys.executable, str(ROOT / "tools" / "build_bundles.py")], check=True)
     files = collect_app_files()
     if not files:
         raise SystemExit("没有找到 js/ 或 css/ 文件")
@@ -95,6 +102,18 @@ def main():
         f"构建指纹 {suffix}（{len(files)} 个 js/css 文件；"
         f"index.html {n_html} 处、sw.js {n_sw} 处已同步）"
     )
+
+
+def main():
+    # v3.5.178：--apply-only 只重算指纹不重建，供 build_bundles.py 结尾自动调用。
+    if "--apply-only" not in sys.argv[1:]:
+        # v3.4.84：指纹前先生成 vendor/app 两包与内联 CSS；保证哈希覆盖真正发布的文件。
+        # v3.5.178：带 GAYME_SKIP_FINGERPRINT=1，避免 build_bundles 结尾再调一次 --apply-only。
+        env = dict(os.environ, GAYME_SKIP_FINGERPRINT="1")
+        subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "build_bundles.py")], check=True, env=env
+        )
+    apply_fingerprint()
 
 
 if __name__ == "__main__":

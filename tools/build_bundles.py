@@ -16,8 +16,9 @@
   jsDelivr 会对 .js 自动协商 br；InstaBox 回滚时仍走 nginx gzip。
 
 构建顺序：
-    python3 tools/build_bundles.py
-    python3 tools/bump_version.py 3.4.86   # 先 build，再 fingerprint
+    python3 tools/bump_version.py 3.4.86   # 写版本号 → 构建 → 重算指纹（一条命令完成）
+    python3 tools/build_bundles.py         # v3.5.178 起结尾会自动重算 `?v=<版本>-<指纹>`，
+                                           # 单独重建不再把 index.html / sw.js 退回裸版本
 
 静态源切换：
     ASSET_BASE="https://cdn.jsdelivr.net/gh/pixian5/gayme@v3.4.85" \
@@ -30,6 +31,7 @@ import os
 import pathlib
 import re
 import subprocess
+import sys
 
 import brotli  # Python brotli；仅构建期使用
 
@@ -404,6 +406,15 @@ def main():
     # v3.4.96：清理旧 vendor/app/chunk，避免被指纹和部署带回去。
     for old in ("js/vendor.bundle.js", "js/app.bundle.js", "js/app.chunk0.js", "js/app.chunk1.js", "js/app.chunk2.js"):
         (ROOT / old).unlink(missing_ok=True)
+
+    # v3.5.178：单独 build 也自动重算内容指纹（asset_fingerprint.py --apply-only），
+    # 不再把 index.html / sw.js 的 ?v= 退回裸版本（避免发布后命中 immutable 旧缓存）。
+    # bump_version.py 发起的构建带 GAYME_SKIP_FINGERPRINT=1，由 bump 结尾统一算一次。
+    if not os.environ.get("GAYME_SKIP_FINGERPRINT"):
+        subprocess.run(
+            [sys.executable, str(ROOT / "tools" / "asset_fingerprint.py"), "--apply-only"],
+            cwd=ROOT, check=True,
+        )
 
     print(
         f"构建完成 v{VERSION}：{MAIN_CHUNK} br={br}；"

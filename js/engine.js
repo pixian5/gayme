@@ -8,6 +8,13 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.178：构建脚本单独运行也保留资源指纹。单独跑 tools/build_bundles.py（不改版本号、只重建）
+            时会把 index.html / sw.js 的 ?v=<版本>-<8位指纹> 重置成裸版本号，发布后可能命中
+            immutable 旧缓存（反证重建已踩过两次，只能手工补跑 bump_version 恢复指纹）。现
+            asset_fingerprint.py 拆出 apply_fingerprint() 与 --apply-only（只重算指纹不重建），
+            build_bundles.py 结尾默认自动调用它；bump_version.py 发起的构建带
+            GAYME_SKIP_FINGERPRINT=1，由 bump 结尾统一算一次，指纹口径与顺序不变。
+            仅构建工具与头注，玩法与剧情不变。
    v3.5.177：玩法浮层退出后把焦点交还给新节点。结果面板点「继续」/未结算点「跳过这个玩法」/Esc
             时，按着的按钮与浮层一起被 cleanup 移除，activeElement 落回 body：读屏用户听不到下个
             节点正文，键盘焦点也从页面消失。现 gamekit 的 exitNode 跳完新节点后经宿主
@@ -1156,10 +1163,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.177";
+  const GAME_VERSION = "3.5.178";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.178", note: "构建脚本单独运行也保留资源指纹：之前单跑 tools/build_bundles.py 会把 index.html / sw.js 的 ?v=<版本>-<8位指纹> 重置为裸版本号，发布后可能命中 immutable 旧缓存（反证重建已踩过两次）；现 asset_fingerprint.py 拆出 --apply-only 只重算指纹不重建，build_bundles.py 结尾默认自动调用它，bump_version.py 发起的构建带 GAYME_SKIP_FINGERPRINT=1 由 bump 结尾统一算一次，指纹口径与顺序不变；仅构建工具与头注，玩法与剧情不变" },
     { ver: "3.5.177", note: "玩法浮层退出后焦点交还新节点：结果面板「继续」/「跳过这个玩法」/Esc 关掉浮层后，原焦点按钮随 cleanup 被移除、焦点落回 body，读屏听不到下个节点正文、键盘焦点也丢了；现 exitNode 跳完新节点后经宿主 focusNodeContent 补位（仅焦点悬空时接管），对白/信件/结局节点立即落到 #dialog-text（aria-live 随打字机朗读、空格回车照旧推进），选项/玩法层先等它们自己的 rAF 落焦点、仍悬空再兜底找首个可见可操作元素；新增 lazy-csp 回归用例与第 56 条契约；玩法与剧情不变" },
     { ver: "3.5.176", note: "试玩全量验收按画像自动重开入口类失败：线上盒子/隧道入口间歇不可用时 page.goto 常 60s 超时，一轮 11 画像常有一半没进页面只能人工复跑；现 goto 与引擎就绪两步失败标 navFailure，外层 runOne 整画像重开（默认最多 2 次，PLAY_RETRIES 可调、0 关闭），重开与汇总都进 [play] 日志；进页后卡住/报错/断言失败照旧判红不重试；整条用例上限统一 m30；新增第 55 条契约；仅测试脚本与头注，玩法与剧情不变" },
     { ver: "3.5.175", note: "玩法结果面板补读屏语义：finish() 后焦点落在「继续」按钮，原来读屏只念「继续 按钮」听不到结算文案；现 showReading 给结果面板 role=group（外层玩法层已是 dialog，不嵌套）、标题与正文各挂唯一 id 并由面板 aria-labelledby / aria-describedby 关联，「继续」按钮再用 aria-describedby 指向标题与正文，焦点落上即可念出结果；刻意不挂实时状态语义以免初始内容不播报或重复朗读；新增 lazy-csp 第 20 条断言与第 54 条契约；玩法与剧情不变" },

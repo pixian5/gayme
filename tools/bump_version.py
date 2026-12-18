@@ -6,6 +6,8 @@
 说明：js/engine.js 头部注释的版本行由各版本提交时手工补充（含变更说明），本工具不做处理。
 v3.4.83 起，结尾自动调用 tools/asset_fingerprint.py，把 js/css 的 ?v= 写成
 `<版本>-<8位内容指纹>`，避免 immutable 缓存命中旧文件。
+v3.5.178 起，build_bundles.py 单独运行也会自动重算指纹；本工具调 asset_fingerprint.py
+时由后者带 GAYME_SKIP_FINGERPRINT=1 跳过 build_bundles 结尾的自动指纹，只在这里算一次。
 """
 
 import json
