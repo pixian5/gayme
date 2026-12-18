@@ -16,6 +16,20 @@ vm.runInContext(
 );
 const SCRIPT = scriptCtx.__SCRIPT;
 
+// v3.5.180：lazy-csp.e2e.mjs 拆成入口 runner + 共享 harness + 4 个用例文件；
+// 后面所有契约检查统一读合并源码（顺序与入口 import 顺序一致），逐条用例文案仍不得丢。
+const LAZY_CSP_FILES = [
+  "lazy-csp.e2e.mjs",
+  "lazy-csp-helpers.mjs",
+  "lazy-csp-load.e2e.mjs",
+  "lazy-csp-gap.e2e.mjs",
+  "lazy-csp-hedge.e2e.mjs",
+  "lazy-csp-gamekit.e2e.mjs",
+];
+const LAZY_CSP_SOURCE = LAZY_CSP_FILES
+  .map((name) => fs.readFileSync(new URL(`./browser/${name}`, import.meta.url), "utf8"))
+  .join("\n");
+
 test("版本号在 VERSION / index.html / package.json 三处一致", () => {
   assert.match(version, /^\d+\.\d+\.\d+$/, "VERSION 必须是 x.y.z 格式");
   assert.equal(packageJson.version, version, "package.json 版本与 VERSION 不一致");
@@ -562,7 +576,7 @@ test("跨内核启动参数只允许有一份（v3.5.149 契约）", () => {
 
   // 五个跨内核入口必须都走统一函数；它们也不得自己塞 Chromium 参数（会漏给 Firefox）。
   // 只跑 Chromium 的 e2e 仍可直接传参，这里不干涉。
-  for (const name of ["engine.e2e.mjs", "graph.e2e.mjs", "lazy-csp.e2e.mjs", "title-prefetch.e2e.mjs", "playtest.e2e.mjs"]) {
+  for (const name of ["engine.e2e.mjs", "graph.e2e.mjs", "lazy-csp-helpers.mjs", "title-prefetch.e2e.mjs", "playtest.e2e.mjs"]) {
     const src = fs.readFileSync(new URL(`./browser/${name}`, import.meta.url), "utf8");
     assert.match(src, /browserLaunchOptions\(engineName/, `${name} 必须用 browserLaunchOptions(engineName)`);
     assert.doesNotMatch(src, /"--disable-dev-shm-usage"/, `${name} 的 Chromium 参数必须交给 browserLaunchOptions`);
@@ -589,7 +603,7 @@ test("玩法 chunk 加载失败必须重试并在彻底失败后跳过（v3.5.15
   const kit = fs.readFileSync(new URL("../js/gamekit.js", import.meta.url), "utf8");
   assert.match(kit, /flashHint, attachHelpBar, jumpNext, host/, "GameKit 必须外露 jumpNext 给懒加载兜底");
 
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /懒加载 chunk 偶发 503/, "必须有用例覆盖偶发 503 后重试成功");
   assert.match(e2e, /懒加载 chunk 持续失败/, "必须有用例覆盖持续失败后跳过不卡死");
 });
@@ -608,7 +622,7 @@ test("玩法 chunk 失败必须可读（v3.5.151 契约）", () => {
   assert.match(play, /chunk失败 \$\{/, "试玩日志必须报出 chunk 失败数");
   assert.match(play, /lazy\.retried\?\.total/, "试玩日志必须报出重试次数");
 
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /result\.failures\[0\]\.retries, 2/, "降级用例必须核对记录里的重试次数");
 });
 
@@ -624,7 +638,7 @@ test("挂着不返回的 chunk 必须有看护（v3.5.152 契约）", () => {
   assert.match(loader, /if \(settled\) return;\s*\n\s*settled = true;\s*\n\s*clearWatchdogs\(\);/, "成功后必须清掉看护计时器");
   assert.match(loader, /已经超时跳过时，模块又回来了也不能再开浮层/, "超时后迟到模块不能再开浮层");
 
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /懒加载 chunk 挂住不返回/, "必须有用例覆盖“挂住不返回”");
   assert.match(e2e, /__GAME_LAZY_TIMEOUTS__/, "用例要把看护时长压到毫秒级");
 });
@@ -647,7 +661,7 @@ test("开局脚本加载必须有退避重试（v3.5.153 契约）", () => {
   assert.match(title, /function injectScriptOnce\(url, datasetKey, attempt, timeoutMs\)/, "单次注入要独立成函数，便于重试与看护");
   assert.match(title, /fflatePromise = injectScript\(/, "fflate 必须走同一条重试路径");
 
-  const lazy = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const lazy = LAZY_CSP_SOURCE;
   assert.match(lazy, /剧本包偶发 503/, "必须有用例覆盖剧本包偶发 503 后重试成功");
   assert.match(lazy, /剧本包持续 503/, "必须有用例覆盖剧本包持续失败后停下并允许再点重来");
   const titleE2e = fs.readFileSync(new URL("./browser/title-prefetch.e2e.mjs", import.meta.url), "utf8");
@@ -666,7 +680,7 @@ test("剧本包必须有自己的看护（v3.5.154 契约）", () => {
   assert.match(engine, /const deadline = Date\.now\(\) \+ STORY_WATCHDOG\.giveUp;/,
     "要有整体预算，避免三次尝试各等满单次上限");
 
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /剧本包挂住不返回/, "必须有用例覆盖剧本包挂住");
   assert.match(e2e, /__STORY_TIMEOUTS__/, "用例要把看护压到毫秒级");
 });
@@ -739,7 +753,7 @@ test("挂住类 e2e 必须能自己收尾（v3.5.158 契约）", () => {
   assert.equal(titleWrapped.length, titleTests.length,
     `每条用例都要走 withPage：用例 ${titleTests.length}、包装 ${titleWrapped.length}`);
 
-  const lazyE2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const lazyE2e = LAZY_CSP_SOURCE;
   assert.match(lazyE2e, /import \{ closePageQuietly \} from "\.\/close-guard\.mjs";/, "lazy-csp 要接 close-guard");
   assert.match(lazyE2e, /await closePageQuietly\(app\?\.page, app\?\.context, browser\)/, "withApp 要用 close-guard 收尾");
 });
@@ -801,7 +815,7 @@ test("玩法包没回来时点对白不能把玩法节点点过去（v3.5.162 �
   assert.match(lazy, /if \(nodeChangedSince\(nodeId, entrySeq\)\) \{/, "迟到 / 超时前要看节点是否还在");
   assert.match(lazy, /releaseUiAfterPendingLoad\(dialogWasHidden\);\n\s+\/\/ 此时真实 handler/, "交还真实 handler 前先把界面恢复原样");
   assert.match(lazy, /staleOpens\.push\(/, "放弃迟到开层要单独记账");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /玩法包没回来时点对白不会把玩法节点点过去/, "要有加载间隙点击的回归用例");
 });
 
@@ -816,7 +830,7 @@ test("返回标题时的迟到包不能在标题页开浮层（v3.5.163 契约�
   const staleThen = lazy.match(/if \(nodeChangedSince\(nodeId, entrySeq\)\) \{\n\s+\/\/ 不动界面[^\n]*\n\s+staleOpens\.push[\s\S]*?return;\n\s+\}/);
   assert.ok(staleThen, "stale 分支要先记 staleOpens 再 return");
   assert.ok(!/nodeChangedSince\(nodeId, entrySeq\)\) \{\s*releaseUiAfterPendingLoad/.test(lazy), "stale 分支不能放开对话框");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /玩法包没回来时返回标题，包回来不能在标题页开浮层/, "要有返回标题的回归用例");
 });
 
@@ -842,7 +856,7 @@ test("玩法包没回来时读档到同一节点不能叠出两个浮层（v3.5.
   const lazy = fs.readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
   assert.match(lazy, /const entrySeq = window\.__game\?\.state\?\.nodeEnterSeq;/, "占位进入时要记下节点序号");
   assert.match(lazy, /return entrySeq !== undefined && entrySeq !== null && state\.nodeEnterSeq !== entrySeq;/, "序号对不上也算「已换走」");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /玩法包没回来时读档到同一节点不能叠出两个浮层/, "要有读档回同一节点的回归用例");
 });
 
@@ -853,7 +867,7 @@ test("迟到的加载提示不能弹在标题页或别的节点上（v3.5.166 �
   const slowBlock = lazy.match(/slowTimer = setTimeout\(\(\) => \{[\s\S]*?\}, WATCHDOG\.slow\);/);
   assert.ok(slowBlock, "要有 8 秒慢提示看护");
   assert.match(slowBlock[0], /if \(nodeChangedSince\(nodeId, entrySeq\)\) return;/, "慢提示前也要看节点是否已换走");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /玩法包挂住时返回标题或读档换节点，迟到的加载提示不能弹在别的界面上/, "要有迟到的提示的回归用例");
 });
 
@@ -867,7 +881,7 @@ test("加载间隙要有看得见的「玩法准备中…」提示条，且不�
   // 提示条不能带 class 属性：engine 的 hasActiveInteractionLayer 与试玩的浮层统计都按 class/id 以 -layer 结尾认互动层
   assert.doesNotMatch(lazy.match(/const tip = document\.createElement\("div"\);[\s\S]*?tip\.textContent/)[0], /className\s*=/, "提示条不能设 class（避免被当成 -layer 互动层）");
   assert.match(lazy, /waitTip: \{ id: WAIT_TIP\.id, text: WAIT_TIP\.text, delay: WAIT_TIP\.delay \}/, "__GAME_LAZY__ 要暴露 waitTip 供测试与排查读取");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /玩法包慢回来时，加载间隙要有「玩法准备中…」提示条，包回来就收起/, "要有提示条出现与收起的回归用例");
   assert.match(e2e, /玩法包挂住时返回标题或读档换节点，提示条要跟着收走/, "要有提示条在换节点后收走的回归用例");
 });
@@ -885,7 +899,7 @@ test("结果面板的退出出口要按本次匹配的分支 next 跳（v3.5.168
   // 只查真正的调用行（注释里提到旧写法不算）
   assert.doesNotMatch(shellBody, /^\s*jumpNext\(nodeId, undefined\);/m, "出口不许再直接 jumpNext(nodeId, undefined)");
   assert.doesNotMatch(shellBody, /^\s*jumpNext\(nodeId, matched\.next\);/m, "结果面板「继续」也不单独写，统一走 exitNode()");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /结果面板上的退出出口要按本次匹配的分支 next 跳，不能落回默认 next/, "要有结果面板退出按分支 next 的回归用例");
 });
 
@@ -906,7 +920,7 @@ test("挂死超时后要作废这次载入，让同模块的后续玩法节点�
   assert.match(lazy, /if \(loadPromises\.get\(name\) === p\) loadPromises\.delete\(name\);/, "旧请求晚到 reject 只能清自己那一条，不能误删新一轮缓存项");
   assert.match(lazy, /if \(token\?\.cancelled\) throw lastError \|\| new Error\(`\$\{name\} 载入已作废`\);/, "已作废的旧重试循环不许再后台重试");
   assert.match(lazy, /hungRetries,\n/, "__GAME_LAZY__ 要暴露 hungRetries 供测试与排查读取");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /玩法包挂死超时后，同模块的后续玩法节点要能换 URL 重新加载并照常开层/, "要有挂死后同模块恢复的回归用例");
 });
 
@@ -926,7 +940,7 @@ test("慢提示时刻要发换 URL 的对冲请求，先回来就照常开层（
   assert.match(lazy, /\/\/ v3\.5\.170：loadModule 内部已把原请求与对冲闸门赛跑[^\n]*\n\s*loadModule\(moduleName\)\.then\(\(\) => \{/, "占位回到直接等 loadModule（闸门兑现即走成功路径）");
   assert.doesNotMatch(lazy, /hedgeResolve|hedgePromise/, "占位不再自建对冲 Promise（v3.5.170 首版写法会让过期对冲救不到当前占位）");
   assert.match(lazy, /hedged,\n/, "__GAME_LAZY__ 要暴露 hedged 供测试与排查读取");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /玩法包挂住到慢提示时，要并行发换 URL 的对冲请求，先回来就照常开层/, "要有对冲加载的回归用例");
   assert.match(e2e, /过期的对冲请求迟到成功，也要放行当前占位立刻开层/, "要有过期对冲迟到成功放行当前占位的回归用例（v3.5.171）");
 });
@@ -954,7 +968,7 @@ test("玩法结算后要收走说明栏、跳过按钮并停掉兜底计时器�
   assert.ok(fin, "要有 finish()");
   assert.match(fin[0], /clearTimeout\(nudgeTimer\);\s*\n\s*clearTimeout\(autoSkipTimer\);\s*\n\s*fastCancel\?\.\(\);\s*\n\s*helpBar\?\.remove\(\);\s*\n\s*helpBar = null;/, "finish 要停掉停留提醒 / 自动跳过 / 快通计时器，并收走说明栏（含跳过按钮）");
   assert.match(fin[0], /layer\.querySelector\(`\.\$\{prefix\}-reading-close`\)\?\.focus\?\.\(\{ preventScroll: true \}\);/, "结果出现后焦点要落到「继续」按钮");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /玩法结算后要收走说明栏与跳过按钮，并停掉停留提醒和自动跳过计时器/, "要有结果结算清理的回归用例（v3.5.172）");
 });
 
@@ -1002,7 +1016,7 @@ test("玩法结果面板要补齐读屏语义，焦点落到「继续」时能�
   assert.match(show, /class="\$\{prefix\}-reading-close" type="button" aria-describedby="\$\{titleId\} \$\{textId\}"/, "「继续」按钮要用 aria-describedby 指向标题与正文");
   assert.doesNotMatch(show, /setAttribute\("role", "dialog"\)/, "结果面板不许再声明 role=dialog（外层玩法层已经是 dialog）");
   assert.doesNotMatch(show, /setAttribute\("role", "status"\)|aria-live/, "结果面板刻意不挂实时状态语义（初始内容常不播报且与焦点朗读重复）");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /结果面板应为 role=group（不在 dialog 里再嵌套 dialog）/, "lazy-csp 要断言结果面板的读屏语义（v3.5.175）");
   assert.match(e2e, /「继续」按钮的 aria-describedby 要同时指向标题与正文 id/, "lazy-csp 要断言「继续」按钮的 aria-describedby");
 });
@@ -1043,7 +1057,7 @@ test("玩法浮层退出后要把焦点交还给新节点（v3.5.177 契约）",
   assert.match(fn, /el\.dialogText\.focus\(\{ preventScroll: true \}\);/, "对话框可见时焦点交给 #dialog-text");
   assert.match(fn, /requestAnimationFrame\(\(\) => \{\s*\n\s*if \(!lost\(\)\) return;/, "隐藏对话框的节点等一帧，不抢节点自己 rAF 落好的焦点");
   assert.match(eng, /attachHost\(\{ gotoNode, applyAdd, updateHeartBar, flashHint, escapeHtml, focusNodeContent,/, "引擎启动时要把 focusNodeContent 注入 GameKit 宿主桥");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /结果面板「继续」跳回对白节点后焦点应落在 #dialog-text/, "lazy-csp 要断言继续后焦点落到 #dialog-text");
   assert.match(e2e, /选项节点的焦点应落在首个选项按钮上（不被对白兜底抢走）/, "lazy-csp 要断言选项节点焦点仍落首个选项");
   assert.match(e2e, /「跳过这个玩法」跳回对白节点后焦点也应落在 #dialog-text/, "lazy-csp 要断言跳过也交还焦点");
@@ -1078,7 +1092,44 @@ test("同一 kind 的玩法浮层还挂着时，重复 createShell 要先收掉�
   assert.match(shell, /if \(typeof stale\.__gkCleanup === "function"\) stale\.__gkCleanup\(\);/, "旧层要调用它挂载的 cleanup");
   assert.match(shell, /console\.warn\("\[GameKit\] 同一 kind 的浮层还挂着，已先收掉旧层再重建:", kind\);/, "兜底去重要留 warn 便于排查");
   assert.match(shell, /layer\.__gkCleanup = cleanup;/, "cleanup 要挂到 layer.__gkCleanup 上");
-  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const e2e = LAZY_CSP_SOURCE;
   assert.match(e2e, /重复 createShell 后只能留一层/, "lazy-csp 要断言重复 createShell 只剩一层");
   assert.match(e2e, /DUPLICATE_SHELL ok/, "lazy-csp 要打印 DUPLICATE_SHELL 结果行");
+});
+
+test("lazy-csp 拆成 shared harness + 4 个用例文件，入口与 22 条用例不丢（v3.5.180 契约）", () => {
+  // 来历：原单文件 1,639 行 / 22 条用例，修改或单跑一条都要翻整份文件；
+  // v3.5.180 按 load / gap / hedge / gamekit 拆开，入口 lazy-csp.e2e.mjs 只负责按顺序 import，
+  // 旧命令 `node tests/browser/lazy-csp.e2e.mjs` 与 --test-name-pattern 单跑方式保持不变。
+  const runner = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  const order = [
+    "lazy-csp-load.e2e.mjs",
+    "lazy-csp-gap.e2e.mjs",
+    "lazy-csp-hedge.e2e.mjs",
+    "lazy-csp-gamekit.e2e.mjs",
+  ];
+  const imports = [...runner.matchAll(/^import "\.\/([^"]+)";$/gm)].map((m) => m[1]);
+  assert.deepEqual(imports, order, "入口要按 load → gap → hedge → gamekit 顺序 import 四个用例文件");
+  assert.doesNotMatch(runner, /^\s*test\(/m, "入口不应再放用例本体");
+  const helper = fs.readFileSync(new URL("./browser/lazy-csp-helpers.mjs", import.meta.url), "utf8");
+  assert.match(helper, /export async function withApp\(fn\)/, "共享 harness 要导出 withApp");
+  assert.match(helper, /export const ROUTES = \[/, "共享 harness 要导出 ROUTES");
+  assert.match(helper, /export const engineName = /, "共享 harness 要导出 engineName");
+  assert.match(helper, /browserLaunchOptions\(engineName/, "共享 harness 必须走 browserLaunchOptions(engineName)");
+  assert.match(helper, /await closePageQuietly\(app\?\.page, app\?\.context, browser\)/, "withApp 要保留 close-guard 收尾");
+  let total = 0;
+  const combined = [];
+  for (const name of order) {
+    const src = fs.readFileSync(new URL(`./browser/${name}`, import.meta.url), "utf8");
+    assert.match(src, /import \{ [^}]+ \} from "\.\/lazy-csp-helpers\.mjs";/, `${name} 要复用 shared harness`);
+    assert.doesNotMatch(src, /function withApp\(|const ROUTES = \[|const engineName = /, `${name} 不能复制 harness 定义`);
+    const count = (src.match(/^test\(`/gm) || []).length;
+    assert.ok(count > 0, `${name} 至少要有 1 条用例`);
+    total += count;
+    combined.push(src);
+  }
+  assert.equal(total, 22, `四个拆分文件合计应保留 22 条用例，实际 ${total}`);
+  const all = combined.join("\n");
+  assert.ok(all.includes("DUPLICATE_SHELL ok"), "v3.5.179 重复 createShell 用例要留在拆分后的文件里");
+  assert.ok(all.includes("LAZY_STALE_HEDGE_GATE ok"), "过期对冲用例不能在拆分中丢失");
 });

@@ -1,0 +1,424 @@
+/* lazy-csp 分区（v3.5.180）：SRI/CSP 17 路由 + 玩法 chunk / 剧本包重试与看护（9 条）。
+   共享 harness：lazy-csp-helpers.mjs；全套入口：lazy-csp.e2e.mjs。
+ */
+import assert from "node:assert/strict";
+import test from "node:test";
+import { ROUTES, engineName, withApp } from "./lazy-csp-helpers.mjs";
+
+test(`SRI + CSP（${engineName}）：17 条玩法路由全部可懒加载`, () => withApp(async ({ site, page, errors }) => {
+  const chunkResponses = new Map();
+  page.on("response", (response) => {
+    const url = response.url();
+    if (url.includes("/js/games/") && url.includes(".js")) {
+      chunkResponses.set(new URL(url).pathname, response.status());
+    }
+  });
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
+  await page.waitForFunction(() => {
+    const title = document.getElementById("title-screen");
+    return !!title && !title.classList.contains("hidden");
+  }, null, { timeout: 30000 });
+
+  const gates = await page.evaluate(() => {
+    const csp = document.querySelector('meta[http-equiv="Content-Security-Policy"]')?.content || "";
+    // 只校验 HTML 里静态声明的主包；story/post/title/route 及它们的 preload 都是运行时按需注入，
+    // 统一用 data-sakura-* / data-account-ui 标记排除，避免新增预取属性后把运行时标签算成“静态外链”。
+    // 动态 chunk 由后面的懒加载断言单独覆盖。
+    const isRuntimeChunk = (el) => [...el.attributes].some((attr) =>
+      attr.name === "data-account-ui" || attr.name.startsWith("data-sakura-")
+    );
+    const external = [...document.querySelectorAll('script[src], link[rel="preload"][as="script"]')]
+      .filter((el) => !isRuntimeChunk(el))
+      .filter((el) => /^https:\/\/cdn\.jsdelivr\.net\//.test(el.src || el.href || ""));
+    const scripts = [...document.querySelectorAll("script[src]")]
+      .filter((el) => !isRuntimeChunk(el))
+      .filter((el) => /^https:\/\/cdn\.jsdelivr\.net\//.test(el.src || ""));
+    return {
+      csp,
+      externalCount: external.length,
+      externalUnique: [...new Set(external.map((el) => el.src || el.href))],
+      allIntegrity: external.every((el) => /^sha384-/.test(el.integrity || "")),
+      allCrossOrigin: external.every((el) => el.crossOrigin === "anonymous" || el.getAttribute("crossorigin") !== null),
+      scriptIntegrity: scripts.map((el) => ({ src: el.src, integrity: el.integrity })),
+      lazyVersion: window.__GAME_LAZY__.version || "",
+    };
+  });
+  assert.match(gates.csp, /script-src\s+'self'\s+https:\/\/cdn\.jsdelivr\.net/, `CSP 缺少 script-src 白名单：${gates.csp}`);
+  assert.equal(gates.externalUnique.length, 1, `外链唯一 JS 应为 1，实际 ${gates.externalUnique.length}: ${JSON.stringify(gates.externalUnique)}`);
+  assert.equal(gates.externalCount, 2, `外链标签应为 2（1 preload + 1 script），实际 ${gates.externalCount}`);
+  assert.equal(gates.allIntegrity, true, "存在没有 sha384 integrity 的外链标签");
+  assert.equal(gates.allCrossOrigin, true, "存在没有 crossorigin 的外链标签");
+  assert.equal(gates.scriptIntegrity.length, 1, "缺少外链 script 标签");
+
+  const rows = await page.evaluate(async (routes) => {
+    const out = [];
+    for (const item of routes) {
+      const actualModule = window.__GAME_LAZY__.moduleOf(item.type);
+      let error = "";
+      try {
+        await window.__GAME_LAZY__.loadModule(actualModule);
+      } catch (err) {
+        error = String(err && err.message || err);
+      }
+      out.push({
+        ...item,
+        actualModule,
+        loaded: window.__GAME_LAZY__.loaded.has(actualModule),
+        registered: window.GameKit.has(item.type),
+        error,
+      });
+    }
+    return out;
+  }, ROUTES);
+
+  assert.equal(rows.length, 17);
+  for (const row of rows) {
+    assert.equal(row.actualModule, row.module, `${row.route} 映射到了 ${row.actualModule}`);
+    assert.equal(row.loaded, true, `${row.route} 的动态 chunk 未加载：${row.error}`);
+    assert.equal(row.registered, true, `${row.route} 的玩法未注册`);
+    assert.equal(row.error, "", `${row.route} 加载报错：${row.error}`);
+  }
+  const modules = [...new Set(rows.map((row) => row.module))];
+  assert.equal(modules.length, 8, `应覆盖 8 个 chunk，实际 ${modules.length}`);
+
+  const resourceNames = await page.evaluate(() => performance.getEntriesByType("resource").map((entry) => entry.name));
+  for (const moduleName of modules) {
+    const marker = `/js/games/${moduleName}.js`;
+    assert.ok(resourceNames.some((name) => name.includes(marker)), `没有记录到动态 chunk：${marker}`);
+    const statuses = [...chunkResponses.entries()]
+      .filter(([pathname]) => pathname.endsWith(marker))
+      .map(([, status]) => status);
+    if (statuses.length) assert.ok(statuses.every((status) => status === 200), `${marker} 响应异常：${statuses.join(",")}`);
+  }
+
+  const violations = await page.evaluate(() => window.__CSP_VIOLATIONS__ || []);
+  assert.deepEqual(violations, [], `17 条路由出现 CSP 拦截：${JSON.stringify(violations)}`);
+  assert.deepEqual(errors, [], `17 条路由出现页面错误：${errors.join(" | ")}`);
+  console.log(`[${engineName}] LAZY_ROUTE 17/17 ok；chunk ${modules.length}/8；SRI ${gates.externalUnique.length}/4；CSP=script-src 白名单命中`);
+}));
+
+test(`CSP 负例（${engineName}）：被拦截资源必须失败并报具体指令`, () => withApp(async ({ site, page }) => {
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && Array.isArray(window.__CSP_VIOLATIONS__), null, { timeout: 30000 });
+
+  const probe = await page.evaluate(async () => {
+    const before = window.__CSP_VIOLATIONS__.length;
+    const result = await new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = "https://example.invalid/csp-probe-3.4.93.js";
+      script.onload = () => resolve({ failed: false, event: "load" });
+      script.onerror = () => resolve({ failed: true, event: "error" });
+      document.head.appendChild(script);
+      setTimeout(() => resolve({ failed: null, event: "timeout" }), 3000);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    return {
+      ...result,
+      violations: window.__CSP_VIOLATIONS__.slice(before),
+    };
+  });
+
+  assert.equal(probe.failed, true, `被 CSP 拦截的脚本没有失败（${probe.event}）`);
+  assert.ok(probe.violations.length > 0, "没有收到 securitypolicyviolation 事件");
+  assert.ok(
+    probe.violations.some((item) => /^script-src/.test(item.directive)),
+    `违规事件没有具体 script-src 指令：${JSON.stringify(probe.violations)}`,
+  );
+  assert.ok(
+    probe.violations.some((item) => item.blockedURI.includes("example.invalid")),
+    `违规事件没有记录 blockedURI：${JSON.stringify(probe.violations)}`,
+  );
+  console.log(`[${engineName}] CSP_NEGATIVE ok；directive=${probe.violations.map((item) => item.directive).join(",")}`);
+}));
+
+test(`CSP 负例（${engineName}）：懒加载 chunk 被 script-src 拦截并报具体指令`, () => withApp(async ({ site, page }) => {
+  const consoleErrors = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") consoleErrors.push(message.text());
+  });
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
+  assert.equal(await page.evaluate(() => window.__GAME_LAZY__.loaded.has("craft")), false,
+    "craft 不应在首屏已加载");
+
+  const result = await page.evaluate(async () => {
+    // 模拟部署方把 script-src 收紧到 'none'：后续动态 import 必须被浏览器拒绝。
+    const meta = document.createElement("meta");
+    meta.httpEquiv = "Content-Security-Policy";
+    meta.content = "script-src 'none'";
+    document.head.appendChild(meta);
+    const before = window.__CSP_VIOLATIONS__.length;
+    // 走真实玩法入口（占位 handler），这样也会验证 lazy-loader 的 catch 提示；
+    // loadModule 本身只负责 reject，由调用方决定如何提示玩家。
+    window.GameKit.run("origami", { prompt: "csp-probe" }, "csp-probe");
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    return {
+      loaded: window.__GAME_LAZY__.loaded.has("craft"),
+      violations: window.__CSP_VIOLATIONS__.slice(before),
+    };
+  });
+
+  assert.equal(result.loaded, false, "被 CSP 拦截的 chunk 不应标记为已加载");
+  assert.ok(result.violations.length > 0, "没有收到懒加载 chunk 的 CSP 违规事件");
+  assert.ok(
+    result.violations.some((item) => /^script-src/.test(item.directive)
+      && item.blockedURI.includes("/js/games/craft.js")),
+    `违规事件没有指向 craft chunk 或缺少指令：${JSON.stringify(result.violations)}`,
+  );
+  // Chromium 会先走 lazy-loader 的 [games] 提示；Firefox 的动态 import 失败时，
+  // 页面侧最先稳定出现的是 [csp] 记录。两者都必须带具体 script-src 指令，不能只报“网络错误”。
+  const hasSpecificCspError = consoleErrors.some((text) =>
+    /script-src/.test(text) && (text.includes("CSP 拦截（") || text.includes("[csp] 已拦截"))
+  );
+  assert.ok(
+    hasSpecificCspError,
+    `页面没有输出带具体指令的错误：${consoleErrors.join(" | ")}`,
+  );
+  console.log(`[${engineName}] CSP_LAZY_BLOCK ok；directive=${result.violations.map((item) => item.directive).join(",")}`);
+}));
+
+// v3.5.150：线上静态托管偶发 503，会让玩法 chunk 加载失败；原来一次失败就只剩一句提示，
+// 浮层没打开、节点也推不动，玩家永远停在那个玩法上（线上试玩实测卡在 d3_spectrum）。
+test(`懒加载 chunk 偶发 503（${engineName}）：退避重试后照常进玩法`, () => withApp(async ({ site, page }) => {
+  const attempts = [];
+  await page.route("**/js/games/direct.js*", async (route) => {
+    const url = new URL(route.request().url());
+    attempts.push({
+      retry: url.searchParams.get("retry") || "0",
+      version: url.searchParams.get("v") || "",
+    });
+    if (attempts.length <= 2) {
+      await route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" });
+      return;
+    }
+    await route.continue();
+  });
+
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
+  assert.equal(await page.evaluate(() => window.__GAME_LAZY__.loaded.has("direct")), false,
+    "direct 不应在首屏已加载");
+
+  const lazyVersion = await page.evaluate(() => window.__GAME_LAZY__.version);
+  const loaded = await page.evaluate(() => window.__GAME_LAZY__.loadModule("direct"));
+  assert.equal(loaded, true, `两次 503 之后应当重试成功；请求=${JSON.stringify(attempts)}`);
+  assert.deepEqual(attempts.map((item) => item.retry), ["0", "1", "2"],
+    `重试应带递增 retry 参数，实际 ${JSON.stringify(attempts)}`);
+  // 版本串是构建指纹（3.5.150-xxxx），不是 VERSION 文件里的裸版本号，跟 __GAME_LAZY__.version 比。
+  assert.ok(attempts.every((item) => item.version === lazyVersion),
+    `重试必须保留同一版本串（期望 ${lazyVersion}）：${JSON.stringify(attempts)}`);
+  console.log(`[${engineName}] LAZY_RETRY ok；${attempts.length} 次请求（2 次 503 后成功）`);
+}));
+
+test(`懒加载 chunk 持续失败（${engineName}）：跳过这一小段，玩家不卡死`, () => withApp(async ({ site, page }) => {
+  let hits = 0;
+  await page.route("**/js/games/direct.js*", async (route) => {
+    hits += 1;
+    await route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" });
+  });
+
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    await window.__game.ensureStory();
+    const jumped = [];
+    const original = window.GameKit.host.gotoNode;
+    window.GameKit.host.gotoNode = (id) => { jumped.push(id); return original(id); };
+    await window.__game.gotoNode("d3_spectrum");
+    await new Promise((resolve) => setTimeout(resolve, 3000));
+    return {
+      jumped,
+      current: window.__game.state.currentNode,
+      loaded: window.__GAME_LAZY__.loaded.has("direct"),
+      hint: document.body.textContent.includes("已跳过这一小段"),
+      failures: window.__GAME_LAZY__.failures || [],
+      retries: window.__GAME_LAZY__.retried?.total || 0,
+    };
+  });
+
+  assert.equal(result.loaded, false, "持续 503 的 chunk 不应被标记为已加载");
+  assert.ok(result.jumped.includes("common_day3_morning"),
+    `失败后必须按节点 next 推进，实际 ${JSON.stringify(result.jumped)}`);
+  assert.equal(result.current, "common_day3_morning", `玩家应落在下一节点，实际 ${result.current}`);
+  assert.equal(result.hint, true, "缺少「已跳过这一小段」提示");
+  assert.ok(hits >= 3, `应至少重试到第 3 次才放弃，实际 ${hits} 次`);
+  // v3.5.151：失败与重试必须能被读出来，线上排查不再靠“卡住”倒推。
+  assert.equal(result.failures.length, 1, `应记录 1 条 chunk 失败，实际 ${JSON.stringify(result.failures)}`);
+  assert.equal(result.failures[0].module, "direct");
+  assert.equal(result.failures[0].skipped, true, "记录里要标明这次是跳过收尾");
+  assert.equal(result.failures[0].retries, 2, "记录里要写明重试次数");
+  assert.equal(result.retries, 2);
+  console.log(`[${engineName}] LAZY_DEGRADE ok；${hits} 次 503 → 落到 common_day3_morning`);
+}));
+
+// v3.5.152：请求「挂着不返回」比重试更阴——Promise 不 resolve 也不 reject，
+// 占位 handler 什么也不做，玩家面对空屏（和 v3.5.150 修的卡死表现一致）。
+test(`懒加载 chunk 挂住不返回（${engineName}）：先提示加载中，超时后跳过`, () => withApp(async ({ site, page }) => {
+  // 永不 fulfill：模拟连接半死 / 代理吞包。
+  await page.route("**/js/games/direct.js*", () => {});
+  // 默认 8s/45s 太慢，压到毫秒级；必须在 lazy-loader 执行前注入。
+  await page.addInitScript(() => { window.__GAME_LAZY_TIMEOUTS__ = { slow: 250, giveUp: 1500 }; });
+
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit, null, { timeout: 30000 });
+  assert.deepEqual(
+    await page.evaluate(() => window.__GAME_LAZY__.watchdog),
+    { slow: 250, giveUp: 1500 },
+    "注入的看护时长应生效",
+  );
+
+  const result = await page.evaluate(async () => {
+    await window.__game.ensureStory();
+    const hints = [];
+    const jumped = [];
+    const showHint = window.GameKit.host.flashHint;
+    const go = window.GameKit.host.gotoNode;
+    window.GameKit.host.flashHint = (text) => { hints.push(text); return showHint(text); };
+    window.GameKit.host.gotoNode = (id) => { jumped.push(id); return go(id); };
+    await window.__game.gotoNode("d3_spectrum");
+    await new Promise((resolve) => setTimeout(resolve, 1900));
+    return {
+      hints,
+      jumped,
+      current: window.__game.state.currentNode,
+      failures: window.__GAME_LAZY__.failures || [],
+    };
+  });
+
+  assert.ok(result.hints.some((text) => text.includes("正在加载")),
+    `卡住期间应先提示正在加载，实际 ${JSON.stringify(result.hints)}`);
+  assert.ok(result.hints.some((text) => text.includes("加载超时，已跳过这一小段")),
+    `超时后要明确说跳过，实际 ${JSON.stringify(result.hints)}`);
+  assert.equal(result.current, "common_day3_morning", `超时后应落到下一节点，实际 ${result.current}`);
+  assert.equal(result.failures.length, 1, `应记录 1 条超时，实际 ${JSON.stringify(result.failures)}`);
+  assert.equal(result.failures[0].timeout, true, "记录里要标明是超时而非报错");
+  assert.equal(result.failures[0].skipped, true);
+  console.log(`[${engineName}] LAZY_TIMEOUT ok；250ms 提示 → 1500ms 跳过 → ${result.current}`);
+}));
+
+// v3.5.153：剧本包是整局最关键的 95KB，原来一次 503 就只弹一句「剧本加载失败」，
+// 玩家只能自己再点一次按钮，点下去成不成全看运气。现在与玩法 chunk 同口径：
+// 300/900ms 退避两次，重试带 retry=N 绕开失败缓存条目。
+test(`剧本包偶发 503（${engineName}）：退避重试后照常开局`, () => withApp(async ({ site, page, errors }) => {
+  const attempts = [];
+  await page.route("**/js/story.bundle.js*", async (route) => {
+    const url = new URL(route.request().url());
+    attempts.push({ retry: url.searchParams.get("retry") || "0", version: url.searchParams.get("v") || "" });
+    if (attempts.length <= 2) {
+      await route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" });
+      return;
+    }
+    // 剧本包走 CDN 外链（本用例的构建把 js/ 指向假 CDN），放行要 fallback 回
+    // routeCdnToRepo 那条路由，continue() 会真的去打 jsdelivr（404/timeout）。
+    await route.fallback();
+  });
+
+  // ?storyprefetch=off 关掉标题页 idle 预取，请求次数只由本用例触发，计数不打架。
+  await page.goto(`${site.base}/?storyprefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__game && typeof window.__game.ensureStory === "function", null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    await window.__game.ensureStory();
+    return {
+      ready: window.__game.isStoryReady(),
+      stats: window.__STORY_LOAD__,
+      nodes: Object.keys(window.__SAKURA_STORY__ || {}).length,
+    };
+  });
+
+  assert.equal(result.ready, true, `两次 503 之后剧本应当加载成功；请求=${JSON.stringify(attempts)}`);
+  assert.deepEqual(attempts.map((item) => item.retry), ["0", "1", "2"],
+    `重试应带递增 retry 参数，实际 ${JSON.stringify(attempts)}`);
+  assert.equal(result.stats.attempts, 3, `应记录 3 次尝试，实际 ${JSON.stringify(result.stats)}`);
+  assert.equal(result.stats.failures, 2, `应记录 2 次失败，实际 ${JSON.stringify(result.stats)}`);
+  assert.ok(result.nodes > 600, `剧本节点数异常：${result.nodes}`);
+  assert.ok(attempts.every((item) => item.version === attempts[0].version && item.version),
+    `重试必须保留同一版本串：${JSON.stringify(attempts)}`);
+  // 浏览器自己会给两次 503 打「Failed to load resource」，那是本用例刻意制造的；
+  // 除它之外不应再有任何报错（尤其不能有 pageerror）。
+  const realErrors = errors.filter((item) => !/Failed to load resource: the server responded with a status of 503/.test(item));
+  assert.deepEqual(realErrors, [], `重试期间不应有其它报错：${realErrors.join(" | ")}`);
+  console.log(`[${engineName}] STORY_RETRY ok；3 次请求（2 次 503 后成功），节点 ${result.nodes}`);
+}));
+
+// 持续失败也必须停下来：3 次就收手，不能无限重试；提示要写明「点一次继续」，
+// 且下一次点击（newGame）必须能重新开始尝试，而不是永久记住失败。
+test(`剧本包持续 503（${engineName}）：三次收手、提示点一次继续、再点能重来`, () => withApp(async ({ site, page }) => {
+  let hits = 0;
+  await page.route("**/js/story.bundle.js*", async (route) => {
+    hits += 1;
+    await route.fulfill({ status: 503, contentType: "text/plain", body: "temporarily unavailable" });
+  });
+
+  await page.goto(`${site.base}/?storyprefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__game && typeof window.__game.ensureStory === "function", null, { timeout: 30000 });
+
+  const firstRound = await page.evaluate(async () => {
+    let message = "";
+    try { await window.__game.ensureStory(); } catch (err) { message = String((err && err.message) || err); }
+    return { message, stats: Object.assign({}, window.__STORY_LOAD__), ready: window.__game.isStoryReady() };
+  });
+
+  assert.match(firstRound.message, /story bundle 加载失败/);
+  assert.equal(firstRound.ready, false, "全部失败后不应标记为已就绪");
+  assert.equal(firstRound.stats.attempts, 3, `一轮最多 3 次尝试，实际 ${JSON.stringify(firstRound.stats)}`);
+  assert.equal(firstRound.stats.failures, 3);
+  assert.equal(hits, 3, `一轮应只发 3 次请求，实际 ${hits} 次`);
+
+  await page.evaluate(() => { window.__game.newGame(); });
+  await page.waitForFunction(
+    () => (document.getElementById("flash-hint")?.textContent || "").includes("点一次继续"),
+    null,
+    { timeout: 20000 },
+  );
+  const secondRound = await page.evaluate(() => Object.assign({}, window.__STORY_LOAD__));
+  assert.equal(secondRound.attempts, 6, `再点一次必须重新发起 3 次尝试，实际 ${JSON.stringify(secondRound)}`);
+  assert.equal(hits, 6);
+  console.log(`[${engineName}] STORY_DEGRADE ok；一轮 3 次收手，再点重来，共 ${hits} 次请求`);
+}));
+
+// v3.5.154：重试只能接住 reject。请求发出去就挂着时 script 既不 onload 也不 onerror，
+// loadStory 停在第一次 await 上——玩家点了「开始新游戏」什么都不发生，没有提示、
+// 也没有第二次尝试。看护口径与玩法 chunk 一致：8s 先给反馈、单次 20s、整体 45s 收手。
+test(`剧本包挂住不返回（${engineName}）：先提示在等，到点收手且再点能重来`, () => withApp(async ({ site, page }) => {
+  let hits = 0;
+  await page.route("**/js/story.bundle.js*", async () => {
+    hits += 1;   // 什么都不 fulfill：模拟「请求挂住」
+  });
+  // 把三段看护压到毫秒级，一条用例几秒跑完，不用真等 45 秒。
+  await page.addInitScript(() => {
+    window.__STORY_TIMEOUTS__ = { slow: 200, attempt: 700, giveUp: 1600 };
+  });
+
+  await page.goto(`${site.base}/?storyprefetch=off`, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__game && typeof window.__game.ensureStory === "function", null, { timeout: 30000 });
+
+  const result = await page.evaluate(async () => {
+    let message = "";
+    const startedAt = Date.now();
+    try { await window.__game.ensureStory(); } catch (err) { message = String((err && err.message) || err); }
+    return {
+      message,
+      elapsed: Date.now() - startedAt,
+      stats: Object.assign({}, window.__STORY_LOAD__),
+      hint: document.getElementById("flash-hint")?.textContent || "",
+      ready: window.__game.isStoryReady(),
+    };
+  });
+
+  assert.match(result.message, /加载超时/, `挂住必须按超时收手，实际「${result.message}」`);
+  assert.equal(result.ready, false, "超时后不能标记剧本已就绪");
+  assert.ok(result.stats.timeouts >= 1, `必须记下超时次数，实际 ${JSON.stringify(result.stats)}`);
+  assert.ok(result.stats.failures >= 1, `超时要算一次失败，实际 ${JSON.stringify(result.stats)}`);
+  assert.ok(result.elapsed < 6000, `整体预算必须收手，实际等了 ${result.elapsed}ms`);
+  assert.match(result.hint, /剧本资源正在加载|剧本加载失败/, `挂住期间必须有反馈，实际「${result.hint}」`);
+  assert.ok(hits >= 2, `超时后应继续重试其它尝试，实际只发了 ${hits} 次请求`);
+
+  // 清过 promise 才允许「再点一次」；否则玩家拿到的是同一个 rejected promise。
+  const before = await page.evaluate(() => window.__STORY_LOAD__.attempts);
+  await page.evaluate(() => { window.__game.ensureStory().catch(() => {}); });
+  await page.waitForFunction((n) => window.__STORY_LOAD__.attempts > n, before, { timeout: 20000 });
+  console.log(`[${engineName}] STORY_WATCHDOG ok；${hits} 次请求 / ${result.stats.timeouts} 次超时 / ${result.elapsed}ms 收手`);
+}));
