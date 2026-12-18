@@ -8,6 +8,12 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.176：试玩全量验收按画像自动重开入口类失败。线上盒子 / 隧道入口层间歇不可用时，
+            playtest 的 page.goto 常 60s 超时，一轮 11 画像有一半没进页面、只能人工逐画像复跑。
+            现把 goto 与引擎就绪两步的失败标成 navFailure，外层 runOne 对 navFailure 整画像
+            重开（默认最多 2 次，PLAY_RETRIES 可调，0 关闭），每次重开打印 [play] 重试行、
+            跑完汇总逐画像重开次数；进页后的卡住 / 控制台报错 / 断言失败不重试、照旧判红。
+            整条用例上限统一放到 m30 给重开留时间；新增第 55 条契约；玩法与剧情不变。
    v3.5.175：玩法结果面板补读屏语义。结算后焦点落在「继续」按钮上，原来读屏只念「继续 按钮」，
             刚结算出的标题与说明听不到（结果面板原是无语义 div）。现 gamekit.js 的 showReading
             给面板 role="group"（外层玩法层已是 role="dialog"，不嵌套）、标题/正文各挂唯一 id
@@ -1142,10 +1148,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.175";
+  const GAME_VERSION = "3.5.176";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.176", note: "试玩全量验收按画像自动重开入口类失败：线上盒子/隧道入口间歇不可用时 page.goto 常 60s 超时，一轮 11 画像常有一半没进页面只能人工复跑；现 goto 与引擎就绪两步失败标 navFailure，外层 runOne 整画像重开（默认最多 2 次，PLAY_RETRIES 可调、0 关闭），重开与汇总都进 [play] 日志；进页后卡住/报错/断言失败照旧判红不重试；整条用例上限统一 m30；新增第 55 条契约；仅测试脚本与头注，玩法与剧情不变" },
     { ver: "3.5.175", note: "玩法结果面板补读屏语义：finish() 后焦点落在「继续」按钮，原来读屏只念「继续 按钮」听不到结算文案；现 showReading 给结果面板 role=group（外层玩法层已是 dialog，不嵌套）、标题与正文各挂唯一 id 并由面板 aria-labelledby / aria-describedby 关联，「继续」按钮再用 aria-describedby 指向标题与正文，焦点落上即可念出结果；刻意不挂实时状态语义以免初始内容不播报或重复朗读；新增 lazy-csp 第 20 条断言与第 54 条契约；玩法与剧情不变" },
     { ver: "3.5.174", note: "试玩的页面导航与引擎就绪等待上限收进 tests/browser/test-timeouts.mjs 的 PAGE_TIMEOUT（goto 60_000 / engineReady 30_000，数值不变），不再写死在 playtest 调用处，线上盒子抖动调 goto 上限不必翻调用处，也不与 TEST_TIMEOUT 用例上限混改；新增第 53 条契约锁导入与引用；仅改测试脚本与头注，玩法与剧情不变" },
     { ver: "3.5.173", note: "试玩回归「等加载」诊断按节点记账：[play] 行展开为「等加载 N 拍（M 段：node A 拍/Xs）」，卡住取证补「卡住时的等加载」行（node/waited/ticks/pending），便于线上日志直接定位慢在哪个节点、等了多久；仅改测试脚本与日志，玩法与剧情不变" },

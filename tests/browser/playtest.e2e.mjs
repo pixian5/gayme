@@ -26,6 +26,8 @@
    用法：npm run test:play                （chromium，五画像全跑，约 3-6 分钟）
         PERSONA=careful npm run test:play （只跑一个画像，排查用）
         PLAY_BASE_URL=https://... PERSONA=lazy npm run test:play（对主站跑单画像整局）
+        PLAY_BASE_URL=https://... npm run test:play（线上全量 11 画像；入口抖动时逐画像自动重开）
+        PLAY_RETRIES=0 npm run test:play  （关掉逐画像自动重开；默认 2 次，只重开「页面没打开」类失败）
         PERSONA=xiazhi npm run test:play（只跑夏织线：第 5 日先治脚 → 第 6 日医务室，treat 支）
         BROWSER=firefox npm run test:play
    不进 pre-push 默认集（耗时）；内容/玩法大改后必跑。PREPUSH_PLAY=1 可并入。 */
@@ -70,6 +72,12 @@ test.after(() => { server.close(); server.closeAllConnections?.(); });
 const MAX_STEPS = Number(process.env.MAX_STEPS || 1200);   // 单画像步数上限（一周目实测 220~280 步）
 const ALL = ["lazy", "careful", "explore", "fast", "loop", "xiazhi", "reverse", "shiyu_bad", "sunan", "sunan_web", "xiazhi_rev"];
 const ONLY = process.env.PERSONA ? process.env.PERSONA.split(",") : ALL;
+/* v3.5.176：线上盒子 / 隧道入口层间歇不可用（page.goto 60s 超时、隧道连接失败）时，
+   一轮全量 11 画像常有一半没进页面、只能人工逐画像复跑。现每个画像遇到「页面还没打开」
+   的导航类失败自动整画像重开，默认最多重开 2 次（PLAY_RETRIES 可调，0 为关闭）。
+   进了页面之后的卡住 / 控制台报错 / 断言失败照旧立刻判红，绝不用重试掩盖。 */
+const PERSONA_RETRIES = Number.isFinite(Number(process.env.PLAY_RETRIES))
+  ? Math.max(0, Math.floor(Number(process.env.PLAY_RETRIES))) : 2;
 
 /* ---------- 页面内：抓一份「现在屏幕上有什么」的快照 ---------- */
 const SNAPSHOT = `(() => {
@@ -619,8 +627,10 @@ function report(r) {
 
 // v3.5.149：Firefox 整局 11 画像实测 780.7s（Chromium 463.9s），m15 只剩 119s 余量，
 // 换 m30 兜住慢机器；页面内等待不受影响，断言没有变松。
+// v3.5.176：默认允许逐画像重开（PLAY_RETRIES=2），入口抖动时最坏墙钟多出「60s goto 超时 × 重开次数」，
+// 整条用例上限统一放到 m30（1800s）：只是给重开留时间，所有断言与页面内等待上限不变。
 test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
-  { timeout: engineName === "firefox" ? TEST_TIMEOUT.m30 : TEST_TIMEOUT.m15 }, async () => {
+  { timeout: TEST_TIMEOUT.m30 }, async () => {
   // v3.5.149：以前这里无条件把 Chromium 的 --no-sandbox/--disable-dev-shm-usage 传给 Firefox，
   // 且没有 Firefox 可执行文件回退，`BROWSER=firefox npm run test:play` 这条用法实际跑不起来。
   const browser = await engine.launch(browserLaunchOptions(engineName, { firefox }));
@@ -629,7 +639,7 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
   /* 每个画像独立 context：localStorage 互不干扰（快通/二周目画像要注入「全节点已读」）。
      默认并行——试玩绝大部分时间在等动画/等打字，并行不会互相污染，
      墙钟时间从「五条相加」降到「最慢的一条」。排查复现时可 SEQ=1 串行。 */
-  const runOne = async (persona) => {
+  const runOnce = async (persona) => {
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
     try {
@@ -638,6 +648,27 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
       // v3.5.160：断言/点击失败也要关上下文——2026-12-15 线上回归失败后进程吊住不退出，
       // 卷进整轮时间（与 v3.5.158 close-guard 同一课）。browser 是共用的，不能在这里关。
       await closePageQuietly(page, ctx, null);
+    }
+  };
+
+  /* v3.5.176：逐画像重试账本——只在真的重开过时登记；键为画像名，值 { attempts, reasons }。
+     reasons 记每次重开前的首行错误（如 page.goto: net::ERR_TIMED_OUT），跑完汇总打印。 */
+  const personaRetries = new Map();
+  const runOne = async (persona) => {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await runOnce(persona);
+      } catch (e) {
+        // 只重开「页面还没打开」的导航类失败（navFailure，由 playOne 的 goto / 引擎就绪段标记）；
+        // 进页后的卡住、控制台报错、断言失败不是 navFailure，照旧立刻抛出判红。
+        if (!e?.navFailure || attempt > PERSONA_RETRIES) throw e;
+        const reason = String(e?.message || e).split("\n")[0];
+        const rec = personaRetries.get(persona) || { attempts: 0, reasons: [] };
+        rec.attempts = attempt + 1;
+        rec.reasons.push(reason);
+        personaRetries.set(persona, rec);
+        console.log(`[play] 重试 ${persona}：第 ${attempt} 次没打开页面（${reason}）→ 第 ${attempt + 1}/${PERSONA_RETRIES + 1} 次尝试`);
+      }
     }
   };
 
@@ -652,8 +683,14 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
     // v3.5.164：线上偶发「load」迟迟不落地（30s 超时）——改为不等全部子资源，只等 DOM 就绪；
     // 引擎就绪交给下一句 waitForFunction（15s→30s）。页面变慢时不再一上来就把整条画像判死。
     // v3.5.174：goto 与引擎就绪两档等待上限收进 test-timeouts.mjs 的 PAGE_TIMEOUT（数值不变）。
-    await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT.goto });
-    await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: PAGE_TIMEOUT.engineReady });
+    // v3.5.176：这两步都还属于「页面没打开」——失败标 navFailure，交给外层 runOne 整画像重开。
+    try {
+      await page.goto(BASE_URL, { waitUntil: "domcontentloaded", timeout: PAGE_TIMEOUT.goto });
+      await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: PAGE_TIMEOUT.engineReady });
+    } catch (e) {
+      e.navFailure = true;
+      throw e;
+    }
     const r = await runPersona(page, persona);
     // v3.5.151：整局结束时读一次玩法 chunk 的失败/重试计数。
     // 线上偶发 503 以前只能靠“卡住”倒推，现在每个画像都能直接报出来（有失败不判红，只记录）。
@@ -758,6 +795,10 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
 
   for (const f of batchFailures) {
     console.error(`[play] ${f.persona} 画像没跑完：${String(f.error?.message || f.error).split("\n")[0]}`);
+  }
+  // v3.5.176：汇总本局有哪些画像因入口类失败被重开过、各重开了几次（人工复跑的依据不再靠翻日志）。
+  if (personaRetries.size) {
+    console.log(`[play] 逐画像重试：${[...personaRetries].map(([p, rec]) => `${p} 重开 ${rec.attempts - 1} 次`).join("，")}`);
   }
 
   // v3.4.48：控制台错误非空时打印全文（此前只印数量，排障需要原文）

@@ -1006,3 +1006,23 @@ test("玩法结果面板要补齐读屏语义，焦点落到「继续」时能�
   assert.match(e2e, /结果面板应为 role=group（不在 dialog 里再嵌套 dialog）/, "lazy-csp 要断言结果面板的读屏语义（v3.5.175）");
   assert.match(e2e, /「继续」按钮的 aria-describedby 要同时指向标题与正文 id/, "lazy-csp 要断言「继续」按钮的 aria-describedby");
 });
+
+test("试玩全量验收要按画像自动重开入口类失败（v3.5.176 契约）", () => {
+  // 线上盒子 / 隧道入口层间歇不可用：全量 11 画像一轮常有一半卡在 page.goto 60s 超时，
+  // 上一轮（07:16）只能人工逐画像复跑补齐。现 playtest 只对「页面还没打开」的导航类失败
+  // （goto / 引擎就绪）整画像重开，默认最多重开 2 次（PLAY_RETRIES 可调，0 关）；
+  // 进页后的卡住 / 控制台报错 / 断言失败不是 navFailure，照旧立刻抛出判红，不能被重试掩盖。
+  const play = fs.readFileSync(new URL("./browser/playtest.e2e.mjs", import.meta.url), "utf8");
+  assert.match(play, /const PERSONA_RETRIES = Number\.isFinite\(Number\(process\.env\.PLAY_RETRIES\)\)\s*\n\s*\? Math\.max\(0, Math\.floor\(Number\(process\.env\.PLAY_RETRIES\)\)\) : 2;/,
+    "要有 PLAY_RETRIES（默认 2，0 关闭）控制逐画像重开上限");
+  const navSlice = play.slice(play.indexOf("    try {\n      await page.goto(BASE_URL"), play.indexOf("const r = await runPersona(page, persona);"));
+  assert.match(navSlice, /await page\.goto\(BASE_URL[^\n]*\n\s*await page\.waitForFunction\([^\n]*\n\s*\} catch \(e\) \{\s*\n\s*e\.navFailure = true;\s*\n\s*throw e;\s*\n\s*\}/,
+    "只有 goto 与引擎就绪这两步包进 try/catch 并标 navFailure");
+  assert.match(play, /const runOnce = async \(persona\) => \{/, "原来的单次执行拆成 runOnce");
+  assert.match(play, /if \(!e\?\.navFailure \|\| attempt > PERSONA_RETRIES\) throw e;/, "runOne 只重试 navFailure 且不超过上限，其余立刻抛出");
+  assert.match(play, /console\.log\(`\[play\] 重试 \$\{persona\}：第 \$\{attempt\} 次没打开页面（\$\{reason\}）→ 第 \$\{attempt \+ 1\}\/\$\{PERSONA_RETRIES \+ 1\} 次尝试`\);/,
+    "每次重开要打印 [play] 重试行（画像、第几次、原因、上限）");
+  assert.match(play, /if \(personaRetries\.size\) \{\s*\n\s*console\.log\(`\[play\] 逐画像重试：\$\{\[\.\.\.personaRetries\]\.map\(\(\[p, rec\]\) => `\$\{p\} 重开 \$\{rec\.attempts - 1\} 次`\)\.join\("，"\)\}`\);/,
+    "跑完要汇总逐画像重开次数");
+  assert.doesNotMatch(play, /navFailure = true[\s\S]{0,80}(stuckAt|endingId|errors)/, "产品类失败不能被标成 navFailure");
+});
