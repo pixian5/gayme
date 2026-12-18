@@ -1026,3 +1026,25 @@ test("试玩全量验收要按画像自动重开入口类失败（v3.5.176 契�
     "跑完要汇总逐画像重开次数");
   assert.doesNotMatch(play, /navFailure = true[\s\S]{0,80}(stuckAt|endingId|errors)/, "产品类失败不能被标成 navFailure");
 });
+
+test("玩法浮层退出后要把焦点交还给新节点（v3.5.177 契约）", () => {
+  // 结果面板「继续」/「跳过这个玩法」/Esc 关掉浮层时，原焦点按钮随 cleanup 被移除，focus 落回 body；
+  // 现 gamekit exitNode 跳完新节点后请宿主 focusNodeContent 补位：对白/信件/结局落 #dialog-text，
+  // 选项/玩法层先等节点自己的 rAF，仍悬空再兜底找首个可见可操作元素；焦点没悬空时不抢其它控件。
+  const gk = fs.readFileSync(new URL("../js/gamekit.js", import.meta.url), "utf8");
+  assert.match(gk, /focusNodeContent: null,\s*\/\/ v3\.5\.177/, "宿主桥要有 focusNodeContent 注入位");
+  assert.match(gk, /function exitNode\(\) \{\s*\n\s*cleanup\(\);\s*\n\s*jumpNext\(nodeId, resultSettled \? resultNext : undefined\);\s*\n\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*host\.focusNodeContent\?\.\(\);/, "exitNode 要在 cleanup + jumpNext 之后调用 host.focusNodeContent");
+  const eng = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  const fnStart = eng.indexOf("function focusNodeContent()");
+  assert.ok(fnStart > 0, "engine 要有 focusNodeContent");
+  const fn = eng.slice(fnStart, eng.indexOf("function gotoNode(nodeId"));
+  assert.match(fn, /active === document\.body/, "只在焦点落回 body 时才补位");
+  assert.match(fn, /if \(!el\.dialogBox \|\| el\.dialogBox\.classList\.contains\("hidden"\)\) return false;/, "对话框隐藏时不碰对白文本");
+  assert.match(fn, /el\.dialogText\.focus\(\{ preventScroll: true \}\);/, "对话框可见时焦点交给 #dialog-text");
+  assert.match(fn, /requestAnimationFrame\(\(\) => \{\s*\n\s*if \(!lost\(\)\) return;/, "隐藏对话框的节点等一帧，不抢节点自己 rAF 落好的焦点");
+  assert.match(eng, /attachHost\(\{ gotoNode, applyAdd, updateHeartBar, flashHint, escapeHtml, focusNodeContent,/, "引擎启动时要把 focusNodeContent 注入 GameKit 宿主桥");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /结果面板「继续」跳回对白节点后焦点应落在 #dialog-text/, "lazy-csp 要断言继续后焦点落到 #dialog-text");
+  assert.match(e2e, /选项节点的焦点应落在首个选项按钮上（不被对白兜底抢走）/, "lazy-csp 要断言选项节点焦点仍落首个选项");
+  assert.match(e2e, /「跳过这个玩法」跳回对白节点后焦点也应落在 #dialog-text/, "lazy-csp 要断言跳过也交还焦点");
+});

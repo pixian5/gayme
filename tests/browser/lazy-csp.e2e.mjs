@@ -1431,3 +1431,128 @@ test(`玩法结算后要收走说明栏与跳过按钮，并停掉停留提醒�
   assert.equal(result.afterContinue.layers, 0, "点「继续」后浮层应关闭");
   console.log(`[${engineName}] SETTLED_CLEANUP ok；未结算 ${result.auto.autoSkippedAt}ms 自动跳过 → ${result.auto.node}；结算后等 1.3s 结果面板仍在、无说明栏/跳过、焦点在继续（读屏 group+labelledby/describedby 已关联） → ${result.afterContinue.node}`);
 }));
+
+// v3.5.177：玩法浮层退出后焦点不能落回 body。结果面板点「继续」/未结算点「跳过这个玩法」时，
+// 原焦点按钮随 cleanup 被移除，activeElement 变 body：读屏听不到下一节点正文，键盘焦点也丢了。
+// 现 exitNode 跳完新节点后经宿主 focusNodeContent 补位：对白节点立即落到 #dialog-text（aria-live
+// 随打字机朗读，空格照旧推进），选项节点等 showChoices 自己的 rAF 落到首个选项、不被抢走。
+test(`玩法退出后焦点要交还给新节点（对白落 #dialog-text、选项落首个选项）（${engineName}）`, () => withApp(async ({ site, page }) => {
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.__GAME_LAZY__ && !!window.GameKit && !!window.__game, null, { timeout: 30000 });
+
+  const toDialog = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const finishTyping = async () => { for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await wait(100); await wait(100); };
+    await window.__game.ensureStory();
+    const story = window.__SAKURA_STORY__;
+    story.d1_night_stars.constellation.constellations.find((c) => c.tag === "letter_only").next = "d1_night_home";
+    window.__game.newGame();
+    await wait(250);
+    await window.__game.gotoNode("d2_evening");
+    await finishTyping();
+    await window.__game.gotoNode("d1_night_stars");
+    for (let i = 0; i < 100 && !document.getElementById("constellation-layer"); i += 1) await wait(50);
+    await wait(80);
+    const layer = document.getElementById("constellation-layer");
+    const stars = [...layer.querySelectorAll(".cs-star")];
+    const byName = (n) => stars.find((s) => (s.querySelector(".cs-star-name")?.textContent || "") === n);
+    byName("信·起笔").click();
+    byName("北辰").click();
+    byName("信·落笔").click();
+    layer.querySelector(".cs-confirm").click();
+    await wait(120);
+    layer.querySelector(".cs-reading-close").click();
+    await wait(220);
+    const active = document.activeElement;
+    return {
+      node: window.__game.state.currentNode,
+      focusId: active?.id || "",
+      focusTag: active?.tagName || "",
+      dialogVisible: !document.getElementById("dialog-box").classList.contains("hidden"),
+      layers: document.querySelectorAll(".game-layer").length,
+    };
+  });
+
+  // 焦点落在 #dialog-text 上时，等打字机播完按空格应照旧推进（不能被当输入控件拦截）
+  await page.evaluate(async () => {
+    for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await new Promise((r) => setTimeout(r, 100));
+    await new Promise((r) => setTimeout(r, 100));
+  });
+  await page.keyboard.press("Space");
+  await page.waitForFunction(() => window.__game.state.currentNode === "common_day2_morning", null, { timeout: 4000 }).catch(() => {});
+  const afterSpace = await page.evaluate(() => ({
+    node: window.__game.state.currentNode,
+    focusId: document.activeElement?.id || "",
+  }));
+
+  const rest = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const finishTyping = async () => { for (let i = 0; i < 80 && window.__game.state.isTyping; i += 1) await wait(100); await wait(100); };
+    const story = window.__SAKURA_STORY__;
+    const letterBranch = story.d1_night_stars.constellation.constellations.find((c) => c.tag === "letter_only");
+    const enterStars = async () => {
+      window.__game.newGame();
+      await wait(250);
+      await window.__game.gotoNode("d2_evening");
+      await finishTyping();
+      await window.__game.gotoNode("d1_night_stars");
+      for (let i = 0; i < 100 && !document.getElementById("constellation-layer"); i += 1) await wait(50);
+      await wait(80);
+      return document.getElementById("constellation-layer");
+    };
+    const settle = async (nextOverride) => {
+      letterBranch.next = nextOverride;
+      const layer = await enterStars();
+      const stars = [...layer.querySelectorAll(".cs-star")];
+      const byName = (n) => stars.find((s) => (s.querySelector(".cs-star-name")?.textContent || "") === n);
+      byName("信·起笔").click();
+      byName("北辰").click();
+      byName("信·落笔").click();
+      layer.querySelector(".cs-confirm").click();
+      await wait(120);
+      layer.querySelector(".cs-reading-close").click();
+      await wait(260);
+    };
+
+    await settle("day2_choice");
+    const activeChoice = document.activeElement;
+    const toChoice = {
+      node: window.__game.state.currentNode,
+      focusClass: typeof activeChoice?.className === "string" ? activeChoice.className : "",
+      focusTag: activeChoice?.tagName || "",
+      inChoices: !!(activeChoice && document.getElementById("choices").contains(activeChoice)),
+      choicesHidden: document.getElementById("choices").classList.contains("hidden"),
+      dialogHidden: document.getElementById("dialog-box").classList.contains("hidden"),
+    };
+
+    letterBranch.next = "d1_night_home";
+    await enterStars();
+    document.querySelector(".gh-skip").click();
+    await wait(240);
+    const activeSkip = document.activeElement;
+    const afterSkip = {
+      node: window.__game.state.currentNode,
+      focusId: activeSkip?.id || "",
+      layers: document.querySelectorAll(".game-layer").length,
+      dialogVisible: !document.getElementById("dialog-box").classList.contains("hidden"),
+    };
+    return { toChoice, afterSkip };
+  });
+
+  assert.equal(toDialog.node, "d1_night_home", `点「继续」应跳到匹配分支 next，实际 ${toDialog.node}`);
+  assert.equal(toDialog.focusId, "dialog-text", `结果面板「继续」跳回对白节点后焦点应落在 #dialog-text（不能落回 body），实际 <${toDialog.focusTag} id="${toDialog.focusId}">`);
+  assert.equal(toDialog.dialogVisible, true, "对白节点应显示对话框");
+  assert.equal(toDialog.layers, 0, "点「继续」后玩法浮层应关闭");
+  assert.equal(afterSpace.node, "common_day2_morning", `焦点在 #dialog-text 时按空格应照旧推进到下一节点，实际 ${afterSpace.node}`);
+  assert.equal(afterSpace.focusId, "dialog-text", `继续推进后焦点应仍停在 #dialog-text（焦点在玩家手里），实际 "${afterSpace.focusId}"`);
+  assert.equal(rest.toChoice.node, "day2_choice", `应跳到选项节点 day2_choice，实际 ${rest.toChoice.node}`);
+  assert.equal(rest.toChoice.dialogHidden, true, "选项节点应隐藏对话框");
+  assert.equal(rest.toChoice.choicesHidden, false, "选项节点应显示选项区");
+  assert.equal(rest.toChoice.inChoices, true, `选项节点的焦点应落在选项区内，实际 <${rest.toChoice.focusTag} class="${rest.toChoice.focusClass}">`);
+  assert.ok(rest.toChoice.focusClass.includes("choice-btn"), `选项节点的焦点应落在首个选项按钮上（不被对白兜底抢走），实际 class="${rest.toChoice.focusClass}"`);
+  assert.equal(rest.afterSkip.node, "d1_night_home", `未结算跳过应走默认 next（d1_night_home），实际 ${rest.afterSkip.node}`);
+  assert.equal(rest.afterSkip.focusId, "dialog-text", `「跳过这个玩法」跳回对白节点后焦点也应落在 #dialog-text，实际 "${rest.afterSkip.focusId}"`);
+  assert.equal(rest.afterSkip.layers, 0, "跳过后玩法浮层应关闭");
+  assert.equal(rest.afterSkip.dialogVisible, true, "跳过后对白节点应显示对话框");
+  console.log(`[${engineName}] FOCUS_RESTORE ok；继续→#dialog-text 空格推进 ${afterSpace.node}；继续→选项落 ${rest.toChoice.focusClass}；跳过→#dialog-text ${rest.afterSkip.node}`);
+}));

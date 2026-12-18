@@ -14,6 +14,8 @@
            统一走 exitNode()：finish() 结算过就按 matched.next 分支跳，没结算才按节点默认 next。
    v3.5.172：结算后收走说明栏（含「跳过这个玩法」），停掉 60 秒停留提醒与 180 秒自动跳过计时器，
            结果面板出现即把焦点移到「继续」——读结果时不再被误导或 3 分钟后以「已自动跳过」踢出。
+   v3.5.177：exitNode 跳完新节点后调用宿主 focusNodeContent，把随浮层移除而落回 body 的焦点
+           交还给新节点（详情见 engine.js focusNodeContent）；仅焦点悬空时接管，不抢其它控件。
    ======================================== */
 (function () {
   "use strict";
@@ -27,6 +29,7 @@
     updateHeartBar: null,    // 刷新好感度心条
     flashHint: null,         // 顶部提示（记忆解锁等）
     isFastReplay: null,      // v3.4.13：该节点当前是否应「已读快通」（快进中且已读）
+    focusNodeContent: null,  // v3.5.177：浮层退出、跳完新节点后把悬空的焦点交还给新节点（engine.js 注入）
     escapeHtml: (value) => String(value == null ? "" : value),
   };
 
@@ -120,6 +123,9 @@
     function exitNode() {
       cleanup();
       jumpNext(nodeId, resultSettled ? resultNext : undefined);
+      // v3.5.177：浮层 / 结果面板的按钮随 cleanup 被移除后焦点会落回 body；跳完立刻请宿主
+      // 把焦点交还给新节点（对白正文或首个可操作元素）。没跳走（无 next）时它什么也不抢。
+      host.focusNodeContent?.();
     }
 
     /* v3.4.16 统一说明栏 + 跳过：所有玩法自动获得
