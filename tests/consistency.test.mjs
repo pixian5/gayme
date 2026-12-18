@@ -1068,3 +1068,17 @@ test("单独跑构建脚本也要保留资源指纹，不能退回裸版本号�
   // 提交态 index.html 的 js/css 资源 URL 必须带 `<VERSION>-<8位指纹>`
   assert.match(html, new RegExp(`\\?v=${version.replaceAll(".", "\\.")}-[0-9a-f]{8}`), "index.html 的资源 URL 要带内容指纹");
 });
+
+test("同一 kind 的玩法浮层还挂着时，重复 createShell 要先收掉旧层再建新层（v3.5.179 契约）", () => {
+  const gk = fs.readFileSync(new URL("../js/gamekit.js", import.meta.url), "utf8");
+  const shell = gk.slice(gk.indexOf("function createShell"), gk.indexOf("function showReading"));
+  // createShell 开头先查同 kind 旧层：调它挂载的 __gkCleanup（幂等 cleanup）或至少移除，并留 warn
+  assert.match(shell, /const stale = document\.getElementById\(`\$\{kind\}-layer`\);/, "createShell 开头要查同 kind 的旧层");
+  assert.ok(shell.indexOf("const stale =") < shell.indexOf("document.createElement(\"div\")"), "查旧层要排在建新层之前");
+  assert.match(shell, /if \(typeof stale\.__gkCleanup === "function"\) stale\.__gkCleanup\(\);/, "旧层要调用它挂载的 cleanup");
+  assert.match(shell, /console\.warn\("\[GameKit\] 同一 kind 的浮层还挂着，已先收掉旧层再重建:", kind\);/, "兜底去重要留 warn 便于排查");
+  assert.match(shell, /layer\.__gkCleanup = cleanup;/, "cleanup 要挂到 layer.__gkCleanup 上");
+  const e2e = fs.readFileSync(new URL("./browser/lazy-csp.e2e.mjs", import.meta.url), "utf8");
+  assert.match(e2e, /重复 createShell 后只能留一层/, "lazy-csp 要断言重复 createShell 只剩一层");
+  assert.match(e2e, /DUPLICATE_SHELL ok/, "lazy-csp 要打印 DUPLICATE_SHELL 结果行");
+});

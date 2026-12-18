@@ -1556,3 +1556,84 @@ test(`玩法退出后焦点要交还给新节点（对白落 #dialog-text、选�
   assert.equal(rest.afterSkip.dialogVisible, true, "跳过后对白节点应显示对话框");
   console.log(`[${engineName}] FOCUS_RESTORE ok；继续→#dialog-text 空格推进 ${afterSpace.node}；继续→选项落 ${rest.toChoice.focusClass}；跳过→#dialog-text ${rest.afterSkip.node}`);
 }));
+
+test(`同一 kind 的玩法浮层还挂着时，重复 createShell 要先收掉旧层再建新层（${engineName}）`, () => withApp(async ({ site, page }) => {
+  await page.goto(site.base, { waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => !!window.GameKit && !!window.__game && !!window.GameLifecycle, null, { timeout: 30000 });
+
+  const r = await page.evaluate(async () => {
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    window.__game.newGame();
+    await wait(250);
+    const nodeId = window.__game.state.currentNode || "d1_night_home";
+    const opts = (helpText) => ({
+      kind: "dupeprobe", nodeId,
+      help: { how: helpText, goal: "验证重复 createShell 去重" },
+    });
+
+    const first = window.GameKit.createShell(opts("旧层说明"));
+    first.layer.innerHTML = '<button id="dupe-old-btn">旧</button>';
+    const before = {
+      layers: document.querySelectorAll(".game-layer").length,
+      ids: [...document.querySelectorAll(".game-layer")].map((l) => l.id),
+      active: window.GameLifecycle.activeCount(),
+      help: document.querySelectorAll(".game-help-bar").length,
+    };
+
+    const second = window.GameKit.createShell(opts("新层说明"));
+    second.layer.innerHTML = '<button id="dupe-new-btn">新</button>';
+    await wait(80);
+    const after = {
+      layers: document.querySelectorAll(".game-layer").length,
+      ids: [...document.querySelectorAll(".game-layer")].map((l) => l.id),
+      oldConnected: first.layer.isConnected,
+      newConnected: second.layer.isConnected,
+      oldBtn: !!document.getElementById("dupe-old-btn"),
+      newBtn: !!document.getElementById("dupe-new-btn"),
+      active: window.GameLifecycle.activeCount(),
+      help: document.querySelectorAll(".game-help-bar").length,
+      helpText: document.querySelector(".game-help-bar")?.textContent || "",
+    };
+
+    // 旧层被收掉后，它迟到的 finish() / cleanup() 必须全部无效（不能顶掉新层或跳节点）
+    const nodeBefore = window.__game.state.currentNode;
+    first.finish({ text: "旧层迟到的结算", next: "d2_evening" });
+    first.cleanup();
+    await wait(60);
+    const staleCalls = {
+      nodeSame: window.__game.state.currentNode === nodeBefore,
+      layerId: document.getElementById("dupeprobe-layer")?.id || "",
+      newStillConnected: second.layer.isConnected,
+      active: window.GameLifecycle.activeCount(),
+    };
+
+    second.cleanup();
+    await wait(40);
+    const cleaned = {
+      layers: document.querySelectorAll(".game-layer").length,
+      active: window.GameLifecycle.activeCount(),
+      help: document.querySelectorAll(".game-help-bar").length,
+    };
+    return { before, after, staleCalls, cleaned };
+  });
+
+  assert.equal(r.before.layers, 1, `首个 createShell 后应有 1 层，实际 ${r.before.layers}`);
+  assert.deepEqual(r.before.ids, ["dupeprobe-layer"], `首层 id 应为 dupeprobe-layer，实际 [${r.before.ids.join(",")}]`);
+  assert.equal(r.before.help, 1, `首层应带 1 个说明栏，实际 ${r.before.help}`);
+  assert.equal(r.after.layers, 1, `重复 createShell 后只能留一层，实际 ${r.after.layers} 层 [${r.after.ids.join(",")}]`);
+  assert.deepEqual(r.after.ids, ["dupeprobe-layer"], `重复 createShell 后只应剩 dupeprobe-layer，实际 [${r.after.ids.join(",")}]`);
+  assert.equal(r.after.oldConnected, false, "旧层要被收掉（不能还挂在 DOM 上）");
+  assert.equal(r.after.newConnected, true, "新层要保留");
+  assert.equal(r.after.oldBtn, false, "旧层内容应随旧层移除");
+  assert.equal(r.after.newBtn, true, "新层内容应存在");
+  assert.equal(r.after.active, 1, `生命周期只应剩新层 1 个，实际 ${r.after.active}`);
+  assert.equal(r.after.help, 1, `旧层说明栏要随旧层收走，只留新层 1 个，实际 ${r.after.help}`);
+  assert.ok(r.after.helpText.includes("新层说明"), `留下的说明栏应属于新层，实际 "${r.after.helpText.slice(0, 40)}"`);
+  assert.equal(r.staleCalls.nodeSame, true, "旧层迟到的 finish() 不应再跳节点");
+  assert.equal(r.staleCalls.newStillConnected, true, "旧层迟到的 cleanup() 不应误删新层");
+  assert.equal(r.staleCalls.active, 1, `旧层迟到的 cleanup() 不应注销新层生命周期，实际 ${r.staleCalls.active}`);
+  assert.equal(r.cleaned.layers, 0, `新层 cleanup 后不应留浮层，实际 ${r.cleaned.layers}`);
+  assert.equal(r.cleaned.active, 0, `新层 cleanup 后生命周期应清空，实际 ${r.cleaned.active}`);
+  assert.equal(r.cleaned.help, 0, `新层 cleanup 后说明栏应收走，实际 ${r.cleaned.help}`);
+  console.log(`[${engineName}] DUPLICATE_SHELL ok；重复 createShell → 只剩 1 层 ${r.after.ids[0]}，旧层已清理，active=${r.after.active}，help=${r.after.help}`);
+}));

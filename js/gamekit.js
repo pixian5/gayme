@@ -16,6 +16,8 @@
            结果面板出现即把焦点移到「继续」——读结果时不再被误导或 3 分钟后以「已自动跳过」踢出。
    v3.5.177：exitNode 跳完新节点后调用宿主 focusNodeContent，把随浮层移除而落回 body 的焦点
            交还给新节点（详情见 engine.js focusNodeContent）；仅焦点悬空时接管，不抢其它控件。
+   v3.5.179：同一 kind 的玩法浮层还挂着时（上游重复调用 / 旧层没走清理），createShell 先调用旧层
+           自己的 cleanup（停计时器、移说明栏、注销生命周期）再建新层，避免同 id 的浮层叠加。
    ======================================== */
 (function () {
   "use strict";
@@ -89,6 +91,15 @@
     const kind = options.kind;
     const prefix = options.prefix || kind;
     const nodeId = options.nodeId;
+    // v3.5.179：同一 kind 的浮层还挂着时（上游重复调用 / 旧层没走清理），先按旧层自己的 cleanup
+    // 收掉（停计时器、移说明栏、注销生命周期），再建新层；避免同 id 的两层叠在一起、焦点与
+    // 生命周期计数错乱。正常路径上游不会重复调用，这里是兜底（会留一条 warn 便于排查）。
+    const stale = document.getElementById(`${kind}-layer`);
+    if (stale && stale.classList.contains("game-layer")) {
+      console.warn("[GameKit] 同一 kind 的浮层还挂着，已先收掉旧层再重建:", kind);
+      if (typeof stale.__gkCleanup === "function") stale.__gkCleanup();
+      else stale.remove();
+    }
     const layer = document.createElement("div");
     layer.className = `${kind}-layer game-layer`;
     layer.id = `${kind}-layer`;
@@ -196,6 +207,8 @@
       }
       lifecycle?.finish();
     }
+    // v3.5.179：挂到元素上，供同 kind 重复 createShell 时先收掉旧层（幂等，重复调用无副作用）。
+    layer.__gkCleanup = cleanup;
 
     // v3.4.94：Esc 与「跳过这个玩法」同路径退出；内部玩法若自行消费 Esc（defaultPrevented）则不重复处理。
     layer.addEventListener("keydown", (e) => {
