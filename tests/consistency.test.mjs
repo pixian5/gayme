@@ -1133,3 +1133,38 @@ test("lazy-csp 拆成 shared harness + 4 个用例文件，入口与 22 条用�
   assert.ok(all.includes("DUPLICATE_SHELL ok"), "v3.5.179 重复 createShell 用例要留在拆分后的文件里");
   assert.ok(all.includes("LAZY_STALE_HEDGE_GATE ok"), "过期对冲用例不能在拆分中丢失");
 });
+
+test("docs/ 下的文档必须被文档索引收录，索引与 README 的文档链接不能指向不存在的文件（v3.5.181 契约）", () => {
+  // 来历：2026-12-11 前后几轮写完「当前开发进度 / 下一步待实现 / 测试」文档后没回填索引，
+  // 另有 409 验证与 `部署待办-3.5.10到3.5.14.md` 一直漏收；索引里还可能有改名后残留的断链。
+  // 规约二写着「写了文档必须同步更新本索引」，所以这里把它变成可执行契约：
+  // ① docs/ 顶层每个 .md 都要在 文档索引.md 里以真实链接 `](docs/<文件名>)` 出现；
+  // ② 文档索引.md 与 README.md 里出现的 `](docs/....md)` 必须能在磁盘上找到。
+  const docsDir = new URL("../docs/", import.meta.url);
+  const files = fs.readdirSync(docsDir, { withFileTypes: true })
+    .filter((d) => d.isFile() && d.name.endsWith(".md"))
+    .map((d) => d.name);
+  const indexPath = new URL("../文档索引.md", import.meta.url);
+  const readmePath = new URL("../README.md", import.meta.url);
+  const indexText = fs.readFileSync(indexPath, "utf8");
+  const readmeText = fs.readFileSync(readmePath, "utf8");
+
+  const linksOf = (text) => {
+    const out = new Set();
+    for (const m of text.matchAll(/\]\((docs\/[^)#\s]+)\)/g)) {
+      // 允许 #锚点与 URL 编码（空格、中文括号等），统一解码回真实文件名
+      out.add(decodeURIComponent(m[1]));
+    }
+    return out;
+  };
+  const indexLinks = linksOf(indexText);
+  const readmeLinks = linksOf(readmeText);
+
+  const missingInIndex = files.filter((name) => !indexLinks.has(`docs/${name}`));
+  assert.deepEqual(missingInIndex, [], `这些文档写了但没进 文档索引.md：\n  ${missingInIndex.join("\n  ")}`);
+
+  const brokenIndex = [...indexLinks].filter((rel) => !fs.existsSync(new URL(`../${rel}`, import.meta.url)));
+  assert.deepEqual(brokenIndex, [], `文档索引.md 里指向不存在的文件：\n  ${brokenIndex.join("\n  ")}`);
+  const brokenReadme = [...readmeLinks].filter((rel) => !fs.existsSync(new URL(`../${rel}`, import.meta.url)));
+  assert.deepEqual(brokenReadme, [], `README.md 里指向不存在的文档：\n  ${brokenReadme.join("\n  ")}`);
+});
