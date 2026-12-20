@@ -1253,11 +1253,25 @@ body.title-mode #heart-bar { display: none; }
   transition: width 0.4s ease, left 0.4s ease;
 }
 
+/* v3.5.200：横屏手机（844×390、736×414…）没有高度上限——对话框随文本长到 305px（78vh），
+   正文被顶到右上角的「心条」下面，文字直接压在心条与其他 UI 上；同时 21px 正文字号在 390px 高的
+   屏上只能显示五六行。这里给矮屏一份独立上限：对话框 ≤56vh、正文 ≤42vh 可滚、正文 18px，
+   并把心条下移到与顶栏一排（与对话框不再相交）。宽度 ≤480 的竖屏规则在后面覆盖，互不影响。 */
+@media (max-height: 600px) {
+  #dialog-box { max-height: 56vh; padding: 16px 26px 24px; }
+  #dialog-text { font-size: calc(18px * var(--ui-scale, 1)); max-height: 42vh; overflow-y: auto; }
+  #heart-bar { top: calc(58px + env(safe-area-inset-top)); padding: 6px 10px; gap: 4px; }
+  .heart-row { min-height: 18px; }
+}
+
 /* ============ 响应式 ============ */
 @media (max-width: 768px) {
   .title-cn { font-size: 54px; letter-spacing: 14px; }
-  #dialog-box { left: 3%; right: 3%; padding: 20px 20px 28px; bottom: calc(3% + env(safe-area-inset-bottom)); max-height: 46vh; }
-  #dialog-text { font-size: calc(17px * var(--ui-scale, 1)); max-height: 30vh; overflow-y: auto; }
+  /* v3.5.200：正文上限 30vh 太紧——390×844 下 120 字就要 226px，实测 595 个有文本节点里
+     27 个（>150 字）被迫在小框里滚动，读起来像「话没说完」。放开到 42vh（框 52vh），
+     只有极长段落（>300 字，3 个节点）才需要滚动，配合引擎的「贴底自动跟随」。 */
+  #dialog-box { left: 3%; right: 3%; padding: 20px 20px 28px; bottom: calc(3% + env(safe-area-inset-bottom)); max-height: 52vh; }
+  #dialog-text { font-size: calc(17px * var(--ui-scale, 1)); max-height: 42vh; overflow-y: auto; }
   .char-sprite { width: 60%; }
   #heart-bar { min-width: 160px; top: calc(58px + env(safe-area-inset-top)); right: 8px; padding: 8px 10px; }
   .heart-name { width: 30px; font-size: 11px; }

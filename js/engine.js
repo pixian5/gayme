@@ -8,6 +8,7 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.200：手机长对白读不全——正文 30vh→42vh（框 52vh），被迫滚动的节点 27→6；矮屏横屏单独上限（框 56vh/正文 42vh/18px）此前对话框无上限长到 78vh、正文压到心条下面；打字机贴底自动跟随。
    v3.5.199：窄屏日期条被顶栏按钮压住 → ≤480px 下移；选项提示语绝对定位压住首个选项（320×480 点不动）→ 改正常流首项、选项层可滚；玩法浮层期间收起顶栏。
    v3.5.198：菜单浮层（存档/读档/设置/图鉴/关键词/CG/流程图/统计/历史）触控放大——关闭键 32×32→40×40、存档槽与历史按钮≥40 高、设置滑杆 16→40 高；e2e 新增「菜单浮层 ≥40×40 + 滚到底可点」断言。
    v3.5.197：窄高屏浮层规则改按 .game-layer 一族统一处理（横屏 844×390 此前漏 27 个层）；触控最小 40px 改 pointer:coarse 判定，gh-toggle 26x16→40x40。
@@ -1225,10 +1226,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.199";
+  const GAME_VERSION = "3.5.200";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.200", note: "手机上长对白读不全：正文上限 30vh 太紧（390×844 下 120 字就要 226px，595 个有文本节点里 27 个被迫滚动）→ 放宽到 42vh（框 52vh），滚动节点 27→6；矮屏横屏（≤600px 高）单独一份上限（框 56vh / 正文 42vh / 18px），心条与对话框不再重叠；打字机加「贴底自动跟随」。" },
   { ver: "3.5.199", note: "窄屏顶部日期条被 6 个 44px 顶栏按钮压住（320px 重叠 44×25、390px 32px，日期读不全）→ ≤480px 日期条下移到按钮行下方；选项提示语原绝对定位压住第一个选项致点不动 → 改为正常流首项；玩法浮层期间收起看着能点其实点不到的顶栏；playtest 支持 PLAY_VIEWPORT 手机视口。" },
   { ver: "3.5.198", note: "菜单浮层触控放大：关闭键 32×32→40×40、存档槽/历史按钮≥40 高、设置滑杆 16→40 高（手机可点）" },
     { ver: "3.5.197", note: "横屏（844×390）暴露 27 个玩法浮层底部按钮在屏外：窄高屏规则原先按类名逐个枚举，漏了只在横屏露出的层；改为按 gamekit 统一加上的 .game-layer 一族处理。触控最小尺寸改按 pointer:coarse 判断（横屏宽 844px 也生效），说明栏折叠键 26×16 放大到 40×40。" },
@@ -1868,7 +1870,12 @@
         completeTyping();
         return;
       }
+      // v3.5.200：矮屏/窄屏长段落要滚动时，让正在打出的这行始终在视野里；
+      // 只有用户本来就贴着底部（24px 内）才跟随，避免抢走用户往上回看的滚动位置。
+      const txtEl = el.dialogText;
+      const nearBottom = txtEl.scrollHeight - txtEl.scrollTop - txtEl.clientHeight < 24;
       el.dialogText.textContent = text.slice(0, i + 1);
+      if (nearBottom && txtEl.scrollHeight > txtEl.clientHeight + 2) txtEl.scrollTop = txtEl.scrollHeight;
       i++;
       state.typeTimer = setTimeout(tick, speed);
     }
