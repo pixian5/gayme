@@ -807,4 +807,6 @@ test("发版自检必须逐字节核对线上产物，并对入口层 000 重试
   // 否则 000→known 与 离线→fail 的分流只能靠线上碰运气验证。
   const fakeSite = fs.readFileSync(new URL("fake_site.py", fx), "utf8");
   assert.ok(fakeSite.includes("FAKE_DROP_EVERY"), "假站点要支持按请求计数断连（抖动的离线复现）");
+  // v3.5.191：断连路径可挑（全路径断连每次 curl 要等一轮超时，回归被拖到 30s）。
+  assert.ok(fakeSite.includes("FAKE_DROP_FIRST_PATHS"), "断连要能只挑指定路径，控住回归耗时");
 });

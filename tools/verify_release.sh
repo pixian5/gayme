@@ -42,6 +42,7 @@ SITE="${SITE%/}"
 # 只影响等待时间，不改变「几次尝试」「何时算失败」的判定。
 RETRY_SLEEP="${GAYME_RETRY_SLEEP:-3}"
 VERIFY_SLEEP="${GAYME_VERIFY_SLEEP:-5}"
+HEADERS_SLEEP="${GAYME_HEADERS_SLEEP:-4}"
 
 LOCAL_VER=$(tr -d '[:space:]' < "$ROOT/VERSION")
 EXPECT_VER="${GAYME_EXPECTED_VERSION:-$LOCAL_VER}"
@@ -115,7 +116,7 @@ headers_of() { # headers_of <路径> <输出文件>（000/空 会重试 3 次）
       *) return 0 ;;
     esac
     attempt=$((attempt + 1))
-    if [ "$attempt" -le 3 ]; then sleep 4; fi
+    if [ "$attempt" -le 3 ]; then sleep "$HEADERS_SLEEP"; fi
   done
   return 0
 }

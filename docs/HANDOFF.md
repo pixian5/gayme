@@ -1,6 +1,6 @@
 # 交接文档（HANDOFF）
 
-> 更新时间：2026-12-20 23:05 CST（v3.5.190 空体护栏进离线回归）
+> 更新时间：2026-12-20 23:55 CST（v3.5.191 离线回归压到 56s）
 > 仓库：`/home/user/gayme-v3470`（本机）；Trae 沙箱为 `/workspace`（浅克隆 depth=1）
 > 分支：`main`
 > 当前版本：`3.5.186`（`tools/verify_release.sh` 的 `get` 改为默认 4 次尝试（`GAYME_FETCH_ATTEMPTS` 可覆盖）、单次超时 12s：入口层随机丢约一半连接，3 次尝试在 20 条请求下必留假失败；线上 v3.5.185 自检 24 通过 / 0 失败 / 2 known，4b 五产物逐字节一致；`npm test` 160/160）
@@ -8,7 +8,8 @@
 
 ## 1. 当前状态
 
-- **v3.5.190（2026-12-20 23:05）**：假站点 `FAKE_EMPTY_ALWAYS`/`FAKE_DROP_FIRST`，离线回归 12 条断言（空体必 fail、000 必被吸收）；重试间隔可配，181s→78s。
+- **v3.5.191（2026-12-20 23:55）**：`FAKE_DROP_FIRST_PATHS` 断连只挑两条 + 响应头 `GAYME_HEADERS_SLEEP`，离线回归 78s→56s，仍 12 断言全绿。三个等待变量默认与实测一致。
+- **上一轮 v3.5.190（2026-12-20 23:05）**：假站点 `FAKE_EMPTY_ALWAYS`/`FAKE_DROP_FIRST`，离线回归 12 条断言（空体必 fail、000 必被吸收）；重试间隔可配，181s→78s。
 - **上一轮 v3.5.189（2026-12-20 21:40）**：假站点加 `FAKE_DROP_EVERY=N`（每 N 个请求断连得 000）与离线端口两模式；离线回归 10 条断言（约 3s），抖动必须 0 失败、离线必须退出码 1；负例 attempts=1 抖出 5 失败。
 - **上一轮 v3.5.188（2026-12-20 20:40）**：`tools/test-fixtures/{fake_site.py,run_verify_offline.sh}` + `npm run test:verify-release`（约 2s）+ CI 一步；改自检脚本先用它回归。负例能抓回归。踩坑：`/VERSION` 不能列敏感；仓库 index.html 账号开关 `off` ≠ 线上空串。
 - **上一轮 v3.5.187（2026-12-20 19:35，`GAME_CHANGELOG` 首条已锁）**：`tools/verify_release.sh` 汇总处新增「已知告警明细」，`K1/K2…` 逐条列出；known 落点每轮换（3.5.185 `/文档索引.md`、3.5.186 `/.github/workflows/test.yml`），只打条数看不出趋势。契约扩面不加条，`npm test` 160/160，指纹 `3.5.187-d8e7aab4`。

@@ -55,6 +55,10 @@ EMPTY_ALWAYS = os.environ.get("FAKE_EMPTY_ALWAYS", "")
 # 与 FAKE_DROP_EVERY 相比：确定性更好、耗时更短（每条路径只需重试一次），
 # 且照样逐一验证每个取数点的重试，不会因为随机丢得多把整轮拖到几分钟。
 DROP_FIRST = os.environ.get("FAKE_DROP_FIRST", "") == "1"
+# 只让指定路径首请求断连（逗号分隔）；留空表示全部路径。
+# 起因：全路径断连虽覆盖最全，但每次断连 curl 要等一轮超时，离线回归被拖到 30s；
+# 只挑「首段版本 + 4b 里最大的产物」两条，就足以证明 000 会被重试吸收。
+DROP_FIRST_PATHS = [p.strip() for p in os.environ.get("FAKE_DROP_FIRST_PATHS", "").split(",") if p.strip()]
 _first_seen = set()
 _emptied = {"done": False}
 _seen = {"n": 0}
@@ -133,6 +137,8 @@ class Handler(BaseHTTPRequestHandler):
     def _maybe_drop(self, path=""):
         """抖动模式下断连：关闭 socket 且不回任何响应，curl 会得到 000。"""
         if DROP_FIRST:
+            if DROP_FIRST_PATHS and path not in DROP_FIRST_PATHS:
+                return False
             if path in _first_seen:
                 return False
             _first_seen.add(path)
