@@ -691,6 +691,36 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .temp-actions button:hover { transform: scale(1.05); }
 
+/* v3.5.194：窄高屏（max-height:600px，如 320x480）下这批玩法浮层内容高 484~558px 溢出视口且 overflow:visible，
+   底部按钮落到屏外手指点不到；统一改顶对齐 + 可纵向滚动（对应 v3.5.193 占卜层的同类修法） */
+@media (max-height: 600px) {
+  .touch-layer,
+  .astronomy-layer,
+  .wind-layer,
+  .rain-layer,
+  .tealeaf-layer,
+  .shadow-layer,
+  .candle-layer,
+  .foggy-layer,
+  .chime-layer,
+  .hourglass-layer,
+  .compass-layer,
+  .balance-layer,
+  .pendulum-layer,
+  .metronome-layer,
+  .starchart-layer,
+  .lens-layer,
+  .tuning-layer,
+  .astrolabe-layer,
+  .mosaic-layer {
+    justify-content: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-top: 14px;
+    padding-bottom: 20px;
+  }
+}
+
 /* ============ v0.8.0 占卜抽牌 ============ */
 .tarot-layer {
   position: absolute; inset: 0; z-index: 38;
