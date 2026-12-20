@@ -77,16 +77,18 @@ get() { # get <路径> <输出文件> → 打印 HTTP 状态码（000/空 会重
   done
   printf '%s' "$code"
 }
-head_code() { # head_code <路径>（000/空 会重试 3 次）
+head_code() { # head_code <路径>（000/空 只重试 1 次：404 不会因抖动变成别的值）
+  # 第 5 段 7 条路径串行，若每条都按 3 次 × 15s 重试，入口一抖总时长就冲到 300s+（v3.5.183 实测被 timeout 截断）。
+  # 因此这里改成「2 次尝试 + 单次 8s」，仍能吸收一次瞬时 000，又不会把整轮拖死。
   local code="" attempt=1
-  while [ "$attempt" -le 3 ]; do
-    code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -I "$SITE$1" 2>/dev/null || true)
+  while [ "$attempt" -le 2 ]; do
+    code=$(curl -sS --max-time 8 -o /dev/null -w '%{http_code}' -I "$SITE$1" 2>/dev/null || true)
     case "$code" in
       000|"") ;;
       *) printf '%s' "$code"; return 0 ;;
     esac
     attempt=$((attempt + 1))
-    if [ "$attempt" -le 3 ]; then sleep 4; fi
+    if [ "$attempt" -le 2 ]; then sleep 2; fi
   done
   printf '%s' "$code"
 }
