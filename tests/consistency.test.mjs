@@ -1134,7 +1134,7 @@ test("lazy-csp 拆成 shared harness + 4 个用例文件，入口与 22 条用�
   assert.ok(all.includes("LAZY_STALE_HEDGE_GATE ok"), "过期对冲用例不能在拆分中丢失");
 });
 
-test("docs/ 下的文档必须被文档索引收录，索引与 README 的文档链接不能指向不存在的文件（v3.5.181 契约）", () => {
+test("docs/ 与 经验/ 下的文档必须被文档索引收录，索引与 README 的文档链接不能指向不存在的文件（v3.5.181 契约，v3.5.182 扩到 经验/）", () => {
   // 来历：2026-12-11 前后几轮写完「当前开发进度 / 下一步待实现 / 测试」文档后没回填索引，
   // 另有 409 验证与 `部署待办-3.5.10到3.5.14.md` 一直漏收；索引里还可能有改名后残留的断链。
   // 规约二写着「写了文档必须同步更新本索引」，所以这里把它变成可执行契约：
@@ -1167,4 +1167,17 @@ test("docs/ 下的文档必须被文档索引收录，索引与 README 的文档
   assert.deepEqual(brokenIndex, [], `文档索引.md 里指向不存在的文件：\n  ${brokenIndex.join("\n  ")}`);
   const brokenReadme = [...readmeLinks].filter((rel) => !fs.existsSync(new URL(`../${rel}`, import.meta.url)));
   assert.deepEqual(brokenReadme, [], `README.md 里指向不存在的文档：\n  ${brokenReadme.join("\n  ")}`);
+
+  // v3.5.182 扩面：根目录「经验/」是按类别沉淀的避坑结论，索引里同样是手写表格，
+  // 新写一篇经验文件忘了登记照样会漏（本轮实测漏了 3 篇：内存泄漏 / 账号与云存档 / Fallback 镜像）。
+  const expDir = new URL("../经验/", import.meta.url);
+  const expFiles = fs.readdirSync(expDir, { withFileTypes: true })
+    .filter((d) => d.isFile() && d.name.endsWith(".md"))
+    .map((d) => d.name);
+  const expLinks = new Set();
+  for (const m of indexText.matchAll(/\]\((经验\/[^)#\s]+\.md)\)/g)) expLinks.add(decodeURIComponent(m[1]));
+  const missingExp = expFiles.filter((name) => !expLinks.has(`经验/${name}`));
+  assert.deepEqual(missingExp, [], `这些经验文件写了但没进 文档索引.md：\n  ${missingExp.join("\n  ")}`);
+  const brokenExp = [...expLinks].filter((rel) => !fs.existsSync(new URL(`../${rel}`, import.meta.url)));
+  assert.deepEqual(brokenExp, [], `文档索引.md 里指向不存在的经验文件：\n  ${brokenExp.join("\n  ")}`);
 });
