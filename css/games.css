@@ -745,6 +745,19 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   }
 }
 
+/* v3.5.196：窄屏下浮层按钮触控区过小（实测 35~38px 高，锁盘方向键仅 32x24），
+  统一给 40px 最小高度；浮层已可纵向滚动，放大不会造成内容点不到。 */
+@media (max-width: 480px) {
+  #game .game-layer button,
+  #game [class$="-layer"] button,
+  #game .mg-overlay button {
+    min-height: 40px;
+    min-width: 40px;
+  }
+  /* 跳过键是整排里最常用的，给到 44px；宽度已 148px 不受影响 */
+  #game .mg-skip { min-height: 44px; }
+}
+
 /* ============ v0.8.0 占卜抽牌 ============ */
 .tarot-layer {
   position: absolute; inset: 0; z-index: 38;
@@ -3956,7 +3969,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .lk-digit button {
   background: rgba(180,140,90,0.4);
   border: 1px solid rgba(216,180,140,0.5);
-  color: #ffd8a0; width: 38px; height: 28px;
+  color: #ffd8a0; width: 44px; height: 34px;   /* v3.5.196：原 38x28 手指难点，按 44 宽触点放大 */
   border-radius: 6px; cursor: pointer;
   font-size: 14px;
 }

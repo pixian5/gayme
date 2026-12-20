@@ -1253,7 +1253,16 @@ body.title-mode #heart-bar { display: none; }
   .char-sprite { width: 60%; }
   #heart-bar { min-width: 160px; top: calc(58px + env(safe-area-inset-top)); right: 8px; padding: 8px 10px; }
   .heart-name { width: 30px; font-size: 11px; }
-  #day-bar { font-size: 12px; letter-spacing: 2px; padding: 6px 12px; }
+  #day-bar {
+    font-size: 12px; letter-spacing: 2px; padding: 6px 12px;
+    /* v3.5.196：后日谈「第 372 日 · 夜晚」在 320px 下被 38vw + 省略号截成「第 372 日 · 夜…」，
+       改为允许两行换行，信息不被吃掉 */
+    white-space: normal;
+    max-width: 54vw;
+    line-height: 1.35;
+    overflow: visible;
+    text-overflow: clip;
+  }
   /* 触控目标 ≥44px（v3.0.0）：顶栏按钮从 32px 放大，不易误触；
      v3.1.2：窄屏默认折叠低频按钮（⋯ 展开），不再换行占两行 */
   #top-bar { gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 100%;
@@ -1384,7 +1393,10 @@ button:focus-visible,
   #top-bar.expanded button[data-menu="stats"],
   #top-bar.expanded button[data-menu="load"] { display: flex; align-items: center; justify-content: center; }
   #day-bar { font-size: 11px; letter-spacing: 1px; padding: 4px 10px;
-             max-width: 38vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+             /* v3.5.196：后日谈「第 372 日 · 夜晚」在 320px 下被 38vw 单行省略成「第 372 日 · 夜…」，
+                改为最多两行、放宽到 54vw，信息不再被吃掉 */
+             max-width: 54vw; overflow: visible; text-overflow: clip;
+             white-space: normal; line-height: 1.35; }
 }
 /* ⋯ 展开抽屉时收起心条（此时按钮多行铺开，必然与心条重叠） */
 #top-bar.expanded ~ #heart-bar { opacity: 0 !important; }

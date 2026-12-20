@@ -8,6 +8,7 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.196：窄屏触控目标统一 ≥40×40（锁盘 38x28→44x34，mg-skip 44 高），day-bar 允许两行不再截断“第 N 日 · 夜晚”；e2e 把「触点过小/文本被裁」也变成断言，并改用系统分配端口避免 41794 占用。
    v3.5.195：overflow e2e 增加纵向可点性判据；scentmem + 后日谈 postcard/timeline/triage/wall/proofread 六层在 320×480 不可点（1472/1214/1090/814/549/697px），卡片结构改为层顶对齐+卡片自滚。
    v3.5.194：窄高屏（max-height:600px）下 19 个玩法浮层（touch/astronomy/wind/rain/tealeaf/shadow/candle/foggy/chime/hourglass/compass/balance/pendulum/metronome/starchart/lens/tuning/astrolabe/mosaic）内容高 484~558px 溢出且 overflow visible，底部按钮在屏外；统一改顶对齐+overflow-y:auto。
    v3.5.193：修窄高屏（320×480）占卜浮层不可点——内容高 798px 溢出视口且不可滚动，抽牌堆/「解读」按钮在屏外；小高度时顶对齐+overflow-y:auto+压缩牌位（768 长边以下不动作）。
@@ -1221,10 +1222,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.195";
+  const GAME_VERSION = "3.5.196";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.196", note: "手机上触控目标过小与文本被裁：锁盘方向键仅 32×24、浮层按钮普遍 35~38px 高，窄屏统一 40px 最小触点；后日谈「第 372 日 · 夜晚」被 38vw 单行省略，改两行显示。overflow e2e 同步加这两条断言。" },
     { ver: "3.5.195", note: "把「末按钮滚到底必须在视口内」做成硬契约（overflow e2e 支持 VIEWPORT=320x480），并借此揪出 scentmem 与后日谈整套 postcard/timeline/triage/wall/proofread 六个浮层在窄高屏完全不可点（最高 1472px）；卡片结构改为卡片自身滚动。" },
     { ver: "3.5.194", note: "窄高屏（320×480）下 19 个玩法浮层内容高 484~558px 溢出视口且不可滚动，底部按钮点不到；max-height:600px 时统一顶对齐+可纵向滚动，复扫 0 缺陷。" },
     { ver: "3.5.193", note: "窄高屏（320×480）下占卜浮层内容高约 798px 且 overflow visible，抽牌堆与「解读」按钮落到视口外手指点不到；max-height:600px 时改为顶对齐+可纵向滚动并压缩牌位，实测可抽三张并解读。" },

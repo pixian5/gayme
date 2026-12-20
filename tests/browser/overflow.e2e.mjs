@@ -22,7 +22,8 @@ import { chromium } from "playwright";
 import { readdir, readFile as readFileFs } from "node:fs/promises";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const PORT = 41794;
+// v3.5.196：端口改由系统分配——云开发机常被别的服务占住固定端口（实测 41794 EADDRINUSE），
+// 固定端口会让整条契约直接跑不起来。
 // 可用 VIEWPORT="844x390" 覆盖，用于横屏扫描（manifest orientation=any）
 const VIEWPORT_ENV = process.env.VIEWPORT || "390x844";
 const [vw, vh] = VIEWPORT_ENV.split("x").map(Number);
@@ -46,7 +47,8 @@ const server = createServer(async (req, res) => {
     res.writeHead(404); res.end("not found");
   }
 });
-await new Promise((resolve) => server.listen(PORT, resolve));
+await new Promise((resolve) => server.listen(0, resolve));
+const PORT = server.address().port;   // 系统分配的空闲端口
 
 /* 从 js/games/*.js 里抽出全部已注册的玩法 kind（register("piano", …)） */
 async function collectGameKinds() {
@@ -67,7 +69,7 @@ test.after(async () => {
   server.closeAllConnections?.();
 });
 
-test(`移动端全部玩法节点无横向溢出（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
+test(`移动端全部玩法节点：横向溢出 / 纵向可点性 / 触控目标 / 文本裁切（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
   browser = await chromium.launch(chromiumLaunchOptions());
   const context = await browser.newContext({
     viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
@@ -108,6 +110,8 @@ test(`移动端全部玩法节点无横向溢出（${VIEWPORT.width}×${VIEWPORT
 
   const overflow = [];
   const unreachable = [];
+  const smallTargets = [];
+  const clippedText = [];
   for (const id of nodes) {
     await page.evaluate((nid) => window.__game.gotoNode(nid), id);
     await page.waitForTimeout(WAIT_MS);
@@ -151,10 +155,33 @@ test(`移动端全部玩法节点无横向溢出（${VIEWPORT.width}×${VIEWPORT
         }
         scroller.scrollTop = 0;
       }
-      return { docScroll: document.documentElement.scrollWidth, vw, items: out.slice(0, 4), count: out.length, unreachable };
+      // v3.5.196：触控目标过小 / 文本被裁（两类都只在手机上才暴露）
+      const smallTargets = [];
+      for (const el of document.querySelectorAll("#game button, #game [role=button], #game [tabindex='0']")) {
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (r.bottom < 0 || r.top > window.innerHeight) continue;
+        if (r.width < 40 || r.height < 40) {
+          smallTargets.push((el.className || el.id || "btn").toString().slice(0, 24) + "[" + Math.round(r.width) + "x" + Math.round(r.height) + "]");
+        }
+      }
+      const clippedText = [];
+      for (const el of document.querySelectorAll("#game *")) {
+        if (el.children.length > 0) continue;
+        const txt = (el.textContent || "").trim();
+        if (txt.length < 5) continue;
+        const cs2 = getComputedStyle(el);
+        if (!cs2.overflow || cs2.overflow === "visible") continue;
+        if (el.scrollWidth > el.clientWidth + 2) {
+          clippedText.push((el.className || el.id || "t").toString().slice(0, 24) + "[" + el.scrollWidth + ">" + el.clientWidth + "] " + txt.slice(0, 14));
+        }
+      }
+      return { docScroll: document.documentElement.scrollWidth, vw, items: out.slice(0, 4), count: out.length, unreachable, smallTargets: [...new Set(smallTargets)].slice(0, 4), clippedText: [...new Set(clippedText)].slice(0, 4) };
     }, TOLERANCE);
     if (bad.count > 0) overflow.push(`${id}（${bad.count} 处）→ ${bad.items.join("，")}`);
     if (bad.unreachable.length > 0) unreachable.push(`${id} → ${bad.unreachable.join("，")}`);
+    if (bad.smallTargets.length > 0) smallTargets.push(id + " → " + bad.smallTargets.join("，"));
+    if (bad.clippedText.length > 0) clippedText.push(id + " → " + bad.clippedText.join("，"));
   }
 
   console.log(`[overflow] 扫描 ${nodes.length} 个玩法节点，横向溢出 ${overflow.length} 个`);
@@ -163,5 +190,10 @@ test(`移动端全部玩法节点无横向溢出（${VIEWPORT.width}×${VIEWPORT
   console.log(`[overflow] 纵向可点性：不可达 ${unreachable.length} 个`);
   unreachable.forEach((x) => console.log("   " + x));
   assert.deepEqual(unreachable, [], `以下玩法浮层的底部按钮滚到底仍在屏外，手指点不到：\n  ${unreachable.join("\n  ")}`);
+  console.log("[overflow] 触控目标过小：" + smallTargets.length + " 个；文本被裁：" + clippedText.length + " 个");
+  smallTargets.forEach((x) => console.log("   小触点 " + x));
+  clippedText.forEach((x) => console.log("   被裁文本 " + x));
+  assert.deepEqual(smallTargets, [], "以下按钮触控区小于 40×40，手机上难点：\n  " + smallTargets.join("\n  "));
+  assert.deepEqual(clippedText, [], "以下文本被容器裁掉：\n  " + clippedText.join("\n  "));
   assert.deepEqual(errors, [], `控制台错误：${errors.join(" | ")}`);
 });
