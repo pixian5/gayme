@@ -8,6 +8,10 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.188：假站点 harness 入库（tools/test-fixtures/fake_site.py + run_verify_offline.sh，
+            npm run test:verify-release）——改自检脚本的 4b / 000 重试 / known 明细 / 404 判读，
+            本地 2 秒跑完一整轮并断言，不必再等线上入口不抖。负例实测：把明细标题改回旧文案，
+            harness 直接 FAIL 且退出码 1。玩法零改动。
    v3.5.187：自检汇总行加「已知告警明细」——known 的落点每轮都在换（v3.5.185 是 /文档索引.md，
             v3.5.186 是 /.github/workflows/test.yml），只打条数看不出「哪条在抖」，现在逐条
             K1/K2… 列出，跨轮比对入口质量有据可依。玩法零改动。
@@ -1200,10 +1204,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.187";
+  const GAME_VERSION = "3.5.188";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.188", note: "假站点 harness 入库：tools/test-fixtures/fake_site.py（只放行首页/VERSION/health/js/css/sw，源码与文档一律 404）+ run_verify_offline.sh 断言退出码、0 失败、4b 五产物、404 判读、known 明细，npm run test:verify-release 即可跑；负例实测能抓回归。仅工具与测试，玩法零改动。" },
     { ver: "3.5.187", note: "发版自检汇总处新增「已知告警明细」：known 的落点每轮都在换（v3.5.185 是 /文档索引.md，v3.5.186 是 /.github/workflows/test.yml），只打条数看不出哪条在抖；现在逐条 K1/K2… 列出，跨轮比对入口质量有据可依。仅工具与测试，玩法零改动。" },
     { ver: "3.5.186", note: "发版自检取数容错提高：入口层实测丢约一半连接（连发 /VERSION 得 200,200,000,000,200），原 3 次尝试在 20 条请求下每轮固定 1–2 条假失败；get 改默认 4 次尝试（GAYME_FETCH_ATTEMPTS 可覆盖）、单次超时 12s，首轮完整跑出 24 通过 / 0 失败 / 2 known（线上 v3.5.185）。仅工具与测试，玩法零改动。" },
     { ver: "3.5.185", note: "发版自检第 5 段口径修正：站点在线（/VERSION 200）时，敏感路径命中入口层 000 记 WARN(known) 而不算失败；站点离线时仍判失败，404 直接通过，其它状态码判为目录泄露。此前每轮固定留 2 条 000 假失败（/tests/static.test.mjs、/tools/box_cron_deploy.sh，手工 HEAD 均 404）。仅工具与测试，玩法零改动。" },

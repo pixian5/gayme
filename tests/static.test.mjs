@@ -789,4 +789,14 @@ test("发版自检必须逐字节核对线上产物，并对入口层 000 重试
   assert.ok(script.includes('known_list="'), "known 要累积明细，供汇总逐条打印");
   assert.ok(script.includes("已知告警明细（不计失败）"), "汇总处要打印已知告警明细小节");
   assert.ok(/done <<< "\$known_list"/.test(script), "明细要遍历 known_list 逐条输出");
+  // v3.5.188 扩面：假站点 harness 入库——改自检脚本的分支不必再等「线上入口不抖」才验证。
+  const fx = new URL("../tools/test-fixtures/", import.meta.url);
+  assert.ok(fs.existsSync(new URL("fake_site.py", fx)), "要有离线假站点 fake_site.py");
+  assert.ok(fs.existsSync(new URL("run_verify_offline.sh", fx)), "要有离线回归入口 run_verify_offline.sh");
+  const runner = fs.readFileSync(new URL("run_verify_offline.sh", fx), "utf8");
+  for (const must of ["已知告警明细（不计失败）", "与本地一致", "不可访问（404）", 'grep -qE "^  K1']) {
+    assert.ok(runner.includes(must), `离线回归要断言「${must}」`);
+  }
+  const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+  assert.ok(pkg.scripts["test:verify-release"], "package.json 要有 test:verify-release 脚本");
 });

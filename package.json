@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.5.187",
+  "version": "3.5.188",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -38,7 +38,8 @@
     "test:afterword": "node --test tests/browser/afterword.e2e.mjs",
     "test:senior": "node --test tests/browser/senior.e2e.mjs",
     "test:xiazhi": "node --test tests/browser/xiazhi.e2e.mjs",
-    "test:conditional": "node --test tests/browser/conditional.e2e.mjs"
+    "test:conditional": "node --test tests/browser/conditional.e2e.mjs",
+    "test:verify-release": "bash tools/test-fixtures/run_verify_offline.sh"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
