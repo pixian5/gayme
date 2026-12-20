@@ -617,6 +617,13 @@ body.title-mode #heart-bar { display: none; }
     radial-gradient(80% 60% at 50% 40%, rgba(255,200,220,0.3), transparent 70%),
     linear-gradient(180deg, #3a2a48 0%, #5a3a5a 50%, #2a1a38 100%);
   flex-direction: column;
+  /* v3.5.201：内容高（大标题 + 9 个按钮 ≈601px）超过矮屏时，flex 居中把顶部顶成负坐标——
+     320×480 下「樱时信笺」标题在 y=-121、横屏 844×390 在 -220，且 scrollTop 不能为负，
+     玩家永远看不到游戏标题。safe center：装得下仍居中，装不下就顶对齐；再允许纵向滚动兜底。 */
+  justify-content: safe center;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(16px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
 }
 .title-main { text-align: center; margin-bottom: 50px; }
 .title-cn {

@@ -310,3 +310,34 @@ test(`菜单浮层：触控目标 ≥40×40 且滚到底可点（${VIEWPORT.widt
   assert.deepEqual(unreachable, [], "以下菜单浮层滚到底仍有按钮在屏外：\n  " + unreachable.join("\n  "));
   assert.deepEqual(errors, [], "控制台错误：" + errors.join(" | "));
 });
+
+/* v3.5.201：标题画面是 flex 居中，内容约 601px 高——320×480 下大标题被顶到 y=-121、
+   横屏 844×390 到 -220，`scrollTop` 不能为负，玩家永远看不到游戏标题。
+   这里断言：① 标题文字顶边在视口内；② 滚到底最后一个按钮落在视口内。 */
+test(`标题画面：大标题可见且按钮滚到底可点（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
+  browser = await chromium.launch(chromiumLaunchOptions());
+  const context = await browser.newContext({
+    viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  await page.goto(`http://localhost:${PORT}/`);
+  await page.waitForFunction(() => typeof Saves !== "undefined" && window.Engine, null, { timeout: 15000 });
+  await page.waitForTimeout(1200);
+  const r = await page.evaluate(() => {
+    const sc = document.getElementById("title-screen");
+    const title = sc.querySelector(".title-cn") || sc.querySelector("h1");
+    const tTop = title ? Math.round(title.getBoundingClientRect().top) : null;
+    const btns = [...sc.querySelectorAll("button")].filter((e) => e.getBoundingClientRect().height > 0);
+    const last = btns[btns.length - 1];
+    sc.scrollTop = sc.scrollHeight;
+    void document.body.offsetHeight;
+    const lastBottom = last ? Math.round(last.getBoundingClientRect().bottom) : null;
+    sc.scrollTop = 0;
+    return { tTop, lastBottom, vh: window.innerHeight, n: btns.length };
+  });
+  console.log(`[title] 标题 top=${r.tTop}；按钮 ${r.n} 个，滚到底最后按钮 bottom=${r.lastBottom}（视口 ${r.vh}）`);
+  assert.ok(r.tTop !== null && r.tTop >= 0, `大标题被顶出视口：top=${r.tTop}`);
+  assert.ok(r.lastBottom !== null && r.lastBottom <= r.vh + 1, `标题画面滚到底仍有按钮在视口外：bottom=${r.lastBottom} > ${r.vh}`);
+  await browser.close();
+});
+
