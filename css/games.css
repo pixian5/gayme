@@ -691,8 +691,9 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .temp-actions button:hover { transform: scale(1.05); }
 
-/* v3.5.194：窄高屏（max-height:600px，如 320x480）下这批玩法浮层内容高 484~558px 溢出视口且 overflow:visible，
-   底部按钮落到屏外手指点不到；统一改顶对齐 + 可纵向滚动（对应 v3.5.193 占卜层的同类修法） */
+/* v3.5.194/3.5.195：窄高屏（max-height:600px，如 320x480）下这批玩法浮层内容高 484~1472px
+   且 overflow:visible，底部按钮落到屏外手指点不到；统一改顶对齐 + 可纵向滚动。
+   v3.5.195 补入 scentmem 与后日谈整套 postcard/timeline/triage/wall/proofread（最高 1472px）。 */
 @media (max-height: 600px) {
   .touch-layer,
   .astronomy-layer,
@@ -712,12 +713,35 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .lens-layer,
   .tuning-layer,
   .astrolabe-layer,
-  .mosaic-layer {
+  .mosaic-layer,
+  .scentmem-layer,
+  .postcard-layer,
+  .timeline-layer,
+  .triage-layer,
+  .wall-layer,
+  .proofread-layer {
     justify-content: flex-start;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     padding-top: 14px;
     padding-bottom: 20px;
+  }
+
+  /* 这四个是「层里一张卡片」结构：层只负责顶对齐，滚动交给卡片，避免双滚动条 */
+  .timeline-layer,
+  .triage-layer,
+  .wall-layer,
+  .proofread-layer {
+    align-items: flex-start;
+    overflow-y: hidden;
+  }
+  .timeline-card,
+  .triage-card,
+  .wall-card,
+  .proofread-card {
+    max-height: 100%;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }
 

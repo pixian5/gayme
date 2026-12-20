@@ -6,8 +6,10 @@
    以后任何玩法改尺寸，只要窄屏放不下就会被这里拦下。
 
    用法：npm run test:overflow（需 npx playwright install chromium-headless-shell）
-   说明：只查「横向溢出」，纵向滚动属正常；等待 1600ms 是因为玩法浮层在打字机
-        结束后才挂载（后日谈三处实测需要 ~1.4s）。 */
+   说明：横向溢出之外，v3.5.195 起同时查「纵向可点性」——玩法浮层内最后一个可点元素
+        滚动到底后必须落在视口内，否则手指点不到（v3.5.193/3.5.194 的 320×480 缺陷就是这一类：
+        内容高 484~798px、overflow:visible，按钮在屏外）。判据比「scrollHeight 是否超出」更贴用户。
+        等待 1600ms 是因为玩法浮层在打字机结束后才挂载（后日谈三处实测需要 ~1.4s）。 */
 import { TEST_TIMEOUT } from "./test-timeouts.mjs";
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
@@ -105,6 +107,7 @@ test(`移动端全部玩法节点无横向溢出（${VIEWPORT.width}×${VIEWPORT
   assert.ok(nodes.length > 50, `玩法节点数量异常：${nodes.length}`);
 
   const overflow = [];
+  const unreachable = [];
   for (const id of nodes) {
     await page.evaluate((nid) => window.__game.gotoNode(nid), id);
     await page.waitForTimeout(WAIT_MS);
@@ -120,13 +123,45 @@ test(`移动端全部玩法节点无横向溢出（${VIEWPORT.width}×${VIEWPORT
           out.push(`${(el.className || el.id || el.tagName).toString().slice(0, 30)}[左${overLeft} 右${overRight}]`);
         }
       });
-      return { docScroll: document.documentElement.scrollWidth, vw, items: out.slice(0, 4), count: out.length };
+      // v3.5.195：纵向可点性——浮层内最后可点元素滚到底后必须在视口内
+      const unreachable = [];
+      for (const layer of document.querySelectorAll("#game > [class]")) {
+        const cls = String(layer.className || "");
+        if (!/-layer$/.test(cls)) continue;
+        if (/^(bg-layer|char-layer|clue-layer)$/.test(cls.split(" ")[0])) continue;
+        const cs = getComputedStyle(layer);
+        const clickables = [...layer.querySelectorAll("button, [role=button], [tabindex='0']")]
+          .filter((x) => x.offsetParent !== null);
+        if (!clickables.length) continue;
+        // 滚动容器可能是层自身，也可能是层里那张卡片（.X-card 结构）；
+        // 刚挂载时卡片高度还没算完，必须强制 reflow 后再滚，否则 scrollHeight 偏小会误判。
+        const scrollables = [layer, ...layer.querySelectorAll("*")]
+          .filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY));
+        for (let pass = 0; pass < 2; pass++) {
+          scrollables.forEach((el) => { el.scrollTop = el.scrollHeight; });
+          void document.body.offsetHeight;
+        }
+        const scroller = scrollables[0] || layer;
+        const bottom = Math.max(...clickables.map((x) => x.getBoundingClientRect().bottom));
+        const scrollable = /auto|scroll/.test(cs.overflowY);
+        if (bottom > window.innerHeight + tol && !scrollable) {
+          unreachable.push(`${cls.split(" ")[0]}[末按钮底${Math.round(bottom)}>${window.innerHeight} 且不可滚]`);
+        } else if (bottom > window.innerHeight + tol) {
+          unreachable.push(`${cls.split(" ")[0]}[滚到底仍越界 底${Math.round(bottom)}]`);
+        }
+        scroller.scrollTop = 0;
+      }
+      return { docScroll: document.documentElement.scrollWidth, vw, items: out.slice(0, 4), count: out.length, unreachable };
     }, TOLERANCE);
     if (bad.count > 0) overflow.push(`${id}（${bad.count} 处）→ ${bad.items.join("，")}`);
+    if (bad.unreachable.length > 0) unreachable.push(`${id} → ${bad.unreachable.join("，")}`);
   }
 
   console.log(`[overflow] 扫描 ${nodes.length} 个玩法节点，横向溢出 ${overflow.length} 个`);
   overflow.forEach((x) => console.log("   " + x));
-  assert.deepEqual(overflow, [], `以下玩法在 390px 视口横向溢出：\n  ${overflow.join("\n  ")}`);
+  assert.deepEqual(overflow, [], `以下玩法在 ${VIEWPORT.width}px 视口横向溢出：\n  ${overflow.join("\n  ")}`);
+  console.log(`[overflow] 纵向可点性：不可达 ${unreachable.length} 个`);
+  unreachable.forEach((x) => console.log("   " + x));
+  assert.deepEqual(unreachable, [], `以下玩法浮层的底部按钮滚到底仍在屏外，手指点不到：\n  ${unreachable.join("\n  ")}`);
   assert.deepEqual(errors, [], `控制台错误：${errors.join(" | ")}`);
 });
