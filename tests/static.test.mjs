@@ -794,9 +794,13 @@ test("发版自检必须逐字节核对线上产物，并对入口层 000 重试
   assert.ok(fs.existsSync(new URL("fake_site.py", fx)), "要有离线假站点 fake_site.py");
   assert.ok(fs.existsSync(new URL("run_verify_offline.sh", fx)), "要有离线回归入口 run_verify_offline.sh");
   const runner = fs.readFileSync(new URL("run_verify_offline.sh", fx), "utf8");
-  for (const must of ["已知告警明细（不计失败）", "与本地一致", "不可访问（404）", 'grep -qE "^  K1']) {
+  for (const must of ["已知告警明细（不计失败）", "与本地一致", "不可访问（404）", 'grep -qE "^  K1\\) ', "抖动模式下重试吸收 000", "站点离线时退出码为 1"]) {
     assert.ok(runner.includes(must), `离线回归要断言「${must}」`);
   }
   const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.url), "utf8"));
   assert.ok(pkg.scripts["test:verify-release"], "package.json 要有 test:verify-release 脚本");
+  // v3.5.189 扩面：假站点要能复现「入口丢连接」与「整站离线」，
+  // 否则 000→known 与 离线→fail 的分流只能靠线上碰运气验证。
+  const fakeSite = fs.readFileSync(new URL("fake_site.py", fx), "utf8");
+  assert.ok(fakeSite.includes("FAKE_DROP_EVERY"), "假站点要支持按请求计数断连（抖动的离线复现）");
 });

@@ -41,6 +41,13 @@ def version():
         return fh.read().strip()
 
 
+# 抖动模式：FAKE_DROP_EVERY=N 表示「每隔 N 个请求直接断连（不返回任何字节）」，
+# 用来离线复现线上入口层丢连接（curl 得到 000），验证脚本的重试与 000→known 分流。
+# 默认 0 = 不抖。
+DROP_EVERY = int(os.environ.get("FAKE_DROP_EVERY", "0") or 0)
+_seen = {"n": 0}
+
+
 class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -95,11 +102,27 @@ class Handler(BaseHTTPRequestHandler):
             ctype = "text/html; charset=utf-8"
         self._send(200, body if write_body else b"", ctype)
 
+    def _maybe_drop(self):
+        """抖动模式下按计数断连：关闭 socket 且不回任何响应，curl 会得到 000。"""
+        if DROP_EVERY <= 0:
+            return False
+        _seen["n"] += 1
+        if _seen["n"] % DROP_EVERY == 0:
+            try:
+                self.close_connection = True
+                self.connection.close()
+            except Exception:
+                pass
+            return True
+        return False
+
     def do_GET(self):
-        self._serve(True)
+        if not self._maybe_drop():
+            self._serve(True)
 
     def do_HEAD(self):
-        self._serve(False)
+        if not self._maybe_drop():
+            self._serve(False)
 
 
 def main():
