@@ -8,6 +8,10 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.190：4b 的「200 但 0 字节」护栏终于有离线回归——假站点加 FAKE_EMPTY_ALWAYS（永不恢复的
+            空体）与 FAKE_DROP_FIRST（每条路径首次断连），断言扩到 12 条：空体必须判失败、
+            每条 000 必须被重试吸收。同时把重试间隔做成 GAYME_RETRY_SLEEP / GAYME_VERIFY_SLEEP
+            （默认 3s / 5s 不变），离线回归设 0，整轮 181s 降到 78s。玩法零改动。
    v3.5.189：假站点补两种模式——FAKE_DROP_EVERY=N（每 N 个请求直接断连，curl 得 000，
             复现线上入口丢连接）、以及「端口无人监听」的离线模式；离线回归从 6 条断言扩到 10 条，
             抖动下必须仍 0 失败、离线时必须退出码 1。负例：GAYME_FETCH_ATTEMPTS=1 跑抖动
@@ -1208,10 +1212,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.189";
+  const GAME_VERSION = "3.5.190";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.190", note: "假站点加 FAKE_EMPTY_ALWAYS（200 空体永不恢复）与 FAKE_DROP_FIRST（每条路径首次断连），离线回归 12 条断言：空体必判失败、000 必被重试吸收；重试间隔支持 GAYME_RETRY_SLEEP/GAYME_VERIFY_SLEEP 覆盖（默认 3s/5s 不变），回归 181s→78s。仅工具与测试，玩法零改动。" },
     { ver: "3.5.189", note: "假站点补抖动（FAKE_DROP_EVERY，每 N 个请求断连得 000）与离线两模式，离线回归扩到 10 条断言：抖动下仍 0 失败、离线必须退出码 1；负例 attempts=1 时抖出 5 条失败，证明断言有效。仅工具与测试，玩法零改动。" },
     { ver: "3.5.188", note: "假站点 harness 入库：tools/test-fixtures/fake_site.py（只放行首页/VERSION/health/js/css/sw，源码与文档一律 404）+ run_verify_offline.sh 断言退出码、0 失败、4b 五产物、404 判读、known 明细，npm run test:verify-release 即可跑；负例实测能抓回归。仅工具与测试，玩法零改动。" },
     { ver: "3.5.187", note: "发版自检汇总处新增「已知告警明细」：known 的落点每轮都在换（v3.5.185 是 /文档索引.md，v3.5.186 是 /.github/workflows/test.yml），只打条数看不出哪条在抖；现在逐条 K1/K2… 列出，跨轮比对入口质量有据可依。仅工具与测试，玩法零改动。" },

@@ -45,6 +45,18 @@ def version():
 # 用来离线复现线上入口层丢连接（curl 得到 000），验证脚本的重试与 000→known 分流。
 # 默认 0 = 不抖。
 DROP_EVERY = int(os.environ.get("FAKE_DROP_EVERY", "0") or 0)
+# 假绿模式：FAKE_EMPTY_ONCE=/js/main.bundle.js 表示该路径第一次请求回 200 但 0 字节，
+# 之后恢复正常。用来验证 4b 的「非空」护栏——200 但空体绝不能被读成「与本地一致」。
+EMPTY_ONCE = os.environ.get("FAKE_EMPTY_ONCE", "")
+# FAKE_EMPTY_ALWAYS=/js/main.bundle.js：该路径每次请求都回 200 + 0 字节（永不恢复），
+# 用来证明 4b 的护栏在重试耗尽后一定判失败，而不是把空体读成「一致」。
+EMPTY_ALWAYS = os.environ.get("FAKE_EMPTY_ALWAYS", "")
+# FAKE_DROP_FIRST=1：每个路径的「第一次」请求断连，之后正常。
+# 与 FAKE_DROP_EVERY 相比：确定性更好、耗时更短（每条路径只需重试一次），
+# 且照样逐一验证每个取数点的重试，不会因为随机丢得多把整轮拖到几分钟。
+DROP_FIRST = os.environ.get("FAKE_DROP_FIRST", "") == "1"
+_first_seen = set()
+_emptied = {"done": False}
 _seen = {"n": 0}
 
 
@@ -102,8 +114,34 @@ class Handler(BaseHTTPRequestHandler):
             ctype = "text/html; charset=utf-8"
         self._send(200, body if write_body else b"", ctype)
 
-    def _maybe_drop(self):
-        """抖动模式下按计数断连：关闭 socket 且不回任何响应，curl 会得到 000。"""
+    def _maybe_empty(self, path):
+        """假绿模式：命中路径的首次请求返回 200 + 0 字节。"""
+        if EMPTY_ALWAYS and path == EMPTY_ALWAYS:
+            pass  # 永不恢复：每次都是空体
+        elif not EMPTY_ONCE or _emptied["done"] or path != EMPTY_ONCE:
+            return False
+        else:
+            _emptied["done"] = True
+        self.send_response(200)
+        self.send_header("Content-Type", "application/javascript; charset=utf-8")
+        self.send_header("Content-Length", "0")
+        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        self.send_header("Content-Security-Policy", "frame-ancestors 'self'")
+        self.end_headers()
+        return True
+
+    def _maybe_drop(self, path=""):
+        """抖动模式下断连：关闭 socket 且不回任何响应，curl 会得到 000。"""
+        if DROP_FIRST:
+            if path in _first_seen:
+                return False
+            _first_seen.add(path)
+            try:
+                self.close_connection = True
+                self.connection.close()
+            except Exception:
+                pass
+            return True
         if DROP_EVERY <= 0:
             return False
         _seen["n"] += 1
@@ -117,11 +155,12 @@ class Handler(BaseHTTPRequestHandler):
         return False
 
     def do_GET(self):
-        if not self._maybe_drop():
+        path = self.path.split("?", 1)[0]
+        if not self._maybe_drop(path) and not self._maybe_empty(path):
             self._serve(True)
 
     def do_HEAD(self):
-        if not self._maybe_drop():
+        if not self._maybe_drop(self.path.split("?", 1)[0]):
             self._serve(False)
 
 

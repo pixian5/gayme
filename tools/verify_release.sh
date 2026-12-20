@@ -38,6 +38,10 @@ for arg in "$@"; do
   esac
 done
 SITE="${SITE%/}"
+# 重试间隔：默认沿用线上实测值；离线回归（tools/test-fixtures）把它设 0 换秒级反馈，
+# 只影响等待时间，不改变「几次尝试」「何时算失败」的判定。
+RETRY_SLEEP="${GAYME_RETRY_SLEEP:-3}"
+VERIFY_SLEEP="${GAYME_VERIFY_SLEEP:-5}"
 
 LOCAL_VER=$(tr -d '[:space:]' < "$ROOT/VERSION")
 EXPECT_VER="${GAYME_EXPECTED_VERSION:-$LOCAL_VER}"
@@ -83,7 +87,7 @@ get() { # get <路径> <输出文件> → 打印 HTTP 状态码（000/空 会重
       *) printf '%s' "$code"; return 0 ;;
     esac
     attempt=$((attempt + 1))
-    if [ "$attempt" -le "$tries" ]; then sleep 3; fi
+    if [ "$attempt" -le "$tries" ]; then sleep "$RETRY_SLEEP"; fi
   done
   printf '%s' "$code"
 }
@@ -98,7 +102,7 @@ head_code() { # head_code <路径>（000/空 只重试 1 次：404 不会因抖�
       *) printf '%s' "$code"; return 0 ;;
     esac
     attempt=$((attempt + 1))
-    if [ "$attempt" -le 2 ]; then sleep 2; fi
+    if [ "$attempt" -le 2 ]; then sleep "$RETRY_SLEEP"; fi
   done
   printf '%s' "$code"
 }
@@ -216,7 +220,7 @@ for rel in js/main.bundle.js js/engine.bundle.js js/post.bundle.js css/style.css
     # 三件套之一：状态码 200 且落盘非空；缺一就重试（盒子/隧道入口层常回 000）
     if [ "$code" = "200" ] && [ -s "$out" ]; then break; fi
     attempt=$((attempt + 1))
-    if [ "$attempt" -le 3 ]; then sleep 5; fi
+    if [ "$attempt" -le 3 ]; then sleep "$VERIFY_SLEEP"; fi
   done
   if [ "$code" != "200" ]; then
     bad "$rel 下载失败" "3 次重试后状态码仍是 $code（入口层未建连）"

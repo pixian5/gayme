@@ -784,6 +784,10 @@ test("发版自检必须逐字节核对线上产物，并对入口层 000 重试
   assert.ok(script.includes("GAYME_FETCH_ATTEMPTS"), "get 的尝试次数要能用 GAYME_FETCH_ATTEMPTS 覆盖");
   assert.ok(/tries="?\$\{GAYME_FETCH_ATTEMPTS:-4\}/.test(script), "get 默认尝试次数应为 4 次");
   assert.ok(script.includes('--max-time 12'), "get 单次超时应收到 12s（丢连接时等待也计入总时长）");
+  // v3.5.190：重试间隔可配（GAYME_RETRY_SLEEP / GAYME_VERIFY_SLEEP），
+  // 离线回归设 0 换秒级反馈；默认仍是 3s / 5s，尝试次数与判定不变。
+  assert.ok(script.includes('GAYME_RETRY_SLEEP:-3'), "重试间隔默认 3s 且可被覆盖");
+  assert.ok(script.includes('GAYME_VERIFY_SLEEP:-5'), "4b 重试间隔默认 5s 且可被覆盖");
   // v3.5.187 扩面：已知告警的落点每轮都在换（v3.5.185 是 /文档索引.md，v3.5.186 是
   // /.github/workflows/test.yml），只打条数看不出趋势；汇总处要逐条列出明细。
   assert.ok(script.includes('known_list="'), "known 要累积明细，供汇总逐条打印");
