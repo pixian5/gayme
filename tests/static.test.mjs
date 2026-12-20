@@ -746,3 +746,26 @@ test("仓库根目录的每个条目都已归类：站点运行文件，或明�
       + `不该公开，就加进 tools/box_cron_deploy.sh 与 tools/deploy_box.sh 的排除名单`);
   }
 });
+
+test("发版自检必须逐字节核对线上产物，并对入口层 000 重试（v3.5.183 契约）", () => {
+  // 起因：v3.5.182 核对轮手工比对时，远端落盘路径拼错 + curl 拿到 000 不落盘，
+  // `cmp -s` 因「文件不存在」报非 0，而同一行 `wc -c` 输出空串，很容易被读成「一致」。
+  // 现在把「200 + 非空 + cmp 0 + 两侧字节数」写进 tools/verify_release.sh，并由本测试锁住，
+  // 避免下一轮把这段删掉又退回手工 curl。
+  const script = fs.readFileSync(new URL("../tools/verify_release.sh", import.meta.url), "utf8");
+  const mustCompare = ["js/main.bundle.js", "js/engine.bundle.js", "js/post.bundle.js", "css/style.css", "sw.js"];
+  for (const rel of mustCompare) {
+    assert.ok(script.includes(rel), `发版自检要逐字节核对 ${rel}`);
+  }
+  assert.ok(script.includes("[4b]"), "产物核对要有独立的 4b 段落，便于日志定位");
+  assert.ok(script.includes("cmp -s"), "必须用 cmp -s 做逐字节比对");
+  assert.ok(script.includes('[ -s "$out" ]'), "下载为空（0 字节）不能算通过");
+  // 重试：get/head_code/headers_of 三个取数函数都要对 000/空 重试
+  const funcs = script.split(/\n(?=[a-z_]+\(\) \{)/).filter((part) => /^(get|head_code|headers_of)\(\)/.test(part));
+  assert.equal(funcs.length, 3, `应能找到 get/head_code/headers_of 三个取数函数，实际 ${funcs.length}`);
+  for (const part of funcs) {
+    const name = part.slice(0, part.indexOf("("));
+    assert.ok(part.includes('000|""'), `${name} 要对 000 与空状态码重试`);
+    assert.ok(part.includes("attempt"), `${name} 要有重试计数`);
+  }
+});

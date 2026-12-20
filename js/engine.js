@@ -8,6 +8,10 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.183：发版自检（tools/verify_release.sh）新增「产物逐字节核对」与入口层重试——
+            手工核对的坑：远端落盘路径拼错、curl 拿 000 不落盘时 `cmp -s` 报非 0，而同一行
+            `wc -c` 输出空串，容易被读成「一致」。现在 4b 段落对 main/engine/post/style/sw
+            五个产物统一「200 + 非空 + cmp 0 + 两侧字节数」，取数函数对 000/空重试 3 次。
    v3.5.182：索引契约扩到「经验/」——上一轮把 docs/ 顶层纳入契约后，根目录 16 篇经验文件里还有
             3 篇（内存泄漏与 IntersectionObserver / 账号与云存档 / Fallback 镜像）从未被索引收录；
             本轮补齐并在同一条契约里加经验段：`经验/` 每个 .md 都要以真实链接进索引、索引里的经验
@@ -1183,10 +1187,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.182";
+  const GAME_VERSION = "3.5.183";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.183", note: "发版自检工具补齐：tools/verify_release.sh 新增 4b 段「产物逐字节核对」——main/engine/post/style/sw 五个产物要求 200 + 非空 + cmp 0 且打印两侧字节数；get/head_code/headers_of 三个取数函数对入口层 000/空状态码重试 3 次（间隔 4s），避免单次抖动被误判失败。仅工具与测试，玩法零改动。" },
     { ver: "3.5.182", note: "索引契约扩到「经验/」：根目录 16 篇经验文件里 3 篇（内存泄漏与 IntersectionObserver / 账号与云存档 / Fallback 镜像发布）从未被 文档索引.md 收录，本轮补齐，并在同一条契约加经验段——经验/ 每个 .md 都要以真实链接进索引、索引里的经验链接不得断链（负例实测会红）。仅测试与文档，玩法零改动。" },
     { ver: "3.5.181", note: "docs/ 下的文档必须进文档索引：2026-12-11 前后几轮写完进度/待办/测试文档后没回填索引，409 验证与部署待办两篇也漏收；现补齐 10 篇，并新增契约锁「docs 顶层每个 .md 都要以真实链接出现在 文档索引.md」且索引/README 的 docs 链接不得断链。仅测试与文档，玩法零改动。" },
     { ver: "3.5.180", note: "把 1,639 行 / 22 条用例的 lazy-csp.e2e.mjs 拆成共享 harness + 4 个分区用例文件（load / gap / hedge / gamekit）+ 17 行入口 runner，旧命令 node tests/browser/lazy-csp.e2e.mjs 与 --test-name-pattern 单跑方式不变，也可直接单跑各分区文件；新增第 59 条契约（合并读源码并锁 22 条用例不丢）；仅测试脚本、头注与版本号，玩法规则、剧本、判定与样式零改动" },

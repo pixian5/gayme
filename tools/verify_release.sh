@@ -9,6 +9,10 @@
 #   bash tools/verify_release.sh --with-box         # 额外核盒内 2096 的响应头（需要 INSTABOX_API_KEY）
 #   GAYME_EXPECTED_VERSION=3.4.60 bash ...          # 临时改期望版本（离线测试用）
 #   GAYME_SITE_URL=... bash ...                     # 环境变量指定网址
+# 4b 起逐字节核对线上产物：js/engine.bundle.js、js/post.bundle.js、sw.js 必须与本地一致。
+# 起因：手工核对时把远端落盘路径拼错、curl 又拿到 000 不落盘，`cmp -s` 因「文件不存在」报非 0，
+#       同一条命令里 `wc -c` 输出为空串，人眼容易读成「一致」（v3.5.182 核对轮踩过）。
+#       本脚本把「200 + 非空 + cmp 0」三件套写死，并打印两侧字节数；入口层抖动自动重试 3 次。
 # 已知告警：盒子无 node/Playwright、当前构建 assetBase 为空；打印 WARN(known)，不计失败。
 # 退出码：0 全部通过；1 有问题；2 用法/环境错误。
 set -u
@@ -57,14 +61,47 @@ contain() { # 名称 文本 期望子串
 tmp=$(mktemp -d /tmp/verifyrelease.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 
-get() { # get <路径> <输出文件> → 打印 HTTP 状态码
-  curl -sS --max-time 15 -o "$2" -w '%{http_code}' "$SITE$1" 2>"$tmp/curlerr" || true
+# 入口层（盒子/隧道）间歇回 000：单次失败不足以下结论，统一重试 3 次、间隔 4s。
+# 起因：v3.5.182 核对轮 /api/health 单次 000 就被判失败，四秒后其实可用。
+get() { # get <路径> <输出文件> → 打印 HTTP 状态码（000/空 会重试 3 次）
+  local code=""
+  local attempt=1
+  while [ "$attempt" -le 3 ]; do
+    code=$(curl -sS --max-time 15 -o "$2" -w '%{http_code}' "$SITE$1" 2>"$tmp/curlerr" || true)
+    case "$code" in
+      000|"") ;;
+      *) printf '%s' "$code"; return 0 ;;
+    esac
+    attempt=$((attempt + 1))
+    if [ "$attempt" -le 3 ]; then sleep 4; fi
+  done
+  printf '%s' "$code"
 }
-head_code() { # head_code <路径>
-  curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -I "$SITE$1" 2>/dev/null || true
+head_code() { # head_code <路径>（000/空 会重试 3 次）
+  local code="" attempt=1
+  while [ "$attempt" -le 3 ]; do
+    code=$(curl -sS --max-time 15 -o /dev/null -w '%{http_code}' -I "$SITE$1" 2>/dev/null || true)
+    case "$code" in
+      000|"") ;;
+      *) printf '%s' "$code"; return 0 ;;
+    esac
+    attempt=$((attempt + 1))
+    if [ "$attempt" -le 3 ]; then sleep 4; fi
+  done
+  printf '%s' "$code"
 }
-headers_of() { # headers_of <路径> <输出文件>
-  curl -sS --max-time 15 -D "$2" -o /dev/null "$SITE$1" 2>/dev/null || true
+headers_of() { # headers_of <路径> <输出文件>（000/空 会重试 3 次）
+  local code="" attempt=1
+  while [ "$attempt" -le 3 ]; do
+    code=$(curl -sS --max-time 15 -D "$2" -o /dev/null -w '%{http_code}' "$SITE$1" 2>/dev/null || true)
+    case "$code" in
+      000|"") ;;
+      *) return 0 ;;
+    esac
+    attempt=$((attempt + 1))
+    if [ "$attempt" -le 3 ]; then sleep 4; fi
+  done
+  return 0
 }
 
 echo "发版自检：$SITE（本地 VERSION $LOCAL_VER，期望 $EXPECT_VER）"
@@ -143,6 +180,43 @@ have "账号开关为同源（content 为空）" "$account_tag" 'name="gayme-acc
 code=$(get /sw.js "$tmp/sw")
 have "GET /sw.js 返回 200" "$code" "200"
 contain "sw.js 缓存仓版本正确" "$(cat "$tmp/sw")" "sakura-v$EXPECT_VER"
+
+# ---------- 4b. 产物与本地逐字节一致 ----------
+echo "[4b] 产物逐字节核对（200 + 非空 + cmp 0）"
+for rel in js/main.bundle.js js/engine.bundle.js js/post.bundle.js css/style.css sw.js; do
+  local_file="$ROOT/$rel"
+  if [ ! -f "$local_file" ]; then
+    bad "$rel 本地不存在" "先跑 python3 tools/build_bundles.py"
+    continue
+  fi
+  name=$(basename "$rel")
+  out="$tmp/remote-$name"
+  rm -f "$out"
+  code=""
+  attempt=1
+  while [ "$attempt" -le 3 ]; do
+    code=$(get "/$rel" "$out")
+    # 三件套之一：状态码 200 且落盘非空；缺一就重试（盒子/隧道入口层常回 000）
+    if [ "$code" = "200" ] && [ -s "$out" ]; then break; fi
+    attempt=$((attempt + 1))
+    if [ "$attempt" -le 3 ]; then sleep 5; fi
+  done
+  if [ "$code" != "200" ]; then
+    bad "$rel 下载失败" "3 次重试后状态码仍是 $code（入口层未建连）"
+    continue
+  fi
+  if [ ! -s "$out" ]; then
+    bad "$rel 下载为空" "状态码 200 但 0 字节"
+    continue
+  fi
+  remote_size=$(wc -c < "$out" | tr -d ' ')
+  local_size=$(wc -c < "$local_file" | tr -d ' ')
+  if cmp -s "$out" "$local_file"; then
+    ok "$rel 与本地一致（${remote_size}B）"
+  else
+    bad "$rel 与本地不一致" "线上 ${remote_size}B / 本地 ${local_size}B"
+  fi
+done
 
 # ---------- 5. 公开目录不该泄露 ----------
 echo "[5/6] 敏感路径应 404"
