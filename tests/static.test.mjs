@@ -768,4 +768,15 @@ test("发版自检必须逐字节核对线上产物，并对入口层 000 重试
     assert.ok(part.includes('000|""'), `${name} 要对 000 与空状态码重试`);
     assert.ok(part.includes("attempt"), `${name} 要有重试计数`);
   }
+
+  // v3.5.185 扩面：第 5 段「敏感路径应 404」不能把入口层 000 当泄露。
+  // 起因：v3.5.183 / v3.5.184 每轮固定留 2 条假失败（/tests/static.test.mjs、/tools/box_cron_deploy.sh
+  // 返回 000），手工 HEAD 复核其实都是 404。现在站点在线（/VERSION 200）时 000 记 known，
+  // 站点离线时仍然算失败——不能把「整站挂了」也当抖动放过。
+  assert.ok(script.includes("SITE_ONLINE=1"), "第 1 段要记下站点是否在线（SITE_ONLINE）");
+  const section5 = script.slice(script.indexOf("[5/6] 敏感路径"), script.indexOf("[6/6] 盒内 2096"));
+  assert.ok(section5.includes("known "), "第 5 段的 000 要能落到 known 而不是一律 fail");
+  assert.ok(section5.includes('"$SITE_ONLINE" = "1"'), "只有站点在线时 000 才记 known");
+  assert.ok(section5.includes("404) ok "), "404 要直接判通过");
+  assert.ok(section5.includes("预期「404」（该路径能被访问，属于目录泄露）"), "除 404/000 之外的其它状态码必须判失败");
 });

@@ -9,6 +9,8 @@
 #   bash tools/verify_release.sh --with-box         # 额外核盒内 2096 的响应头（需要 INSTABOX_API_KEY）
 #   GAYME_EXPECTED_VERSION=3.4.60 bash ...          # 临时改期望版本（离线测试用）
 #   GAYME_SITE_URL=... bash ...                     # 环境变量指定网址
+# 第 5 段判读：404 才算通过；000 只在「站点在线（/VERSION 200）」时记 WARN(known)，
+#           站点离线时仍算失败——用来区分「入口层抖动」与「真的目录泄露」。
 # 4b 起逐字节核对线上产物：js/engine.bundle.js、js/post.bundle.js、sw.js 必须与本地一致。
 # 起因：手工核对时把远端落盘路径拼错、curl 又拿到 000 不落盘，`cmp -s` 因「文件不存在」报非 0，
 #       同一条命令里 `wc -c` 输出为空串，人眼容易读成「一致」（v3.5.182 核对轮踩过）。
@@ -126,7 +128,12 @@ fi
 
 # ---------- 1. 站点版本 ----------
 echo "[1/6] 站点版本"
+SITE_ONLINE=0
 code=$(get /VERSION "$tmp/version")
+# 站点是否可达：后面第 5 段的 404 检查要靠它区分「真泄露」与「入口层 000」。
+# 起因：v3.5.183/v3.5.184 每轮都固定留 2 条假失败（/tests/static.test.mjs、/tools/box_cron_deploy.sh
+# 返回 000），手工 HEAD 复核其实都是 404——入口抖动被当成了泄露。
+[ "$code" = "200" ] && SITE_ONLINE=1
 site_ver=$(tr -d '[:space:]' < "$tmp/version" 2>/dev/null)
 have "GET /VERSION 返回 200" "$code" "200"
 have "/VERSION 与本地一致" "$site_ver" "$EXPECT_VER"
@@ -224,7 +231,21 @@ done
 echo "[5/6] 敏感路径应 404"
 for path in /server/api.mjs /tests/static.test.mjs /tools/box_cron_deploy.sh /docs/发版流程.md /经验/ /文档索引.md /.github/workflows/test.yml; do
   c=$(head_code "$path")
-  have "$path 不可访问" "$c" "404"
+  case "$c" in
+    404) ok "$path 不可访问（404）" ;;
+    000|"")
+      # 站点本身在线（/VERSION 200）却拿不到状态码 → 入口层建连失败，记 known 而不是失败；
+      # 站点离线时仍然算失败，避免把「整站挂了」当成抖动放过去。
+      if [ "$SITE_ONLINE" = "1" ]; then
+        known "$path 未取到状态码（站点在线，入口层 000）"
+      else
+        bad "$path 不可访问" "站点离线且该路径未取到状态码（$c）"
+      fi
+      ;;
+    *)
+      bad "$path 不可访问" "得到「$c」，预期「404」（该路径能被访问，属于目录泄露）"
+      ;;
+  esac
 done
 
 # ---------- 6. 盒内 2096（可选） ----------
