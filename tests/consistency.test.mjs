@@ -1181,3 +1181,17 @@ test("docs/ 与 经验/ 下的文档必须被文档索引收录，索引与 READ
   const brokenExp = [...expLinks].filter((rel) => !fs.existsSync(new URL(`../${rel}`, import.meta.url)));
   assert.deepEqual(brokenExp, [], `文档索引.md 里指向不存在的经验文件：\n  ${brokenExp.join("\n  ")}`);
 });
+
+test("剧情文本的「」成对闭合（v3.5.192 契约）", () => {
+  // 起因：route_senior_1 的 loopText 第二行是半句台词，句尾停在「这次，你没有去，还漏了收尾的 」——
+  // 二周目读者会看到一句断掉的话和半个引号。这类截断肉眼很难扫出来，用配对计数兜住。
+  const src = fs.readFileSync(new URL("../js/script.js", import.meta.url), "utf8");
+  const lines = src.split("\n");
+  const unbalanced = [];
+  lines.forEach((line, i) => {
+    const open = (line.match(/「/g) || []).length;
+    const close = (line.match(/」/g) || []).length;
+    if (open !== close) unbalanced.push(`${i + 1}: ${line.trim().slice(0, 40)}`);
+  });
+  assert.deepEqual(unbalanced, [], `剧本里有未闭合的「」：\n${unbalanced.join("\n")}`);
+});

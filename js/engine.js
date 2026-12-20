@@ -8,6 +8,9 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.192：修一处真实可见的断句——学姐线 route_senior_1 的 loopText 第二行停在「这次，你没有去，
+            半句台词没收尾、引号也不闭合，二周目读者会看到断掉的一句话。补全为「…她们那边。」，
+            并加第 61 条契约：剧本每一行的「」必须成对（负例实测能抓）。剧情判定/节点数不变。
    v3.5.191：抖动模式可只挑关键路径——全路径首请求断连时，每次断连 curl 要等一轮超时，
             离线回归被拖到 78s；改为只断 /VERSION 与 engine 两条，仍能证明 000 被重试吸收，
             整轮降到 56s（响应头段的重试等待也并入 GAYME_HEADERS_SLEEP，默认 4s）。玩法零改动。
@@ -1215,10 +1218,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.191";
+  const GAME_VERSION = "3.5.192";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.192", note: "学姐线 route_senior_1 的 loopText 第二行原为半句「这次，你没有去、引号未闭合，二周目会看到断掉的台词；补全为「…她们那边。」并加契约锁剧本每行「」成对。" },
     { ver: "3.5.191", note: "假站点断连可只挑路径（FAKE_DROP_FIRST_PATHS）：全路径断连每次 curl 等一轮超时把回归拖到 78s，改为只断 /VERSION 与 engine，仍验证 000 被重试吸收，再把第 3 段响应头重试等待并入 GAYME_HEADERS_SLEEP（默认 4s），整轮 56s。仅工具与测试，玩法零改动。" },
     { ver: "3.5.190", note: "假站点加 FAKE_EMPTY_ALWAYS（200 空体永不恢复）与 FAKE_DROP_FIRST（每条路径首次断连），离线回归 12 条断言：空体必判失败、000 必被重试吸收；重试间隔支持 GAYME_RETRY_SLEEP/GAYME_VERIFY_SLEEP 覆盖（默认 3s/5s 不变），回归 181s→78s。仅工具与测试，玩法零改动。" },
     { ver: "3.5.189", note: "假站点补抖动（FAKE_DROP_EVERY，每 N 个请求断连得 000）与离线两模式，离线回归扩到 10 条断言：抖动下仍 0 失败、离线必须退出码 1；负例 attempts=1 时抖出 5 条失败，证明断言有效。仅工具与测试，玩法零改动。" },
