@@ -691,36 +691,15 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .temp-actions button:hover { transform: scale(1.05); }
 
-/* v3.5.194/3.5.195：窄高屏（max-height:600px，如 320x480）下这批玩法浮层内容高 484~1472px
-   且 overflow:visible，底部按钮落到屏外手指点不到；统一改顶对齐 + 可纵向滚动。
-   v3.5.195 补入 scentmem 与后日谈整套 postcard/timeline/triage/wall/proofread（最高 1472px）。 */
+/* v3.5.196：窄高屏（max-height ≤ 600px，竖屏 320×480 与横屏 844×390 都落在里面）
+   浮层内容经常超过一屏且 overflow:visible，底部按钮落在屏外手指点不到。
+   所有玩法浮层都由 gamekit 统一加上 .game-layer（js/gamekit.js:104），所以这里按类名一族统一处理，
+   不再逐个列举——v3.5.194/195 的两批枚举漏掉了横屏才会暴露的 27 个层。 */
 @media (max-height: 600px) {
-  .touch-layer,
-  .astronomy-layer,
-  .wind-layer,
-  .rain-layer,
-  .tealeaf-layer,
-  .shadow-layer,
-  .candle-layer,
-  .foggy-layer,
-  .chime-layer,
-  .hourglass-layer,
-  .compass-layer,
-  .balance-layer,
-  .pendulum-layer,
-  .metronome-layer,
-  .starchart-layer,
-  .lens-layer,
-  .tuning-layer,
-  .astrolabe-layer,
-  .mosaic-layer,
-  .scentmem-layer,
-  .postcard-layer,
-  .timeline-layer,
-  .triage-layer,
-  .wall-layer,
-  .proofread-layer {
+  #game > .game-layer,
+  #game > .mg-overlay {
     justify-content: flex-start;
+    align-items: flex-start;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     padding-top: 14px;
@@ -746,16 +725,19 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 
 /* v3.5.196：窄屏下浮层按钮触控区过小（实测 35~38px 高，锁盘方向键仅 32x24），
-  统一给 40px 最小高度；浮层已可纵向滚动，放大不会造成内容点不到。 */
-@media (max-width: 480px) {
+   统一给 40px 最小触控区；浮层已可纵向滚动，放大不会造成内容点不到。 */
+/* 触控设备优先按 pointer: coarse 判断——横屏手机宽 844px 也不该退回 35px 小按钮 */
+@media (pointer: coarse), (max-width: 480px) {
   #game .game-layer button,
   #game [class$="-layer"] button,
-  #game .mg-overlay button {
+  #game .mg-overlay button,
+  #game .game-help-bar button {
     min-height: 40px;
     min-width: 40px;
   }
-  /* 跳过键是整排里最常用的，给到 44px；宽度已 148px 不受影响 */
   #game .mg-skip { min-height: 44px; }
+  /* 说明栏的折叠键原为 26x16，是整个界面最小的触控目标 */
+  #game .gh-toggle { min-width: 40px; min-height: 40px; }
 }
 
 /* ============ v0.8.0 占卜抽牌 ============ */
