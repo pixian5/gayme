@@ -9,6 +9,8 @@
 #   bash tools/verify_release.sh --with-box         # 额外核盒内 2096 的响应头（需要 INSTABOX_API_KEY）
 #   GAYME_EXPECTED_VERSION=3.4.60 bash ...          # 临时改期望版本（离线测试用）
 #   GAYME_SITE_URL=... bash ...                     # 环境变量指定网址
+# 入口层稳定性：实测丢失约一半连接（连发 /VERSION 得到 200,200,000,000,200），
+#           `get` 默认 4 次尝试（GAYME_FETCH_ATTEMPTS 可调）、单次 12s；不要降到 1–2 次。
 # 第 5 段判读：404 才算通过；000 只在「站点在线（/VERSION 200）」时记 WARN(known)，
 #           站点离线时仍算失败——用来区分「入口层抖动」与「真的目录泄露」。
 # 4b 起逐字节核对线上产物：js/engine.bundle.js、js/post.bundle.js、sw.js 必须与本地一致。
@@ -65,17 +67,20 @@ trap 'rm -rf "$tmp"' EXIT
 
 # 入口层（盒子/隧道）间歇回 000：单次失败不足以下结论，统一重试 3 次、间隔 4s。
 # 起因：v3.5.182 核对轮 /api/health 单次 000 就被判失败，四秒后其实可用。
-get() { # get <路径> <输出文件> → 打印 HTTP 状态码（000/空 会重试 3 次）
+get() { # get <路径> <输出文件> → 打印 HTTP 状态码（000/空 会重试 4 次）
+  # 实测入口层会「丢约一半连接」：连发 5 次 /VERSION 得到 200,200,000,000,200（间隔 3s 也一样）。
+  # 因此小文件按 4 次尝试、单次 12s；50% 掉线率下 4 次全挂只剩 6% 概率，配合 4b 的 3 次够用。
   local code=""
   local attempt=1
-  while [ "$attempt" -le 3 ]; do
-    code=$(curl -sS --max-time 15 -o "$2" -w '%{http_code}' "$SITE$1" 2>"$tmp/curlerr" || true)
+  local tries="${GAYME_FETCH_ATTEMPTS:-4}"
+  while [ "$attempt" -le "$tries" ]; do
+    code=$(curl -sS --max-time 12 -o "$2" -w '%{http_code}' "$SITE$1" 2>"$tmp/curlerr" || true)
     case "$code" in
       000|"") ;;
       *) printf '%s' "$code"; return 0 ;;
     esac
     attempt=$((attempt + 1))
-    if [ "$attempt" -le 3 ]; then sleep 4; fi
+    if [ "$attempt" -le "$tries" ]; then sleep 3; fi
   done
   printf '%s' "$code"
 }

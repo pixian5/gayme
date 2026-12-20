@@ -779,4 +779,9 @@ test("发版自检必须逐字节核对线上产物，并对入口层 000 重试
   assert.ok(section5.includes('"$SITE_ONLINE" = "1"'), "只有站点在线时 000 才记 known");
   assert.ok(section5.includes("404) ok "), "404 要直接判通过");
   assert.ok(section5.includes("预期「404」（该路径能被访问，属于目录泄露）"), "除 404/000 之外的其它状态码必须判失败");
+  // v3.5.186 扩面：入口层实测「丢约一半连接」（连发 /VERSION 得到 200,200,000,000,200），
+  // 3 次尝试约 12.5% 概率全挂、20 条请求下每轮固定留 1–2 条假失败。`get` 必须能调到 ≥4 次。
+  assert.ok(script.includes("GAYME_FETCH_ATTEMPTS"), "get 的尝试次数要能用 GAYME_FETCH_ATTEMPTS 覆盖");
+  assert.ok(/tries="?\$\{GAYME_FETCH_ATTEMPTS:-4\}/.test(script), "get 默认尝试次数应为 4 次");
+  assert.ok(script.includes('--max-time 12'), "get 单次超时应收到 12s（丢连接时等待也计入总时长）");
 });
