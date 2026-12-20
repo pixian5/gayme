@@ -25,6 +25,7 @@
 
    用法：npm run test:play                （chromium，五画像全跑，约 3-6 分钟）
         PERSONA=careful npm run test:play （只跑一个画像，排查用）
+        PLAY_VIEWPORT=320x480 PERSONA=fast npm run test:play（手机窄屏真实点击整局，v3.5.199）
         PLAY_BASE_URL=https://... PERSONA=lazy npm run test:play（对主站跑单画像整局）
         PLAY_BASE_URL=https://... npm run test:play（线上全量 11 画像；入口抖动时逐画像自动重开）
         PLAY_RETRIES=0 npm run test:play  （关掉逐画像自动重开；默认 2 次，只重开「页面没打开」类失败）
@@ -337,6 +338,7 @@ async function pickChoice(page, texts, persona, stats) {
     // 「constellation 浮层截住选项点击」，当时只有一句 locator 超时，查不出是哪一层没关。
     const diag = await dumpChoiceIntercept(page);
     const msg = `选项点击被拦截 text=${texts[idx] || ""} node=${diag.node} top=${diag.topEl} layers=${JSON.stringify(diag.layers)}`;
+    console.log("[diag2] " + JSON.stringify({ btnRect: diag.btnRect, vh: diag.vh, chain: diag.chain, pe: diag.pe, topHtml: diag.topHtml, topRect: diag.topRect }));
     console.log(`[diag] ${msg}`);
     throw new Error(`${msg}｜原始错误：${String(err && err.message || err).split("\n")[0]}`);
   }
@@ -366,9 +368,21 @@ async function dumpChoiceIntercept(page) {
           rect: [Math.round(b.x), Math.round(b.y), Math.round(b.width), Math.round(b.height)],
         };
       });
+      const chain = rect ? document.elementsFromPoint(cx, cy).slice(0, 6).map((el) => `${el.tagName}#${el.id || ""}.${String(el.className || "").replace(/\s+/g, ".").slice(0, 30)}`) : [];
+      const pe = [];
+      for (let el = btn; el && el !== document.body; el = el.parentElement) {
+        const cs2 = getComputedStyle(el);
+        pe.push(`${el.tagName}#${el.id || ""}.${String(el.className || "").replace(/\s+/g, ".").slice(0, 24)}=${cs2.pointerEvents}/${cs2.visibility}/${cs2.opacity}`);
+      }
       return {
         node: (window.__game && window.__game.state && window.__game.state.currentNode) || "",
         topEl: top ? `${top.tagName}#${top.id || ""}.${String(top.className || "").replace(/\s+/g, ".")}` : "",
+        btnRect: rect ? [Math.round(rect.left), Math.round(rect.top), Math.round(rect.width), Math.round(rect.height)] : null,
+        vh: window.innerHeight,
+        chain,
+        topHtml: top ? String(top.outerHTML || "").slice(0, 160) : "",
+        topRect: top ? (() => { const b2 = top.getBoundingClientRect(); const cs3 = getComputedStyle(top); return [Math.round(b2.left), Math.round(b2.top), Math.round(b2.width), Math.round(b2.height), cs3.position, cs3.zIndex, cs3.pointerEvents, cs3.backgroundColor]; })() : null,
+        pe,
         layers,
       };
     });
@@ -640,7 +654,13 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
      默认并行——试玩绝大部分时间在等动画/等打字，并行不会互相污染，
      墙钟时间从「五条相加」降到「最慢的一条」。排查复现时可 SEQ=1 串行。 */
   const runOnce = async (persona) => {
-    const ctx = await browser.newContext();
+    // v3.5.199：支持手机视口真实试玩（PLAY_VIEWPORT=320x480），手机上是另一套布局，
+    // 桌面视口全绿不代表手机点得下去。
+    const VIEWPORT_ENV = process.env.PLAY_VIEWPORT || "";
+    const [pw, ph] = VIEWPORT_ENV.split("x").map(Number);
+    const ctx = await browser.newContext(VIEWPORT_ENV
+      ? { viewport: { width: pw || 320, height: ph || 480 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
+      : {});
     const page = await ctx.newPage();
     try {
       return await playOne(persona, page);

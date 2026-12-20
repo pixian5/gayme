@@ -108,10 +108,30 @@ test(`移动端全部玩法节点：横向溢出 / 纵向可点性 / 触控目�
     }), kinds);
   assert.ok(nodes.length > 50, `玩法节点数量异常：${nodes.length}`);
 
+  // v3.5.199：顶栏 6 个按钮在窄屏把整行推到左侧，曾整块压住「第 N 日 · 上午」
+  // （320px 重叠 44×25，390px 仍重叠 32px，日期读不全）。这里锁住两者不相交。
+  const headerClash = await page.evaluate(() => {
+    const bar = document.getElementById("day-bar");
+    if (!bar) return [];
+    const d = bar.getBoundingClientRect();
+    if (d.width === 0) return [];
+    const out = [];
+    for (const el of document.querySelectorAll("#game button")) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const ox = Math.min(r.right, d.right) - Math.max(r.left, d.left);
+      const oy = Math.min(r.bottom, d.bottom) - Math.max(r.top, d.top);
+      if (ox > 0 && oy > 0) out.push((el.textContent || el.className || "btn").trim().slice(0, 6) + `[${Math.round(ox)}x${Math.round(oy)}]`);
+    }
+    return [...new Set(out)];
+  });
+  assert.deepEqual(headerClash, [], `顶栏按钮压住日期条：${headerClash.join("，")}`);
+
   const overflow = [];
   const unreachable = [];
   const smallTargets = [];
   const clippedText = [];
+  const unclickable = [];
   for (const id of nodes) {
     await page.evaluate((nid) => window.__game.gotoNode(nid), id);
     await page.waitForTimeout(WAIT_MS);
@@ -176,12 +196,24 @@ test(`移动端全部玩法节点：横向溢出 / 纵向可点性 / 触控目�
           clippedText.push((el.className || el.id || "t").toString().slice(0, 24) + "[" + el.scrollWidth + ">" + el.clientWidth + "] " + txt.slice(0, 14));
         }
       }
-      return { docScroll: document.documentElement.scrollWidth, vw, items: out.slice(0, 4), count: out.length, unreachable, smallTargets: [...new Set(smallTargets)].slice(0, 4), clippedText: [...new Set(clippedText)].slice(0, 4) };
+      // v3.5.199：选项提示语原先是绝对定位的浮字，320×480 下正好压住第一个选项，
+      // 点击被它拦下（元素命中 DIV 而不是按钮）。这里按「中心点能不能点到按钮」判定。
+      const choiceUnclickable = [];
+      for (const el of document.querySelectorAll("#choices button")) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 4 || r.height < 4) continue;
+        if (r.top < 0 || r.bottom > window.innerHeight || r.left < 0 || r.right > window.innerWidth) continue;
+        const hit = document.elementFromPoint(Math.round(r.left + r.width / 2), Math.round(r.top + r.height / 2));
+        if (hit && (hit === el || el.contains(hit))) continue;
+        choiceUnclickable.push((el.textContent || "").trim().slice(0, 10) + " ← " + (hit ? String(hit.className || hit.id || hit.tagName).slice(0, 20) : "null"));
+      }
+      return { docScroll: document.documentElement.scrollWidth, vw, items: out.slice(0, 4), count: out.length, unreachable, smallTargets: [...new Set(smallTargets)].slice(0, 4), clippedText: [...new Set(clippedText)].slice(0, 4), choiceUnclickable };
     }, TOLERANCE);
     if (bad.count > 0) overflow.push(`${id}（${bad.count} 处）→ ${bad.items.join("，")}`);
     if (bad.unreachable.length > 0) unreachable.push(`${id} → ${bad.unreachable.join("，")}`);
     if (bad.smallTargets.length > 0) smallTargets.push(id + " → " + bad.smallTargets.join("，"));
     if (bad.clippedText.length > 0) clippedText.push(id + " → " + bad.clippedText.join("，"));
+    if (bad.choiceUnclickable && bad.choiceUnclickable.length > 0) unclickable.push(id + " → " + bad.choiceUnclickable.join("，"));
   }
 
   console.log(`[overflow] 扫描 ${nodes.length} 个玩法节点，横向溢出 ${overflow.length} 个`);
@@ -195,6 +227,9 @@ test(`移动端全部玩法节点：横向溢出 / 纵向可点性 / 触控目�
   clippedText.forEach((x) => console.log("   被裁文本 " + x));
   assert.deepEqual(smallTargets, [], "以下按钮触控区小于 40×40，手机上难点：\n  " + smallTargets.join("\n  "));
   assert.deepEqual(clippedText, [], "以下文本被容器裁掉：\n  " + clippedText.join("\n  "));
+  console.log("[overflow] 选项点不动：" + unclickable.length + " 个");
+  unclickable.forEach((x) => console.log("   点不动 " + x));
+  assert.deepEqual(unclickable, [], "以下选项按钮中心被别的元素拦住，手指点不下去：\n  " + unclickable.join("\n  "));
   assert.deepEqual(errors, [], `控制台错误：${errors.join(" | ")}`);
 });
 

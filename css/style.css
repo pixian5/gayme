@@ -353,8 +353,11 @@ body.title-mode #heart-bar { display: none; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* v3.5.199：选项多（多周目额外选项）时不再把首项顶出屏外；safe center 让溢出时退化成顶对齐 */
+  justify-content: safe center;
   gap: 18px;
+  padding: 16px 0;
+  overflow-y: auto;
   background: rgba(0,0,0,0.4);
   backdrop-filter: blur(4px);
 }
@@ -393,6 +396,11 @@ body.title-mode #heart-bar { display: none; }
   transition: opacity 0.3s ease;
 }
 #top-bar.show { opacity: 1; }
+/* v3.5.199：玩法浮层（.game-layer，z=38）本就盖在顶栏（z=20）之上，顶栏按钮看着还在、
+   实际点不到，窄屏下还会被「怎么玩」说明栏压住一半，像界面坏了。浮层打开期间直接收起顶栏，
+   退出路径是说明栏里的「跳过这个玩法」/ 浮层自己的关闭键。:has 不被支持时退回原行为。 */
+#game:has(> .game-layer) #top-bar { opacity: 0 !important; pointer-events: none; }
+
 #top-bar button {
   width: 40px; height: 40px;
   border-radius: 10px;
@@ -1263,6 +1271,10 @@ body.title-mode #heart-bar { display: none; }
     overflow: visible;
     text-overflow: clip;
   }
+  /* v3.5.199：窄屏顶栏 6 个 44px 按钮把整行撑到左侧，压住左上角的日期条
+     （320px 下 💾 与日期条重叠 44×25，390px 仍重叠 32px，日期文字读不全）。
+     日期条下移到按钮行下方，与右侧心条同高、互不重叠。 */
+  #day-bar { top: calc(62px + env(safe-area-inset-top)); }
   /* 触控目标 ≥44px（v3.0.0）：顶栏按钮从 32px 放大，不易误触；
      v3.1.2：窄屏默认折叠低频按钮（⋯ 展开），不再换行占两行 */
   #top-bar { gap: 4px; flex-wrap: wrap; justify-content: flex-end; max-width: 100%;
