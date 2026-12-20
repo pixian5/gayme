@@ -701,6 +701,22 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   padding: 30px; gap: 22px;
   animation: scentFadeIn 0.6s ease;
 }
+/* v3.5.193：窄高屏（如 320x480）下占卜层内容高约 752px，原先 overflow visible 导致底部按钮落到视口外不可点；小高度时改顶对齐+可纵向滚动并压缩牌位 */
+@media (max-height: 600px) {
+  .tarot-layer {
+    justify-content: flex-start;
+    overflow-y: auto;
+    padding: 16px 12px 20px;
+    gap: 12px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tarot-prompt { font-size: 15px; letter-spacing: 2px; padding: 6px 12px; }
+  .tarot-slots { gap: 10px; }
+  .tarot-slot { gap: 6px; }
+  .tarot-slot-label { font-size: 11px; letter-spacing: 3px; }
+  .tarot-slot-card { width: 92px; height: 138px; }
+}
+
 .tarot-prompt {
   font-size: 20px; letter-spacing: 4px;
   color: #e8d8f0; text-align: center;

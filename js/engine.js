@@ -8,6 +8,7 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.193：修窄高屏（320×480）占卜浮层不可点——内容高 798px 溢出视口且不可滚动，抽牌堆/「解读」按钮在屏外；小高度时顶对齐+overflow-y:auto+压缩牌位（768 长边以下不动作）。
    v3.5.192：修一处真实可见的断句——学姐线 route_senior_1 的 loopText 第二行停在「这次，你没有去，
             半句台词没收尾、引号也不闭合，二周目读者会看到断掉的一句话。补全为「…她们那边。」，
             并加第 61 条契约：剧本每一行的「」必须成对（负例实测能抓）。剧情判定/节点数不变。
@@ -1218,10 +1219,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.192";
+  const GAME_VERSION = "3.5.193";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.193", note: "窄高屏（320×480）下占卜浮层内容高约 798px 且 overflow visible，抽牌堆与「解读」按钮落到视口外手指点不到；max-height:600px 时改为顶对齐+可纵向滚动并压缩牌位，实测可抽三张并解读。" },
     { ver: "3.5.192", note: "学姐线 route_senior_1 的 loopText 第二行原为半句「这次，你没有去、引号未闭合，二周目会看到断掉的台词；补全为「…她们那边。」并加契约锁剧本每行「」成对。" },
     { ver: "3.5.191", note: "假站点断连可只挑路径（FAKE_DROP_FIRST_PATHS）：全路径断连每次 curl 等一轮超时把回归拖到 78s，改为只断 /VERSION 与 engine，仍验证 000 被重试吸收，再把第 3 段响应头重试等待并入 GAYME_HEADERS_SLEEP（默认 4s），整轮 56s。仅工具与测试，玩法零改动。" },
     { ver: "3.5.190", note: "假站点加 FAKE_EMPTY_ALWAYS（200 空体永不恢复）与 FAKE_DROP_FIRST（每条路径首次断连），离线回归 12 条断言：空体必判失败、000 必被重试吸收；重试间隔支持 GAYME_RETRY_SLEEP/GAYME_VERIFY_SLEEP 覆盖（默认 3s/5s 不变），回归 181s→78s。仅工具与测试，玩法零改动。" },
