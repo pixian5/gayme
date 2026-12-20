@@ -49,7 +49,10 @@ known_count=0
 ok()   { pass=$((pass + 1)); echo "  通过: $1"; }
 bad()  { fail=$((fail + 1)); echo "  失败: $1${2:+（$2）}"; }
 # 已知告警：盒子无 node、当前构建的 assetBase 为空，属于环境/构建形态限制，不算发版失败。
-known() { known_count=$((known_count + 1)); echo "  WARN(known): $1"; }
+# 已知告警：同时记住明细，汇总处逐条打印——每轮 known 的落点不同（入口随机丢连接），
+# 只打条数时跨轮比对看不出「哪条在抖」，得把它列出来。
+known_list=""
+known() { known_count=$((known_count + 1)); echo "  WARN(known): $1"; known_list="${known_list}$1"$'\n'; }
 have() { # 名称 实际值 期望值
   if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "得到「$2」，预期「$3」"; fi
 }
@@ -380,6 +383,16 @@ fi
 # ---------- 汇总 ----------
 echo "-----"
 echo "通过 $pass 项，失败 $fail 项（核心 20 项；已知告警 $known_count 项）"
+# known 明细：K1/K2… 逐条列出，跨轮对比「哪一条在抖」
+if [ "$known_count" -gt 0 ]; then
+  echo "已知告警明细（不计失败）："
+  kn=0
+  while IFS= read -r line; do
+    [ -n "$line" ] || continue
+    kn=$((kn + 1))
+    echo "  K${kn}) $line"
+  done <<< "$known_list"
+fi
 if [ "$fail" -ne 0 ] || [ "$cdn_ok" -ne 1 ] || [ "$inp_ok" -ne 1 ] || [ "$first_ok" -ne 1 ]; then
   echo "发版自检未通过：请核对上面的失败项（部署日志见盒内 /var/log/sakura-deploy.log）" >&2
   exit 1

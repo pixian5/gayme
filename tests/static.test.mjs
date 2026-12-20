@@ -784,4 +784,9 @@ test("发版自检必须逐字节核对线上产物，并对入口层 000 重试
   assert.ok(script.includes("GAYME_FETCH_ATTEMPTS"), "get 的尝试次数要能用 GAYME_FETCH_ATTEMPTS 覆盖");
   assert.ok(/tries="?\$\{GAYME_FETCH_ATTEMPTS:-4\}/.test(script), "get 默认尝试次数应为 4 次");
   assert.ok(script.includes('--max-time 12'), "get 单次超时应收到 12s（丢连接时等待也计入总时长）");
+  // v3.5.187 扩面：已知告警的落点每轮都在换（v3.5.185 是 /文档索引.md，v3.5.186 是
+  // /.github/workflows/test.yml），只打条数看不出趋势；汇总处要逐条列出明细。
+  assert.ok(script.includes('known_list="'), "known 要累积明细，供汇总逐条打印");
+  assert.ok(script.includes("已知告警明细（不计失败）"), "汇总处要打印已知告警明细小节");
+  assert.ok(/done <<< "\$known_list"/.test(script), "明细要遍历 known_list 逐条输出");
 });
