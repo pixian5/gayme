@@ -1398,6 +1398,18 @@ button:focus-visible,
              max-width: 54vw; overflow: visible; text-overflow: clip;
              white-space: normal; line-height: 1.35; }
 }
+/* v3.5.198：菜单浮层（存档/设置/图鉴/历史）在手机上触控区偏小——关闭键仅 32×32、
+   存档槽按钮 31px 高、配置滑块只有 16px 高，手指难命中。按输入方式统一放大。 */
+@media (pointer: coarse), (max-width: 480px) {
+  #overlay button,
+  #overlay [role=button],
+  #overlay select { min-height: 40px; min-width: 40px; }
+  .overlay-close { width: 40px; height: 40px; }
+  #overlay input[type=range] { min-height: 40px; }
+  #overlay .config-row { min-height: 48px; }
+  #overlay .save-slot { padding: 12px; }
+}
+
 /* ⋯ 展开抽屉时收起心条（此时按钮多行铺开，必然与心条重叠） */
 #top-bar.expanded ~ #heart-bar { opacity: 0 !important; }
 

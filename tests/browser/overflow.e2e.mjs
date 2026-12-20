@@ -197,3 +197,81 @@ test(`移动端全部玩法节点：横向溢出 / 纵向可点性 / 触控目�
   assert.deepEqual(clippedText, [], "以下文本被容器裁掉：\n  " + clippedText.join("\n  "));
   assert.deepEqual(errors, [], `控制台错误：${errors.join(" | ")}`);
 });
+
+/* v3.5.198：菜单浮层（存档/读档/设置/图鉴/关键词/CG/流程图/统计/历史）不在 #game 内部，
+   上面那条玩法扫描覆盖不到。实测 320×480 下关闭键仅 32×32、存档槽按钮 31px 高、
+   设置里的滑杆只有 16px 高——手机手指按不准。这里按同一判据（≥40×40）锁住，
+   并补一条「内容滚到底后最后一个按钮落在视口内」，防止以后加长面板又把按钮挤出屏外。 */
+test(`菜单浮层：触控目标 ≥40×40 且滚到底可点（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
+  browser = await chromium.launch(chromiumLaunchOptions());
+  const context = await browser.newContext({
+    viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  await page.goto(`http://localhost:${PORT}/`);
+  await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 15000 });
+  await page.evaluate(() => {
+    Saves.updateSetting("bgm", false);
+    Saves.updateSetting("sfxVolume", 0);
+    window.__game.newGame();
+  });
+  await page.waitForTimeout(300);
+  await page.locator("#tutorial-layer .tutorial-ok").click({ timeout: 2000 }).catch(() => {});
+
+  const menus = ["save", "load", "config", "gallery", "keywords", "cg", "flowchart", "stats", "history"];
+  const small = [];
+  const unreachable = [];
+  for (const menu of menus) {
+    const opened = await page.evaluate((m) => {
+      try { window.__game.openOverlay(m); return true; } catch { return false; }
+    }, menu);
+    await page.waitForTimeout(700);
+    if (!opened) continue;
+    const bad = await page.evaluate(() => {
+      const ov = document.getElementById("overlay");
+      if (!ov || ov.classList.contains("hidden")) return { missing: true };
+      const tiny = [];
+      const sel = "button, [role=button], [tabindex='0'], select, input[type=range]";
+      const measure = () => {
+        for (const el of ov.querySelectorAll(sel)) {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          if (r.bottom < 0 || r.top > window.innerHeight) continue;
+          if (r.width < 40 || r.height < 40) {
+            tiny.push((el.className || el.id || el.tagName).toString().slice(0, 24) + "[" + Math.round(r.width) + "x" + Math.round(r.height) + "]");
+          }
+        }
+      };
+      measure();
+      const panel = ov.querySelector(".overlay-panel");
+      let scroller = null;
+      for (const el of [panel, ...panel.querySelectorAll("*")]) {
+        const cs = getComputedStyle(el);
+        if (/(auto|scroll)/.test(cs.overflowY) && el.scrollHeight > el.clientHeight + 2) { scroller = el; break; }
+      }
+      const btns = [...panel.querySelectorAll("button")].filter((e) => e.getBoundingClientRect().height > 0);
+      const last = btns[btns.length - 1];
+      let lastBottom = last ? Math.round(last.getBoundingClientRect().bottom) : 0;
+      if (scroller) { scroller.scrollTop = scroller.scrollHeight; }
+      void document.body.offsetHeight;   // 强制 reflow 后再量
+      if (last) lastBottom = Math.round(last.getBoundingClientRect().bottom);
+      return { tiny: [...new Set(tiny)].slice(0, 4), lastBottom, vh: window.innerHeight };
+    });
+    if (bad.missing) { small.push(menu + " → 浮层未打开"); }
+    else {
+      if (bad.tiny && bad.tiny.length) small.push(menu + " → " + bad.tiny.join("，"));
+      if (bad.lastBottom > bad.vh + 1) unreachable.push(`${menu} → 滚到底后最后按钮 bottom=${bad.lastBottom} > ${bad.vh}`);
+    }
+    await page.evaluate(() => window.__game.closeOverlay && window.__game.closeOverlay());
+    await page.waitForTimeout(250);
+  }
+
+  console.log(`[menus] 触控目标过小：${small.length} 处；滚到底仍不可点：${unreachable.length} 处`);
+  small.forEach((x) => console.log("   小触点 " + x));
+  unreachable.forEach((x) => console.log("   不可点 " + x));
+  assert.deepEqual(small, [], "以下菜单浮层控件小于 40×40，手机上难点：\n  " + small.join("\n  "));
+  assert.deepEqual(unreachable, [], "以下菜单浮层滚到底仍有按钮在屏外：\n  " + unreachable.join("\n  "));
+  assert.deepEqual(errors, [], "控制台错误：" + errors.join(" | "));
+});
