@@ -1,3 +1,6 @@
+/* v3.5.233：全局必读界面跟随「界面字号」——结局屏（正文/标题/按钮/类型）、首次教程层、存档槽文本。
+   此前这三块写死 12~42px：130% 下对白 22px，而结局正文仍 17px、教程 15px、存档槽标题 16px——
+   结局屏是通关必读的长文，教程是新玩家第一屏，都是「读不清就等于没有」。窄屏放大后靠各自容器的滚动兜底。 */
 
 
 
@@ -523,8 +526,8 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   text-align: center;
 }
 .save-slot .slot-info { flex: 1; }
-.save-slot .slot-info .slot-title { font-size: 16px; color: #fff; margin-bottom: 4px; }
-.save-slot .slot-info .slot-meta { font-size: 12px; color: rgba(255,255,255,0.5); }
+.save-slot .slot-info .slot-title { font-size: calc(16px * var(--ui-scale, 1)); color: #fff; margin-bottom: 4px; }
+.save-slot .slot-info .slot-meta { font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.5); }
 .save-slot .slot-empty { color: rgba(255,255,255,0.62); font-style: italic; }
 .save-slot .slot-actions { display: flex; gap: 6px; }
 .save-slot .slot-actions button {
@@ -533,7 +536,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   border: 1px solid rgba(255,200,220,0.2);
   border-radius: 8px;
   color: #fff;
-  font-size: 12px;
+  font-size: calc(12px * var(--ui-scale, 1));
   cursor: pointer;
   font-family: inherit;
 }
@@ -711,13 +714,13 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   padding: 40px;
 }
 #ending-type {
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 8px;
   color: #ffb8c8;
   margin-bottom: 12px;
 }
 #ending-title {
-  font-size: 42px;
+  font-size: calc(42px * var(--ui-scale, 1));
   letter-spacing: 8px;
   font-weight: 300;
   margin-bottom: 24px;
@@ -727,7 +730,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   -webkit-text-fill-color: transparent;
 }
 #ending-text {
-  font-size: 17px;
+  font-size: calc(17px * var(--ui-scale, 1));
   line-height: 2;
   color: rgba(255,235,245,0.85);
   margin-bottom: 40px;
@@ -744,7 +747,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   border-radius: 24px;
   color: #fff;
   font-family: inherit;
-  font-size: 15px;
+  font-size: calc(15px * var(--ui-scale, 1));
   letter-spacing: 3px;
   cursor: pointer;
   transition: all 0.25s ease;
@@ -1448,16 +1451,16 @@ button:focus-visible,
   border: 1px solid rgba(255,200,220,0.35); box-shadow: 0 16px 48px rgba(0,0,0,0.6);
   color: #f5f0e8;
 }
-.tutorial-title { font-size: 22px; letter-spacing: 4px; color: #ffd8e4; margin-bottom: 16px; text-align: center; }
-.tutorial-list { list-style: none; padding: 0; margin: 0 0 20px; line-height: 2; font-size: 15px; }
+.tutorial-title { font-size: calc(22px * var(--ui-scale, 1)); letter-spacing: 4px; color: #ffd8e4; margin-bottom: 16px; text-align: center; }
+.tutorial-list { list-style: none; padding: 0; margin: 0 0 20px; line-height: 2; font-size: calc(15px * var(--ui-scale, 1)); }
 .tutorial-list li::before { content: "✦ "; color: #ffb8c8; }
 .tutorial-list kbd {
   background: rgba(255,255,255,0.12); border: 1px solid rgba(255,200,220,0.35);
-  border-radius: 5px; padding: 1px 7px; font-family: inherit; font-size: 13px; color: #ffd8e4;
+  border-radius: 5px; padding: 1px 7px; font-family: inherit; font-size: calc(13px * var(--ui-scale, 1)); color: #ffd8e4;
 }
 .tutorial-ok {
   display: block; margin: 0 auto; padding: 10px 32px; cursor: pointer; font-family: inherit;
-  font-size: 16px; letter-spacing: 3px; color: #2a1830; border: none; border-radius: 10px;
+  font-size: calc(16px * var(--ui-scale, 1)); letter-spacing: 3px; color: #2a1830; border: none; border-radius: 10px;
   background: linear-gradient(90deg,#ffd8e4,#ffb8c8);
 }
 

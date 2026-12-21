@@ -1323,6 +1323,49 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1ab 结局屏 / 教程层 / 存档槽跟随「界面字号」（v3.5.233）
+  // 背景：--ui-scale 此前只到对白/选项/名牌/说明栏/玩法卡面。结局屏（#ending-type 14 / #ending-title 42 / #ending-text 17）、
+  // 首次教程层（22 / 15 / kbd 13 / 确定 16）、存档槽（标题 16 / 副信息 12 / 槽内按钮 12）全部写死——
+  // 130% 下对白 22.1px 而结局正文仍 17px。结局屏是每次通关都要读的长文，教程是新玩家第一屏。
+  // 注意：带 transition:all 的按钮要等过渡走完再读（否则读到起始值，会误判为没跟随）。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const rows = await page.evaluate(`(async () => {
+      const w = (ms) => new Promise((res) => setTimeout(res, ms));
+      const out = [];
+      const m = async (sel, label) => {
+        const el = document.querySelector(sel);
+        if (!el) return out.push({ label, missing: true });
+        const at = async (sc) => {
+          document.documentElement.style.setProperty("--ui-scale", String(sc));
+          await w(360);
+          const r = el.getBoundingClientRect();
+          return { fs: Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10,
+                   outX: Math.max(0, Math.round(-r.left), Math.round(r.right - innerWidth)) };
+        };
+        const a = await at(1), b = await at(1.3);
+        document.documentElement.style.setProperty("--ui-scale", "1");
+        out.push({ label, s100: a.fs, s130: b.fs, follows: Math.abs(b.fs - a.fs * 1.3) < 1.2, outX: b.outX });
+      };
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      document.documentElement.style.setProperty("--ui-scale", "1");
+      window.__game.newGame(); await w(700);
+      await m(".tutorial-title", "教程标题"); await m(".tutorial-list", "教程列表");
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(300);
+      window.__game.gotoNode("letter_1"); await w(500);
+      document.querySelector('#top-bar button[data-menu="save"]')?.click(); await w(800);
+      await m(".save-slot .slot-info .slot-title", "存档槽标题"); await m(".save-slot .slot-info .slot-meta", "存档槽副信息");
+      document.querySelector(".overlay-close")?.click(); await w(300);
+      window.__game.gotoNode("sn_ending_good"); await w(2600);
+      await m("#ending-type", "结局类型"); await m("#ending-title", "结局标题");
+      await m("#ending-text", "结局正文"); await m(".ending-actions button", "结局按钮");
+      return out;
+    })()`);
+    const bads = rows.filter((r) => r.missing || !r.follows || r.outX !== 0);
+    record("结局屏/教程层/存档槽跟随界面字号（320×480，9 处）", bads.length === 0, { rows, bads });
+    await ctx.close();
+  }
+
   // 1aa 玩法内「玩家必读」小字跟随「界面字号」（v3.5.232）
   // 背景：--ui-scale（设置里的界面字号）此前只作用到对白/选项/名牌/说明栏。玩法卡面上的判断依据仍写死 11~12px——
   // 气味记忆卡描述（「焦糖似的，发苦」）、灯笼「目标顺序」、折纸/香水/拼图动作说明、时光胶囊计数、
