@@ -391,6 +391,50 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1k 写作玩法打错要有反馈（v3.5.215：.mg-poem .err 样式写了从未使用，打错一个字界面毫无变化）
+  for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      const type = (input, v) => {
+        // 走 IME 组合路径（手机中文输入就是这样进来的）
+        input.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+        input.value = v;
+        input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: v }));
+      };
+      window.__game.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 600);
+      setTimeout(() => {
+        window.__game.gotoNode('d4_shiyu_minigame');
+        setTimeout(() => {
+          const poem = [...document.querySelectorAll('.mg-poem span')].map((s) => s.textContent).join('');
+          const input = document.querySelector('.mg-input');
+          if (!input) return resolve({ ok: false, why: 'no input' });
+          const score = () => document.querySelector('.mg-score')?.textContent || '';
+          type(input, poem.slice(0, 3));
+          setTimeout(() => {
+            const s3 = score();
+            type(input, poem.slice(0, 3) + '错');
+            setTimeout(() => {
+              const sBad = score();
+              const errSpans = [...document.querySelectorAll('.mg-poem .err')];
+              const errText = errSpans.map((e) => e.textContent).join('');
+              type(input, poem);
+              setTimeout(() => resolve({
+                ok: s3.includes('已正确 3') && sBad.includes('第 4 字打错了')
+                  && errSpans.length === 1 && errText === poem[3]
+                  && !document.querySelector('.mg-stage')
+                  && window.__game.state.currentNode === 'd4_shiyu_collage',
+                poet: poem, s3, sBad, errText, cur: window.__game.state.currentNode,
+              }), 500);
+            }, 180);
+          }, 180);
+        }, 900);
+      }, 900);
+    })`);
+    record(`写作玩法打错有反馈 ${vp.width}x${vp.height}`, r.ok === true, r);
+    await ctx.close();
+  }
+
   // 1g 手动滚动正文时「▼ 下翻」提示要跟着变，PageDown/↑ 可翻页（v3.5.211）
   {
     const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });

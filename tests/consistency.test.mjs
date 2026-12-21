@@ -1278,6 +1278,16 @@ test("迷你玩法手机可操作（v3.5.214 契约）", () => {
   assert.match(src, /min-height: 40px; margin: 0 0 10px auto;/, "跳过键必须流式在顶部并满足 40px 触摸目标");
 });
 
+test("写作玩法错字反馈（v3.5.215 契约）", () => {
+  // 起因：.mg-poem .err 样式存在但 render() 从不产出 err span，打错字界面毫无反应。
+  const src = fs.readFileSync(new URL("../js/minigames.js", import.meta.url), "utf8");
+  assert.match(src, /class="err"/, "render 必须能产出错字 span");
+  assert.match(src, /let errAt = -1;/, "必须有错字位置状态");
+  assert.match(src, /typed\.length > n && n < target\.length/, "错字判定必须看 typed 是否超出正确前缀");
+  assert.match(src, /字打错了/, "分数行必须提示哪里错了");
+  assert.match(src, /scrollIntoView\(\{ block: "center"/, "聚焦后必须把输入框滚进可视区（软键盘遮挡）");
+});
+
 test("三人同框窄屏站位（v3.5.212 契约）", () => {
   // 起因：320×480 三人同框（d4_noon_2 等 4 个节点）各 60% 宽，右角色把中间角色整张脸盖住。
   // 这里锁住「引擎写人数 + 窄屏三人一套更窄的站位」，防止退回 60%。

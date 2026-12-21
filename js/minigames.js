@@ -82,7 +82,7 @@
 }
 .mg-poem .done { color: ${THEME.primary}; text-shadow: 0 0 10px rgba(255,184,200,0.5); }
 .mg-poem .todo { color: rgba(255,216,228,0.35); }
-.mg-poem .err { color: #ff8aa0; animation: mg-shake .3s; }
+.mg-poem .err { color: #ff5c73; font-weight: 700; animation: mg-shake .3s; }
 @keyframes mg-shake {
   0%,100% { transform: translateX(0); }
   25% { transform: translateX(-3px); }
@@ -353,15 +353,20 @@
 
       let correct = 0;
       let composing = false;
+      let errAt = -1;   // v3.5.215：打错的那个字下标（-1 表示没有错字）
 
       function render() {
         let html = "";
         for (let i = 0; i < target.length; i++) {
           if (i < correct) html += `<span class="done">${target[i]}</span>`;
+          else if (i === errAt) html += `<span class="err">${target[i]}</span>`;
           else html += `<span class="todo">${target[i]}</span>`;
         }
         poem.innerHTML = html;
-        scoreLine.textContent = `已正确 ${correct} / ${target.length} 字`;
+        // 打错时分数行也要说清楚，否则玩家以为输入没生效
+        scoreLine.textContent = errAt >= 0
+          ? `已正确 ${correct} / ${target.length} 字 · 第 ${errAt + 1} 字打错了`
+          : `已正确 ${correct} / ${target.length} 字`;
       }
       render();
 
@@ -372,13 +377,14 @@
           if (typed[i] === target[i]) n++;
           else break;
         }
-        if (n > correct) {
-          correct = n;
+        // v3.5.215：typed 比正确前缀更长 => 那个位置打错了（原来这里什么都不显示）
+        const nextErr = (typed.length > n && n < target.length) ? n : -1;
+        const changed = n !== correct || nextErr !== errAt;
+        correct = n;
+        errAt = nextErr;
+        if (changed) {
           render();
           if (correct >= target.length) finish(100);
-        } else if (n < correct) {
-          correct = n;
-          render();
         }
       }
 
@@ -391,7 +397,11 @@
         if (!composing) handleInput();
       });
 
-      setTimeout(() => input.focus(), 50);
+      // v3.5.215：手机软键盘弹出会压缩可视区，输入框可能被顶出屏幕——聚焦后滚到中间
+      setTimeout(() => {
+        input.focus();
+        input.scrollIntoView({ block: "center", behavior: "smooth" });
+      }, 50);
 
       function finish(score) {
         if (resolved) return;
