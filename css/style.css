@@ -351,6 +351,12 @@ body.title-mode #heart-bar { display: none; }
 }
 
 /* ============ 选项 ============ */
+/* v3.5.218：软键盘弹出时（js 给 #choices 挂 .kb-open）压缩信件界面，
+   否则 320×480 与 844×390 上输入框和「✉ 寄出」会被键盘盖住 */
+#choices.kb-open { gap: 8px; padding-top: 8px; }
+#choices.kb-open .letter-sub { display: none; }
+#choices.kb-open .letter-prompt { font-size: 17px; letter-spacing: 2px; }
+
 #choices {
   position: absolute;
   inset: 0;

@@ -435,6 +435,59 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1l 自由写信时软键盘不能盖住输入框与「✉ 寄出」（v3.5.218）
+  // 手机键盘弹出后 #choices 必须按键盘高度留出底部空间，寄出键要留在可见区，离场必须清掉避让。
+  for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      window.__game.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 600);
+      setTimeout(() => {
+        // 可控假 visualViewport：模拟键盘吃掉 40% 屏高（真实键盘弹出时 iOS 不缩 layout viewport）
+        const kb = Math.round(innerHeight * 0.4);
+        const handlers = { resize: [], scroll: [] };
+        Object.defineProperty(window, 'visualViewport', { configurable: true, value: {
+          height: innerHeight - kb, offsetTop: 0,
+          addEventListener: (t, f) => { (handlers[t] = handlers[t] || []).push(f); },
+          removeEventListener: (t, f) => { handlers[t] = (handlers[t] || []).filter((x) => x !== f); },
+        }});
+        window.__game.gotoNode('senior_12');
+        // 信件浮层要等打字机结束才弹：轮询等 textarea，等到之前先点正文补全打字（点多了会推进节点）
+        const waitLetter = (tries) => {
+          if (document.querySelector('#choices textarea')) return check();
+          if (tries <= 0) return resolve({ ok: false, why: 'no free letter UI' });
+          document.querySelector('#dialog-box')?.click();
+          setTimeout(() => waitLetter(tries - 1), 180);
+        };
+        const check = () => {
+          setTimeout(() => {
+            const ta = document.querySelector('#choices textarea');
+            const btn = [...document.querySelectorAll('#choices button')].find((b) => b.textContent.includes('寄出'));
+            if (!ta || !btn) return resolve({ ok: false, why: 'no free letter UI' });
+            (handlers.resize || []).forEach((f) => f());      // 键盘弹出
+            setTimeout(() => {
+              const pad = parseInt(getComputedStyle(document.querySelector('#choices')).paddingBottom, 10) || 0;
+              const rb = btn.getBoundingClientRect();
+              const inView = rb.top >= 0 && rb.bottom <= innerHeight - kb + 1;   // 必须落在键盘上方的可见区
+              ta.value = '我会留下来，陪你一起走完这一段路。';
+              ta.dispatchEvent(new Event('input'));
+              btn.click();
+              setTimeout(() => resolve({
+                ok: pad >= kb - 4 && inView && document.querySelector('#choices').style.paddingBottom === ''
+                  && (handlers.resize || []).length === 0,
+                kb, pad, btnTop: Math.round(rb.top), btnBottom: Math.round(rb.bottom), inView,
+                left: (handlers.resize || []).length, next: window.__game.state.currentNode,
+              }), 500);
+            }, 260);
+          }, 200);
+        };
+        setTimeout(() => waitLetter(10), 500);
+      }, 300);
+    })`);
+    record(`自由写信键盘不挡寄出 ${vp.width}x${vp.height}`, r.ok === true, r);
+    await ctx.close();
+  }
+
   // 1g 手动滚动正文时「▼ 下翻」提示要跟着变，PageDown/↑ 可翻页（v3.5.211）
   {
     const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });

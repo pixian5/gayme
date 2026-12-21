@@ -3,6 +3,9 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.218：自由回信的手机键盘避让——四个 free 信件节点（senior_12 / true_break_4 / afterword_reply /
+             afterword_mailbox_reply）键盘弹起会盖住输入框与「✉ 寄出」；按 visualViewport 算键盘高，
+             给 #choices 留底部空间并压缩副标题与输入框高度，寄出/关闭浮层即清理。
    v3.5.217：班主任立绘补齐——prologue_10 / common_day3_morning / common_day4_morning 三处她开口说话，
              但 PORTRAITS 与 PORTRAIT_BITMAPS 都没有她，立绘位是空的。补 cogview 生成 + rembg 抠图 +
              膝上重构图（原始远景全身的头只占 9%，其余五张约 14.5%，同框会小一圈），并加内联 SVG 回退。
@@ -1272,10 +1275,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.217";
+  const GAME_VERSION = "3.5.218";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.218", note: "手机写信不再被键盘盖住：四个自由回信节点（给学姐的信、真结局那封、两封尾声回信）的手机键盘一弹出，就会盖住输入框和「✉ 寄出」，320×480 与 844×390 上尤其明显——玩家得先手动收起键盘才能寄出。现在按可视视口算出键盘占高，弹起时把信件界面整体上移并同步压缩（收起「—— 回信 ——」小标题、输入框收到 56px），保证输入框与寄出键都留在键盘上方；寄出或离开信件时立即恢复原样，不会在后续页面底部留一块空白。" },
   { ver: "3.5.217", note: "班主任有立绘了：序章转学生介绍（prologue_10）与运动会、学园祭两次班级公告（common_day3_morning、common_day4_morning）里她开口说话，但此前一直没有立绘素材，玩家看到「班主任：……」却是一片空的立绘位。现在补上全身立绘（深橄榄西装外套、盘发、细金属框眼镜），并按其余五张的头身比裁到膝上，同框时不会再明显「小一圈」；位图加载失败时回退内联 SVG，离线也不会空。" },
   { ver: "3.5.216", note: "全量白屏巡逻：把全部 637 个节点逐个渲染一遍（320×480 与 844×390 两档），检查正文空白、立绘缺失、对话框越界、脚本报错与资源 404，本版起纳入日常测试入口，改动剧情或样式后能第一时间发现「某条线进去是空白页」。配负向自检防止断言空转——隐藏立绘图层、撑爆对话框、注入报错三类故障必须都被抓出来。过程中自检抓出一条假通过：原先只检查页面里有没有立绘元素，立绘被样式隐藏也算通过，现已改为按实际占位判定，并额外确认淡入动画结束后立绘真的显出来。" },
   { ver: "3.5.215", note: "写作·诗意玩法打错字没有任何反馈：CSS 里 .mg-poem .err（#ff8aa0 + mg-shake 抖动）早就定义，但 render() 只产出 done / todo 两种 span，err 永远不出现——玩家把第 4 个字打错，界面上正确前缀停在 3、屏幕毫无变化，看起来像输入框失灵。现在按「typed 比正确前缀更长」判定错字位置，把那一个字标红加粗并抖动，分数行同步写「已正确 3 / 7 字 · 第 4 字打错了」（320 下不折行）；输入框聚焦后 scrollIntoView 到可视区中间，避免手机软键盘弹出把输入框顶出屏幕。defects e2e 增 1k 三档（部分输入计分 / 错字标红在正确位置 / 打全自动进 d4_shiyu_collage）。" },
@@ -2668,6 +2672,58 @@
   }
 
   /* ============ 信件系统 ============ */
+  // v3.5.218：手机软键盘会盖住自由写信的输入框和「✉ 寄出」。
+  // iOS 不缩 layout viewport，键盘直接盖住下半屏；Android 缩 visualViewport，内容被挤压重叠。
+  // 统一按 visualViewport 算键盘占高，把 #choices 的底部留出同样的高度，内容自然上移到可见区。
+  let letterKbTimer = null;
+  function clearLetterKeyboardPad() {
+    clearTimeout(letterKbTimer);
+    letterKbTimer = null;
+    if (window.__letterKbHandler && window.visualViewport) {
+      window.visualViewport.removeEventListener("resize", window.__letterKbHandler);
+      window.visualViewport.removeEventListener("scroll", window.__letterKbHandler);
+    }
+    window.__letterKbHandler = null;
+    if (el.choices) {
+      el.choices.style.paddingBottom = "";
+      el.choices.classList.remove("kb-open");
+      const ta = el.choices.querySelector("textarea");
+      if (ta) ta.style.height = "";
+    }
+  }
+  function bindLetterKeyboardPad(wrap, ta, btn) {
+    clearLetterKeyboardPad();
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const apply = () => {
+      // 键盘高度 = 布局视口高 - 可视视口底边（含 offsetTop，兼容 iOS 整体上移）
+      const kb = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+      el.choices.style.paddingBottom = kb > 60 ? `${Math.round(kb)}px` : "";
+      // v3.5.218：320×480 / 844×390 这两档，只留底部空间也放不下（内容约 280px，可用只剩 170–220px），
+      // 所以键盘弹出时同步压缩：收起副标题、字号降一档、输入框收到 56px，保证输入框和寄出键都在键盘上方。
+      if (kb > 60) {
+        el.choices.classList.add("kb-open");
+        ta.style.height = "clamp(56px, 16vh, 96px)";
+      } else {
+        el.choices.classList.remove("kb-open");
+        ta.style.height = "";
+      }
+      // 键盘弹出后把输入块滚到可视区中间，避免只剩半截
+      if (kb > 60) {
+        if (letterKbTimer) clearTimeout(letterKbTimer);
+        letterKbTimer = setTimeout(() => {
+          try { wrap.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (_) { wrap.scrollIntoView(false); }
+        }, 80);
+      }
+    };
+    window.__letterKbHandler = apply;
+    vv.addEventListener("resize", apply);
+    vv.addEventListener("scroll", apply);
+    // 聚焦/输入时主动滚一次：部分浏览器键盘弹出不触发 resize
+    ta.addEventListener("focus", () => setTimeout(apply, 260));
+    ta.addEventListener("input", () => btn.scrollIntoView({ block: "nearest" }));
+  }
+
   function showLetter(letter, currentNodeId) {
     el.choices.innerHTML = "";
     el.choices.classList.remove("hidden");
@@ -2676,11 +2732,13 @@
     // 改成正常流：标题、副标题、输入块/选项依次排，由 #choices 的 safe center + overflow-y 兜住。
     const prompt = document.createElement("div");
     prompt.style.cssText = "pointer-events:none;flex:0 0 auto;max-width:90vw;text-align:center;font-size:22px;letter-spacing:4px;color:#ffd8e4;text-shadow:0 2px 8px rgba(0,0,0,0.8);";
+    prompt.className = "letter-prompt";   // v3.5.218：键盘弹出时要能压字号
     prompt.textContent = letter.prompt || "请选择";
     el.choices.appendChild(prompt);
 
     const subPrompt = document.createElement("div");
     subPrompt.style.cssText = "pointer-events:none;flex:0 0 auto;font-size:14px;color:rgba(255,200,220,0.6);letter-spacing:2px;";
+    subPrompt.className = "letter-sub";   // v3.5.218：键盘弹出时直接收起
     subPrompt.textContent = "—— 回信 ——";
     el.choices.appendChild(subPrompt);
 
@@ -2692,6 +2750,8 @@
       ta.placeholder = letter.hint || "在此写下你想说的话…";
       ta.style.cssText = "width:100%;height:clamp(96px,26vh,140px);padding:16px;background:rgba(20,15,30,0.85);border:1px solid rgba(255,200,220,0.3);border-radius:10px;color:#ffe8f0;font-family:inherit;font-size:15px;line-height:1.8;letter-spacing:1px;resize:none;";
       ta.maxLength = 200;
+      ta.setAttribute("enterkeyhint", "send");
+      ta.setAttribute("autocapitalize", "off");
       wrap.appendChild(ta);
 
       const hint = document.createElement("div");
@@ -2711,6 +2771,7 @@
         // 旧写法取「第一个命中的分支」，玩家写「我想写下那年春天」会先撞上「写下」被判成勇敢；
         // 改成命中数多的分支优先，同分才按配置顺序，判断依据更接近信里真正写了什么。
         // 收件箱自由回复（ui/panels.js）共用同一函数，避免两套判定慢慢走偏。
+        clearLetterKeyboardPad();   // v3.5.218：离开信件必须清掉键盘避让，否则下一页底部空一块
         const matched = Saves.rankReplies(letter.matchings, content);
         // 保存信件内容
         Saves.saveLetter(letter.id, { content, matched: matched.map(m => m.id) });
@@ -2727,10 +2788,12 @@
       };
       wrap.appendChild(sendBtn);
       el.choices.appendChild(wrap);
+      bindLetterKeyboardPad(wrap, ta, sendBtn);   // v3.5.218 软键盘遮挡
       return;
     }
 
     // 经典选项模式
+    clearLetterKeyboardPad();   // v3.5.218：切到选项式信件时收掉可能残留的键盘避让
     let options = letter.options.slice();
     if (letter.loopChoice && Array.isArray(letter.loopChoice)) {
       letter.loopChoice.forEach((extra) => {
@@ -3298,6 +3361,7 @@
   }
   function closeOverlay() {
     if (!el.overlay) return;
+    clearLetterKeyboardPad();   // v3.5.218：开着浮层写信时键盘避让要收掉
     // v3.5.7：CG 图鉴的 IntersectionObserver 持有旧 grid/sentinel 闭包；关闭时主动断开。
     if (overlayMode === "cg" && panels) panels.disposeCgGallery?.();
     // v3.5.9：关于页的 toggle 委托挂在 #overlay-body 上，关闭时显式 removeEventListener。
