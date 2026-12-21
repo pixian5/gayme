@@ -15,6 +15,12 @@ window.SakuraPanels = function (C) {
     applyAdd, applySet, updateHeartBar, cgArt, openCgViewer, showChoices, showLetter,
     triggerEcho, importSlotFromFile, fadeBgm, createDefaultVariables, COMPOSE_RECIPES, MOMENTS, escapeHtml, flashHint, playSfx, gotoNode, backToTitle, newGame, closeOverlay, openOverlay, snapshot, quickSave, saveToSlot, loadFromSlot, removeActiveInteractionLayers, startAfterword, hasAllGoodEndings, isTrueEndUnlocked, GAME_VERSION, updateInboxBadge, playBgmForScene, stopBgm, setSfxVolume, setBgmVolume, sfxGain, stopParticles, bgmAudioEl, bgmGain, bgmVolume, particles, playTickAt, updateParticles } = C;
   const get = (k) => C[k];
+  /* v3.5.237：剧本 SCRIPT 是懒加载注入的——engine 建依赖对象 C 时用的是 main bundle 里的
+     空占位 `Object.create(null)`，story.bundle.js 载入后 window.__setSakuraScript() 会把它
+     换成 637 个节点的真对象，但本模块闭包里的 C.SCRIPT 一直指向那个空壳。
+     症状：统计面板「剧情进度 2 / 0」（分母恒 0）、流程图 8 个分组全空（节点列表渲染成 ""）。
+     这里每次渲染都重新取，优先 window.SCRIPT（注入后最新），再退回 C.SCRIPT。 */
+  const getScript = () => (typeof window !== "undefined" && window.SCRIPT) || C.SCRIPT || {};
 
   function renderSaveSlots(mode) {
     let html = "";
@@ -315,7 +321,7 @@ window.SakuraPanels = function (C) {
       } else {
         el.overlayBody.innerHTML = tabs + echoes.slice().sort((a, b) => b.ts - a.ts).map((l) => {
           const nodeId = String(l.id).slice(5);
-          const node = SCRIPT[nodeId];
+          const node = getScript()[nodeId];
           const where = node ? (node.text || "").slice(0, 24) + "…" : nodeId;
           // v3.4.4：自由回信（answers.content）与选择回响（answers.text）都入列
           const what = (l.answers && (l.answers.text || l.answers.content)) || JSON.stringify(l.answers || "");
@@ -347,7 +353,7 @@ window.SakuraPanels = function (C) {
   }
 
   function renderStats() {
-    const totalNodes = Object.keys(SCRIPT).length;
+    const totalNodes = Object.keys(getScript()).length;
     const visited = Object.keys(state.visitedNodes).length;
     const endingsGot = ENDINGS.filter((e) => Saves.isEndingUnlocked(e.id)).length;
     const cgGot = Saves.getCGs().length;
@@ -375,8 +381,8 @@ window.SakuraPanels = function (C) {
     el.overlayBody.innerHTML = rows.map(([label, val, pct]) => `
       <div style="margin-bottom:12px;padding:14px 18px;background:linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));border:1px solid rgba(255,200,220,0.25);border-radius:12px;">
         <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <span style="font-size:14px;color:#ffd8e4;letter-spacing:3px;">${label}</span>
-          <span style="font-size:14px;color:#ffb8c8;">${val}</span>
+          <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">${label}</span>
+          <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffb8c8;">${val}</span>
         </div>
         ${pct === null ? "" : `<div style="height:8px;margin-top:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
           <div style="height:100%;width:${Math.round(pct * 100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>
@@ -389,8 +395,8 @@ window.SakuraPanels = function (C) {
     const unlockedCount = ENDINGS.filter((e) => Saves.isEndingUnlocked(e.id)).length;
     const progressBar = `<div style="margin-bottom:16px;padding:14px 18px;background:linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));border:1px solid rgba(255,200,220,0.25);border-radius:12px;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
-        <span style="font-size:14px;color:#ffd8e4;letter-spacing:3px;">✦ 结局收集</span>
-        <span style="font-size:13px;color:#ffb8c8;">${unlockedCount} / ${ENDINGS.length}</span>
+        <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">✦ 结局收集</span>
+        <span style="font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;">${unlockedCount} / ${ENDINGS.length}</span>
       </div>
       <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
         <div style="height:100%;width:${Math.round((unlockedCount / ENDINGS.length) * 100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>
@@ -402,7 +408,7 @@ window.SakuraPanels = function (C) {
         <div class="g-type">${e.type} · ${e.heroine}</div>
         <div class="g-title">${unlocked ? e.title : "？？？？"}</div>
         <div class="g-desc">${unlocked ? e.desc : "尚未解锁"}</div>
-        ${unlocked && e.note ? `<div style="margin-top:6px;font-size:11px;line-height:1.6;color:rgba(255,216,228,0.55);">${escapeHtml(e.note)}</div>` : ""}
+        ${unlocked && e.note ? `<div style="margin-top:6px;font-size:calc(11px * var(--ui-scale, 1));line-height:1.6;color:rgba(255,216,228,0.55);">${escapeHtml(e.note)}</div>` : ""}
       </div>`;
     }).join("") + "</div>";
   }
@@ -446,8 +452,8 @@ window.SakuraPanels = function (C) {
     const recipeTotal = (window.COMPOSE_RECIPES || []).length;
     const progressBar = `<div style="margin-bottom:16px;padding:14px 18px;background:linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));border:1px solid rgba(255,200,220,0.25);border-radius:12px;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
-        <span style="font-size:14px;color:#ffd8e4;letter-spacing:3px;">✦ 收集进度</span>
-        <span style="font-size:13px;color:#ffb8c8;">关键词 ${unlocked.length}/${kwTotal} · 合成 ${composed.length}/${recipeTotal} · 记忆 ${memoryList.length} 段</span>
+        <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">✦ 收集进度</span>
+        <span style="font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;">关键词 ${unlocked.length}/${kwTotal} · 合成 ${composed.length}/${recipeTotal} · 记忆 ${memoryList.length} 段</span>
       </div>
       <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
         <div style="height:100%;width:${Math.round(((unlocked.length + composed.length) / (kwTotal + recipeTotal)) * 100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>
@@ -459,18 +465,18 @@ window.SakuraPanels = function (C) {
     // 合成台
     if (recipes.length > 0) {
       html += `<div style="margin-bottom:24px;padding:18px;background:linear-gradient(135deg, rgba(80,40,100,0.25), rgba(40,30,60,0.4));border:1px solid rgba(255,200,220,0.3);border-radius:14px;">
-        <div style="font-size:16px;color:#ffd8e4;letter-spacing:4px;margin-bottom:14px;">✦ 关键词合成台</div>
-        <div style="font-size:12px;color:rgba(255,200,220,0.6);margin-bottom:16px;letter-spacing:1px;">将两个关键词融合，得到新的概念。合成产物可作为隐藏对话选项。</div>
+        <div style="font-size:calc(16px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:4px;margin-bottom:14px;">✦ 关键词合成台</div>
+        <div style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.6);margin-bottom:16px;letter-spacing:1px;">将两个关键词融合，得到新的概念。合成产物可作为隐藏对话选项。</div>
         <div class="compose-list" style="display:flex;flex-direction:column;gap:10px;">`;
       recipes.forEach(r => {
         const isComposed = composed.includes(r.result);
         html += `<div class="compose-item" style="display:flex;align-items:center;gap:14px;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,200,220,0.15);border-radius:10px;">
-          <span style="padding:4px 12px;background:rgba(168,197,232,0.2);border-radius:6px;color:#a8c5e8;font-size:13px;">${r.a}</span>
+          <span style="padding:4px 12px;background:rgba(168,197,232,0.2);border-radius:6px;color:#a8c5e8;font-size:calc(13px * var(--ui-scale, 1));">${r.a}</span>
           <span style="color:rgba(255,200,220,0.66);">＋</span>
-          <span style="padding:4px 12px;background:rgba(240,184,120,0.2);border-radius:6px;color:#f0b878;font-size:13px;">${r.b}</span>
+          <span style="padding:4px 12px;background:rgba(240,184,120,0.2);border-radius:6px;color:#f0b878;font-size:calc(13px * var(--ui-scale, 1));">${r.b}</span>
           <span style="color:rgba(255,200,220,0.66);">→</span>
-          <span style="padding:4px 12px;background:${isComposed ? 'rgba(255,216,138,0.25)' : 'rgba(255,255,255,0.06)'};border-radius:6px;color:${isComposed ? '#ffd88a' : 'rgba(255,255,255,0.5)'};font-size:13px;font-weight:600;">${isComposed ? r.resultName : '？？？？'}</span>
-          ${isComposed ? '<span style="font-size:11px;color:rgba(255,200,220,0.66);letter-spacing:2px;">已合成</span>' : `<button class="compose-btn" data-a="${r.a}" data-b="${r.b}" data-result="${r.result}" data-result-name="${r.resultName}" style="padding:6px 14px;background:rgba(180,80,120,0.4);border:1px solid rgba(255,200,220,0.5);border-radius:6px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:12px;letter-spacing:2px;">合成</button>`}
+          <span style="padding:4px 12px;background:${isComposed ? 'rgba(255,216,138,0.25)' : 'rgba(255,255,255,0.06)'};border-radius:6px;color:${isComposed ? '#ffd88a' : 'rgba(255,255,255,0.5)'};font-size:calc(13px * var(--ui-scale, 1));font-weight:600;">${isComposed ? r.resultName : '？？？？'}</span>
+          ${isComposed ? '<span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;">已合成</span>' : `<button class="compose-btn" data-a="${r.a}" data-b="${r.b}" data-result="${r.result}" data-result-name="${r.resultName}" style="padding:6px 14px;background:rgba(180,80,120,0.4);border:1px solid rgba(255,200,220,0.5);border-radius:6px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(12px * var(--ui-scale, 1));letter-spacing:2px;">合成</button>`}
         </div>`;
       });
       html += `</div></div>`;
@@ -479,7 +485,7 @@ window.SakuraPanels = function (C) {
     // 已合成产物
     if (composed.length > 0) {
       html += `<div style="margin-bottom:24px;">
-        <div style="font-size:14px;color:#ffd88a;letter-spacing:4px;margin-bottom:12px;">✦ 已合成概念</div>
+        <div style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd88a;letter-spacing:4px;margin-bottom:12px;">✦ 已合成概念</div>
         <div class="gallery-grid">`;
       composed.forEach(c => {
         const recipe = (window.COMPOSE_RECIPES || []).find(r => r.result === c);
@@ -498,7 +504,7 @@ window.SakuraPanels = function (C) {
     const memories = Saves.getMemories();
     if (memories.length > 0) {
       html += `<div style="margin-bottom:24px;">
-        <div style="font-size:14px;color:#c8a8e0;letter-spacing:4px;margin-bottom:12px;">✦ 记忆片段（循环保留）</div>
+        <div style="font-size:calc(14px * var(--ui-scale, 1));color:#c8a8e0;letter-spacing:4px;margin-bottom:12px;">✦ 记忆片段（循环保留）</div>
         <div class="gallery-grid">`;
       memories.forEach(m => {
         html += `<div class="gallery-card unlocked" style="background:linear-gradient(135deg, rgba(200,168,224,0.18), rgba(140,100,180,0.18));border-color:rgba(200,168,224,0.5);">
@@ -511,14 +517,14 @@ window.SakuraPanels = function (C) {
     }
 
     // 关键词列表
-    html += `<div style="font-size:14px;color:#ffd8e4;letter-spacing:4px;margin-bottom:12px;">✦ 已发现关键词</div><div class="gallery-grid">`;
+    html += `<div style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:4px;margin-bottom:12px;">✦ 已发现关键词</div><div class="gallery-grid">`;
     const RARITY_LABEL = { normal: "", rare: "稀有", hidden: "隐藏" };
     const RARITY_COLOR = { normal: "rgba(255,255,255,0.35)", rare: "#c8a8e0", hidden: "#ffd88a" };
     html += Object.entries(KEYWORDS).map(([kw, def]) => {
       const desc = typeof def === "string" ? def : def.desc;       // 兼容旧字符串格式
       const rarity = typeof def === "string" ? "normal" : (def.rarity || "normal");
       const isUnlocked = unlocked.includes(kw);
-      const tag = RARITY_LABEL[rarity] ? `<span style="font-size:10px;color:${RARITY_COLOR[rarity]};border:1px solid ${RARITY_COLOR[rarity]};border-radius:4px;padding:1px 5px;margin-left:6px;">${RARITY_LABEL[rarity]}</span>` : "";
+      const tag = RARITY_LABEL[rarity] ? `<span style="font-size:calc(10px * var(--ui-scale, 1));color:${RARITY_COLOR[rarity]};border:1px solid ${RARITY_COLOR[rarity]};border-radius:4px;padding:1px 5px;margin-left:6px;">${RARITY_LABEL[rarity]}</span>` : "";
       return `<div class="gallery-card ${isUnlocked ? "unlocked" : "locked"}">
         <div class="g-type">关键词${tag}</div>
         <div class="g-title">${isUnlocked ? kw : "？？？？"}</div>
@@ -565,8 +571,8 @@ window.SakuraPanels = function (C) {
     const unlockedCount = CGS.filter((cg) => Saves.isCGUnlocked(cg.id)).length;
     const progressBar = `<div style="margin-bottom:16px;padding:14px 18px;background:linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));border:1px solid rgba(255,200,220,0.25);border-radius:12px;">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
-        <span style="font-size:14px;color:#ffd8e4;letter-spacing:3px;">✦ CG 收集</span>
-        <span style="font-size:13px;color:#ffb8c8;">${unlockedCount} / ${CGS.length}</span>
+        <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">✦ CG 收集</span>
+        <span style="font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;">${unlockedCount} / ${CGS.length}</span>
       </div>
       <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
         <div style="height:100%;width:${Math.round((unlockedCount / CGS.length) * 100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>
@@ -576,7 +582,7 @@ window.SakuraPanels = function (C) {
     el.overlayBody.innerHTML = progressBar
       + `<div class="cg-grid" data-cg-grid></div>`
       + `<div data-cg-sentinel style="height:1px"></div>`
-      + `<div data-cg-more style="text-align:center;color:rgba(255,255,255,0.55);padding:14px;font-size:12px;">向下滚动加载更多</div>`;
+      + `<div data-cg-more style="text-align:center;color:rgba(255,255,255,0.55);padding:14px;font-size:calc(12px * var(--ui-scale, 1));">向下滚动加载更多</div>`;
 
     const grid = el.overlayBody.querySelector("[data-cg-grid]");
     const sentinel = el.overlayBody.querySelector("[data-cg-sentinel]");
@@ -609,7 +615,7 @@ window.SakuraPanels = function (C) {
       grid.insertAdjacentHTML("beforeend", slice.map((cg) => {
         const unlocked = Saves.isCGUnlocked(cg.id);
         return `<div class="cg-card ${unlocked ? "unlocked" : "locked"}"${unlocked ? ` data-cg="${cg.id}"` : ""}>
-          ${unlocked ? cgArt(cg, "card") : `<div class="cg-locked-placeholder"><div>？？？</div><div style="font-size:11px;color:rgba(255,255,255,0.62);margin-top:8px;">${cg.heroine}</div></div>`}
+          ${unlocked ? cgArt(cg, "card") : `<div class="cg-locked-placeholder"><div>？？？</div><div style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,255,255,0.62);margin-top:8px;">${cg.heroine}</div></div>`}
           <div class="cg-info">
             <div class="cg-title">${unlocked ? cg.title : "未解锁"}</div>
             <div class="cg-heroine">${cg.heroine}</div>
@@ -667,7 +673,7 @@ window.SakuraPanels = function (C) {
       return `<div class="flow-group">
         <div class="flow-group-title">${g.title}</div>
         <div class="flow-nodes">${g.nodes.map(nid => {
-          const node = SCRIPT[nid];
+          const node = getScript()[nid];
           if (!node) return "";
           const visited = state.visitedNodes[nid] > 0;
           const isEnding = node.ending;
@@ -677,7 +683,7 @@ window.SakuraPanels = function (C) {
           </div>`;
         }).join("")}</div>
       </div>`;
-    }).join("") + `<div style="text-align:center;color:rgba(255,255,255,0.62);padding:20px;font-size:12px;">已访问节点：${Object.keys(state.visitedNodes).length}</div>`;
+    }).join("") + `<div style="text-align:center;color:rgba(255,255,255,0.62);padding:20px;font-size:calc(12px * var(--ui-scale, 1));">已访问节点：${Object.keys(state.visitedNodes).length}</div>`;
   }
 
   function renderPersonalityCard() {
@@ -699,7 +705,7 @@ window.SakuraPanels = function (C) {
       </div>`;
     }
     return `<div class="personality-card">
-      <div style="font-size:14px;color:#ffd88a;letter-spacing:4px;">✦ 性格画像</div>
+      <div style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd88a;letter-spacing:4px;">✦ 性格画像</div>
       <div class="personality-tags">${prof.tags.map(t => `<span class="p-tag">${t}</span>`).join("")}</div>
       ${bars}
     </div>`;
@@ -761,11 +767,11 @@ window.SakuraPanels = function (C) {
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
         <div class="inbox-avatar" style="background:${ch.color};color:#1a1020;width:42px;height:42px;">${escapeHtml(ch.name.slice(0,1))}</div>
         <div>
-          <div style="font-size:15px;letter-spacing:3px;color:#ffd8e4;">${escapeHtml(ch.name)}</div>
-          ${msg.title ? `<div style="font-size:12px;color:rgba(255,200,220,0.66);letter-spacing:2px;">${escapeHtml(msg.title)}</div>` : ""}
+          <div style="font-size:calc(15px * var(--ui-scale, 1));letter-spacing:3px;color:#ffd8e4;">${escapeHtml(ch.name)}</div>
+          ${msg.title ? `<div style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;">${escapeHtml(msg.title)}</div>` : ""}
         </div>
       </div>
-      <div style="font-size:14px;line-height:2;color:rgba(255,240,248,0.9);letter-spacing:1px;margin-bottom:18px;white-space:pre-wrap;">${escapeHtml(msg.body || "")}</div>
+      <div style="font-size:calc(14px * var(--ui-scale, 1));line-height:2;color:rgba(255,240,248,0.9);letter-spacing:1px;margin-bottom:18px;white-space:pre-wrap;">${escapeHtml(msg.body || "")}</div>
     `;
     layer.appendChild(card);
 
@@ -782,7 +788,7 @@ window.SakuraPanels = function (C) {
 
     if (isReplied) {
       const replyShow = document.createElement("div");
-      replyShow.style.cssText = "margin-top:8px;padding:12px;background:rgba(120,200,140,0.12);border-left:3px solid rgba(150,220,170,0.5);border-radius:6px;font-size:13px;color:#c8f0d0;line-height:1.8;letter-spacing:1px;";
+      replyShow.style.cssText = "margin-top:8px;padding:12px;background:rgba(120,200,140,0.12);border-left:3px solid rgba(150,220,170,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:#c8f0d0;line-height:1.8;letter-spacing:1px;";
       replyShow.innerHTML = `<b style="color:#a8d8b8;">你的回复：</b><br>${escapeHtml(typeof msg.replied === "string" ? msg.replied : "（已选择）")}`;
       card.appendChild(replyShow);
       const close = document.createElement("button");
@@ -793,7 +799,7 @@ window.SakuraPanels = function (C) {
       card.appendChild(close);
     } else if (isExpired) {
       const note = document.createElement("div");
-      note.style.cssText = "margin-top:8px;padding:12px;background:rgba(120,120,140,0.12);border-left:3px solid rgba(150,150,170,0.5);border-radius:6px;font-size:13px;color:#c0c0c0;line-height:1.8;";
+      note.style.cssText = "margin-top:8px;padding:12px;background:rgba(120,120,140,0.12);border-left:3px solid rgba(150,150,170,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:#c0c0c0;line-height:1.8;";
       note.textContent = "未在限时内回复。消息已过期。";
       card.appendChild(note);
       const close = document.createElement("button");
@@ -836,7 +842,7 @@ window.SakuraPanels = function (C) {
       if (msg.type === "free") {
         const ta = document.createElement("textarea");
         ta.placeholder = msg.hint || "在此写下你想说的话…";
-        ta.style.cssText = "width:100%;height:100px;padding:14px;background:rgba(20,15,30,0.85);border:1px solid rgba(255,200,220,0.3);border-radius:10px;color:#ffe8f0;font-family:inherit;font-size:14px;line-height:1.8;resize:none;";
+        ta.style.cssText = "width:100%;height:100px;padding:14px;background:rgba(20,15,30,0.85);border:1px solid rgba(255,200,220,0.3);border-radius:10px;color:#ffe8f0;font-family:inherit;font-size:calc(14px * var(--ui-scale, 1));line-height:1.8;resize:none;";
         ta.maxLength = 160;
         replyArea.appendChild(ta);
         const send = document.createElement("button");
@@ -888,7 +894,7 @@ window.SakuraPanels = function (C) {
       // 稍后回复按钮
       const later = document.createElement("button");
       later.textContent = "稍后回复（保留倒计时）";
-      later.style.cssText = "margin-top:4px;padding:6px 14px;background:transparent;border:none;color:rgba(255,200,220,0.66);font-size:12px;cursor:pointer;letter-spacing:2px;";
+      later.style.cssText = "margin-top:4px;padding:6px 14px;background:transparent;border:none;color:rgba(255,200,220,0.66);font-size:calc(12px * var(--ui-scale, 1));cursor:pointer;letter-spacing:2px;";
       later.onclick = () => { clearInterval(timer); layer.remove(); };
       card.appendChild(later);
     }
@@ -917,7 +923,7 @@ window.SakuraPanels = function (C) {
         : "";
       const commentOpts = (m.comments || []).filter(o => !myComments.includes(o.value));
       const commentBtns = commentOpts.length > 0
-        ? `<div class="moment-comments" data-id="${m.id}">${commentOpts.map(o => `<span class="moment-action comment-opt" data-id="${m.id}" data-value="${escapeHtml(o.value)}" style="display:inline-block;margin-right:8px;margin-bottom:4px;font-size:12px;">${escapeHtml(o.text)}</span>`).join("")}</div>`
+        ? `<div class="moment-comments" data-id="${m.id}">${commentOpts.map(o => `<span class="moment-action comment-opt" data-id="${m.id}" data-value="${escapeHtml(o.value)}" style="display:inline-block;margin-right:8px;margin-bottom:4px;font-size:calc(12px * var(--ui-scale, 1));">${escapeHtml(o.text)}</span>`).join("")}</div>`
         : "";
       return `<div class="moment-card" data-id="${m.id}">
         <div class="moment-head">
@@ -979,7 +985,7 @@ window.SakuraPanels = function (C) {
     document.querySelectorAll(".clue-tip").forEach(t => t.remove());
     const tip = document.createElement("div");
     tip.className = "clue-tip";
-    const titleHtml = clue.title ? `<div style="color:#ffd88a;font-size:13px;margin-bottom:6px;letter-spacing:2px;">${escapeHtml(clue.title)}</div>` : "";
+    const titleHtml = clue.title ? `<div style="color:#ffd88a;font-size:calc(13px * var(--ui-scale, 1));margin-bottom:6px;letter-spacing:2px;">${escapeHtml(clue.title)}</div>` : "";
     tip.innerHTML = titleHtml + escapeHtml(clue.text);
     el.clueLayer.appendChild(tip);
     // 定位到锚点附近
@@ -1005,7 +1011,7 @@ window.SakuraPanels = function (C) {
       // v3.5.206：原来只靠 12px 字号撑出 22px 高的一行，手机上很难点中（气泡还盖着屏幕）。
       // 加 .clue-close 类，窄屏/触控下按 40px 最小触点处理。
       close.className = "clue-close";
-      close.style.cssText = "margin-top:10px;text-align:right;color:rgba(255,200,220,0.6);font-size:12px;cursor:pointer;letter-spacing:2px;";
+      close.style.cssText = "margin-top:10px;text-align:right;color:rgba(255,200,220,0.6);font-size:calc(12px * var(--ui-scale, 1));cursor:pointer;letter-spacing:2px;";
       close.onclick = (e) => { e.stopPropagation(); tip.remove(); };
       tip.appendChild(close);
     }, 100);

@@ -1374,6 +1374,66 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1ae CG 图鉴 / 数据统计 / 流程图 / 结局图鉴内部字号跟随「界面字号」（v3.5.237）
+  // 背景：130% 下这些面板标题已跟随，但玩家真正要读的内容仍是写死 px——CG 卡标题 14 / 女角名 11 / 锁定占位 28、
+  // 流程图组标题 15 / 节点 12，以及 panels.js 里 34 处内联 font-size（统计八行标签与数值、图鉴进度条、收集率）。
+  // 本用例锁住三个代表面板的字号确实放大，且 130% 下不横向溢出。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const res = await page.evaluate(`(async () => {
+      const w = (ms) => new Promise((res) => setTimeout(res, ms));
+      document.documentElement.style.setProperty("--ui-scale", "1");
+      window.__game.newGame(); await w(700);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+      window.__game.gotoNode("letter_1"); await w(400);
+      const rows = [], overflow = [];
+      const probe = async (menu, sels) => {
+        document.querySelector(".overlay-close")?.click(); await w(200);
+        document.querySelector('#top-bar button[data-menu="' + menu + '"]')?.click(); await w(800);
+        for (const sel of sels) {
+          const el = document.querySelector(".overlay-body " + sel) || document.querySelector(sel);
+          if (!el) { rows.push({ menu, sel, missing: true }); continue; }
+          const at = async (sc) => { document.documentElement.style.setProperty("--ui-scale", String(sc)); await w(340);
+            return Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10; };
+          const a = await at(1), b = await at(1.3);
+          rows.push({ menu, sel, s100: a, s130: b, follows: Math.abs(b - a * 1.3) < 1.3 });
+        }
+        document.documentElement.style.setProperty("--ui-scale", "1.3"); await w(340);
+        const body = document.getElementById("overlay-body");
+        const panel = document.querySelector(".overlay-panel");
+        const pr = panel.getBoundingClientRect();
+        const over = [...body.querySelectorAll("div,span")].filter((e) => e.getBoundingClientRect().width > 0)
+          .map((e) => Math.round(Math.max(0, e.getBoundingClientRect().right - pr.right - 1)))
+          .filter((x) => x > 1).length;
+        overflow.push({ menu, h: Math.max(0, body.scrollWidth - body.clientWidth), over });
+        document.documentElement.style.setProperty("--ui-scale", "1");
+      };
+      await probe("cg", [".cg-title", ".cg-heroine"]);
+      await probe("stats", ["span"]);
+      await probe("flowchart", [".flow-group-title", ".flow-node"]);
+      // v3.5.237 缺陷②：panels.js 闭包里的 SCRIPT 曾是 main bundle 的空占位，
+      // 统计分母恒 0（显示「2 / 0」）、流程图 8 组节点列表全空。现改 getScript() 重取 window.SCRIPT。
+      document.querySelector(".overlay-close")?.click(); await w(200);
+      document.querySelector('#top-bar button[data-menu="stats"]')?.click(); await w(700);
+      const statsTxt = document.getElementById("overlay-body").textContent.replace(/\s+/g, " ");
+      // 不用正则字面量（模板串里 \d 会被当无效转义），直接切串：'剧情进度 2 / 637 结局收集 …'
+      const afterProgress = (statsTxt.split("剧情进度")[1] || "").trim();
+      const statsTotal = Number((afterProgress.split("/")[1] || "").trim().split(" ")[0] || 0);
+      document.querySelector(".overlay-close")?.click(); await w(200);
+      document.querySelector('#top-bar button[data-menu="flowchart"]')?.click(); await w(700);
+      const nodeCount = document.querySelectorAll("#overlay-body .flow-node").length;
+      document.querySelector(".overlay-close")?.click(); await w(200);
+      return { rows, overflow, statsTotal, nodeCount };
+    })()`);
+    const badRows = res.rows.filter((r) => r.missing || !r.follows);
+    const badOv = res.overflow.filter((o) => o.h !== 0 || o.over !== 0);
+    const scriptOk = res.statsTotal > 100 && res.nodeCount > 10;
+    record("CG/统计/流程图/图鉴字号跟随界面字号 + 统计分母与流程图节点非空（320×480，6 处 + 3 面板 + 脚本注入）",
+      badRows.length === 0 && badOv.length === 0 && scriptOk,
+      { rows: res.rows, badRows, overflow: res.overflow, badOv, statsTotal: res.statsTotal, nodeCount: res.nodeCount });
+    await ctx.close();
+  }
+
   // 1ab 结局屏 / 教程层 / 存档槽跟随「界面字号」（v3.5.233）
   // 背景：--ui-scale 此前只到对白/选项/名牌/说明栏/玩法卡面。结局屏（#ending-type 14 / #ending-title 42 / #ending-text 17）、
   // 首次教程层（22 / 15 / kbd 13 / 确定 16）、存档槽（标题 16 / 副信息 12 / 槽内按钮 12）全部写死——

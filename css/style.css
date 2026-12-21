@@ -926,17 +926,17 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   justify-content: center;
   background: linear-gradient(135deg, #1a1424, #2a1a38);
   color: rgba(255,255,255,0.5);
-  font-size: 28px;
+  font-size: calc(28px * var(--ui-scale, 1));
   letter-spacing: 6px;
 }
 .cg-info { padding: 10px 12px 12px; }
-.cg-title { font-size: 14px; color: #ffd8e4; letter-spacing: 2px; margin-bottom: 4px; }
-.cg-heroine { font-size: 11px; color: rgba(255,200,220,0.66); letter-spacing: 1px; }
+.cg-title { font-size: calc(14px * var(--ui-scale, 1)); color: #ffd8e4; letter-spacing: 2px; margin-bottom: 4px; }
+.cg-heroine { font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,200,220,0.66); letter-spacing: 1px; }
 
 /* ============ 流程图 ============ */
 .flow-group { margin-bottom: 22px; }
 .flow-group-title {
-  font-size: 15px;
+  font-size: calc(15px * var(--ui-scale, 1));
   letter-spacing: 4px;
   color: #ffb8c8;
   margin-bottom: 10px;
@@ -953,7 +953,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(255,200,220,0.15);
   border-radius: 10px;
-  font-size: 12px;
+  font-size: calc(12px * var(--ui-scale, 1));
   color: rgba(255,255,255,0.6);
   max-width: 240px;
   cursor: default;
