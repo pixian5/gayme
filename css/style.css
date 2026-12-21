@@ -498,6 +498,9 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   padding: 20px 24px;
   overflow-y: auto;
   flex: 1;
+  /* v3.5.234：面板默认正文跟随「界面字号」。各面板内部写死的字号另行逐类处理，
+     这条只兜住「本应继承」的那部分（关键词条目、CG 说明、统计说明等）。 */
+  font-size: calc(16px * var(--ui-scale, 1));
 }
 .overlay-body::-webkit-scrollbar { width: 6px; }
 .overlay-body::-webkit-scrollbar-thumb { background: rgba(255,200,220,0.3); border-radius: 3px; }
@@ -553,6 +556,8 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
 .config-data-actions > div { display: flex; gap: 8px; flex-wrap: wrap; }
 .config-data-actions button {
   padding: 8px 14px;
+  /* v3.5.234：按钮不继承父级字号，走浏览器 UA 默认 13.33px——显式声明才能跟随「界面字号」 */
+  font-size: calc(13.3px * var(--ui-scale, 1));
   border: 1px solid rgba(255,200,220,0.35);
   border-radius: 8px;
   color: #ffe8f0;
@@ -560,7 +565,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   cursor: pointer;
   font-family: inherit;
 }
-.config-row label { font-size: 16px; color: #f0e8d8; }
+.config-row label { font-size: calc(16px * var(--ui-scale, 1)); color: #f0e8d8; }
 .config-sfx-test {
   padding: 6px 12px;
   border: 1px solid rgba(255,200,220,0.35);
@@ -569,7 +574,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   background: rgba(255,255,255,0.08);
   cursor: pointer;
   font-family: inherit;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   white-space: nowrap;
 }
 .config-row input[type="range"] {
@@ -589,7 +594,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   border-radius: 8px;
   padding: 6px 12px;
   font-family: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale, 1));
 }
 
 /* 历史 */
@@ -600,8 +605,8 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   background: rgba(255,255,255,0.03);
   border-radius: 0 8px 8px 0;
 }
-.history-entry .h-speaker { font-size: 13px; color: #ffb8c8; margin-bottom: 2px; }
-.history-entry .h-text { font-size: 15px; color: #e8e0d0; line-height: 1.7; }
+.history-entry .h-speaker { font-size: calc(13px * var(--ui-scale, 1)); color: #ffb8c8; margin-bottom: 2px; }
+.history-entry .h-text { font-size: calc(15px * var(--ui-scale, 1)); color: #e8e0d0; line-height: 1.7; }
 
 /* 图鉴 */
 .gallery-grid {

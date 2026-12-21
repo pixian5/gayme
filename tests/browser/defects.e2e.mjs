@@ -1323,6 +1323,57 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1ac 历史 / 设置 / 面板默认正文跟随「界面字号」（v3.5.234）
+  // 背景：--ui-scale 补到 v3.5.233 后，高频的「历史」「设置」面板仍一动不动：历史说话人 13px、正文 15px、
+  // 设置行标签 16px、下拉 14px、音效试听 13px；#overlay-body 里「本应继承」的正文（关键词条目、CG/统计说明）也是死的。
+  // 另：面板内 button 不继承父级字号，走浏览器 UA 默认 13.33px——必须显式声明才能跟随（.config-data-actions button）。
+  // 本用例同时锁住 130% 下面板不横向溢出。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const res = await page.evaluate(`(async () => {
+      const w = (ms) => new Promise((res) => setTimeout(res, ms));
+      const rows = [];
+      const m = async (sel, label) => {
+        const el = document.querySelector(sel);
+        if (!el) return rows.push({ label, missing: true });
+        const at = async (sc) => { document.documentElement.style.setProperty("--ui-scale", String(sc)); await w(340);
+          return Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10; };
+        const a = await at(1), c = await at(1.3);
+        document.documentElement.style.setProperty("--ui-scale", "1");
+        rows.push({ label, s100: a, s130: c, follows: Math.abs(c - a * 1.3) < 1.3 });
+      };
+      const overflow = [];
+      document.documentElement.style.setProperty("--ui-scale", "1");
+      window.__game.newGame(); await w(600);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(300);
+      for (let i = 0; i < 3; i++) { document.getElementById("dialog-box")?.click(); await w(600); }
+      document.querySelector('#top-bar button[data-menu="history"]')?.click(); await w(800);
+      await m(".history-entry .h-speaker", "历史说话人"); await m(".history-entry .h-text", "历史正文");
+      document.querySelector(".overlay-close")?.click(); await w(300);
+      document.querySelector('#top-bar button[data-menu="config"]')?.click(); await w(800);
+      await m(".config-row label", "设置行标签"); await m(".config-row select", "设置下拉");
+      await m(".config-sfx-test", "设置试听"); await m(".config-data-actions button", "设置数据按钮");
+      document.querySelector(".overlay-close")?.click(); await w(300);
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      for (const menu of ["history", "config", "keywords", "cg", "stats", "flowchart", "save"]) {
+        document.querySelector('#top-bar button[data-menu="' + menu + '"]')?.click(); await w(600);
+        const body = document.getElementById("overlay-body");
+        const panel = document.querySelector(".overlay-panel");
+        const r = panel ? panel.getBoundingClientRect() : null;
+        overflow.push({ menu, hOver: body ? Math.max(0, body.scrollWidth - body.clientWidth) : -1,
+                        panelOut: r ? Math.max(0, Math.round(-r.left), Math.round(r.right - innerWidth)) : -1 });
+        document.querySelector(".overlay-close")?.click(); await w(250);
+      }
+      document.documentElement.style.setProperty("--ui-scale", "1");
+      return { rows, overflow };
+    })()`);
+    const badRows = res.rows.filter((r) => r.missing || !r.follows);
+    const badOv = res.overflow.filter((o) => o.hOver !== 0 || o.panelOut !== 0);
+    record("历史/设置/面板正文跟随界面字号（320×480，6 处 + 7 面板不溢出）", badRows.length === 0 && badOv.length === 0,
+      { rows: res.rows, badRows, overflow: res.overflow, badOv });
+    await ctx.close();
+  }
+
   // 1ab 结局屏 / 教程层 / 存档槽跟随「界面字号」（v3.5.233）
   // 背景：--ui-scale 此前只到对白/选项/名牌/说明栏/玩法卡面。结局屏（#ending-type 14 / #ending-title 42 / #ending-text 17）、
   // 首次教程层（22 / 15 / kbd 13 / 确定 16）、存档槽（标题 16 / 副信息 12 / 槽内按钮 12）全部写死——
