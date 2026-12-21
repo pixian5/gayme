@@ -410,7 +410,11 @@ body.title-mode #heart-bar { display: none; }
 /* v3.5.199：玩法浮层（.game-layer，z=38）本就盖在顶栏（z=20）之上，顶栏按钮看着还在、
    实际点不到，窄屏下还会被「怎么玩」说明栏压住一半，像界面坏了。浮层打开期间直接收起顶栏，
    退出路径是说明栏里的「跳过这个玩法」/ 浮层自己的关闭键。:has 不被支持时退回原行为。 */
+/* v3.5.224：两个选择器必须拆成独立规则。CSS 规范规定「选择器列表中只要有一个无效，
+   整条规则失效」——旧引擎不认识 :has( 时，合并写法会把 body.game-layer-open 的降级
+   一并作废，顶栏照样压在玩法说明上。分开写后旧引擎只丢 :has 那条，靠 body 类继续隐藏。 */
 #game:has(> .game-layer) #top-bar { opacity: 0 !important; pointer-events: none; }
+body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
 
 #top-bar button {
   width: 40px; height: 40px;

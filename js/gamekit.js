@@ -112,6 +112,10 @@
     // 直跳型玩法（collage/photo/rhythm 等）原本不隐藏对话框，用 keepDialog 保持原行为
     if (!options.keepDialog) document.getElementById("dialog-box")?.classList.add("hidden");
     document.getElementById("game").appendChild(layer);
+    // v3.5.224：给 body 挂「玩法浮层打开」标记，供不支持 :has() 的旧引擎降级隐藏顶栏
+    //（Safari <15.4 / Firefox <121 / Chrome <105 实测 CSS.supports('selector(:has(*))') 为 false，
+    // 顶栏会继续盖在玩法说明与「跳过这个玩法」上方）。
+    document.body.classList.add("game-layer-open");
     // 焦点进入浮层；这里只把容器作为起点，Tab 会落到内部第一个可操作控件。
     // v3.5.172：若这一帧内已经结算（结果面板已出现、焦点已给「继续」），迟到的 rAF 不许再把焦点抢回壳上。
     requestAnimationFrame(() => { if (!cleaned && !resultSettled) { try { layer.focus({ preventScroll: true }); } catch (_) {} } });
@@ -200,6 +204,8 @@
       fastCancel?.();   // v3.4.13：任何清理路径都先撤快通定时器
       helpBar?.remove(); // v3.4.16：说明栏与浮层同生共死
       layer.remove();
+      // v3.5.224：只有最后一个玩法层离场才撤标记（同层内还有兄弟层时不撤）
+      if (!document.querySelector("#game > .game-layer")) document.body.classList.remove("game-layer-open");
       try {
         options.onCancel?.();
       } catch (err) {

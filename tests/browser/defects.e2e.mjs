@@ -1111,6 +1111,53 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1r 玩法浮层打开时顶栏必须让位（含不支持 :has() 的旧引擎）（v3.5.224）
+  // 背景：顶栏隐藏原本只靠 CSS `#game:has(> .game-layer) #top-bar`。实测 Safari <15.4 / Firefox <121
+  // 的 CSS.supports('selector(:has(*))') 为 false，这类浏览器里顶栏会继续盖在玩法说明与「跳过这个玩法」上方。
+  // 现在 gamekit 在建层时给 body 挂 .game-layer-open，离场时撤掉；这里同时验证「删掉 :has 规则后仍然隐藏」。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      const barState = () => {
+        const s = getComputedStyle(document.getElementById("top-bar"));
+        return { o: s.opacity, pe: s.pointerEvents };
+      };
+      (async () => {
+        window.__game.newGame();
+        await wait(400);
+        document.querySelector("#tutorial-layer .tutorial-ok")?.click();
+        await wait(250);
+        window.__game.gotoNode("d5_perfume");
+        for (let i = 0; i < 30 && !document.querySelector("#game > .game-layer"); i++) {
+          document.getElementById("dialog-box")?.click();
+          await wait(150);
+        }
+        await wait(450);                 // 等顶栏 opacity 过渡结束
+        const flagOnOpen = document.body.classList.contains("game-layer-open");
+        const b1 = barState();
+        // 模拟旧引擎：删掉全部含 :has( 的样式规则
+        for (const sheet of document.styleSheets) {
+          let rules; try { rules = [...sheet.cssRules]; } catch { continue; }
+          rules.filter((x) => (x.cssText || "").includes(":has(")).forEach((x) => { try { sheet.deleteRule(rules.indexOf(x)); } catch {} });
+        }
+        await wait(450);
+        const b2 = barState();
+        document.querySelector(".gh-skip")?.click();
+        await wait(700);
+        const flagAfter = document.body.classList.contains("game-layer-open");
+        const leftLayer = !!document.querySelector("#game > .game-layer");
+        const b3 = barState();
+        resolve({ flagOnOpen, o1: b1.o, pe1: b1.pe, o2: b2.o, pe2: b2.pe, flagAfter, leftLayer, o3: b3.o, pe3: b3.pe });
+      })();
+    })`);
+    const ok = r.flagOnOpen === true && Number(r.o1) < 0.02 && r.pe1 === "none"
+      && Number(r.o2) < 0.02 && r.pe2 === "none"
+      && r.flagAfter === false && r.leftLayer === false && r.pe3 === "auto";
+    record("玩法层打开时顶栏让位（含无 :has 降级）", ok, r);
+    await ctx.close();
+  }
+
   // 1m 中文避头尾禁则：破折号/省略号等不得落行首（v3.5.219）
   // 背景：Chromium 的 line-break:strict 对全角破折号不做禁则，320px 下 383 个长节点有 29 个
   // 出现「——」孤悬行首。现由渲染层在禁则字符前插 U+2060 解决，这里锁死三档视口。
