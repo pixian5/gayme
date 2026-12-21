@@ -1434,6 +1434,75 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1ah 玩法层内容溢出时就地获得滚动（v3.5.240）
+  // 背景：「浮层可滚」只写在 @media (max-height:600px) 里（v3.5.193/194/196 的窄高屏遗产）。
+  // 1366×768 笔记本去掉浏览器 UI 后视口约 620、Windows 125% 缩放同理：jigsaw 内容 651px 溢出 31px，
+  // flag 638、weave/mirror 630，而 overflow 仍是 visible——底部「确认」整块在屏外，滚轮也滚不动，
+  // 玩家只能「跳过这个玩法」。现在 createShell 实测内容高度，溢出 >2px 且 overflow-y 仍 visible 时补
+  // 内联滚动与顶对齐，溢出消失即撤掉。
+  // 三条断言：①620 高的桌面窗口下四个玩法都启用滚动，滚到底「确认」进视口且中心点命中自己；
+  //           ②1440×900 的充裕窗口一个都不该触发（否则等于把居中布局改坏）；
+  //           ③320×480 仍走 CSS 矮屏分支，不该被 JS 重复接管（无 gkFit 标记）。
+  {
+    /* 用 weave / mirror / flag 当样本：这三层内容高度与局内状态无关（1366×620 稳定溢出 67/67/84px）。
+       jigsaw 的棋盘尺寸随碎片配置变化，同一视口有时溢 31px、有时一屏装得下，不适合当固定断言。 */
+    const probeKinds = [
+      ["weave", "d12_weave"], ["mirror", "d13_mirror"], ["flag", "d15_flag"],
+    ];
+    const runAt = async (vw, vh) => {
+      const { ctx, page } = await openPage({ viewport: { width: vw, height: vh } });
+      const out = await page.evaluate(`(async () => {
+        const w = (ms) => new Promise((res) => setTimeout(res, ms));
+        window.__game.newGame(); await w(700);
+        document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+        const rows = [];
+        for (const kind of ${JSON.stringify(probeKinds.map((k) => k[1]))}) {
+          document.querySelectorAll("#game > .game-layer, #game > .game-help-bar").forEach((e) => e.remove());
+          window.__game.gotoNode(kind);
+          /* 玩法包是懒加载 chunk：jigsaw 首次进入 1200ms 时层里还只有一个空壳（over=0、无按钮），
+             直接测会误判「不溢出、不需要滚动」。这里等到层内真的出现按钮再量（最多 5 秒）。 */
+          let layer = null;
+          for (let i = 0; i < 25; i++) {
+            await w(200);
+            const cur = document.querySelector("#game > .game-layer");
+            if (cur && cur.querySelector("button")) { layer = cur; break; }
+          }
+          if (!layer) { rows.push({ kind, noLayer: true }); continue; }
+          await w(900);   // 拼图/编织这类玩法拿到按钮后还会继续画格子，等布局稳定再量
+          const over = layer.scrollHeight - layer.clientHeight;
+          const fit = layer.dataset.gkFit || "";
+          const ovY = getComputedStyle(layer).overflowY;
+          let clickable = null, inView = null;
+          if (over > 2) {
+            layer.scrollTop = layer.scrollHeight; await w(240);
+            const btn = [...layer.querySelectorAll("button")].filter((x) => x.offsetParent !== null)
+              .find((x) => /确认|完成/.test((x.textContent || "").trim()));
+            if (btn) {
+              const r = btn.getBoundingClientRect();
+              const hit = document.elementFromPoint(
+                Math.min(innerWidth - 2, Math.max(1, (r.left + r.right) / 2)),
+                Math.min(innerHeight - 2, Math.max(1, (r.top + r.bottom) / 2)));
+              inView = r.top >= 0 && r.bottom <= innerHeight;
+              clickable = !!hit && (btn === hit || btn.contains(hit));
+            }
+          }
+          rows.push({ kind: layer.id, over, fit, ovY, inView, clickable });
+        }
+        return rows;
+      })()`);
+      await ctx.close();
+      return out;
+    };
+    const tiny = await runAt(1366, 620);
+    const big = await runAt(1440, 900);
+    const phone = await runAt(320, 480);
+    const tinyOk = tiny.length === 3 && tiny.every((r) => r.fit === "1" && r.ovY === "auto" && r.inView === true && r.clickable === true);
+    const bigOk = big.length === 3 && big.every((r) => !r.fit && r.over <= 2);
+    const phoneOk = phone.length === 3 && phone.every((r) => !r.fit && r.ovY === "auto");
+    record("玩法层内容溢出时就地获得滚动（1366×620 三种玩法「确认」滚进视口且可点、1440×900 不触发）", tinyOk && bigOk && phoneOk,
+      { tiny, big, phone });
+  }
+
   // 1ag 玩法说明栏接中文避头尾禁则（v3.5.239）
   // 背景：v3.5.219 的 kinsokuText 只用在对白（打字机 / 历史），玩法说明栏仍走 escapeHtml 原样输出。
   // 320×480 @130% 实测 180 条说明里有 1 条破折号落行首——doodle 目标「随便画，画完点「完成」——它会读你的情绪。」。

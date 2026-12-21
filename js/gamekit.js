@@ -124,6 +124,9 @@
 
     let cleaned = false;
     let lifecycle = null;
+    // v3.5.240：cleanup 里要撤的节流器与观察器，提前声明——cleanup 可能在下面的定义之前被同步调用
+    let fitTimer = 0;
+    let fitObserver = null;
     // 读档 / 返回标题时，由统一生命周期销毁浮层并执行取消钩子
     if (window.GameLifecycle?.register) {
       lifecycle = window.GameLifecycle.register(layer, () => { cleanup(); });
@@ -204,6 +207,8 @@
       clearTimeout(nudgeTimer);
       clearTimeout(autoSkipTimer);
       clearTimeout(rotTimer);          // v3.5.238：撤转屏还原的延时器
+      clearTimeout(fitTimer);          // v3.5.240：撤「按溢出启用滚动」的节流器
+      fitObserver?.disconnect();       // v3.5.240：层要删了，别再观察子节点
       window.removeEventListener("resize", onViewportChange);
       window.removeEventListener("orientationchange", onViewportChange);
       fastCancel?.();   // v3.4.13：任何清理路径都先撤快通定时器
@@ -251,6 +256,57 @@
         scrollMemo.set(el, { top: el.scrollTop, max });
       }
     }
+    /* v3.5.240：层内容比视口高时就地给滚动能力，不再只认「矮屏」这一档。
+       —— 来历：CSS 只把「浮层可滚」写在 @media (max-height: 600px) 里（v3.5.193/194/196 的窄高屏
+          遗产）。桌面窗口高度落在 601~695 这一常见区间（1366×768 笔记本去掉浏览器 UI 约 620、
+          Windows 125% 缩放同理）时媒体查询不命中：jigsaw 内容 651px、flag 638、weave/mirror 630，
+          而 overflow 仍是 visible——底部「确认」整块落在屏外，鼠标滚轮也滚不动，玩家只能点
+         「跳过这个玩法」脱身，等于这个玩法做不完。
+       —— 做法：层挂上后、每次改尺寸后、层内节点有增删后各量一次 scrollHeight-clientHeight；
+          >2px 且当前 overflow-y 还是 visible（窄高屏 CSS 已 auto，不重复处理）时补内联滚动与
+          顶对齐（flex 居中在溢出时会把顶部一起切掉，顶对齐才能从第一行读起）；溢出消失即撤掉
+          内联，恢复各玩法自己的布局。
+       —— 门槛 2px 与探测脚本同口径；1440×900 / 1024×768 实测 0 个玩法层触发，正常场面不受影响。 */
+    function fitLayerScroll() {
+      if (cleaned || !layer.isConnected) return;
+      const over = layer.scrollHeight - layer.clientHeight;
+      const cs = getComputedStyle(layer);
+      if (over > 2 && cs.overflowY === "visible" && /flex/.test(cs.display)) {
+        if (layer.dataset.gkFit) return;   // 已经补过，不重复写（避免每次测量都触发样式重算）
+        layer.dataset.gkFit = "1";
+        layer.style.overflowY = "auto";
+        layer.style.webkitOverflowScrolling = "touch";
+        layer.style.overscrollBehavior = "contain";
+        // 主轴方向决定「顶对齐」该写在哪个属性上：column 层用 justify-content，row 层用 align-items
+        if (cs.flexDirection === "column") layer.style.justifyContent = "flex-start";
+        else if (cs.flexDirection === "row") layer.style.alignItems = "flex-start";
+        if ((parseFloat(cs.paddingTop) || 0) < 14) layer.style.paddingTop = "14px";
+        if ((parseFloat(cs.paddingBottom) || 0) < 20) layer.style.paddingBottom = "20px";
+      } else if (layer.dataset.gkFit && over <= 2) {
+        // 转屏/改字号后重新装得下了：撤掉内联，交还玩法自己的居中布局
+        delete layer.dataset.gkFit;
+        layer.style.overflowY = "";
+        layer.style.webkitOverflowScrolling = "";
+        layer.style.overscrollBehavior = "";
+        layer.style.justifyContent = "";
+        layer.style.alignItems = "";
+        layer.style.paddingTop = "";
+        layer.style.paddingBottom = "";
+      }
+    }
+    // 节流：玩法内容常在选中/展开后动态增删，逐次同步测量会把布局抖动放大
+    const queueFit = () => {
+      clearTimeout(fitTimer);
+      fitTimer = setTimeout(() => requestAnimationFrame(fitLayerScroll), 60);
+    };
+    // 首测放在挂载后两帧（各玩法 handler 在 createShell 返回后立即填 innerHTML）
+    requestAnimationFrame(() => requestAnimationFrame(queueFit));
+    // 只监听子节点增删：监听 style/class 会被自己写入的内联样式反复触发
+    fitObserver = typeof MutationObserver === "function"
+      ? new MutationObserver(queueFit)
+      : null;
+    fitObserver?.observe(layer, { childList: true, subtree: true });
+
     function onViewportChange() {
       suppressMemoUntil = performance.now() + 700;
       clearTimeout(rotTimer);
@@ -258,6 +314,7 @@
         requestAnimationFrame(() => requestAnimationFrame(() => {
           if (cleaned) return;
           restoreScrollRatio();
+          fitLayerScroll();   // v3.5.240：改尺寸后同步重判是否需要滚动
         }));
       }, 120);
     }
