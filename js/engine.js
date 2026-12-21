@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.222：转屏后阅读位置按比例还原——上一版修好了翻页提示，但正文仍按像素停在原处：
+             竖屏读到 63% → 横屏内容变短被夹到底 → 转回竖屏只剩 32%，玩家被往回甩半屏。
+             现按 scrollTop / 可滚动高度 记比例，宽度变化后按比例还原（贴底仍贴底），
+             键盘弹出只改高度不干预；布局重排引起的 scroll 夹取不计入阅读进度。
    v3.5.221：转屏后下翻提示重算——原先 hint 只在正文 scroll 事件更新，旋转只改布局不触发 scroll，
              竖屏 4/6 页 → 横屏「▼」→ 转回竖屏仍显示裸「▼」，实际还有 3 屏未读。
    v3.5.220：标题页「继续游戏」空档弱化——没有自动存档/快存时它和「开始新游戏」一样亮，新玩家先点它
@@ -1282,10 +1286,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.221";
+  const GAME_VERSION = "3.5.222";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.222", note: "转屏不再把阅读位置往回甩：上一版修好了右下角的翻页提示，但正文本身还是按像素停在原处——在竖屏读到一半（比如滚到 63%）把手机横过来，横屏内容短、浏览器把你顶到最底；再转回竖屏，位置只剩 32%，等于被往回拉了半屏，得重新找刚才读到哪。现在按「已读比例」记位置：转屏或拖动窗口后按同样的比例还原（仍贴底就仍贴底），手机键盘弹出只改高度、不会动阅读位置；打字进行中交给逐字跟随，不做二次调整。" },
   { ver: "3.5.221", note: "转屏后不再误以为读完了：在手机上竖屏读一段长对白读到一半（比如第 4 页 / 共 6 页），把手机横过来再转回竖屏，右下角的「▼ 下翻 4/6」会变成光秃秃一个「▼」，看起来像是到底了；其实正文重新按竖屏排版后又变成了 6 页，还有三屏没读，点一下会意外地继续翻页。现在转屏或改变窗口大小后都会重新算一次翻页提示，页数会跟着排版一起更新。" },
   { ver: "3.5.220", note: "标题页不再「骗」人点继续游戏：第一次进入游戏时还没有任何存档，但「继续游戏」按钮和「开始新游戏」看起来一模一样亮，很多玩家先点它，只得到一句「没有可继续的存档」。现在没有存档时它会变成半透明虚线样式，长按/悬停能看到「还没有存档——先开始新游戏」的说明；一旦自动存档或快存出现，样式立即恢复。按钮本身仍可点，点了照旧提示，键盘和读屏的操作方式没有变化。" },
   { ver: "3.5.219", note: "标点不再掉到行首：手机窄屏上正文换行时，「——」这类破折号有时会孤零零跑到下一行开头（比如「信」。这两样 / ——一样要你），读起来像被拦腰截断。这是浏览器中文禁则对全角破折号不生效导致的，纯改样式拦不住。现在在渲染正文与历史文本时，把不允许出现在行首的标点与前一个字「粘」在一起，破折号、省略号、句号、问号、右引号、右括号都不会再落到行首；正文内容本身没有改动，出现分支选项判定的文本完全一致。" },
@@ -2070,8 +2075,31 @@
     const page = Math.min(total, Math.ceil(Math.max(0, t.scrollTop) / step) + 1);
     return { page, total, atEnd: over - t.scrollTop <= 4 };
   }
+  /* v3.5.222：记住阅读进度，转屏/拖窗口后按比例还原。
+     原先只修了提示，位置仍保留旧像素值：竖屏读到 63% → 转横屏内容变短被夹到底（100%）
+     → 转回竖屏只回到 32%，等于把玩家往回甩半屏。现在按 scrollTop / 可滚动高度 记录比例，
+     宽度变化后按比例还原；贴底仍贴底。布局变化引起的 scroll 夹取不当作「用户在读」。 */
+  let readRatio = 0;
+  let ratioSuppressUntil = 0;
+  function captureReadProgress() {
+    if (Date.now() < ratioSuppressUntil) return;
+    const t = el.dialogText;
+    if (!t) return;
+    const max = t.scrollHeight - t.clientHeight;
+    readRatio = max <= 0 ? 1 : Math.min(1, Math.max(0, t.scrollTop / max));
+  }
+  function restoreReadProgress() {
+    const t = el.dialogText;
+    if (!t) return;
+    const max = t.scrollHeight - t.clientHeight;
+    if (max <= 2) return;
+    t.scrollTop = readRatio >= 0.999 ? max : Math.round(readRatio * max);
+  }
+
   /* 底部提示条：还有没看的文字时显示「▼ 下翻 p/total」，翻到底恢复「▼」。 */
   function updateDialogScrollHint() {
+    // v3.5.222：每一次滚动/翻页都顺带记住阅读比例（布局重排期间的夹取会被 suppress 挡掉）
+    captureReadProgress();
     if (!el.clickHint) return;
     const info = dialogPageInfo();
     if (!info || info.atEnd || info.total <= 1) { el.clickHint.textContent = "▼"; return; }
@@ -4003,10 +4031,18 @@
   // 竖屏读到第 4/6 页 → 转横屏变「▼」→ 转回竖屏，正文又变回 6 页，提示却仍停在裸「▼」，
   // 玩家以为读完了，点一下却发现还在翻页。resize/orientationchange 都补一次重算。
   let hintRecalcTimer = 0;
+  let lastLayoutWidth = window.innerWidth;
   function recalcDialogScrollHintSoon() {
     clearTimeout(hintRecalcTimer);
+    // v3.5.222：布局变化会把正文 scrollTop 夹到新范围，这期间的 scroll 不算阅读进度
+    ratioSuppressUntil = Date.now() + 300;
     hintRecalcTimer = setTimeout(() => {
-      if (state.inGame) updateDialogScrollHint();
+      const widthChanged = window.innerWidth !== lastLayoutWidth;
+      lastLayoutWidth = window.innerWidth;
+      if (!state.inGame) return;
+      // 只有宽度变化（旋转、拖窗口）才按比例还原；键盘弹出只改高度，保持原位置
+      if (widthChanged && !state.isTyping) restoreReadProgress();
+      updateDialogScrollHint();
     }, 120);
   }
   window.addEventListener("resize", recalcDialogScrollHintSoon);

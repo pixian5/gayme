@@ -993,7 +993,10 @@ test("缺陷回归（串行）", async () => {
     }));
     await page.setViewportSize({ width: 844, height: 390 });
     await page.waitForTimeout(500);
-    const landscape = await page.evaluate(() => ({ hint: document.getElementById("click-hint").textContent }));
+    const landscape = await page.evaluate(() => {
+      const t = document.getElementById("dialog-text");
+      return { hint: document.getElementById("click-hint").textContent, over: t.scrollHeight - t.clientHeight - t.scrollTop };
+    });
     await page.setViewportSize({ width: 320, height: 480 });
     await page.waitForTimeout(600);
     const back = await page.evaluate(() => ({
@@ -1002,9 +1005,65 @@ test("缺陷回归（串行）", async () => {
       ch: document.getElementById("dialog-text").clientHeight,
     }));
     const overflow = back.sh > back.ch + 2;
-    const ok = portrait.hint.includes("下翻") && landscape.hint === "▼"
+    // v3.5.222 起横屏会按比例保留阅读位置，因此横屏通常仍有剩余 → 也显示「下翻」；
+    // 只有真正读到末尾（剩余 ≤4px）才应恢复裸「▼」。
+    const ok = portrait.hint.includes("下翻") && (landscape.over > 4 ? landscape.hint.includes("下翻") : landscape.hint === "▼")
       && (!overflow || back.hint.includes("下翻"));
     record("转屏后下翻提示重算（竖屏→横屏→竖屏）", ok, { portrait, landscape, back });
+    await ctx.close();
+  }
+
+  // 1p 转屏后阅读位置按比例保持（v3.5.222）
+  // 背景：hint 修好了，但正文仍按像素停在原处 —— 竖屏读到 63% → 横屏内容变短被夹到底
+  // → 转回竖屏只剩 32%，玩家被往回甩半屏。现在按 scrollTop / 可滚动高度 记比例还原。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const read = () => page.evaluate(() => {
+      const t = document.getElementById("dialog-text");
+      const max = t.scrollHeight - t.clientHeight;
+      return { top: Math.round(t.scrollTop), max, ratio: max <= 0 ? 1 : +(t.scrollTop / max).toFixed(3), hint: document.getElementById("click-hint").textContent };
+    });
+    await page.evaluate(async () => {
+      window.__game.newGame();
+      await new Promise((res) => setTimeout(res, 400));
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click();
+      await new Promise((res) => setTimeout(res, 250));
+      window.__game.gotoNode("sy_13_good_2");
+      await new Promise((res) => setTimeout(res, 120));
+      document.getElementById("dialog-box").click();     // 补全打字
+      await new Promise((res) => setTimeout(res, 200));
+      const t = document.getElementById("dialog-text");
+      t.scrollTop = Math.round((t.scrollHeight - t.clientHeight) * 0.63);
+      t.dispatchEvent(new Event("scroll"));
+    });
+    await page.waitForTimeout(200);
+    const p1 = await read();
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(600);
+    const l1 = await read();
+    await page.setViewportSize({ width: 320, height: 480 });
+    await page.waitForTimeout(700);
+    const p2 = await read();
+
+    // 贴底场景：竖屏读到底 → 转横屏 → 转回竖屏应仍贴底
+    await page.evaluate(() => {
+      const t = document.getElementById("dialog-text");
+      t.scrollTop = t.scrollHeight;
+      t.dispatchEvent(new Event("scroll"));
+    });
+    await page.waitForTimeout(200);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(600);
+    await page.setViewportSize({ width: 320, height: 480 });
+    await page.waitForTimeout(700);
+    const bottom = await read();
+
+    const near = (a, b, tol) => Math.abs(a - b) <= tol;
+    const ok = p1.ratio > 0.55 && p1.ratio < 0.7
+      && near(l1.ratio, p1.ratio, 0.12)
+      && near(p2.ratio, p1.ratio, 0.06)
+      && bottom.ratio >= 0.97 && bottom.hint === "▼";
+    record("转屏后阅读位置按比例保持（竖屏→横屏→竖屏）", ok, { portrait: p1, landscape: l1, back: p2, bottom });
     await ctx.close();
   }
 
