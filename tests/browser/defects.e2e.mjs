@@ -1144,6 +1144,41 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1v 选项与说话人名牌跟随「界面字号」（v3.5.228）
+  // 背景：--ui-scale 只作用于 #dialog-text。130% 下正文 22.1px，而 .choice-btn 写死 19px（窄屏覆盖 17px）、
+  // #speaker 写死 18px，同一屏两套字号；选项是玩家最常读的正文之一。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const measure = async (scale) => page.evaluate(`(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      document.documentElement.style.setProperty("--ui-scale", String(${scale}));
+      window.__game.newGame(); await wait(600);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await wait(300);
+      window.__game.gotoNode("day2_choice"); await wait(900);
+      const ch = document.getElementById("choices");
+      const btns = [...ch.querySelectorAll(".choice-btn")];
+      const spk = document.getElementById("speaker");
+      const last = btns[btns.length - 1].getBoundingClientRect();
+      return {
+        count: btns.length,
+        btnFs: btns.length ? Math.round(parseFloat(getComputedStyle(btns[0]).fontSize) * 10) / 10 : null,
+        spkFs: spk ? Math.round(parseFloat(getComputedStyle(spk).fontSize) * 10) / 10 : null,
+        clips: btns.filter((b) => b.scrollHeight > b.clientHeight + 1).length,
+        lastInView: btns.length ? (last.bottom <= innerHeight + 1) : null,
+        scrollable: ch.scrollHeight > ch.clientHeight + 1,
+      };
+    })()`);
+    const base = await measure(1);
+    await page.evaluate(() => window.__game.backToTitle?.());
+    const big = await measure(1.3);
+    const ok = base.count >= 3 && big.count === base.count
+      && Math.abs(base.btnFs - 17) < 0.6 && Math.abs(base.spkFs - 18) < 0.6
+      && Math.abs(big.btnFs - 17 * 1.3) < 0.8 && Math.abs(big.spkFs - 18 * 1.3) < 0.8
+      && big.clips === 0 && big.lastInView === true;
+    record("选项与名牌字号跟随界面字号（130% 不裁字）", ok, { base, big });
+    await ctx.close();
+  }
+
   // 1u 玩法说明栏跟随「界面字号」（v3.5.227）
   // 背景：设置里「界面字号」只把 --ui-scale 用到对白，#dialog-text 会变大，而 .game-help-bar 写死 12px、
   // 跳过键 11.5px（媒体查询里还有一处 12.5px 覆盖）——130% 下最需要放大的玩法说明一动不动。

@@ -309,7 +309,8 @@ body.title-mode #heart-bar { display: none; }
   padding: 4px 18px;
   background: linear-gradient(135deg, #d87090, #b8608a);
   border-radius: 14px;
-  font-size: 18px;
+  /* v3.5.228：名牌跟随「界面字号」（原来写死 18px，130% 下只有对白变大，说话人名字不动） */
+  font-size: calc(18px * var(--ui-scale, 1));
   font-weight: 600;
   letter-spacing: 2px;
   box-shadow: 0 4px 12px rgba(180,80,120,0.5);
@@ -379,7 +380,8 @@ body.title-mode #heart-bar { display: none; }
   border: 1px solid rgba(255,200,220,0.3);
   border-radius: 14px;
   color: #f5f0e8;
-  font-size: 19px;
+  /* v3.5.228：选项文字跟随「界面字号」（原来写死 19px，130% 下对白变大、四个选项还是原样） */
+  font-size: calc(19px * var(--ui-scale, 1));
   font-family: inherit;
   letter-spacing: 1px;
   cursor: pointer;
@@ -1385,7 +1387,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   #top-bar.expanded button[data-menu] { display: flex; align-items: center; justify-content: center; }
   #top-bar button { width: 44px; height: 44px; font-size: 16px; }
   /* 选项按钮：小屏占宽 86% + 最小高度 48px，拇指可点 */
-  .choice-btn { width: 86%; padding: 14px 18px; font-size: 17px; min-height: 48px; }
+  .choice-btn { width: 86%; padding: 14px 18px; font-size: calc(17px * var(--ui-scale, 1)); min-height: 48px; }   /* v3.5.228：跟随界面字号 */
   .overlay-panel { width: 94%; max-height: 86vh; }
   .dream-scene { width: 130px; height: 130px; font-size: 12px; }
   #doodle-canvas { max-width: 90vw; }
