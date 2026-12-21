@@ -1139,9 +1139,23 @@ body.title-mode #heart-bar { display: none; }
   z-index: 35;
   overflow: hidden;
 }
+/* v3.5.203：梦境场景原来是 180×180 的圆，靠 JS 里写死的百分比 left/top 摆放。
+   320 宽度下两个 180 的圆必然互相压（实测 16×130），「30%/62%」和「50%/82%」两张几乎正好重叠（130×130，
+   其中一张点不到，中心点命中的是另一张里的 ds-icon）；844×390 下 82% 那张有 36px 掉到视口外。
+   改为网格排布：容器按可用空间自动排成 2~3 列，卡片尺寸跟着屏宽走。 */
+.dream-grid {
+  position: absolute; inset: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(120px, 38vw), min(180px, 38vw)));
+  gap: clamp(10px, 3vw, 24px);
+  place-content: center;
+  justify-items: center; align-items: center;
+  padding: calc(56px + env(safe-area-inset-top)) clamp(8px, 3vw, 24px) calc(48px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
 .dream-scene {
-  position: absolute;
-  width: 180px; height: 180px;
+  position: static;
+  width: min(180px, 38vw); height: min(180px, 38vw);
   border-radius: 50%;
   background: radial-gradient(circle, rgba(200,168,224,0.4), rgba(100,80,140,0.2));
   border: 2px solid rgba(255,255,255,0.3);
@@ -1444,6 +1458,8 @@ button:focus-visible,
   #overlay input[type=range] { min-height: 40px; }
   #overlay .config-row { min-height: 48px; }
   #overlay .save-slot { padding: 12px; }
+  /* v3.5.203：梦境层的「✕ 醒来」与场景卡「合上」只有 37px 高，低于 40px 触控底线 */
+  .dream-layer button { min-height: 40px; min-width: 40px; }
 }
 
 /* ⋯ 展开抽屉时收起心条（此时按钮多行铺开，必然与心条重叠） */

@@ -341,3 +341,98 @@ test(`标题画面：大标题可见且按钮滚到底可点（${VIEWPORT.width}
   await browser.close();
 });
 
+/* v3.5.203：梦境层原来用 180×180 的圆 + 写死的百分比 left/top。320 宽度下两张卡互压 16×130、
+   「30%/62%」与「50%/82%」两张几乎完全重叠（130×130，其中一张点不到）；844×390 下 82% 那张有 36px
+   掉到视口外。改为 .dream-grid 网格后断言：① 场景圆两两不重叠；② 全在视口内；③ 每张中心点命中自身；
+   ④ 逐张开卡后「合上」与「✕ 醒来」都在视口内且 ≥40px 高、中心点命中按钮。 */
+test(`梦境层：场景圆不重叠且可点、醒来/合上 ≥40（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
+  browser = await chromium.launch(chromiumLaunchOptions());
+  const context = await browser.newContext({
+    viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  await page.goto(`http://localhost:${PORT}/`);
+  await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 15000 });
+  await page.evaluate(() => {
+    Saves.updateSetting("bgm", false);
+    Saves.updateSetting("sfxVolume", 0);
+    Saves.updateSetting("textSpeed", 5);
+    window.__game.newGame();
+  });
+  await page.waitForTimeout(300);
+  await page.locator("#tutorial-layer .tutorial-ok").click({ timeout: 2000 }).catch(() => {});
+  await page.evaluate(() => window.__game.gotoNode("dream_night_1"));
+  await page.waitForTimeout(2200);
+
+  const geo = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll(".dream-scene")];
+    const rs = cards.map((e) => e.getBoundingClientRect());
+    const overlaps = [];
+    for (let i = 0; i < rs.length; i++) {
+      for (let j = i + 1; j < rs.length; j++) {
+        const w = Math.min(rs[i].right, rs[j].right) - Math.max(rs[i].left, rs[j].left);
+        const h = Math.min(rs[i].bottom, rs[j].bottom) - Math.max(rs[i].top, rs[j].top);
+        if (w > 0 && h > 0) overlaps.push(`${i}/${j} 重叠 ${Math.round(w)}×${Math.round(h)}`);
+      }
+    }
+    const off = cards.filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1;
+    }).length;
+    const missHit = cards.filter((e) => {
+      const r = e.getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return !(el && el.closest(".dream-scene") === e);
+    }).length;
+    return { n: cards.length, overlaps, off, missHit, small: cards.filter((e) => e.getBoundingClientRect().width < 40 || e.getBoundingClientRect().height < 40).length };
+  });
+  console.log(`[dream] 场景 ${geo.n} 个；重叠 ${geo.overlaps.length}；屏外 ${geo.off}；中心点未命中 ${geo.missHit}；<40 的 ${geo.small}`);
+
+  const cards = await page.locator(".dream-scene").count();
+  const cardIssues = [];
+  for (let i = 0; i < cards; i++) {
+    const before = await page.evaluate(() => document.querySelectorAll(".dream-layer button").length);
+    await page.locator(".dream-scene").nth(i).click({ timeout: 3000 }).catch(() => {});
+    // 等场景卡真的挂上（卡片里会多出一个「合上」按钮）
+    await page.waitForFunction((n) => document.querySelectorAll(".dream-layer button").length > n, before, { timeout: 4000 }).catch(() => {});
+    await page.waitForTimeout(120);
+    const r = await page.evaluate(() => {
+      const layer = document.querySelector(".dream-layer");
+      // 只认场景卡本身（DIV）；「✕ 醒来」也是 position:absolute + z-index:37 的按钮，不能用位置筛选
+      const cs = [...layer.children].filter((e) => e.tagName === "DIV" && e.style.position === "absolute" && e.style.zIndex === "37");
+      const card = cs[cs.length - 1];
+      if (!card) return { no: true };
+      const btn = card.querySelector("button");
+      const br = btn.getBoundingClientRect();
+      const hit = document.elementFromPoint(br.left + br.width / 2, br.top + br.height / 2);
+      const close = { h: Math.round(br.height), inView: br.top >= -1 && br.bottom <= innerHeight + 1, hit: !!(hit && hit.tagName === "BUTTON") };
+      const exit = [...document.querySelectorAll(".dream-layer button")].find((b) => b.textContent.includes("醒来"));
+      const er = exit.getBoundingClientRect();
+      const ehit = document.elementFromPoint(er.left + er.width / 2, er.top + er.height / 2);
+      return { close, exit: { h: Math.round(er.height), inView: er.top >= -1 && er.bottom <= innerHeight + 1, hit: !!(ehit && ehit.tagName === "BUTTON") } };
+    });
+    if (r.no) cardIssues.push(`场景${i} 没打开卡片`);
+    else {
+      if (!r.close.inView || r.close.h < 40 || !r.close.hit) cardIssues.push(`场景${i} 合上 h=${r.close.h} inView=${r.close.inView} 命中=${r.close.hit}`);
+      if (!r.exit.inView || r.exit.h < 40 || !r.exit.hit) cardIssues.push(`场景${i} 醒来 h=${r.exit.h} inView=${r.exit.inView} 命中=${r.exit.hit}`);
+    }
+    await page.evaluate(() => {
+      const layer = document.querySelector(".dream-layer");
+      [...layer.children].filter((e) => e.tagName === "DIV" && e.style.position === "absolute" && e.style.zIndex === "37").forEach((c) => c.remove());
+    });
+    await page.waitForTimeout(120);
+  }
+  cardIssues.forEach((x) => console.log("   " + x));
+
+  assert.ok(geo.n >= 4, `梦境场景数量异常：${geo.n}`);
+  assert.deepEqual(geo.overlaps, [], "梦境场景圆互相遮挡：\n  " + geo.overlaps.join("\n  "));
+  assert.equal(geo.off, 0, `${geo.off} 个梦境场景圆在视口外`);
+  assert.equal(geo.missHit, 0, `${geo.missHit} 个梦境场景圆中心点被别的元素占住（点不到）`);
+  assert.equal(geo.small, 0, `${geo.small} 个梦境场景圆小于 40×40`);
+  assert.deepEqual(cardIssues, [], "梦境场景卡 / 醒来按钮问题：\n  " + cardIssues.join("\n  "));
+  assert.deepEqual(errors, [], "控制台错误：" + errors.join(" | "));
+  await browser.close();
+});
+

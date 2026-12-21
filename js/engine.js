@@ -8,7 +8,8 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
-   v3.5.202：信件/自由回信面板改用正常流排版——绝对定位的标题(14%)/副标题(20%)/输入块(26%) 在 844×390 副标题压标题落款、标题被顶栏遮 23px；矮屏 #choices 顶部留 64px 避让顶栏，输入框 clamp(96px,26vh,140px)。
+   v3.5.203：梦境层场景圆改 .dream-grid 网格自适应——写死百分比在 320 宽下重叠 130×130、844×390 掉出视口 36px；场景卡 max-height 86vh 内滚；醒来/合上 37→40px。
+  v3.5.202：信件/自由回信面板改用正常流排版——绝对定位的标题(14%)/副标题(20%)/输入块(26%) 在 844×390 副标题压标题落款、标题被顶栏遮 23px；矮屏 #choices 顶部留 64px 避让顶栏，输入框 clamp(96px,26vh,140px)。
   v3.5.201：标题画面 flex 居中在矮屏把大标题顶到视口外（320×480 top=-121、844×390 -220，且滚不回来）→ `justify-content: safe center` + `overflow-y:auto`；e2e 增第 3 条「标题可见 + 按钮滚到底可点」。
    v3.5.200：手机长对白读不全——正文 30vh→42vh（框 52vh），被迫滚动的节点 27→6；矮屏横屏单独上限（框 56vh/正文 42vh/18px）此前对话框无上限长到 78vh、正文压到心条下面；打字机贴底自动跟随。
    v3.5.199：窄屏日期条被顶栏按钮压住 → ≤480px 下移；选项提示语绝对定位压住首个选项（320×480 点不动）→ 改正常流首项、选项层可滚；玩法浮层期间收起顶栏。
@@ -1228,10 +1229,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.202";
+  const GAME_VERSION = "3.5.203";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.203", note: "梦境层（dream_night_1 等）场景圆按屏宽互压：180×180 的圆靠写死百分比摆位，320 宽下左上两张重叠 16×130，「30%/62%」与「50%/82%」两张几乎完全重合（130×130，其中一张点不到，中心点命中的是另一张的图标）；844×390 下 82% 那张有 36px 掉出视口。改为 .dream-grid 网格（按可用宽度排 2~3 列、卡片 min(180px,38vw)、gap 自适应），场景卡加 max-height 86vh + 内部滚动，「合上」不再被顶出屏外；梦境「✕ 醒来」「合上」37px→40px 触控底线。e2e 增第 4 条梦境层断言。" },
   { ver: "3.5.202", note: "信件与自由回信面板在矮屏排版崩：标题/副标题/输入框原来写死绝对定位（14%/20%/26%），844×390 下副标题压到标题落款上（重叠 8px）、标题整行被顶栏遮 23px（顶栏 60px 高、#choices z=15 更低），输入框只能靠屏高百分比找位置 → 全部改正常流，由 #choices 的 safe center + 纵向滚动兜住；矮屏（≤600px 高）给 #choices 留 64px 顶栏避让；输入框高度 140px → clamp(96px,26vh,140px)。实测四类屏标题/副标题间隙 ≥18px、输入框与「✉ 寄出」全在视口内且中心点命中自身。" },
   { ver: "3.5.201", note: "矮屏/横屏看不到游戏标题：标题画面 flex 居中把 601px 高的内容顶成负坐标（320×480 标题 top=-121、844×390 -220，scrollTop 不能为负）→ 改 safe center + 可纵向滚动，标题回到 top=16、9 个按钮滚到底可点。" },
   { ver: "3.5.200", note: "手机上长对白读不全：正文上限 30vh 太紧（390×844 下 120 字就要 226px，595 个有文本节点里 27 个被迫滚动）→ 放宽到 42vh（框 52vh），滚动节点 27→6；矮屏横屏（≤600px 高）单独一份上限（框 56vh / 正文 42vh / 18px），心条与对话框不再重叠；打字机加「贴底自动跟随」。" },
@@ -3365,17 +3367,13 @@
 
     const scenes = dream.scenes || [];
     let activeSceneCard = null;   // v3.4.54：同一时间只保留一张场景卡，避免连点多张卡重叠
-    const positions = [
-      { left: "12%", top: "30%" }, { right: "12%", top: "30%" },
-      { left: "30%", top: "62%" }, { right: "30%", top: "62%" },
-      { left: "50%", top: "15%", transform: "translateX(-50%)" },
-      { left: "50%", top: "82%", transform: "translateX(-50%)" },
-    ];
+    // v3.5.203：不再用写死的百分比摆位（窄屏两圆互压、矮屏掉出视口），交给 .dream-grid 网格自适应
+    const grid = document.createElement("div");
+    grid.className = "dream-grid";
+    layer.appendChild(grid);
     scenes.forEach((sc, idx) => {
-      const pos = positions[idx % positions.length];
       const btn = document.createElement("div");
       btn.className = "dream-scene";
-      Object.assign(btn.style, pos);
       btn.innerHTML = `<div class="ds-icon">${sc.icon || "✦"}</div><div>${escapeHtml(sc.label || "场景")}</div>`;
       btn.onclick = () => {
         if (btn.classList.contains("visited")) return;
@@ -3385,7 +3383,9 @@
         // 显示场景对话
         const txt = document.createElement("div");
         activeSceneCard = txt;
-        txt.style.cssText = "position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);max-width:520px;padding:24px 32px;background:rgba(20,16,28,0.92);border:1px solid rgba(200,168,224,0.5);border-radius:14px;color:#ffd8e4;font-size:15px;line-height:2;letter-spacing:1px;box-shadow:0 8px 30px rgba(0,0,0,0.7);z-index:37;";
+        // v3.5.203：场景卡原来没有高度上限，320×480 下长文案会把「合上」按钮顶出屏外；
+        // 改成最多 86vh 并在内部滚动，按钮永远留在卡里。
+        txt.style.cssText = "position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,88vw);max-height:86vh;overflow-y:auto;padding:clamp(16px,4vw,24px) clamp(16px,4vw,32px);background:rgba(20,16,28,0.92);border:1px solid rgba(200,168,224,0.5);border-radius:14px;color:#ffd8e4;font-size:15px;line-height:2;letter-spacing:1px;box-shadow:0 8px 30px rgba(0,0,0,0.7);z-index:37;";
         txt.innerHTML = `<div style="color:#c8a8e0;font-size:13px;letter-spacing:3px;margin-bottom:10px;">${escapeHtml(sc.label || "场景")}</div>${escapeHtml(sc.text || "")}`;
         const closeBtn = document.createElement("button");
         closeBtn.textContent = "合上";
@@ -3405,7 +3405,7 @@
           for (const dim in sc.personality) Saves.addPersonality(dim, sc.personality[dim]);
         }
       };
-      layer.appendChild(btn);
+      grid.appendChild(btn);
     });
 
     // 退出按钮
