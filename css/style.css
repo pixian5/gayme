@@ -1327,6 +1327,12 @@ body.title-mode #heart-bar { display: none; }
   #heart-bar .heart-name { width: auto; font-size: 10px; letter-spacing: 1px; }
   #heart-bar .heart-track { display: none; }
   #heart-bar .heart-hearts { font-size: 9px; letter-spacing: 0; }
+  /* v3.5.212：三人同框（d4_noon_2 / true_7 / afterword_three）在 320 宽下原来各自 60% 宽，
+     中间角色整个人被右侧盖住；改成 50% 宽、左右贴边、中间 27%，三人脸心间距 ≥70px。 */
+  #char-layer[data-count="3"] .char-sprite { width: 50%; }
+  #char-layer[data-count="3"] .char-sprite.pos-left { left: 0; }
+  #char-layer[data-count="3"] .char-sprite.pos-center { left: 27%; }
+  #char-layer[data-count="3"] .char-sprite.pos-right { right: 0; }
   /* 立绘头顶原在 y≈58，正和压扁后的心条（92–117）打架；窄屏把立绘压到 70%，头顶落到 ≈144，HUD 彻底让开 */
   .char-sprite { height: 70%; }
   #day-bar {

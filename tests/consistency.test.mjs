@@ -1240,3 +1240,13 @@ test("长对白滚动提示与键盘翻页（v3.5.211 契约）", () => {
   assert.match(src, /e\.key === "PageDown" \|\| e\.key === "ArrowDown"/, "PageDown/↓ 必须翻页");
   assert.match(src, /e\.key === "PageUp" \|\| e\.key === "ArrowUp"/, "PageUp/↑ 必须回翻");
 });
+
+test("三人同框窄屏站位（v3.5.212 契约）", () => {
+  // 起因：320×480 三人同框（d4_noon_2 等 4 个节点）各 60% 宽，右角色把中间角色整张脸盖住。
+  // 这里锁住「引擎写人数 + 窄屏三人一套更窄的站位」，防止退回 60%。
+  const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  const src = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  assert.match(src, /el\.charLayer\.dataset\.count = String\(chars\.length\);/, "引擎必须把同框人数写到 data-count");
+  assert.match(css, /#char-layer\[data-count="3"\] \.char-sprite \{ width: 50%; \}/, "三人同框必须收窄到 50%");
+  assert.match(css, /#char-layer\[data-count="3"\] \.char-sprite\.pos-center \{ left: 27%; \}/, "三人同框中间角色必须收进 27%");
+});

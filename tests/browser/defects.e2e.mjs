@@ -194,6 +194,32 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1h 三人同框不互相盖脸（v3.5.212：320×480 中间角色只剩一条头发，右角色 176px 盖住她）
+  for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      window.__game.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 600);
+      setTimeout(() => {
+        window.__game.gotoNode('d4_noon_2');
+        setTimeout(() => {
+          const sps = [...document.querySelectorAll('.char-sprite')]
+            .map((e) => { const b = e.getBoundingClientRect(); return { x: Math.round(b.x), r: Math.round(b.right), w: Math.round(b.width) }; })
+            .sort((a, b) => a.x - b.x);
+          const faces = sps.map((s) => s.x + s.w / 2);
+          const gaps = faces.slice(1).map((f, i) => Math.round(f - faces[i]));
+          const inside = sps.every((s) => s.x >= -2 && s.r <= innerWidth + 2);
+          resolve({
+            ok: sps.length === 3 && inside && gaps.every((g) => g >= innerWidth * 0.18),
+            n: sps.length, gaps, minNeed: Math.round(innerWidth * 0.18), sps, inside,
+          });
+        }, 700);
+      }, 900);
+    })`);
+    record(`三人同框脸不互压 ${vp.width}x${vp.height}`, r.ok === true, r);
+    await ctx.close();
+  }
+
   // 1g 手动滚动正文时「▼ 下翻」提示要跟着变，PageDown/↑ 可翻页（v3.5.211）
   {
     const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
