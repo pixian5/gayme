@@ -34,6 +34,33 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .gh-skip:hover { background: rgba(180,80,120,0.35); border-color: rgba(255,200,220,0.6); color: #ffd8e4; }
 
+/* v3.5.226 窄屏首次说明改显式模态：320×480 上原浮卡 250×230（占 37% 屏）压住横轴/纵轴标签，
+   手指点在这片区域等于点空，看起来像玩法「点不动」。现在首次进入 = 遮罩 + 居中卡片，
+   点「知道了」/遮罩后收成一行胶囊；胶囊容器不吃触摸，只有按钮吃，其余触摸穿透到玩法区。 */
+.gh-scrim {
+  position: fixed; inset: 0; z-index: 56;
+  background: rgba(6,4,12,0.62);
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+}
+@media (max-width: 480px) {
+  .game-help-bar.gh-modal {
+    left: 8px; right: 8px; top: 50%; transform: translateY(-50%);
+    max-width: none; max-height: 74vh; overflow-y: auto; z-index: 57;
+    padding: 12px 14px; font-size: 12.5px;
+  }
+  /* 收起后：一行胶囊（怎么玩 / 展开 / 跳过），容器整体不吃触摸 */
+  .game-help-bar.collapsed {
+    pointer-events: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px;
+    padding: 1px 8px; background: rgba(18,16,28,0.78);
+  }
+  .game-help-bar.collapsed .gh-head { pointer-events: auto; flex: 1 1 auto; min-height: 40px; }
+  .game-help-bar.collapsed .gh-toggle { min-height: 40px; min-width: 44px; }
+  .game-help-bar.collapsed .gh-skip {
+    pointer-events: auto; margin: 0; width: auto; padding: 0 8px; min-height: 40px;
+    border: none; background: transparent; letter-spacing: 1px;
+  }
+}
+
 /* v3.4.13 已读快通提示条：快进中已读玩法浮层顶部 */
 .fast-replay-bar {
   position: absolute; top: 10px; left: 50%; transform: translateX(-50%);

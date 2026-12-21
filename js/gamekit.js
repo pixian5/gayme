@@ -202,6 +202,7 @@
       clearTimeout(nudgeTimer);
       clearTimeout(autoSkipTimer);
       fastCancel?.();   // v3.4.13：任何清理路径都先撤快通定时器
+      helpBar?.__ghScrim?.remove();   // v3.5.226：窄屏模态遮罩随说明栏一起撤，避免残留挡住玩法
       helpBar?.remove(); // v3.4.16：说明栏与浮层同生共死
       layer.remove();
       // v3.5.224：只有最后一个玩法层离场才撤标记（同层内还有兄弟层时不撤）
@@ -363,11 +364,20 @@
   function attachHelpBar(kindName, help, onSkip) {
     // 单例：任何时刻只允许一个说明栏（跳转/重进玩法时清掉残留）
     document.querySelectorAll(".game-help-bar").forEach((b) => b.remove());
+    document.querySelectorAll(".gh-scrim").forEach((s) => s.remove());
     if (!help || (!help.how && !help.goal)) return null;
     const seen = helpSeenSet().has(kindName);
+    /* v3.5.226：窄屏（≤480px）首次遇到玩法时，说明栏改成「显式模态」：
+       原样式是一张 250×230 的浮卡贴在左上角，在 320×480 上占 37% 屏、盖住横轴/纵轴标签，
+       手指点在这片区域等于点空（dragging 平面收不到），玩家以为玩法「点不动」。
+       现在首次进入是半透明遮罩 + 居中卡片（明确是阅读步骤），点「知道了」后收成一行胶囊；
+       胶囊容器 pointer-events:none，只有「怎么玩 / 展开 / 跳过」吃触摸，其余触摸穿透到玩法区。 */
+    const narrow = !!(window.matchMedia && window.matchMedia("(max-width: 480px)").matches);
+    const modal = narrow && !seen;
+    const toggleLabel = modal ? "知道了" : (seen ? "展开" : "收起");
 
     const bar = document.createElement("div");
-    bar.className = "game-help-bar" + (seen ? " collapsed" : "");
+    bar.className = "game-help-bar" + (seen ? " collapsed" : "") + (modal ? " gh-modal" : "");
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "玩法说明");
     const bodyId = `gh-body-${++helpBarSerial}`;
@@ -375,7 +385,7 @@
       <div class="gh-head">
         <span class="gh-icon" aria-hidden="true">?</span>
         <span class="gh-title">怎么玩</span>
-        <button class="gh-toggle" type="button" aria-expanded="${seen ? "false" : "true"}" aria-controls="${bodyId}">${seen ? "展开" : "收起"}</button>
+        <button class="gh-toggle" type="button" aria-expanded="${seen ? "false" : "true"}" aria-controls="${bodyId}">${toggleLabel}</button>
       </div>
       <div class="gh-body" id="${bodyId}">
         ${help.how ? `<div class="gh-row"><b>操作</b>${escapeHtml(help.how)}</div>` : ""}
@@ -389,7 +399,18 @@
     const toggle = bar.querySelector(".gh-toggle");
     const syncBody = () => { body.style.display = bar.classList.contains("collapsed") ? "none" : ""; };
     syncBody();
+    /* v3.5.226：模态卡片的「知道了」与遮罩点击都走这里——收起成一行胶囊并撤掉遮罩 */
+    const collapseHelp = () => {
+      bar.classList.remove("gh-modal");
+      bar.classList.add("collapsed");
+      toggle.textContent = "展开";
+      toggle.setAttribute("aria-expanded", "false");
+      syncBody();
+      if (bar.__ghScrim) { bar.__ghScrim.remove(); bar.__ghScrim = null; }
+      markHelpSeen(kindName);
+    };
     toggle.addEventListener("click", () => {
+      if (bar.classList.contains("gh-modal")) { collapseHelp(); return; }
       const collapsed = bar.classList.toggle("collapsed");
       toggle.textContent = collapsed ? "展开" : "收起";
       toggle.setAttribute("aria-expanded", String(!collapsed));
@@ -397,6 +418,15 @@
       if (collapsed) markHelpSeen(kindName);
     });
     if (!seen) markHelpSeen(kindName);
+    // 遮罩：窄屏首次阅读态才挂，点一下等同「知道了」
+    if (modal) {
+      const scrim = document.createElement("div");
+      scrim.className = "gh-scrim";
+      scrim.setAttribute("aria-hidden", "true");
+      (document.getElementById("game") || document.body).appendChild(scrim);
+      scrim.addEventListener("pointerdown", (e) => { e.preventDefault(); collapseHelp(); });
+      bar.__ghScrim = scrim;
+    }
 
     bar.querySelector(".gh-skip").addEventListener("click", (e) => {
       e.stopPropagation();

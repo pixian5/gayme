@@ -1144,6 +1144,62 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1t 窄屏首次说明不吞掉玩法区的触摸（v3.5.226）
+  // 背景：`.game-help-bar` 首次遇到玩法默认展开，320×480 上是一张 250×230 的浮卡贴左上角
+  //（占 37% 屏），压住 spectrum 的横轴/纵轴标签与拖动平面左上三分之一——点上去落在浮卡上，
+  // 平面收不到 pointerdown，玩家以为玩法「点不动」。现在 ≤480px 首次进入改成遮罩 + 居中卡片，
+  // 「知道了」收起后只剩一行胶囊，容器 pointer-events:none，触摸直接穿透到玩法区。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      localStorage.removeItem("sakura_help_seen_v1");
+      window.__game.newGame(); await wait(600);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await wait(300);
+      window.__game.gotoNode("d3_spectrum"); await wait(1000);
+      const bar = document.querySelector(".game-help-bar");
+      const layer = document.querySelector("#game > .game-layer");
+      if (!bar || !layer) return { missing: true, bar: !!bar, layer: !!layer };
+      const br = bar.getBoundingClientRect();
+      const scrimOnOpen = !!document.querySelector(".gh-scrim");
+      const modal = bar.classList.contains("gh-modal");
+      const centered = Math.abs((br.top + br.height / 2) - innerHeight / 2) < 24 && br.left >= 4 && br.right <= innerWidth - 4;
+      const toggle = bar.querySelector(".gh-toggle");
+      const labelOpen = (toggle.textContent || "").trim();
+      const headH = Math.round(bar.querySelector(".gh-head").getBoundingClientRect().height);
+      const toggleH = Math.round(toggle.getBoundingClientRect().height);
+      // 阅读态：卡片确实挡在前面（点上去落在遮罩或卡片上，而不是玩法层）
+      const hitOpen = document.elementFromPoint(40, 60);
+      const blockedOpen = !!hitOpen && (hitOpen === bar || bar.contains(hitOpen) || hitOpen.classList.contains("gh-scrim"));
+      // 点「知道了」→ 收起胶囊
+      toggle.click(); await wait(350);
+      const scrimAfter = !!document.querySelector(".gh-scrim");
+      const ar = bar.getBoundingClientRect();
+      const skip = bar.querySelector(".gh-skip");
+      const skipR = skip.getBoundingClientRect();
+      const collapsed = bar.classList.contains("collapsed") && !bar.classList.contains("gh-modal");
+      // 触摸穿透：胶囊正下方（不在按钮上）必须命中玩法层内部元素
+      const below = document.elementFromPoint(150, Math.round(ar.bottom) + 20);
+      const passthrough = !!below && layer.contains(below);
+      // 胶囊自己那片空白（容器）也不能拦住触摸
+      const inChipGap = document.elementFromPoint(Math.round(ar.right) - 3, Math.round(ar.top + ar.height / 2));
+      const chipTransparent = !inChipGap || inChipGap !== bar;
+      return {
+        modal, scrimOnOpen, centered, labelOpen, headH, toggleH, blockedOpen, collapsed, scrimAfter,
+        chip: { h: Math.round(ar.height), w: Math.round(ar.width) },
+        skip: { w: Math.round(skipR.width), h: Math.round(skipR.height), visible: getComputedStyle(skip).display !== "none" },
+        passthrough, chipTransparent,
+      };
+    })()`);
+    const ok = !r.missing && r.modal === true && r.scrimOnOpen === true && r.centered === true
+      && r.labelOpen === "知道了" && r.blockedOpen === true
+      && r.collapsed === true && r.scrimAfter === false
+      && r.chip.h >= 40 && r.chip.h <= 48 && r.skip.visible === true && r.skip.h >= 40 && r.toggleH >= 40
+      && r.passthrough === true && r.chipTransparent === true;
+    record("窄屏首次说明改模态且收起后触摸穿透", ok, r);
+    await ctx.close();
+  }
+
   // 1r 玩法浮层打开时顶栏必须让位（含不支持 :has() 的旧引擎）（v3.5.224）
   // 背景：顶栏隐藏原本只靠 CSS `#game:has(> .game-layer) #top-bar`。实测 Safari <15.4 / Firefox <121
   // 的 CSS.supports('selector(:has(*))') 为 false，这类浏览器里顶栏会继续盖在玩法说明与「跳过这个玩法」上方。
