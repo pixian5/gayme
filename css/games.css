@@ -532,7 +532,20 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   color: rgba(255,200,220,0.5);
   transition: opacity 0.6s ease;
 }
+/* v3.5.230：这一层从来没有自己的层规则——.silenceChoice-layer 是 static/无 z-index，
+   而背景 .bg-scene 是 absolute + z-index:1，于是「你为什么不回信？」的两个选项被背景整块压住，
+   任何分辨率都点不动，只能等 8 秒倒计时走默认「沉默」分支。实测 320×480 中心命中 .bg-scene。 */
+.silenceChoice-layer {
+  position: absolute; inset: 0; z-index: 38;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 16px; padding: 24px 16px;
+  background: radial-gradient(ellipse at center, rgba(22,18,30,0.82), rgba(8,6,10,0.92));
+  backdrop-filter: blur(8px);
+}
+/* 计时环只是装饰层（inset:0 铺满），不能吃点击；选项显式抬到它上面 */
+.silence-time { pointer-events: none; }
 .silence-options {
+  position: relative; z-index: 2;
   display: flex; flex-direction: column;
   gap: 14px; align-items: center; margin-top: 10px;
 }
@@ -555,6 +568,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 /* ============ v0.7.0 触觉关怀 ============ */
 .touch-layer {
   position: absolute; inset: 0; z-index: 38;
+  overflow-y: auto;                 /* v3.5.230：矮屏内容高于视口时至少能滚到「（你收回手。）」 */
   background: radial-gradient(ellipse at center, rgba(30,22,30,0.7), rgba(10,8,12,0.85));
   backdrop-filter: blur(8px);
   display: flex; flex-direction: column;
@@ -569,11 +583,14 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .touch-stage {
   position: relative; width: min(38%, 320px);
-  height: 60vh; max-height: 540px;
+  /* v3.5.230：原来写死 height:60vh。里面 <img width:100%> 按原图比例撑高，比 60vh 高时图片直接
+     溢出框外往下盖住对白与「（你收回手。）」——320×480 实测按钮中心命中 IMG，真实点击无反应。
+     改为框随图走（高度 auto），图片永远完整落在框内，热区百分比也才对得上图。 */
+  height: auto; max-height: none;
   display: flex; align-items: flex-end; justify-content: center;
 }
 .touch-portrait {
-  position: relative; width: 100%; height: 100%;
+  position: relative; width: 100%; height: auto;
   filter: drop-shadow(0 8px 24px rgba(0,0,0,0.5));
 }
 .touch-portrait svg { width: 100%; height: 100%; }
@@ -621,6 +638,10 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .touch-dialogue-text {
   font-size: 18px; line-height: 1.9;
   color: #f5f0e8; letter-spacing: 1px;
+}
+.touch-actions {
+  position: sticky; bottom: 8px;     /* v3.5.230：立绘是整身竖图，桌面 320px 宽就有 1000px 高；按钮吸底才不会被推到屏外 */
+  display: flex; justify-content: center; flex: 0 0 auto; z-index: 3;
 }
 .touch-actions button {
   padding: 10px 28px;
@@ -7568,4 +7589,20 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 @media (prefers-reduced-motion: reduce) {
   .gesture-demo-finger, .gesture-demo-tip { animation-duration: 0.001s; }
   .gesture-demo-finger { transform: translate(var(--x1), var(--y1)); }
+}
+
+/* v3.5.230：320×480 上触觉玩法是「提示 + 立绘 + 对白 + 按钮」四段竖排，而立绘是整身竖图
+   （宽 99px 时高约 321px），四段加起来必然超过 480。原来把 .touch-stage 写死 60vh 并给 max-height，
+   图片比框高就直接往上/往下溢出框外：热区跟着框的百分比漂到屏幕外，退出键也被盖/被挤出屏。
+   现在：①矮屏不再压立绘高度，让框随图走（热区百分比才对得上图）；
+        ②退出键固定在层底部，任何滚动位置都点得到；
+        ③层本身可滚（上面 .touch-layer 已有 overflow-y:auto），立绘完整时内容可滚动查看。 */
+@media (max-height: 560px) {
+  .touch-layer { gap: 8px; padding: 10px 14px 62px; justify-content: flex-start; padding-top: 52px; }
+  .touch-prompt { font-size: 14px; letter-spacing: 1px; }
+  .touch-stage { width: min(34%, 200px); height: auto; max-height: none; }
+  .touch-dialog { min-height: 0; padding: 8px 14px; max-width: 100%; }
+  .touch-dialogue-text { font-size: 15px; line-height: 1.6; }
+  .touch-actions { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; }
+  .touch-actions button { padding: 8px 20px; font-size: 14px; }
 }

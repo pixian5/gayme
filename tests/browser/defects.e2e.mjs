@@ -1183,6 +1183,87 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1x 沉默玩法（「你为什么不回信？」）选项可点（v3.5.230）
+  // 背景：.silenceChoice-layer 一直没有自己的层规则（static、无 z-index），而背景 .bg-scene 是
+  // absolute + z-index:1，两个选项整块被背景压住——任何分辨率都点不动，只能等 8 秒倒计时走默认「沉默」。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const boot = `(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      window.__game.newGame(); await wait(600);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await wait(300);
+      window.__game.gotoNode("d4_silence"); await wait(900);
+      const s = document.querySelector(".gh-scrim"); if (s) s.click();
+      const bar = document.querySelector(".game-help-bar");
+      if (bar && !bar.classList.contains("collapsed")) bar.querySelector(".gh-toggle")?.click();
+      await wait(250);
+    })()`;
+    await page.evaluate(boot);
+    const before = await page.evaluate(`(() => {
+      const btn = document.querySelector(".silence-btn");
+      const b = btn.getBoundingClientRect();
+      const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+      const top = document.elementFromPoint(cx, cy);
+      return { hit: top ? top.tagName + "." + String(top.className).slice(0, 20) : null,
+               inView: b.top >= 0 && b.bottom <= innerHeight, h: Math.round(b.height), w: Math.round(b.width) };
+    })()`);
+    const box = await page.locator(".silence-btn").first().boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForTimeout(600);
+    const after = await page.evaluate(() => window.__game.state.currentNode);
+    const ok = before.hit === "BUTTON.silence-btn" && before.inView && before.h >= 40 && after !== "d4_silence";
+    record("沉默玩法两个选项能点（320×480）", ok, { before, after });
+    await ctx.close();
+  }
+
+  // 1y 触觉玩法热区与「（你收回手。）」可达可点（v3.5.230）
+  // 背景：立绘是整身竖图（99px 宽时约 321px 高），.touch-stage 写死 60vh 且给 max-height，
+  // 图片比框高就上下溢出框外：热区百分比跟着框漂到屏外，退出键被图片盖住/挤出视口（实测按钮中心命中 IMG）。
+  // 现在框随图走、退出键吸底、层可滚；热区点过之后退出才启用（原有设计）。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const boot = `(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      window.__game.newGame(); await wait(600);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await wait(300);
+      window.__game.gotoNode("d4_touch"); await wait(1000);
+      const s = document.querySelector(".gh-scrim"); if (s) s.click();
+      const bar = document.querySelector(".game-help-bar");
+      if (bar && !bar.classList.contains("collapsed")) bar.querySelector(".gh-toggle")?.click();
+      await wait(300);
+    })()`;
+    await page.evaluate(boot);
+    const geo = await page.evaluate(`(() => {
+      const stage = document.querySelector(".touch-stage").getBoundingClientRect();
+      const img = document.querySelector(".touch-portrait img").getBoundingClientRect();
+      const hots = [...document.querySelectorAll(".touch-hotspot")].map((h) => {
+        const b = h.getBoundingClientRect();
+        const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        return { id: h.dataset.id, hitSelf: t === h || h.contains(t), inView: b.top >= 0 && b.bottom <= innerHeight };
+      });
+      return { stage: [Math.round(stage.width), Math.round(stage.height)], img: [Math.round(img.width), Math.round(img.height)],
+               aligned: Math.abs(stage.top - img.top) < 2 && Math.abs(stage.height - img.height) < 2,
+               hots };
+    })()`);
+    const hb = await page.locator(".touch-hotspot").nth(1).boundingBox();
+    await page.mouse.click(hb.x + hb.width / 2, hb.y + hb.height / 2);
+    await page.waitForTimeout(500);
+    const mid = await page.evaluate(`(() => {
+      const btn = document.querySelector(".touch-exit");
+      const b = btn.getBoundingClientRect();
+      return { touched: document.querySelectorAll(".touch-hotspot.touched").length, disabled: btn.disabled,
+               inView: b.top >= 0 && b.bottom <= innerHeight };
+    })()`);
+    const eb = await page.locator(".touch-exit").boundingBox();
+    await page.mouse.click(eb.x + eb.width / 2, eb.y + eb.height / 2);
+    await page.waitForTimeout(700);
+    const after = await page.evaluate(() => window.__game.state.currentNode);
+    const ok = geo.aligned && geo.hots.length >= 2 && geo.hots.filter((h) => h.inView && h.hitSelf).length >= 2
+      && mid.touched >= 1 && mid.disabled === false && mid.inView && after !== "d4_touch";
+    record("触觉玩法热区可点、收回手可达（320×480）", ok, { geo, mid, after });
+    await ctx.close();
+  }
+
   // 1v 选项与说话人名牌跟随「界面字号」（v3.5.228）
   // 背景：--ui-scale 只作用于 #dialog-text。130% 下正文 22.1px，而 .choice-btn 写死 19px（窄屏覆盖 17px）、
   // #speaker 写死 18px，同一屏两套字号；选项是玩家最常读的正文之一。

@@ -9,6 +9,10 @@
    v3.5.227：玩法说明栏字号跟随「界面字号」——原来 .game-help-bar 写死 12px（跳过键 11.5px），
              设置里把界面字号调到 130% 时只有对白变大，最需要放大的「怎么玩 / 操作 / 目标」一动不动。
              现在全部改成 calc(Npx * var(--ui-scale, 1))，模态卡片同样跟随（max-height 仍是 74vh，超出内部滚动）。
+   v3.5.230：两个玩法整块点不动——①「你为什么不回信？」这一层没有层规则（static/无 z-index），
+             背景 .bg-scene（absolute + z-index:1）把两个选项整块压住，任何分辨率都点不动，
+             只能等 8 秒倒计时走默认「沉默」；②触觉玩法的整身立绘图比 60vh 的阶段框高，图片上下溢出，
+             热区跟着框漂到屏外、「（你收回手。）」被图盖住或挤出视口。现补层规则 + 框随图走 + 退出键吸底。
    v3.5.229：模态卡片转屏不掉回角落——.gh-modal 的定位原先写在 @media(max-width:480px) 里，
              手机首次弹出后转屏到 844×390，媒体查询失效、卡片回到左上角而遮罩仍在（小卡浮在灰幕上）。
              现在定位对所有宽度生效，是否走模态仍由 JS 建栏时按窄屏决定。
@@ -1308,10 +1312,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.229";
+  const GAME_VERSION = "3.5.230";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.230", note: "两个玩法整块点不动：①「你为什么不回信？」（silenceChoice）这一层从来没有自己的层规则——.silenceChoice-layer 是 static、无 z-index，背景 .bg-scene 却是 absolute+z-index:1，两个选项被背景整块压住，任何分辨率都点不动，玩家只能等 8 秒倒计时走默认「沉默」分支；现在给层补 position:absolute/inset:0/z-index:38，计时环 pointer-events:none，选项 z-index:2。②触觉玩法（touch）立绘是整身竖图（99px 宽约 321px 高），.touch-stage 原写死 60vh 且带 max-height，图片比框高就上下溢出：热区百分比跟着框漂到屏外、「（你收回手。）」被图片盖住或被挤出视口（实测按钮中心命中 IMG）；现在框随图走（height:auto、去 max-height）、退出键 sticky 吸底、层可滚，矮屏（≤560px）另给顶部 52px 让开说明胶囊，避免「头」热区被胶囊压住。defects 增 1x/1y，四档实测选项/热区/退出均能点。" },
   { ver: "3.5.229", note: "玩法说明模态卡片转屏后不再掉回左上角：.gh-modal 的 left/right/top 50%/max-height 原先整块写在 @media(max-width:480px) 内，320 首次弹出后转屏到 844×390 时媒体查询失效，卡片变成左上角 322px 小卡、而 .gh-scrim 仍盖满全屏，看起来像灰幕上浮着一个小框。现在把 .gh-modal 定位提到媒体查询外（所有宽度都居中），窄屏才有的胶囊样式仍留在媒体查询内；是否走模态仍由 attachHelpBar 建栏时按 matchMedia 决定。defects 增 1w：竖→横→竖三次测量卡片都居中在视口内、遮罩尺寸等于视口、跳过键始终在屏内。" },
   { ver: "3.5.228", note: "选项与说话人名牌跟随「界面字号」：.choice-btn 写死 19px（窄屏媒体查询再覆盖 17px）、#speaker 写死 18px，而设置里的 --ui-scale 只作用于对白——130% 下正文 22.1px、四个选项 17px、名牌 18px，同一屏两套字号。现在两处改为 calc(Npx * var(--ui-scale, 1))（含窄屏覆盖那处），320/390 实测 1.3 下选项 22.1px、名牌 23.4px，选项块无裁字、容器溢出时仍可滚。" },
   { ver: "3.5.227", note: "玩法说明栏字号跟随「界面字号」：.game-help-bar 原来写死 font-size 12px、跳过键 11.5px、图标与开关 11px，而「设置 → 界面字号」只把 --ui-scale 用到对白，130% 下说明栏一动不动——读不了小字的玩家最需要放大的恰恰是这段玩法说明（88 个玩法共用）。现在四处全部改成 calc(Npx * var(--ui-scale, 1))，窄屏模态卡片同样跟随（max-height 仍 74vh，超出走内部滚动，跳过键可滚到）。desktop 布局不变。" },
