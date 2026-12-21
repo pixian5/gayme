@@ -1265,6 +1265,9 @@ body.title-mode #heart-bar { display: none; }
    屏上只能显示五六行。这里给矮屏一份独立上限：对话框 ≤56vh、正文 ≤42vh 可滚、正文 18px，
    并把心条下移到与顶栏一排（与对话框不再相交）。宽度 ≤480 的竖屏规则在后面覆盖，互不影响。 */
 @media (max-height: 600px) {
+  /* v3.5.202：矮屏下 #choices 的内容会被 safe center 居中，顶部那行被顶栏（约 60px）压住——
+     信件/回信标题实测 844×390 被遮 23px。给顶部留出顶栏高度，内容超出就靠 overflow-y 滚。 */
+  #choices { padding-top: calc(64px + env(safe-area-inset-top)); }
   #dialog-box { max-height: 56vh; padding: 16px 26px 24px; }
   #dialog-text { font-size: calc(18px * var(--ui-scale, 1)); max-height: 42vh; overflow-y: auto; }
   #heart-bar { top: calc(58px + env(safe-area-inset-top)); padding: 6px 10px; gap: 4px; }

@@ -8,7 +8,8 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
-   v3.5.201：标题画面 flex 居中在矮屏把大标题顶到视口外（320×480 top=-121、844×390 -220，且滚不回来）→ `justify-content: safe center` + `overflow-y:auto`；e2e 增第 3 条「标题可见 + 按钮滚到底可点」。
+   v3.5.202：信件/自由回信面板改用正常流排版——绝对定位的标题(14%)/副标题(20%)/输入块(26%) 在 844×390 副标题压标题落款、标题被顶栏遮 23px；矮屏 #choices 顶部留 64px 避让顶栏，输入框 clamp(96px,26vh,140px)。
+  v3.5.201：标题画面 flex 居中在矮屏把大标题顶到视口外（320×480 top=-121、844×390 -220，且滚不回来）→ `justify-content: safe center` + `overflow-y:auto`；e2e 增第 3 条「标题可见 + 按钮滚到底可点」。
    v3.5.200：手机长对白读不全——正文 30vh→42vh（框 52vh），被迫滚动的节点 27→6；矮屏横屏单独上限（框 56vh/正文 42vh/18px）此前对话框无上限长到 78vh、正文压到心条下面；打字机贴底自动跟随。
    v3.5.199：窄屏日期条被顶栏按钮压住 → ≤480px 下移；选项提示语绝对定位压住首个选项（320×480 点不动）→ 改正常流首项、选项层可滚；玩法浮层期间收起顶栏。
    v3.5.198：菜单浮层（存档/读档/设置/图鉴/关键词/CG/流程图/统计/历史）触控放大——关闭键 32×32→40×40、存档槽与历史按钮≥40 高、设置滑杆 16→40 高；e2e 新增「菜单浮层 ≥40×40 + 滚到底可点」断言。
@@ -1227,10 +1228,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.201";
+  const GAME_VERSION = "3.5.202";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.202", note: "信件与自由回信面板在矮屏排版崩：标题/副标题/输入框原来写死绝对定位（14%/20%/26%），844×390 下副标题压到标题落款上（重叠 8px）、标题整行被顶栏遮 23px（顶栏 60px 高、#choices z=15 更低），输入框只能靠屏高百分比找位置 → 全部改正常流，由 #choices 的 safe center + 纵向滚动兜住；矮屏（≤600px 高）给 #choices 留 64px 顶栏避让；输入框高度 140px → clamp(96px,26vh,140px)。实测四类屏标题/副标题间隙 ≥18px、输入框与「✉ 寄出」全在视口内且中心点命中自身。" },
   { ver: "3.5.201", note: "矮屏/横屏看不到游戏标题：标题画面 flex 居中把 601px 高的内容顶成负坐标（320×480 标题 top=-121、844×390 -220，scrollTop 不能为负）→ 改 safe center + 可纵向滚动，标题回到 top=16、9 个按钮滚到底可点。" },
   { ver: "3.5.200", note: "手机上长对白读不全：正文上限 30vh 太紧（390×844 下 120 字就要 226px，595 个有文本节点里 27 个被迫滚动）→ 放宽到 42vh（框 52vh），滚动节点 27→6；矮屏横屏（≤600px 高）单独一份上限（框 56vh / 正文 42vh / 18px），心条与对话框不再重叠；打字机加「贴底自动跟随」。" },
   { ver: "3.5.199", note: "窄屏顶部日期条被 6 个 44px 顶栏按钮压住（320px 重叠 44×25、390px 32px，日期读不全）→ ≤480px 日期条下移到按钮行下方；选项提示语原绝对定位压住第一个选项致点不动 → 改为正常流首项；玩法浮层期间收起看着能点其实点不到的顶栏；playtest 支持 PLAY_VIEWPORT 手机视口。" },
@@ -2528,23 +2530,26 @@
   function showLetter(letter, currentNodeId) {
     el.choices.innerHTML = "";
     el.choices.classList.remove("hidden");
+    // v3.5.202：这里原来和 showChoices 一样用绝对定位浮字（14%/20%），矮屏下副标题 20% 会压到
+    // 主标题 14% 的落款上（844×390 实测重叠 8px），输入框又固定 26% 起步，屏高再小就没法滚。
+    // 改成正常流：标题、副标题、输入块/选项依次排，由 #choices 的 safe center + overflow-y 兜住。
     const prompt = document.createElement("div");
-    prompt.style.cssText = "position:absolute;top:14%;left:50%;transform:translateX(-50%);font-size:22px;letter-spacing:4px;color:#ffd8e4;text-shadow:0 2px 8px rgba(0,0,0,0.8);max-width:80%;text-align:center;";
+    prompt.style.cssText = "pointer-events:none;flex:0 0 auto;max-width:90vw;text-align:center;font-size:22px;letter-spacing:4px;color:#ffd8e4;text-shadow:0 2px 8px rgba(0,0,0,0.8);";
     prompt.textContent = letter.prompt || "请选择";
     el.choices.appendChild(prompt);
 
     const subPrompt = document.createElement("div");
-    subPrompt.style.cssText = "position:absolute;top:20%;left:50%;transform:translateX(-50%);font-size:14px;color:rgba(255,200,220,0.6);letter-spacing:2px;";
+    subPrompt.style.cssText = "pointer-events:none;flex:0 0 auto;font-size:14px;color:rgba(255,200,220,0.6);letter-spacing:2px;";
     subPrompt.textContent = "—— 回信 ——";
     el.choices.appendChild(subPrompt);
 
     // 自由书写模式：玩家自己打字写信
     if (letter.type === "free") {
       const wrap = document.createElement("div");
-      wrap.style.cssText = "position:absolute;top:26%;left:50%;transform:translateX(-50%);width:min(560px,90%);display:flex;flex-direction:column;gap:12px;";
+      wrap.style.cssText = "flex:0 0 auto;width:min(560px,90vw);display:flex;flex-direction:column;gap:12px;align-items:stretch;";
       const ta = document.createElement("textarea");
       ta.placeholder = letter.hint || "在此写下你想说的话…";
-      ta.style.cssText = "width:100%;height:140px;padding:16px;background:rgba(20,15,30,0.85);border:1px solid rgba(255,200,220,0.3);border-radius:10px;color:#ffe8f0;font-family:inherit;font-size:15px;line-height:1.8;letter-spacing:1px;resize:none;";
+      ta.style.cssText = "width:100%;height:clamp(96px,26vh,140px);padding:16px;background:rgba(20,15,30,0.85);border:1px solid rgba(255,200,220,0.3);border-radius:10px;color:#ffe8f0;font-family:inherit;font-size:15px;line-height:1.8;letter-spacing:1px;resize:none;";
       ta.maxLength = 200;
       wrap.appendChild(ta);
 
