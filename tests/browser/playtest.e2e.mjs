@@ -658,9 +658,16 @@ test(`真人试玩画像（${engineName}：${ONLY.join("/")}）`,
     // 桌面视口全绿不代表手机点得下去。
     const VIEWPORT_ENV = process.env.PLAY_VIEWPORT || "";
     const [pw, ph] = VIEWPORT_ENV.split("x").map(Number);
-    const ctx = await browser.newContext(VIEWPORT_ENV
-      ? { viewport: { width: pw || 320, height: ph || 480 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
-      : {});
+    /* v3.5.238：Instabox 免费箱的证书链在 Playwright 自带 Chromium 里不被信任，
+       线上冒烟会直接死在 page.goto: ERR_CERT_AUTHORITY_INVALID（本地 http 服务不受影响）。
+       这是测试环境问题不是产品问题，所以只在显式 PLAY_INSECURE=1 时跳过证书校验，
+       默认仍然校验——不要把「跳过证书」变成线上冒烟的默认行为。 */
+    const ctx = await browser.newContext({
+      ...(VIEWPORT_ENV
+        ? { viewport: { width: pw || 320, height: ph || 480 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }
+        : {}),
+      ...(process.env.PLAY_INSECURE === "1" ? { ignoreHTTPSErrors: true } : {}),
+    });
     const page = await ctx.newPage();
     try {
       return await playOne(persona, page);

@@ -133,6 +133,14 @@ export function browserLaunchOptions(engineName, modules = {}) {
   return {
     headless: true,
     ...chromiumLaunchOptions(),
-    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+    /* v3.5.238：PLAY_INSECURE=1 时放行自签证书。只设 newContext({ignoreHTTPSErrors}) 不够——
+       Service Worker 的脚本下载不走 context 的那层，仍会报
+       「An SSL certificate error occurred when fetching the script」，冒烟会因此判失败。
+       这是 Instabox 免费箱（自签证书链）的测试环境问题，默认不开，必须显式启用。 */
+    args: [
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      ...(process.env.PLAY_INSECURE === "1" ? ["--ignore-certificate-errors"] : []),
+    ],
   };
 }
