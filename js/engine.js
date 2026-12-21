@@ -3,6 +3,8 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.221：转屏后下翻提示重算——原先 hint 只在正文 scroll 事件更新，旋转只改布局不触发 scroll，
+             竖屏 4/6 页 → 横屏「▼」→ 转回竖屏仍显示裸「▼」，实际还有 3 屏未读。
    v3.5.220：标题页「继续游戏」空档弱化——没有自动存档/快存时它和「开始新游戏」一样亮，新玩家先点它
              只得到「没有可继续的存档」。改为半透明+虚线边并挂说明，点击行为不变。
    v3.5.219：中文避头尾禁则——窄屏下「——」「……」等标点会孤零零落到行首（320px 下 383 个长节点中 29 个），
@@ -1280,10 +1282,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.220";
+  const GAME_VERSION = "3.5.221";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.221", note: "转屏后不再误以为读完了：在手机上竖屏读一段长对白读到一半（比如第 4 页 / 共 6 页），把手机横过来再转回竖屏，右下角的「▼ 下翻 4/6」会变成光秃秃一个「▼」，看起来像是到底了；其实正文重新按竖屏排版后又变成了 6 页，还有三屏没读，点一下会意外地继续翻页。现在转屏或改变窗口大小后都会重新算一次翻页提示，页数会跟着排版一起更新。" },
   { ver: "3.5.220", note: "标题页不再「骗」人点继续游戏：第一次进入游戏时还没有任何存档，但「继续游戏」按钮和「开始新游戏」看起来一模一样亮，很多玩家先点它，只得到一句「没有可继续的存档」。现在没有存档时它会变成半透明虚线样式，长按/悬停能看到「还没有存档——先开始新游戏」的说明；一旦自动存档或快存出现，样式立即恢复。按钮本身仍可点，点了照旧提示，键盘和读屏的操作方式没有变化。" },
   { ver: "3.5.219", note: "标点不再掉到行首：手机窄屏上正文换行时，「——」这类破折号有时会孤零零跑到下一行开头（比如「信」。这两样 / ——一样要你），读起来像被拦腰截断。这是浏览器中文禁则对全角破折号不生效导致的，纯改样式拦不住。现在在渲染正文与历史文本时，把不允许出现在行首的标点与前一个字「粘」在一起，破折号、省略号、句号、问号、右引号、右括号都不会再落到行首；正文内容本身没有改动，出现分支选项判定的文本完全一致。" },
   { ver: "3.5.218", note: "手机写信不再被键盘盖住：四个自由回信节点（给学姐的信、真结局那封、两封尾声回信）的手机键盘一弹出，就会盖住输入框和「✉ 寄出」，320×480 与 844×390 上尤其明显——玩家得先手动收起键盘才能寄出。现在按可视视口算出键盘占高，弹起时把信件界面整体上移并同步压缩（收起「—— 回信 ——」小标题、输入框收到 56px），保证输入框与寄出键都留在键盘上方；寄出或离开信件时立即恢复原样，不会在后续页面底部留一块空白。" },
@@ -3994,6 +3997,20 @@
   }
   window.addEventListener("resize", resizeCanvas);
   resizeCanvas();
+
+  // v3.5.221：转屏/改窗口后重新计算下翻提示。
+  // 原先 hint 只在 #dialog-text 的 scroll 事件里更新，而旋转只改布局不触发 scroll：
+  // 竖屏读到第 4/6 页 → 转横屏变「▼」→ 转回竖屏，正文又变回 6 页，提示却仍停在裸「▼」，
+  // 玩家以为读完了，点一下却发现还在翻页。resize/orientationchange 都补一次重算。
+  let hintRecalcTimer = 0;
+  function recalcDialogScrollHintSoon() {
+    clearTimeout(hintRecalcTimer);
+    hintRecalcTimer = setTimeout(() => {
+      if (state.inGame) updateDialogScrollHint();
+    }, 120);
+  }
+  window.addEventListener("resize", recalcDialogScrollHintSoon);
+  window.addEventListener("orientationchange", recalcDialogScrollHintSoon);
 
   function getParticleType(scene) {
     if (!Saves.settings.particles || Saves.settings.reduceMotion) return "none";

@@ -968,6 +968,46 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1o 转屏后下翻提示必须重算（v3.5.221）
+  // 背景：hint 只在正文 scroll 事件更新，旋转只改布局不触发 scroll ——
+  // 竖屏 4/6 页 → 横屏「▼」→ 转回竖屏，正文又变 6 页却仍显示裸「▼」，玩家以为读完了。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    await page.evaluate(async () => {
+      window.__game.newGame();
+      await new Promise((res) => setTimeout(res, 400));
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click();
+      await new Promise((res) => setTimeout(res, 250));
+      window.__game.gotoNode("sy_13_good_2");
+      await new Promise((res) => setTimeout(res, 120));
+      document.getElementById("dialog-box").click();     // 补全打字
+      await new Promise((res) => setTimeout(res, 200));
+      const t = document.getElementById("dialog-text");
+      t.scrollTop = Math.round(t.scrollHeight * 0.5);
+    });
+    await page.waitForTimeout(200);
+    const portrait = await page.evaluate(() => ({
+      hint: document.getElementById("click-hint").textContent,
+      sh: document.getElementById("dialog-text").scrollHeight,
+      ch: document.getElementById("dialog-text").clientHeight,
+    }));
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(500);
+    const landscape = await page.evaluate(() => ({ hint: document.getElementById("click-hint").textContent }));
+    await page.setViewportSize({ width: 320, height: 480 });
+    await page.waitForTimeout(600);
+    const back = await page.evaluate(() => ({
+      hint: document.getElementById("click-hint").textContent,
+      sh: document.getElementById("dialog-text").scrollHeight,
+      ch: document.getElementById("dialog-text").clientHeight,
+    }));
+    const overflow = back.sh > back.ch + 2;
+    const ok = portrait.hint.includes("下翻") && landscape.hint === "▼"
+      && (!overflow || back.hint.includes("下翻"));
+    record("转屏后下翻提示重算（竖屏→横屏→竖屏）", ok, { portrait, landscape, back });
+    await ctx.close();
+  }
+
   // 1m 中文避头尾禁则：破折号/省略号等不得落行首（v3.5.219）
   // 背景：Chromium 的 line-break:strict 对全角破折号不做禁则，320px 下 383 个长节点有 29 个
   // 出现「——」孤悬行首。现由渲染层在禁则字符前插 U+2060 解决，这里锁死三档视口。
