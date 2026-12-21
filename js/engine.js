@@ -3,6 +3,9 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.217：班主任立绘补齐——prologue_10 / common_day3_morning / common_day4_morning 三处她开口说话，
+             但 PORTRAITS 与 PORTRAIT_BITMAPS 都没有她，立绘位是空的。补 cogview 生成 + rembg 抠图 +
+             膝上重构图（原始远景全身的头只占 9%，其余五张约 14.5%，同框会小一圈），并加内联 SVG 回退。
    v3.5.216：全量白屏巡逻（tests/browser/render-sweep.e2e.mjs）——637 个节点逐个 gotoNode 渲染，
              两档视口查正文空白 / 立绘缺失 / 对话框越界 / JS 报错 / 资源 404，纳入 test:render-sweep
              与本地全量入口。配负向自检（隐藏立绘、撑爆对话框、注入报错必须都被抓到），自检当场抓出
@@ -1269,10 +1272,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.216";
+  const GAME_VERSION = "3.5.217";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.217", note: "班主任有立绘了：序章转学生介绍（prologue_10）与运动会、学园祭两次班级公告（common_day3_morning、common_day4_morning）里她开口说话，但此前一直没有立绘素材，玩家看到「班主任：……」却是一片空的立绘位。现在补上全身立绘（深橄榄西装外套、盘发、细金属框眼镜），并按其余五张的头身比裁到膝上，同框时不会再明显「小一圈」；位图加载失败时回退内联 SVG，离线也不会空。" },
   { ver: "3.5.216", note: "全量白屏巡逻：把全部 637 个节点逐个渲染一遍（320×480 与 844×390 两档），检查正文空白、立绘缺失、对话框越界、脚本报错与资源 404，本版起纳入日常测试入口，改动剧情或样式后能第一时间发现「某条线进去是空白页」。配负向自检防止断言空转——隐藏立绘图层、撑爆对话框、注入报错三类故障必须都被抓出来。过程中自检抓出一条假通过：原先只检查页面里有没有立绘元素，立绘被样式隐藏也算通过，现已改为按实际占位判定，并额外确认淡入动画结束后立绘真的显出来。" },
   { ver: "3.5.215", note: "写作·诗意玩法打错字没有任何反馈：CSS 里 .mg-poem .err（#ff8aa0 + mg-shake 抖动）早就定义，但 render() 只产出 done / todo 两种 span，err 永远不出现——玩家把第 4 个字打错，界面上正确前缀停在 3、屏幕毫无变化，看起来像输入框失灵。现在按「typed 比正确前缀更长」判定错字位置，把那一个字标红加粗并抖动，分数行同步写「已正确 3 / 7 字 · 第 4 字打错了」（320 下不折行）；输入框聚焦后 scrollIntoView 到可视区中间，避免手机软键盘弹出把输入框顶出屏幕。defects e2e 增 1k 三档（部分输入计分 / 错字标红在正确位置 / 打全自动进 d4_shiyu_collage）。" },
   { ver: "3.5.214", note: "迷你玩法「跑步·节奏」在手机上没法玩：只监听 keydown 的 ArrowLeft/ArrowRight，箭头按钮上没有任何 click/touch 监听，三视口实测点 240×120 的箭头区 combo 恒为 0，手机玩家只能点「跳过这个玩法」或等 10 秒超时——影响 d3_xiazhi_minigame、xz_minigame、xz_after_minigame 三个节点。现在补左右两个大按钮（111×96 / 143×96 / 200×96，min-height 96px，该按的一侧描边高亮，点错立刻清零并闪红 180ms，键盘方向键照旧可用）。顺带修同批可见问题：跳过键原绝对定位压标题（320 压 126×15、844 压 100×24）→ 移到 stage 顶部一行并补 min-height 40px；combo 在 320 折两行 → nowrap；涂色玩法 844×390 整块 419px 溢出 29px → 矮屏收行距/色块 62px，实测 352px 在屏内；62px 框里「隐藏目标 2」撑出框外 → 允许换行；错按后 combo 变量清零但界面 180ms 内仍显示旧连击 → 立即重绘。defects e2e 增 1j 三档（三玩法×三视口不溢出 + 触屏三条路径）。" },
@@ -4110,7 +4114,7 @@
 
   /* v3.4.0 立绘位图清单：assets/portraits/<id>.webp 存在于此即启用位图渲染；
      文件缺失时自动回退内联 SVG（管线为「可插拔」，素材到位即替换上线） */
-  const PORTRAIT_BITMAPS = new Set(["shiyu", "xiazhi", "sunian", "shen", "senior"]);
+  const PORTRAIT_BITMAPS = new Set(["shiyu", "xiazhi", "sunian", "shen", "senior", "teacher"]);
 
   /* 每个 mood：4 小节和弦进行（MIDI 三和弦）、旋律音阶（MIDI）、
      旋律密度（每八分音符发声概率）、音色与三层音量配比 */

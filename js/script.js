@@ -424,6 +424,87 @@ const PORTRAITS = {
     <path d="M74,92 C74,66 92,46 118,42" stroke="#f2f2dc" stroke-width="2" fill="none" opacity="0.45" stroke-linecap="round"/>
     <path d="M48,252 C46,226 50,190 56,160" stroke="#c8c8a0" stroke-width="1.6" fill="none" opacity="0.35"/>
   </svg>`,
+
+  // v3.5.217：班主任内联回退（位图 assets/portraits/teacher.webp 加载失败时用）
+  // 盘发 + 细框眼镜 + 深橄榄西装，与其余五张同一坐标系（240×360）同一色系
+  teacher: `<svg viewBox="0 0 240 360" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="tc_hair" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4a3a2e"/><stop offset="0.6" stop-color="#33261e"/><stop offset="1" stop-color="#241a14"/>
+      </linearGradient>
+      <radialGradient id="tc_face" cx="0.5" cy="0.42" r="0.75">
+        <stop offset="0" stop-color="#fdeadd"/><stop offset="0.8" stop-color="#f5dccb"/><stop offset="1" stop-color="#e8c6b2"/>
+      </radialGradient>
+      <linearGradient id="tc_jacket" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#6c6c54"/><stop offset="1" stop-color="#4a4a38"/>
+      </linearGradient>
+      <linearGradient id="tc_skirt" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#4a4a44"/><stop offset="1" stop-color="#33332e"/>
+      </linearGradient>
+    </defs>
+    <!-- 后发：贴头皮 + 低发髻 -->
+    <path d="M58,104 C52,52 88,28 120,28 C152,28 188,52 182,104 L182,140 L58,140 Z" fill="url(#tc_hair)"/>
+    <ellipse cx="176" cy="132" rx="24" ry="20" fill="url(#tc_hair)"/>
+    <ellipse cx="176" cy="132" rx="15" ry="12" fill="#3d2d22" opacity="0.55"/>
+    <!-- 颈 -->
+    <path d="M106,140 L134,140 L134,168 C134,178 106,178 106,168 Z" fill="#ecc8b4"/>
+    <path d="M106,146 C114,152 126,152 134,146 L134,158 C126,164 114,164 106,158 Z" fill="#dfb4a0" opacity="0.7"/>
+    <!-- 身体：深橄榄西装外套 + 米白衬衫 -->
+    <path d="M120,160 C158,160 196,190 202,250 L206,360 L34,360 L38,250 C44,190 82,160 120,160 Z" fill="url(#tc_jacket)"/>
+    <!-- 衬衫前襟 -->
+    <path d="M104,166 L120,206 L136,166 C130,160 110,160 104,166 Z" fill="#f3efe4"/>
+    <path d="M104,166 L120,206 L112,212 L94,176 Z" fill="#e2ddd0"/>
+    <path d="M136,166 L120,206 L128,212 L146,176 Z" fill="#e2ddd0"/>
+    <!-- 西装翻领 -->
+    <path d="M96,170 C86,196 82,236 80,272 L64,272 C68,230 76,194 88,168 Z" fill="#585846" opacity="0.9"/>
+    <path d="M144,170 C154,196 158,236 160,272 L176,272 C172,230 164,194 152,168 Z" fill="#585846" opacity="0.9"/>
+    <!-- 及膝裙 -->
+    <path d="M62,272 L178,272 L188,344 L52,344 Z" fill="url(#tc_skirt)"/>
+    <path d="M74,272 L70,344 M96,272 L94,344 M120,272 L120,344 M144,272 L146,344 M166,272 L170,344" stroke="#5a5a52" stroke-width="1.4" opacity="0.5"/>
+    <!-- 脸（略方，成熟） -->
+    <path d="M120,44 C148,44 164,66 164,94 C164,122 150,148 120,151 C90,148 76,122 76,94 C76,66 92,44 120,44 Z" fill="url(#tc_face)"/>
+    <!-- 耳 + 小耳饰 -->
+    <ellipse cx="76" cy="104" rx="7" ry="10" fill="#f0d2be"/>
+    <ellipse cx="164" cy="104" rx="7" ry="10" fill="#f0d2be"/>
+    <circle cx="76" cy="114" r="2" fill="#c8b878"/>
+    <!-- 刘海（中分，利落） -->
+    <path d="M120,30 C88,30 70,56 72,90 C72,100 75,108 78,114 C80,96 86,84 94,78 C92,90 93,100 96,108 C104,94 112,82 120,76 C128,82 136,94 144,108 C147,100 148,90 146,78 C154,84 160,96 162,114 C165,108 168,100 168,90 C170,56 152,30 120,30 Z" fill="url(#tc_hair)"/>
+    <!-- 眉（平直，略严肃） -->
+    <path d="M86,93 C93,89 101,89 107,92" stroke="#4a3a2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M133,92 C139,89 147,89 154,93" stroke="#4a3a2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <!-- 眼（琥珀色，平静） -->
+    <ellipse cx="95" cy="110" rx="7" ry="6" fill="#fdfbf6"/>
+    <ellipse cx="145" cy="110" rx="7" ry="6" fill="#fdfbf6"/>
+    <circle cx="95" cy="110" r="4" fill="#8a6234"/>
+    <circle cx="145" cy="110" r="4" fill="#8a6234"/>
+    <circle cx="95" cy="110" r="1.8" fill="#2c2018"/>
+    <circle cx="145" cy="110" r="1.8" fill="#2c2018"/>
+    <path d="M88,110 C91,105 99,105 102,110" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M138,110 C141,105 149,105 152,110" stroke="#3a2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- 细金属框眼镜 -->
+    <g stroke="#8a8a7c" stroke-width="1.8" fill="none" opacity="0.95">
+      <rect x="83" y="100" width="24" height="21" rx="8"/>
+      <rect x="133" y="100" width="24" height="21" rx="8"/>
+      <path d="M107,109 C112,106 128,106 133,109"/>
+      <path d="M83,107 L76,104"/>
+      <path d="M157,107 L164,104"/>
+    </g>
+    <rect x="83" y="100" width="24" height="21" rx="8" fill="#ffffff" opacity="0.12"/>
+    <rect x="133" y="100" width="24" height="21" rx="8" fill="#ffffff" opacity="0.12"/>
+    <!-- 鼻与嘴（抿着的浅笑） -->
+    <path d="M119,124 L121,130 L118,131" stroke="#dfb4a0" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <path d="M112,137 C116,140 124,140 128,137" stroke="#b86a5e" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <!-- 腮红（克制） -->
+    <ellipse cx="86" cy="124" rx="7" ry="3.4" fill="#f0a0a0" opacity="0.28"/>
+    <ellipse cx="154" cy="124" rx="7" ry="3.4" fill="#f0a0a0" opacity="0.28"/>
+    <!-- 前发侧束（短，收到耳后） -->
+    <path d="M72,88 C70,110 72,126 68,140 C78,128 79,110 78,96 Z" fill="url(#tc_hair)"/>
+    <path d="M168,88 C170,110 168,126 172,140 C162,128 161,110 162,96 Z" fill="url(#tc_hair)"/>
+    <!-- 发夹 -->
+    <path d="M150,62 L166,58" stroke="#c8c8a8" stroke-width="3" stroke-linecap="round" opacity="0.85"/>
+    <!-- 轮廓光 -->
+    <path d="M76,92 C76,66 94,48 118,44" stroke="#eae6d0" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+  </svg>`,
 };
 
 /* ============ 场景标签 ============ */
@@ -694,7 +775,7 @@ const SCRIPT = {
     ]
   },
   prologue_9: { day: 1, time: "morning", bg: "classroom", char: null, speaker: "", text: "推开门的瞬间，整间教室的目光都甩了过来。班主任咳嗽一声，才把它们压回去。", next: "prologue_10" },
-  prologue_10: { day: 1, time: "morning", bg: "classroom", speaker: "班主任", text: "都安静。这是新转来的沈屿同学，希望大家多照顾。诗雨，带他到座位。", next: "prologue_11" },
+  prologue_10: { day: 1, time: "morning", bg: "classroom", char: "teacher", speaker: "班主任", text: "都安静。这是新转来的沈屿同学，希望大家多照顾。诗雨，带他到座位。", next: "prologue_11" },
   prologue_11: { day: 1, time: "morning", bg: "classroom", char: "shiyu", speaker: "", text: "我坐下的瞬间，前面的林诗雨回过头，把一张校园地图推到我桌上。地图画得极细致。",
     loopText: ["我坐下的瞬间，前面的林诗雨回过头，把一张校园地图推到我桌上。地图画得极细致。",
 "我坐下的瞬间，她回过头，把地图推过来。还是那张画了三遍才敢递出的地图——这一次，我多看了它两秒。",
@@ -1088,7 +1169,7 @@ const SCRIPT = {
   },
 
   /* ============ 第 3 日 · 运动会预选 ============ */
-  common_day3_morning: { day: 3, time: "morning", bg: "classroom", speaker: "班主任", text: "运动会预选今天下午开始。各项目负责人课间到体育组抽签。",
+  common_day3_morning: { day: 3, time: "morning", bg: "classroom", char: "teacher", speaker: "班主任", text: "运动会预选今天下午开始。各项目负责人课间到体育组抽签。",
     loopText: ["运动会预选今天下午开始。各项目负责人课间到体育组抽签。",
 "运动会预选今天下午开始。——连班主任这句通知的尾音，我都记得。下午会发生什么，我也记得：夏织会崴脚，诗雨会攥着冰袋站在场边。",
 "『预选今天下午开始』。我抬头看了夏织一眼，她正趴在桌上补觉，不知道几小时后她的左脚会背叛她。这一轮，我要赶在那之前出现。"], next: "d3_choice" },
@@ -1437,7 +1518,7 @@ const SCRIPT = {
   },
 
   /* ============ 第 4 日 · 学园祭筹备 ============ */
-  common_day4_morning: { day: 4, time: "morning", bg: "classroom", speaker: "班主任", text: "学园祭还有一周。各班今天定主题。文艺社、田径社、美术社都要出节目。",
+  common_day4_morning: { day: 4, time: "morning", bg: "classroom", char: "teacher", speaker: "班主任", text: "学园祭还有一周。各班今天定主题。文艺社、田径社、美术社都要出节目。",
     loopText: ["学园祭还有一周。各班今天定主题。文艺社、田径社、美术社都要出节目。",
 "学园祭还有一周。三个社要出节目——上一轮我以为这是巧合，这一轮我知道，有人在背后把她们推到了同一个舞台。",
 "『学园祭还有一周』。公告栏的纸还是白的，可我已经能看见一周后它贴满海报的样子。这一轮，我想让那三张海报，署上同一个名字。"], next: "d4_choice" },
