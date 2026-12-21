@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.245：结局屏小字与顶栏未读角标——结局屏「⟲ 第 N 次循环 · 关键词与记忆将被保留」13px 与
+             心动小结 14px 是玩家判断「要不要重开」的唯一提示，130% 下仍写死；未读角标的 16px 容器
+             与 10px 字号也绑死，数字在 130% 下格外小。现循环提示 / 心动小结改 calc，
+             角标容器、圆角、内边距与字号按同一比例放大。
    v3.5.244：收件箱与朋友圈跟随「界面字号」——130% 下信件的发件人 14px、预览 12px、时间与状态
              11px / 10px、「未读/已回/已过期」标签 10px，朋友圈昵称 14px、时间 11px、正文 14px、
              点赞/评论条 13px、评论 12px 全不动；回信倒计时 13px 也不动（那是判断「还剩几秒」的唯一提示）。
@@ -1371,10 +1375,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.244";
+  const GAME_VERSION = "3.5.245";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.245", note: "结局屏小字与顶栏未读角标跟随界面字号：结局屏上「⟲ 第 N 次循环 · 关键词与记忆将被保留」13px、心动小结 14px 都是写死的内联样式——这两行是玩家决定「要不要重开一轮」的唯一提示（重开会保留什么），130% 下却比正文 22.1px 小一大截。顶栏未读角标 `#inbox-badge` 更极端：16px 高容器 + 10px 字号 + 16px 行高 + 8px 圆角全部写死，数字在 130% 下仍是 10px。现循环提示与心动小结改 calc(13px/14px * var(--ui-scale,1))；角标把容器高宽、内边距、圆角、字号、行高按同一比例放大（130% → 20.8px 高、13px 字、10.4px 圆角），避免只放大字号被容器切掉或只放大容器让数字显小。实测 390×844 与 320×480 @130%：循环提示 16.9px、心动小结 18.2px（100% 仍 13/14px）；390 宽结局屏 0 溢出，320×480 @130% 垂直溢出 3px（沿用 v3.5.235 的 safe center + overflow-y，可滚动看全，不裁首行）；角标 130% 下 25.2×20.8px、圆角 10.4px（100% 19.4×16px），相对按钮右上角偏移与 100% 一致。" },
     { ver: "3.5.244", note: "收件箱与朋友圈跟随界面字号：这两块是剧情文本的直接载体（信件的发件人/预览/时限、朋友圈正文与评论），130% 下却全部保持原值——发件人 14px、预览 12px、`.inbox-meta` 11px、`.inbox-tag` 10px（未读/已回/已过期）、朋友圈昵称 14px、时间 11px、正文 14px、操作条 13px、评论 12px；回信卡上的倒计时 13px 尤其要紧，它是玩家判断「还剩几秒」的唯一提示。现 10 处统一 calc(Npx * var(--ui-scale,1))，100% 档数值不变。实测 390×844 与 320×480 @130%：收件箱与朋友圈面板 0 横向溢出，字号按比例放大（14→18.2px、12→15.6px、11→14.3px、10→13px），`word-break` 与 `white-space:pre-wrap` 保持原有换行行为。" },
     { ver: "3.5.243", note: "关键词卡片、CG 查看器、关于页与设置里的账号区跟随界面字号：130% 下关键词卡「关键词 · 诗雨」/「尚未发现」仍是 12px、卡名 16px，CG 查看器标题 15px 与「上一张/下一张/关闭」14px，关于页「版本更新」折叠标题 12px、反馈说明 12px、「✉ 反馈建议 · 邮件直达」13px，设置里的账号区邮箱 11.5px、「已登录」徽章 10px、表单标签 12px、错误提示 12px 全部不动——这些全是玩家要读的字（关键词卡是什么、CG 叫什么、账号是谁的、出错了什么原因）。现统一 calc(Npx * var(--ui-scale,1))：CSS 22 处（关键词三类 + CG 三类 + 账号区 16 类）+ 关于页内联 7 处；100% 档数值不变。实测 390×844 与 320×480 @130%：关键词面板、CG 图鉴、设置账号区、关于页四处零横向溢出，字号按比例放大（如关键词卡标题 12→15.6px、账号邮箱 11.5→15px）。" },
     { ver: "3.5.242", note: "日期条与心跳条跟随界面字号：130% 下 #day-bar（≤480px 分支写死 11px）仍是 11px，心跳条压成一排徽章后的女主名 10px、心形 9px 也不动——而正文此时 22px；日期/时段是玩家判断「第几日·早中晚」（影响选项与结局）的唯一依据，「谁的好感」也是心跳条要传达的核心信息，等于把最该读的字留在最小号。现 .heart-row 13px、.heart-name 11/10px、.heart-hearts 11/9px 与 #day-bar 11px 全部改 calc(Npx * var(--ui-scale,1))；历史/回响筛选按钮与设置「清空」按钮（内联 style 未声明字号，走浏览器默认 13.3px）补 calc(13px * var(--ui-scale,1))。实测 320×480@130%：日期条 14.3px / 高 29 宽 149（两行、0 横向溢出），心跳条 13px + 心形 11.7px，三列各 92、总宽 310 不越界，日期条底 91 与心跳条顶 92 不重叠；100% 时数值与旧版一致（11/10/9）。" },
@@ -3077,7 +3082,7 @@
     if (!loopHint) {
       loopHint = document.createElement("div");
       loopHint.id = "ending-loop-hint";
-      loopHint.style.cssText = "text-align:center;margin-top:18px;font-size:13px;color:rgba(255,200,220,0.5);letter-spacing:4px;";
+      loopHint.style.cssText = "text-align:center;margin-top:18px;font-size:calc(13px * var(--ui-scale, 1));color:rgba(255,200,220,0.5);letter-spacing:4px;";
       el.endingScreen.querySelector(".ending-content").appendChild(loopHint);
     }
     // v3.5.132：结局屏给出一条心动小结（只对三线普通结局显示；真结局/后日谈/学姐线不显示）。
@@ -3086,7 +3091,7 @@
     if (!affLine) {
       affLine = document.createElement("div");
       affLine.id = "ending-affection";
-      affLine.style.cssText = "text-align:center;margin:-16px 0 22px;font-size:14px;letter-spacing:3px;font-weight:600;";
+      affLine.style.cssText = "text-align:center;margin:-16px 0 22px;font-size:calc(14px * var(--ui-scale, 1));letter-spacing:3px;font-weight:600;";
       el.endingScreen.querySelector(".ending-content").insertBefore(affLine, loopHint);
     }
     const heroine = [
