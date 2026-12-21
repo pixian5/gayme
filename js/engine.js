@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.239：玩法说明栏接中文避头尾禁则——v3.5.219 只覆盖对白（打字机 / 历史），说明栏仍是
+             escapeHtml 原样输出；实测 320×480 @130% 下 180 条说明文案里有 1 条破折号落行首
+             （doodle 目标「随便画，画完点「完成」——它会读你的情绪。」）。engine 现在把 kinsokuText
+             导出到 window.__sakuraKinsokuText，gamekit 渲染说明栏时取用（取不到退回原文）。
    v3.5.238：玩法浮层转屏后保留阅读位置——createShell 在捕获阶段按比例记录层内每个滚动容器的
              scrollTop（scroll 事件不冒泡，只能用 capture），resize / orientationchange 后等两帧
              按比例还原（偏差 ≤2% 或 ≤4px 不动）。来历：320×480 把 wall 卡滚到 50%，切横屏后
@@ -1345,10 +1349,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.238";
+  const GAME_VERSION = "3.5.239";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.239", note: "玩法说明栏接中文避头尾禁则：v3.5.219 的 kinsokuText 只用在对白（打字机/历史），说明栏还是 escapeHtml 原样输出——320×480 @130% 下 180 条说明里有 1 条破折号落行首（doodle 目标「随便画，画完点「完成」——它会读你的情绪。」）。现在 engine 把 kinsokuText 导出到 window.__sakuraKinsokuText，gamekit 渲染 gh-row 时取用，取不到退回原文；实测四档（320/390 × 100%/130%）行首违规 0。" },
     { ver: "3.5.238", note: "玩法浮层转屏后保留阅读位置：320×480 下把 wall 卡滚到 50%，切到 844×390 后卡片可滚高度从 778 掉到 354，scrollTop 被夹到 354 = 100%，玩家在横屏看到的是卡片底部「确认张贴」，容易误点提交；转回竖屏又停在 46%。现在 createShell 在捕获阶段按比例记录层内每个滚动容器的位置，resize / orientationchange 后等两帧按比例还原（偏差 ≤2% 或 ≤4px 不动，不和浏览器原生滚动锚定打架）。实测 wall 卡 50% → 横屏 50% → 回竖屏 50%。" },
     { ver: "3.5.237", note: "两块：①CG 图鉴 / 数据统计 / 流程图 / 结局图鉴内部字号跟随「界面字号」——.cg-title 14 / .cg-heroine 11 / 锁定占位 28 / .flow-group-title 15 / .flow-node 12，以及 panels.js 34 处内联 font-size（统计八行标签与数值、图鉴进度条、收集率），130% 下原来一动不动；②修「数据统计分母恒 0、流程图整页空白」——panels.js 闭包里的 SCRIPT 是 main bundle 里 `Object.create(null)` 的空占位，剧本由 story.bundle.js 懒加载后经 window.__setSakuraScript() 换的是 main 里的变量与 window.SCRIPT，C.SCRIPT 仍指空壳：统计显示「剧情进度 2 / 0」、流程图 8 个分组节点全渲染成空串（玩家完全看不到自己走过哪条线）。现改为每次渲染 getScript() 重取 window.SCRIPT，实测 2 / 637、流程图 66 个节点；320/390 两档 130% 实测五个面板零横向溢出、卡片不越出面板。" },
     { ver: "3.5.236", note: "教程层在矮屏 + 大字号下不再卡死：首次进入的欢迎层原为 flex 普通 center、overflow:visible，320×480 @130% 实测教程卡高 612px > 视口 480px——顶部被切 66px（标题看不见），「开始故事」按钮整块落到屏外，而层不可滚，新玩家第一屏直接点不动、进不了游戏。现层改 align/justify: safe center（溢出退化为 start）+ overflow-y:auto，卡片 max-height:calc(90vh - 8px) 并内部可滚，「开始故事」改 sticky 吸底（带顶部投影提示还有内容），320/390 两档 ×100%/130% 四组实测卡片不越界、按钮在屏内且可点、点击后层正常移除。" },
@@ -2033,6 +2038,8 @@
   function kinsokuText(t) {
     return String(t ?? "").replace(KINSOKU_TRIGGER, "\u2060$1");
   }
+  // v3.5.239：导出给 gamekit 的玩法说明栏用（gamekit 先于 engine 加载，说明栏是运行期渲染，届时可取到）
+  window.__sakuraKinsokuText = kinsokuText;
 
   function typewriter(text, onDone) {
     clearTimeout(state.typeTimer);

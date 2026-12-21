@@ -1434,6 +1434,45 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1ag 玩法说明栏接中文避头尾禁则（v3.5.239）
+  // 背景：v3.5.219 的 kinsokuText 只用在对白（打字机 / 历史），玩法说明栏仍走 escapeHtml 原样输出。
+  // 320×480 @130% 实测 180 条说明里有 1 条破折号落行首——doodle 目标「随便画，画完点「完成」——它会读你的情绪。」。
+  // 现在 engine 导出 window.__sakuraKinsokuText，gamekit 渲染 gh-row 时取用；本用例锁「真实渲染路径」：
+  // 直接拼 innerHTML 的探针测不出这个修复，必须进玩法让 gamekit 自己渲染。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const res = await page.evaluate(`(async () => {
+      const w = (ms) => new Promise((res) => setTimeout(res, ms));
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      window.__game.newGame(); await w(700);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+      window.__game.gotoNode("d2_library_doodle"); await w(3200);
+      const bar = document.querySelector(".game-help-bar");
+      if (!bar) return { noBar: true };
+      bar.classList.remove("collapsed", "gh-modal");
+      bar.querySelector(".gh-body").style.display = "";
+      await w(220);
+      const goalRow = [...bar.querySelectorAll(".gh-row")].find((x) => x.textContent.includes("随便画"));
+      if (!goalRow) return { noGoalRow: true };
+      const tn = goalRow.lastChild;
+      const kin = "—…，。、；：）」』】》";
+      const bad = [];
+      const rng = document.createRange();
+      for (let i = 0; i < tn.data.length; i++) {
+        rng.setStart(tn, i); rng.setEnd(tn, i + 1);
+        const rect = rng.getBoundingClientRect();
+        if (!rect.height) continue;
+        const prevTop = i > 0 ? (() => { const rr = document.createRange(); rr.setStart(tn, i - 1); rr.setEnd(tn, i); return Math.round(rr.getBoundingClientRect().top); })() : null;
+        if (prevTop !== null && Math.round(rect.top) !== prevTop && kin.includes(tn.data[i])) bad.push(tn.data[i]);
+      }
+      return { hasWJ: tn.data.includes("\\u2060"), hasExport: typeof window.__sakuraKinsokuText === "function", bad };
+    })()`);
+    const ok = res && !res.noBar && !res.noGoalRow && res.hasExport === true && res.hasWJ === true && (res.bad || []).length === 0;
+    record("玩法说明栏走中文避头尾禁则（doodle 目标行，320×480 @130% 真实渲染路径）", ok, res);
+    await ctx.close();
+  }
+
   // 1af 玩法浮层转屏后保留阅读位置（v3.5.238）
   // 背景：320×480 把 wall 卡滚到 50%（389 / 可滚 778），切横屏 844×390 后可滚高度只剩 354，
   // 浏览器先把 scrollTop 夹到 354 = 100%：玩家看到的是卡片底部「确认张贴」，一停手就可能误提交；

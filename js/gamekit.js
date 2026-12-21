@@ -431,6 +431,13 @@
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "玩法说明");
     const bodyId = `gh-body-${++helpBarSerial}`;
+    /* v3.5.239：说明栏也走中文避头尾禁则。
+       —— 来历：v3.5.219 只把 kinsokuText 用在对白（打字机/历史），玩法说明栏走 escapeHtml 原样输出。
+          实测 320×480 @130% 下 180 条说明文案里有 1 条破折号落在行首
+          （doodle 目标「随便画，画完点「完成」——它会读你的情绪。」）。
+          kinsokuText 定义在 engine.js 的闭包里且 gamekit 先加载，故由 engine 侧导出到 window。
+          说明栏是运行期（进入玩法时）才渲染，那时 engine 一定已加载，取不到就退回原文。 */
+    const kin = (t) => (typeof window.__sakuraKinsokuText === "function" ? window.__sakuraKinsokuText(t) : t);
     bar.innerHTML = `
       <div class="gh-head">
         <span class="gh-icon" aria-hidden="true">?</span>
@@ -438,10 +445,10 @@
         <button class="gh-toggle" type="button" aria-expanded="${seen ? "false" : "true"}" aria-controls="${bodyId}">${toggleLabel}</button>
       </div>
       <div class="gh-body" id="${bodyId}">
-        ${help.how ? `<div class="gh-row"><b>操作</b>${escapeHtml(help.how)}</div>` : ""}
-        ${help.goal ? `<div class="gh-row"><b>目标</b>${escapeHtml(help.goal)}</div>` : ""}
-        ${help.tip ? `<div class="gh-row gh-tip"><b>提示</b>${escapeHtml(help.tip)}</div>` : ""}
-        ${help.last ? `<div class="gh-row gh-last"><b>收尾</b>${escapeHtml(help.last)}</div>` : ""}
+        ${help.how ? `<div class="gh-row"><b>操作</b>${escapeHtml(kin(help.how))}</div>` : ""}
+        ${help.goal ? `<div class="gh-row"><b>目标</b>${escapeHtml(kin(help.goal))}</div>` : ""}
+        ${help.tip ? `<div class="gh-row gh-tip"><b>提示</b>${escapeHtml(kin(help.tip))}</div>` : ""}
+        ${help.last ? `<div class="gh-row gh-last"><b>收尾</b>${escapeHtml(kin(help.last))}</div>` : ""}
       </div>
       <button class="gh-skip" type="button">跳过这个玩法</button>
     `;
