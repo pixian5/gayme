@@ -1204,7 +1204,8 @@ test("自动播放停留按字数折算（v3.5.208 契约）", () => {
   assert.match(src, /const AUTO_READ_MS_PER_CHAR = 55;/, "按字数折算的常量必须存在");
   assert.match(src, /function autoAdvanceDelay\(textLength, baseDelay\)/, "autoAdvanceDelay 纯函数必须存在");
   assert.match(src, /chars \* AUTO_READ_MS_PER_CHAR/, "公式必须使用每字阅读时间");
-  assert.match(src, /const wait = autoAdvanceDelay\(\(node\.text \|\| ""\)\.length, Saves\.settings\.autoDelay\);/, "自动播放必须走折算后的时长");
+  // v3.5.210 起排程收进 scheduleAutoAdvance 并按页均分，公式仍是 autoDelay + 字数×55ms
+  assert.match(src, /autoAdvanceDelay\(\(node\.text \|\| ""\)\.length, Saves\.settings\.autoDelay\) \/ pages/, "自动播放必须走折算后的时长（按页均分）");
   assert.doesNotMatch(src, /state\.autoTimer = setTimeout\(\(\) => \{\s*if \(state\.pendingInteraction \|\| hasActiveInteractionLayer\(\)\) return;\s*if \(node\.next\) gotoNode\(node\.next\);\s*\}, Saves\.settings\.autoDelay\);/, "不得退回固定 autoDelay");
 });
 
@@ -1216,4 +1217,16 @@ test("窄屏/矮屏心条压成徽章且不压立绘头部（v3.5.209 契约）"
   assert.match(css, /#heart-bar \{ flex-direction: row; min-width: 0;/, "窄屏/矮屏心条必须横排且取消 160/220px 最小宽");
   assert.match(css, /\.char-sprite \{ height: 70%; \}/, "窄屏立绘必须降到 70% 让开 HUD");
   assert.match(css, /\.char-sprite \{ height: 76%; \}/, "横屏立绘必须降到 76% 让开 HUD");
+});
+
+test("长对白先翻页再推进（v3.5.210 契约）", () => {
+  // 起因：320×480 正文上限 42vh 会滚动，长节点（417 字）打字时贴底跟随、打完停在文末，
+  // 原来点一下就 gotoNode(next)，前面大段永远读不到。这里锁住翻页函数与四个调用点。
+  const src = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  assert.match(src, /function dialogScrollPage\(\)/, "dialogScrollPage 必须存在");
+  assert.match(src, /el\.dialogBox\.addEventListener\("click", \(\) => \{\s*if \(state\.isTyping\) skipTyping\(\);\s*else if \(state\.inGame && !dialogScrollPage\(\)\) advance\(\);/, "鼠标/触控点击必须先翻页再推进");
+  assert.match(src, /else if \(!dialogScrollPage\(\)\) advance\(\);/, "空格/回车必须先翻页再推进");
+  assert.match(src, /if \(dialogScrollPage\(\)\) \{ scheduleAutoAdvance\(node\); return; \}/, "自动播放必须先翻页再推进");
+  assert.match(src, /dialogRewindIfOverflow\(\);/, "打字结束必须回到文首，不能停在文末");
+  assert.match(src, /el\.clickHint\.textContent = dialogOverflowRemain\(\) > 4 \? "▼ 下翻" : "▼";/, "溢出时必须提示「▼ 下翻」");
 });

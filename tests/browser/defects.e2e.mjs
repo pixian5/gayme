@@ -156,6 +156,44 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1f 长对白先翻页再推进（v3.5.210：320×480 长节点正文溢出 767px，原来点一下就跳到下一句）
+  for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      window.__game.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 600);
+      setTimeout(() => {
+        const node = 'sy_13_good_2';
+        window.__game.gotoNode(node);
+        setTimeout(() => {
+          const t = document.getElementById('dialog-text');
+          const box = document.getElementById('dialog-box');
+          box.click(); // 打完字
+          const overflow = t.scrollHeight > t.clientHeight + 2;
+          const anchorAfterType = Math.round(t.scrollTop);
+          const pages = [];
+          const hint = document.getElementById('click-hint');
+          const hintAtStart = hint.textContent.trim();
+          for (let i = 0; i < 12 && window.__game.state.currentNode === node; i += 1) {
+            const before = Math.round(t.scrollTop);
+            box.click();
+            pages.push({ before, after: Math.round(t.scrollTop), cur: window.__game.state.currentNode });
+          }
+          const advanced = window.__game.state.currentNode === SCRIPT[node].next;
+          const monotonic = pages.filter((p) => p.cur === node).every((p, i, arr) => i === 0 || p.after >= arr[i - 1].after);
+          resolve({
+            ok: overflow && anchorAfterType === 0 && pages.length >= 2 && advanced && monotonic
+              && hintAtStart === '▼ 下翻' && hint.textContent.trim() === '▼',
+            overflow, anchorAfterType, taps: pages.length, advanced, monotonic, hintAtStart, hintNow: hint.textContent.trim(),
+            sh: t.scrollHeight, ch: t.clientHeight,
+          });
+        }, 700);
+      }, 900);
+    })`);
+    record(`长对白先翻页再推进 ${vp.width}x${vp.height}`, r.ok === true, r);
+    await ctx.close();
+  }
+
   // 1e 心条不压立绘头部（v3.5.209：320×480 心条 160×80 竖卡整块盖住右侧立绘脸）
   for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
     const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });

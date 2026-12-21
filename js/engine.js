@@ -2,6 +2,9 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.210：长对白先翻页再推进——移动端正文上限 42vh，最长节点 417 字溢出 767px；打字时「贴底跟随」把开头
+             滚出视野，打完停在文末，原来点一下就跳到下一句，前面大段永远读不到。现在打字结束先回文首，
+             点击/空格/回车/自动播放都改成「还有没看的先翻一页，翻到底才推进」，底部提示在溢出时显示「▼ 下翻」。
    v3.5.209：窄屏心条压脸——320×480 心条是 160×80 竖卡（min-width 160 + 三行），整块盖住右侧立绘的五官。
              横屏/窄屏把心条压成一排小徽章（去进度条、字号 10/9）、窄屏下移到日期条下方，并把窄屏立绘 88%→70%、
              横屏 88%→76%；三视口（320×480 / 390×844 / 844×390）实测心条与立绘头部交集 0px²。
@@ -1243,10 +1246,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.209";
+  const GAME_VERSION = "3.5.210";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.210", note: "长对白只能看最后一段：320×480 正文上限 42vh（约 202px），最长节点 sy_13_good_2（417 字）正文 767px；打字时「贴底自动跟随」把开头滚出视野，打完视口停在文末，玩家第一下点击直接 gotoNode(next)——前面 500 多 px 文字一辈子读不到。改为「先翻页再推进」：打字结束若已滚动先回文首；点击/空格/回车/自动播放时只要下面还有文字就先翻约 0.82 屏，翻到底才推进，溢出时底部提示从「▼」变「▼ 下翻」。实测 320×480 该节点 4 次翻页（166/332/498/664→767）后才进 sy_14_good；390×844 同样生效。defects e2e 增 1f 两档断言。" },
   { ver: "3.5.209", note: "心条压住立绘的脸：320×480 上 #heart-bar 是 160×80 的竖卡（三行名字+进度条），落在 x152–312 / y58–138，双立绘节点 d2_noon_2 右侧角色五官整块被半透明面板盖住。改为窄屏/矮屏「一排小徽章」——flex-direction:row、去掉进度条、名字与心形字号降到 10/9px，面板 247×25；窄屏再下移到日期条下方（top 92），同时把窄屏立绘高度 88%→70%（头顶从 y≈58 落到 ≈143）、横屏 88%→76%（46→93）。三视口实测心条与立绘头部区交集均为 0px²，角色不再缩到看不清。defects e2e 增 1e 三档断言。" },
   { ver: "3.5.208", note: "自动播放不看句子长短：原来固定等设置里的 autoDelay（默认 1200ms）就跳下一句。320×480 实测最长节点 sy_13_good_2（417 字）正文可视 100px、溢出 767px 需要滚动，打字 12.9s 结束后只停 1.2s 就跳走，底部整段玩家根本没机会读到。改为「基础延迟 + 字数×55ms（约 18 字/秒）」：417 字停留 24.1s（实测），40 字短句约 3.4s；设置项同步改名「自动模式基础延迟」，仍可整体调快调慢。defects e2e 增 1d，锁公式并真实点按钮量停留。" },
   { ver: "3.5.207", note: "横屏选项被切：844×390 的 day2_choice 有 4 个可见选项，矮屏规则只给 #choices 留了顶栏 padding，18px 间距 + 18px 内边距把内容撑到 441px——第 4 项「天台透气」bottom=425 只露 35px，必须滚动才点得到。矮屏下 gap 18→10、按钮内边距 18/32→14/26、提示语 20→18px，实测四项 bottom=371 全部在屏内且中心命中；320×480 同步复扫 24 个选项节点 0 异常。defects e2e 增 1c 两档断言。" },
@@ -1926,6 +1930,8 @@
     el.dialogText.innerHTML = state.typingText;
     el.dialogText.setAttribute("aria-busy", "false");
     el.clickHint.style.opacity = "1";
+    dialogRewindIfOverflow();
+    updateDialogScrollHint();
     const onDone = state.typeOnDone;
     state.typeOnDone = null;
     if (onDone) onDone();
@@ -1976,6 +1982,37 @@
     }).join("");
   }
 
+  /* v3.5.210：长对白先翻页再推进。移动端正文上限 42vh 会滚动，长节点（最长 417 字）
+     打字时「贴底跟随」把开头滚出视野，打完字视口停在文末——原来第一下点击直接 advance()
+     跳到下一句，前面大段玩家永远读不到。现规则：
+       ① 打字结束若正文已滚动，先回到文首，让玩家从头读；
+       ② 点击 / 空格 / 回车 / 自动播放时，只要下面还有没看的文字，就先翻一页，翻到底才推进。 */
+  function dialogOverflowRemain() {
+    const t = el.dialogText;
+    if (!t) return 0;
+    return Math.max(0, t.scrollHeight - t.clientHeight - t.scrollTop);
+  }
+  /* 底部提示条：还有没看的文字时显示「▼ 下翻」，翻到底恢复「▼」。 */
+  function updateDialogScrollHint() {
+    if (!el.clickHint) return;
+    el.clickHint.textContent = dialogOverflowRemain() > 4 ? "▼ 下翻" : "▼";
+  }
+  function dialogScrollPage() {
+    const t = el.dialogText;
+    if (!t) return false;
+    if (t.scrollHeight <= t.clientHeight + 2) return false;
+    if (dialogOverflowRemain() <= 4) return false;
+    const step = Math.max(40, Math.round(t.clientHeight * 0.82));
+    t.scrollTop = Math.min(t.scrollTop + step, t.scrollHeight);
+    updateDialogScrollHint();
+    return true;
+  }
+  function dialogRewindIfOverflow() {
+    const t = el.dialogText;
+    if (!t) return;
+    if (t.scrollHeight > t.clientHeight + 2 && t.scrollTop > 2) t.scrollTop = 0;
+  }
+
   /* ============ 推进/跳转 ============ */
   function advance() {
     if (state.pendingInteraction || hasActiveInteractionLayer()) return;
@@ -2010,14 +2047,23 @@
         return;
       }
     }
-    if (state.autoMode) {
-      clearTimeout(state.autoTimer);
-      const wait = autoAdvanceDelay((node.text || "").length, Saves.settings.autoDelay);
-      state.autoTimer = setTimeout(() => {
-        if (state.pendingInteraction || hasActiveInteractionLayer()) return;
-        if (node.next) gotoNode(node.next);
-      }, wait);
-    }
+    if (state.autoMode) scheduleAutoAdvance(node);
+  }
+
+  /* v3.5.210：自动播放也按「页」走——正文溢出时先翻页，翻到底才跳下一句；
+     每一页分到的停留时间是整句阅读时长 ÷ 页数（417 字 4 页时约 6s/页，不再 24s 干等一屏不动）。 */
+  function scheduleAutoAdvance(node) {
+    clearTimeout(state.autoTimer);
+    const t = el.dialogText;
+    const pages = t && t.clientHeight > 0 ? Math.max(1, Math.ceil(t.scrollHeight / t.clientHeight)) : 1;
+    const wait = Math.max(600, Math.round(
+      autoAdvanceDelay((node.text || "").length, Saves.settings.autoDelay) / pages
+    ));
+    state.autoTimer = setTimeout(() => {
+      if (state.pendingInteraction || hasActiveInteractionLayer()) return;
+      if (dialogScrollPage()) { scheduleAutoAdvance(node); return; }
+      if (node.next) gotoNode(node.next);
+    }, wait);
   }
 
   /* v3.5.177：玩法浮层退出后把焦点交还给新节点。结果面板「继续」/「跳过这个玩法」/Esc 关掉浮层时，
@@ -4311,7 +4357,7 @@
   /* ============ 事件绑定 ============ */
   el.dialogBox.addEventListener("click", () => {
     if (state.isTyping) skipTyping();
-    else if (state.inGame) advance();
+    else if (state.inGame && !dialogScrollPage()) advance();
   });
 
   // 移动端折叠菜单入口（v3.1.2）：切换低频按钮显隐
@@ -4466,7 +4512,7 @@
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
       if (state.isTyping) skipTyping();
-      else advance();
+      else if (!dialogScrollPage()) advance();
     } else if (e.key === "s" || e.key === "S") quickSave();
     else if (e.key === "a" || e.key === "A") document.getElementById("btn-auto").click();
   });
@@ -4812,6 +4858,7 @@
     showClueTip: (clue, anchor) => panels.showClueTip(clue, anchor),
     // v3.5.208：自动播放停留时长（纯函数）暴露给 e2e 直接核对公式
     autoAdvanceDelay,
+    dialogScrollPage,
     ensureStory: loadStory, isStoryReady: () => storyReady };
   // v3.5.13：window.Engine 是标题壳与完整引擎之间的稳定门面；game 只在完整引擎
   // 加载完成后挂上，原有 window.__game 调试接口保持不变。
