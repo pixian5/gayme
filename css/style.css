@@ -1296,8 +1296,17 @@ body.title-mode #heart-bar { display: none; }
   #choices > div { font-size: 18px; }
   #dialog-box { max-height: 56vh; padding: 16px 26px 24px; }
   #dialog-text { font-size: calc(18px * var(--ui-scale, 1)); max-height: 42vh; overflow-y: auto; }
-  #heart-bar { top: calc(58px + env(safe-area-inset-top)); padding: 6px 10px; gap: 4px; }
+  #heart-bar { top: calc(58px + env(safe-area-inset-top)); padding: 5px 10px; gap: 4px; }
   .heart-row { min-height: 18px; }
+  /* v3.5.209：矮屏/窄屏把心条压成一排小徽章——原来 min-width:220px、高 80px 的竖卡
+     正好盖住右侧立绘的头脸（320×480 实测面板 160×80 落在 x152–312 / y58–138）。 */
+  #heart-bar { flex-direction: row; min-width: 0; padding: 4px 8px; gap: 8px; border-radius: 10px; }
+  #heart-bar .heart-row { min-height: 0; gap: 4px; font-size: 10px; }
+  #heart-bar .heart-name { width: auto; font-size: 10px; letter-spacing: 1px; }
+  #heart-bar .heart-track { display: none; }
+  #heart-bar .heart-hearts { font-size: 9px; letter-spacing: 0; }
+  /* 横屏（844×390）立绘 88% 时头顶 y≈46，被压扁心条（58–83）压住一截发顶；降到 76% 头顶落到 ≈94 */
+  .char-sprite { height: 76%; }
   #choices .choice-btn { padding: 14px 26px; }
 }
 
@@ -1310,8 +1319,16 @@ body.title-mode #heart-bar { display: none; }
   #dialog-box { left: 3%; right: 3%; padding: 20px 20px 28px; bottom: calc(3% + env(safe-area-inset-bottom)); max-height: 52vh; }
   #dialog-text { font-size: calc(17px * var(--ui-scale, 1)); max-height: 42vh; overflow-y: auto; }
   .char-sprite { width: 60%; }
-  #heart-bar { min-width: 160px; top: calc(58px + env(safe-area-inset-top)); right: 8px; padding: 8px 10px; }
+  #heart-bar { min-width: 160px; top: calc(92px + env(safe-area-inset-top)); right: 8px; padding: 8px 10px; }
   .heart-name { width: 30px; font-size: 11px; }
+  /* v3.5.209：窄屏同样压成一排徽章，并下移到日期条下方，给立绘头部让位 */
+  #heart-bar { flex-direction: row; min-width: 0; padding: 4px 8px; gap: 8px; border-radius: 10px; }
+  #heart-bar .heart-row { min-height: 0; gap: 4px; font-size: 10px; }
+  #heart-bar .heart-name { width: auto; font-size: 10px; letter-spacing: 1px; }
+  #heart-bar .heart-track { display: none; }
+  #heart-bar .heart-hearts { font-size: 9px; letter-spacing: 0; }
+  /* 立绘头顶原在 y≈58，正和压扁后的心条（92–117）打架；窄屏把立绘压到 70%，头顶落到 ≈144，HUD 彻底让开 */
+  .char-sprite { height: 70%; }
   #day-bar {
     font-size: 12px; letter-spacing: 2px; padding: 6px 12px;
     /* v3.5.196：后日谈「第 372 日 · 夜晚」在 320px 下被 38vw + 省略号截成「第 372 日 · 夜…」，

@@ -156,6 +156,41 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1e 心条不压立绘头部（v3.5.209：320×480 心条 160×80 竖卡整块盖住右侧立绘脸）
+  for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      window.__game.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 600);
+      setTimeout(() => {
+        const multi = Object.keys(SCRIPT).find((k) => {
+          const n = SCRIPT[k];
+          return n && Array.isArray(n.chars) && n.chars.length >= 2;
+        });
+        window.__game.gotoNode(multi);
+        setTimeout(() => {
+          const hb = document.querySelector('#heart-bar').getBoundingClientRect();
+          const heads = [...document.querySelectorAll('.char-sprite')].map((e) => {
+            const b = e.getBoundingClientRect();
+            return { x: b.x + b.width * 0.2, y: b.y, w: b.width * 0.6, h: b.height * 0.3 };
+          });
+          const areas = heads.map((h) => {
+            const ix = Math.max(0, Math.min(hb.right, h.x + h.w) - Math.max(hb.left, h.x));
+            const iy = Math.max(0, Math.min(hb.bottom, h.y + h.h) - Math.max(hb.top, h.y));
+            return Math.round(ix * iy);
+          });
+          resolve({
+            ok: heads.length >= 2 && areas.every((a) => a === 0),
+            n: heads.length, areas,
+            hb: [Math.round(hb.left), Math.round(hb.top), Math.round(hb.width), Math.round(hb.height)],
+          });
+        }, 700);
+      }, 900);
+    })`);
+    record(`心条不压立绘头部 ${vp.width}x${vp.height}`, r.ok === true, r);
+    await ctx.close();
+  }
+
   // 1d 自动播放按字数折算停留（v3.5.208：原固定 1200ms，417 字长段落只停 1.2s 就跳）
   {
     const { ctx, page } = await openPage();

@@ -1207,3 +1207,13 @@ test("自动播放停留按字数折算（v3.5.208 契约）", () => {
   assert.match(src, /const wait = autoAdvanceDelay\(\(node\.text \|\| ""\)\.length, Saves\.settings\.autoDelay\);/, "自动播放必须走折算后的时长");
   assert.doesNotMatch(src, /state\.autoTimer = setTimeout\(\(\) => \{\s*if \(state\.pendingInteraction \|\| hasActiveInteractionLayer\(\)\) return;\s*if \(node\.next\) gotoNode\(node\.next\);\s*\}, Saves\.settings\.autoDelay\);/, "不得退回固定 autoDelay");
 });
+
+test("窄屏/矮屏心条压成徽章且不压立绘头部（v3.5.209 契约）", () => {
+  // 起因：320×480 上 #heart-bar 是 160×80 竖卡（min-width:160px + 三行名字/进度条），
+  // 正好落在右侧立绘五官上。修法是窄屏/矮屏改成单行徽章 + 立绘降高，这里锁住四条规则防回退。
+  const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  assert.match(css, /#heart-bar \.heart-track \{ display: none; \}/, "窄屏/矮屏必须隐藏进度条（竖卡变徽章）");
+  assert.match(css, /#heart-bar \{ flex-direction: row; min-width: 0;/, "窄屏/矮屏心条必须横排且取消 160/220px 最小宽");
+  assert.match(css, /\.char-sprite \{ height: 70%; \}/, "窄屏立绘必须降到 70% 让开 HUD");
+  assert.match(css, /\.char-sprite \{ height: 76%; \}/, "横屏立绘必须降到 76% 让开 HUD");
+});
