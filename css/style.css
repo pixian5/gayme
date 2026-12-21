@@ -1098,12 +1098,12 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   font-weight: 600;
 }
 .inbox-body { flex: 1; min-width: 0; }
-.inbox-from { font-size: 14px; color: #ffd8e4; letter-spacing: 2px; margin-bottom: 4px; }
-.inbox-preview { font-size: 12px; color: rgba(255,255,255,0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.inbox-meta { font-size: 11px; color: rgba(255,200,220,0.66); margin-top: 4px; }
+.inbox-from { font-size: calc(14px * var(--ui-scale, 1)); color: #ffd8e4; letter-spacing: 2px; margin-bottom: 4px; }
+.inbox-preview { font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inbox-meta { font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,200,220,0.66); margin-top: 4px; }
 .inbox-tag {
   display: inline-block; padding: 1px 8px; border-radius: 4px;
-  font-size: 10px; letter-spacing: 2px; margin-right: 6px;
+  font-size: calc(10px * var(--ui-scale, 1)); letter-spacing: 2px; margin-right: 6px;
 }
 .inbox-tag.unread { background: rgba(255,80,120,0.4); color: #ffe0e8; }
 .inbox-tag.replied { background: rgba(120,200,140,0.3); color: #c8f0d0; }
@@ -1134,7 +1134,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
 }
 .inbox-countdown {
   text-align: center;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 4px;
   color: #ffb060;
   margin-bottom: 12px;
@@ -1158,10 +1158,10 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   display: flex; align-items: center; justify-content: center;
   font-size: 18px; font-weight: 600;
 }
-.moment-name { font-size: 14px; letter-spacing: 2px; }
-.moment-time { font-size: 11px; color: rgba(255,200,220,0.66); margin-left: auto; }
+.moment-name { font-size: calc(14px * var(--ui-scale, 1)); letter-spacing: 2px; }
+.moment-time { font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,200,220,0.66); margin-left: auto; }
 .moment-text {
-  font-size: 14px; line-height: 1.9; color: #ffe8f0; letter-spacing: 1px;
+  font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.9; color: #ffe8f0; letter-spacing: 1px;
   margin-bottom: 10px; white-space: pre-wrap;
 }
 .moment-image {
@@ -1171,7 +1171,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
 .moment-actions {
   display: flex; gap: 12px; padding-top: 10px;
   border-top: 1px solid rgba(255,200,220,0.1);
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
 }
 .moment-action {
   cursor: pointer; color: rgba(255,200,220,0.7); letter-spacing: 2px;
@@ -1181,7 +1181,7 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
 .moment-action:hover { background: rgba(255,255,255,0.08); color: #ffd8e4; }
 .moment-action.liked { color: #ff7090; }
 .moment-comments { margin-top: 10px; padding-left: 8px; border-left: 2px solid rgba(255,200,220,0.2); }
-.moment-comment { font-size: 12px; color: rgba(255,255,255,0.7); margin-bottom: 4px; }
+.moment-comment { font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.7); margin-bottom: 4px; }
 .moment-comment b { color: #c8a8e0; }
 
 /* —— 梦境 —— */
