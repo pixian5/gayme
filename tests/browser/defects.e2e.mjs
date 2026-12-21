@@ -1144,6 +1144,43 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1u 玩法说明栏跟随「界面字号」（v3.5.227）
+  // 背景：设置里「界面字号」只把 --ui-scale 用到对白，#dialog-text 会变大，而 .game-help-bar 写死 12px、
+  // 跳过键 11.5px（媒体查询里还有一处 12.5px 覆盖）——130% 下最需要放大的玩法说明一动不动。
+  // 现在四处都改成 calc(Npx * var(--ui-scale, 1))，这里锁死「字号真的跟着变 + 跳过键仍可达」。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const measure = async (scale) => page.evaluate(`(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      document.documentElement.style.setProperty("--ui-scale", String(${scale}));
+      localStorage.removeItem("sakura_help_seen_v1");
+      window.__game.newGame(); await wait(600);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await wait(300);
+      window.__game.gotoNode("d3_spectrum"); await wait(1000);
+      const bar = document.querySelector(".game-help-bar");
+      if (!bar) return { missing: true };
+      const skip = bar.querySelector(".gh-skip");
+      bar.scrollTop = bar.scrollHeight; await wait(150);
+      const sk = skip.getBoundingClientRect();
+      const b = bar.getBoundingClientRect();
+      return {
+        fs: Math.round(parseFloat(getComputedStyle(bar).fontSize) * 10) / 10,
+        skipFs: Math.round(parseFloat(getComputedStyle(skip).fontSize) * 10) / 10,
+        skipInView: sk.top >= -1 && sk.bottom <= innerHeight + 1,
+        cardInView: b.top >= -1 && b.bottom <= innerHeight + 1,
+      };
+    })()`);
+    const base = await measure(1);
+    await page.evaluate(() => window.__game.backToTitle?.());
+    const big = await measure(1.3);
+    const ok = !base.missing && !big.missing
+      && Math.abs(base.fs - 12.5) < 0.6 && Math.abs(base.skipFs - 12.5) < 0.6
+      && Math.abs(big.fs - 12.5 * 1.3) < 0.8 && Math.abs(big.skipFs - 12.5 * 1.3) < 0.8
+      && big.cardInView === true && big.skipInView === true;
+    record("玩法说明栏字号跟随界面字号（130% 仍可达）", ok, { base, big });
+    await ctx.close();
+  }
+
   // 1t 窄屏首次说明不吞掉玩法区的触摸（v3.5.226）
   // 背景：`.game-help-bar` 首次遇到玩法默认展开，320×480 上是一张 250×230 的浮卡贴左上角
   //（占 37% 屏），压住 spectrum 的横轴/纵轴标签与拖动平面左上三分之一——点上去落在浮卡上，
