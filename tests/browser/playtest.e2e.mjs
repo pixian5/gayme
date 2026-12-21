@@ -579,7 +579,13 @@ async function runPersona(page, persona) {
         await page.waitForTimeout(120);
       } else {
         const ok = await playMinigame(page, stats, persona === "explore");
-        if (!ok) { await skipMinigame(page); stats.fallback++; }
+        if (!ok) {
+          // v3.5.241：兜底也留证——记下是哪些浮层没被脚本搞定（只记录，不判红）。
+          // 目的：careful 整局 45 完成 / 39 兜底时，先分清「脚本不会拖拽」还是「玩法真卡住」。
+          stats.fbLayers = stats.fbLayers || [];
+          if (stats.fbLayers.length < 40) stats.fbLayers.push(s.layerNames.join("+") || "?");
+          await skipMinigame(page); stats.fallback++;
+        }
         await page.waitForTimeout(120);
       }
       continue;
@@ -636,7 +642,7 @@ function report(r) {
       ` dialog="${s.dialogClass}" text="${s.typedText}" 层=[${s.layers.join(",")}]` +
       ` #game=[${s.gameChildren.join(",")}]`);
   }
-  if (r.fbLayers && r.fbLayers.length) console.log(`       快通兜底浮层（已收尾）：${r.fbLayers.join("，")}`);
+  if (r.fbLayers && r.fbLayers.length) console.log(`       兜底浮层（已收尾）：${r.fbLayers.join("，")}`);
 }
 
 // v3.5.149：Firefox 整局 11 画像实测 780.7s（Chromium 463.9s），m15 只剩 119s 余量，
