@@ -2,6 +2,8 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.211：滚动与键盘补齐——玩家自己滑到文末时底部「▼ 下翻」不跟着变（滚到底还提示下翻）；桌面端没有翻页键。
+             现在正文滚动即同步提示，新增 dialogScrollBack() 与 PageDown/↓ 翻页、PageUp/↑ 回翻（不影响空格/回车推进）。
    v3.5.210：长对白先翻页再推进——移动端正文上限 42vh，最长节点 417 字溢出 767px；打字时「贴底跟随」把开头
              滚出视野，打完停在文末，原来点一下就跳到下一句，前面大段永远读不到。现在打字结束先回文首，
              点击/空格/回车/自动播放都改成「还有没看的先翻一页，翻到底才推进」，底部提示在溢出时显示「▼ 下翻」。
@@ -1246,10 +1248,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.210";
+  const GAME_VERSION = "3.5.211";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.211", note: "正文滑到底还提示「▼ 下翻」：v3.5.210 的提示只在打字结束和点击翻页时刷新，玩家用手指/滚轮把正文滑到底后提示仍写着「下翻」，点下去却直接跳句，文字与行为打架；现正文 scroll 事件同步提示（到底显示「▼」）。同时补桌面端翻页键：PageDown / ↓ 前翻一页、PageUp / ↑ 回翻一页，翻页键不推进节点，空格/回车仍是「翻到底再推进」。defects e2e 增 1g（手滑到底提示变「▼」、PageDown 翻页且节点不变、ArrowUp 回翻）。" },
   { ver: "3.5.210", note: "长对白只能看最后一段：320×480 正文上限 42vh（约 202px），最长节点 sy_13_good_2（417 字）正文 767px；打字时「贴底自动跟随」把开头滚出视野，打完视口停在文末，玩家第一下点击直接 gotoNode(next)——前面 500 多 px 文字一辈子读不到。改为「先翻页再推进」：打字结束若已滚动先回文首；点击/空格/回车/自动播放时只要下面还有文字就先翻约 0.82 屏，翻到底才推进，溢出时底部提示从「▼」变「▼ 下翻」。实测 320×480 该节点 4 次翻页（166/332/498/664→767）后才进 sy_14_good；390×844 同样生效。defects e2e 增 1f 两档断言。" },
   { ver: "3.5.209", note: "心条压住立绘的脸：320×480 上 #heart-bar 是 160×80 的竖卡（三行名字+进度条），落在 x152–312 / y58–138，双立绘节点 d2_noon_2 右侧角色五官整块被半透明面板盖住。改为窄屏/矮屏「一排小徽章」——flex-direction:row、去掉进度条、名字与心形字号降到 10/9px，面板 247×25；窄屏再下移到日期条下方（top 92），同时把窄屏立绘高度 88%→70%（头顶从 y≈58 落到 ≈143）、横屏 88%→76%（46→93）。三视口实测心条与立绘头部区交集均为 0px²，角色不再缩到看不清。defects e2e 增 1e 三档断言。" },
   { ver: "3.5.208", note: "自动播放不看句子长短：原来固定等设置里的 autoDelay（默认 1200ms）就跳下一句。320×480 实测最长节点 sy_13_good_2（417 字）正文可视 100px、溢出 767px 需要滚动，打字 12.9s 结束后只停 1.2s 就跳走，底部整段玩家根本没机会读到。改为「基础延迟 + 字数×55ms（约 18 字/秒）」：417 字停留 24.1s（实测），40 字短句约 3.4s；设置项同步改名「自动模式基础延迟」，仍可整体调快调慢。defects e2e 增 1d，锁公式并真实点按钮量停留。" },
@@ -2004,6 +2007,15 @@
     if (dialogOverflowRemain() <= 4) return false;
     const step = Math.max(40, Math.round(t.clientHeight * 0.82));
     t.scrollTop = Math.min(t.scrollTop + step, t.scrollHeight);
+    updateDialogScrollHint();
+    return true;
+  }
+  function dialogScrollBack() {
+    const t = el.dialogText;
+    if (!t) return false;
+    if (t.scrollHeight <= t.clientHeight + 2 || t.scrollTop <= 0) return false;
+    const step = Math.max(40, Math.round(t.clientHeight * 0.82));
+    t.scrollTop = Math.max(0, t.scrollTop - step);
     updateDialogScrollHint();
     return true;
   }
@@ -4355,6 +4367,9 @@
   window.GameSfx = { play: playSfx };
 
   /* ============ 事件绑定 ============ */
+  // v3.5.211：玩家自己滑正文时提示也要跟着变，否则滚到底还写着「▼ 下翻」
+  el.dialogText.addEventListener("scroll", updateDialogScrollHint, { passive: true });
+
   el.dialogBox.addEventListener("click", () => {
     if (state.isTyping) skipTyping();
     else if (state.inGame && !dialogScrollPage()) advance();
@@ -4509,6 +4524,16 @@
       }
     }
     if (hasActiveInteractionLayer()) return;
+    if (e.key === "PageDown" || e.key === "ArrowDown") {
+      if (state.isTyping) return;
+      if (dialogScrollPage()) e.preventDefault();
+      return;
+    }
+    if (e.key === "PageUp" || e.key === "ArrowUp") {
+      if (state.isTyping) return;
+      if (dialogScrollBack()) e.preventDefault();
+      return;
+    }
     if (e.key === " " || e.key === "Enter") {
       e.preventDefault();
       if (state.isTyping) skipTyping();

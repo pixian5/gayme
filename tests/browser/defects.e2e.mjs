@@ -194,6 +194,50 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1g 手动滚动正文时「▼ 下翻」提示要跟着变，PageDown/↑ 可翻页（v3.5.211）
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      window.__game.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 600);
+      setTimeout(() => {
+        const node = 'sy_13_good_2';
+        const t = document.getElementById('dialog-text');
+        const hint = document.getElementById('click-hint');
+        window.__game.gotoNode(node);
+        setTimeout(() => {
+          document.getElementById('dialog-box').click();
+          setTimeout(() => {
+            const s0 = hint.textContent.trim();
+            t.scrollTop = t.scrollHeight;
+            setTimeout(() => {
+              const s1 = { hint: hint.textContent.trim(), remain: Math.round(t.scrollHeight - t.clientHeight - t.scrollTop) };
+              t.scrollTop = 0;
+              setTimeout(() => {
+                const s2 = hint.textContent.trim();
+                document.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true }));
+                setTimeout(() => {
+                  const afterDown = { top: Math.round(t.scrollTop), cur: window.__game.state.currentNode };
+                  document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+                  setTimeout(() => {
+                    const afterUp = Math.round(t.scrollTop);
+                    resolve({
+                      ok: s0 === '▼ 下翻' && s1.hint === '▼' && s1.remain === 0 && s2 === '▼ 下翻'
+                        && afterDown.top > 0 && afterDown.cur === node && afterUp < afterDown.top,
+                      s0, s1, s2, afterDown, afterUp,
+                    });
+                  }, 150);
+                }, 150);
+              }, 150);
+            }, 150);
+          }, 150);
+        }, 700);
+      }, 900);
+    })`);
+    record('正文滚动提示同步 + 键盘翻页 320x480', r.ok === true, r);
+    await ctx.close();
+  }
+
   // 1e 心条不压立绘头部（v3.5.209：320×480 心条 160×80 竖卡整块盖住右侧立绘脸）
   for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
     const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });

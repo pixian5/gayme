@@ -1230,3 +1230,13 @@ test("长对白先翻页再推进（v3.5.210 契约）", () => {
   assert.match(src, /dialogRewindIfOverflow\(\);/, "打字结束必须回到文首，不能停在文末");
   assert.match(src, /el\.clickHint\.textContent = dialogOverflowRemain\(\) > 4 \? "▼ 下翻" : "▼";/, "溢出时必须提示「▼ 下翻」");
 });
+
+test("长对白滚动提示与键盘翻页（v3.5.211 契约）", () => {
+  // 起因：提示只在打字结束与点击翻页时更新，玩家用手指/滚轮滑到底后仍显示「▼ 下翻」，
+  // 且桌面端没有翻页快捷键。这里锁住滚动监听、上下翻函数与键位。
+  const src = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  assert.match(src, /el\.dialogText\.addEventListener\("scroll", updateDialogScrollHint, \{ passive: true \}\);/, "正文滚动必须同步底部提示");
+  assert.match(src, /function dialogScrollBack\(\)/, "必须支持向上翻页");
+  assert.match(src, /e\.key === "PageDown" \|\| e\.key === "ArrowDown"/, "PageDown/↓ 必须翻页");
+  assert.match(src, /e\.key === "PageUp" \|\| e\.key === "ArrowUp"/, "PageUp/↑ 必须回翻");
+});

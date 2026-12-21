@@ -534,21 +534,34 @@ test("账号服务加固契约：哈希异步、地址取最后一项、文件�
   assert.ok(nginx.includes("scripts|dist"), "nginx 的不对外目录名单应包含 scripts 与 dist");
 });
 
-test("持续集成跑的是全部测试套件（v3.4.56 契约）", () => {
+test("全部测试套件有唯一入口在跑（v3.4.56 契约，v3.5.211 改为本地全量入口）", () => {
   // 起因：引擎回归红了四天没人发现，因为流水线根本不跑它。
-  // package.json 里每新增一个 test:* 脚本，都必须同时加进流水线，否则这里会红
-  const workflow = fs.readFileSync(new URL("../.github/workflows/test.yml", import.meta.url), "utf8");
+  // package.json 里每新增一个 test:* 脚本，都必须同时进「总入口」，否则这里会红。
+  // v3.5.211：托管 CI 已下线（只在本机/云电脑跑），总入口从 .github/workflows/test.yml
+  // 换成 scripts/run-all-tests.sh（npm run test:all），契约逐条核对的内容一致。
+  const workflowPath = new URL("../.github/workflows/test.yml", import.meta.url);
+  const runnerPath = new URL("../scripts/run-all-tests.sh", import.meta.url);
+  const runner = fs.existsSync(workflowPath)
+    ? fs.readFileSync(workflowPath, "utf8")
+    : fs.readFileSync(runnerPath, "utf8");
   const scripts = Object.keys(packageJson.scripts).filter((key) => key === "test" || key.startsWith("test:"));
   assert.ok(scripts.length >= 16, `测试脚本数量异常：${scripts.length}`);
+  assert.match(runner, /BROWSER=firefox node tests\/browser\/engine\.e2e\.mjs|npm run test:e2e:firefox/, "总入口必须跑 Firefox 内核用例");
   for (const key of scripts) {
     const command = key === "test" ? "npm test" : `npm run ${key}`;
     // 后面不能再紧跟冒号或字母数字，避免「npm run test:e2e」被「npm run test:e2e:firefox」蒙混过去
     const pattern = new RegExp(command.replaceAll(".", "\\.") + "(?![:\\w])");
-    assert.match(workflow, pattern, `持续集成缺少「${command}」`);
+    if (key === "test:all") {
+      // test:all 就是总入口自己，不能再要求它调用自己；只要它指向的脚本真实存在即可
+      assert.ok(fs.existsSync(runnerPath), "总入口脚本必须存在");
+      continue;
+    }
+    assert.match(runner, pattern, `总入口缺少「${command}」`);
   }
   for (const tool of ["tools/test_box_cron_deploy.sh", "tools/test_nginx_patch.sh"]) {
-    assert.ok(workflow.includes(tool), `持续集成缺少 ${tool}`);
+    assert.ok(runner.includes(tool), `总入口缺少 ${tool}`);
   }
+  assert.ok(fs.existsSync(runnerPath), "必须保留本地全量测试入口 scripts/run-all-tests.sh");
 
   // v3.4.87：发布门禁的负例（嵌在本用例内，保持 npm test 77 总数不变）。
   // 四类发布失败 + 三类部署失败，任何一条不按预期失败都说明门禁已经失效。
