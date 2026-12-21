@@ -335,10 +335,15 @@ body.title-mode #heart-bar { display: none; }
 #click-hint {
   position: absolute;
   right: 20px;
-  bottom: 12px;
-  font-size: 14px;
+  /* v3.5.213：提示条原来 bottom:12 + 14px 字，高约 20px 落在 12–32，而矮屏 #dialog-box
+     padding-bottom 只有 24——提示整个压在正文最后一行上（844×390 实测 6 个节点重叠 2–7px，
+     320×480 更狠：「▼ 下翻」压住末行 18×20px，两个汉字看不见）。压扁下移到 10/13px，
+     bounce 最多下移 4px → 底部 28px，仍在各档 padding 区内。 */
+  bottom: 10px;
+  font-size: 13px;
   color: rgba(255,255,255,0.5);
   animation: bounce 1.2s ease-in-out infinite;
+  white-space: nowrap;
 }
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
@@ -1294,8 +1299,13 @@ body.title-mode #heart-bar { display: none; }
      4 项能整屏放下；5 项以上照旧滚动。 */
   #choices { gap: 10px; padding-bottom: 10px; }
   #choices > div { font-size: 18px; }
-  #dialog-box { max-height: 56vh; padding: 16px 26px 24px; }
-  #dialog-text { font-size: calc(18px * var(--ui-scale, 1)); max-height: 42vh; overflow-y: auto; }
+  /* v3.5.213：padding-bottom 24 → 30，给压扁后的「▼ 下翻 p/total」留出完整避让区 */
+  #dialog-box { max-height: 56vh; padding: 16px 26px 30px; }
+  #click-hint { bottom: 6px; right: 16px; font-size: 12px; }
+  /* v3.5.213：正文上限原来写死 42vh（164px），而框 max-height 56vh 减去 padding 只余 166，
+     两者几乎相等；一旦正文换成 42vh 就比可用高度大，正文容器直接压进 padding-bottom，
+     把底部的「▼ 下翻」盖住（实测 844×390 末行与提示重叠 2–7px）。改成按框高推算。 */
+  #dialog-text { font-size: calc(18px * var(--ui-scale, 1)); max-height: calc(56vh - 52px); overflow-y: auto; }
   #heart-bar { top: calc(58px + env(safe-area-inset-top)); padding: 5px 10px; gap: 4px; }
   .heart-row { min-height: 18px; }
   /* v3.5.209：矮屏/窄屏把心条压成一排小徽章——原来 min-width:220px、高 80px 的竖卡
@@ -1316,8 +1326,11 @@ body.title-mode #heart-bar { display: none; }
   /* v3.5.200：正文上限 30vh 太紧——390×844 下 120 字就要 226px，实测 595 个有文本节点里
      27 个（>150 字）被迫在小框里滚动，读起来像「话没说完」。放开到 42vh（框 52vh），
      只有极长段落（>300 字，3 个节点）才需要滚动，配合引擎的「贴底自动跟随」。 */
+  /* v3.5.213：窄屏提示条下移到 4px、字号 12，整条落在 28px 底部 padding 里，不再压末行 */
   #dialog-box { left: 3%; right: 3%; padding: 20px 20px 28px; bottom: calc(3% + env(safe-area-inset-bottom)); max-height: 52vh; }
-  #dialog-text { font-size: calc(17px * var(--ui-scale, 1)); max-height: 42vh; overflow-y: auto; }
+  #click-hint { bottom: 4px; right: 14px; font-size: 12px; }
+  /* v3.5.213：同矮屏——按 52vh 框高减 padding（20+28+边框）推算正文上限 198px，底部让出提示位 */
+  #dialog-text { font-size: calc(17px * var(--ui-scale, 1)); max-height: calc(52vh - 52px); overflow-y: auto; }
   .char-sprite { width: 60%; }
   #heart-bar { min-width: 160px; top: calc(92px + env(safe-area-inset-top)); right: 8px; padding: 8px 10px; }
   .heart-name { width: 30px; font-size: 11px; }

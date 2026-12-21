@@ -183,7 +183,8 @@ test("缺陷回归（串行）", async () => {
           const monotonic = pages.filter((p) => p.cur === node).every((p, i, arr) => i === 0 || p.after >= arr[i - 1].after);
           resolve({
             ok: overflow && anchorAfterType === 0 && pages.length >= 2 && advanced && monotonic
-              && hintAtStart === '▼ 下翻' && hint.textContent.trim() === '▼',
+              // v3.5.213：溢出提示升级为「▼ 下翻 p/total」，改判前缀
+              && hintAtStart.startsWith('▼ 下翻') && hint.textContent.trim() === '▼',
             overflow, anchorAfterType, taps: pages.length, advanced, monotonic, hintAtStart, hintNow: hint.textContent.trim(),
             sh: t.scrollHeight, ch: t.clientHeight,
           });
@@ -220,6 +221,81 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1i 翻页提示带页码、且不压正文末行（v3.5.213：320×480 上 7 个节点末行被「▼ 下翻」压住 18×5px，
+  //    而且提示只说「下翻」，玩家不知道 6 页要翻几次、自己在第几页）
+  for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      // 取正文「可见」最后一行（滚动容器外的行玩家看不见，不算压字）
+      function lastVisibleLine(t) {
+        const tn = [...t.childNodes].filter((x) => x.nodeType === 3).pop();
+        if (!tn) return null;
+        const rng = document.createRange();
+        let last = null;
+        for (let i = tn.length - 1; i >= 0; i--) {
+          rng.setStart(tn, i); rng.setEnd(tn, i + 1);
+          const q = rng.getBoundingClientRect();
+          if (q.width > 0 && q.height > 0) { last = q; break; }
+        }
+        if (!last) return null;
+        const tb = t.getBoundingClientRect();
+        const top = Math.max(last.top, tb.top), bot = Math.min(last.bottom, tb.bottom);
+        const l = Math.max(last.left, tb.left), rr = Math.min(last.right, tb.right);
+        if (bot <= top || rr <= l) return null;
+        return new DOMRect(l, top, rr - l, bot - top);
+      }
+      window.__game.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 600);
+      setTimeout(() => {
+        const node = 'sy_13_good_2';
+        const t = document.getElementById('dialog-text');
+        const hint = document.getElementById('click-hint');
+        window.__game.gotoNode(node);
+        setTimeout(() => {
+          document.getElementById('dialog-box').click();
+          setTimeout(() => {
+            const first = hint.textContent.trim();
+            const line = lastVisibleLine(t);
+            const hb = hint.getBoundingClientRect();
+            let overlap = 0;
+            if (line) {
+              const ox = Math.min(line.right, hb.right) - Math.max(line.x, hb.x);
+              const oy = Math.min(line.bottom, hb.bottom) - Math.max(line.y, hb.y);
+              overlap = Math.round(Math.max(0, ox) * Math.max(0, oy));
+            }
+            const pages = (first.match(/^▼ 下翻 (\\d+)\\/(\\d+)$/) || []).slice(1).map(Number);
+            // 翻一页：页码应递增
+            document.getElementById('dialog-box').click();
+            setTimeout(() => {
+              const second = hint.textContent.trim();
+              const p2 = (second.match(/^▼ 下翻 (\\d+)\\/(\\d+)$/) || []).slice(1).map(Number);
+              // 继续翻到底：应恢复「▼」且节点不推进
+              // 翻到底就停手：底后再点一下就会推进节点，那属于另一条断言
+              let guard = 0;
+              const pump = () => {
+                if (guard++ < 12 && hint.textContent.trim().startsWith('▼ 下翻')) {
+                  document.getElementById('dialog-box').click();
+                  setTimeout(pump, 90);
+                } else {
+                  resolve({
+                    ok: pages.length === 2 && pages[0] === 1 && pages[1] >= 2
+                      && p2.length === 2 && p2[0] === 2 && p2[1] === pages[1]
+                      && overlap === 0 && hint.textContent.trim() === '▼'
+                      && window.__game.state.currentNode === node,
+                    first, second, pages, p2, overlap, guard, atEnd: hint.textContent.trim(), cur: window.__game.state.currentNode,
+                  });
+                }
+              };
+              setTimeout(pump, 90);
+            }, 150);
+          }, 700);
+        }, 900);
+      }, 900);
+    })`);
+    record(`下翻提示带页码且不压末行 ${vp.width}x${vp.height}`, r.ok === true, r);
+    await ctx.close();
+  }
+
   // 1g 手动滚动正文时「▼ 下翻」提示要跟着变，PageDown/↑ 可翻页（v3.5.211）
   {
     const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
@@ -247,8 +323,9 @@ test("缺陷回归（串行）", async () => {
                   document.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
                   setTimeout(() => {
                     const afterUp = Math.round(t.scrollTop);
+                    // v3.5.213：溢出提示从「▼ 下翻」升级为「▼ 下翻 p/total」，改判前缀
                     resolve({
-                      ok: s0 === '▼ 下翻' && s1.hint === '▼' && s1.remain === 0 && s2 === '▼ 下翻'
+                      ok: s0.startsWith('▼ 下翻') && s1.hint === '▼' && s1.remain === 0 && s2.startsWith('▼ 下翻')
                         && afterDown.top > 0 && afterDown.cur === node && afterUp < afterDown.top,
                       s0, s1, s2, afterDown, afterUp,
                     });

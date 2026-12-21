@@ -1228,7 +1228,9 @@ test("长对白先翻页再推进（v3.5.210 契约）", () => {
   assert.match(src, /else if \(!dialogScrollPage\(\)\) advance\(\);/, "空格/回车必须先翻页再推进");
   assert.match(src, /if \(dialogScrollPage\(\)\) \{ scheduleAutoAdvance\(node\); return; \}/, "自动播放必须先翻页再推进");
   assert.match(src, /dialogRewindIfOverflow\(\);/, "打字结束必须回到文首，不能停在文末");
-  assert.match(src, /el\.clickHint\.textContent = dialogOverflowRemain\(\) > 4 \? "▼ 下翻" : "▼";/, "溢出时必须提示「▼ 下翻」");
+  // v3.5.213：溢出提示升级为「▼ 下翻 p/total」，这里改判提示由 updateDialogScrollHint 统一产出
+  assert.match(src, /function updateDialogScrollHint\(\)/, "提示刷新必须走 updateDialogScrollHint");
+  assert.match(src, /el\.clickHint\.textContent = `▼ 下翻 \$\{info\.page\}\/\$\{info\.total\}`;/, "溢出时必须提示「▼ 下翻 p/total」");
 });
 
 test("长对白滚动提示与键盘翻页（v3.5.211 契约）", () => {
@@ -1239,6 +1241,23 @@ test("长对白滚动提示与键盘翻页（v3.5.211 契约）", () => {
   assert.match(src, /function dialogScrollBack\(\)/, "必须支持向上翻页");
   assert.match(src, /e\.key === "PageDown" \|\| e\.key === "ArrowDown"/, "PageDown/↓ 必须翻页");
   assert.match(src, /e\.key === "PageUp" \|\| e\.key === "ArrowUp"/, "PageUp/↑ 必须回翻");
+});
+
+test("翻页提示带页码且让出末行（v3.5.213 契约）", () => {
+  // 起因：320×480 上 145 个长节点要翻页、25 个要 4 页以上（最深 6 页），提示只有「▼ 下翻」，
+  // 玩家不知道还要点几次；且提示条与正文末行重叠（320×480 七个节点压 18×5px，844×390 五个节点）。
+  // 这里锁住三件事：页码由 dialogPageInfo 推算、提示模板带 p/total、正文上限与提示位置让出底部 padding。
+  const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  const src = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  assert.match(src, /function dialogPageInfo\(\)/, "必须有 dialogPageInfo 统一算页码");
+  assert.match(src, /Math\.ceil\(over \/ step\) \+ 1/, "总页数必须按 0.82 屏步长推算");
+  assert.match(src, /\$\{info\.page\}\/\$\{info\.total\}/, "提示文本必须带「当前页/总页数」");
+  assert.match(src, /if \(!info \|\| info\.atEnd \|\| info\.total <= 1\)/, "翻到底/无溢出必须回到「▼」");
+  // 正文上限不能超过框内可用高度，否则会压进 padding 区盖住提示
+  assert.match(css, /#dialog-text \{ font-size: calc\(18px \* var\(--ui-scale, 1\)\); max-height: calc\(56vh - 52px\)/, "矮屏正文上限必须按框高推算");
+  assert.match(css, /#dialog-text \{ font-size: calc\(17px \* var\(--ui-scale, 1\)\); max-height: calc\(52vh - 52px\)/, "窄屏正文上限必须按框高推算");
+  assert.match(css, /#dialog-box \{ max-height: 56vh; padding: 16px 26px 30px; \}/, "矮屏底部 padding 必须给提示留位");
+  assert.match(css, /#click-hint \{ bottom: 4px; right: 14px; font-size: 12px; \}/, "窄屏提示必须压扁下移进 padding 区");
 });
 
 test("三人同框窄屏站位（v3.5.212 契约）", () => {

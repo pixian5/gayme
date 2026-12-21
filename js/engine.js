@@ -2,6 +2,10 @@
    樱时信笺 · 游戏引擎 (engine.js) v2
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
+   v3.5.213：翻页提示带页码且不再压字——320×480 上 145 个长节点要翻页、25 个要 4 页以上（最深 6 页），
+             底部只显示「▼ 下翻」，玩家不知道还要点几次；同时该提示条（bottom:12 / 14px）在 320 下压住正文
+             最后一行 18×20px（「▼ 下翻」盖掉两个汉字）。现在溢出显示「▼ 下翻 2/6」，提示压扁下移到
+             各档 padding 安全区内（底部 10/13px，窄屏 4/12px，矮屏 6/12px + padding-bottom 30）。
    v3.5.212：三人同框互相盖脸——320×480 下三个立绘各占 60% 宽（192px），右角色从 x115 起把中间角色
              整张脸盖住（重叠 176px，实测中间角色只剩一条头发）。引擎把人数写进 char-layer[data-count]，
              窄屏三人场景改为 50% 宽、左右贴边、中间 27%，三人脸心间距 320 下 86/74、390 下 105/90。
@@ -1251,10 +1255,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.212";
+  const GAME_VERSION = "3.5.213";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.213", note: "长段落读了几页看不见、提示条还压字：320×480 上 145 个长节点需要翻页，25 个要 4 页以上（最深 6 页），底部提示一直只是「▼ 下翻」，玩家不知道还要点几次、也不知道读到第几页；同时这条提示（bottom:12 / 14px 字）在 320×480 压住正文最后一行 18×20px（「▼ 下翻」正好盖掉两个汉字），844×390 也有 6 个节点重叠 2–7px。现在溢出时显示「▼ 下翻 2/6」（总页数按 0.82 屏步长推算、当前页按已滚距离换算，翻到最后一页恢复「▼」）；提示条压扁下移到底部 padding 安全区（桌面 10px/13px、窄屏 4px/12px、矮屏 6px/12px 且 padding-bottom 24→30），三视口重新量「提示 ∩ 末行」为 0。defects e2e 增 1i 三档断言。" },
   { ver: "3.5.212", note: "三人同框中间角色被盖住：320×480 下每个立绘 60% 宽（192px），站位 4% / 31% / 96%，右角色从 x115 起压住中间角色 176px——d4_noon_2、true_7、true_break_6、afterword_three 四个节点实测中间角色（夏织）只剩一条头发，脸完全看不见。现在引擎把同框人数写到 #char-layer 的 data-count，窄屏三人场景改 50% 宽、左右贴边（0/98%）、中间 27%：320 下三人脸心间距 86/74px、390 下 105/90px，三个人的脸都完整露出；两人场景与桌面/横屏规则不动。defects e2e 增 1h 两档断言。" },
   { ver: "3.5.211", note: "正文滑到底还提示「▼ 下翻」：v3.5.210 的提示只在打字结束和点击翻页时刷新，玩家用手指/滚轮把正文滑到底后提示仍写着「下翻」，点下去却直接跳句，文字与行为打架；现正文 scroll 事件同步提示（到底显示「▼」）。同时补桌面端翻页键：PageDown / ↓ 前翻一页、PageUp / ↑ 回翻一页，翻页键不推进节点，空格/回车仍是「翻到底再推进」。defects e2e 增 1g（手滑到底提示变「▼」、PageDown 翻页且节点不变、ArrowUp 回翻）。" },
   { ver: "3.5.210", note: "长对白只能看最后一段：320×480 正文上限 42vh（约 202px），最长节点 sy_13_good_2（417 字）正文 767px；打字时「贴底自动跟随」把开头滚出视野，打完视口停在文末，玩家第一下点击直接 gotoNode(next)——前面 500 多 px 文字一辈子读不到。改为「先翻页再推进」：打字结束若已滚动先回文首；点击/空格/回车/自动播放时只要下面还有文字就先翻约 0.82 屏，翻到底才推进，溢出时底部提示从「▼」变「▼ 下翻」。实测 320×480 该节点 4 次翻页（166/332/498/664→767）后才进 sy_14_good；390×844 同样生效。defects e2e 增 1f 两档断言。" },
@@ -2002,10 +2007,26 @@
     if (!t) return 0;
     return Math.max(0, t.scrollHeight - t.clientHeight - t.scrollTop);
   }
-  /* 底部提示条：还有没看的文字时显示「▼ 下翻」，翻到底恢复「▼」。 */
+  /* v3.5.213：长段落还剩几页，玩家完全看不见——320×480 上 145 个长节点要翻页，
+     其中 25 个要 4 页以上（最深 6 页），底部提示却只有一个「▼ 下翻」，玩家不知道
+     还要点几次、也不知道自己读到第几页。现在溢出时显示「▼ 下翻 2/6」：
+     总页数按翻页步长（0.82 屏）推算，当前页按已滚距离换算；翻到最后一页恢复「▼」。 */
+  function dialogPageInfo() {
+    const t = el.dialogText;
+    if (!t) return null;
+    const over = t.scrollHeight - t.clientHeight;
+    if (over <= 4) return { page: 1, total: 1, atEnd: true };
+    const step = Math.max(40, Math.round(t.clientHeight * 0.82));
+    const total = Math.ceil(over / step) + 1;
+    const page = Math.min(total, Math.ceil(Math.max(0, t.scrollTop) / step) + 1);
+    return { page, total, atEnd: over - t.scrollTop <= 4 };
+  }
+  /* 底部提示条：还有没看的文字时显示「▼ 下翻 p/total」，翻到底恢复「▼」。 */
   function updateDialogScrollHint() {
     if (!el.clickHint) return;
-    el.clickHint.textContent = dialogOverflowRemain() > 4 ? "▼ 下翻" : "▼";
+    const info = dialogPageInfo();
+    if (!info || info.atEnd || info.total <= 1) { el.clickHint.textContent = "▼"; return; }
+    el.clickHint.textContent = `▼ 下翻 ${info.page}/${info.total}`;
   }
   function dialogScrollPage() {
     const t = el.dialogText;
