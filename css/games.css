@@ -44,12 +44,15 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: rgba(6,4,12,0.62);
   backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
 }
+/* v3.5.229：模态定位不放在媒体查询里。原来写成 @media(max-width:480px) 内部，
+   手机上首次弹出后转屏到 844×390 时媒体查询失效，卡片掉回左上角、遮罩却还在——一张小卡浮在灰幕上。
+   现在 gh-modal 的定位对所有宽度生效（是否走模态仍由 JS 在建栏时按窄屏决定）。 */
+.game-help-bar.gh-modal {
+  left: 8px; right: 8px; top: 50%; transform: translateY(-50%);
+  max-width: none; max-height: 74vh; overflow-y: auto; z-index: 57;
+  padding: 12px 14px; font-size: calc(12.5px * var(--ui-scale, 1));
+}
 @media (max-width: 480px) {
-  .game-help-bar.gh-modal {
-    left: 8px; right: 8px; top: 50%; transform: translateY(-50%);
-    max-width: none; max-height: 74vh; overflow-y: auto; z-index: 57;
-    padding: 12px 14px; font-size: calc(12.5px * var(--ui-scale, 1));
-  }
   /* 收起后：一行胶囊（怎么玩 / 展开 / 跳过），容器整体不吃触摸 */
   .game-help-bar.collapsed {
     pointer-events: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px;

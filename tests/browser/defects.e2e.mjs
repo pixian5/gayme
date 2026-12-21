@@ -1144,6 +1144,45 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1w 玩法说明模态卡片转屏后仍居中（v3.5.229）
+  // 背景：.gh-modal 定位原先写在 @media(max-width:480px) 里。320 首次弹出后转屏到 844×390，
+  // 媒体查询失效、卡片掉回左上角（322px 宽），而 .gh-scrim 仍盖满全屏——灰幕上浮着一小框。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    await page.evaluate(`(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      localStorage.removeItem("sakura_help_seen_v1");
+      window.__game.newGame(); await wait(600);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await wait(300);
+      window.__game.gotoNode("d3_spectrum"); await wait(1000);
+    })()`);
+    const probe = () => page.evaluate(`(() => {
+      const bar = document.querySelector(".game-help-bar");
+      const scrim = document.querySelector(".gh-scrim");
+      if (!bar) return { missing: true };
+      const b = bar.getBoundingClientRect();
+      const sk = bar.querySelector(".gh-skip").getBoundingClientRect();
+      const sr = scrim ? scrim.getBoundingClientRect() : null;
+      return {
+        vp: [innerWidth, innerHeight],
+        centered: Math.abs((b.top + b.bottom) / 2 - innerHeight / 2) < 26,
+        inView: b.top >= -1 && b.bottom <= innerHeight + 1 && b.left >= -1 && b.right <= innerWidth + 1,
+        wideEnough: b.width >= Math.min(304, innerWidth - 24),
+        scrim: !!scrim && !!sr && Math.abs(sr.width - innerWidth) < 2 && Math.abs(sr.height - innerHeight) < 2,
+        skipInView: sk.top >= -1 && sk.bottom <= innerHeight + 1,
+      };
+    })()`);
+    const portrait = await probe();
+    await page.setViewportSize({ width: 844, height: 390 }); await page.waitForTimeout(650);
+    const landscape = await probe();
+    await page.setViewportSize({ width: 320, height: 480 }); await page.waitForTimeout(650);
+    const back = await probe();
+    const ok = [portrait, landscape, back].every((r) => !r.missing && r.centered && r.inView && r.scrim && r.skipInView)
+      && landscape.wideEnough === true && back.wideEnough === true;
+    record("玩法说明模态卡片转屏后仍居中", ok, { portrait, landscape, back });
+    await ctx.close();
+  }
+
   // 1v 选项与说话人名牌跟随「界面字号」（v3.5.228）
   // 背景：--ui-scale 只作用于 #dialog-text。130% 下正文 22.1px，而 .choice-btn 写死 19px（窄屏覆盖 17px）、
   // #speaker 写死 18px，同一屏两套字号；选项是玩家最常读的正文之一。
