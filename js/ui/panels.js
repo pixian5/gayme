@@ -745,6 +745,10 @@ window.SakuraPanels = function (C) {
       document.getElementById("game").appendChild(layer);
     }
     layer.innerHTML = "";
+    // v3.5.204：收件箱是从顶栏的 #overlay（z-index 50）里点开的，回信层只有 z-index 40，
+    // 原来不关 overlay 就把卡挂上去——卡被压在面板下面，「✉ 寄出」整片点不到（实测点击超时、
+    // 手机截图上肉眼也看不见）。这里先关面板，回信卡才真正露出来。
+    closeOverlay();
     const ch = CHARACTERS[msg.char] || { name: msg.from || "未知", color: "#d8d8d8" };
     const card = document.createElement("div");
     card.className = "inbox-reply-card";

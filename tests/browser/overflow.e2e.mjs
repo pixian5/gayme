@@ -63,14 +63,26 @@ async function collectGameKinds() {
 }
 
 let browser = null;
+// v3.5.204：5 条 test 各自 launch 一个 Chromium，但只有最后那个会被 browser.close()；
+// 前面几个进程一直活着，node 事件循环不退出——每档白等 5~10 分钟到外层 timeout（实测 duration_ms≈600s）。
+// 全部登记，收尾统一关。
+const launched = [];
 test.after(async () => {
   try { await browser?.close(); } catch { /* 已关闭则忽略 */ }
-  await new Promise((resolve) => server.close(resolve));
+  for (const b of launched) { try { await b.close(); } catch { /* 已关闭则忽略 */ } }
+  // v3.5.204：原来是先 await server.close() 再 closeAllConnections()——浏览器 keep-alive 连接还在时
+  // close 永不回调，整个 node 进程挂到外层 timeout（实测每档白等 5~15 分钟，还会被误判成失败）。
+  // 改成先掐连接、再 close，并加 2s 兜底，跑完立即退出。
   server.closeAllConnections?.();
+  await new Promise((resolve) => {
+    const t = setTimeout(resolve, 2000);
+    server.close(() => { clearTimeout(t); resolve(); });
+  });
 });
 
 test(`移动端全部玩法节点：横向溢出 / 纵向可点性 / 触控目标 / 文本裁切（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
   browser = await chromium.launch(chromiumLaunchOptions());
+  launched.push(browser);
   const context = await browser.newContext({
     viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
   });
@@ -239,6 +251,7 @@ test(`移动端全部玩法节点：横向溢出 / 纵向可点性 / 触控目�
    并补一条「内容滚到底后最后一个按钮落在视口内」，防止以后加长面板又把按钮挤出屏外。 */
 test(`菜单浮层：触控目标 ≥40×40 且滚到底可点（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
   browser = await chromium.launch(chromiumLaunchOptions());
+  launched.push(browser);
   const context = await browser.newContext({
     viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
   });
@@ -316,6 +329,7 @@ test(`菜单浮层：触控目标 ≥40×40 且滚到底可点（${VIEWPORT.widt
    这里断言：① 标题文字顶边在视口内；② 滚到底最后一个按钮落在视口内。 */
 test(`标题画面：大标题可见且按钮滚到底可点（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
   browser = await chromium.launch(chromiumLaunchOptions());
+  launched.push(browser);
   const context = await browser.newContext({
     viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
   });
@@ -347,6 +361,7 @@ test(`标题画面：大标题可见且按钮滚到底可点（${VIEWPORT.width}
    ④ 逐张开卡后「合上」与「✕ 醒来」都在视口内且 ≥40px 高、中心点命中按钮。 */
 test(`梦境层：场景圆不重叠且可点、醒来/合上 ≥40（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
   browser = await chromium.launch(chromiumLaunchOptions());
+  launched.push(browser);
   const context = await browser.newContext({
     viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
   });
@@ -436,3 +451,76 @@ test(`梦境层：场景圆不重叠且可点、醒来/合上 ≥40（${VIEWPORT
   await browser.close();
 });
 
+/* v3.5.204：收件箱是从顶栏 #overlay（z-index 50）点开的，回信层只有 z-index 40。
+   原来不关 overlay 就挂卡：卡被压在面板下面，「✉ 寄出」实测点击超时（元素被遮），
+   手机截图上也压根看不见——限时消息只能眼睁睁超时。另外卡高 525px 在 320×480 里顶部被顶到 -22。
+   这条断言：① 回信卡顶部在视口内且面板可见；②「✉ 寄出」≥40 高、中心点命中自身；
+   ③ 填字真点一次能落库（replied 有值、回信层关闭）。 */
+test(`收件箱回信：卡片不被面板遮挡、寄出可点且能落库（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
+  browser = await chromium.launch(chromiumLaunchOptions());
+  launched.push(browser);
+  const context = await browser.newContext({
+    viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  await page.goto(`http://localhost:${PORT}/`);
+  await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 15000 });
+  await page.evaluate(() => {
+    Saves.updateSetting("bgm", false);
+    Saves.updateSetting("sfxVolume", 0);
+    window.__game.newGame();
+    Saves.saveInbox({
+      id: "msg_e2e_free", char: "shiyu", from: "林诗雨", title: "关于小说",
+      body: "你说「角色 A 推开门」——如果她推开门后什么都没有呢？我卡在这里了。给我一点建议，30秒内回我。",
+      deadline: 600000, type: "free", hint: "写下你的建议…",
+      matchings: [{ id: "brave", keywords: ["敢", "推"], add: {}, personality: {}, memory: "e2e-mem", memoryTitle: "e2e" }],
+      replied: null, read: false, ts: Date.now(),
+    });
+  });
+  await page.waitForTimeout(300);
+  await page.locator("#tutorial-layer .tutorial-ok").click({ timeout: 2000 }).catch(() => {});
+  await page.evaluate(() => document.getElementById("btn-inbox").click());
+  await page.waitForTimeout(600);
+  await page.locator(".inbox-msg").first().click({ timeout: 4000 });
+  await page.waitForSelector("#inbox-reply-layer .inbox-reply-card", { timeout: 5000 });
+  await page.waitForTimeout(200);
+
+  const geo = await page.evaluate(() => {
+    const layer = document.getElementById("inbox-reply-layer");
+    const card = layer.querySelector(".inbox-reply-card");
+    const cr = card.getBoundingClientRect();
+    const send = [...card.querySelectorAll("button")].find((b) => b.textContent.includes("寄出"));
+    const sr = send.getBoundingClientRect();
+    const hit = document.elementFromPoint(sr.left + sr.width / 2, sr.top + sr.height / 2);
+    return {
+      cardTop: Math.round(cr.top), cardBottom: Math.round(cr.bottom), vh: innerHeight,
+      sendH: Math.round(sr.height), sendIn: sr.top >= -1 && sr.bottom <= innerHeight + 1,
+      sendHit: !!(hit && hit.tagName === "BUTTON"),
+      overlayOpen: !document.getElementById("overlay").classList.contains("hidden"),
+      scrollable: layer.scrollHeight > layer.clientHeight,
+    };
+  });
+  console.log(`[inbox] 卡 top=${geo.cardTop} bottom=${geo.cardBottom}（视口 ${geo.vh}）；寄出 h=${geo.sendH} inView=${geo.sendIn} 命中按钮=${geo.sendHit}；面板仍开=${geo.overlayOpen}；可滚=${geo.scrollable}`);
+
+  // 真点一次：填字 → 点寄出 → 落库
+  await page.fill("#inbox-reply-layer textarea", "我觉得她该推门");
+  await page.locator("#inbox-reply-layer button", { hasText: "寄出" }).click({ timeout: 5000 }).catch(() => {});
+  await page.waitForTimeout(600);
+  const after = await page.evaluate(() => {
+    const m = Saves.getInbox().find((x) => x.id === "msg_e2e_free") || {};
+    return { replied: m.replied, layer: !!document.getElementById("inbox-reply-layer") };
+  });
+  console.log(`[inbox] 寄出后 replied=${JSON.stringify(after.replied)} 回信层还在=${after.layer}`);
+
+  assert.ok(geo.cardTop >= -1, `回信卡顶部被裁：top=${geo.cardTop}`);
+  assert.equal(geo.overlayOpen, false, "收件箱面板没有关闭，回信卡被压在下面");
+  assert.ok(geo.sendH >= 40, `「✉ 寄出」高度只有 ${geo.sendH}，低于 40px 触控底线`);
+  assert.ok(geo.sendIn || geo.scrollable, "「✉ 寄出」既不在视口内、回信层也不可滚");
+  assert.ok(geo.sendHit, "「✉ 寄出」中心点没有命中按钮（被遮挡）");
+  assert.ok(after.replied, "点了寄出但回复没有落库");
+  assert.equal(after.layer, false, "寄出后回信层没有关闭");
+  assert.deepEqual(errors, [], "控制台错误：" + errors.join(" | "));
+  await browser.close();
+});

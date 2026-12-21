@@ -1068,12 +1068,18 @@ body.title-mode #heart-bar { display: none; }
   background: rgba(10,5,20,0.92);
   backdrop-filter: blur(10px);
   z-index: 40;
-  display: flex; align-items: center; justify-content: center;
-  padding: 40px;
+  /* v3.5.204：原来固定 padding:40px + 垂直居中且不可滚。320×480 下回信卡实测 525px 高（视口 480），
+     卡顶被顶到 -22，「✉ 寄出」与「稍后回复」贴边；矮横屏 844×390 也是 -17。
+     改成可滚动、窄屏收窄留白，卡片用 margin:auto 在空间够时居中、不够时贴顶并可滚。 */
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: clamp(12px, 3vw, 40px) clamp(12px, 3vw, 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .inbox-reply-card {
   max-width: 560px; width: 100%;
-  padding: 32px;
+  margin: auto 0;
+  padding: clamp(18px, 4vw, 32px);
   background: linear-gradient(135deg, rgba(40,20,55,0.95), rgba(60,30,75,0.95));
   border: 1px solid rgba(255,200,220,0.3);
   border-radius: 16px;
