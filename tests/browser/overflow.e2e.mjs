@@ -524,3 +524,65 @@ test(`收件箱回信：卡片不被面板遮挡、寄出可点且能落库（${
   assert.deepEqual(errors, [], "控制台错误：" + errors.join(" | "));
   await browser.close();
 });
+
+/* v3.5.205：环境线索气泡 .clue-tip 固定 max-width:320px，锚点靠右时「反手翻到左边」后没有再夹紧。
+   prologue_8 两个线索点在 320×480 实测落到 left=-130 / -270（几乎整块屏外），390×844 也是 -86 / -258，
+   玩家点了线索只看得到一片空白。断言：两颗热点点开后气泡四边都在视口内、宽度不超过视口、「✕ 收起」可点且能收起。 */
+test(`环境线索气泡：不跑出屏幕、收起可点（${VIEWPORT.width}×${VIEWPORT.height}）`, { timeout: TEST_TIMEOUT.m10 }, async () => {
+  browser = await chromium.launch(chromiumLaunchOptions());
+  launched.push(browser);
+  const context = await browser.newContext({
+    viewport: VIEWPORT, hasTouch: true, isMobile: true, deviceScaleFactor: 2,
+  });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
+  await page.goto(`http://localhost:${PORT}/`);
+  await page.waitForFunction(() => typeof Saves !== "undefined" && window.__game, null, { timeout: 15000 });
+  await page.evaluate(() => {
+    Saves.updateSetting("bgm", false);
+    Saves.updateSetting("sfxVolume", 0);
+    Saves.updateSetting("textSpeed", 9);
+    window.__game.newGame();
+  });
+  await page.waitForTimeout(300);
+  await page.locator("#tutorial-layer .tutorial-ok").click({ timeout: 2000 }).catch(() => {});
+  await page.evaluate(() => window.__game.gotoNode("prologue_8"));
+  await page.waitForTimeout(2400);
+
+  const spots = await page.locator(".clue-hotspot").count();
+  const bad = [];
+  for (let i = 0; i < spots; i++) {
+    await page.locator(".clue-hotspot").nth(i).click({ timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(350);
+    const r = await page.evaluate(() => {
+      const tip = document.querySelector(".clue-tip");
+      if (!tip) return { no: true };
+      const tr = tip.getBoundingClientRect();
+      const close = [...tip.querySelectorAll("div")].pop();
+      const cr = close.getBoundingClientRect();
+      const hit = document.elementFromPoint(cr.left + cr.width / 2, cr.top + cr.height / 2);
+      return {
+        rect: [Math.round(tr.left), Math.round(tr.top), Math.round(tr.right), Math.round(tr.bottom)],
+        inView: tr.left >= -1 && tr.top >= -1 && tr.right <= innerWidth + 1 && tr.bottom <= innerHeight + 1,
+        narrow: tr.width <= innerWidth + 1,
+        closeHit: !!(hit && (hit.textContent || "").includes("收起")),
+      };
+    });
+    if (r.no) bad.push(`热点${i} 没弹气泡`);
+    else if (!r.inView) bad.push(`热点${i} 气泡出屏 rect=${r.rect}（视口 ${VIEWPORT.width}×${VIEWPORT.height}）`);
+    else if (!r.narrow) bad.push(`热点${i} 气泡比屏幕还宽`);
+    else if (!r.closeHit) bad.push(`热点${i}「✕ 收起」中心点没命中`);
+    else console.log(`[clue] 热点${i} rect=${r.rect} 宽=${r.rect[2] - r.rect[0]}`);
+    // 收起
+    await page.locator(".clue-tip div").last().click({ timeout: 2000 }).catch(() => {});
+    await page.waitForTimeout(150);
+  }
+  const left = await page.locator(".clue-tip").count();
+  bad.forEach((x) => console.log("   " + x));
+  assert.ok(spots >= 2, `线索热点数量异常：${spots}`);
+  assert.deepEqual(bad, [], "线索气泡问题：\n  " + bad.join("\n  "));
+  assert.equal(left, 0, "点了「✕ 收起」气泡还在");
+  assert.deepEqual(errors, [], "控制台错误：" + errors.join(" | "));
+  await browser.close();
+});

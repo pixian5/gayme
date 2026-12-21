@@ -1014,7 +1014,8 @@ body.title-mode #heart-bar { display: none; }
 .clue-hotspot.found::after { content: "✓"; color: #6adc8a; }
 .clue-tip {
   position: absolute;
-  max-width: 320px;
+  /* v3.5.205：固定 320px 宽在 320 宽的手机上刚好等于整屏，锚点靠右时反手一翻就整块跑到屏外 */
+  max-width: min(320px, 86vw);
   padding: 14px 18px;
   background: rgba(20, 16, 28, 0.95);
   border: 1px solid rgba(255, 200, 220, 0.4);

@@ -986,6 +986,12 @@ window.SakuraPanels = function (C) {
     if (left + tipRect.width > gameRect.width - 10) left = rect.left - gameRect.left - tipRect.width - 8;
     if (top + tipRect.height > gameRect.height - 10) top = gameRect.height - tipRect.height - 10;
     if (top < 10) top = 10;
+    // v3.5.205：反手翻到左边之后没有再夹紧。prologue_8 的两个线索点在 320×480 上实测气泡落到
+    // left=-130 / -270（几乎整块在屏外，玩家点了线索只看到一片空白），390×844 也是 -86 / -258。
+    // 统一夹在游戏区内，气泡再长也不会跑出屏幕。
+    const maxLeft = Math.max(10, gameRect.width - tipRect.width - 10);
+    if (left > maxLeft) left = maxLeft;
+    if (left < 10) left = 10;
     tip.style.left = left + "px";
     tip.style.top = top + "px";
     setTimeout(() => {
