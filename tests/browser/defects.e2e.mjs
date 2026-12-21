@@ -1264,6 +1264,65 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1z 回声只在「玩家真的说过」时弹（v3.5.231）
+  // 背景：d3_evening 声明 echo: echo_brave（引用「敢」），产出点只有 d2_library_encourage（图书馆涂鸦「用力」分支）。
+  // 旧代码只判 node.echo 就无条件弹，没走过那条分支的玩家也会看到「你曾经说过：敢」，被迫作答并写进回响记录。
+  // 现在：没产出 → 无 .echo-layer，点对白正常推进到 letter_1；产出后 → 仍弹层、选项可点。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const boot = `(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      window.__game.newGame(); await wait(600);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await wait(300);
+      window.__game.gotoNode("d3_evening"); await wait(1600);
+    })()`;
+    await page.evaluate(boot);
+    const noEcho = await page.evaluate(`(() => {
+      const layer = document.getElementById("echo-layer");
+      const visible = !!layer && getComputedStyle(layer).display !== "none";
+      return { hasLayer: !!layer, visible, node: window.__game.state.currentNode,
+               saved: window.Saves ? window.Saves.isEchoSaved("echo_brave") : null };
+    })()`);
+    await page.evaluate(`document.getElementById("dialog-box").click()`);
+    await page.waitForTimeout(300);
+    await page.evaluate(`document.getElementById("dialog-box").click()`);
+    await page.waitForTimeout(600);
+    const advanced = await page.evaluate(() => window.__game.state.currentNode);
+    // 产出后仍要弹：直接落一条 echo 记录再进同一节点
+    await page.evaluate(`(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      window.Saves.saveEcho("echo_brave", "敢", "图书馆·帮林诗雨画开场");
+      // 同一个节点不会重复渲染，先离开再回来
+      window.__game.gotoNode("letter_1"); await wait(400);
+      window.__game.gotoNode("d3_evening"); await wait(3200);
+    })()`);
+    const withEcho = await page.evaluate(`(() => {
+      const layer = document.getElementById("echo-layer");
+      if (!layer) return { hasLayer: false };
+      const btns = [...layer.querySelectorAll(".echo-choice")];
+      const b = btns[0]?.getBoundingClientRect();
+      const t = b ? document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2) : null;
+      const ls = getComputedStyle(layer);
+      // v3.5.231：层样式必须在首屏样式表里——否则 static + 被 .bg-scene 压住，选项点不动
+      return { hasLayer: true, choices: btns.length, topHit: !!t && btns[0].contains(t) || t === btns[0],
+               inView: b ? b.top >= 0 && b.bottom <= innerHeight : false,
+               pos: ls.position, z: ls.zIndex, btnH: b ? Math.round(b.height) : 0 };
+    })()`);
+    if (withEcho.hasLayer && withEcho.choices) {
+      const bb = await page.locator(".echo-choice").first().boundingBox();
+      await page.mouse.click(bb.x + bb.width / 2, bb.y + bb.height / 2);
+      await page.waitForTimeout(500);
+    }
+    const afterEcho = await page.evaluate(() => window.__game.state.currentNode);
+    const ok = noEcho.hasLayer === false && noEcho.saved === false
+      && advanced !== "d3_evening"
+      && withEcho.hasLayer === true && withEcho.choices >= 2 && withEcho.inView && withEcho.topHit
+      && withEcho.pos === "absolute" && withEcho.btnH >= 40 && afterEcho !== "d3_evening";
+    record("没说过的话不弹回声；产出后弹层且选项可点（390×844，未进玩法）", ok, { noEcho, advanced, withEcho, afterEcho });
+    await ctx.close();
+  }
+
   // 1v 选项与说话人名牌跟随「界面字号」（v3.5.228）
   // 背景：--ui-scale 只作用于 #dialog-text。130% 下正文 22.1px，而 .choice-btn 写死 19px（窄屏覆盖 17px）、
   // #speaker 写死 18px，同一屏两套字号；选项是玩家最常读的正文之一。
