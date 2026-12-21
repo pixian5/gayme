@@ -1410,10 +1410,28 @@ test("缺陷回归（串行）", async () => {
       window.__game.gotoNode("sn_ending_good"); await w(2600);
       await m("#ending-type", "结局类型"); await m("#ending-title", "结局标题");
       await m("#ending-text", "结局正文"); await m(".ending-actions button", "结局按钮");
-      return out;
+      // v3.5.235：130% 下结局屏内容会高于 320×480 视口，普通 flex center 会把首尾同时切掉
+      // （实测 .ending-content box top=-9px，「GOOD ENDING」顶部被裁）。safe center + overflow-y 后不再裁。
+      document.documentElement.style.setProperty("--ui-scale", "1.3"); await w(400);
+      const crowd = (() => {
+        const screen = document.getElementById("ending-screen");
+        if (!screen || screen.classList.contains("hidden")) return { noScreen: true };
+        const box = screen.querySelector(".ending-content");
+        const r = box.getBoundingClientRect();
+        const btns = [...screen.querySelectorAll(".ending-actions button")];
+        const last = btns[btns.length - 1];
+        const lb = last ? last.getBoundingClientRect() : null;
+        return { top: Math.round(r.top), bottom: Math.round(r.bottom), vh: innerHeight,
+                 lastIn: lb ? lb.top >= 0 && lb.bottom <= innerHeight : false };
+      })();
+      document.documentElement.style.setProperty("--ui-scale", "1");
+      return { out, crowd };
     })()`);
-    const bads = rows.filter((r) => r.missing || !r.follows || r.outX !== 0);
-    record("结局屏/教程层/存档槽跟随界面字号（320×480，9 处）", bads.length === 0, { rows, bads });
+    const bads = rows.out.filter((r) => r.missing || !r.follows || r.outX !== 0);
+    const c = rows.crowd || {};
+    const crowdOk = !c.noScreen && c.top >= 0 && c.bottom <= c.vh && c.lastIn;
+    record("结局屏/教程层/存档槽跟随界面字号 + 结局屏矮屏不裁（320×480，9 处 + 130% 裁切）",
+      bads.length === 0 && crowdOk, { rows: rows.out, bads, crowd: c });
     await ctx.close();
   }
 

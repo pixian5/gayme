@@ -712,11 +712,30 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   background: rgba(0,0,0,0.85);
   backdrop-filter: blur(8px);
   flex-direction: column;
+  /* v3.5.235：矮屏 + 大字号时内容会高于视口（320×480 @130% 实测 497px > 480px），
+     flex 的普通 center 会把首尾同时切掉（顶部“GOOD ENDING”被裁），
+     safe center 在溢出时自动退化为 start，配合 overflow-y 让玩家从顶部开始滚动。 */
+  justify-content: safe center;
+  align-items: safe center;
+  overflow-y: auto;
 }
 .ending-content {
   text-align: center;
   max-width: 640px;
   padding: 40px;
+}
+@media (max-height: 560px), (max-width: 340px) {
+  /* 矮屏/窄屏（多数手机横竖切换与小屏 320）把结局屏留白收窄，给正文让出高度 */
+  .ending-content {
+    padding: 24px 16px;
+  }
+  #ending-title {
+    letter-spacing: 4px;
+    margin-bottom: 16px;
+  }
+  #ending-text {
+    margin-bottom: 24px;
+  }
 }
 #ending-type {
   font-size: calc(14px * var(--ui-scale, 1));
