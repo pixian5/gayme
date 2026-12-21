@@ -1503,6 +1503,62 @@ test("缺陷回归（串行）", async () => {
       { tiny, big, phone });
   }
 
+  // 1ai 日期条与心跳条跟随「界面字号」（v3.5.242）
+  // 背景：v3.5.209 把 heartbeat 压成一排徽章时把女主名写死 10px、心形 9px；#day-bar 在 ≤480px 分支写死 11px。
+  // 界面字号调到 130%（正文 22px）时这三处一动不动，等于「第几日·早中晚」和「谁的好感」是屏上最小、最该读的字。
+  // 现在全部 calc(Npx * var(--ui-scale,1))，历史/回响筛选按钮也补了字号（原来是 UA 默认 13.3px）。
+  // 三条断言：①320×480@130% 三处字号放大且日期条与心跳条不重叠、不横向溢出；
+  //           ②同视口 @100% 数值与旧版一致（11/10/9），确认放大只发生在高 DPI 缩放档；
+  //           ③1366×620@130% 桌面排布同样跟随（心跳条改竖排三行时不能挤爆右侧栏）。
+  {
+    const pick = `(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      window.__game.newGame(); await w(700);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+      const day = document.getElementById("day-bar"), hb = document.getElementById("heart-bar");
+      const name = hb.querySelector(".heart-name"), hearts = hb.querySelector(".heart-hearts");
+      const R = (e) => { const q = e.getBoundingClientRect(); return { l: q.left, t: q.top, r: q.right, b: q.bottom, w: q.width }; };
+      const dR = R(day), hR = R(hb);
+      document.querySelector('#top-bar button[data-menu="history"]')?.click(); await w(600);
+      const tab = document.querySelector('#overlay button[data-tab="dialog"]');
+      const tabFs = tab ? parseFloat(getComputedStyle(tab).fontSize) : null;
+      document.querySelector("#overlay .overlay-close, #overlay button[data-close]")?.click(); await w(200);
+      const hit = (a, b2) => !(a.r <= b2.l || a.l >= b2.r || a.b <= b2.t || a.t >= b2.b);
+      return { day: parseFloat(getComputedStyle(day).fontSize), name: parseFloat(getComputedStyle(name).fontSize),
+        hearts: parseFloat(getComputedStyle(hearts).fontSize), tabFs,
+        overlap: hit(dR, hR), dayFit: dR.l >= 0 && dR.r <= innerWidth,
+        heartFit: hR.l >= 0 && hR.r <= innerWidth, heartOverflow: hb.scrollWidth - hb.clientWidth };
+    })()`;
+    const near = (a, b2) => Math.abs(a - b2) <= 0.35;
+
+    const ctx1 = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const big = await ctx1.page.evaluate(`(async () => {
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      return ${pick};
+    })()`);
+    await ctx1.ctx.close();
+
+    const ctx2 = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const base = await ctx2.page.evaluate(pick);
+    await ctx2.ctx.close();
+
+    const ctx3 = await openPage({ viewport: { width: 1366, height: 620 } });
+    const desk = await ctx3.page.evaluate(`(async () => {
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      return ${pick};
+    })()`);
+    await ctx3.ctx.close();
+
+    const bigOk = near(big.day, 14.3) && near(big.name, 13) && near(big.hearts, 11.7)
+      && big.tabFs !== null && near(big.tabFs, 16.9)
+      && !big.overlap && big.dayFit && big.heartFit && big.heartOverflow <= 0;
+    const baseOk = near(base.day, 11) && near(base.name, 10) && near(base.hearts, 9) && !base.overlap;
+    const deskOk = near(desk.day, 14) && near(desk.name, 16.9) && near(desk.hearts, 14.3)
+      && !desk.overlap && desk.dayFit && desk.heartFit && desk.heartOverflow <= 0;
+    record("日期条与心跳条跟随界面字号（130% 下 14.3/13/11.7px 且 320×480 不重叠、100% 仍为旧值）", bigOk && baseOk && deskOk,
+      { big, base, desk });
+  }
+
   // 1ag 玩法说明栏接中文避头尾禁则（v3.5.239）
   // 背景：v3.5.219 的 kinsokuText 只用在对白（打字机 / 历史），玩法说明栏仍走 escapeHtml 原样输出。
   // 320×480 @130% 实测 180 条说明里有 1 条破折号落行首——doodle 目标「随便画，画完点「完成」——它会读你的情绪。」。
