@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.232：玩法内「玩家必读」小字跟随「界面字号」——气味记忆卡描述（「焦糖似的，发苦」）、
+             灯笼「目标顺序」、折纸/拼图/香水动作说明、后日谈卡面上下文小字等 12 处原写死 11~12px，
+             130% 下对白 22px、说明栏 16px，这些判断依据仍 11px；现改 calc(Npx * var(--ui-scale, 1))。
+             图形内标注（SVG 坐标轴、星图星名、光绘绝对定位标签）放大影响对齐，单列评估未动。
    v3.5.231：回声（echo）两块真问题——①没产出也弹：d3_evening 的 echo 无条件触发，没走过
              图书馆涂鸦分支的玩家也会看到「你曾经说过：敢」，被迫作答还写进回响记录；现在先查
              Saves.isEchoSaved，没产出就当普通节点推进。②样式在按需表里：回声/气味闪回/时光胶囊
@@ -1317,10 +1321,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.231";
+  const GAME_VERSION = "3.5.232";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.232", note: "玩法内「玩家必读」小字跟随「界面字号」：气味记忆卡描述、灯笼「目标顺序」、折纸/拼图/香水动作说明、时光胶囊计数、后日谈四个玩法卡面下方上下文（timeline/triage/wall/proofread 的 <small>）共 12 处原写死 11~12px——130% 下对白 22.1px、玩法说明栏 16px，而「焦糖似的，发苦」这种判断依据仍是 11px，等于把玩法线索藏起来。现统一改 calc(11~13px * var(--ui-scale, 1))。图形内标注（SVG 坐标轴、星图星名、光绘绝对定位标签）放大后会影响图形对齐，单列评估本轮不动。" },
   { ver: "3.5.231", note: "回声（echo）两块真问题：①门槛——d3_evening 声明 echo 引用「敢」，产出点只有图书馆涂鸦「用力」分支，旧代码只判 node.echo 就无条件弹，没走过那条分支的玩家半夜也会看到「你曾经说过：敢」，被迫在三个回应里选一个自己没做过的，还写进回响记录；现在先查 Saves.isEchoSaved(echo.id)（前序节点 echoSave 落盘），没产出就按普通节点推进到 next，快进模式也当纯文本连跳。②样式位置——回声层、气味闪回层、时光胶囊投递层这三块剧情浮层的规则原来写在 css/games.css，而 games.css 自 v3.4.82 起是「进玩法才按需加载」，没进过玩法的会话（读档直接回到该节点、刷新恢复）拿到的是 static 的裸块，被 .bg-scene（absolute+z-index:1）整块压住，回声选项点不动、节点卡死；现在三块规则迁到首屏的 style.css（连同窄屏覆盖），并给触屏回声/闪回选项补 min-height:40px。defects 增 1z：未产出无回声层且可推进、产出后弹层且选项可点、层为 absolute。" },
     { ver: "3.5.230", note: "两个玩法整块点不动：①「你为什么不回信？」（silenceChoice）这一层从来没有自己的层规则——.silenceChoice-layer 是 static、无 z-index，背景 .bg-scene 却是 absolute+z-index:1，两个选项被背景整块压住，任何分辨率都点不动，玩家只能等 8 秒倒计时走默认「沉默」分支；现在给层补 position:absolute/inset:0/z-index:38，计时环 pointer-events:none，选项 z-index:2。②触觉玩法（touch）立绘是整身竖图（99px 宽约 321px 高），.touch-stage 原写死 60vh 且带 max-height，图片比框高就上下溢出：热区百分比跟着框漂到屏外、「（你收回手。）」被图片盖住或被挤出视口（实测按钮中心命中 IMG）；现在框随图走（height:auto、去 max-height）、退出键 sticky 吸底、层可滚，矮屏（≤560px）另给顶部 52px 让开说明胶囊，避免「头」热区被胶囊压住。defects 增 1x/1y，四档实测选项/热区/退出均能点。" },
   { ver: "3.5.229", note: "玩法说明模态卡片转屏后不再掉回左上角：.gh-modal 的 left/right/top 50%/max-height 原先整块写在 @media(max-width:480px) 内，320 首次弹出后转屏到 844×390 时媒体查询失效，卡片变成左上角 322px 小卡、而 .gh-scrim 仍盖满全屏，看起来像灰幕上浮着一个小框。现在把 .gh-modal 定位提到媒体查询外（所有宽度都居中），窄屏才有的胶囊样式仍留在媒体查询内；是否走模态仍由 attachHelpBar 建栏时按 matchMedia 决定。defects 增 1w：竖→横→竖三次测量卡片都居中在视口内、遮罩尺寸等于视口、跳过键始终在屏内。" },

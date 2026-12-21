@@ -1323,6 +1323,49 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1aa 玩法内「玩家必读」小字跟随「界面字号」（v3.5.232）
+  // 背景：--ui-scale（设置里的界面字号）此前只作用到对白/选项/名牌/说明栏。玩法卡面上的判断依据仍写死 11~12px——
+  // 气味记忆卡描述（「焦糖似的，发苦」）、灯笼「目标顺序」、折纸/香水/拼图动作说明、时光胶囊计数、
+  // 后日谈四个玩法的卡面 <small>。130% 下对白 22px、说明栏 16px，这些线索仍 11px，等于把玩法线索藏起来。
+  // 现在统一 calc(Npx * var(--ui-scale, 1))；本用例锁住两个代表玩法：字号确实变大、且没被挤出层。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const probe = async (node, sel) => page.evaluate(`(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      window.__game.gotoNode("${node}"); await wait(2600);
+      document.querySelector(".gh-modal button")?.click(); await wait(150);
+      const el = document.querySelector("${sel}");
+      if (!el) return { missing: true };
+      const at = (scale) => {
+        document.documentElement.style.setProperty("--ui-scale", String(scale));
+        const layer = el.closest(".game-layer") || document.getElementById("game");
+        const r = el.getBoundingClientRect(), L = layer.getBoundingClientRect();
+        return { fs: Math.round(parseFloat(getComputedStyle(el).fontSize) * 10) / 10,
+                 out: Math.max(0, Math.round(L.left - r.left), Math.round(r.right - L.right),
+                               Math.round(L.top - r.top), Math.round(r.bottom - L.bottom)) };
+      };
+      const a = at(1), b = at(1.3);
+      document.documentElement.style.setProperty("--ui-scale", "1");
+      return { s100: a, s130: b, text: (el.textContent || "").trim().slice(0, 16) };
+    })()`);
+    await page.evaluate(`(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      document.documentElement.style.setProperty("--ui-scale", "1");
+      window.__game.newGame(); await wait(600);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await wait(300);
+    })()`);
+    const scent = await probe("d3_scentmem", ".sm-card-desc");
+    await page.evaluate(`(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      window.__game.gotoNode("letter_1"); await wait(300);
+    })()`);
+    const lantern = await probe("d13_lantern", ".la-target");
+    const grows = (r) => r && r.s100 && r.s130 && Math.abs(r.s130.fs - r.s100.fs * 1.3) < 1.2 && r.s130.out === 0;
+    const ok = grows(scent) && grows(lantern);
+    record("玩法必读小字跟随界面字号（320×480，气味记忆卡 + 灯笼目标顺序）", ok, { scent, lantern });
+    await ctx.close();
+  }
+
   // 1v 选项与说话人名牌跟随「界面字号」（v3.5.228）
   // 背景：--ui-scale 只作用于 #dialog-text。130% 下正文 22.1px，而 .choice-btn 写死 19px（窄屏覆盖 17px）、
   // #speaker 写死 18px，同一屏两套字号；选项是玩家最常读的正文之一。

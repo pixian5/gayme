@@ -1,3 +1,7 @@
+/* v3.5.232：玩法内「玩家必读」小字跟随「界面字号」--ui-scale。
+   此前 11~12px 写死：130% 下对白 22px、说明栏 16px，而这些卡面描述/目标提示仍是 11px——
+   气味记忆卡「焦糖似的，发苦」、灯笼「目标顺序」、折纸/拼图动作说明恰恰是判断依据，读不了就玩不了。
+   这里只收「读不下去会导致玩不了」的说明类；纯装饰刻度（SVG 坐标轴、星图星名、光绘绝对定位标签）弹幅会影响图形对齐，另行评估。 */
 /* v3.4.21 未满足条件的确认按钮：虚线边框提示「还不能点」 */
 button.confirm-locked { border-style: dashed !important; cursor: not-allowed; opacity: 0.55; }
 
@@ -1286,7 +1290,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   filter: grayscale(0.6);
 }
 .pz-piece-label { font-size: 15px; color: #ffd8e4; margin-bottom: 4px; letter-spacing: 2px; }
-.pz-piece-desc { font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+.pz-piece-desc { font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.55); line-height: 1.5; }
 .pz-actions { display: flex; gap: 12px; }
 .pz-actions button {
   padding: 10px 28px;
@@ -1383,7 +1387,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .pf-ing-label { font-size: 15px; color: #fff8ee; margin-bottom: 4px; letter-spacing: 2px; }
 .pf-ing-note { font-size: 11px; color: #ffd88a; letter-spacing: 2px; margin-bottom: 4px; }
-.pf-ing-desc { font-size: 12px; color: rgba(255,255,255,0.55); line-height: 1.5; }
+.pf-ing-desc { font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.55); line-height: 1.5; }
 .pf-actions { display: flex; gap: 12px; }
 .pf-actions button {
   padding: 10px 28px;
@@ -1540,7 +1544,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: rgba(255,255,255,0.07);
 }
 .tc-count {
-  font-size: 12px; color: rgba(255,200,220,0.5);
+  font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,200,220,0.5);
   text-align: right; letter-spacing: 2px;
 }
 .tc-actions { display: flex; gap: 14px; }
@@ -1650,7 +1654,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   filter: grayscale(0.6);
 }
 .fd-action-label { font-size: 14px; color: #ffd88a; letter-spacing: 2px; margin-bottom: 4px; }
-.fd-action-desc { font-size: 11px; color: rgba(255,255,255,0.5); }
+.fd-action-desc { font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,255,255,0.5); }
 .fd-controls { display: flex; gap: 12px; }
 .fd-controls button {
   padding: 10px 28px;
@@ -3183,7 +3187,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 2px;
 }
 .sm-card-desc {
-  font-size: 12px; color: rgba(255,255,255,0.65);
+  font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.65);
   line-height: 1.6;
 }
 .sm-info {
@@ -3971,7 +3975,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .og-action:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(180,140,120,0.3); }
 .og-action.used { opacity: 0.4; cursor: not-allowed; transform: none; }
 .og-action-label { font-size: 14px; letter-spacing: 2px; }
-.og-action-desc { font-size: 11px; color: rgba(90,64,48,0.7); margin-top: 4px; }
+.og-action-desc { font-size: calc(11px * var(--ui-scale, 1)); color: rgba(90,64,48,0.7); margin-top: 4px; }
 .og-controls { display: flex; gap: 10px; }
 .og-controls button, .og-reading-close {
   padding: 10px 24px;
@@ -4371,7 +4375,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .sm-card { width: 130px; padding: 12px; }
   .sm-card-icon { font-size: 24px; }
   .sm-card-name { font-size: 14px; }
-  .sm-card-desc { font-size: 11px; }
+  .sm-card-desc { font-size: calc(11px * var(--ui-scale, 1)); }
   /* v1.7.0 适配 */
   .kt-canvas { height: 320px; }
   .kt-prompt, .lk-prompt, .og-prompt, .ob-prompt { font-size: 16px; letter-spacing: 2px; }
@@ -5968,7 +5972,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   align-items: center;
 }
 .la-target {
-  font-size: 13px; color: #ffd0a0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd0a0;
   letter-spacing: 2px; text-align: center;
 }
 .la-lanterns {
@@ -6203,7 +6207,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .mo-stage { gap: 14px; flex-direction: column; align-items: center; }
   .mo-grid { width: 200px; }
   .mi-prompt, .la-prompt, .ri-prompt, .mo-prompt { font-size: 16px; letter-spacing: 2px; }
-  .la-target { font-size: 12px; }
+  .la-target { font-size: calc(12px * var(--ui-scale, 1)); }
   .mi-actions button, .mi-reading-close,
   .la-actions button, .la-reading-close,
   .ri-actions button, .ri-reading-close,
@@ -7031,7 +7035,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .timeline-event:hover { transform: translateY(-2px); border-color: rgba(216, 236, 255, 0.66); }
 .timeline-ordered { background: rgba(120, 150, 180, 0.26); }
 .timeline-event strong { display: block; color: #ffd88a; font-size: 12px; letter-spacing: 1px; }
-.timeline-event small { display: block; margin-top: 4px; color: rgba(239, 247, 255, 0.62); font-size: 11px; line-height: 1.45; }
+.timeline-event small { display: block; margin-top: 4px; color: rgba(239, 247, 255, 0.62); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
 .timeline-index {
   flex: 0 0 22px;
   width: 22px; height: 22px;
@@ -7131,7 +7135,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .triage-reply.triage-used { border-color: rgba(255, 216, 138, 0.54); background: rgba(255, 216, 138, 0.12); }
 .triage-note strong, .triage-reply strong { display: block; color: #ffd88a; font-size: 14px; letter-spacing: 1px; }
 .triage-note span, .triage-reply span { display: block; margin-top: 8px; color: rgba(239, 250, 240, 0.88); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
-.triage-note small, .triage-reply small { display: block; margin-top: 7px; color: rgba(216, 241, 220, 0.6); font-size: 11px; line-height: 1.45; }
+.triage-note small, .triage-reply small { display: block; margin-top: 7px; color: rgba(216, 241, 220, 0.6); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
 .triage-info { min-height: 24px; margin: 14px 0 10px; color: rgba(216, 241, 220, 0.74); font-size: 13px; letter-spacing: 1px; text-align: center; }
 .triage-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .triage-reset, .triage-confirm, .triage-reading-close {
@@ -7221,7 +7225,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .wall-bin.wall-bin-used { border-color: rgba(255, 216, 138, 0.54); background: rgba(255, 216, 138, 0.12); }
 .wall-note strong, .wall-bin strong { display: block; color: #ffd88a; font-size: 14px; letter-spacing: 1px; }
 .wall-note span, .wall-bin span { display: block; margin-top: 8px; color: rgba(255, 244, 232, 0.88); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
-.wall-note small, .wall-bin small { display: block; margin-top: 7px; color: rgba(255, 224, 176, 0.62); font-size: 11px; line-height: 1.45; }
+.wall-note small, .wall-bin small { display: block; margin-top: 7px; color: rgba(255, 224, 176, 0.62); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
 .wall-info { min-height: 24px; margin: 14px 0 10px; color: rgba(255, 224, 176, 0.78); font-size: 13px; letter-spacing: 1px; text-align: center; }
 .wall-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .wall-reset, .wall-confirm, .wall-reading-close {
@@ -7311,7 +7315,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .proofread-bin-used { border-color: rgba(255, 216, 138, 0.54); background: rgba(255, 216, 138, 0.12); }
 .proofread-quote strong, .proofread-bin strong { display: block; color: #ffd88a; font-size: 14px; letter-spacing: 1px; }
 .proofread-quote span, .proofread-bin span { display: block; margin-top: 8px; color: rgba(243, 245, 255, 0.88); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
-.proofread-quote small, .proofread-bin small { display: block; margin-top: 7px; color: rgba(220, 228, 255, 0.62); font-size: 11px; line-height: 1.45; }
+.proofread-quote small, .proofread-bin small { display: block; margin-top: 7px; color: rgba(220, 228, 255, 0.62); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
 .proofread-info { min-height: 24px; margin: 14px 0 10px; color: rgba(220, 228, 255, 0.78); font-size: 13px; letter-spacing: 1px; text-align: center; }
 .proofread-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .proofread-reset, .proofread-confirm, .proofread-reading-close {
