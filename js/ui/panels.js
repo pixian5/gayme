@@ -93,7 +93,7 @@ window.SakuraPanels = function (C) {
         <span id="cfg-textspeed-val" style="color:#ffb8c8;width:50px;">${escapeHtml(String(s.textSpeed))}ms</span>
       </div>
       <div class="config-row">
-        <label>自动模式延迟</label>
+        <label>自动模式基础延迟</label>
         <input type="range" id="cfg-autodelay" min="500" max="4000" step="100" value="${escapeHtml(String(s.autoDelay))}">
         <span id="cfg-autodelay-val" style="color:#ffb8c8;width:70px;">${escapeHtml(String(s.autoDelay))}ms</span>
       </div>

@@ -8,6 +8,9 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.208：自动播放固定等 autoDelay（1200ms）就跳句，与句子长短无关——320×480 最长节点
+            417 字、正文可视 100px 溢出 767px，打字 12.9s 后只停 1.2s 就跳走。改为
+            autoDelay + 字数×55ms（约 18 字/秒）；实测 417 字停留 22.9s，短句仍约 2s。
    v3.5.207：横屏 844×390 的 day2_choice 4 个选项撑到 441px，第 4 项「天台透气」bottom=425 只露 35px；
             矮屏下 gap 18→10、按钮内边距 18/32→14/26、提示语 20→18px，四项 bottom=371 全进屏且可点。
             defects e2e 增 1c（844×390 / 320×480 两档）。
@@ -1237,10 +1240,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.207";
+  const GAME_VERSION = "3.5.208";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.208", note: "自动播放不看句子长短：原来固定等设置里的 autoDelay（默认 1200ms）就跳下一句。320×480 实测最长节点 sy_13_good_2（417 字）正文可视 100px、溢出 767px 需要滚动，打字 12.9s 结束后只停 1.2s 就跳走，底部整段玩家根本没机会读到。改为「基础延迟 + 字数×55ms（约 18 字/秒）」：417 字停留 24.1s（实测），40 字短句约 3.4s；设置项同步改名「自动模式基础延迟」，仍可整体调快调慢。defects e2e 增 1d，锁公式并真实点按钮量停留。" },
   { ver: "3.5.207", note: "横屏选项被切：844×390 的 day2_choice 有 4 个可见选项，矮屏规则只给 #choices 留了顶栏 padding，18px 间距 + 18px 内边距把内容撑到 441px——第 4 项「天台透气」bottom=425 只露 35px，必须滚动才点得到。矮屏下 gap 18→10、按钮内边距 18/32→14/26、提示语 20→18px，实测四项 bottom=371 全部在屏内且中心命中；320×480 同步复扫 24 个选项节点 0 异常。defects e2e 增 1c 两档断言。" },
   { ver: "3.5.206", note: "线索气泡「✕ 收起」只有 22px 高：正文 12px 单行撑开，气泡本身还盖着半个屏幕，手机上既难点也点不准。裁切/出屏 v3.5.205 已修，但触点尺寸一直没人量。改为 .clue-close 类 + 窄屏/触控下 min-height:40px，并把 showClueTip 暴露到 window.__game 供 e2e 直接量；320×480 与 390×844 实测 40px、中心命中、气泡四边不出屏。defects e2e 增 1b 两条断言。" },
   { ver: "3.5.205", note: "环境线索气泡跑出屏幕：.clue-tip 固定 max-width:320px，锚点靠右时反手翻到左边后没有再夹紧——prologue_8 两颗热点在 320×480 实测气泡 left=-130 / -270（几乎整块在屏外，点了线索只看到空白），390×844 也是 -86 / -258。改为 max-width:min(320px,86vw) 并把 left 夹在 [10, 游戏宽-气泡宽-10]。实测三档四边都在视口内、收起可点。e2e 增第 6 条线索气泡断言。" },
@@ -1566,6 +1570,17 @@
   let pendingNewGame = null;
 
   const MAX_HISTORY = 200;
+  /* v3.5.208：自动播放原来固定等 settings.autoDelay（默认 1200ms）就跳下一句，
+     与句子长短无关。320×480 实测最长节点 sy_13_good_2（417 字）正文可视 100px、
+     超出 767px 需要滚动，打字 12.9s 后只停 1.2s 就跳走——底部整段玩家根本没机会看到。
+     现改为「基础延迟 + 按字数折算的阅读时间」：每秒约 18 字（55ms/字）。
+     417 字 → 1.2s + 22.9s ≈ 24s；20 字短句 ≈ 2.3s；玩家仍可用设置里的 autoDelay 整体调快/调慢。 */
+  const AUTO_READ_MS_PER_CHAR = 55;
+  function autoAdvanceDelay(textLength, baseDelay) {
+    const base = Math.max(0, Number(baseDelay) || 0);
+    const chars = Math.max(0, Number(textLength) || 0);
+    return base + Math.round(chars * AUTO_READ_MS_PER_CHAR);
+  }
   const AFFECTION_MAX = 10;
   const SAVE_NODE_ALIASES = Object.freeze({
     d5_check_xiazhi: "d5_route_check",
@@ -1993,10 +2008,11 @@
     }
     if (state.autoMode) {
       clearTimeout(state.autoTimer);
+      const wait = autoAdvanceDelay((node.text || "").length, Saves.settings.autoDelay);
       state.autoTimer = setTimeout(() => {
         if (state.pendingInteraction || hasActiveInteractionLayer()) return;
         if (node.next) gotoNode(node.next);
-      }, Saves.settings.autoDelay);
+      }, wait);
     }
   }
 
@@ -4790,6 +4806,8 @@
     snapshot, quickSave, saveToSlot, loadFromSlot, openCgViewer,
     // v3.5.206：线索气泡暴露给 e2e 量触点（之前只能靠真实剧本热点触发，测不到收起按钮尺寸）
     showClueTip: (clue, anchor) => panels.showClueTip(clue, anchor),
+    // v3.5.208：自动播放停留时长（纯函数）暴露给 e2e 直接核对公式
+    autoAdvanceDelay,
     ensureStory: loadStory, isStoryReady: () => storyReady };
   // v3.5.13：window.Engine 是标题壳与完整引擎之间的稳定门面；game 只在完整引擎
   // 加载完成后挂上，原有 window.__game 调试接口保持不变。

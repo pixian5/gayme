@@ -1195,3 +1195,15 @@ test("剧情文本的「」成对闭合（v3.5.192 契约）", () => {
   });
   assert.deepEqual(unbalanced, [], `剧本里有未闭合的「」：\n${unbalanced.join("\n")}`);
 });
+
+test("自动播放停留按字数折算（v3.5.208 契约）", () => {
+  // 起因：autoAdvanceDelay 之前不存在，自动播放固定等 settings.autoDelay（默认 1200ms）就跳句；
+  // 320×480 最长节点 417 字、正文溢出 767px，只停 1.2s 玩家读不到底部。这里锁住公式与调用点，
+  // 防止后续改回「固定延迟」。
+  const src = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+  assert.match(src, /const AUTO_READ_MS_PER_CHAR = 55;/, "按字数折算的常量必须存在");
+  assert.match(src, /function autoAdvanceDelay\(textLength, baseDelay\)/, "autoAdvanceDelay 纯函数必须存在");
+  assert.match(src, /chars \* AUTO_READ_MS_PER_CHAR/, "公式必须使用每字阅读时间");
+  assert.match(src, /const wait = autoAdvanceDelay\(\(node\.text \|\| ""\)\.length, Saves\.settings\.autoDelay\);/, "自动播放必须走折算后的时长");
+  assert.doesNotMatch(src, /state\.autoTimer = setTimeout\(\(\) => \{\s*if \(state\.pendingInteraction \|\| hasActiveInteractionLayer\(\)\) return;\s*if \(node\.next\) gotoNode\(node\.next\);\s*\}, Saves\.settings\.autoDelay\);/, "不得退回固定 autoDelay");
+});

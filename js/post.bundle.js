@@ -543,7 +543,7 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
         <span id="cfg-textspeed-val" style="color:#ffb8c8;width:50px;">${i(String(n.textSpeed))}ms</span>
       </div>
       <div class="config-row">
-        <label>自动模式延迟</label>
+        <label>自动模式基础延迟</label>
         <input type="range" id="cfg-autodelay" min="500" max="4000" step="100" value="${i(String(n.autoDelay))}">
         <span id="cfg-autodelay-val" style="color:#ffb8c8;width:70px;">${i(String(n.autoDelay))}ms</span>
       </div>

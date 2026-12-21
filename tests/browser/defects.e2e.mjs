@@ -1,7 +1,7 @@
 /* 缺陷回归 e2e（v3.4.40）：把深度审查确认过的问题固化为浏览器契约。
    用法：npm run test:defects
    串行执行，避免多个 test 并发共享同一浏览器导致上下文竞争。
-   覆盖：线索挂载 / 线索收起触点 / 矮屏选项不裁 / 合成词 XSS / 收件箱注入 / 导出会话 / 导入切换 /
+   覆盖：线索挂载 / 线索收起触点 / 矮屏选项不裁 / 自动播放停留 / 合成词 XSS / 收件箱注入 / 导出会话 / 导入切换 /
         非法备份拒绝 / 音量滑杆 / 温度跳过 / 多标签 / 离线 / 收件箱校验。 */
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
@@ -153,6 +153,54 @@ test("缺陷回归（串行）", async () => {
       }, 900);
     })`);
     record(`矮屏选项不裁 ${vp.width}x${vp.height}`, r.ok === true, r);
+    await ctx.close();
+  }
+
+  // 1d 自动播放按字数折算停留（v3.5.208：原固定 1200ms，417 字长段落只停 1.2s 就跳）
+  {
+    const { ctx, page } = await openPage();
+    const r = await page.evaluate(`new Promise((resolve) => {
+      const g = window.__game;
+      const f = { delay100: g.autoAdvanceDelay(100, 1200), delay0: g.autoAdvanceDelay(0, 1200) };
+      g.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 700);
+      setTimeout(() => {
+        const keys = Object.keys(SCRIPT).filter((k) => {
+          const n = SCRIPT[k];
+          return k !== g.state.currentNode && n && n.text && n.next && n.text.length >= 40 && n.text.length <= 90
+            && !n.choice && !n.letter && !n.minigame && !n.echo && !n.dream && !n.ending && !n.phone
+            && !(n.clues && n.clues.length);
+        });
+        const node = keys[0];
+        if (!node) return resolve({ ok: false, why: 'no-node' });
+        const len = SCRIPT[node].text.length;
+        const expectPause = 1200 + Math.round(len * 55);
+        g.gotoNode(node);
+        g.state.autoMode = false;
+        setTimeout(() => {
+          // 用真实按钮开启（按钮会处理「文字已打完」的情况并排程）
+          document.getElementById('btn-auto').click();
+          const t0 = performance.now();
+          let typingEnd = null, changeT = null;
+          const iv = setInterval(() => {
+            if (!g.state.isTyping && typingEnd === null) typingEnd = performance.now();
+            if (g.state.currentNode !== node && changeT === null) {
+              changeT = performance.now();
+              clearInterval(iv);
+              resolve({
+                ok: f.delay100 === 6700 && f.delay0 === 1200
+                  && typingEnd !== null && changeT - typingEnd >= expectPause * 0.85,
+                node, len, expectPause,
+                pause: typingEnd ? Math.round(changeT - typingEnd) : null,
+                f,
+              });
+            }
+            if (performance.now() - t0 > 30000) { clearInterval(iv); document.getElementById('btn-auto').click(); resolve({ ok: false, why: 'timeout', node, len, typing: g.state.isTyping }); }
+          }, 40);
+        }, 600);
+      }, 1400);
+    })`);
+    record("自动播放按字数停留", r.ok === true, r);
     await ctx.close();
   }
 
