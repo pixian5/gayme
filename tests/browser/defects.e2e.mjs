@@ -1559,6 +1559,55 @@ test("缺陷回归（串行）", async () => {
       { big, base, desk });
   }
 
+  // 1aj 关键词卡片与关于页跟随「界面字号」（v3.5.243）
+  // 背景：v3.5.242 只扫了标题页/对白屏/六个面板，漏掉两处玩家真的要读的字——
+  // 关键词面板每张卡的「关键词 · 诗雨」12px 与描述「尚未发现」12px、卡名 16px；
+  // 关于页「版本更新」折叠标题 12px、反馈说明 12px、「✉ 反馈建议 · 邮件直达」13px。
+  // 130% 下列表正文已是 20.8px，这些仍原值，等于关键词图鉴读不清「这是什么卡」。
+  // 断言：①390×844@130% 两处按比例放大（15.6 / 20.8 / 15.6、15.6 / 16.9），面板零横向溢出；
+  //       ②同视口@100% 仍是旧值（12 / 16 / 12、12 / 13），确认默认观感未变。
+  {
+    const probe = `(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      const fs = (sel) => { const e = document.querySelector(sel); return e ? +parseFloat(getComputedStyle(e).fontSize).toFixed(1) : null; };
+      const out = {};
+      // 关于页（标题页入口，懒加载 js/ui/about-route.js，给足预取时间）
+      document.querySelector('#title-screen button[data-action="about"]')?.click();
+      await w(2600);
+      out.about = { sum: fs("#overlay summary"), feed: fs("#overlay a") };
+      const ob = document.getElementById("overlay-body");
+      out.about.ovX = ob ? ob.scrollWidth - ob.clientWidth : null;
+      window.__game.closeOverlay?.(); await w(300);
+      // 关键词面板
+      window.__game.newGame(); await w(800);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+      document.querySelector("#top-bar")?.classList.add("expanded"); await w(200);
+      document.querySelector('#top-bar button[data-menu="keywords"]')?.click(); await w(900);
+      out.kw = { type: fs(".gallery-card .g-type"), title: fs(".gallery-card .g-title"), desc: fs(".gallery-card .g-desc") };
+      const kb = document.getElementById("overlay-body");
+      out.kw.ovX = kb ? kb.scrollWidth - kb.clientWidth : null;
+      window.__game.closeOverlay?.(); await w(200);
+      return out;
+    })()`;
+    const near = (a, b2) => a !== null && Math.abs(a - b2) <= 0.4;
+
+    const c1 = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const big = await c1.page.evaluate(`(async () => { document.documentElement.style.setProperty("--ui-scale","1.3"); return ${probe}; })()`);
+    await c1.ctx.close();
+
+    const c2 = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    const base = await c2.page.evaluate(probe);
+    await c2.ctx.close();
+
+    const bigOk = near(big.about.sum, 15.6) && near(big.about.feed, 16.9)
+      && near(big.kw.type, 15.6) && near(big.kw.title, 20.8) && near(big.kw.desc, 15.6)
+      && big.about.ovX <= 0 && big.kw.ovX <= 0;
+    const baseOk = near(base.about.sum, 12) && near(base.about.feed, 13)
+      && near(base.kw.type, 12) && near(base.kw.title, 16) && near(base.kw.desc, 12);
+    record("关键词卡片与关于页跟随界面字号（130% 下 15.6/20.8/15.6 与 15.6/16.9px、零横向溢出）", bigOk && baseOk,
+      { big, base });
+  }
+
   // 1ag 玩法说明栏接中文避头尾禁则（v3.5.239）
   // 背景：v3.5.219 的 kinsokuText 只用在对白（打字机 / 历史），玩法说明栏仍走 escapeHtml 原样输出。
   // 320×480 @130% 实测 180 条说明里有 1 条破折号落行首——doodle 目标「随便画，画完点「完成」——它会读你的情绪。」。
