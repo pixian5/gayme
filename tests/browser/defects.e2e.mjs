@@ -1067,6 +1067,50 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1q 窄屏展开顶栏不挤压按钮（v3.5.223）
+  // 背景：max-width:480px 下 #top-bar 是 flex-wrap:nowrap，点「⋯」展开 14 个按钮后要塞进 320px：
+  // 实测每颗被压到 21×21（CSS 要求 44×44），最左「收件箱」整颗跑到屏幕外（left -42，看不见也点不到）。
+  for (const [tag, vp] of [["320x480", { width: 320, height: 480 }], ["390x844", { width: 390, height: 844 }]]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    await page.evaluate(async () => {
+      window.__game.newGame();
+      await new Promise((res) => setTimeout(res, 400));
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click();
+      await new Promise((res) => setTimeout(res, 250));
+    });
+    await page.waitForTimeout(300);
+    await page.click("#btn-more");
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(() => {
+      const bar = document.querySelector("#top-bar");
+      const btns = [...bar.querySelectorAll("button")].filter((b) => b.offsetParent !== null);
+      const items = btns.map((b) => {
+        const rc = b.getBoundingClientRect();
+        const cx = rc.left + rc.width / 2, cy = rc.top + rc.height / 2;
+        const hit = document.elementFromPoint(cx, cy);
+        return {
+          m: b.dataset.menu || b.id,
+          l: Math.round(rc.left), t: Math.round(rc.top), r: Math.round(rc.right), b: Math.round(rc.bottom),
+          w: Math.round(rc.width), h: Math.round(rc.height),
+          hitSelf: !!(hit && (hit === b || b.contains(hit))),
+        };
+      });
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const offscreen = items.filter((i) => i.l < -1 || i.t < -1 || i.r > vw + 1 || i.b > vh + 1).map((i) => i.m);
+      const tiny = items.filter((i) => i.w < 40 || i.h < 40).map((i) => `${i.m}:${i.w}x${i.h}`);
+      const unhittable = items.filter((i) => !i.hitSelf).map((i) => i.m);
+      let overlap = 0;
+      for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+        const a = items[i], b = items[j];
+        if (a.l < b.r - 1 && b.l < a.r - 1 && a.t < b.b - 1 && b.t < a.b - 1) overlap++;
+      }
+      return { count: items.length, offscreen, tiny, unhittable, overlap, vw };
+    });
+    const ok = r.count >= 12 && r.offscreen.length === 0 && r.tiny.length === 0 && r.unhittable.length === 0 && r.overlap === 0;
+    record(`展开顶栏按钮不挤压不出屏（${tag}）`, ok, r);
+    await ctx.close();
+  }
+
   // 1m 中文避头尾禁则：破折号/省略号等不得落行首（v3.5.219）
   // 背景：Chromium 的 line-break:strict 对全角破折号不做禁则，320px 下 383 个长节点有 29 个
   // 出现「——」孤悬行首。现由渲染层在禁则字符前插 U+2060 解决，这里锁死三档视口。
