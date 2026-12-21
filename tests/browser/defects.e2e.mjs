@@ -1608,6 +1608,60 @@ test("缺陷回归（串行）", async () => {
       { big, base });
   }
 
+  // 1ak 收件箱与朋友圈跟随「界面字号」（v3.5.244）
+  // 背景：这两块是剧情文本的直接载体——信件的发件人/预览/时限与「未读·已回·超时」标签、
+  // 朋友圈昵称/时间/正文/点赞评论条，130% 下全部保持原值（14/12/11/10px 与 14/11/14/13px）。
+  // 断言：①390×844 与 320×480 @130% 两组值按比例放大且面板零横向溢出；
+  //       ②同视口@100% 回到旧值，确认默认观感未变。
+  // 注意：收件箱/朋友圈内容来自 Saves.getInbox()/getMoments()，新开局是空的，
+  // 必须先注入一条信件与一条动态，否则面板只有「收件箱是空的」占位、选择器全 null。
+  {
+    const probe = `(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      const fs = (sel) => { const e = document.querySelector(sel); return e ? +parseFloat(getComputedStyle(e).fontSize).toFixed(1) : null; };
+      window.__game.newGame(); await w(800);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+      document.querySelector("#top-bar")?.classList.add("expanded"); await w(200);
+      window.Saves.saveInbox({ id: "t_inbox_1", char: "shiyu", from: "诗雨", body: "今天下雨了，图书馆的窗一直响。你说明天会来看我，我记着了。", type: "free", deadline: 600000, hint: "写一句话" });
+      const m = (window.MOMENTS || [])[0];
+      if (m) window.Saves.addMoment(m.id);
+      await w(300);
+      const out = {};
+      document.querySelector('#top-bar button[data-menu="inbox"]')?.click(); await w(1000);
+      out.inbox = { from: fs(".inbox-from"), preview: fs(".inbox-preview"), meta: fs(".inbox-meta"), tag: fs(".inbox-tag") };
+      const ib = document.getElementById("overlay-body");
+      out.inbox.ovX = ib ? ib.scrollWidth - ib.clientWidth : null;
+      window.__game.closeOverlay?.(); await w(400);
+      document.querySelector('#top-bar button[data-menu="moments"]')?.click(); await w(1000);
+      out.moments = { name: fs(".moment-name"), time: fs(".moment-time"), text: fs(".moment-text"), act: fs(".moment-actions") };
+      const mb = document.getElementById("overlay-body");
+      out.moments.ovX = mb ? mb.scrollWidth - mb.clientWidth : null;
+      window.__game.closeOverlay?.(); await w(200);
+      return out;
+    })()`;
+    const near = (a, b2) => a !== null && Math.abs(a - b2) <= 0.4;
+
+    const results = [];
+    for (const [VW, VH] of [[390, 844], [320, 480]]) {
+      const c1 = await openPage({ viewport: { width: VW, height: VH }, hasTouch: true, isMobile: true });
+      const big = await c1.page.evaluate(`(async () => { document.documentElement.style.setProperty("--ui-scale","1.3"); return ${probe}; })()`);
+      await c1.ctx.close();
+      const c2 = await openPage({ viewport: { width: VW, height: VH }, hasTouch: true, isMobile: true });
+      const base = await c2.page.evaluate(probe);
+      await c2.ctx.close();
+      results.push({ VW, VH, big, base });
+    }
+    const bigOk = results.every(({ big }) => near(big.inbox.from, 18.2) && near(big.inbox.preview, 15.6) && near(big.inbox.meta, 14.3)
+      && near(big.inbox.tag, 13) && near(big.moments.name, 18.2) && near(big.moments.time, 14.3)
+      && near(big.moments.text, 18.2) && near(big.moments.act, 16.9)
+      && big.inbox.ovX <= 0 && big.moments.ovX <= 0);
+    const baseOk = results.every(({ base }) => near(base.inbox.from, 14) && near(base.inbox.preview, 12) && near(base.inbox.meta, 11)
+      && near(base.inbox.tag, 10) && near(base.moments.name, 14) && near(base.moments.time, 11)
+      && near(base.moments.text, 14) && near(base.moments.act, 13));
+    record("收件箱与朋友圈跟随界面字号（130% 下 18.2/15.6/14.3/13 与 18.2/14.3/18.2/16.9px、零横向溢出）", bigOk && baseOk,
+      { results });
+  }
+
   // 1ag 玩法说明栏接中文避头尾禁则（v3.5.239）
   // 背景：v3.5.219 的 kinsokuText 只用在对白（打字机 / 历史），玩法说明栏仍走 escapeHtml 原样输出。
   // 320×480 @130% 实测 180 条说明里有 1 条破折号落行首——doodle 目标「随便画，画完点「完成」——它会读你的情绪。」。
