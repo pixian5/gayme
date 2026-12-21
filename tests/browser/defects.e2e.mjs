@@ -1111,6 +1111,39 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1s 展开顶栏不把日期条「透」出来，且展开态不会残留到下一局（v3.5.225）
+  // 背景：320×480 点「⋯」后抽屉占三行（160px），半透明面板底下压着「第 N 日 · 上午」——
+  // 心条早已由 `#top-bar.expanded ~ #heart-bar` 收掉，日期条没管，透出一块糊字。
+  // 另外返回标题/开新局时没清 `expanded`，下一局一进入顶栏就是展开态。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      const bar = document.getElementById("top-bar");
+      const day = document.getElementById("day-bar");
+      const heart = document.getElementById("heart-bar");
+      const op = (e) => getComputedStyle(e).opacity;
+      window.__game.newGame(); await wait(500);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await wait(350);
+      const foldedH = Math.round(bar.getBoundingClientRect().height);
+      const dayBefore = op(day);
+      document.getElementById("btn-more").click(); await wait(400);
+      const opened = { exp: bar.classList.contains("expanded"), h: Math.round(bar.getBoundingClientRect().height), day: op(day), heart: op(heart) };
+      // 返回标题 → 新局：展开态必须被清掉
+      window.confirm = () => true;
+      document.querySelector('#top-bar button[data-menu="title"]').click(); await wait(700);
+      window.__game.newGame(); await wait(700);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await wait(350);
+      const afterNew = { exp: bar.classList.contains("expanded"), h: Math.round(bar.getBoundingClientRect().height), day: op(day) };
+      return { foldedH, dayBefore, opened, afterNew };
+    })()`);
+    const ok = r.dayBefore === "1" && r.opened.exp === true && r.opened.h > r.foldedH
+      && Number(r.opened.day) < 0.02 && Number(r.opened.heart) < 0.02
+      && r.afterNew.exp === false && r.afterNew.h === r.foldedH && Number(r.afterNew.day) > 0.9;
+    record("展开顶栏收起日期条且展开态不带进下一局", ok, r);
+    await ctx.close();
+  }
+
   // 1r 玩法浮层打开时顶栏必须让位（含不支持 :has() 的旧引擎）（v3.5.224）
   // 背景：顶栏隐藏原本只靠 CSS `#game:has(> .game-layer) #top-bar`。实测 Safari <15.4 / Firefox <121
   // 的 CSS.supports('selector(:has(*))') 为 false，这类浏览器里顶栏会继续盖在玩法说明与「跳过这个玩法」上方。

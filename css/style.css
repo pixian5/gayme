@@ -1523,8 +1523,11 @@ button:focus-visible,
   .clue-close { min-height: 40px; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; }
 }
 
-/* ⋯ 展开抽屉时收起心条（此时按钮多行铺开，必然与心条重叠） */
-#top-bar.expanded ~ #heart-bar { opacity: 0 !important; }
+/* ⋯ 展开抽屉时收起心条与日期条（此时按钮多行铺开，必然与它们重叠；
+   v3.5.225：原来只收了心条，日期条「第 N 日 · 上午」会从半透明面板底下透出来，
+   看着像一块糊掉的脏东西） */
+#top-bar.expanded ~ #heart-bar,
+#top-bar.expanded ~ #day-bar { opacity: 0 !important; }
 
 /* ============ v3.4.50 低配模式：关闭界面模糊 ============
    背景：backdrop-filter 悬在整屏 / 大面板上时，软件渲染与弱 GPU 每帧都要重算模糊。

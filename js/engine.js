@@ -3,6 +3,9 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.225：展开顶栏不再透出日期条，展开态也不带到下一局——320 档点「⋯」后抽屉三行 160px，
+             半透明面板底下压着「第 N 日 · 上午」（心条早已收掉、日期条漏了）；另外
+             返回标题/开新局没清 expanded，下一局一开局顶栏就是展开的多行抽屉。
    v3.5.224：玩法浮层打开时顶栏真的让位——原先只靠 `#game:has(> .game-layer)`，实测不支持
              `:has()` 的引擎（Safari <15.4 / Firefox <121）里顶栏 opacity 1、pointer-events auto，
              会压住玩法说明与「跳过这个玩法」。gamekit 建层时挂 body.game-layer-open、离场撤掉，
@@ -1292,10 +1295,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.224";
+  const GAME_VERSION = "3.5.225";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.225", note: "展开「⋯」抽屉时连日期条一起收起：原来只收了心条，320×480 下抽屉铺到三行 160px，半透明面板底下压着「第 N 日 · 上午」，字透出来像一块糊掉的脏东西（390/844 档心条与日期条同样被压）。现在 `#top-bar.expanded ~ #day-bar` 与心条同规则一并淡出。另一个更烦人的：返回标题、进结局屏、开新局都没有清 `expanded`，玩家点过「⋯」再回标题开新档，一进游戏顶栏就是展开的多行抽屉（实测 barH 160 vs 折叠 60），现在返回标题/结局屏/新局三处都清掉。defects 增 1s。" },
   { ver: "3.5.224", note: "玩法浮层打开时顶栏真的让位：原先隐藏顶栏只靠 CSS `#game:has(> .game-layer)`，在不支持 :has() 的浏览器（Safari <15.4 / Firefox <121，实测 CSS.supports 对 selector(:has(*)) 返回 false）里，顶栏仍是 opacity 1、pointer-events auto，会盖在玩法说明和「跳过这个玩法」上面点不动。现在 GameKit 建层时给 body 挂 game-layer-open、最后一层离场时撤掉；CSS 拆成两条独立规则（选择器列表里只要有一个无效，整条规则就会失效，合并写法在旧引擎下会把降级一起作废）。defects 增 1r：层打开时顶栏 opacity 0 且不可点、删掉 :has 规则后仍隐藏、跳过离场后恢复。" },
   { ver: "3.5.223", note: "手机顶上「⋯」展开后按钮不再缩成一团：窄屏（≤480px）顶栏原本禁止换行，点「⋯」展开 14 个按钮时只能横向硬压——每颗被压到 21×21px（正常是 44×44），最左边的「收件箱」直接跑出屏幕左边，看不见也点不到，「朋友圈」被裁掉一半。现在展开态允许换行、按钮固定 44×44，14 颗按钮分成三行全部落在屏幕内，面板自带深色底（不会和立绘糊在一起），收起「⋯」后恢复原来一行。" },
   { ver: "3.5.222", note: "转屏不再把阅读位置往回甩：上一版修好了右下角的翻页提示，但正文本身还是按像素停在原处——在竖屏读到一半（比如滚到 63%）把手机横过来，横屏内容短、浏览器把你顶到最底；再转回竖屏，位置只剩 32%，等于被往回拉了半屏，得重新找刚才读到哪。现在按「已读比例」记位置：转屏或拖动窗口后按同样的比例还原（仍贴底就仍贴底），手机键盘弹出只改高度、不会动阅读位置；打字进行中交给逐字跟随，不做二次调整。" },
@@ -3010,6 +3014,8 @@
 
     el.endingScreen.classList.remove("hidden");
     el.topBar.classList.remove("show");
+    // v3.5.225：返回标题/进结局屏时一并收起「⋯」展开态——否则下一局一开局顶栏就是展开的多行抽屉
+    el.topBar.classList.remove("expanded");
     el.dialogBox.classList.add("hidden");
     el.choices.classList.add("hidden");
     if (el.dayBar) el.dayBar.style.opacity = "0";
@@ -3021,6 +3027,8 @@
   // v3.4.98：只做新档状态初始化，不跳节点；给 newGame 与“newGame 后立刻 gotoNode”共用。
   function startNewGameState() {
     state.sessionId += 1;
+    // v3.5.225：新开局一律从折叠态开始（读档/导入等路径也不带着上一局的「⋯」展开态进来）
+    el.topBar.classList.remove("expanded");
     window.__gaymeStoryStarted = true; // v3.4.89：story-first-image 只在进入剧情后生效
     window.__gaymeMark?.("story-start");
     removeActiveInteractionLayers();
@@ -3979,6 +3987,8 @@
     el.dialogBox.classList.add("hidden");
     el.choices.classList.add("hidden");
     el.topBar.classList.remove("show");
+    // v3.5.225：返回标题/进结局屏时一并收起「⋯」展开态——否则下一局一开局顶栏就是展开的多行抽屉
+    el.topBar.classList.remove("expanded");
     el.charLayer.innerHTML = "";
     el.charLayer.dataset.sig = "";
     if (el.dayBar) { el.dayBar.style.opacity = "0"; delete el.dayBar.dataset.loop; }
