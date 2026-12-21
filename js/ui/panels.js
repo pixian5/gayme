@@ -137,7 +137,7 @@ window.SakuraPanels = function (C) {
       </div>
       <div class="config-row">
         <label style="color:#ff8888;">清空所有存档与图鉴</label>
-        <button id="cfg-clear" style="padding:8px 16px;background:rgba(255,80,80,0.4);border:1px solid rgba(255,100,100,0.6);border-radius:8px;color:#fff;cursor:pointer;font-family:inherit;">清空</button>
+        <button id="cfg-clear" style="padding:8px 16px;background:rgba(255,80,80,0.4);border:1px solid rgba(255,100,100,0.6);border-radius:8px;color:#fff;cursor:pointer;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));">清空</button>
       </div>
       <div class="config-row config-data-actions">
         <label>数据备份</label>
@@ -311,8 +311,8 @@ window.SakuraPanels = function (C) {
       .filter(([id]) => String(id).startsWith("echo:"))
       .map(([id, rec]) => ({ id, answers: rec.answers || rec, ts: rec.ts }));
     const tabs = `<div style="display:flex;gap:8px;margin-bottom:12px;">
-      <button data-tab="dialog" style="flex:1;padding:8px;background:${historyTab === "dialog" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;">对话</button>
-      <button data-tab="echo" style="flex:1;padding:8px;background:${historyTab === "echo" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;">回响${echoes.length ? ` (${echoes.length})` : ""}</button>
+      <button data-tab="dialog" style="flex:1;padding:8px;background:${historyTab === "dialog" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));">对话</button>
+      <button data-tab="echo" style="flex:1;padding:8px;background:${historyTab === "echo" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));">回响${echoes.length ? ` (${echoes.length})` : ""}</button>
     </div>`;
 
     if (historyTab === "echo") {
