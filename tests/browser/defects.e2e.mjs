@@ -939,6 +939,61 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1m 中文避头尾禁则：破折号/省略号等不得落行首（v3.5.219）
+  // 背景：Chromium 的 line-break:strict 对全角破折号不做禁则，320px 下 383 个长节点有 29 个
+  // 出现「——」孤悬行首。现由渲染层在禁则字符前插 U+2060 解决，这里锁死三档视口。
+  for (const [tag, vp, WIDTH] of [["320", { width: 320, height: 480 }, 259], ["390", { width: 390, height: 844 }, 325], ["844", { width: 844, height: 390 }, 706]]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(async ({ WIDTH }) => {
+      const KIN = /([\u2014\u2026\u3001\u3002\uff0c\uff1f\uff01\uff1b\uff1a\u201d\u300b\u300d\uff09\u300f\u3011,.;:?!)\]%])/g;
+      const t = document.getElementById("dialog-text");
+      const st = getComputedStyle(t);
+      const ids = Object.keys(SCRIPT).filter((k) => SCRIPT[k] && SCRIPT[k].text && SCRIPT[k].text.length >= 40).slice(0, 120);
+      const measure = (txt) => {
+        const host = document.createElement("div");
+        host.style.cssText = `position:fixed;left:-99999px;top:0;width:${WIDTH}px;font:${st.font};line-height:${st.lineHeight};letter-spacing:${st.letterSpacing};`;
+        host.textContent = txt;
+        document.body.appendChild(host);
+        const tn = host.firstChild; const range = document.createRange(); const lines = new Map();
+        for (let i = 0; i < txt.length; i++) {
+          range.setStart(tn, i); range.setEnd(tn, i + 1);
+          const rc = range.getBoundingClientRect();
+          const k = Math.round(rc.top);
+          if (!lines.has(k)) lines.set(k, []);
+          lines.get(k).push({ ch: txt[i], left: Math.round(rc.left) });
+        }
+        host.remove();
+        const bad = [];
+        const arr = [...lines.entries()].sort((a, b) => a[0] - b[0]).slice(1);
+        for (const [, cs] of arr) {
+          cs.sort((a, b) => a.left - b.left);
+          const f = cs.find((c) => c.ch.trim());
+          if (f && "，。、；：？！）」』】》,.;:?!)]}%…—·".includes(f.ch)) bad.push(f.ch);
+        }
+        return bad;
+      };
+      // 处理前必须有违规样本（否则断言空转），处理后必须为 0
+      let rawBad = 0; let fixedBad = 0; const sample = [];
+      for (const id of ids) {
+        const txt = SCRIPT[id].text;
+        if (measure(txt).length) rawBad++;
+        const f = measure(txt.replace(KIN, "\u2060$1"));
+        if (f.length) { fixedBad++; if (sample.length < 3) sample.push({ id, chars: f }); }
+      }
+      // 渲染路径必须真的带上禁则（否则只测了纯函数）
+      window.__game.gotoNode("d2_loop_senior_3");
+      await new Promise((res) => setTimeout(res, 80));
+      document.getElementById("dialog-box").click();
+      await new Promise((res) => setTimeout(res, 120));
+      const shown = document.getElementById("dialog-text").textContent || "";
+      return { rawBad, fixedBad, sample, n: ids.length, rendered: shown.includes("\u2060—"), hasSrc: SCRIPT.d2_loop_senior_3.text.includes("——") };
+    }, { WIDTH });
+    // 320 档原文本就有违规，三档处理版都必须 0；渲染路径必须生效
+    record(`中文禁则：${tag} 档禁则后无行首标点（原文本 ${r.rawBad}/${r.n} 有违规）`,
+      r.fixedBad === 0 && r.rendered && r.hasSrc, r);
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

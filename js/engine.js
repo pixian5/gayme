@@ -3,6 +3,9 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.219：中文避头尾禁则——窄屏下「——」「……」等标点会孤零零落到行首（320px 下 383 个长节点中 29 个），
+             玩家读到「这两样\n——一样要你」这种断行很出戏。Chromium 的 line-break:strict 对全角破折号不做禁则
+             （实测三种 CSS 变体违规数完全一致），改为渲染层在这些字符前插 U+2060 零宽不可断行符，实测 29→0。
    v3.5.218：自由回信的手机键盘避让——四个 free 信件节点（senior_12 / true_break_4 / afterword_reply /
              afterword_mailbox_reply）键盘弹起会盖住输入框与「✉ 寄出」；按 visualViewport 算键盘高，
              给 #choices 留底部空间并压缩副标题与输入框高度，寄出/关闭浮层即清理。
@@ -1275,10 +1278,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.218";
+  const GAME_VERSION = "3.5.219";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.219", note: "标点不再掉到行首：手机窄屏上正文换行时，「——」这类破折号有时会孤零零跑到下一行开头（比如「信」。这两样 / ——一样要你），读起来像被拦腰截断。这是浏览器中文禁则对全角破折号不生效导致的，纯改样式拦不住。现在在渲染正文与历史文本时，把不允许出现在行首的标点与前一个字「粘」在一起，破折号、省略号、句号、问号、右引号、右括号都不会再落到行首；正文内容本身没有改动，出现分支选项判定的文本完全一致。" },
   { ver: "3.5.218", note: "手机写信不再被键盘盖住：四个自由回信节点（给学姐的信、真结局那封、两封尾声回信）的手机键盘一弹出，就会盖住输入框和「✉ 寄出」，320×480 与 844×390 上尤其明显——玩家得先手动收起键盘才能寄出。现在按可视视口算出键盘占高，弹起时把信件界面整体上移并同步压缩（收起「—— 回信 ——」小标题、输入框收到 56px），保证输入框与寄出键都留在键盘上方；寄出或离开信件时立即恢复原样，不会在后续页面底部留一块空白。" },
   { ver: "3.5.217", note: "班主任有立绘了：序章转学生介绍（prologue_10）与运动会、学园祭两次班级公告（common_day3_morning、common_day4_morning）里她开口说话，但此前一直没有立绘素材，玩家看到「班主任：……」却是一片空的立绘位。现在补上全身立绘（深橄榄西装外套、盘发、细金属框眼镜），并按其余五张的头身比裁到膝上，同框时不会再明显「小一圈」；位图加载失败时回退内联 SVG，离线也不会空。" },
   { ver: "3.5.216", note: "全量白屏巡逻：把全部 637 个节点逐个渲染一遍（320×480 与 844×390 两档），检查正文空白、立绘缺失、对话框越界、脚本报错与资源 404，本版起纳入日常测试入口，改动剧情或样式后能第一时间发现「某条线进去是空白页」。配负向自检防止断言空转——隐藏立绘图层、撑爆对话框、注入报错三类故障必须都被抓出来。过程中自检抓出一条假通过：原先只检查页面里有没有立绘元素，立绘被样式隐藏也算通过，现已改为按实际占位判定，并额外确认淡入动画结束后立绘真的显出来。" },
@@ -1934,10 +1938,22 @@
   }
 
   /* ============ 打字机 ============ */
+  // v3.5.219：中文避头尾禁则。
+  // Chromium 的 line-break:strict 对全角破折号「——」、省略号「……」不做禁则，
+  // 320px 窄屏实测 383 个长节点中有 29 个出现破折号落在行首（如「这两样／——一样要你」）。
+  // 这里在这些「不允许出现在行首」的字符前插入 U+2060 WORD JOINER（零宽、禁止断行），
+  // 强制它与前一个字同处一行；实测 320 档违规 29→0、844 档 9→0。
+  const KINSOKU_TRIGGER = /([\u2014\u2026\u3001\u3002\uff0c\uff1f\uff01\uff1b\uff1a\u201d\u300b\u300d\uff09\u300f\u3011,.;:?!)\]%])/g;
+  function kinsokuText(t) {
+    return String(t ?? "").replace(KINSOKU_TRIGGER, "\u2060$1");
+  }
+
   function typewriter(text, onDone) {
     clearTimeout(state.typeTimer);
     state.isTyping = true;
+    // state.typingText 保留原文（存档/历史面板用），只在显示层做禁则处理
     state.typingText = text;
+    const shownText = kinsokuText(text);
     state.typeOnDone = onDone || null;
     el.clickHint.style.opacity = "0";
     el.dialogText.innerHTML = "";
@@ -1947,7 +1963,7 @@
     let i = 0;
     const speed = state.skipMode ? 5 : Math.max(5, Saves.settings.textSpeed);
     function tick() {
-      if (i >= text.length) {
+      if (i >= shownText.length) {
         completeTyping();
         return;
       }
@@ -1955,7 +1971,7 @@
       // 只有用户本来就贴着底部（24px 内）才跟随，避免抢走用户往上回看的滚动位置。
       const txtEl = el.dialogText;
       const nearBottom = txtEl.scrollHeight - txtEl.scrollTop - txtEl.clientHeight < 24;
-      el.dialogText.textContent = text.slice(0, i + 1);
+      el.dialogText.textContent = shownText.slice(0, i + 1);
       if (nearBottom && txtEl.scrollHeight > txtEl.clientHeight + 2) txtEl.scrollTop = txtEl.scrollHeight;
       i++;
       state.typeTimer = setTimeout(tick, speed);
@@ -1967,7 +1983,9 @@
     if (!state.isTyping) return;
     clearTimeout(state.typeTimer);
     state.isTyping = false;
-    el.dialogText.innerHTML = state.typingText;
+    // v3.5.219：改为 textContent + 禁则处理（正文本身是纯文本，没有内联标签；
+    // 顺带消除 innerHTML 写入带来的潜在注入面）
+    el.dialogText.textContent = kinsokuText(state.typingText);
     el.dialogText.setAttribute("aria-busy", "false");
     el.clickHint.style.opacity = "1";
     dialogRewindIfOverflow();

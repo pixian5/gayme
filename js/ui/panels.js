@@ -294,6 +294,11 @@ window.SakuraPanels = function (C) {
     }
   }
 
+  // v3.5.219：中文避头尾禁则（与 engine.js 的 kinsokuText 保持一致）。
+  // 在这些禁止落行首的字符前插入 U+2060 WORD JOINER，窄屏下不再出现「——」孤悬行首。
+  const KINSOKU_TRIGGER = /([\u2014\u2026\u3001\u3002\uff0c\uff1f\uff01\uff1b\uff1a\u201d\u300b\u300d\uff09\u300f\u3011,.;:?!)\]%])/g;
+  const kinsoku = (s) => String(s ?? "").replace(KINSOKU_TRIGGER, "\u2060$1");
+
   function renderHistory() {
     const letters = Saves.getLetters();
     const echoes = Object.entries(letters)
@@ -316,7 +321,7 @@ window.SakuraPanels = function (C) {
           const what = (l.answers && (l.answers.text || l.answers.content)) || JSON.stringify(l.answers || "");
           return `<div class="history-entry">
             <div class="h-speaker">你的选择 · ${escapeHtml(where)}</div>
-            <div class="h-text">${escapeHtml(what)}</div>
+            <div class="h-text">${kinsoku(escapeHtml(what))}</div>
           </div>`;
         }).join("");
       }
@@ -332,7 +337,7 @@ window.SakuraPanels = function (C) {
       el.overlayBody.innerHTML = tabs + state.history.slice().reverse().map((h) =>
         `<div class="history-entry">
           <div class="h-speaker">${escapeHtml(h.speaker)}</div>
-          <div class="h-text">${escapeHtml(h.text)}</div>
+          <div class="h-text">${kinsoku(escapeHtml(h.text))}</div>
         </div>`
       ).join("");
     }
