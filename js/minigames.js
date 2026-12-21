@@ -40,9 +40,14 @@
 .mg-stage {
   width: 90%; max-width: 760px; padding: 24px;
   text-align: center; user-select: none;
+  padding-top: 20px;
 }
 .mg-skip {
-  position: absolute; top: 18px; right: 18px;
+  /* v3.5.214：原来绝对定位在右上角，标题居中字距大，320×480 压住标题右端 126×15px、
+     844×390 压 100×24px。改成 stage 顶部的一行（右对齐），任何视口都不重叠。
+     同时补 min-height:40px —— 原来只有 26px 高，手指点不准。 */
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 40px; margin: 0 0 10px auto;
   padding: 7px 18px; font-size: 13px; letter-spacing: 2px;
   color: ${THEME.accent}; background: rgba(255,184,200,0.12);
   border: 1px solid ${THEME.primary}; border-radius: 18px;
@@ -108,10 +113,54 @@
 }
 .mg-arrow.tap { transform: scale(1.15); }
 .mg-arrow.wrong { color: #ff8aa0; animation: mg-shake .25s; }
+/* v3.5.214：节奏玩法原来只认键盘方向键，手机上没有键盘 —— 提示写着「按屏幕提示的方向键」
+   却点不动（实测三视口点箭头 combo 恒为 0，键盘按对变 1）。改成左右两个可点大按钮，
+   与键盘共用同一判定；当前该按的那一边高亮。 */
+.mg-run-pad {
+  display: flex; gap: 18px; justify-content: center; align-items: center;
+  margin: 8px 0 4px;
+}
+.mg-run-btn {
+  flex: 1 1 0; min-width: 0; max-width: 200px; min-height: 96px;
+  font-family: inherit; font-size: 46px; line-height: 1;
+  color: ${THEME.primary}; background: rgba(255,184,200,0.08);
+  border: 1px solid rgba(255,184,200,0.28); border-radius: 18px;
+  cursor: pointer; transition: transform .1s, background .15s, border-color .15s;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.mg-run-btn.on {
+  background: rgba(255,184,200,0.26); border-color: ${THEME.primary};
+  box-shadow: inset 0 0 0 2px rgba(255,184,200,0.35);
+}
+.mg-run-btn:active { transform: scale(0.96); }
+.mg-run-btn.wrong { color: #ff8aa0; background: rgba(255,138,160,0.22); animation: mg-shake .25s; }
 .mg-combo {
   font-size: 18px; color: ${THEME.accent}; margin-top: 18px; letter-spacing: 2px;
+  /* v3.5.214：320×480 下「combo 0 · 累计 0 · 最高 0」一行放不下，折成两行且「最高 0」孤立。
+     窄屏收小字号、缩小 b 的字号与字距，保持一行。 */
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .mg-combo { font-size: 15px; letter-spacing: 1px; }
+  .mg-combo b { font-size: 20px; margin: 0 2px; }
+  .mg-hint { font-size: 12px; line-height: 1.6; }
+  .mg-skip { padding: 5px 12px; font-size: 12px; letter-spacing: 1px; }
+  .mg-run-btn { min-height: 88px; font-size: 40px; }
 }
 .mg-combo b { color: ${THEME.primary}; font-size: 24px; margin: 0 4px; }
+/* v3.5.214：矮屏（844×390）整块内容高 421px > 390，stage 被居中后顶部 -15px，
+   跳过键与标题被裁掉一截。矮屏收紧字号与间距，把整块压回视口内。 */
+@media (max-height: 600px) {
+  .mg-stage { padding: 8px 14px; }
+  .mg-skip { margin-bottom: 4px; padding: 4px 10px; font-size: 11px; }
+  .mg-title { font-size: 19px; letter-spacing: 4px; margin-bottom: 2px; }
+  .mg-hint { font-size: 11px; line-height: 1.45; margin-bottom: 8px; }
+  .mg-timer { font-size: 14px; padding: 2px 10px; margin-bottom: 8px; }
+  .mg-run-pad { margin: 2px 0; gap: 14px; }
+  .mg-run-btn { min-height: 76px; font-size: 38px; }
+  .mg-combo { font-size: 14px; margin-top: 6px; }
+  .mg-combo b { font-size: 18px; }
+  .mg-score { margin-top: 6px; font-size: 12px; }}
 
 /* —— 涂色 —— */
 .mg-paint-board {
@@ -122,6 +171,8 @@
   width: 78px; height: 78px; border-radius: 14px;
   border: 2px dashed rgba(255,216,228,0.4);
   display: flex; align-items: center; justify-content: center;
+  /* v3.5.214：矮屏缩到 62px 后「隐藏目标 2」会撑出框外——允许换行并收一行高 */
+  padding: 0 2px; line-height: 1.15; word-break: break-all; text-align: center;
   font-size: 12px; color: ${THEME.dim}; cursor: pointer;
   transition: border-color .2s, transform .2s;
 }
@@ -137,6 +188,15 @@
 .mg-block.sel { transform: translateY(-6px); box-shadow: 0 6px 20px rgba(255,184,200,0.5); }
 .mg-block.used { opacity: 0.25; pointer-events: none; }
 .mg-paint-tip { font-size: 13px; color: ${THEME.dim}; letter-spacing: 1px; }
+/* v3.5.214：矮屏涂色整块高 419px > 390（底部溢出 29px）——行距与色块一起收。
+   必须放在涂色基础规则之后，否则同优先级被 gap:28px / 78px 覆盖。 */
+@media (max-height: 600px) {
+  .mg-paint-board { gap: 12px; }
+  .mg-paint-row { gap: 14px; }
+  .mg-target, .mg-block { width: 62px; height: 62px; border-radius: 12px; }
+  .mg-target { font-size: 10px; }
+  .mg-paint-tip { font-size: 11px; }
+}
 `;
     const style = document.createElement("style");
     style.id = "minigames-style";
@@ -161,11 +221,12 @@
     skip.type = "button";
     skip.textContent = "跳过这个玩法 ⏎";
     skip.setAttribute("aria-label", "跳过这个玩法并继续剧情");
-    overlay.appendChild(skip);
 
     const stage = document.createElement("div");
     stage.className = "mg-stage";
     overlay.appendChild(stage);
+    // v3.5.214：跳过键跟着 stage 走，作为顶部一行参与排版（不再绝对定位压标题）
+    stage.appendChild(skip);
 
     const title = document.createElement("div");
     title.className = "mg-title";
@@ -357,13 +418,21 @@
       let resolved = false;
       const { body, timer, scoreLine, cleanup } = createOverlay(
         "跑步 · 节奏",
-        "操作：按屏幕提示的方向键 ← 或 →（也可用键盘方向键） · 目标：跟着节奏按对，连击不断 · 提示：错一次 combo 清零，稳住比抢快更重要",
+        "操作：点亮起来的那一边 ← 或 →（电脑上也可按键盘方向键） · 目标：跟着节奏按对，连击不断 · 提示：错一次 combo 清零，稳住比抢快更重要",
         () => finish(50)
       );
 
-      const arrow = document.createElement("div");
-      arrow.className = "mg-arrow";
-      body.appendChild(arrow);
+      // v3.5.214：左右两个可点按钮（手机唯一可行的操作方式），键盘方向键照旧可用
+      const pad = document.createElement("div");
+      pad.className = "mg-run-pad";
+      const btnLeft = document.createElement("button");
+      btnLeft.type = "button"; btnLeft.className = "mg-run-btn"; btnLeft.dataset.dir = "ArrowLeft";
+      btnLeft.textContent = "←"; btnLeft.setAttribute("aria-label", "向左");
+      const btnRight = document.createElement("button");
+      btnRight.type = "button"; btnRight.className = "mg-run-btn"; btnRight.dataset.dir = "ArrowRight";
+      btnRight.textContent = "→"; btnRight.setAttribute("aria-label", "向右");
+      pad.appendChild(btnLeft); pad.appendChild(btnRight);
+      body.appendChild(pad);
 
       const comboEl = document.createElement("div");
       comboEl.className = "mg-combo";
@@ -374,12 +443,16 @@
       let combo = 0;            // 当前连击
       let maxCombo = 0;
 
-      function render() {
-        arrow.textContent = current === "ArrowLeft" ? "←" : "→";
-        arrow.classList.remove("wrong");
-        arrow.classList.add("tap");
-        setTimeout(() => arrow.classList.remove("tap"), 100);
+      // v3.5.214：错按后要立刻让人看到 combo 归零，所以拆出只刷数字的这一层
+      function renderCombo() {
         comboEl.innerHTML = `combo <b>${combo}</b> · 累计 <b>${count}</b> · 最高 <b>${maxCombo}</b>`;
+      }
+      function render() {
+        const btn = current === "ArrowLeft" ? btnLeft : btnRight;
+        btnLeft.classList.toggle("on", current === "ArrowLeft");
+        btnRight.classList.toggle("on", current === "ArrowRight");
+        btn.classList.remove("wrong");
+        renderCombo();
       }
 
       function nextArrow() {
@@ -387,25 +460,41 @@
         render();
       }
 
-      function onKey(e) {
+      // 键盘与点击共用同一判定：按对+1 连击，按错清零并换成新方向（避免卡死）
+      function hit(dir) {
         if (resolved) return;
-        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-        e.preventDefault();
-        if (e.key === current) {
+        if (dir === current) {
           count++;
           combo++;
           if (combo > maxCombo) maxCombo = combo;
           nextArrow();
-        } else {
-          combo = 0;
-          arrow.classList.add("wrong");
-          // 错误后换一张新方向，避免卡死
-          setTimeout(() => {
-            if (resolved) return;
-            nextArrow();
-          }, 180);
+          return;
         }
+        combo = 0;
+        // v3.5.214：立刻重绘，否则要等 180ms 换向才看到连击清零
+        renderCombo();
+        const btn = dir === "ArrowLeft" ? btnLeft : btnRight;
+        btn.classList.add("wrong");
+        setTimeout(() => {
+          if (resolved) return;
+          btn.classList.remove("wrong");
+          nextArrow();
+        }, 180);
       }
+
+      function onKey(e) {
+        if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+        e.preventDefault();
+        hit(e.key);
+      }
+
+      function onTap(e) {
+        const dir = e.currentTarget.dataset.dir;
+        e.preventDefault();
+        hit(dir);
+      }
+      btnLeft.addEventListener("click", onTap);
+      btnRight.addEventListener("click", onTap);
 
       document.addEventListener("keydown", onKey);
       nextArrow();

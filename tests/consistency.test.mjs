@@ -1260,6 +1260,24 @@ test("翻页提示带页码且让出末行（v3.5.213 契约）", () => {
   assert.match(css, /#click-hint \{ bottom: 4px; right: 14px; font-size: 12px; \}/, "窄屏提示必须压扁下移进 padding 区");
 });
 
+test("迷你玩法手机可操作（v3.5.214 契约）", () => {
+  // 起因：running 玩法只监听 keydown，箭头元素没有 click/touch 监听，手机玩家点不动，
+  // 只能跳过或等 10s 超时。这里锁住「两个可点按钮 + hit 共用判定 + 键盘仍在」。
+  const src = fs.readFileSync(new URL("../js/minigames.js", import.meta.url), "utf8");
+  assert.match(src, /pad\.className = "mg-run-pad"/, "必须有可点的按钮容器");
+  assert.match(src, /btnLeft\.dataset\.dir = "ArrowLeft"/, "左按钮必须带 ArrowLeft 方向");
+  assert.match(src, /btnRight\.dataset\.dir = "ArrowRight"/, "右按钮必须带 ArrowRight 方向");
+  assert.match(src, /btnLeft\.addEventListener\("click", onTap\)/, "左按钮必须绑 click（手机路径）");
+  assert.match(src, /btnRight\.addEventListener\("click", onTap\)/, "右按钮必须绑 click（手机路径）");
+  assert.match(src, /function hit\(dir\)/, "点击与键盘必须共用 hit 判定");
+  assert.match(src, /document\.addEventListener\("keydown", onKey\)/, "键盘方向键必须保留");
+  // 错按要立刻把连击清零显示出来，不能等 180ms 换向
+  assert.match(src, /function renderCombo\(\)/, "连击文本必须能单独刷新");
+  assert.ok(/combo = 0;\s*\/\/[^\n]*\n\s*renderCombo\(\);/.test(src), "错按后必须立刻重绘 combo");
+  // 跳过键在 stage 内的流式一行，且触摸目标 >= 40
+  assert.match(src, /min-height: 40px; margin: 0 0 10px auto;/, "跳过键必须流式在顶部并满足 40px 触摸目标");
+});
+
 test("三人同框窄屏站位（v3.5.212 契约）", () => {
   // 起因：320×480 三人同框（d4_noon_2 等 4 个节点）各 60% 宽，右角色把中间角色整张脸盖住。
   // 这里锁住「引擎写人数 + 窄屏三人一套更窄的站位」，防止退回 60%。

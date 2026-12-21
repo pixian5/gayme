@@ -296,6 +296,101 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1j 迷你玩法手机可操作 + 三种玩法在三视口都不溢出（v3.5.214）
+  //    原缺陷：running 只监听 keydown，手机玩家点箭头恒 combo 0，只能跳过或等 10s；
+  //    连带发现 painting 在 844x390 底部溢出 29px、「隐藏目标 2」撑出 62px 框、错按后连击不即时清零。
+  for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      // 三种玩法各进一次：跳过键可见、整块不越界、内部不重叠、触摸目标 >= 40
+      const nodes = [['d3_xiazhi_minigame', 'running'], ['d4_shiyu_minigame', 'writing'], ['d4_sunian_minigame', 'painting']];
+      const audit = () => {
+        const st = document.querySelector('.mg-stage');
+        const skip = document.querySelector('.mg-skip');
+        if (!st || !skip) return { err: 'no stage/skip' };
+        const sb = st.getBoundingClientRect(), kb = skip.getBoundingClientRect();
+        const items = [...st.querySelectorAll(':scope > *')].filter((e) => {
+          const r = e.getBoundingClientRect();
+          return getComputedStyle(e).display !== 'none' && r.height > 1;
+        });
+        const ov = [];
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const A = items[i].getBoundingClientRect(), B = items[j].getBoundingClientRect();
+            const ox = Math.min(A.right, B.right) - Math.max(A.left, B.left);
+            const oy = Math.min(A.bottom, B.bottom) - Math.max(A.top, B.top);
+            if (ox > 1 && oy > 1) ov.push((items[i].className || '?') + '∩' + (items[j].className || '?'));
+          }
+        }
+        const small = [...st.querySelectorAll('button')].filter((e) => {
+          const b = e.getBoundingClientRect();
+          return b.width > 0 && Math.min(b.width, b.height) < 39.5;
+        }).map((e) => e.className);
+        return {
+          skipInView: kb.x >= -1 && kb.y >= -1 && kb.right <= innerWidth + 1 && kb.bottom <= innerHeight + 1,
+          inside: sb.y >= -1 && sb.bottom <= innerHeight + 1,
+          overlaps: ov, small,
+          top: Math.round(sb.y), bottom: Math.round(sb.bottom),
+        };
+      };
+      const run = (i, acc) => {
+        if (i >= nodes.length) return resolve(acc);
+        const [node, label] = nodes[i];
+        window.__game.gotoNode(node);
+        setTimeout(() => {
+          const a = audit();
+          acc[label] = a;
+          document.querySelector('.mg-skip')?.click();
+          setTimeout(() => run(i + 1, acc), 450);
+        }, 800);
+      };
+      window.__game.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 600);
+      setTimeout(() => run(0, {}), 900);
+    })`);
+    // 竖屏再验一次三条交互路径：点高亮得分 / 点另一侧清零并高亮 / 键盘照旧
+    let inter = { skipped: true };
+    if (vp.width !== 844) {
+      inter = await page.evaluate(`new Promise((resolve) => {
+        const btns = () => [...document.querySelectorAll('.mg-run-btn')];
+        const combo = () => document.querySelector('.mg-combo')?.textContent || '';
+        const onBtn = () => btns().find((b) => b.classList.contains('on'));
+        window.__game.gotoNode('d3_xiazhi_minigame');
+        setTimeout(() => {
+          if (btns().length !== 2) return resolve({ ok: false, why: 'no buttons' });
+          const t0 = combo();
+          onBtn().click();
+          setTimeout(() => {
+            const t1 = combo();
+            const wrongBtn = btns().find((b) => !b.classList.contains('on'));
+            wrongBtn.click();
+            setTimeout(() => {
+              const t2 = combo();
+              const wrongLit = wrongBtn.classList.contains('wrong');
+              setTimeout(() => {
+                const cur = onBtn();
+                document.dispatchEvent(new KeyboardEvent('keydown', { key: cur.dataset.dir, bubbles: true }));
+                setTimeout(() => resolve({
+                  // 文本是 textContent（不含 <b> 标签），按「combo N」前缀判断
+                  ok: t1.includes('combo 1') && t2.includes('combo 0') && wrongLit
+                    && combo().includes('累计 2') && t0.includes('combo 0'),
+                  t0, t1, t2, wrongLit, t3: combo(),
+                }), 120);
+              }, 240);
+            }, 120);
+          }, 120);
+        }, 900);
+      })`);
+    }
+    const allInside = ['running', 'writing', 'painting'].every((k) => r[k] && r[k].skipInView && r[k].inside);
+    const noOv = ['running', 'writing', 'painting'].every((k) => r[k] && r[k].overlaps.length === 0);
+    const noSmall = ['running', 'writing', 'painting'].every((k) => r[k] && r[k].small.length === 0);
+    const interOk = inter.skipped || inter.ok === true;
+    record(`迷你玩法手机可玩且不溢出 ${vp.width}x${vp.height}`, allInside && noOv && noSmall && interOk,
+      { allInside, noOv, noSmall, inter, detail: r });
+    await ctx.close();
+  }
+
   // 1g 手动滚动正文时「▼ 下翻」提示要跟着变，PageDown/↑ 可翻页（v3.5.211）
   {
     const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });

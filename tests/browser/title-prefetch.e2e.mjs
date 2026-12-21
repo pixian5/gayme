@@ -184,10 +184,13 @@ test(`首帧预取在 titleReady 之前启动（${engineName}）`, { timeout: TE
       seen.push(pathname.endsWith("/post.bundle.js") ? "post" : "engine");
     }
   });
-  // 把 title 包人为拖慢 500ms，模拟弱网下 titleReady 晚于首帧；
+  // 把 title 包人为拖慢，模拟弱网下 titleReady 晚于首帧；
   // 若预取仍要等 titleReady，这段测试会看到 titleReady=true，断言失败。
+  // v3.5.213（2026-12-21）：500ms 在 firefox 本机不够——本机静态服务极快，500ms 内
+  //   title 包已经就绪，断言偶发 true !== false（chromium 稳定通过）。拉到 2500ms 只是把
+  //   「弱网」模拟得更明确，断言本身一条没放宽。
   await page.route("**/js/title.bundle.js*", async (route) => {
-    await new Promise((r) => setTimeout(r, 500));
+    await new Promise((r) => setTimeout(r, 2500));
     await route.continue();
   });
 
