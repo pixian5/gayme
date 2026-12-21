@@ -8,6 +8,9 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
+   v3.5.207：横屏 844×390 的 day2_choice 4 个选项撑到 441px，第 4 项「天台透气」bottom=425 只露 35px；
+            矮屏下 gap 18→10、按钮内边距 18/32→14/26、提示语 20→18px，四项 bottom=371 全进屏且可点。
+            defects e2e 增 1c（844×390 / 320×480 两档）。
    v3.5.206：线索气泡的「✕ 收起」只有 22px 高（正文 12px 单行撑开），手机上是个难点的小目标——
     裁切/出屏已由 v3.5.205 修好，但触点尺寸没人量。改为 .clue-close 类 + 窄屏/触控下 min-height:40px，
     并把 showClueTip 暴露到 window.__game 供 e2e 直接量；三档实测 40px 且中心命中。
@@ -1234,10 +1237,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.206";
+  const GAME_VERSION = "3.5.207";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.207", note: "横屏选项被切：844×390 的 day2_choice 有 4 个可见选项，矮屏规则只给 #choices 留了顶栏 padding，18px 间距 + 18px 内边距把内容撑到 441px——第 4 项「天台透气」bottom=425 只露 35px，必须滚动才点得到。矮屏下 gap 18→10、按钮内边距 18/32→14/26、提示语 20→18px，实测四项 bottom=371 全部在屏内且中心命中；320×480 同步复扫 24 个选项节点 0 异常。defects e2e 增 1c 两档断言。" },
   { ver: "3.5.206", note: "线索气泡「✕ 收起」只有 22px 高：正文 12px 单行撑开，气泡本身还盖着半个屏幕，手机上既难点也点不准。裁切/出屏 v3.5.205 已修，但触点尺寸一直没人量。改为 .clue-close 类 + 窄屏/触控下 min-height:40px，并把 showClueTip 暴露到 window.__game 供 e2e 直接量；320×480 与 390×844 实测 40px、中心命中、气泡四边不出屏。defects e2e 增 1b 两条断言。" },
   { ver: "3.5.205", note: "环境线索气泡跑出屏幕：.clue-tip 固定 max-width:320px，锚点靠右时反手翻到左边后没有再夹紧——prologue_8 两颗热点在 320×480 实测气泡 left=-130 / -270（几乎整块在屏外，点了线索只看到空白），390×844 也是 -86 / -258。改为 max-width:min(320px,86vw) 并把 left 夹在 [10, 游戏宽-气泡宽-10]。实测三档四边都在视口内、收起可点。e2e 增第 6 条线索气泡断言。" },
   { ver: "3.5.204", note: "收件箱里回不了信：从顶栏 📩 打开收件箱后点消息，回信卡挂在 #inbox-reply-layer（z-index 40），而收件箱面板 #overlay 的 z-index 是 50 且没关——卡被整片盖住，「✉ 寄出」实测点击超时、手机截图上肉眼都看不见，限时消息只能白白超时。改为先 closeOverlay() 再挂卡；回信层原来固定 padding 40px + 垂直居中不可滚，320×480 卡高 525px 顶到 -22、844×390 顶到 -17 → 窄屏 padding clamp(12px,3vw,40px)、可纵向滚动、卡片 margin:auto 居中不够时贴顶。e2e 增第 5 条收件箱回信断言；顺带修 e2e 每档白等 5~10 分钟到 timeout 的挂死（5 个 Chromium 只关了最后一个 + server.close 先于 closeAllConnections）。" },

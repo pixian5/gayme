@@ -1,7 +1,7 @@
 /* 缺陷回归 e2e（v3.4.40）：把深度审查确认过的问题固化为浏览器契约。
    用法：npm run test:defects
    串行执行，避免多个 test 并发共享同一浏览器导致上下文竞争。
-   覆盖：线索挂载 / 线索收起触点 / 合成词 XSS / 收件箱注入 / 导出会话 / 导入切换 /
+   覆盖：线索挂载 / 线索收起触点 / 矮屏选项不裁 / 合成词 XSS / 收件箱注入 / 导出会话 / 导入切换 /
         非法备份拒绝 / 音量滑杆 / 温度跳过 / 多标签 / 离线 / 收件箱校验。 */
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
@@ -124,6 +124,35 @@ test("缺陷回归（串行）", async () => {
       }, 1900);
     })`);
     record(`线索收起触点 ${vp.width}`, r.ok === true, r);
+    await ctx.close();
+  }
+
+  // 1c 矮屏选项不裁（v3.5.207：844×390 的 day2_choice 第 4 项「天台透气」原 bottom=425 被切）
+  for (const vp of [{ width: 844, height: 390 }, { width: 320, height: 480 }]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      window.__game.newGame();
+      const tb = document.querySelector('#tutorial-layer .tutorial-ok'); if (tb) tb.click();
+      setTimeout(() => {
+        window.__game.gotoNode('day2_choice');
+        setTimeout(() => {
+          const box = document.getElementById('choices');
+          const btns = [...box.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().height > 0);
+          const bad = btns.map((b) => {
+            const q = b.getBoundingClientRect();
+            const hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+            return {
+              t: (b.innerText || '').trim().slice(0, 8),
+              top: Math.round(q.top), bottom: Math.round(q.bottom), h: Math.round(q.height),
+              inside: q.top >= 0 && q.bottom <= innerHeight + 1 && q.left >= 0 && q.right <= innerWidth + 1,
+              hit: hit === b || b.contains(hit),
+            };
+          });
+          resolve({ ok: bad.length >= 4 && bad.every((x) => x.inside && x.hit && x.h >= 40), n: bad.length, bad, vh: innerHeight });
+        }, 700);
+      }, 900);
+    })`);
+    record(`矮屏选项不裁 ${vp.width}x${vp.height}`, r.ok === true, r);
     await ctx.close();
   }
 
