@@ -1662,6 +1662,68 @@ test("缺陷回归（串行）", async () => {
       { results });
   }
 
+  // 1al 结局屏小字与顶栏未读角标跟随「界面字号」（v3.5.245）
+  // 背景：结局屏上「⟲ 第 N 次循环 · 关键词与记忆将被保留」13px 与心动小结 14px 是内联写死；
+  // 前者是玩家判断「重开会保留什么」的唯一提示，后者是本局好感小结，130% 下仍小于正文。
+  // 顶栏未读角标 #inbox-badge 更极端：16px 高容器 + 10px 字号 + 16px 行高 + 8px 圆角全写死。
+  // 断言：①循环提示与心动小结按比例放大（16.9/18.2px），100% 回到 13/14px；
+  //       ②角标字号、高、圆角一起放大（13/20.8/10.4px），宽度足以容「9+」，且不越出顶栏上沿；
+  //       ③390×844 结局屏零横向溢出。
+  // 注意：角标平时是 hidden（display:none，rect 全 0），必须先 newGame 关掉教程让顶栏可见，
+  // 再手动去掉 hidden 才能量到真实尺寸；直接量会得到 0 而看不出问题。
+  {
+    const probe = `(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      const fs = (sel) => { const e = document.querySelector(sel); return e ? +parseFloat(getComputedStyle(e).fontSize).toFixed(1) : null; };
+      window.__game.newGame(); await w(800);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+      document.querySelector("#top-bar")?.classList.add("expanded"); await w(150);
+      const out = {};
+      const badge = document.getElementById("inbox-badge");
+      const btn = document.getElementById("btn-inbox");
+      if (badge && btn) {
+        badge.textContent = "9+";
+        badge.classList.remove("hidden");
+        await w(120);
+        const cs = getComputedStyle(badge);
+        const rb = badge.getBoundingClientRect();
+        const rt = (btn.parentElement || btn).getBoundingClientRect();
+        out.badge = { fs: +parseFloat(cs.fontSize).toFixed(1), w: +rb.width.toFixed(1), h: +rb.height.toFixed(1),
+          rad: cs.borderRadius, lh: cs.lineHeight, clippedTop: rb.top < rt.top - 0.5 };
+      }
+      // 顶栏保持展开会挡住转屏，量完角标先收起
+      document.getElementById("top-bar")?.classList.remove("expanded"); await w(200);
+      window.__game.gotoNode("sy_ending_good");
+      // 结局屏与两行小结都是 showEnding() 里动态创建的，必须等它们出现再量（定长 sleep 不可靠）
+      const waitFor = async (sel, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (document.querySelector(sel)) return true; await w(120); } return false; };
+      const shown = await waitFor("#ending-screen:not(.hidden)", 8000);
+      if (!shown) { out.endMissing = true; return out; }
+      await waitFor("#ending-loop-hint", 2000);
+      out.loop = fs("#ending-loop-hint");
+      out.aff = fs("#ending-affection");
+      const scr = document.getElementById("ending-screen");
+      out.ovX = scr ? scr.scrollWidth - scr.clientWidth : null;
+      return out;
+    })()`;
+    const near = (a, b2) => a !== null && a !== undefined && Math.abs(a - b2) <= 0.4;
+    const results = [];
+    for (const [VW, VH] of [[390, 844], [320, 480]]) {
+      const c1 = await openPage({ viewport: { width: VW, height: VH }, hasTouch: true, isMobile: true });
+      const big = await c1.page.evaluate(`(async () => { document.documentElement.style.setProperty("--ui-scale","1.3"); return ${probe}; })()`);
+      await c1.ctx.close();
+      const c2 = await openPage({ viewport: { width: VW, height: VH }, hasTouch: true, isMobile: true });
+      const base = await c2.page.evaluate(probe);
+      await c2.ctx.close();
+      results.push({ VW, VH, big, base });
+    }
+    const bigOk = results.every(({ big }) => near(big.loop, 16.9) && near(big.aff, 18.2)
+      && near(big.badge?.fs, 13) && near(big.badge?.h, 20.8) && big.badge?.rad === "10.4px"
+      && big.badge?.w >= 20 && big.badge?.clippedTop === false && big.ovX <= 0);
+    const baseOk = results.every(({ base }) => near(base.loop, 13) && near(base.aff, 14)
+      && near(base.badge?.fs, 10) && near(base.badge?.h, 16) && base.badge?.rad === "8px");
+    record("结局屏循环提示/心动小结与未读角标跟随界面字号（130% 下 16.9/18.2px、角标 13px 20.8 高）", bigOk && baseOk, { results });
+  }
+
   // 1ag 玩法说明栏接中文避头尾禁则（v3.5.239）
   // 背景：v3.5.219 的 kinsokuText 只用在对白（打字机 / 历史），玩法说明栏仍走 escapeHtml 原样输出。
   // 320×480 @130% 实测 180 条说明里有 1 条破折号落行首——doodle 目标「随便画，画完点「完成」——它会读你的情绪。」。
