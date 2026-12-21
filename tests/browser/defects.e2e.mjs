@@ -1434,6 +1434,41 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1af 玩法浮层转屏后保留阅读位置（v3.5.238）
+  // 背景：320×480 把 wall 卡滚到 50%（389 / 可滚 778），切横屏 844×390 后可滚高度只剩 354，
+  // 浏览器先把 scrollTop 夹到 354 = 100%：玩家看到的是卡片底部「确认张贴」，一停手就可能误提交；
+  // 转回竖屏又停在 100%。createShell 现在捕获阶段记录 scrollTop 与当次可滚高度，尺寸变化后按比例还原。
+  // 坑：夹紧时会补发一次 scroll，若不屏蔽这条记录会把比例覆盖成 100%（wall 必坏、proofread 因横屏仍装得下
+  // 所以看起来正常，只测 proofread 会漏）。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    await page.evaluate(`(async () => {
+      const w = (ms) => new Promise((res) => setTimeout(res, ms));
+      window.__game.newGame(); await w(700);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+      window.__game.gotoNode("afterword_wall"); await w(4500);
+      document.querySelectorAll(".gh-modal .gh-toggle").forEach((b) => b.click()); await w(250);
+      const card = document.querySelector(".wall-card");
+      card.scrollTop = Math.round((card.scrollHeight - card.clientHeight) * 0.5);
+      await w(350);
+    })()`);
+    const readPct = () => page.evaluate(() => {
+      const c = document.querySelector(".wall-card");
+      const max = c.scrollHeight - c.clientHeight;
+      return { pct: max > 0 ? Math.round((c.scrollTop / max) * 100) : -1, max };
+    });
+    const p1 = await readPct();
+    await page.setViewportSize({ width: 844, height: 390 });
+    await page.waitForTimeout(900);
+    const p2 = await readPct();
+    await page.setViewportSize({ width: 320, height: 480 });
+    await page.waitForTimeout(900);
+    const p3 = await readPct();
+    const ok = Math.abs(p1.pct - 50) <= 3 && Math.abs(p2.pct - p1.pct) <= 5 && Math.abs(p3.pct - p1.pct) <= 5;
+    record("玩法浮层转屏后保留阅读位置（wall 卡 50% → 844×390 → 回 320×480）", ok, { p1, p2, p3 });
+    await ctx.close();
+  }
+
   // 1ab 结局屏 / 教程层 / 存档槽跟随「界面字号」（v3.5.233）
   // 背景：--ui-scale 此前只到对白/选项/名牌/说明栏/玩法卡面。结局屏（#ending-type 14 / #ending-title 42 / #ending-text 17）、
   // 首次教程层（22 / 15 / kbd 13 / 确定 16）、存档槽（标题 16 / 副信息 12 / 槽内按钮 12）全部写死——

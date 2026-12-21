@@ -103,6 +103,8 @@
     const layer = document.createElement("div");
     layer.className = `${kind}-layer game-layer`;
     layer.id = `${kind}-layer`;
+    // v3.5.238：转屏还原用的延时器，提前声明——cleanup 里要 clearTimeout，避免 TDZ
+    let rotTimer = 0;
     // v3.4.94：统一玩法层语义；说明栏是同层兄弟节点，因此不声明 aria-modal，
     // 避免屏幕阅读器把仍然可操作的「怎么玩 / 跳过」排除在可访问树之外。
     layer.setAttribute("role", "dialog");
@@ -201,6 +203,9 @@
       cleaned = true;
       clearTimeout(nudgeTimer);
       clearTimeout(autoSkipTimer);
+      clearTimeout(rotTimer);          // v3.5.238：撤转屏还原的延时器
+      window.removeEventListener("resize", onViewportChange);
+      window.removeEventListener("orientationchange", onViewportChange);
       fastCancel?.();   // v3.4.13：任何清理路径都先撤快通定时器
       helpBar?.__ghScrim?.remove();   // v3.5.226：窄屏模态遮罩随说明栏一起撤，避免残留挡住玩法
       helpBar?.remove(); // v3.4.16：说明栏与浮层同生共死
@@ -214,6 +219,51 @@
       }
       lifecycle?.finish();
     }
+    /* v3.5.238：转屏 / 改尺寸后保留玩法内容的阅读位置。
+       —— 来历：320×480 下把 wall 卡滚到 50%（scrollTop 389 / 可滚 778），切到 844×390 后
+          可滚高度只剩 354：浏览器先把 scrollTop 夹到 354，玩家在横屏看到的是卡片底部
+          「确认张贴」，一停手就可能误提交；转回竖屏又停在 100%，阅读位置整体漂走。
+       —— 做法：scroll 事件不冒泡，用捕获阶段监听层内所有滚动容器，记录 scrollTop 与当次可滚高度；
+          尺寸变化后等两帧（布局重排完成）按比例还原。偏差 ≤2% 或 ≤4px 就不动。
+       —— 坑：尺寸变化那一拍浏览器会把越界的 scrollTop 夹回去并补发一次 scroll，
+          若不屏蔽，这条「夹紧后的 scroll」会把记录覆盖成 100%（实测 wall 卡就是这么坏的，
+          proofread 因为横屏仍装得下、没被夹，所以看起来正常）。故变化期间 700ms 内不记。 */
+    const scrollMemo = new WeakMap();
+    let suppressMemoUntil = 0;
+    const onScrollCapture = (e) => {
+      const t = e.target;
+      if (!t || t.nodeType !== 1) return;
+      if (performance.now() < suppressMemoUntil) return;   // 忽略尺寸变化引起的夹紧式滚动
+      const max = t.scrollHeight - t.clientHeight;
+      if (max > 4) scrollMemo.set(t, { top: t.scrollTop, max });
+    };
+    layer.addEventListener("scroll", onScrollCapture, true);
+    function restoreScrollRatio() {
+      for (const el of [layer, ...layer.querySelectorAll("*")]) {
+        const memo = scrollMemo.get(el);
+        if (!memo || memo.max <= 4) continue;
+        const ratio = memo.top / memo.max;
+        const max = el.scrollHeight - el.clientHeight;
+        if (max <= 4) continue;
+        const want = Math.round(ratio * max);
+        if (Math.abs(el.scrollTop - want) > Math.max(4, max * 0.02)) el.scrollTop = want;
+        // 还原后把记录改成新布局下的值，下次转屏从当前位置继续算
+        scrollMemo.set(el, { top: el.scrollTop, max });
+      }
+    }
+    function onViewportChange() {
+      suppressMemoUntil = performance.now() + 700;
+      clearTimeout(rotTimer);
+      rotTimer = setTimeout(() => {
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (cleaned) return;
+          restoreScrollRatio();
+        }));
+      }, 120);
+    }
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("orientationchange", onViewportChange);
+
     // v3.5.179：挂到元素上，供同 kind 重复 createShell 时先收掉旧层（幂等，重复调用无副作用）。
     layer.__gkCleanup = cleanup;
 
