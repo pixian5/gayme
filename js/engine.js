@@ -8,7 +8,10 @@
             （xz_11_good 冰袋铺陈、xz_11_good_3 收尾回望、xz2_2 诊室静场）共 −93 字，夏织线
             7,989→7,986 字保持 8,000 软上限内。全图 632 节点全部可达 / 0 孤儿，KNOWN_ORPHANS 清空，
             tests 第 22 条从「不可达只能是这 8 个」改成「不可达必须为 0」。
-   v3.5.205：环境线索气泡/.clue-tip 翻边后未夹紧，320 宽下 left=-130/-270 整块出屏 → max-width min(320px,86vw) + 左边界夹紧；e2e 补第 6 条。
+   v3.5.206：线索气泡的「✕ 收起」只有 22px 高（正文 12px 单行撑开），手机上是个难点的小目标——
+    裁切/出屏已由 v3.5.205 修好，但触点尺寸没人量。改为 .clue-close 类 + 窄屏/触控下 min-height:40px，
+    并把 showClueTip 暴露到 window.__game 供 e2e 直接量；三档实测 40px 且中心命中。
+  v3.5.205：环境线索气泡/.clue-tip 翻边后未夹紧，320 宽下 left=-130/-270 整块出屏 → max-width min(320px,86vw) + 左边界夹紧；e2e 补第 6 条。
   v3.5.204：收件箱回信被 #overlay(z=50) 盖住点不到 → 先 closeOverlay；回信层可滚 + 窄屏留白；e2e 补第 5 条并修测试进程挂死。
   v3.5.203：梦境层场景圆改 .dream-grid 网格自适应——写死百分比在 320 宽下重叠 130×130、844×390 掉出视口 36px；场景卡 max-height 86vh 内滚；醒来/合上 37→40px。
   v3.5.202：信件/自由回信面板改用正常流排版——绝对定位的标题(14%)/副标题(20%)/输入块(26%) 在 844×390 副标题压标题落款、标题被顶栏遮 23px；矮屏 #choices 顶部留 64px 避让顶栏，输入框 clamp(96px,26vh,140px)。
@@ -1231,10 +1234,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.205";
+  const GAME_VERSION = "3.5.206";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.206", note: "线索气泡「✕ 收起」只有 22px 高：正文 12px 单行撑开，气泡本身还盖着半个屏幕，手机上既难点也点不准。裁切/出屏 v3.5.205 已修，但触点尺寸一直没人量。改为 .clue-close 类 + 窄屏/触控下 min-height:40px，并把 showClueTip 暴露到 window.__game 供 e2e 直接量；320×480 与 390×844 实测 40px、中心命中、气泡四边不出屏。defects e2e 增 1b 两条断言。" },
   { ver: "3.5.205", note: "环境线索气泡跑出屏幕：.clue-tip 固定 max-width:320px，锚点靠右时反手翻到左边后没有再夹紧——prologue_8 两颗热点在 320×480 实测气泡 left=-130 / -270（几乎整块在屏外，点了线索只看到空白），390×844 也是 -86 / -258。改为 max-width:min(320px,86vw) 并把 left 夹在 [10, 游戏宽-气泡宽-10]。实测三档四边都在视口内、收起可点。e2e 增第 6 条线索气泡断言。" },
   { ver: "3.5.204", note: "收件箱里回不了信：从顶栏 📩 打开收件箱后点消息，回信卡挂在 #inbox-reply-layer（z-index 40），而收件箱面板 #overlay 的 z-index 是 50 且没关——卡被整片盖住，「✉ 寄出」实测点击超时、手机截图上肉眼都看不见，限时消息只能白白超时。改为先 closeOverlay() 再挂卡；回信层原来固定 padding 40px + 垂直居中不可滚，320×480 卡高 525px 顶到 -22、844×390 顶到 -17 → 窄屏 padding clamp(12px,3vw,40px)、可纵向滚动、卡片 margin:auto 居中不够时贴顶。e2e 增第 5 条收件箱回信断言；顺带修 e2e 每档白等 5~10 分钟到 timeout 的挂死（5 个 Chromium 只关了最后一个 + server.close 先于 closeAllConnections）。" },
   { ver: "3.5.203", note: "梦境层（dream_night_1 等）场景圆按屏宽互压：180×180 的圆靠写死百分比摆位，320 宽下左上两张重叠 16×130，「30%/62%」与「50%/82%」两张几乎完全重合（130×130，其中一张点不到，中心点命中的是另一张的图标）；844×390 下 82% 那张有 36px 掉出视口。改为 .dream-grid 网格（按可用宽度排 2~3 列、卡片 min(180px,38vw)、gap 自适应），场景卡加 max-height 86vh + 内部滚动，「合上」不再被顶出屏外；梦境「✕ 醒来」「合上」37px→40px 触控底线。e2e 增第 4 条梦境层断言。" },
@@ -4780,6 +4784,8 @@
   //   （纯暴露，无行为变化；正式环境也无害，均为只读或玩家可触发的操作）
   window.__game = { state, gotoNode, newGame, backToTitle, openOverlay, closeOverlay,
     snapshot, quickSave, saveToSlot, loadFromSlot, openCgViewer,
+    // v3.5.206：线索气泡暴露给 e2e 量触点（之前只能靠真实剧本热点触发，测不到收起按钮尺寸）
+    showClueTip: (clue, anchor) => panels.showClueTip(clue, anchor),
     ensureStory: loadStory, isStoryReady: () => storyReady };
   // v3.5.13：window.Engine 是标题壳与完整引擎之间的稳定门面；game 只在完整引擎
   // 加载完成后挂上，原有 window.__game 调试接口保持不变。

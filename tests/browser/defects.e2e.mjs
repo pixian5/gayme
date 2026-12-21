@@ -1,7 +1,7 @@
 /* 缺陷回归 e2e（v3.4.40）：把深度审查确认过的问题固化为浏览器契约。
    用法：npm run test:defects
    串行执行，避免多个 test 并发共享同一浏览器导致上下文竞争。
-   覆盖：线索挂载 / 合成词 XSS / 收件箱注入 / 导出会话 / 导入切换 /
+   覆盖：线索挂载 / 线索收起触点 / 合成词 XSS / 收件箱注入 / 导出会话 / 导入切换 /
         非法备份拒绝 / 音量滑杆 / 温度跳过 / 多标签 / 离线 / 收件箱校验。 */
 import { chromiumLaunchOptions, findChromiumPath } from "./browser-paths.mjs";
 import { createServer } from "node:http";
@@ -92,6 +92,38 @@ test("缺陷回归（串行）", async () => {
       return { data: (SCRIPT['prologue_8'].clues || []).length, dom: document.getElementById('clue-layer').children.length };
     })()`);
     record("线索热点挂载", r.dom === r.data && r.data > 0, r);
+    await ctx.close();
+  }
+
+  // 1b 线索气泡「✕ 收起」触点（v3.5.206：原来只有 22px 高，手机上难点）
+  for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }]) {
+    const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      window.__game.newGame();
+      const tb = document.querySelector('#tutorial-layer .tutorial-ok'); if (tb) tb.click();
+      const a = document.createElement('i');
+      a.style.cssText = 'position:fixed;right:12px;top:24px;width:20px;height:20px';
+      document.body.appendChild(a);
+      // 等开场渲染、教程层关掉、打字机停稳再弹气泡，否则节点渲染会清 clue 层 / 教程层会盖住触点
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 900);
+      setTimeout(() => window.__game.showClueTip({ title: '线索', text: '用来量收起按钮的触点。' }, a), 1200);
+      setTimeout(() => {
+        const el = document.querySelector('.clue-tip .clue-close');
+        if (!el) return resolve({ ok: false, why: 'no-close' });
+        const b = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+        const tip = document.querySelector('.clue-tip').getBoundingClientRect();
+        resolve({
+          ok: b.height >= 40 && (hit === el || el.contains(hit)) &&
+              tip.left >= 0 && tip.right <= innerWidth && tip.top >= 0 && tip.bottom <= innerHeight,
+          h: Math.round(b.height), hit: hit === el || el.contains(hit),
+          top: document.elementsFromPoint(b.left + b.width / 2, b.top + b.height / 2).slice(0, 3).map(x => x.tagName + '#' + (x.id || '') + '.' + ((x.className || '').toString().split(' ')[0])),
+          tip: [Math.round(tip.left), Math.round(tip.right), Math.round(tip.top), Math.round(tip.bottom)],
+          vw: innerWidth, vh: innerHeight,
+        });
+      }, 1900);
+    })`);
+    record(`线索收起触点 ${vp.width}`, r.ok === true, r);
     await ctx.close();
   }
 

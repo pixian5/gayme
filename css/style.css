@@ -1467,6 +1467,8 @@ button:focus-visible,
   #overlay .save-slot { padding: 12px; }
   /* v3.5.203：梦境层的「✕ 醒来」与场景卡「合上」只有 37px 高，低于 40px 触控底线 */
   .dream-layer button { min-height: 40px; min-width: 40px; }
+  /* v3.5.206：线索气泡的「✕ 收起」只有 22px 高，手机上难点 */
+  .clue-close { min-height: 40px; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; }
 }
 
 /* ⋯ 展开抽屉时收起心条（此时按钮多行铺开，必然与心条重叠） */

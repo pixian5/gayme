@@ -997,6 +997,9 @@ window.SakuraPanels = function (C) {
     setTimeout(() => {
       const close = document.createElement("div");
       close.textContent = "✕ 收起";
+      // v3.5.206：原来只靠 12px 字号撑出 22px 高的一行，手机上很难点中（气泡还盖着屏幕）。
+      // 加 .clue-close 类，窄屏/触控下按 40px 最小触点处理。
+      close.className = "clue-close";
       close.style.cssText = "margin-top:10px;text-align:right;color:rgba(255,200,220,0.6);font-size:12px;cursor:pointer;letter-spacing:2px;";
       close.onclick = (e) => { e.stopPropagation(); tip.remove(); };
       tip.appendChild(close);
