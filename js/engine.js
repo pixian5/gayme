@@ -3,6 +3,8 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.220：标题页「继续游戏」空档弱化——没有自动存档/快存时它和「开始新游戏」一样亮，新玩家先点它
+             只得到「没有可继续的存档」。改为半透明+虚线边并挂说明，点击行为不变。
    v3.5.219：中文避头尾禁则——窄屏下「——」「……」等标点会孤零零落到行首（320px 下 383 个长节点中 29 个），
              玩家读到「这两样\n——一样要你」这种断行很出戏。Chromium 的 line-break:strict 对全角破折号不做禁则
              （实测三种 CSS 变体违规数完全一致），改为渲染层在这些字符前插 U+2060 零宽不可断行符，实测 29→0。
@@ -1278,10 +1280,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.219";
+  const GAME_VERSION = "3.5.220";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+  { ver: "3.5.220", note: "标题页不再「骗」人点继续游戏：第一次进入游戏时还没有任何存档，但「继续游戏」按钮和「开始新游戏」看起来一模一样亮，很多玩家先点它，只得到一句「没有可继续的存档」。现在没有存档时它会变成半透明虚线样式，长按/悬停能看到「还没有存档——先开始新游戏」的说明；一旦自动存档或快存出现，样式立即恢复。按钮本身仍可点，点了照旧提示，键盘和读屏的操作方式没有变化。" },
   { ver: "3.5.219", note: "标点不再掉到行首：手机窄屏上正文换行时，「——」这类破折号有时会孤零零跑到下一行开头（比如「信」。这两样 / ——一样要你），读起来像被拦腰截断。这是浏览器中文禁则对全角破折号不生效导致的，纯改样式拦不住。现在在渲染正文与历史文本时，把不允许出现在行首的标点与前一个字「粘」在一起，破折号、省略号、句号、问号、右引号、右括号都不会再落到行首；正文内容本身没有改动，出现分支选项判定的文本完全一致。" },
   { ver: "3.5.218", note: "手机写信不再被键盘盖住：四个自由回信节点（给学姐的信、真结局那封、两封尾声回信）的手机键盘一弹出，就会盖住输入框和「✉ 寄出」，320×480 与 844×390 上尤其明显——玩家得先手动收起键盘才能寄出。现在按可视视口算出键盘占高，弹起时把信件界面整体上移并同步压缩（收起「—— 回信 ——」小标题、输入框收到 56px），保证输入框与寄出键都留在键盘上方；寄出或离开信件时立即恢复原样，不会在后续页面底部留一块空白。" },
   { ver: "3.5.217", note: "班主任有立绘了：序章转学生介绍（prologue_10）与运动会、学园祭两次班级公告（common_day3_morning、common_day4_morning）里她开口说话，但此前一直没有立绘素材，玩家看到「班主任：……」却是一片空的立绘位。现在补上全身立绘（深橄榄西装外套、盘发、细金属框眼镜），并按其余五张的头身比裁到膝上，同框时不会再明显「小一圈」；位图加载失败时回退内联 SVG，离线也不会空。" },
@@ -3569,6 +3572,19 @@
     }
   }
 
+  /* ============ 标题页「继续游戏」状态 ============ */
+  // v3.5.220：没有自动存档/快存时，标题页的「继续游戏」整颗按钮看起来和「开始新游戏」一样亮，
+  // 新玩家第一眼往往先点它，然后只得到一句「没有可继续的存档」。改为弱化显示（虚线边 + 半透明）
+  // 并挂 title 说明，点击仍给提示，不改成 disabled（保持键盘/读屏一致的可点语义）。
+  function syncTitleContinueState() {
+    const btn = document.querySelector('#title-screen button[data-action="continue"]');
+    if (!btn) return;
+    const hasSave = !!(Saves.getAutoSnapshot() || Saves.getQuickSave());
+    btn.classList.toggle("is-empty", !hasSave);
+    if (hasSave) btn.removeAttribute("title");
+    else btn.title = "还没有存档——先「开始新游戏」，之后可从自动存档接着玩";
+  }
+
   /* ============ 朋友圈 ============ */
 
   /* ============ 梦境 ============ */
@@ -3933,6 +3949,7 @@
     updateAfterwordAccess();
     updateLoopBadge();
     updateInboxBadge();
+    syncTitleContinueState();
   }
 
   function updateTrueEndAccess() {
@@ -4942,6 +4959,7 @@
     updateTrueEndAccess();
     updateAfterwordAccess();
     updateInboxBadge();
+    syncTitleContinueState();
     window.__gaymeMark?.("init-access");
     // 应用就绪后淡出首屏加载层，避免脚本就绪前的长时间白屏
     const boot = document.getElementById("boot-screen");
