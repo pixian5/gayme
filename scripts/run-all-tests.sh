@@ -22,6 +22,8 @@ run npm run test:play
 run npm run test:trueend
 run npm run test:overflow
 run npm run test:defects
+# v3.5.216：637 节点全量渲染巡逻（正向 2 档视口 + 负向自检），约 100s
+run npm run test:render-sweep
 run npm run test:persistence
 run npm run test:offline
 run npm run test:settings
