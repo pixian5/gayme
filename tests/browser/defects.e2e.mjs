@@ -1402,6 +1402,21 @@ test("缺陷回归（串行）", async () => {
       document.documentElement.style.setProperty("--ui-scale", "1");
       window.__game.newGame(); await w(700);
       await m(".tutorial-title", "教程标题"); await m(".tutorial-list", "教程列表");
+      // v3.5.236：130% 下教程卡内容 610px 高于 320×480 视口（卡片被 max-height 限到 424 后可滚），
+      // 但「开始故事」按钮原本被推到滚动区外（btnTop 563 > 480）。现按钮 sticky 吸底。
+      document.documentElement.style.setProperty("--ui-scale", "1.3"); await w(400);
+      const tutCrowd = (() => {
+        const layer = document.getElementById("tutorial-layer");
+        const card = document.querySelector(".tutorial-card");
+        const btn = document.querySelector("#tutorial-layer .tutorial-ok");
+        if (!layer || !card || !btn) return { missing: true };
+        const cr = card.getBoundingClientRect(), br = btn.getBoundingClientRect();
+        const hit = document.elementFromPoint(br.left + br.width / 2, br.top + br.height / 2);
+        return { cardTop: Math.round(cr.top), cardBottom: Math.round(cr.bottom), vh: innerHeight,
+                 btnIn: br.top >= 0 && br.bottom <= innerHeight, hitOk: !!hit && (btn === hit || btn.contains(hit)),
+                 layerOv: getComputedStyle(layer).overflowY };
+      })();
+      document.documentElement.style.setProperty("--ui-scale", "1"); await w(300);
       document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(300);
       window.__game.gotoNode("letter_1"); await w(500);
       document.querySelector('#top-bar button[data-menu="save"]')?.click(); await w(800);
@@ -1425,13 +1440,15 @@ test("缺陷回归（串行）", async () => {
                  lastIn: lb ? lb.top >= 0 && lb.bottom <= innerHeight : false };
       })();
       document.documentElement.style.setProperty("--ui-scale", "1");
-      return { out, crowd };
+      return { out, crowd, tutCrowd };
     })()`);
     const bads = rows.out.filter((r) => r.missing || !r.follows || r.outX !== 0);
+    const t = rows.tutCrowd || {};
+    const tutOk = !t.missing && t.cardTop >= 0 && t.cardBottom <= t.vh && t.btnIn && t.hitOk && t.layerOv === "auto";
     const c = rows.crowd || {};
     const crowdOk = !c.noScreen && c.top >= 0 && c.bottom <= c.vh && c.lastIn;
-    record("结局屏/教程层/存档槽跟随界面字号 + 结局屏矮屏不裁（320×480，9 处 + 130% 裁切）",
-      bads.length === 0 && crowdOk, { rows: rows.out, bads, crowd: c });
+    record("结局屏/教程层/存档槽跟随界面字号 + 结局屏与教程层矮屏不裁（320×480，9 处 + 2 处 130% 裁切）",
+      bads.length === 0 && crowdOk && tutOk, { rows: rows.out, bads, crowd: c, tutorial: t });
     await ctx.close();
   }
 

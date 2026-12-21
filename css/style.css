@@ -1467,10 +1467,16 @@ button:focus-visible,
 .tutorial-layer {
   position: absolute; inset: 0; z-index: 45;
   display: flex; align-items: center; justify-content: center;
+  /* v3.5.236：320×480 @130% 实测教程卡高 612px > 视口 480px，flex 普通 center 把顶部切掉 66px、
+     「知道了」按钮整块落到屏外，而层本身 overflow 为 visible——不可滚、按钮点不到，新玩家第一屏直接卡死。
+     safe center 溢出时退化为 start；容器与卡片都可滚（卡片 max-height 兜住超高内容）。 */
+  align-items: safe center; justify-content: safe center;
+  overflow-y: auto;
   background: rgba(8,4,16,0.78); backdrop-filter: blur(6px); padding: 5vh 5vw;
 }
 .tutorial-card {
   width: min(520px, 92vw); padding: 26px 30px; border-radius: 16px;
+  max-height: calc(90vh - 8px); overflow-y: auto;
   background: linear-gradient(135deg, rgba(60,36,84,0.95), rgba(34,24,52,0.95));
   border: 1px solid rgba(255,200,220,0.35); box-shadow: 0 16px 48px rgba(0,0,0,0.6);
   color: #f5f0e8;
@@ -1486,6 +1492,10 @@ button:focus-visible,
   display: block; margin: 0 auto; padding: 10px 32px; cursor: pointer; font-family: inherit;
   font-size: calc(16px * var(--ui-scale, 1)); letter-spacing: 3px; color: #2a1830; border: none; border-radius: 10px;
   background: linear-gradient(90deg,#ffd8e4,#ffb8c8);
+  /* v3.5.236：卡片内可滚时按钮会被推到滚动区外（320×480 @130% 实测 btnTop 563 > 480），
+     玩家看到一屏文字却找不到「知道了」。吸底固定在卡片可视区底部，滚动内容时按钮始终在。 */
+  position: sticky; bottom: 0; z-index: 1;
+  box-shadow: 0 -12px 16px -8px rgba(20,10,30,0.85);
 }
 
 /* 移动端标题布局：版本号改为流式，压缩菜单间距，避免与「关于」重叠 */

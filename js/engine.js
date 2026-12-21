@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.236：教程层在矮屏 + 大字号下不再卡死——#tutorial-layer 原为 flex 普通 center 且 overflow:visible，
+             320×480 @130% 实测 .tutorial-card 高 612px > 视口 480px：顶部被切 66px、「开始故事」按钮整块
+             落到屏外且无法滚动，新玩家第一屏就点不动。现层改 safe center + overflow-y:auto，
+             卡片加 max-height:calc(90vh - 8px) + 内部滚动，「开始故事」sticky 吸底（滚动内容时按钮始终可见）。
    v3.5.235：结局屏在矮屏 + 大字号下不再被裁——.screen 用 flex 居中，内容高于视口时普通 center 会把首尾
              同时切掉（320×480 @130% 实测 .ending-content 高 497px > 视口 480px，box top=-9px，
              「GOOD ENDING」类型标签顶部被裁）。改 justify/align 为 safe center + 容器 overflow-y:auto，
@@ -1332,10 +1336,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.235";
+  const GAME_VERSION = "3.5.236";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.236", note: "教程层在矮屏 + 大字号下不再卡死：首次进入的欢迎层原为 flex 普通 center、overflow:visible，320×480 @130% 实测教程卡高 612px > 视口 480px——顶部被切 66px（标题看不见），「开始故事」按钮整块落到屏外，而层不可滚，新玩家第一屏直接点不动、进不了游戏。现层改 align/justify: safe center（溢出退化为 start）+ overflow-y:auto，卡片 max-height:calc(90vh - 8px) 并内部可滚，「开始故事」改 sticky 吸底（带顶部投影提示还有内容），320/390 两档 ×100%/130% 四组实测卡片不越界、按钮在屏内且可点、点击后层正常移除。" },
     { ver: "3.5.235", note: "结局屏在矮屏 + 大字号下不再被裁：.screen 是 flex 居中，内容高于视口时普通 center 会把首尾同时切掉——320×480 @130% 实测 .ending-content 高 497px > 视口 480px、box top=-9px，「GOOD ENDING」类型标签顶部被裁掉一截，玩家看到的第一行是残缺的。现把结局屏 justify/align 改成 safe center（溢出时自动退化为 start）并给容器 overflow-y:auto，溢出时从顶部开始滚动；另给矮屏（高≤560px）/窄屏（宽≤340px）把 .ending-content 留白从 40px 收到 24/16px、标题字距与标题/正文下间距一并收窄，让 320 小屏放大字号也能一屏尽量放下。" },
     { ver: "3.5.234", note: "历史 / 设置 / 面板正文跟随「界面字号」：历史条目（说话人 13px、正文 15px）、设置面板（行标签 16 / 下拉 14 / 音效试听 13）、以及 #overlay-body 的默认正文（关键词条目、CG 说明、统计说明）在 130% 下全部不动。现统一 calc(Npx * var(--ui-scale, 1))；各面板内仍有写死的局部字号，后续按面板逐个处理，本轮先把「高频三块」补齐。" },
     { ver: "3.5.233", note: "全局必读界面跟随「界面字号」：结局屏（类型 14px / 标题 42px / 正文 17px / 按钮 15px）、首次教程层（标题 22 / 列表 15 / kbd 13 / 确定 16）、存档槽（标题 16 / 副信息 12 / 槽内按钮 12）原来全部写死。130% 下对白 22.1px，而结局正文仍 17px——结局屏是每次通关都要读的长文、教程是新玩家第一屏，读不清等于没有。现统一 calc(Npx * var(--ui-scale, 1))；320 窄屏放大后由 .ending-content / .overlay-body / .tutorial-card 自身滚动与换行兜底。" },
