@@ -686,12 +686,12 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
       <div class="config-row">
         <label>文字速度（越小越快）</label>
         <input type="range" id="cfg-textspeed" min="5" max="80" value="${n(String(l.textSpeed))}">
-        <span id="cfg-textspeed-val" style="color:#ffb8c8;width:50px;">${n(String(l.textSpeed))}ms</span>
+        <span id="cfg-textspeed-val" class="config-val">${n(String(l.textSpeed))}ms</span>
       </div>
       <div class="config-row">
         <label>自动模式基础延迟</label>
         <input type="range" id="cfg-autodelay" min="500" max="4000" step="100" value="${n(String(l.autoDelay))}">
-        <span id="cfg-autodelay-val" style="color:#ffb8c8;width:70px;">${n(String(l.autoDelay))}ms</span>
+        <span id="cfg-autodelay-val" class="config-val">${n(String(l.autoDelay))}ms</span>
       </div>
       <div class="config-row"><label>粒子特效</label>
         <select id="cfg-particles"><option value="true" ${l.particles?"selected":""}>开启</option><option value="false" ${l.particles?"":"selected"}>关闭</option></select>
@@ -709,7 +709,7 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
       <div class="config-row">
         <label>界面字号</label>
         <input type="range" id="cfg-fontscale" min="0.9" max="1.3" step="0.05" value="${n(String(l.fontScale??1))}">
-        <span id="cfg-fontscale-val" style="color:#ffb8c8;width:40px;">${Math.round((l.fontScale??1)*100)}%</span>
+        <span id="cfg-fontscale-val" class="config-val">${Math.round((l.fontScale??1)*100)}%</span>
       </div>
       <div class="config-row"><label>背景音乐</label>
         <select id="cfg-bgm"><option value="true" ${l.bgm?"selected":""}>开启</option><option value="false" ${l.bgm?"":"selected"}>关闭</option></select>
@@ -717,13 +717,13 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
       <div class="config-row">
         <label>音效音量</label>
         <input type="range" id="cfg-sfxvolume" min="0" max="1" step="0.1" value="${n(String(l.sfxVolume??.6))}">
-        <span id="cfg-sfxvolume-val" style="color:#ffb8c8;width:40px;">${Math.round((l.sfxVolume??.6)*100)}%</span>
+        <span id="cfg-sfxvolume-val" class="config-val">${Math.round((l.sfxVolume??.6)*100)}%</span>
         <button id="cfg-sfx-test" type="button" class="config-sfx-test" aria-label="试听音效">▶ 试听</button>
       </div>
       <div class="config-row">
         <label>背景音乐音量</label>
         <input type="range" id="cfg-bgmvolume" min="0" max="1" step="0.1" value="${n(String(l.bgmVolume??.4))}">
-        <span id="cfg-bgmvolume-val" style="color:#ffb8c8;width:40px;">${Math.round((l.bgmVolume??.4)*100)}%</span>
+        <span id="cfg-bgmvolume-val" class="config-val">${Math.round((l.bgmVolume??.4)*100)}%</span>
       </div>
       <div class="config-row">
         <label style="color:#ff8888;">清空所有存档与图鉴</label>

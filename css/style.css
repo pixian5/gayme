@@ -646,10 +646,26 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   width: 200px;
   accent-color: #d87090;
 }
+/* v3.5.292：设置里的数值标签原来写死 width:40/50/70px，@130% 字号下「130%」本身就要 52px，
+   溢出后把整行撑破——320×480 上「界面字号」被挤成「标签+滑杆」一行、「130%」掉到第二行左侧，与
+   其它行的「标签 / 滑杆+数值」两行结构不一致，肉眼一看就是错位。改为按内容自适应 + 右对齐，
+   滑杆改弹性宽度（窄屏不再固定 140px），三件套就能稳定排在同一逻辑行。 */
+.config-row .config-val {
+  color: #ffb8c8;
+  min-width: 2.6em;
+  text-align: right;
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
 /* 窄屏：音效行多一个试听按钮，允许换行并收窄滑杆，避免横向溢出 */
 @media (max-width: 480px) {
   .config-row { flex-wrap: wrap; gap: 6px; }
-  .config-row input[type="range"] { width: 140px; }
+  .config-row label { flex: 0 1 auto; min-width: 0; }
+  .config-row input[type="range"] { width: auto; flex: 1 1 76px; min-width: 0; }
+  /* 滑杆行统一成「标签独占一行 / 滑杆+数值同一行」：320@130% 下标签 83px + 滑杆 90px + 数值 54px
+     只超 4px 就会把数值挤到第三行左侧，和「标签+滑杆」同排混在一起最难读。 */
+  .config-row:has(input[type="range"]) > label { flex: 1 1 100%; }
   .config-sfx-test { margin-left: auto; }
 }
 .config-row select {

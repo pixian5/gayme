@@ -212,3 +212,7 @@ server/*.pid
 /qa-results/tmp-291*
 /qa-results/s291-*
 /qa-results/defects-291.log
+/qa-results/tmp-292*
+/qa-results/s292-*
+/qa-results/defects-292.log
+/qa-results/ov291.*

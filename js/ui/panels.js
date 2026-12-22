@@ -96,12 +96,12 @@ window.SakuraPanels = function (C) {
       <div class="config-row">
         <label>文字速度（越小越快）</label>
         <input type="range" id="cfg-textspeed" min="5" max="80" value="${escapeHtml(String(s.textSpeed))}">
-        <span id="cfg-textspeed-val" style="color:#ffb8c8;width:50px;">${escapeHtml(String(s.textSpeed))}ms</span>
+        <span id="cfg-textspeed-val" class="config-val">${escapeHtml(String(s.textSpeed))}ms</span>
       </div>
       <div class="config-row">
         <label>自动模式基础延迟</label>
         <input type="range" id="cfg-autodelay" min="500" max="4000" step="100" value="${escapeHtml(String(s.autoDelay))}">
-        <span id="cfg-autodelay-val" style="color:#ffb8c8;width:70px;">${escapeHtml(String(s.autoDelay))}ms</span>
+        <span id="cfg-autodelay-val" class="config-val">${escapeHtml(String(s.autoDelay))}ms</span>
       </div>
       <div class="config-row"><label>粒子特效</label>
         <select id="cfg-particles"><option value="true" ${s.particles ? "selected" : ""}>开启</option><option value="false" ${!s.particles ? "selected" : ""}>关闭</option></select>
@@ -119,7 +119,7 @@ window.SakuraPanels = function (C) {
       <div class="config-row">
         <label>界面字号</label>
         <input type="range" id="cfg-fontscale" min="0.9" max="1.3" step="0.05" value="${escapeHtml(String(s.fontScale ?? 1))}">
-        <span id="cfg-fontscale-val" style="color:#ffb8c8;width:40px;">${Math.round((s.fontScale ?? 1) * 100)}%</span>
+        <span id="cfg-fontscale-val" class="config-val">${Math.round((s.fontScale ?? 1) * 100)}%</span>
       </div>
       <div class="config-row"><label>背景音乐</label>
         <select id="cfg-bgm"><option value="true" ${s.bgm ? "selected" : ""}>开启</option><option value="false" ${!s.bgm ? "selected" : ""}>关闭</option></select>
@@ -127,13 +127,13 @@ window.SakuraPanels = function (C) {
       <div class="config-row">
         <label>音效音量</label>
         <input type="range" id="cfg-sfxvolume" min="0" max="1" step="0.1" value="${escapeHtml(String(s.sfxVolume ?? 0.6))}">
-        <span id="cfg-sfxvolume-val" style="color:#ffb8c8;width:40px;">${Math.round((s.sfxVolume ?? 0.6) * 100)}%</span>
+        <span id="cfg-sfxvolume-val" class="config-val">${Math.round((s.sfxVolume ?? 0.6) * 100)}%</span>
         <button id="cfg-sfx-test" type="button" class="config-sfx-test" aria-label="试听音效">▶ 试听</button>
       </div>
       <div class="config-row">
         <label>背景音乐音量</label>
         <input type="range" id="cfg-bgmvolume" min="0" max="1" step="0.1" value="${escapeHtml(String(s.bgmVolume ?? 0.4))}">
-        <span id="cfg-bgmvolume-val" style="color:#ffb8c8;width:40px;">${Math.round((s.bgmVolume ?? 0.4) * 100)}%</span>
+        <span id="cfg-bgmvolume-val" class="config-val">${Math.round((s.bgmVolume ?? 0.4) * 100)}%</span>
       </div>
       <div class="config-row">
         <label style="color:#ff8888;">清空所有存档与图鉴</label>

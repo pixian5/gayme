@@ -2833,6 +2833,41 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1av 设置面板滑杆行不错位、数值不被裁（v3.5.292）
+  //   原缺陷：数值标签写死 width:40px，@130% 下「130%」要 52px → 整行撑破，
+  //   320×480 上「界面字号」变成「标签+滑杆」一行、「130%」掉第二行左侧，与其它行不一致。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(`window.__game.newGame()`);
+    await page.waitForTimeout(1200);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.evaluate(`document.querySelector('[data-menu="config"]')?.click()`);
+    await page.waitForTimeout(900);
+    const r = await page.evaluate(`(() => {
+      const rows = [...document.querySelectorAll('.config-row')];
+      const report = [];
+      for (const row of rows) {
+        const range = row.querySelector('input[type="range"]');
+        if (!range) continue;
+        const val = row.querySelector('.config-val');
+        const lr = range.getBoundingClientRect();
+        const vr = val ? val.getBoundingClientRect() : null;
+        report.push({
+          label: (row.querySelector('label')?.textContent || '').trim().slice(0, 8),
+          sameLine: !!vr && Math.abs(((lr.top + lr.bottom) / 2) - ((vr.top + vr.bottom) / 2)) <= 8,
+          valClip: val ? val.scrollWidth - val.clientWidth : 0,
+          sliderW: Math.round(lr.width),
+        });
+      }
+      return report;
+    })()`);
+    const bad = r.filter((x) => !x.sameLine || x.valClip > 1 || x.sliderW < 70);
+    record('设置滑杆行：数值与滑杆同行、不裁字、滑杆≥70px 320x480@130%', r.length >= 4 && bad.length === 0, { rows: r, bad });
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
