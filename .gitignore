@@ -183,3 +183,10 @@ server/*.pid
 /qa-results/overlap-mg.json
 /qa-results/overlap-mg.txt
 /qa-results/defects-283.log
+/qa-results/tmp-284*.mjs
+/qa-results/tmp-284*.json
+/qa-results/s284-*.png
+/qa-results/defects-284.log
+/qa-results/overlap-284*.json
+/qa-results/overlap-284*.txt
+/qa-results/ov844.json

@@ -7573,7 +7573,16 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
      这里沿用 .touch-actions 早就在用的做法（矮屏把主操作贴到底部），推广成通用规则：
      只在内容确实溢出时才有视觉变化，不溢出时 sticky 就是原位，不动排版。
      半透明渐变背景是为了遮住滚动到底时从按钮下方穿过的画布内容。 */
-  [class$="-actions"] {
+  /* v3.5.284：原来是裸的 [class$="-actions"]，把「所有以 -actions 结尾的类」都吸底了——
+     设置面板的「数据备份」行 `config-row config-data-actions`、存档槽的 `slot-actions`、
+     朋友圈的 `moment-actions` 全被误伤：844×390 @130% 实测设置里「数据备份」行吸在
+     215px 高的滚动区底部，把上一行「粒子特效」标签压住 1472px²（两行字叠在一起）。
+     这些是正文内容不是「主操作」，不该吸底。规则限定在玩法层内（#game 下的 .game-layer /
+     .mg-overlay），仍在 #overlay 里的面板一律回到正常流。 */
+  /* 注意 #overlay（各面板）就在 #game 里面，所以必须限定为「玩法层直接子层」，
+     否则设置/存档/朋友圈里的 -actions 仍会被选中（实测选择器命中、sticky 生效）。 */
+  #game > .game-layer [class$="-actions"],
+  #game > .mg-overlay [class$="-actions"] {
     position: sticky; bottom: 0; z-index: 4;
     background: linear-gradient(180deg, rgba(16,14,22,0) 0%, rgba(16,14,22,0.86) 32%);
     padding-bottom: 6px;
@@ -7595,9 +7604,41 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   /* 涂鸦层（d2_library_doodle / sn_5b）：画布 560×320 原尺寸铺开，加工具条与「完成」，
      横屏 390 高时提交按钮落到 434~474。按视口高封顶（绘制按 canvas 内部分辨率，缩放不影响笔迹坐标）。 */
   #doodle-canvas { max-height: 46vh; max-width: 100%; height: auto; }
+  /* v3.5.284：横屏把玩法层纵向间距收掉之后，涂鸦层顶部 56px 说明位没变、底部只剩 8px，
+     「完成」按钮被顶到 398（视口 390）——画布从 46vh 收到 40vh（156px），按钮回到 375。
+     defects「横屏矮屏玩法操作元素首屏完整」就是这么抓到的。 */
+  @media (max-height: 420px) { #doodle-canvas { max-height: 40vh; } }
   /* 星象（d4_astronomy）：星图盘是 div 不是 canvas，280×280 + stage 固定 320，横屏滑杆被挤到 382~398。 */
   .as-stage { height: auto; }
-  .as-disk { width: min(280px, 44vh); height: min(280px, 44vh); }
+  /* v3.5.284：原来只把星盘压到 44vh，320×480 @130% 总高仍 546 > 480，于是
+     [class$="-actions"] 的 sticky 吸底把「白羊…双鱼」这排星座标签和「当前：白羊座」压在
+     「确认星象」按钮的半透明渐变下面（普查命中 1938px²，截图 qa-results/s284-astro-320.png）。
+     实测 44vh→546、40vh→527、36vh→508、32vh→489、28/30vh→480 刚好放得下；
+     星盘只做可视反馈（选择靠滑杆），压到 30vh 仍够看，换来首屏零遮挡。 */
+  .as-disk { width: min(280px, 30vh); height: min(280px, 30vh); }
+  /* 横屏手机（844×390 / 667×375）更矮，30vh 时总高 410 > 390、406 > 375，仍然压住「当前：X」。
+     实测 26vh 时重叠归零但还有 1~16px 溢出，24vh 时总高 390/383 完全放得下。 */
+  @media (max-height: 420px) {
+    .as-disk { width: min(280px, 24vh); height: min(280px, 24vh); }
+  }
+  /* v3.5.284：横屏手机（844×390 / 667×375）里「提示 + 舞台 + 控件 + 信息 + 吸底按钮」这套竖排
+     普遍比视口高 60~70px，而 [class$="-actions"] 的 sticky 吸底会把最后一行字（茶道的
+     「相似度：90%」1600px²、钢琴的「先听一遍旋律——」2814px²）压在按钮的渐变下面。
+     37 个玩法层都写着 `padding: 24px; gap: 16px`，矮屏统一收到 10/8：
+     844×390 实测茶道总高 459→390 内、钢琴 449→377，两者与吸底按钮的重叠同时归零。
+     只动纵向（padding-block / row-gap），不碰横向排布；.touch-layer 有自己的底部 62px
+     给绝对定位按钮留位，排除掉。 */
+  [class$="-layer"]:not(.touch-layer) { padding-block: 10px; row-gap: 8px; }
+  /* 收完内边距后 844×390 仍差 37px：茶道的茶碗 120 高、钢琴的白键 140 高是大头。
+     二者都是「可视/可点但不必那么高」的元素，矮屏按 96 收，茶道再收两级 gap。 */
+  .tea-cup { height: 96px; }
+  /* 667×375 再矮 15px，96 高的茶碗仍让「相似度：90%」压到吸底按钮 16px（800px²），收到 80。 */
+  @media (max-height: 400px) { .tea-cup { height: 80px; } }
+  .tea-controls { gap: 8px; }
+  .tea-stage { gap: 6px; }
+  .pi-key { height: 96px; }
+  .pi-piano { padding: 8px; gap: 3px; }
+  .pi-stage { gap: 6px; }
 
   .touch-layer { gap: 8px; padding: 10px 14px 62px; justify-content: flex-start; padding-top: 52px; }
   .touch-prompt { font-size: 14px; letter-spacing: 1px; }

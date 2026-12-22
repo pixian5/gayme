@@ -30,6 +30,14 @@ const VPS = arg('vp', '320x480@1.3,1280x800@1').split(',').map((s) => {
   return { w, h, scale: Number(scale || 1), tag: `${w}x${h}@${scale || 1}` };
 });
 const MIN_AREA = Number(arg('min', 40));
+// v3.5.284：gamekit 剧情玩法层（.game-layer，js/games/*.js）——每个玩法挑一个真实剧本节点进去普查。
+// 加 --gk=1 才跑（15 个节点 × 视口，约多 1~2 分钟）。
+const GK = arg('gk', '') === '1';
+const GK_NODES = [
+  'd3_tarot', 'd4_puzzle', 'd5_perfume', 'd4_tea', 'd4_astronomy', 'd5_piano',
+  'd4_shadow', 'd4_dial', 'd6_origami', 'd2_library_doodle',
+  'afterword_postcard', 'afterword_timeline', 'afterword_mailbox_triage', 'afterword_wall', 'afterword_proofread',
+];
 // 自检：注入一块压在标题上的色块，若普查抓不到就说明工具本身失效（避免「0 重叠」的假阴性）
 const SELFTEST = args.includes('--selftest');
 const PANELS = ['save', 'load', 'config', 'history', 'gallery', 'keywords', 'cg', 'flowchart', 'inbox', 'moments', 'stats', 'about'];
@@ -58,6 +66,13 @@ async function runCensus({ panel, minArea, enter, node, rootSel, minigame }) {
 
   // enter=game：新开一局或直接跳到指定节点，再普查 #game（对白 + 顶栏 + 日期条 + 心条 + 选项）
   if (enter === 'game') {
+    // v3.5.284：结局屏还开着时引擎不接受 gotoNode（停在 ended 态），后面所有节点都会「空转」。
+    // ending:* 状态排在最前面，所以每轮进节点前先确认没有结局屏挡着。
+    const es0 = document.getElementById('ending-screen');
+    if (rootSel !== '#ending-screen' && es0 && !es0.classList.contains('hidden')) {
+      window.Engine.game.backToTitle?.();
+      await sleep(600);
+    }
     // 必须走「点标题页的开始」这条真实路径：直接 gotoNode 会在标题页还可见时就把对白渲染出来，
     // 两边都可见 → 普查全是假阳性（第一版就是这么翻车的）。
     const ts = document.getElementById('title-screen');
@@ -71,7 +86,16 @@ async function runCensus({ panel, minArea, enter, node, rootSel, minigame }) {
     await sleep(400);
     if (node) {
       window.Engine.game.gotoNode(node);
-      await sleep(1000);
+      // v3.5.284：后日谈玩法（postcard/timeline/triage/wall/proofread）的渲染器是懒加载
+      // （js/games/lazy-loader.js → afterword.js），层要 2~4s 才建出来；固定 1s 会把它们
+      // 全判成 __ROOT_MISSING__，看着像「没缺陷」，其实是「没测到」。
+      const waitRoot = rootSel || (minigame ? '.mg-overlay' : null);
+      if (waitRoot) for (let i = 0; i < 60 && !document.querySelector(waitRoot); i++) await sleep(200);
+      await sleep(700);
+      // 首次进入剧情玩法会弹「怎么玩」说明卡（.game-help-bar.gh-modal，关闭控件是 .gh-toggle），
+      // 卡不关掉整层就被它盖住，普查得到的是噪声。
+      document.querySelector('.game-help-bar.gh-modal .gh-toggle')?.click();
+      await sleep(350);
     }
   }
   // v3.5.283：结局屏要等 showEnding() 真的把它显示出来（gotoNode 之后有 1s 延迟 + 打字），
@@ -80,6 +104,22 @@ async function runCensus({ panel, minArea, enter, node, rootSel, minigame }) {
     const es = document.getElementById('ending-screen');
     for (let i = 0; i < 60 && es && es.classList.contains('hidden'); i++) await sleep(250);
     await sleep(400);
+  }
+
+  // v3.5.284：吸底栏（sticky actions）本来就会盖住「滚动中的内容」，这是设计；
+  // 真缺陷是「滚到底也看不到最后一行」。所以普查前把层内所有可滚容器滚到底，
+  // 此时还压在吸底栏下面的才是真问题。
+  const scrollToBottom = (root) => {
+    const list = [root, ...root.querySelectorAll('*')];
+    for (const el of list) {
+      if (!el || el.nodeType !== 1) continue;
+      if (el.scrollHeight > el.clientHeight + 2) el.scrollTop = el.scrollHeight;
+    }
+  };
+  if (rootSel || minigame) {
+    const rt = rootSel ? document.querySelector(rootSel) : document.querySelector('.mg-overlay');
+    if (rt) scrollToBottom(rt);
+    await sleep(250);
   }
 
   const out = [];
@@ -116,6 +156,10 @@ async function runCensus({ panel, minArea, enter, node, rootSel, minigame }) {
       : enter === 'game'
         ? [document.getElementById('game')].filter((e) => e && visible(e))
         : [document.getElementById('title-screen')].filter((e) => e && visible(e));
+  // v3.5.284：root 没出现（节点条件未满足 / 玩法没起来）时必须报「空转」，
+  // 不能退回 document.body —— 那样会把整页（结局屏 + 各层）都当目标扫，得到一堆假阳性。
+  if (!pick.length && (rootSel || minigame)) return [{ text: '__ROOT_MISSING__', area: 0, byTag: rootSel || minigame,
+    dbg: { layers: [...document.querySelectorAll('#game > *')].map((e) => e.className).filter(Boolean).slice(0, 12), title: !document.getElementById('title-screen')?.classList.contains('hidden') }, byText: '', byBg: false, byPos: '', byZ: '', textTag: '', textBox: [], byBox: [] }];
   const roots = pick.length ? pick : [document.body];
 
   const nodes = [];
@@ -232,6 +276,9 @@ for (const vp of VPS) {
   report.push({ vp: vp.tag, screen: 'game:choices', hits: await page.evaluate(runCensus, { enter: 'game', node: 'd3_noon_4', minArea: MIN_AREA }) });
   report.push({ vp: vp.tag, screen: 'ending:good', hits: await page.evaluate(runCensus, { enter: 'game', node: 'sy_ending_good', rootSel: '#ending-screen', minArea: MIN_AREA }) });
   report.push({ vp: vp.tag, screen: 'ending:true', hits: await page.evaluate(runCensus, { enter: 'game', node: 'true_end_entry', rootSel: '#ending-screen', minArea: MIN_AREA }) });
+  if (GK) for (const gk of GK_NODES) {
+    report.push({ vp: vp.tag, screen: `gamekit:${gk}`, hits: await page.evaluate(runCensus, { enter: 'game', node: gk, rootSel: '.game-layer', minArea: MIN_AREA }) });
+  }
   for (const name of ['writing', 'running', 'painting']) {
     report.push({ vp: vp.tag, screen: `minigame:${name}`, hits: await page.evaluate(runCensus, { minigame: name, minArea: MIN_AREA }) });
     await page.evaluate(() => window.Minigames?.cancelAll?.());
@@ -244,13 +291,21 @@ for (const vp of VPS) {
 }
 await browser.close();
 
-const flat = report.flatMap((r) => r.hits.map((h) => ({ vp: r.vp, screen: r.screen, ...h })));
-console.error(`# 状态 ${report.length}，重叠对 ${flat.length}（阈值 ${MIN_AREA}px²）`);
+// __ROOT_MISSING__：该状态应起的层没起来（多为必须走真实剧情路径才建层），
+// 这属于「没测到」，不能算成重叠，也不能算成通过——单独列成 skipped 让人看见覆盖缺口。
+const all = report.flatMap((r) => r.hits.map((h) => ({ vp: r.vp, screen: r.screen, ...h })));
+const flat = all.filter((h) => h.text !== '__ROOT_MISSING__');
+const skipped = all.filter((h) => h.text === '__ROOT_MISSING__');
+console.error(`# 状态 ${report.length}，重叠对 ${flat.length}（阈值 ${MIN_AREA}px²），未覆盖 ${skipped.length}`);
+if (skipped.length) {
+  const uniq = [...new Set(skipped.map((h) => h.screen))];
+  console.error(`# 未覆盖（层未起，需真实剧情路径）：${uniq.map((u) => u.replace('gamekit:', '')).join('、')}`);
+}
 for (const r of report) {
   if (!r.hits.length) continue;
   console.error(`\n== ${r.vp} / ${r.screen} ==`);
   for (const h of r.hits) {
-    console.error(`  ${h.area}px²  「${h.text}」 ← ${h.byTag}${h.byText ? `（「${h.byText}」）` : ''}  pos=${h.byPos}`);
+    console.error(`  ${h.area}px²  「${h.text}」 ← ${h.byTag}${h.byText ? `（「${h.byText}」）` : ''}  pos=${h.byPos}${h.dbg ? ` dbg=${JSON.stringify(h.dbg)}` : ''}`);
   }
 }
 console.log(JSON.stringify(flat, null, 1));
