@@ -7615,7 +7615,11 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
      「确认星象」按钮的半透明渐变下面（普查命中 1938px²，截图 qa-results/s284-astro-320.png）。
      实测 44vh→546、40vh→527、36vh→508、32vh→489、28/30vh→480 刚好放得下；
      星盘只做可视反馈（选择靠滑杆），压到 30vh 仍够看，换来首屏零遮挡。 */
-  .as-disk { width: min(280px, 33vh); height: min(280px, 33vh); }
+  /* v3.5.291：提示句「旋转星图盘——对齐今夜最亮的星座」在 320×480@130% 上折成两行（18px + 3px 字距
+     = 52px），白吃掉 27px；实测 17px + 字距 0 正好单行（25px）。省下的高度全给盘：33vh → 36vh
+     （158 → 172px），而且对齐成功、提示句出现后也不再溢出（33vh 时对齐态要滚 7px，现在 0）。 */
+  .as-prompt { font-size: 17px; letter-spacing: 0; }
+  .as-disk { width: min(280px, 36vh); height: min(280px, 36vh); }
   /* v3.5.289：没对上星座时 .as-clue 只有 min-height:20px 的空白行，白占 20px + 8px 行距；
      实测 320×480@130% 里能安全挪出的余量是 14px，盘从 30vh（144px）提到 33vh（158px，+10%）；:empty 只在
      没有文字时收起，对齐成功写入提示句后照旧占位（那一屏本来就允许滚动，确认键是吸底的）。 */

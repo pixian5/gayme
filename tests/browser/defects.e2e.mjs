@@ -2794,6 +2794,45 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1au 短屏星盘放大、说明单行、对齐态不溢出（v3.5.291）
+  //   原缺陷：320×480@130% 的玩法说明折成两行白吃 27px，盘只能到 33vh（158px）；
+  //   对齐成功、提示句出现后整层还要滚 7px，「当前：X」贴近吸底确认键。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(`window.__game.newGame()`);
+    await page.waitForTimeout(1200);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.evaluate(`window.__game.gotoNode('d4_astronomy')`);
+    await page.waitForTimeout(2400);
+    await page.click('#astronomy-layer ~ .gh-modal button, .gh-modal button').catch(() => {});
+    const r = await page.evaluate(`new Promise((resolve) => {
+      const layer = document.getElementById('astronomy-layer');
+      const q = (s) => layer.querySelector(s);
+      const box = (s) => { const n = q(s); if (!n) return null; const b = n.getBoundingClientRect(); return { y: b.top, b: b.bottom, h: b.height }; };
+      const ov = (a, b) => (a && b) ? Math.max(0, Math.min(a.b, b.b) - Math.max(a.y, b.y)) : 0;
+      const promptH0 = box('.as-prompt') ? Math.round(box('.as-prompt').h) : -1;
+      const diskH0 = box('.as-disk') ? Math.round(box('.as-disk').h) : -1;
+      const scroll0 = layer.scrollHeight - layer.clientHeight;
+      const s = document.getElementById('as-slider');
+      s.value = '6';
+      s.dispatchEvent(new Event('input', { bubbles: true }));
+      setTimeout(() => {
+        resolve({
+          promptH0, diskH0, scroll0,
+          clueText: (q('.as-clue').textContent || '').trim().length,
+          scroll1: layer.scrollHeight - layer.clientHeight,
+          ov: Math.round(ov(box('#as-info'), box('#as-confirm'))),
+          promptH1: box('.as-prompt') ? Math.round(box('.as-prompt').h) : -1,
+        });
+      }, 600);
+    })`);
+    record('短屏星盘放大、说明单行、对齐态零溢出 320x480@130%',
+      r.promptH0 > 0 && r.promptH0 <= 30 && r.diskH0 >= 170 && r.scroll0 === 0
+      && r.clueText > 8 && r.scroll1 === 0 && r.ov === 0 && r.promptH1 === r.promptH0, r);
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
