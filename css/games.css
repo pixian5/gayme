@@ -7454,6 +7454,17 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
         ②退出键固定在层底部，任何滚动位置都点得到；
         ③层本身可滚（上面 .touch-layer 已有 overflow-y:auto），立绘完整时内容可滚动查看。 */
 @media (max-height: 560px) {
+  /* v3.5.248：矮屏（320×480 一类）下玩法主操作吸附底部。
+     背景：玩法层是 overflow-y:auto 的滚动容器，但 130%/100% 在 320×480 上，多数玩法的内容比视口高
+     90~470px，`确认/重置` 落在首屏之外——玩家正在拖画面，不会想到要滚动，于是「找不到确认键」。
+     这里沿用 .touch-actions 早就在用的做法（矮屏把主操作贴到底部），推广成通用规则：
+     只在内容确实溢出时才有视觉变化，不溢出时 sticky 就是原位，不动排版。
+     半透明渐变背景是为了遮住滚动到底时从按钮下方穿过的画布内容。 */
+  [class$="-actions"] {
+    position: sticky; bottom: 0; z-index: 4;
+    background: linear-gradient(180deg, rgba(16,14,22,0) 0%, rgba(16,14,22,0.86) 32%);
+    padding-bottom: 6px;
+  }
   .touch-layer { gap: 8px; padding: 10px 14px 62px; justify-content: flex-start; padding-top: 52px; }
   .touch-prompt { font-size: 14px; letter-spacing: 1px; }
   .touch-stage { width: min(34%, 200px); height: auto; max-height: none; }
