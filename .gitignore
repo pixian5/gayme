@@ -164,3 +164,7 @@ server/*.pid
 /qa-results/s280-*.png
 /qa-results/tmp-280*.mjs
 /qa-results/defects-280.log
+# v3.5.281：可滚提示条取证（面板页脚、统计页两态截图）
+/qa-results/s281-*.png
+/qa-results/tmp-281*.mjs
+/qa-results/defects-281.log

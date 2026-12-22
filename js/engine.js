@@ -3,6 +3,9 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.281：可滚提示条改到滚动区外——v3.5.280 的 sticky 角标普查 12 面板抓到 3 处压字
+             （统计页「0 / 11」、关于页一行正文、设置页「40%」），改成面板底部独立一行
+             「↓ 往下还有」，不参与滚动，滚到底由 JS 挂 .hidden 收起。
    v3.5.280：浮层遮罩太透 + 面板内容硬切——#overlay 底 rgba(6,4,12,0.82) 透光 18%，标题页的
              「樱时信笺」大标题与「关于」按钮连边框都清楚透上来；加深到 0.92。另给 .overlay-body
              加可滚提示（图鉴 13 张卡 / 关键词长列表滚到一半就断在面板边框上），
@@ -1525,10 +1528,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.280";
+  const GAME_VERSION = "3.5.281";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.281", note: "浮层可滚提示条压字：v3.5.280 的 sticky 圆形「↓」浮在 .overlay-body 内容之上，12 个面板普查到 3 处压字——320×480 数据统计页盖住「0 / 11」、关于页盖住一行正文（498px²），1280×800 设置页盖住「40%」滑杆值（320px²）。浮动角标只要在内容之上就一定会压东西，改为滚动区外的独立一行「↓ 往下还有」（面板底部 26px，不参与滚动），滚到底或本来不用滚时整行隐藏，正文永不遮挡。三视口复测：gallery 2002/1618/507 提示条两态正确、压字 0、ovX 0。" },
     { ver: "3.5.280", note: "浮层遮罩太透 + 面板内容硬切：①#overlay 底色 rgba(6,4,12,0.82) 透光 18%，1280×800 结局图鉴满解锁态下，标题页的「樱时信笺」大标题和底部「关于」按钮连边框都清楚地透在面板外的遮罩上，320×480 下则是「关键词收集」，密集卡片读数时很干扰；加深到 0.92（透光 8%，与 CG 查看器的 0.985 拉开层次）。②图鉴 13 张卡、关键词长列表这类面板，.overlay-body 可滚但触屏不画滚动条，第三行卡片的「分支点」正好被裁在面板下沿，看起来像内容溢出；新增 watchOverlayScroll()，溢出时右下角显示 sticky 的圆形「↓」（与标题页同形态），滚到底淡出，不占位也不跳动。三视口复测。" },
     { ver: "3.5.279", note: "解锁态标题页又放不下 + 可滚提示误报：打通三条线后标题页是 11 项（多「★ 真结局 ★」「樱海后日谈」），1280×800 上内容高从 800 涨到 890，「关于」重新掉出视口——v3.5.278 的中等高度档只按 9 项定参数。按 11 项再收一档（按钮内边距 11→9、间距 10→8、标题 68→62、标题外边距 28→22、英文行 12→9），实测 11 项 scrollH 800 / clientH 800、11 项全可见。另修可滚提示误报：原来判据是 scrollHeight-clientHeight>4，390×844 解锁后 11 个按钮全在视口内（多出来的只是底部版本号）却照样显示「↓」，玩家往下滑什么也看不到；改为「最后一个可见按钮的 bottom 是否超出视口」，视觉线一致。" },
     { ver: "3.5.278", note: "标题页一屏放不下：1280×800 桌面窗口里内容高 862px（.title-cn 84px + 标题外边距 50px + 9 个 55px 按钮 + 12px 间距），最末「关于」整项在视口外，而 .title-version 是 absolute 定位，会被滚上来的按钮压住；320×480 @130% 首屏只露 5 个半按钮，也没有任何「还能往下滚」的提示，玩家会以为菜单只有这些。修法：①中等高度档（宽>768 且 561≤高≤900）收标题 84→68、外边距 50→28、按钮内边距 14→11、间距 12→10，实测内容高 862→745，9 项一屏放下；②engine-title.js 新增 watchTitleScroll()，量 scrollHeight/clientHeight，溢出挂 .is-scrollable 让 CSS 显示 sticky 的「↓ 还有更多」，滚到底挂 .at-bottom 收起，并给按钮 scroll-snap-align:center，不再停在半截按钮上。复测 320×480 / 390×844 / 844×390 / 667×375 / 1280×800 五视口。" },
@@ -1884,6 +1888,7 @@
     overlay:     null,
     overlayTitle:null,
     overlayBody: null,
+    overlayFooter: null,
     endingScreen:document.getElementById("ending-screen"),
     endingType:  document.getElementById("ending-type"),
     endingTitle: document.getElementById("ending-title"),
@@ -3665,6 +3670,7 @@
     el.overlay = document.getElementById("overlay");
     el.overlayTitle = document.getElementById("overlay-title");
     el.overlayBody = document.getElementById("overlay-body");
+    el.overlayFooter = document.getElementById("overlay-footer");
     if (!el.overlay) return false;
     const closeBtn = el.overlay.querySelector(".overlay-close");
     if (closeBtn) closeBtn.onclick = closeOverlay;
@@ -3701,8 +3707,11 @@
     if (!body) return;
     const max = body.scrollHeight - body.clientHeight;
     const need = max > 8;
+    const atBottom = !need || body.scrollTop >= max - 4;
     body.classList.toggle("is-scrollable", need);
-    body.classList.toggle("at-bottom", !need || body.scrollTop >= max - 4);
+    body.classList.toggle("at-bottom", atBottom);
+    // v3.5.281：提示条在滚动区外，不会压正文；滚到底（或本来就不用滚）就收起。
+    el.overlayFooter?.classList.toggle("hidden", atBottom);
   }
   function watchOverlayScroll() {
     const body = el.overlayBody;

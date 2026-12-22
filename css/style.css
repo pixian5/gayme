@@ -519,36 +519,33 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
 .overlay-body::-webkit-scrollbar { width: 6px; }
 .overlay-body::-webkit-scrollbar-thumb { background: rgba(255,200,220,0.3); border-radius: 3px; }
 
-/* v3.5.280：浮层可滚提示。与标题页同形态（右下角圆形「↓」），这里用
-   margin-left:auto 靠右（block 容器没有 align-self）。
-   只在真的溢出时生成（content 由 .is-scrollable 打开），否则每块面板末尾都会多
-   30px 空白，本来刚好放得下的面板会被挤出滚动条。
-   滚到底时只把 opacity 归零，不 display:none——否则 scrollHeight 少 30px，内容会跳一下。 */
-.overlay-body::after {
-  content: none;
-}
-.overlay-body.is-scrollable::after {
-  content: "↓";
-  position: sticky;
-  bottom: 6px;
-  display: block;
-  margin-left: auto;
-  width: 30px;
-  height: 30px;
-  line-height: 30px;
-  text-align: center;
-  font-size: calc(14px * var(--ui-scale, 1));
-  color: #ffe8f0;
-  background: rgba(20, 10, 30, 0.82);
-  border: 1px solid rgba(255, 200, 220, 0.38);
-  border-radius: 50%;
-  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.85);
-  transition: opacity 0.25s ease;
+/* v3.5.281：浮层可滚提示改成滚动区外的提示条。
+   v3.5.280 用的是 .overlay-body 的 sticky ::after 角标，普查 12 个面板抓到 3 处压字：
+   320×480 统计页盖住「0 / 11」、关于页盖住一行正文、1280×800 设置页盖住「40%」。
+   角标浮在内容之上就一定会压到东西，所以把它挪到 .overlay-body 之外，
+   成为面板底部独立的一行（不参与滚动），滚到底由 JS 挂 .hidden 收起。 */
+.overlay-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: calc(26px * var(--ui-scale, 1));
+  padding-bottom: 2px;
+  font-size: calc(12px * var(--ui-scale, 1));
+  letter-spacing: 1px;
+  color: rgba(255, 214, 232, 0.78);
+  background: linear-gradient(180deg, rgba(16, 12, 24, 0), rgba(16, 12, 24, 0.92));
+  border-radius: 0 0 20px 20px;
   pointer-events: none;
+  user-select: none;
+}
+.overlay-footer::before {
+  content: "↓";
+  margin-right: 4px;
   animation: title-scroll-nudge 1.6s ease-in-out infinite;
 }
-.overlay-body.is-scrollable.at-bottom::after { opacity: 0; }
-body.reduce-motion .overlay-body::after { animation: none; }
+body.reduce-motion .overlay-footer::before { animation: none; }
+.overlay-footer.hidden { display: none; }
 
 /* 存档槽 */
 .save-slot {

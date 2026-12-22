@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-  <meta name="gayme-version" content="3.5.280">
+  <meta name="gayme-version" content="3.5.281">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>樱时信笺 · Sakura Letters</title>
 <!-- v3.4.48 CSP：内联脚本已全部外置（sw-register.js）；v3.4.85 静态 JS 切 jsDelivr，script/connect 放行该源。
@@ -74,8 +74,8 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <link rel="preconnect" href="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech" crossorigin>
 <link rel="dns-prefetch" href="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech">
 <!-- build:preload:start -->
-<link rel="preload" href="js/main.bundle.js?v=3.5.280-9580c3f9" as="script" crossorigin="anonymous" fetchpriority="high">
-<link rel="preload" href="js/title.bundle.js?v=3.5.280-9580c3f9" as="script" crossorigin="anonymous" fetchpriority="low">
+<link rel="preload" href="js/main.bundle.js?v=3.5.281-5fef6515" as="script" crossorigin="anonymous" fetchpriority="high">
+<link rel="preload" href="js/title.bundle.js?v=3.5.281-5fef6515" as="script" crossorigin="anonymous" fetchpriority="low">
 <!-- build:preload:end -->
 <meta name="gayme-max-parallel" content="4">
 <meta name="theme-color" content="#241e38">
@@ -128,9 +128,9 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/og-cover.jpg">
 <!-- build:css:start -->
-<link rel="preload" href="css/style.min.css?v=3.5.280-9580c3f9" as="style">
-<link rel="stylesheet" href="css/style.min.css?v=3.5.280-9580c3f9" media="print" data-async-css>
-<noscript><link rel="stylesheet" href="css/style.min.css?v=3.5.280-9580c3f9"></noscript>
+<link rel="preload" href="css/style.min.css?v=3.5.281-5fef6515" as="style">
+<link rel="stylesheet" href="css/style.min.css?v=3.5.281-5fef6515" media="print" data-async-css>
+<noscript><link rel="stylesheet" href="css/style.min.css?v=3.5.281-5fef6515"></noscript>
 <!-- build:css:end -->
 </head>
 <body class="title-mode booting">
@@ -208,7 +208,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
       <button data-action="afterword" class="hidden">樱海后日谈</button>
       <button data-action="about">关于</button>
     </div>
-    <div class="title-version">v3.5.280 · Demo</div>
+    <div class="title-version">v3.5.281 · Demo</div>
   </div>
 
   <!-- v3.5.11：通用菜单浮层不参与首帧 DOM/布局；首次打开时再从数据块克隆。 -->
@@ -220,6 +220,10 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
         <button class="overlay-close" data-close aria-label="关闭浮层" title="关闭">✕</button>
       </div>
       <div id="overlay-body" class="overlay-body" tabindex="-1"></div>
+      <!-- v3.5.281：可滚提示条。放在 .overlay-body 之外（滚动区外的独立行），
+           才不会像浮动角标那样压住正文（v3.5.280 的 sticky 角标在 320×480 统计页压住了
+           「0 / 11」，设置页压住了「40%」）。默认 hidden，只有真的还能往下滚时才出现。 -->
+      <div id="overlay-footer" class="overlay-footer hidden" aria-hidden="true">往下还有</div>
     </div>
   </div>
   </script>
@@ -240,7 +244,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 </div>
 
 <!-- build:scripts:start -->
-<script defer src="js/main.bundle.js?v=3.5.280-9580c3f9" crossorigin="anonymous"></script>
+<script defer src="js/main.bundle.js?v=3.5.281-5fef6515" crossorigin="anonymous"></script>
 <!-- build:scripts:end -->
 </body>
 </html>
