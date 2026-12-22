@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.262：新手教程层「开始故事」按钮盖住正文——v3.5.236 给卡片 max-height+内部滚动后，把按钮做成
+             position:sticky;bottom:0 吸底，结果 320×480 @130% 实测按钮浮在教程列表上，第 3 条（S 快存 / A 自动播放）
+             与第 4 条（顶栏回看）被整块盖住，滚到底也读不全。现在卡片改纵向 flex（标题固定 + 列表自身滚动 + 按钮
+             在滚动区外），按钮不再压字，列表滚到底能看到全部四条。
    v3.5.261：矮屏横屏的说明栏改成模态——原来只有宽度 ≤480 才走遮罩 + 居中卡片，844×390 宽度够，
              说明栏是左上 340px 浮卡、高 208~228px，实测气味记忆有 9 个卡片/可点元素被它拦住点击、
              笔迹选择两张卡点不到；收起后还是 132×106 两行卡压住提示句左半。现在「矮屏」也按窄屏处理
@@ -1437,10 +1441,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.261";
+  const GAME_VERSION = "3.5.262";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.262", note: "新手教程层的「开始故事」按钮盖住教程正文：v3.5.236 为解决卡片超高把按钮做成 position:sticky;bottom:0 吸底，320×480 @130% 实测按钮浮在列表上，第 3 条（S 快存 / A 自动播放）与第 4 条（顶栏回看）被整块盖住，滚到底也读不全——新玩家第一屏永远看不到一半操作说明。现在卡片改纵向 flex：标题固定、教程列表自身滚动（min-height:0 + overflow-y:auto）、按钮在滚动区外普通流内排布，按钮不再压字；四档视口实测四条教程都能滚到、按钮始终完整可见可点。" },
     { ver: "3.5.261", note: "矮屏横屏说明栏压住玩法：原判定只在宽度 ≤480 时才走「遮罩 + 居中卡片」，844×390 横屏宽度够、走的是左上 340px 浮卡，高 208~228px，把玩法左上整片盖住——气味记忆实测 9 个卡片/可点元素 elementFromPoint 命中说明栏（点不动），笔迹选择两张卡同样点不到；收起后还是 132×106 两行卡压住提示句左半与首张卡。现在判定改成「宽 ≤480 或 高 ≤600」，矮屏横屏也首次模态、读完收成 44px 单行胶囊；模态阅读卡居中定宽最多 560px（原 left/right:8 在 844 宽下拉成 828px 一行长文），玩法层顶部统一让出 56px。" },
     { ver: "3.5.260", note: "矮屏玩法层顶部被说明栏压住：@media (max-height:600px) 只给玩法层 14px 顶距，收起状态的说明栏却占 10~54px，320×480 下时光胶囊的提示句「给明天的自己写一句话——」整条看不见、输入框上边框也被切掉。窄屏 + 矮屏时统一改成 56px 顶距（10 顶距 + 44 胶囊 + 2 间隙），这些层本来就是 flex-start + overflow-y:auto，下移只是多滚一点不会裁切。同时修掉 handwriting 说明最后一步「选好点「确定」」——这个玩法点卡片就直接提交，没有确定键，文案改成「点哪张卡片就算选哪一种」。" },
     { ver: "3.5.259", note: "「怎么玩」收起胶囊占两行：窄屏胶囊容器 flex-wrap，其中 .gh-head 是 flex:1 1 auto，会把整行吃满——320 下 head 232px + 「跳过这个玩法」118px > 容器 250px，跳过键被挤到第二行，胶囊高 84px，正好压住玩法首行卡片的上半截。另外 .gh-toggle 用 padding+负 margin 撑 40px 热区，6px 列间距下与跳过键热区重叠 4px。现在窄屏胶囊里去掉纯装饰的「?」图标、head 改 flex:0 1 auto（标题 nowrap）、列间距 16px：胶囊 44px 一行，标题/展开/跳过在同一行，热区互不重叠。" },
@@ -3296,6 +3301,23 @@
         <button class="tutorial-ok">开始故事</button>
       </div>`;
     document.getElementById("game").appendChild(layer);
+    // v3.5.262：教程列表在小屏 + 大字号下会超出卡片可视高度，需要内部滚动；只有真的可滚时才加
+    // .is-scrollable 触发上下渐隐，避免首尾被硬切成半行残字（静态放得下时保持原样）。
+    {
+      const listEl = layer.querySelector(".tutorial-list");
+      const syncScrollable = () => {
+        if (!listEl || !listEl.isConnected) return;
+        listEl.classList.toggle("is-scrollable", listEl.scrollHeight > listEl.clientHeight + 2);
+      };
+      const syncScrolled = () => {
+        if (!listEl || !listEl.isConnected) return;
+        listEl.classList.toggle("is-scrolled", listEl.scrollTop > 4);
+      };
+      if (typeof window.requestAnimationFrame === "function") window.requestAnimationFrame(syncScrollable);
+      else window.setTimeout(syncScrollable, 0);
+      listEl.addEventListener("scroll", () => { syncScrollable(); syncScrolled(); }, { passive: true });
+      window.addEventListener("resize", syncScrollable, { passive: true });
+    }
     const onKey = (e) => {
       // 浮层被 removeActiveInteractionLayers 等路径直接移除时，监听器自行退场。
       if (!document.getElementById("tutorial-layer")) {

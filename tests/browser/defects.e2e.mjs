@@ -1902,6 +1902,42 @@ test("缺陷回归（串行）", async () => {
     record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
   }
 
+  // 1bb 新手教程「开始故事」按钮不再盖住教程正文（v3.5.262）
+  // 背景：v3.5.236 为兜住超高卡片把按钮做成 position:sticky;bottom:0 吸底，320×480 @130% 实测按钮
+  //       浮在列表上，第 3 条（S 快存 / A 自动播放）与第 4 条（顶栏回看）被整块盖住，滚到底也读不全。
+  // 断言：① 卡片底边在视口内；② 列表滚到底后最后一条完全落在按钮上方；
+  //       ③ 按钮中心命中按钮本身；④ 列表可视区内的条目中心都命中条目自身（不被按钮压住）。
+  {
+    const c = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      window.__game.newGame(); await w(1000);
+      const card = document.querySelector("#tutorial-layer .tutorial-card");
+      if (!card) return { err: "no tutorial card" };
+      const list = card.querySelector(".tutorial-list");
+      const btn = card.querySelector(".tutorial-ok");
+      const lis = [...list.querySelectorAll("li")];
+      list.scrollTop = list.scrollHeight; await w(160);
+      const q = (x) => { const b = x.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom) }; };
+      const lr = list.getBoundingClientRect();
+      const covered = lis.filter((li) => {
+        const rr = li.getBoundingClientRect();
+        if (rr.top < lr.top - 1 || rr.bottom > lr.bottom + 1) return false;
+        const el = document.elementFromPoint(rr.left + 6, rr.top + rr.height / 2);
+        return !(el && li.contains(el));
+      }).length;
+      const br = btn.getBoundingClientRect();
+      const hitBtn = document.elementFromPoint(br.left + br.width / 2, br.top + br.height / 2) === btn;
+      return { card: q(card), btn: q(btn), lastLi: q(lis[lis.length - 1]), vh: innerHeight, covered, hitBtn,
+        scrollable: list.scrollHeight > list.clientHeight + 2 };
+    })()`);
+    await c.ctx.close();
+    const ok = !r.err && r.card.b <= r.vh && r.hitBtn && r.covered === 0
+      && r.lastLi.b <= r.btn.t + 1;
+    record("教程层「开始故事」按钮不压正文、四条读得到", ok, r);
+  }
+
   // 1ba 矮屏横屏说明栏改模态 + 收起后单行胶囊，不再整片盖住玩法（v3.5.261）
   // 背景：844×390 宽 >480 时不走模态，说明栏是左上 340px 浮卡、高 208~228px，
   //       实测 d3_scentmem 有 9 个卡片/可点元素被它拦住点击（elementFromPoint 命中说明栏），

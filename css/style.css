@@ -1496,15 +1496,31 @@ button:focus-visible,
   background: rgba(8,4,16,0.78); backdrop-filter: blur(6px); padding: 5vh 5vw;
 }
 .tutorial-card {
+  /* v3.5.262：卡片改纵向 flex —— 标题与「开始故事」固定，教程列表自己滚。
+     原来卡片整体 overflow-y:auto + 按钮 position:sticky;bottom:0，320×480 @130% 实测按钮浮在正文上，
+     第 3、4 条教程（S 快存 / A 自动、顶栏回看）被按钮整块盖住，滚到底也读不全，
+     等于新手第一屏永远看不到一半说明。现在按钮在滚动区外，列表滚动条只在列表内部。 */
+  display: flex; flex-direction: column;
   width: min(520px, 92vw); padding: 26px 30px; border-radius: 16px;
-  max-height: calc(90vh - 8px); overflow-y: auto;
+  max-height: calc(90vh - 8px); overflow: hidden;
   background: linear-gradient(135deg, rgba(60,36,84,0.95), rgba(34,24,52,0.95));
   border: 1px solid rgba(255,200,220,0.35); box-shadow: 0 16px 48px rgba(0,0,0,0.6);
   color: #f5f0e8;
 }
-.tutorial-title { font-size: calc(22px * var(--ui-scale, 1)); letter-spacing: 4px; color: #ffd8e4; margin-bottom: 16px; text-align: center; }
-.tutorial-list { list-style: none; padding: 0; margin: 0 0 20px; line-height: 2; font-size: calc(15px * var(--ui-scale, 1)); }
+.tutorial-title { flex: 0 0 auto; font-size: calc(22px * var(--ui-scale, 1)); letter-spacing: 4px; color: #ffd8e4; margin-bottom: 16px; text-align: center; }
+.tutorial-list {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  list-style: none; padding: 0; margin: 0 0 12px; line-height: 2; font-size: calc(15px * var(--ui-scale, 1));
+}
 .tutorial-list li::before { content: "✦ "; color: #ffb8c8; }
+/* v3.5.262：列表可滚时给上下边缘渐隐——320×480 @130% 滚动到底后，第 1 条会在列表顶被切成半行残字，
+   看起来像排版被裁。只在该列表真的可滚时由 engine 加 .is-scrollable，静态（内容一屏放得下）不加。 */
+.tutorial-list.is-scrollable.is-scrolled {
+  /* 只在「已经滚离顶部」时淡化上沿：静态停在顶部时第一条必须完整清晰，
+     滚到底时上沿露出的前一条残行才不会显得像被裁。 */
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,0.2) 10px, #000 30px);
+  mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,0.2) 10px, #000 30px);
+}
 .tutorial-list kbd {
   background: rgba(255,255,255,0.12); border: 1px solid rgba(255,200,220,0.35);
   border-radius: 5px; padding: 1px 7px; font-family: inherit; font-size: calc(13px * var(--ui-scale, 1)); color: #ffd8e4;
@@ -1513,10 +1529,10 @@ button:focus-visible,
   display: block; margin: 0 auto; padding: 10px 32px; cursor: pointer; font-family: inherit;
   font-size: calc(16px * var(--ui-scale, 1)); letter-spacing: 3px; color: #2a1830; border: none; border-radius: 10px;
   background: linear-gradient(90deg,#ffd8e4,#ffb8c8);
-  /* v3.5.236：卡片内可滚时按钮会被推到滚动区外（320×480 @130% 实测 btnTop 563 > 480），
-     玩家看到一屏文字却找不到「知道了」。吸底固定在卡片可视区底部，滚动内容时按钮始终在。 */
-  position: sticky; bottom: 0; z-index: 1;
-  box-shadow: 0 -12px 16px -8px rgba(20,10,30,0.85);
+  /* v3.5.236 曾用 position:sticky;bottom:0 吸底兜住按钮，结果按钮盖住教程最后两条（见 v3.5.262 说明）。
+     v3.5.262：改回普通流内布局，靠 card 的纵向 flex 让列表自己滚，按钮永远在列表下方、不压字。 */
+  flex: 0 0 auto; position: static;
+  box-shadow: 0 6px 18px -8px rgba(20,10,30,0.85);
 }
 
 /* v3.5.254：矮屏（320×480 / 844×390）标题页压缩——130% 界面字号下大标题占 84px + 50px 外边距，
