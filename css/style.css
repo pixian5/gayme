@@ -1628,11 +1628,15 @@ button:focus-visible,
    absolute 定位，会被滚出来的按钮压住）。中等高度（561~900）收标题与按钮，让 9 项在 800 高内放下：
    实测 862 → 745。矮屏档仍由上面的 max-height:560 接管，两者不重叠。 */
 @media (min-width: 769px) and (min-height: 561px) and (max-height: 900px) {
-  .title-main { margin-bottom: 28px; }
-  .title-cn { font-size: 68px; letter-spacing: 18px; margin-bottom: 8px; }
-  .title-en { margin-bottom: 12px; }
-  .title-menu { gap: 10px; }
-  .title-menu button { padding: 11px 28px; }
+  /* v3.5.279：再收一档——解锁真结局 / 后日谈后菜单是 11 项（多 2 个 46px 按钮），
+     只按 9 项压到 745 时，11 项在 1280×800 上又涨到 890，「关于」重新掉出视口。
+     这里按 11 项定参数：按钮内边距 11→9（高 49→45）、间距 10→8、标题 68→62、
+     标题外边距 28→22、英文行 12→9，实测 11 项 890 → 800 以内。 */
+  .title-main { margin-bottom: 22px; }
+  .title-cn { font-size: 62px; letter-spacing: 18px; margin-bottom: 8px; }
+  .title-en { margin-bottom: 9px; }
+  .title-menu { gap: 8px; }
+  .title-menu button { padding: 9px 28px; font-size: 16px; }
 }
 
 /* v3.5.278：菜单确实放不下时给出「能滚」的信号。320×480 @130% 首屏只露 5 个半按钮，

@@ -122,16 +122,32 @@
   function watchTitleScroll() {
     var ts = el.titleScreen;
     if (!ts) return;
-    var syncBottom = function () {
-      var overflow = ts.scrollHeight - ts.clientHeight;
-      ts.classList.toggle("at-bottom", overflow <= 4 || ts.scrollTop >= overflow - 4);
+    /* v3.5.279：可滚判定从「scrollHeight 超了」改为「最后一个可见按钮在当前视口里看得见吗」。
+       前者会把「只是版本号 / 提示自身占位溢出」也判成要滚——390×844 解锁真结局后 11 个按钮
+       全部在视口内（scrollH 873 / clientH 844，差的是底部版本号），却照样弹出了「↓」提示，
+       玩家往下滑什么也看不到。后者是玩家真正关心的那条线。 */
+    var lastActionButton = function () {
+      var btns = ts.querySelectorAll(".title-menu button");
+      var last = null;
+      for (var i = 0; i < btns.length; i += 1) {
+        var b = btns[i];
+        if (b.classList.contains("hidden") || getComputedStyle(b).display === "none") continue;
+        last = b;
+      }
+      return last;
     };
     var measure = function () {
+      var last = lastActionButton();
+      var needScroll = false;
+      if (last) {
+        var box = last.getBoundingClientRect();
+        needScroll = box.bottom > ts.clientHeight + 2 || box.top < -2;
+      }
+      ts.classList.toggle("is-scrollable", needScroll);
       var overflow = ts.scrollHeight - ts.clientHeight;
-      ts.classList.toggle("is-scrollable", overflow > 4);
-      syncBottom();
+      ts.classList.toggle("at-bottom", !needScroll || overflow <= 4 || ts.scrollTop >= overflow - 4);
     };
-    ts.addEventListener("scroll", syncBottom, { passive: true });
+    ts.addEventListener("scroll", measure, { passive: true });
     window.addEventListener("resize", measure, { passive: true });
     if (window.MutationObserver) {
       var menu = ts.querySelector(".title-menu") || ts;

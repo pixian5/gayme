@@ -153,3 +153,8 @@ server/*.pid
 /qa-results/tmp-278*.mjs
 /qa-results/defects-278.log
 /qa-results/cgcard277-*.png
+/qa-results/lock279*.png
+/qa-results/title279*.png
+/qa-results/size279-*.png
+/qa-results/tmp-279*.mjs
+/qa-results/defects-279.log
