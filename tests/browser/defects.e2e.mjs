@@ -1867,6 +1867,41 @@ test("缺陷回归（串行）", async () => {
     record("矮屏画布即操作区的玩法首屏完整（画布/滑杆/筹码都在视口内）", ok, r);
   }
 
+  // 1ar 横屏矮屏（844×390 @130%）玩法操作元素首屏完整（v3.5.251）
+  // 背景：横屏 390 高时画布普遍 360~440 高（雨声/风筝/齿轮滑杆等），滑杆与画布底部全在视口外；
+  // 触碰玩法立绘按原比例撑到 1000px 高，热区「手」掉到 527~618；涂鸦「完成」落 434~474。
+  // 断言：六个代表玩法在 844×390 @130% 下，canvas / input / button / hotspot 的 rect 都在首屏内。
+  {
+    const CASES = ["d4_rain", "d11_gear", "d6_kite", "d2_library_doodle", "d4_touch", "d4_astronomy"];
+    const c = await openPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      window.__game.newGame(); await w(800);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+      const out = {};
+      for (const node of ${JSON.stringify(CASES)}) {
+        window.__game.gotoNode(node); await w(2400);
+        document.querySelector(".gh-modal button")?.click(); await w(200);
+        const layer = [...document.querySelectorAll("#game > *")].filter((e) => /-layer$/.test(e.id || "") && !/bg-layer|char-layer|clue-layer/.test(e.id)).pop();
+        if (!layer) { out[node] = null; continue; }
+        const scrollHost = [...layer.querySelectorAll("*")].find((e) => e.scrollHeight > e.clientHeight + 2) || layer;
+        scrollHost.scrollTop = 0;
+        const els = [...layer.querySelectorAll("canvas,input,button,[class*='hotspot']")].filter((x) => x.offsetParent !== null);
+        out[node] = { n: els.length, out: els.map((x) => {
+          const q = x.getBoundingClientRect();
+          const ok = q.top >= -0.5 && q.bottom <= innerHeight + 0.5;
+          return ok ? null : (x.className || x.tagName) + "@" + Math.round(q.top) + "~" + Math.round(q.bottom);
+        }).filter(Boolean) };
+      }
+      return out;
+    })()`);
+    await c.ctx.close();
+    const ok = CASES.every((n) => r[n] && r[n].n > 0 && r[n].out.length === 0);
+    record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
+  }
+
   // 1ao 矮屏（320×480）玩法主操作吸附底部（v3.5.248，v3.5.249 扩到 tuning/lens）
   // 背景：玩法层 overflow-y:auto，但 320×480 上多数玩法内容比视口高 90~470px，
   // 确认/重置落在首屏之外；玩家在拖画布/滑滑杆，不会想到滚，于是找不到「怎么结束这关」。

@@ -7478,12 +7478,24 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
      指南针画布 82~542（高 460）、摆锤 82~482、星盘滑杆 471~487、天平筹码 479~593、
      后日谈时间轴（散文式列表，可滚属正常）。这里只封顶画布，不动其它玩法：
      引擎按 getBoundingClientRect 重设画布分辨率，封顶后绘制自适应，不会拉伸。 */
-  .cp-canvas, .pd-canvas, .ab-canvas, .ec-canvas, .st-canvas,
-  .mt-canvas, .sc-canvas, .sp-canvas, .ln-canvas, .bl-canvas { max-height: 200px; }
+  /* v3.5.251：上一条按名字枚举漏了太多（横屏 844×390 复扫 25/97 玩法越界：雨声/茶叶/影子/烛火/
+     雾/风铃/沙漏/风筝/轨道/萤火/投瓶/涟漪/天体/风向标/水钟的画布都在 360~440 高，滑杆因此被挤出）。
+     改为按类名通配，一次覆盖全部玩法画布。 */
+  [class$="-canvas"] { max-height: min(200px, 46vh); }
+  /* 涂鸦层（d2_library_doodle / sn_5b）：画布 560×320 原尺寸铺开，加工具条与「完成」，
+     横屏 390 高时提交按钮落到 434~474。按视口高封顶（绘制按 canvas 内部分辨率，缩放不影响笔迹坐标）。 */
+  #doodle-canvas { max-height: 46vh; max-width: 100%; height: auto; }
+  /* 星象（d4_astronomy）：星图盘是 div 不是 canvas，280×280 + stage 固定 320，横屏滑杆被挤到 382~398。 */
+  .as-stage { height: auto; }
+  .as-disk { width: min(280px, 44vh); height: min(280px, 44vh); }
 
   .touch-layer { gap: 8px; padding: 10px 14px 62px; justify-content: flex-start; padding-top: 52px; }
   .touch-prompt { font-size: 14px; letter-spacing: 1px; }
   .touch-stage { width: min(34%, 200px); height: auto; max-height: none; }
+  /* v3.5.251：横屏 390 高时立绘按原比例撑到 1000px 高，热区 527~618 掉到屏幕外——
+     玩家点不到「手」。封顶立绘高度，热区百分比随图一起缩，仍然对得上。 */
+  .touch-portrait { max-height: 56vh; }
+  .touch-portrait img, .touch-portrait svg { max-height: 56vh; width: auto; }
   .touch-dialog { min-height: 0; padding: 8px 14px; max-width: 100%; }
   .touch-dialogue-text { font-size: 15px; line-height: 1.6; }
   .touch-actions { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; }
