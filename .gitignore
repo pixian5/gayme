@@ -91,3 +91,8 @@ server/*.pid
 
 # 本机探针脚本（Python 版，勿提交；.mjs 版已在上面忽略）
 /*.py
+
+# 2026-12-22 起：临时探针截图不入库（panel-/p2-/glabel- 前缀）
+/qa-results/panel-*.png
+/qa-results/p2-*.png
+/qa-results/glabel-*.png
