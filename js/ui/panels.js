@@ -451,9 +451,12 @@ window.SakuraPanels = function (C) {
     const kwTotal = Object.keys(KEYWORDS).length;
     const recipeTotal = (window.COMPOSE_RECIPES || []).length;
     const progressBar = `<div style="margin-bottom:16px;padding:14px 18px;background:linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));border:1px solid rgba(255,200,220,0.25);border-radius:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
-        <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">✦ 收集进度</span>
-        <span style="font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;">关键词 ${unlocked.length}/${kwTotal} · 合成 ${composed.length}/${recipeTotal} · 记忆 ${memoryList.length} 段</span>
+      <!-- v3.5.256：原来两边都允许收缩，320 宽 + 130% 时左侧「✦ 收集进度」被压到一两个汉字宽，
+           断成「✦ 收」/「集进度」两行（右侧那串数字挤满整行）。左标题不换行、不收缩，
+           右侧计数允许整体换到下一行并右对齐。 -->
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:8px;">
+        <span style="flex:0 0 auto;white-space:nowrap;font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">✦ 收集进度</span>
+        <span style="flex:1 1 auto;min-width:0;text-align:right;word-break:keep-all;font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;">关键词 ${unlocked.length}/${kwTotal} · 合成 ${composed.length}/${recipeTotal} · 记忆 ${memoryList.length} 段</span>
       </div>
       <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
         <div style="height:100%;width:${Math.round(((unlocked.length + composed.length) / (kwTotal + recipeTotal)) * 100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>

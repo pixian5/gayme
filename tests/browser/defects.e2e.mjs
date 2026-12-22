@@ -1902,6 +1902,39 @@ test("缺陷回归（串行）", async () => {
     record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
   }
 
+  // 1av 关键词面板「✦ 收集进度」不被挤断（v3.5.256）
+  // 背景：汇总条是 space-between 的两个可收缩 span，320×480 @130% 下左侧标题被压成一两个字宽，
+  // 断成「✦ 收」/「集进度」，右侧计数还从「记」和「忆」中间断开。
+  // 断言：左标题单行且 nowrap；右侧计数不允许在 CJK 词内断行（word-break 必须是 keep-all）。
+  {
+    const c = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      window.__game.newGame(); await w(1200);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(400);
+      document.querySelector("#top-bar")?.classList.add("show");
+      document.querySelector('[data-menu="keywords"]')?.click(); await w(1600);
+      const title = [...document.querySelectorAll("#overlay span")].find((x) => x.textContent.includes("✦ 收集进度"));
+      if (!title) return { err: "no title" };
+      const head = title.parentElement;
+      const counter = [...head.querySelectorAll("span")].find((x) => x.textContent.includes("关键词"));
+      const cs = getComputedStyle(title), cc = counter ? getComputedStyle(counter) : null;
+      const lh = parseFloat(cs.lineHeight) || 24;
+      return {
+        titleLines: Math.round(title.getBoundingClientRect().height / lh),
+        titleWhiteSpace: cs.whiteSpace,
+        titleW: Math.round(title.getBoundingClientRect().width),
+        counterWordBreak: cc ? cc.wordBreak : "?",
+        counterText: (counter?.textContent || "").trim().slice(0, 40),
+      };
+    })()`);
+    await c.ctx.close();
+    const ok = !r.err && r.titleLines <= 1 && r.titleWhiteSpace === "nowrap" && r.counterWordBreak === "keep-all";
+    record("关键词面板「✦ 收集进度」单行不被挤断，计数不在词内断行", ok, r);
+  }
+
   // 1au 存档槽窄屏不把标题挤成竖排（v3.5.255）
   // 背景：320 宽 @130% 时「28px 槽号 + 两个按钮」把 .slot-info 压到 ~50px，中文标题一字一行。
   // 断言：每个存档槽的标题最多两行、信息区宽 ≥100px，且操作按钮不与信息区水平重叠。
