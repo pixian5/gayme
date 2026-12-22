@@ -147,3 +147,9 @@ server/*.pid
 /qa-results/defects-277.log
 /qa-results/title278-*.png
 /qa-results/tmp-278*.mjs
+/qa-results/title278*.png
+/qa-results/scrol278*.png
+/qa-results/online278-*.png
+/qa-results/tmp-278*.mjs
+/qa-results/defects-278.log
+/qa-results/cgcard277-*.png

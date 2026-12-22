@@ -20,6 +20,9 @@
    重试只接得住 reject，脚本请求挂住时点击后标题页会永远停在「正在展开信笺…」；
    现在超时按失败处理并摘掉迟到脚本，__SCRIPT_LOAD__.timeouts 计数，
    失败文案改为「请检查网络后点一次重试」（再点确实会重新发起）。
+   v3.5.278：标题菜单在放不下时给出「能滚」的信号（watchTitleScroll），
+   配合 style.css 的 #title-screen::after「↓ 还有更多」与 scroll-snap。
+   1280×800 桌面同时收标题字号与按钮内边距，让 9 项一屏放下。
    ======================================== */
 (function () {
   "use strict";
@@ -109,6 +112,37 @@
       el.inboxBadge.classList.add("hidden");
       el.inboxBadge.classList.remove("pulse");
     }
+  }
+
+  /* ---------- 标题页能否一屏放下 ---------- */
+  /* v3.5.278：320×480 @130% 首屏只露 5 个半按钮，1280×800 桌面连「关于」都在屏外——
+     两处都只能靠玩家自己发现标题页可以纵向滚动。这里量一次「内容高 - 视口高」，
+     溢出就挂 .is-scrollable（CSS 显示「↓ 还有更多」），滚到底挂 .at-bottom 收起提示。
+     真结局 / 后日谈按钮在解锁后才显示，会让内容变高，故用 MutationObserver 复量。 */
+  function watchTitleScroll() {
+    var ts = el.titleScreen;
+    if (!ts) return;
+    var syncBottom = function () {
+      var overflow = ts.scrollHeight - ts.clientHeight;
+      ts.classList.toggle("at-bottom", overflow <= 4 || ts.scrollTop >= overflow - 4);
+    };
+    var measure = function () {
+      var overflow = ts.scrollHeight - ts.clientHeight;
+      ts.classList.toggle("is-scrollable", overflow > 4);
+      syncBottom();
+    };
+    ts.addEventListener("scroll", syncBottom, { passive: true });
+    window.addEventListener("resize", measure, { passive: true });
+    if (window.MutationObserver) {
+      var menu = ts.querySelector(".title-menu") || ts;
+      new MutationObserver(measure).observe(menu, {
+        childList: true, subtree: true,
+        attributes: true, attributeFilter: ["class", "style"],
+      });
+    }
+    measure();
+    requestAnimationFrame(measure);   // 首帧字号 / ui-scale 落定后再量一次
+    setTimeout(measure, 360);         // boot 屏移除、标题真正参与布局之后再量一次
   }
 
   /* ---------- 按需加载 ---------- */
@@ -446,6 +480,7 @@
     updateAfterwordAccess();
     updateInboxBadge();
     bindTitleButtons();
+    watchTitleScroll();
 
     // 首屏窗口内 title-screen 保持 display:none（由 boot 屏遮挡）；到这里才参与布局，
     // 避免 42 个标题节点的首次布局压进 run1 冷启动。
