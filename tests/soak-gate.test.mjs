@@ -29,9 +29,10 @@ test("3.5.9 本地 10 分钟 soak 通过四项门禁", () => {
 });
 
 test("listener 每周期 +1 必须失败并指出 listener", () => {
+  // v3.5.253：基线改到稳态首样本（index 1，30s），所以增长必须发生在 30s 之后
   const data = clone();
   data.samples.forEach((sample, index) => {
-    sample.persistentListeners = 19 + (index > 0 ? 1 : 0);
+    sample.persistentListeners = 19 + index;
   });
   const result = evaluateSoakGate(data);
   assert.equal(result.pass, false);
@@ -80,7 +81,7 @@ test("CLI 任一条失败必须 exit 1 并打印失败规则", () => {
   const file = join(dir, "negative.json");
   const data = clone();
   data.samples.forEach((sample, index) => {
-    sample.persistentListeners = 19 + (index > 0 ? 1 : 0);
+    sample.persistentListeners = 19 + index; // v3.5.253：基线 30s，增长必须在稳态内
   });
   writeFileSync(file, JSON.stringify(data));
   const cli = fileURLToPath(new URL("../tools/soak_gate.mjs", import.meta.url));
@@ -88,4 +89,16 @@ test("CLI 任一条失败必须 exit 1 并打印失败规则", () => {
   assert.equal(run.status, 1);
   assert.match(run.stdout, /SOAK_GATE_FAILED .*listener/);
   rmSync(dir, { recursive: true, force: true });
+});
+
+test("首轮初始化 +2 个 listener 不算泄漏（v3.5.253 基线校正）", () => {
+  const data = clone();
+  const base = data.samples[0].persistentListeners;
+  data.samples.forEach((sample, index) => {
+    sample.persistentListeners = base + (index > 0 ? 2 : 0); // 30s 起恒为 base+2，之后一步不涨
+  });
+  const result = evaluateSoakGate(data);
+  assert.equal(result.pass, true, formatSoakGate(result));
+  assert.equal(result.measured.listenerGrowth, 0);
+  assert.equal(result.measured.listenerInitGrowth, 2);
 });

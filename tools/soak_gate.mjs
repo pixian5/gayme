@@ -1,6 +1,11 @@
-/* 10 分钟 soak 自动门禁（v3.5.9）
+/* 10 分钟 soak 自动门禁（v3.5.9，v3.5.253 校正 listener 基线）
    规则：
    1) listener 每周期新增必须为 0（以采样中的最大 listener 计，防止中途涨了又回落）
+      v3.5.253：listener 基线改到稳态窗口第一个样本（30s），与 heap/detached 同口径。
+      原因：0s 样本在 game 初始化之前，首帧绑定 UI 会一次性 +2（21→23），
+      旧基线把它算成「每周期新增」，3.5.252 的 10 分钟长稳因此假失败（det 平台 42、
+      heap +0.026MB/min、observer 0，四项里只有 listener 红了，而它其实一步都没涨）。
+      初始化增量单独记进 measured.listenerInitGrowth，只报告、不判失败。
    2) active observer 最大必须为 0
    3) heap 稳态斜率必须 < 0.1 MB/min
    4) detached 稳态斜率必须 < 1 节点/min
@@ -71,9 +76,12 @@ export function evaluateSoakGate(payload, thresholds = {}) {
   const last = samples[samples.length - 1];
   const firstListener = finiteNumber(first.persistentListeners, -1);
   const lastListener = finiteNumber(last.persistentListeners, -1);
-  const maxListener = Math.max(...samples.map((s) => finiteNumber(s.persistentListeners, -1)));
-  const listenerGrowth = maxListener - firstListener;
-  const listenerDelta = lastListener - firstListener;
+  // v3.5.253：稳态基线取 30s 样本，0s 只用于报告初始化增量（一次性绑定不算泄漏）
+  const steadyFirstListener = finiteNumber(steady[0].persistentListeners, firstListener);
+  const listenerInitGrowth = steadyFirstListener - firstListener;
+  const maxListener = Math.max(...steady.map((s) => finiteNumber(s.persistentListeners, -1)));
+  const listenerGrowth = maxListener - steadyFirstListener;
+  const listenerDelta = lastListener - steadyFirstListener;
   const listenerPerCycle = listenerGrowth / cycles;
   const maxActiveObservers = Math.max(...samples.map((s) => finiteNumber(s.activeObservers, -1)));
   const maxActiveDetachedObservers = Math.max(...samples.map((s) => finiteNumber(s.activeDetachedObservers, -1)));
@@ -90,7 +98,7 @@ export function evaluateSoakGate(payload, thresholds = {}) {
       comparator: "<=",
       limit: limits.maxListenerPerCycle,
       pass: listenerGrowth <= limits.maxListenerPerCycle && listenerDelta <= limits.maxListenerPerCycle,
-      detail: `max=${maxListener}, first=${firstListener}, last=${lastListener}, growth=${listenerGrowth}`,
+      detail: `max=${maxListener}, 稳态首样本=${steadyFirstListener}(@${steady[0]?.sec ?? "?"}s), 0s=${firstListener}, last=${lastListener}, growth=${listenerGrowth}, init=${listenerInitGrowth}`,
     },
     {
       key: "observer",
@@ -137,6 +145,7 @@ export function evaluateSoakGate(payload, thresholds = {}) {
       listenerPerCycle,
       listenerGrowth,
       listenerDelta,
+      listenerInitGrowth,
       maxListener,
       activeObserversMax: maxActiveObservers,
       activeDetachedObserversMax: maxActiveDetachedObservers,
