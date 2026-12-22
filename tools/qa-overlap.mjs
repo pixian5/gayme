@@ -12,6 +12,8 @@
  * - getBoundingClientRect 不受 overflow 裁剪，滚出视口的文字也返回原坐标 → 必须夹到滚动容器可见区（v3.5.281）。
  * - 父子不算重叠；覆盖者必须「有可见底色 / 背景图 / 本身有文字」，否则透明容器互相相交全是噪声。
  * - 只锚定「被压住的一方必须有文字」；覆盖者必须在后绘制（DOM 靠后或非 static 定位）。
+ * - v3.5.283：迷你玩法层（.mg-overlay）盖住底下对白是设计，但**层内部**控件互压是真缺陷——
+ *   普查时把 root 设为 .mg-overlay 并让 modal 排除只对层外生效。
  */
 import { chromium } from 'playwright';
 
@@ -33,12 +35,27 @@ const SELFTEST = args.includes('--selftest');
 const PANELS = ['save', 'load', 'config', 'history', 'gallery', 'keywords', 'cg', 'flowchart', 'inbox', 'moments', 'stats', 'about'];
 
 /** 在页面里跑一次普查；panel 为 null 时普查当前屏（标题页） */
-async function runCensus({ panel, minArea, enter, node, rootSel }) {
+async function runCensus({ panel, minArea, enter, node, rootSel, minigame }) {
   const sleep = (ms) => new Promise((s) => setTimeout(s, ms));
   if (panel) {
     window.Engine.game.openOverlay(panel);
     await sleep(450);
   }
+  // 迷你玩法（写作/跑步/涂色）：玩法层是 .mg-overlay 模态，盖住底下对白是设计；
+  // 但**层内部**控件互相压字是真缺陷，所以这里把 root 设为 .mg-overlay，
+  // 并让 modal 排除只对「层外」生效（见下方 rootIsModal）。
+  if (minigame) {
+    const ts = document.getElementById('title-screen');
+    if (ts && !ts.classList.contains('hidden')) ts.querySelector('[data-action="new"]')?.click();
+    for (let i = 0; i < 60 && ts && !ts.classList.contains('hidden'); i++) await sleep(100);
+    await sleep(300);
+    document.querySelector('.tutorial-ok')?.click();
+    await sleep(300);
+    const fn = { writing: 'writing', running: 'running', painting: 'painting' }[minigame];
+    window.Minigames?.[fn]?.();     // 返回 Promise，故意不 await：普查期间玩法层要一直开着
+    await sleep(700);
+  }
+
   // enter=game：新开一局或直接跳到指定节点，再普查 #game（对白 + 顶栏 + 日期条 + 心条 + 选项）
   if (enter === 'game') {
     // 必须走「点标题页的开始」这条真实路径：直接 gotoNode 会在标题页还可见时就把对白渲染出来，
@@ -56,6 +73,13 @@ async function runCensus({ panel, minArea, enter, node, rootSel }) {
       window.Engine.game.gotoNode(node);
       await sleep(1000);
     }
+  }
+  // v3.5.283：结局屏要等 showEnding() 真的把它显示出来（gotoNode 之后有 1s 延迟 + 打字），
+  // 否则量到的是对局屏（v3.5.282 的 ending:* 状态就是这么「空转」的）。
+  if (rootSel === '#ending-screen') {
+    const es = document.getElementById('ending-screen');
+    for (let i = 0; i < 60 && es && es.classList.contains('hidden'); i++) await sleep(250);
+    await sleep(400);
   }
 
   const out = [];
@@ -82,7 +106,10 @@ async function runCensus({ panel, minArea, enter, node, rootSel }) {
   };
 
   // 打开浮层时只看浮层本身（浮层盖住标题页是设计，不是缺陷）；否则只看标题页
-  const pick = rootSel
+  const rootIsModal = !!(minigame || (rootSel && /\.mg-overlay|\.game-layer/.test(rootSel)));
+  const pick = minigame
+    ? [document.querySelector('.mg-overlay')].filter((e) => e && visible(e))
+    : rootSel
     ? [document.querySelector(rootSel)].filter((e) => e && visible(e))
     : panel
       ? [document.getElementById('overlay')].filter((e) => e && visible(e))
@@ -117,7 +144,9 @@ async function runCensus({ panel, minArea, enter, node, rootSel }) {
         .trim();
       const text = ownText.replace(/\s+/g, ' ').slice(0, 24);
       // 模态层（教程 / 玩法 / 大图查看器）盖住底下内容是设计，不是缺陷
-      const modal = !!e.closest('.tutorial-layer, .mg-overlay, .game-layer, .cg-viewer-layer, .dream-layer');
+      const modalEl = e.closest('.tutorial-layer, .mg-overlay, .game-layer, .cg-viewer-layer, .dream-layer');
+      // root 本身是模态层时，层内元素正常参与普查（层压底下才是设计）
+      const modal = !!modalEl && !(rootIsModal && roots.includes(modalEl));
       nodes.push({
         el: e, box, text, bg: hasBg(e), pos: cs.position, z: cs.zIndex,
         modal,
@@ -203,6 +232,11 @@ for (const vp of VPS) {
   report.push({ vp: vp.tag, screen: 'game:choices', hits: await page.evaluate(runCensus, { enter: 'game', node: 'd3_noon_4', minArea: MIN_AREA }) });
   report.push({ vp: vp.tag, screen: 'ending:good', hits: await page.evaluate(runCensus, { enter: 'game', node: 'sy_ending_good', rootSel: '#ending-screen', minArea: MIN_AREA }) });
   report.push({ vp: vp.tag, screen: 'ending:true', hits: await page.evaluate(runCensus, { enter: 'game', node: 'true_end_entry', rootSel: '#ending-screen', minArea: MIN_AREA }) });
+  for (const name of ['writing', 'running', 'painting']) {
+    report.push({ vp: vp.tag, screen: `minigame:${name}`, hits: await page.evaluate(runCensus, { minigame: name, minArea: MIN_AREA }) });
+    await page.evaluate(() => window.Minigames?.cancelAll?.());
+    await page.waitForTimeout(250);
+  }
   for (const name of PANELS) {
     report.push({ vp: vp.tag, screen: `overlay:${name}`, hits: await page.evaluate(runCensus, { panel: name, minArea: MIN_AREA }) });
   }

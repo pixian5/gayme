@@ -518,6 +518,16 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
 }
 .overlay-body::-webkit-scrollbar { width: 6px; }
 .overlay-body::-webkit-scrollbar-thumb { background: rgba(255,200,220,0.3); border-radius: 3px; }
+/* v3.5.283：可滚面板底部「渐隐」——此前正文被面板边框一刀切断（尤其 320×480 @130%，
+   一行字只在底边露出上半截），只看提示条「↓ 往下还有」还是像排版坏了。
+   只在「真的可滚且还没到底」时挂 mask（.is-scrollable:not(.at-bottom)，由
+   measureOverlayScroll() 打上），滚到底立即撤掉，避免最后一行被渐隐吃掉。
+   mask 会强制成层：4× CPU 降速下 320×480 滚动实测仍 60fps（qa-results/s283-fps.txt）。 */
+.overlay-body.is-scrollable:not(.at-bottom) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), rgba(0, 0, 0, 0) 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), rgba(0, 0, 0, 0) 100%);
+}
+body.reduce-motion .overlay-body.is-scrollable { -webkit-mask-image: none; mask-image: none; }
 
 /* v3.5.281：浮层可滚提示改成滚动区外的提示条。
    v3.5.280 用的是 .overlay-body 的 sticky ::after 角标，普查 12 个面板抓到 3 处压字：
@@ -825,6 +835,11 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+/* v3.5.283：结局大标题在 320×480 @130% 下「樱 花 信 · 破 环」折成「樱 花 信 · 破 / 环」，
+   最后一个字孤零零占一行。标题本身是「字 + 空格」排版（没有词内断裂风险），
+   所以这里可以安全地用 text-wrap: balance 均分成「樱 花 信 / · 破 环」；
+   正文不能用（v3.5.270 已证会把「按住」劈开）。其余 12 个结局标题本来就一行，实测无变化。 */
+#ending-title { text-wrap: balance; }
 #ending-text {
   font-size: calc(17px * var(--ui-scale, 1));
   line-height: 2;
@@ -833,7 +848,27 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   /* v3.5.270：这里试过 text-wrap: balance（想让「…那只 / 手。」末尾两字不再孤零零），
      但中文没有空格、balance 只按宽度均分，实测把「按住」劈成「按 / 住自己的」、
      循环提示里的「关键词」劈成「关 / 键词」——比孤字更糟，已撤回。中文做均衡断行
-     需要词边界信息，浏览器给不了，保持默认断行 + 靠字号/宽度控制行数。 */
+     需要词边界信息，浏览器给不了，保持默认断行 + 靠字号/宽度控制行数。
+   v3.5.283：改用 text-wrap: pretty（Chromium 117+ 的「避免末行孤字」模式，只挪断行点、
+     不重排整段）。320×480 @130% 实测 13 个结局：4 个末行只有 2 字（「去。」「着。」「生。」「走。」
+     「环。」）→ 全变 3 字（「下去。」「空着。」「人生。」「前走。」「循环。」），
+     已有 2 行且末行够长的（7/6/12/14 字）与单行结局一字不动；390×844 / 1280×800 本来就单行，无变化。 */
+  text-wrap: pretty;
+}
+/* v3.5.283：循环提示行同样有孤字问题——320×480 @130% 下「⟲ 第 1 次循环 · 关键词与记忆将被保留」
+   断成「…将被 / 保留」，末行只剩两字。同上用 pretty 让断行点前移。 */
+#ending-loop-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 4px;
+  text-wrap: pretty;
+}
+#ending-loop-hint .lh-sep { white-space: pre; }
+/* 窄屏（320 档）放不下整行时，隐藏「 · 」让第二段整段换行，避免末行只剩两个字的孤字行 */
+@media (max-width: 360px) {
+  #ending-loop-hint .lh-sep { display: none; }
 }
 .ending-actions {
   display: flex;

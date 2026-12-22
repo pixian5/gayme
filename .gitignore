@@ -175,3 +175,11 @@ server/*.pid
 /qa-results/s282-*.png
 /qa-results/tmp-282*.mjs
 /qa-results/defects-282.log
+# v3.5.283：结局屏取证与普查输出
+/qa-results/s283-*.png
+/qa-results/tmp-283*.mjs
+/qa-results/overlap-283.json
+/qa-results/overlap-283.txt
+/qa-results/overlap-mg.json
+/qa-results/overlap-mg.txt
+/qa-results/defects-283.log
