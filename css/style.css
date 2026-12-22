@@ -420,6 +420,15 @@ body.title-mode #heart-bar { display: none; }
    一并作废，顶栏照样压在玩法说明上。分开写后旧引擎只丢 :has 那条，靠 body 类继续隐藏。 */
 #game:has(> .game-layer) #top-bar { opacity: 0 !important; pointer-events: none; }
 body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
+/* v3.5.263：玩法层打开时日期条同样让位。横屏 844×390 实测「第 N 日 · 上午」日期条在左上
+   14~192 / 14~53，说明栏收起胶囊在 10~254 / 10~54，两者重叠 6942px²——日期被整条盖住，
+   只剩一团模糊残影（截图 qa-results/land-263-844x390.png）。玩法期间日期信息价值最低，
+   与 v3.5.224 处理顶栏的方式一致：开层就淡出，离层恢复（内联 opacity 由引擎管，所以用 !important）。 */
+body.game-layer-open #day-bar { opacity: 0 !important; }
+/* v3.5.263（续）：心跳条同一处理。667×375 实测玩法卡片（第一行 y 185~345）整块压在右上心跳徽章
+   （x 420~660 / y 190~230）上，半透明卡片下「辨雨 ♡♡♡ / 夏树 / 桃花」与卡片文字叠成两团字。
+   玩法期间好感数值不参与决策，开层一起淡出，离层恢复。 */
+body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
 
 #top-bar button {
   width: 40px; height: 40px;

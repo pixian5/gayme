@@ -611,7 +611,10 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
   /* v3.5.261：玩法层顶部给说明栏让出 56px 后，涂色整块 338px 高、可用只有 326px，底部溢出 4px。
      这里再收紧 14px（跳过键/提示/计时各少 4~6px），把整块压回一屏。 */
   .mg-stage { padding: 4px 12px; }
-  .mg-skip { margin-bottom: 4px; padding: 3px 10px; font-size: 11px; min-height: 36px; }
+  /* v3.5.263：矮屏把跳过键压到 36px 高换一屏放得下，但触控目标低于 40 手指点不准
+     （defects 602 断言 small<39.5 直接判红）。回到 40px——实测三视口底部余量
+     running 378/480、writing 435/480、painting 375/390，各还有 4px 以上空间，不会顶出视口。 */
+  .mg-skip { margin-bottom: 4px; padding: 3px 10px; font-size: 11px; min-height: 40px; }
   .mg-title { font-size: 19px; letter-spacing: 4px; margin-bottom: 2px; }
   .mg-hint { font-size: 11px; line-height: 1.4; margin-bottom: 4px; }
   .mg-timer { font-size: 14px; padding: 1px 10px; margin-bottom: 4px; }

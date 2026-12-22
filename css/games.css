@@ -3172,6 +3172,24 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 
 /* ============ v1.4.0 气味记忆 ============ */
+/* v3.5.263：矮屏横屏（667×375 / iPhone SE 横放这类）气味记忆溢出。
+   层内 padding 24×2 + 提示 18px + 两行 160px 卡片（含 gap 14）实测底部到 460px，
+   视口只有 375px 且页面不可滚 → 第二行卡片下半被裁掉、点不到。矮屏改为顶部对齐 + 可滚动
+   + 卡片紧凑，保证两张卡片完整落在可视区或能用手指滚到。 */
+@media (max-height: 420px) {
+  .scentmem-layer { justify-content: flex-start; overflow-y: auto; padding: 10px; gap: 8px; }
+  /* 卡片 3 列紧凑排：667×375 下 6 张卡 3×2 全部落在视口内（实测改前第二行底部到 460px，被裁掉 85px）；
+     用 .scentmem-layer 前缀提高特异性，压过后面 max-width 查询里的 calc(50% - 5px)。 */
+  .scentmem-layer .sm-stage { width: 100%; gap: 8px; }
+  .scentmem-layer .sm-stage .sm-card { width: calc(33.333% - 6px); padding: 8px 6px; gap: 2px; }
+  .scentmem-layer .sm-card-icon { font-size: 18px; }
+  .scentmem-layer .sm-card-name { font-size: 13px; letter-spacing: 0; }
+  .scentmem-layer .sm-card-desc { font-size: calc(10px * var(--ui-scale, 1)); line-height: 1.3; }
+  .scentmem-layer .sm-prompt, .scentmem-layer .sm-info { font-size: 13px; letter-spacing: 1px; }
+  /* 吸底按钮自带一条「向上透明→深色」的渐隐遮罩，宽度被内容撑成按钮同宽，在深色层背景上
+     露出一块直角深矩形（左下角看起来像按钮底下垫了个灰盒子）。矮屏层已可滚动，不需要吸底遮罩，直接去掉。 */
+  .scentmem-layer .sm-actions { background: none; }
+}
 .scentmem-layer {
   position: absolute; inset: 0; z-index: 38;
   background: radial-gradient(ellipse at center, rgba(35,25,45,0.92), rgba(10,5,18,0.98));

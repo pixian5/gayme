@@ -101,3 +101,8 @@ server/*.pid
 /qa-results/shot-*.png
 /qa-results/land-*.png
 /qa-results/node-*.png
+# v3.5.263：QA 截图按视口命名的几族（end-* 结局屏、set* 设置页、tut-* 教程层）加入忽略，
+# 这些是验证过程的临时证据，产物本身在 docs 里以数值与结论记录。
+/qa-results/end-*.png
+/qa-results/set*.png
+/qa-results/tut-*.png
