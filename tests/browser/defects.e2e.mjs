@@ -1765,6 +1765,47 @@ test("缺陷回归（串行）", async () => {
     record("玩法层状态信息行跟随界面字号（130% 下 16.9px 且在视口内）", bigOk && baseOk, { results });
   }
 
+  // 1an 玩法层按钮与解读文本跟随「界面字号」（v3.5.247）
+  // 背景：每个玩法都有自己的操作按钮（确认/重置/就这色/收光）与玩完后的解读文本，
+  // games.css 里桌面写 14~15px、@media(max-width:768px) 再降到 13px，130% 下按钮文字仍是 13px。
+  // 断言：①两个玩法 @130% 的 .xx-confirm 放大到 16.9px、文字未被裁（scrollWidth<=clientWidth+1）；
+  //       ②@100% 回到 13px 且无裁切。
+  // 注意：d9_lens 在 320×480 下按钮本就在视口外（@100% 同样），属既有问题，因此不放进 320 的 inView 断言。
+  {
+    const CASES = [["d7_bottle", ".bt-confirm"], ["d13_lantern", ".la-confirm"]];
+    const probe = `(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      window.__game.newGame(); await w(800);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+      const out = {};
+      for (const [node, sel] of ${JSON.stringify(CASES)}) {
+        window.__game.gotoNode(node); await w(2600);
+        document.querySelector(".gh-modal button")?.click(); await w(280);
+        const e = document.querySelector(sel);
+        if (!e) { out[node] = null; continue; }
+        const r = e.getBoundingClientRect();
+        out[node] = { fs: +parseFloat(getComputedStyle(e).fontSize).toFixed(1),
+          cut: e.scrollWidth > e.clientWidth + 1, w: Math.round(r.width), h: Math.round(r.height) };
+      }
+      return out;
+    })()`;
+    const near = (a, b2) => a !== null && a !== undefined && Math.abs(a - b2) <= 0.4;
+    const results = [];
+    for (const [VW, VH] of [[390, 844], [320, 480]]) {
+      const c1 = await openPage({ viewport: { width: VW, height: VH }, hasTouch: true, isMobile: true });
+      const big = await c1.page.evaluate(`(async () => { document.documentElement.style.setProperty("--ui-scale","1.3"); return ${probe}; })()`);
+      await c1.ctx.close();
+      const c2 = await openPage({ viewport: { width: VW, height: VH }, hasTouch: true, isMobile: true });
+      const base = await c2.page.evaluate(probe);
+      await c2.ctx.close();
+      results.push({ VW, VH, big, base });
+    }
+    const bigOk = results.every(({ big }) => CASES.every(([node]) =>
+      near(big[node]?.fs, 16.9) && big[node]?.cut === false));
+    const baseOk = results.every(({ base }) => CASES.every(([node]) => near(base[node]?.fs, 13) && base[node]?.cut === false));
+    record("玩法层按钮跟随界面字号（130% 下 16.9px、文字未被裁）", bigOk && baseOk, { results });
+  }
+
   // 1ag 玩法说明栏接中文避头尾禁则（v3.5.239）
   // 背景：v3.5.219 的 kinsokuText 只用在对白（打字机 / 历史），玩法说明栏仍走 escapeHtml 原样输出。
   // 320×480 @130% 实测 180 条说明里有 1 条破折号落行首——doodle 目标「随便画，画完点「完成」——它会读你的情绪。」。
