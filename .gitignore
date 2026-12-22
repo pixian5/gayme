@@ -190,3 +190,6 @@ server/*.pid
 /qa-results/overlap-284*.json
 /qa-results/overlap-284*.txt
 /qa-results/ov844.json
+/qa-results/tmp-285*.mjs
+/qa-results/s285-*.png
+/qa-results/defects-285.log
