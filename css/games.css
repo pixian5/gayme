@@ -882,6 +882,25 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .tarot-deck-stack { transform: scale(0.86); }
 }
 
+/* v3.5.266：844×390 横屏塔罗整层 543px > 390 视口，虽然三槽已单行、解读按钮 sticky 在
+   329~382 也在屏内，但牌堆 .tarot-deck 落在 340~470（130 高）——底部 80px 被裁，露在屏外的
+   正是「点它抽牌」的入口本体的下半截，玩家在横屏第一眼看到的是半张牌堆。矮屏（≤420）单独一档：
+   牌槽 76×108、牌堆 66×92、标题 14px 单行、按钮 padding 收紧、层内 gap 12→8，
+   目标整层（含说明栏让位）落进 390。数值由 Playwright 实测确定，见 docs/20261222-* 。 */
+@media (max-height: 420px) {
+  .tarot-layer { padding: 6px 12px 6px; gap: 7px; }
+  .tarot-prompt { font-size: 14px; letter-spacing: 1px; padding: 3px 8px; line-height: 1.4; }
+  .tarot-slots { gap: 14px; }
+  .tarot-slot { gap: 4px; }
+  .tarot-slot-label { font-size: 11px; letter-spacing: 2px; }
+  .tarot-slot-card { width: 76px; height: 108px; }
+  .tarot-card { padding: 6px 4px; gap: 4px; }
+  .tarot-card-name { font-size: 14px; letter-spacing: 1px; }
+  .tarot-card-orient { font-size: 10px; letter-spacing: 1px; padding: 2px 6px; }
+  .tarot-deck-stack { width: 66px; height: 92px; }
+  .tarot-actions button { padding: 6px 24px; font-size: 15px; letter-spacing: 2px; }
+}
+
 /* ============ v0.8.0 梦境编织 ============ */
 .dreamweave-layer {
   position: absolute; inset: 0; z-index: 38;

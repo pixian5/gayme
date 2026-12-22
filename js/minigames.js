@@ -63,6 +63,10 @@
 .mg-hint {
   font-size: 13px; letter-spacing: 1px;
   color: ${THEME.dim}; margin-bottom: 22px;
+  /* v3.5.266：说明句原来铺满 stage（844×390 下实测一行 740px），一句 80 余字排成一行，
+     末尾「快更重要」孤零零折到第二行只剩 4 个字，读起来像半句。收窄到 42em（≈546px）
+     居中 + text-wrap:balance 让折行均衡；窄屏受 stage 宽度限制、本身多行时同样更均衡。 */
+  max-width: 42em; margin: 0 auto 22px; text-wrap: balance;
 }
 .mg-timer {
   display: inline-block; min-width: 70px;
