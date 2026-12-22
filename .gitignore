@@ -168,3 +168,4 @@ server/*.pid
 /qa-results/s281-*.png
 /qa-results/tmp-281*.mjs
 /qa-results/defects-281.log
+/qa-results/on281-*.png
