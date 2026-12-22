@@ -1,3 +1,9 @@
+/* v3.5.246：玩法层「状态信息行」跟随「界面字号」--ui-scale（本批 59 处：-info / -hint / -progress）。
+   这些是浮在玩法画布上的胶囊标签（`.bt-info`「剩余 3 次」、`.ln-info`「焦距 42」、`.ec-info`「已定位 2/3」、
+   `.tl-info`「排好 4/7」、`.triage-progress` 等），是玩家判断「还差几步、还要不要继续」的唯一读数；
+   130% 下它们仍是 13px，比同屏说明栏 16px 与对白 22px 小一截。现统一 calc(Npx * var(--ui-scale,1))，
+   100% 档数值不变。实测 97 个玩法节点 @390×844 与 320×480 @130%：越界元素数量与改动前完全一致
+   （390 为 10、320 为 53，全部是既有问题），抽测 .bt-info/.ln-info/.ab-info/.wm-info 四类均 16.9px 且在视口内。 */
 /* v3.5.232：玩法内「玩家必读」小字跟随「界面字号」--ui-scale。
    此前 11~12px 写死：130% 下对白 22px、说明栏 16px，而这些卡面描述/目标提示仍是 11px——
    气味记忆卡「焦糖似的，发苦」、灯笼「目标顺序」、折纸/拼图动作说明恰恰是判断依据，读不了就玩不了。
@@ -423,7 +429,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   font-size: 28px; font-weight: 300; color: #fff;
 }
 .silence-hint {
-  font-size: 13px; letter-spacing: 4px;
+  font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 4px;
   color: rgba(255,200,220,0.5);
   transition: opacity 0.6s ease;
 }
@@ -2144,7 +2150,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   position: absolute;
   bottom: 10px; left: 0; right: 0;
   text-align: center;
-  font-size: 13px; color: rgba(255,200,220,0.7);
+  font-size: calc(13px * var(--ui-scale, 1)); color: rgba(255,200,220,0.7);
   letter-spacing: 2px;
   pointer-events: none;
 }
@@ -2524,7 +2530,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   color: #ffd8e4;
 }
 .pi-progress {
-  font-size: 13px; color: rgba(255,200,220,0.6);
+  font-size: calc(13px * var(--ui-scale, 1)); color: rgba(255,200,220,0.6);
   letter-spacing: 2px;
 }
 .pi-piano {
@@ -3251,7 +3257,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .tl-canvas:active { cursor: grabbing; }
 .tl-info {
   position: absolute; right: 12px; top: 12px;
-  font-size: 13px; color: #ffd8a0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd8a0;
   background: rgba(0,0,0,0.4);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -3313,7 +3319,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .sh-info {
   position: absolute; right: 12px; top: 12px;
-  font-size: 13px; color: #ffd8a0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd8a0;
   background: rgba(0,0,0,0.4);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -3375,7 +3381,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .cd-info {
   position: absolute; left: 12px; top: 12px;
-  font-size: 13px; color: #ffd8a0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd8a0;
   background: rgba(0,0,0,0.4);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -3527,7 +3533,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .fg-info {
   position: absolute; right: 12px; top: 12px;
-  font-size: 13px; color: #d8e8ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #d8e8ff;
   background: rgba(0,0,0,0.4);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -3670,7 +3676,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .ch-info {
   position: absolute; left: 12px; top: 12px;
-  font-size: 13px; color: #ffd8a0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd8a0;
   background: rgba(0,0,0,0.4);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -3725,7 +3731,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .hg-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffd8a0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd8a0;
   background: rgba(0,0,0,0.4);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -3785,7 +3791,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .kt-canvas:active { cursor: grabbing; }
 .kt-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #5a3a52;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #5a3a52;
   background: rgba(255,255,255,0.7);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4028,7 +4034,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .ob-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #b8c8ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #b8c8ff;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4085,7 +4091,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .ff-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffe890;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffe890;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4230,7 +4236,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .bt-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #2a3a4a;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #2a3a4a;
   background: rgba(255,255,255,0.7);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4305,7 +4311,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .ec-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #b8c8ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #b8c8ff;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4482,7 +4488,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .cp-canvas:active { cursor: grabbing; }
 .cp-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #b8c8ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #b8c8ff;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4564,7 +4570,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   100% { opacity: 0.6; transform: scale(1); }
 }
 .tg-info {
-  font-size: 13px; color: #ffe890;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffe890;
   letter-spacing: 2px;
 }
 .tg-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
@@ -4639,7 +4645,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .bl-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #f8e8b8;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #f8e8b8;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4715,7 +4721,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .pd-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffd060;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd060;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4770,7 +4776,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .mt-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffd060;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd060;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4830,7 +4836,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .sc-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffe890;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffe890;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4889,7 +4895,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .ln-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #a8d8ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #a8d8ff;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -4957,7 +4963,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .tn-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffd060;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd060;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5051,7 +5057,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .ec-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #d8d8e0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #d8d8e0;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5116,7 +5122,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .st-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffd060;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd060;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5181,7 +5187,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .ab-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #80d0d0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #80d0d0;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5254,7 +5260,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .sp-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffd060;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd060;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5313,7 +5319,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .ka-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffa0d0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffa0d0;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5381,7 +5387,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .ab_ac-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffd060;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd060;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5440,7 +5446,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .gr-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #a0d0ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #a0d0ff;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5513,7 +5519,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .to-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #a0ffc0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #a0ffc0;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5587,7 +5593,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .su-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #ffd060;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd060;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5683,7 +5689,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 2px;
 }
 .dy-info {
-  font-size: 13px; color: #ffa0d0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffa0d0;
   text-align: center; letter-spacing: 2px;
 }
 .dy-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
@@ -5736,7 +5742,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .wm-info {
   position: absolute; left: 12px; bottom: 12px;
-  font-size: 13px; color: #a0d0c0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #a0d0c0;
   background: rgba(0,0,0,0.5);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
@@ -5826,7 +5832,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   border: 1px solid rgba(255,220,150,0.5);
 }
 .wv-info {
-  font-size: 13px; color: #ffd0a0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd0a0;
   text-align: center; letter-spacing: 2px;
 }
 .wv-progress {
@@ -5918,7 +5924,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   box-shadow: inset 0 0 8px rgba(180,220,255,0.4);
 }
 .mi-info {
-  font-size: 13px; color: #b0d8ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #b0d8ff;
   text-align: center; letter-spacing: 2px;
 }
 .mi-progress {
@@ -6014,7 +6020,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   color: #fff8e0;
 }
 .la-info {
-  font-size: 13px; color: #ffd0a0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffd0a0;
   text-align: center; letter-spacing: 2px;
 }
 .la-progress {
@@ -6075,7 +6081,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   cursor: crosshair;
 }
 .ri-info {
-  font-size: 13px; color: #a0e0ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #a0e0ff;
   text-align: center; letter-spacing: 2px;
 }
 .ri-progress {
@@ -6163,7 +6169,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   box-shadow: inset 0 0 6px rgba(220,180,255,0.4);
 }
 .mo-info {
-  font-size: 13px; color: #d8c0ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #d8c0ff;
   text-align: center; letter-spacing: 2px;
 }
 .mo-progress {
@@ -6266,7 +6272,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .st-correct .st-fragment { color: #c0ffb0; }
 .st-info {
-  font-size: 13px; color: #e0c890;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #e0c890;
   text-align: center; letter-spacing: 2px;
 }
 .st-progress {
@@ -6328,7 +6334,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .ce-canvas:active { cursor: grabbing; }
 .ce-info {
-  font-size: 13px; color: #b0c8ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #b0c8ff;
   text-align: center; letter-spacing: 2px;
 }
 .ce-progress {
@@ -6409,7 +6415,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   box-shadow: 0 4px 16px rgba(0,0,0,0.5), inset 0 0 32px rgba(0,0,0,0.4);
 }
 .dr-info {
-  font-size: 13px; color: #ffb080;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #ffb080;
   text-align: center; letter-spacing: 2px;
 }
 .dr-progress {
@@ -6476,7 +6482,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .va-canvas:active { cursor: grabbing; }
 .va-info {
-  font-size: 13px; color: #b0d8e0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #b0d8e0;
   text-align: center; letter-spacing: 2px;
 }
 .va-current {
@@ -6552,7 +6558,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   border-radius: 12px;
 }
 .cly-info {
-  font-size: 13px; color: #b0d8e0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #b0d8e0;
   text-align: center; letter-spacing: 2px;
 }
 .cly-target-display {
@@ -6645,7 +6651,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .ji-frag-3 { background: linear-gradient(135deg, #ffd060, #c08020); }
 .ji-correct .ji-fragment { box-shadow: 0 0 12px rgba(180,240,150,0.6); }
 .ji-info {
-  font-size: 13px; color: #d8b0ff;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #d8b0ff;
   text-align: center; letter-spacing: 2px;
 }
 .ji-progress {
@@ -6739,7 +6745,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .chs-cell.chs-movable:hover { background: rgba(160,220,240,0.6); }
 .chs-info {
-  font-size: 13px; color: #e0c890;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #e0c890;
   text-align: center; letter-spacing: 2px;
 }
 .chs-progress {
@@ -6859,7 +6865,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 2px;
 }
 .fl-info {
-  font-size: 13px; color: #b0d8c0;
+  font-size: calc(13px * var(--ui-scale, 1)); color: #b0d8c0;
   text-align: center; letter-spacing: 2px;
 }
 .fl-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
@@ -6914,7 +6920,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .postcard-hint {
   margin: 10px auto 20px;
   color: rgba(255, 216, 228, 0.58);
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 1px;
 }
 .postcard-stamps {
@@ -6942,7 +6948,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .postcard-stamp strong { display: block; color: #ffd88a; font-size: 16px; letter-spacing: 3px; }
 .postcard-stamp span { display: block; margin-top: 8px; color: rgba(255, 240, 248, 0.68); font-size: 12px; line-height: 1.6; }
-.postcard-info { min-height: 24px; margin: 16px 0 12px; color: rgba(255, 216, 228, 0.72); font-size: 13px; letter-spacing: 1px; }
+.postcard-info { min-height: 24px; margin: 16px 0 12px; color: rgba(255, 216, 228, 0.72); font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 1px; }
 .postcard-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .postcard-reset, .postcard-confirm, .postcard-reading-close {
   padding: 9px 20px;
@@ -6986,7 +6992,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .timeline-hint {
   margin: 10px auto 18px;
   color: rgba(216, 236, 255, 0.62);
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 1px;
   text-align: center;
 }
@@ -7046,7 +7052,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   line-height: 22px;
   text-align: center;
 }
-.timeline-info { min-height: 22px; margin: 14px 0 10px; color: rgba(216, 236, 255, 0.72); font-size: 13px; letter-spacing: 1px; text-align: center; }
+.timeline-info { min-height: 22px; margin: 14px 0 10px; color: rgba(216, 236, 255, 0.72); font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 1px; text-align: center; }
 .timeline-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .timeline-reset, .timeline-confirm, .timeline-reading-close {
   padding: 9px 20px;
@@ -7090,7 +7096,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .triage-hint {
   margin: 10px auto 12px;
   color: rgba(216, 241, 220, 0.64);
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 1px;
   line-height: 1.6;
   text-align: center;
@@ -7099,7 +7105,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   min-height: 22px;
   margin: 0 0 14px;
   color: #ffd88a;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 2px;
   text-align: center;
 }
@@ -7136,7 +7142,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .triage-note strong, .triage-reply strong { display: block; color: #ffd88a; font-size: 14px; letter-spacing: 1px; }
 .triage-note span, .triage-reply span { display: block; margin-top: 8px; color: rgba(239, 250, 240, 0.88); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
 .triage-note small, .triage-reply small { display: block; margin-top: 7px; color: rgba(216, 241, 220, 0.6); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
-.triage-info { min-height: 24px; margin: 14px 0 10px; color: rgba(216, 241, 220, 0.74); font-size: 13px; letter-spacing: 1px; text-align: center; }
+.triage-info { min-height: 24px; margin: 14px 0 10px; color: rgba(216, 241, 220, 0.74); font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 1px; text-align: center; }
 .triage-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .triage-reset, .triage-confirm, .triage-reading-close {
   padding: 9px 20px;
@@ -7180,7 +7186,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .wall-hint {
   margin: 10px auto 12px;
   color: rgba(255, 224, 176, 0.68);
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 1px;
   line-height: 1.6;
   text-align: center;
@@ -7189,7 +7195,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   min-height: 22px;
   margin: 0 0 14px;
   color: #ffd88a;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 2px;
   text-align: center;
 }
@@ -7226,7 +7232,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .wall-note strong, .wall-bin strong { display: block; color: #ffd88a; font-size: 14px; letter-spacing: 1px; }
 .wall-note span, .wall-bin span { display: block; margin-top: 8px; color: rgba(255, 244, 232, 0.88); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
 .wall-note small, .wall-bin small { display: block; margin-top: 7px; color: rgba(255, 224, 176, 0.62); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
-.wall-info { min-height: 24px; margin: 14px 0 10px; color: rgba(255, 224, 176, 0.78); font-size: 13px; letter-spacing: 1px; text-align: center; }
+.wall-info { min-height: 24px; margin: 14px 0 10px; color: rgba(255, 224, 176, 0.78); font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 1px; text-align: center; }
 .wall-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .wall-reset, .wall-confirm, .wall-reading-close {
   padding: 9px 20px;
@@ -7270,7 +7276,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .proofread-hint {
   margin: 10px auto 12px;
   color: rgba(220, 228, 255, 0.68);
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 1px;
   line-height: 1.6;
   text-align: center;
@@ -7279,7 +7285,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   min-height: 22px;
   margin: 0 0 14px;
   color: #ffd88a;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 2px;
   text-align: center;
 }
@@ -7316,7 +7322,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .proofread-quote strong, .proofread-bin strong { display: block; color: #ffd88a; font-size: 14px; letter-spacing: 1px; }
 .proofread-quote span, .proofread-bin span { display: block; margin-top: 8px; color: rgba(243, 245, 255, 0.88); font-size: 13px; line-height: 1.65; overflow-wrap: anywhere; }
 .proofread-quote small, .proofread-bin small { display: block; margin-top: 7px; color: rgba(220, 228, 255, 0.62); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
-.proofread-info { min-height: 24px; margin: 14px 0 10px; color: rgba(220, 228, 255, 0.78); font-size: 13px; letter-spacing: 1px; text-align: center; }
+.proofread-info { min-height: 24px; margin: 14px 0 10px; color: rgba(220, 228, 255, 0.78); font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 1px; text-align: center; }
 .proofread-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .proofread-reset, .proofread-confirm, .proofread-reading-close {
   padding: 9px 20px;
