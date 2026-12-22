@@ -1902,6 +1902,36 @@ test("缺陷回归（串行）", async () => {
     record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
   }
 
+  // 1aw 气味记忆卡在 320 宽下排成两列，而不是单列拉长（v3.5.257）
+  // 背景：玩法层左右各 24px 内边距，320 宽时 .sm-stage 只有 258px，两张 130px 卡 + 14px gap = 274 放不下，
+  // 六张卡退化成单列：层高 1040px（视口 3.2 倍），每张只剩 130px 宽、右侧大片空白，吸底「确认」压住末张卡文字。
+  // 断言：320×480 @130% 下首行至少两张卡顶端对齐（真的两列）、卡片横向不越出 stage、层高 < 700。
+  {
+    const c = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      window.__game.newGame(); await w(1200);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(400);
+      window.__game.gotoNode?.("d3_scentmem"); await w(1800);
+      document.querySelectorAll("button").forEach((b) => { if (b.textContent.trim() === "知道了") b.click(); });
+      await w(600);
+      const stage = document.querySelector(".sm-stage");
+      const cards = [...document.querySelectorAll(".sm-card")];
+      if (!stage || cards.length < 4) return { err: "no cards", n: cards.length };
+      const sr = stage.getBoundingClientRect();
+      const tops = cards.map((x) => Math.round(x.getBoundingClientRect().top));
+      const firstRow = tops.filter((t) => t === tops[0]).length;
+      const over = cards.filter((x) => x.getBoundingClientRect().right > sr.right + 1).length;
+      const layer = stage.closest('[class$="-layer"]');
+      return { n: cards.length, firstRow, over, layerH: layer ? layer.scrollHeight : 0, stageW: Math.round(sr.width) };
+    })()`);
+    await c.ctx.close();
+    const ok = !r.err && r.n >= 4 && r.firstRow >= 2 && r.over === 0 && r.layerH > 0 && r.layerH < 700;
+    record("气味记忆卡 320 宽下两列排布、不越出容器、层高不失控", ok, r);
+  }
+
   // 1av 关键词面板「✦ 收集进度」不被挤断（v3.5.256）
   // 背景：汇总条是 space-between 的两个可收缩 span，320×480 @130% 下左侧标题被压成一两个字宽，
   // 断成「✦ 收」/「集进度」，右侧计数还从「记」和「忆」中间断开。

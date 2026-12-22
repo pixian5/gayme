@@ -4386,7 +4386,11 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .cl-char { font-size: 22px; }
   .fo-scene { height: 200px; }
   .fo-scene-content { font-size: 16px; letter-spacing: 2px; }
-  .sm-card { width: 130px; padding: 12px; }
+  /* v3.5.257：320 宽时玩法层内边距 24×2 后 .sm-stage 只有 258px，两张 130px 卡片 + 14px gap = 274 放不下，
+     气味记忆退化成单列（层高 1040，卡片只占 130 宽、右侧大片空白，底部吸底按钮还压住卡片文字）。
+     窄屏让卡片按 50% 分两列，卡片高度随文字自然增长。 */
+  .sm-stage { width: 100%; gap: 10px; }
+  .sm-card { width: calc(50% - 5px); padding: 10px; }
   .sm-card-icon { font-size: 24px; }
   .sm-card-name { font-size: 14px; }
   .sm-card-desc { font-size: calc(11px * var(--ui-scale, 1)); }
