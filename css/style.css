@@ -747,12 +747,17 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
   .ending-content {
     padding: 24px 16px;
   }
-  #ending-title {
+  /* v3.5.268：这两条原来写 `#ending-title` / `#ending-text`，与下面基础规则**特异性相同**
+     （都是 1,0,0），而基础规则写在更后面 → 媒体查询里的 margin 一直被覆盖掉：
+     实测 320×480 @130% 结局屏仍是 24px/40px 的大边距，内容底部正好顶到 480（零余量），
+     字体行高稍有差异就变成 483、超出视口 3px（defects 1ab 因此翻红）。
+     现在用 `#ending-screen #ending-title` 提特异性（1,1,0），margin 真正生效，省出 24px。 */
+  #ending-screen #ending-title {
     letter-spacing: 4px;
-    margin-bottom: 16px;
+    margin-bottom: 12px;
   }
-  #ending-text {
-    margin-bottom: 24px;
+  #ending-screen #ending-text {
+    margin-bottom: 20px;
   }
 }
 #ending-type {

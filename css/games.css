@@ -3295,6 +3295,26 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .sm-actions button:disabled {
   opacity: 0.4; cursor: not-allowed;
 }
+/* v3.5.267：320×480（窄竖屏 + 玩法层顶部 56px 给说明栏让位）气味记忆实测层内容高 584 > 视口 480：
+   6 张卡按宽屏基础规则排成 2 列 3 行（每行 112 高），最后一行落在 361~473，底部提示句
+   「点击气味卡片辨认——」被推到 489~511 整条掉出首屏；而矮屏通用规则 [class$="-actions"]
+   把「确认」吸底在 423~472，正好压在第三行卡片的名称（415~436）与描述（444~462）上，
+   玩家既看不清第三行是什么气味，也点不到卡片下半。
+   这里把卡片改成 3 列 2 行（与 667×375 矮屏同口径，卡片净宽 86px 仍能容下 4 字名称与 2 行描述），
+   内容总高压到 ~340，提示句回到首屏、吸底确认键不再与卡片重叠。
+   所有选择器都用 .scentmem-layer 前缀提特异性，压过后面 @media (max-width:480px) 里的 .sm-card 等基础覆盖。 */
+@media (max-height: 520px) and (max-width: 480px) {
+  .scentmem-layer .sm-stage { gap: 8px; }
+  .scentmem-layer .sm-stage .sm-card { width: calc(33.333% - 6px); padding: 8px 5px; gap: 3px; }
+  .scentmem-layer .sm-card-icon { font-size: 18px; }
+  .scentmem-layer .sm-card-name { font-size: 13px; letter-spacing: 0; }
+  .scentmem-layer .sm-card-desc { font-size: calc(10px * var(--ui-scale, 1)); line-height: 1.3; }
+  .scentmem-layer .sm-prompt { font-size: 15px; letter-spacing: 2px; }
+  .scentmem-layer .sm-info { font-size: 13px; letter-spacing: 1px; }
+  /* v3.5.267（续）：内容已经排进首屏，「确认」的吸底渐变遮罩不再需要——它在深色层背景上
+     会露出一块 320×49 的直角深矩形（v3.5.263 在 420 高矮屏档修过同一现象，这里补齐本档）。 */
+  .scentmem-layer .sm-actions { background: none; }
+}
 .sm-reading {
   margin-top: 14px; padding: 18px 24px;
   background: rgba(40,25,50,0.88);
