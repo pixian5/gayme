@@ -106,3 +106,7 @@ server/*.pid
 /qa-results/end-*.png
 /qa-results/set*.png
 /qa-results/tut-*.png
+/qa-results/scan266-*.png
+/qa-results/tarot265-*.png
+/qa-results/tarot-320x480-scrolled.png
+/qa-results/hud-sweep-*.json

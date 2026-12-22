@@ -746,7 +746,6 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .tarot-slot-label { font-size: 11px; letter-spacing: 3px; }
   .tarot-slot-card { width: 92px; height: 138px; }
 }
-
 .tarot-prompt {
   font-size: 20px; letter-spacing: 4px;
   color: #e8d8f0; text-align: center;
@@ -860,6 +859,27 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   border: 1px solid rgba(220,200,255,0.4);
   border-radius: 16px;
   color: #fff8ee; font-family: inherit; cursor: pointer;
+}
+
+/* v3.5.265：320×480 @130% 塔罗「抽三张（过去/现在/未来）」三张牌槽排成 2+1，
+   第三张槽落在 408~617、完全在 480 视口外，玩家必须先滚动才发现「未来」那张；
+   标题又占三行 109px 高，把这个滚动的必要性放大了。窄屏改三槽单行 + 标题压两行：
+   卡宽 86、间隙 8 → 3*86+2*8 = 274 < 296 可用宽；标题 14px/字距 1px。
+   实测整块从 scrollH 832 → 视口内不再需要滚动，三张槽与「解读」按钮同屏。
+   只在窄屏生效，390×844 与桌面维持原 2+1 布局（竖屏够高，两行更好看）。 */
+@media (max-height: 600px) and (max-width: 480px) {
+  .tarot-layer { padding: 12px 10px 16px; gap: 10px; }
+  .tarot-prompt { font-size: 14px; letter-spacing: 1px; line-height: 1.5; padding: 4px 8px; }
+  .tarot-slots { flex-wrap: nowrap; gap: 8px; }
+  .tarot-slot { gap: 4px; }
+  .tarot-slot-label { font-size: 11px; letter-spacing: 2px; }
+  .tarot-slot-card { width: 86px; height: 130px; }
+  /* 牌面文字：86 宽卡扣掉内边距只剩 58，17px/字距 3px 的牌名（如「紫色画」）会被
+     折成「紫色/画」两行，牌面显得被挤。窄屏把牌名降到 14px/字距 1px、正逆位 10px。 */
+  .tarot-card { padding: 8px 4px; gap: 5px; }
+  .tarot-card-name { font-size: 14px; letter-spacing: 1px; }
+  .tarot-card-orient { font-size: 10px; letter-spacing: 1px; padding: 2px 6px; }
+  .tarot-deck-stack { transform: scale(0.86); }
 }
 
 /* ============ v0.8.0 梦境编织 ============ */
