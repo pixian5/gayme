@@ -842,7 +842,7 @@ window.SakuraPanels = function (C) {
       if (msg.type === "free") {
         const ta = document.createElement("textarea");
         ta.placeholder = msg.hint || "在此写下你想说的话…";
-        ta.style.cssText = "width:100%;height:100px;padding:14px;background:rgba(20,15,30,0.85);border:1px solid rgba(255,200,220,0.3);border-radius:10px;color:#ffe8f0;font-family:inherit;font-size:calc(14px * var(--ui-scale, 1));line-height:1.8;resize:none;";
+        ta.style.cssText = "width:100%;height:100px;padding:14px;background:rgba(20,15,30,0.85);border:1px solid rgba(255,200,220,0.3);border-radius:10px;color:#ffe8f0;font-family:inherit;font-size:calc(max(16px, 14px * var(--ui-scale, 1)));line-height:1.8;resize:none;";
         ta.maxLength = 160;
         replyArea.appendChild(ta);
         const send = document.createElement("button");

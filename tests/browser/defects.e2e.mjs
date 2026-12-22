@@ -1806,6 +1806,67 @@ test("缺陷回归（串行）", async () => {
     record("玩法层按钮跟随界面字号（130% 下 16.9px、文字未被裁）", bigOk && baseOk, { results });
   }
 
+  // 1ap 回信输入框字号 ≥16px（防 iOS Safari 聚焦自动放大整页）（v3.5.250）
+  // 背景：iOS 规定「聚焦的输入控件字号 <16px → 自动放大视口」，且不自动缩回。
+  // 引擎自由书写信件 15px、收件箱自由回复 14px*scale（@100% 即 14px），玩家一点输入框整页就跳大。
+  // 断言：@100% 与 @130% 下，自由书写信件与收件箱回复两处 textarea 的计算字号都 ≥16px。
+  {
+    const r = [];
+    for (const SC of ["1", "1.3"]) {
+      const c = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+      const out = await c.page.evaluate(`(async () => {
+        const w = (ms) => new Promise((r) => setTimeout(r, ms));
+        document.documentElement.style.setProperty("--ui-scale", "${SC}");
+        localStorage.setItem("sakura_help_seen_v1", "[]");
+        window.__game.newGame(); await w(800);
+        document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+        const free = Object.keys(window.SCRIPT).find((k) => window.SCRIPT[k]?.letter?.type === "free");
+        if (!free) return { err: "no free letter node" };
+        window.__game.gotoNode(free); await w(2000);
+        const ta = document.querySelector("#choices textarea");
+        const fs = ta ? parseFloat(getComputedStyle(ta).fontSize) : 0;
+        return { node: free, fs: +fs.toFixed(1) };
+      })()`);
+      await c.ctx.close();
+      r.push({ SC, ...out });
+    }
+    record("回信输入框字号 ≥16px（iOS 聚焦不放大整页）", r.every((x) => !x.err && x.fs >= 16), r);
+  }
+
+  // 1aq 矮屏「画布即操作区」的玩法画布封顶（320×480 首屏内可交互）（v3.5.250）
+  // 背景：指南针/摆锤/星盘/天平/星象一类玩法把 canvas 写死 280~460 高，@130% 下 320×480 首屏放不下，
+  // 画布底部与滑杆/筹码被挤出视口——而画布本身就是要拖/要点的操作区，滚到一半反而看不到全貌。
+  // 断言：五个玩法在 320×480 @130% 下，所有 canvas 与按钮、滑杆、筹码的 rect 都在首屏内。
+  {
+    const CASES = ["d8_compass", "d8_balance", "d8_pendulum", "d10_astrolabe", "d10_eclipse"];
+    const c = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      window.__game.newGame(); await w(800);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
+      const out = {};
+      for (const node of ${JSON.stringify(CASES)}) {
+        window.__game.gotoNode(node); await w(2400);
+        document.querySelector(".gh-modal button")?.click(); await w(200);
+        const layer = [...document.querySelectorAll("#game > *")].filter((e) => /-layer$/.test(e.id || "") && !/bg-layer|char-layer|clue-layer/.test(e.id)).pop();
+        if (!layer) { out[node] = null; continue; }
+        layer.scrollTop = 0;
+        const els = [...layer.querySelectorAll("canvas,button,input,[class*='item'],[class*='chip']")].filter((x) => x.offsetParent !== null);
+        out[node] = { n: els.length, out: els.map((x) => {
+          const q = x.getBoundingClientRect();
+          const ok = q.top >= -0.5 && q.bottom <= innerHeight + 0.5;
+          return ok ? null : (x.className || x.tagName) + "@" + Math.round(q.top) + "~" + Math.round(q.bottom);
+        }).filter(Boolean) };
+      }
+      return out;
+    })()`);
+    await c.ctx.close();
+    const ok = CASES.every((n) => r[n] && r[n].n > 0 && r[n].out.length === 0);
+    record("矮屏画布即操作区的玩法首屏完整（画布/滑杆/筹码都在视口内）", ok, r);
+  }
+
   // 1ao 矮屏（320×480）玩法主操作吸附底部（v3.5.248，v3.5.249 扩到 tuning/lens）
   // 背景：玩法层 overflow-y:auto，但 320×480 上多数玩法内容比视口高 90~470px，
   // 确认/重置落在首屏之外；玩家在拖画布/滑滑杆，不会想到滚，于是找不到「怎么结束这关」。

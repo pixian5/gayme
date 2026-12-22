@@ -7473,6 +7473,14 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
      这里把矮屏画布压到 180 高（canvas 只做可视化，交互全在选弦栏/滑块/按钮上），
      @130% 下总高降到 477，滑块、弹一下、确认全部首屏可见。 */
   .tn-canvas { height: 180px; }
+  /* v3.5.250：矮屏下其余「画布即操作区」的玩法把画布高度封顶。
+     320×480 @130% 普查（tools 同名探针）确认 5 个玩法的可交互元素落在首屏之外：
+     指南针画布 82~542（高 460）、摆锤 82~482、星盘滑杆 471~487、天平筹码 479~593、
+     后日谈时间轴（散文式列表，可滚属正常）。这里只封顶画布，不动其它玩法：
+     引擎按 getBoundingClientRect 重设画布分辨率，封顶后绘制自适应，不会拉伸。 */
+  .cp-canvas, .pd-canvas, .ab-canvas, .ec-canvas, .st-canvas,
+  .mt-canvas, .sc-canvas, .sp-canvas, .ln-canvas, .bl-canvas { max-height: 200px; }
+
   .touch-layer { gap: 8px; padding: 10px 14px 62px; justify-content: flex-start; padding-top: 52px; }
   .touch-prompt { font-size: 14px; letter-spacing: 1px; }
   .touch-stage { width: min(34%, 200px); height: auto; max-height: none; }

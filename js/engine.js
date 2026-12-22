@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.250：矮屏画布封顶 + iOS 输入框 ≥16px——320×480 @130% 普查 97 个玩法，
+             指南针画布 82~542、摆锤 82~482、星盘滑杆 471~487、天平筹码 479~593 落在首屏外；
+             矮屏把「画布即操作区」的九类画布 max-height 封 200（引擎按 rect 重设分辨率，不拉伸）。
+             另：自由书信 15px、收件箱自由回复 14px 触发 iOS 聚焦自动放大整页，改 max(16px, …)。
    v3.5.249：矮屏调音画布压到 180——d9_tuning 的画布固定 320 高，@130% 层总高 617，
             滑块与「弹一下」落在 473~529，第一屏只露 7px；滑块是核心操作，吸底救不了中间。
             矮屏缩画布后总高 480，滑块/弹一下/确认全部首屏可见（canvas 按 rect 重设分辨率，无拉伸）。
@@ -1392,10 +1396,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.249";
+  const GAME_VERSION = "3.5.250";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.250", note: "矮屏画布封顶 + iOS 输入框 ≥16px：320×480 @130% 下把 97 个玩法全扫一遍，四个玩法的可操作元素落在首屏之外——指南针画布 82~542（高 460）、摆锤 82~482、星盘滑杆 471~487、天平筹码 479~593，画布本身就是要拖要点的操作区，滚一半反而看不到全貌。矮屏把「画布即操作区」的九类 canvas 加 `max-height:200px`（引擎按 `getBoundingClientRect` 重设分辨率，封顶后绘制自适应不拉伸），天平筹码、星盘滑杆、指南针全部进首屏。另修 iOS 老问题：自由书写信件 15px、收件箱自由回复 14px，iOS 聚焦会自动放大整页且不缩回，改 `calc(max(16px, … * var(--ui-scale,1)))`。新增 1ap/1aq。" },
     { ver: "3.5.249", note: "矮屏调音画布压到 180：`d9_tuning` 的画布固定 320 高，加上选弦栏/滑杆/确认，@130% 下整层 617px，滑块和「弹一下」落在 473~529——第一屏只露出 7px。吸底只能救最后一个容器，救不了中间的滑块，而滑块正是这个玩法的核心操作（选弦→拖张力→弹一下听音）。在 `@media (max-height:560px)` 里把 `.tn-canvas` 压到 180 高：canvas 只做可视化，交互全在选弦栏/滑块/按钮上；绘制按 `getBoundingClientRect` 重设分辨率，压矮不会拉伸变形。实测 320×480 @100% 与 @130%：层高 617→480 正好等于视口，滑块、弹一下、三根弦、确认全部首屏可见。1ao 用例同时扩到 tuning 与 lens 五个玩法。" },
     { ver: "3.5.248", note: "矮屏玩法主操作吸附底部：玩法层是 `overflow-y:auto` 的滚动容器，但 320×480 上多数玩法的内容比视口高 90~470px——指南针差 157px、马赛克差 179px、气味记忆差 477px——`确认/重置` 全落在首屏之外。玩家正在拖画面/滑滑杆，根本不会想到要往下滚，结果就是「这关不知道怎么结束」。本版沿用 `.touch-actions` 早就在用的做法（矮屏把主操作贴底），在 `@media (max-height:560px)` 里给 `[class$=\"-actions\"]` 加 `position:sticky; bottom:0`，配一条半透明渐变背景遮住从按钮下方穿过的画布。内容不溢出时 sticky 就是原位、不动排版。实测 320×480 @100% 与 @130%：指南针、日食、星盘、风车、马赛克、天体、水钟、气味记忆、调焦、投瓶、灯笼 11 个玩法按钮全部首屏可见且可点；tuning 的「弹一下」在 `.tn-list` 里（不是 -actions 容器），仍要滚动，单独记入待办。" },
     { ver: "3.5.247", note: "玩法层按钮与「解读文本」跟随界面字号：97 个玩法里每个都有自己的操作按钮（`确认`「重置」「就这色」「收光」「拨号」）和玩完后的解读文本，这两类在 `css/games.css` 里分两条线写死——桌面 14/15px，`@media (max-width:768px)` 再降到 13px，而手机才是主场景。界面字号 130% 时，说明栏已 16.9px、对白 22.1px，按钮文字与解读结论却还停在 13px：前者决定玩家敢不敢按，后者是玩完之后唯一要读的东西。本批把 `-actions button` / `-confirm` / `-reading-close` / `-reading-text` 共 167 处（含窄屏降级规则）改成 `calc(Npx * var(--ui-scale,1))`，100% 档数值不变。验证：抽测 `.bt-confirm`/`.la-confirm` 13→16.9px、`.ln-confirm` 14→18.2px，宽度 70→78/84→92，`scrollWidth > clientWidth` 为 0（无文字被裁）；逐玩法越界对照 @390×844 @130% 10→10、@320×480 @130% 53→53，与改动前逐条一致；全部玩法按钮 `cut=true` 计数为 0。另发现 `d9_lens` 在 320×480 下按钮本就在视口外（@100% 同样如此，属既有问题，本批未引入）。" },
@@ -2941,7 +2946,7 @@
       wrap.style.cssText = "flex:0 0 auto;width:min(560px,90vw);display:flex;flex-direction:column;gap:12px;align-items:stretch;";
       const ta = document.createElement("textarea");
       ta.placeholder = letter.hint || "在此写下你想说的话…";
-      ta.style.cssText = "width:100%;height:clamp(96px,26vh,140px);padding:16px;background:rgba(20,15,30,0.85);border:1px solid rgba(255,200,220,0.3);border-radius:10px;color:#ffe8f0;font-family:inherit;font-size:15px;line-height:1.8;letter-spacing:1px;resize:none;";
+      ta.style.cssText = "width:100%;height:clamp(96px,26vh,140px);padding:16px;background:rgba(20,15,30,0.85);border:1px solid rgba(255,200,220,0.3);border-radius:10px;color:#ffe8f0;font-family:inherit;font-size:calc(max(16px, 15px * var(--ui-scale, 1)));line-height:1.8;letter-spacing:1px;resize:none;";
       ta.maxLength = 200;
       ta.setAttribute("enterkeyhint", "send");
       ta.setAttribute("autocapitalize", "off");
