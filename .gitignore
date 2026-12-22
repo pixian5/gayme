@@ -110,3 +110,4 @@ server/*.pid
 /qa-results/tarot265-*.png
 /qa-results/tarot-320x480-scrolled.png
 /qa-results/hud-sweep-*.json
+/qa-results/online265-*.png
