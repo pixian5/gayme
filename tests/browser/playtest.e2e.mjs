@@ -234,6 +234,22 @@ async function playMinigame(page, stats, readHelpFirst) {
 /* 兜底脱身：优先点「跳过这个玩法」；回声/气味闪回这类「选项型浮层」没有跳过键，
    真人的做法是选一个——选第一个（与懒人画像在选项节点的行为一致） */
 async function dismissMinigame(page) {
+  /* v3.5.260：窄屏首次进入玩法会弹说明栏模态（.gh-scrim 整屏盖住 + 卡片），
+     此时层里的「跳过」按钮点不到（Playwright 会报 gh-skip/gh-scrim 拦截 pointer events），
+     兜底就会原地打转。先像真人一样把模态处理掉：模态里本来就有「跳过这个玩法」，直接点它。 */
+  if (await page.locator(".gh-scrim").count() > 0) {
+    const modalSkip = page.locator(".gh-modal .gh-skip");
+    if (await modalSkip.count() > 0) {
+      await modalSkip.first().click({ timeout: 2000 }).catch(() => {});
+      await page.waitForTimeout(250);
+      return "skip";
+    }
+    const known = page.locator(".gh-modal button").filter({ hasText: "知道了" });
+    if (await known.count() > 0) {
+      await known.first().click({ timeout: 2000 }).catch(() => {});
+      await page.waitForTimeout(250);
+    }
+  }
   const t = await tag(page);
   if (t.skip.length) { await clickMark(page, t.skip[0].m); return "skip"; }
   const gh = page.locator(".gh-skip");

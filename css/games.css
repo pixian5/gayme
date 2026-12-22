@@ -693,6 +693,18 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   }
 }
 
+/* v3.5.260：矮屏 + 窄屏时，玩法左上角还挂着「怎么玩」说明栏（收起后是 10~54px 的 44px 胶囊），
+   v3.5.196 这里只留了 14px 顶距，于是玩法自己的第一行提示（时光胶囊的「给明天的自己写一句话——」、
+   气味记忆的「辨认之前闻过的气味——…」）被整条压住看不见，输入框上边框也被切。
+   给说明栏让出 56px（10px 顶距 + 44px 胶囊 + 2px 间隙）；这部分层已 flex-start + overflow-y:auto，
+   下移不会裁切，最多多滚一点。 */
+@media (max-height: 600px) and (max-width: 480px) {
+  #game > .game-layer,
+  #game > .mg-overlay {
+    padding-top: 56px;
+  }
+}
+
 /* v3.5.196：窄屏下浮层按钮触控区过小（实测 35~38px 高，锁盘方向键仅 32x24），
    统一给 40px 最小触控区；浮层已可纵向滚动，放大不会造成内容点不到。 */
 /* 触控设备优先按 pointer: coarse 判断——横屏手机宽 844px 也不该退回 35px 小按钮 */

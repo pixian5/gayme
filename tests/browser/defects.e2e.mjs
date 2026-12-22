@@ -1902,6 +1902,41 @@ test("缺陷回归（串行）", async () => {
     record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
   }
 
+  // 1az 矮屏玩法层给说明栏让出顶部、笔迹帮助不再提不存在的「确定」（v3.5.260）
+  // 背景：@media (max-height:600px) 里玩法层 padding-top 只有 14px，而收起胶囊占 10~54px，
+  //       320×480 下时光胶囊的提示句「给明天的自己写一句话——」被整条盖住、输入框上边框被切。
+  //       另一处：handwriting 的帮助最后一步写着「选好点「确定」」，但这个玩法点卡片就直接跳，没有确定键。
+  // 断言：① 320×480 @130% 进 d4_timecapsule，提示句顶边 ≥ 胶囊底边、按钮底边在视口内；
+  //       ② GAME_HELP.handwriting.last 不再出现「确定」。
+  {
+    const c = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      window.__game.newGame(); await w(1200);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(400);
+      window.__game.gotoNode?.("d4_timecapsule"); await w(1800);
+      document.querySelectorAll("button").forEach((b) => { if (b.textContent.trim() === "知道了") b.click(); });
+      await w(700);
+      const bar = document.querySelector(".game-help-bar");
+      const prompt = document.querySelector(".tc-prompt");
+      const actions = document.querySelector(".tc-actions");
+      const layer = document.querySelector(".timecapsule-layer");
+      if (!bar || !prompt || !actions) return { err: "missing node" };
+      const q = (x) => { const b = x.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), h: Math.round(b.height) }; };
+      return {
+        bar: q(bar), prompt: q(prompt), actions: q(actions), vh: innerHeight,
+        padTop: layer ? getComputedStyle(layer).paddingTop : "",
+        helpLast: (window.GAME_HELP && window.GAME_HELP.handwriting || {}).last || "",
+      };
+    })()`);
+    await c.ctx.close();
+    const ok = !r.err && r.bar.b <= r.prompt.t && r.actions.b <= r.vh + 1
+      && r.padTop !== "14px" && !/确定/.test(r.helpLast);
+    record("矮屏玩法顶部给说明栏让位、笔迹帮助不提不存在的「确定」", ok, r);
+  }
+
   // 1ay 「怎么玩」收起胶囊在 320 宽下并成一行，热区不互相压住（v3.5.259）
   // 背景：.collapsed 的 head 是 flex:1 1 auto，会把整行吃满（320 下 232px），跳过键被挤到第二行，
   //       胶囊高 84px 压住玩法首行卡片；展开键用负 margin 撑 40px 热区，6px 列间距下与跳过键重叠 4px。
