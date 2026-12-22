@@ -113,3 +113,4 @@ server/*.pid
 /qa-results/online265-*.png
 /qa-results/hint266-*.png
 /qa-results/tarot266-*.png
+/qa-results/online266-*.png
