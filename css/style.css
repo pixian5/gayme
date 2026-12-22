@@ -1522,6 +1522,16 @@ button:focus-visible,
 }
 .cg-view-btn { flex: 0 0 auto; white-space: nowrap; }
 .cg-view-count { white-space: nowrap; }
+/* v3.5.276：空态图鉴面板——原来没有解锁 CG 时 openCgViewer() 直接 return，
+ * 新玩家点「结局图鉴」零反应，看起来像按钮坏了。现在开一层说明卡。 */
+.cg-viewer-art-empty { min-height: 200px; align-self: stretch; box-sizing: border-box; }
+.cg-viewer-empty {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 28px 16px; text-align: center; color: #ffd8e4;
+  border: 1px dashed rgba(255,200,220,0.35); border-radius: 12px; width: 100%;
+}
+.cg-viewer-empty-title { font-size: calc(17px * var(--ui-scale, 1)); letter-spacing: 2px; }
+.cg-viewer-empty-text { font-size: calc(13px * var(--ui-scale, 1)); line-height: 1.8; color: rgba(255,216,228,0.72); }
 @media (max-width: 560px), (max-height: 560px) {
   .cg-viewer-title { flex: 1 1 100%; order: -1; letter-spacing: 1px; line-height: 1.5; }
   .cg-view-btn { padding: 8px 12px; letter-spacing: 1px; }

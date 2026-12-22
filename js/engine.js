@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.276：图鉴空态零反馈——openCgViewer() 首行 `if (!unlocked.length) return;`，新玩家在
+             结局屏点「结局图鉴」不开层也不提示，看起来像按钮坏了。改为走 openCgViewerEmpty()
+             开一层说明卡（「还没有解锁的画」+ 总张数 + 下一步该做什么），可点 ✕ / 点遮罩 /
+             Esc 关闭。
    v3.5.275：图鉴查看器遮罩透字——.cg-viewer-layer 底色 rgba(8,4,16,0.92)+blur，背后对白
              正文仍透上来约 8%，320×480 @130% 下「（1 / 3）」正好压在「校门口一路」上，
              浅粉标题与红字交叠。0.92→0.96 仍能读到残字，最终 0.985（透光 1.5%，仅剩极淡
@@ -1502,10 +1506,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.275";
+  const GAME_VERSION = "3.5.276";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.276", note: "图鉴空态零反馈：新存档在结局屏点「结局图鉴」，openCgViewer() 首行 if (!unlocked.length) return; 直接返回，不开层、不提示、不报错，玩家看到的是按钮没反应。改为走 openCgViewerEmpty()：开一层说明卡（「还没有解锁的画」+ 本作画面总张数 + 先走一条结局的指引），点 ✕ / 点遮罩 / Esc 都能关。320×480@130%、390×844@130%、1280×800 复测：层内元素越界 0，说明卡 294×163 居中，关闭后无残留层。" },
     { ver: "3.5.275", note: "CG 图鉴大图查看器遮罩透字：.cg-viewer-layer 底色 rgba(8,4,16,0.92) 配 backdrop blur，背后对白正文仍透上来约 8%，320×480 @130% 下标题的「（1 / 3）」正好压在「校门口一路」上，浅粉字与红字交叠读起来脏。先试 0.96 仍能读到残字，最终定 0.985（透光 1.5%，只留极淡痕迹）；低配模式 body.no-blur 会摘掉 backdrop-filter、没有模糊兜底，单独用 0.99。三视口复测图层与按钮尺寸不变、无越界。" },
     { ver: "3.5.273", note: "CG 图鉴大图查看器小屏计数被拆行：标题整串「走廊的初次相遇 · 林诗雨（1 / 3）」按字折行，320×480 @130% 实测断成「…（1 /」+「3）」，括号里的页码被劈成两半，玩家看不出这是第几张。修法：名称与计数分开渲染，「（N / M）」包一层 .cg-view-count 加 white-space:nowrap，名称仍可正常折行、计数整块换行；三个视口（320×480 / 390×844 / 844×390 @130%）复测计数完整成块、无横向溢出。" },
     { ver: "3.5.272", note: "CG 图鉴大图查看器的翻页按钮在小屏被挤成竖条：.cg-viewer-bar 是不换行的 flex 行，.cg-view-btn 没有 nowrap 又参与压缩，320×480 @130% 实测每个按钮只剩 65px 宽，「‹ 上一张」四个字逐字换行，变成两根细长竖条，中间的标题也被挤成三行。修法：按钮 flex:0 0 auto + white-space:nowrap（不再被压缩、不再逐字折行）；bar 允许换行并居中；窄档（宽或高 ≤560px）让标题独占一行压在按钮上方。实测按钮回到 96×45 单行、居中不溢出，390×844 与 844×390 同样整洁。" },
@@ -3788,10 +3793,47 @@
     return `<picture class="cg-picture"><source type="image/avif" srcset="${avif}" sizes="${sizes}"><source type="image/webp" srcset="${webp}" sizes="${sizes}"><img src="${cg.img}" data-mc="${cg.img}" alt="${escapeHtml(cg.title)}" loading="lazy" decoding="async" sizes="${sizes}"></picture>`;
   }
 
+  // v3.5.276：空态图鉴面板（没有解锁任何 CG 时打开，替代原来的静默 return）
+  function openCgViewerEmpty() {
+    const old = document.getElementById("cg-viewer-layer");
+    if (old) old.remove();
+    const total = (window.CGS || []).length;
+    const layer = document.createElement("div");
+    layer.id = "cg-viewer-layer";
+    layer.className = "cg-viewer-layer"; // 以 -layer 结尾：纳入交互锁与返回标题清理
+    layer.tabIndex = -1;
+    layer.setAttribute("role", "dialog");
+    layer.setAttribute("aria-modal", "true");
+    layer.setAttribute("aria-labelledby", "cg-viewer-title");
+    layer.innerHTML = `
+      <div class="cg-viewer-inner">
+        <div class="cg-viewer-art cg-viewer-art-empty">
+          <div class="cg-viewer-empty">
+            <div class="cg-viewer-empty-title">还没有解锁的画</div>
+            <div class="cg-viewer-empty-text">走完任意一条结局后，这一路经过的瞬间会收进这里。<br>触发过的画面一共 ${total} 张。</div>
+          </div>
+        </div>
+        <div class="cg-viewer-bar">
+          <span class="cg-viewer-title" id="cg-viewer-title">结局图鉴 · 0 / ${total}</span>
+        </div>
+        <button class="cg-viewer-close" aria-label="关闭大图">✕</button>
+      </div>`;
+    document.getElementById("game").appendChild(layer);
+    const close = () => layer.remove();
+    layer.querySelector(".cg-viewer-close").onclick = (e) => { e.stopPropagation(); close(); };
+    layer.onclick = (e) => { if (e.target === layer) close(); };
+    layer.onkeydown = (e) => {
+      if (e.key === "Escape") { e.stopPropagation(); close(); }
+    };
+    layer.focus();
+  }
+
   // v3.3.11：CG 大图查看器（放大已解锁 CG，方向键切换、Esc 关闭）
   function openCgViewer(startId) {
     const unlocked = (window.CGS || []).filter((cg) => Saves.isCGUnlocked(cg.id));
-    if (!unlocked.length) return;
+    // v3.5.276：空态不再静默 return——新玩家在结局屏点「结局图鉴」以前零反应（不开层、不提示），
+    // 看起来像按钮坏了。现在开一层空面板说明「还没有解锁的画」，并给出下一步该做什么。
+    if (!unlocked.length) { openCgViewerEmpty(); return; }
     let idx = Math.max(0, unlocked.findIndex((cg) => cg.id === startId));
     const old = document.getElementById("cg-viewer-layer");
     if (old) old.remove();
