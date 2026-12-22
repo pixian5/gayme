@@ -2700,6 +2700,53 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1as 一屏余量不报页码（v3.5.288）
+  //   原缺陷：320×480@130% 的 270 个溢出节点里 132 个「一屏就能看完」（32 个余量不足一行，最少 12px），
+  //   提示却写「▼ 下翻 1/2」，玩家以为还要翻两屏，点一下其实已经到底。
+  //   现在一屏余量只说「▼ 下翻」，三屏以上（如 sy_13_good_2 的 6 页）仍报 p/total。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await page.evaluate(`new Promise((resolve) => {
+      document.documentElement.style.setProperty('--ui-scale', '1.3');
+      window.__game.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 600);
+      setTimeout(() => {
+        const hint = document.getElementById('click-hint');
+        const t = document.getElementById('dialog-text');
+        const box = document.getElementById('dialog-box');
+        const tiny = 'prologue_26';
+        window.__game.gotoNode(tiny);
+        setTimeout(() => {
+          box.click(); // 跳过打字机
+          setTimeout(() => {
+            const over = Math.round(t.scrollHeight - t.clientHeight);
+            const one = hint.textContent.trim();
+            box.click(); // 翻这一屏
+            setTimeout(() => {
+              const afterOne = { hint: hint.textContent.trim(), cur: window.__game.state.currentNode,
+                remain: Math.round(t.scrollHeight - t.clientHeight - t.scrollTop) };
+              window.__game.gotoNode('sy_13_good_2');
+              setTimeout(() => {
+                box.click();
+                setTimeout(() => {
+                  const many = hint.textContent.trim();
+                  resolve({
+                    ok: over > 0 && over < 60 && one === '▼ 下翻'
+                      && afterOne.hint === '▼' && afterOne.remain === 0 && afterOne.cur === tiny
+                      && Number((many.match(/^▼ 下翻 1\\/(\\d+)$/) || [])[1]) >= 3,
+                    over, one, afterOne, many,
+                  });
+                }, 700);
+              }, 700);
+            }, 200);
+          }, 700);
+        }, 700);
+      }, 900);
+    })`);
+    record('一屏余量只说「▼ 下翻」、多页仍报页码 320x480@130%', r.ok === true, r);
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

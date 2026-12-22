@@ -1232,7 +1232,10 @@ test("长对白先翻页再推进（v3.5.210 契约）", () => {
   assert.match(src, /dialogRewindIfOverflow\(\);/, "打字结束必须回到文首，不能停在文末");
   // v3.5.213：溢出提示升级为「▼ 下翻 p/total」，这里改判提示由 updateDialogScrollHint 统一产出
   assert.match(src, /function updateDialogScrollHint\(\)/, "提示刷新必须走 updateDialogScrollHint");
-  assert.match(src, /el\.clickHint\.textContent = `▼ 下翻 \$\{info\.page\}\/\$\{info\.total\}`;/, "溢出时必须提示「▼ 下翻 p/total」");
+  // v3.5.288：只有一屏余量（total === 2）时不报页码——132 个节点「一屏就能看完」却写着「1/2」，
+  // 点一下其实已经到底。三屏以上才报 p/total，一屏余量只说「▼ 下翻」。
+  assert.match(src, /el\.clickHint\.textContent = info\.total >= 3 \? `▼ 下翻 \$\{info\.page\}\/\$\{info\.total\}` : "▼ 下翻";/, "溢出时必须提示页码，但只有一屏余量时不报 p/total");
+  assert.match(src, /el\.clickHint\.textContent = "▼"/, "到底必须回到「▼」");
 });
 
 test("长对白滚动提示与键盘翻页（v3.5.211 契约）", () => {
