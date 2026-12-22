@@ -96,3 +96,6 @@ server/*.pid
 /qa-results/panel-*.png
 /qa-results/p2-*.png
 /qa-results/glabel-*.png
+/qa-results/game-*.png
+/qa-results/online-*.png
+/qa-results/shot-*.png
