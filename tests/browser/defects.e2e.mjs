@@ -1902,6 +1902,39 @@ test("缺陷回归（串行）", async () => {
     record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
   }
 
+  // 1au 存档槽窄屏不把标题挤成竖排（v3.5.255）
+  // 背景：320 宽 @130% 时「28px 槽号 + 两个按钮」把 .slot-info 压到 ~50px，中文标题一字一行。
+  // 断言：每个存档槽的标题最多两行、信息区宽 ≥100px，且操作按钮不与信息区水平重叠。
+  {
+    const c = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      window.__game.newGame(); await w(1200);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(400);
+      document.querySelector("#top-bar")?.classList.add("show");
+      document.querySelector('[data-menu="save"]')?.click(); await w(1600);
+      const slots = [...document.querySelectorAll("#overlay .save-slot")];
+      const bad = [];
+      for (const sl of slots) {
+        const info = sl.querySelector(".slot-info");
+        const title = sl.querySelector(".slot-title");
+        const acts = sl.querySelector(".slot-actions");
+        if (!info || !title) continue;
+        const ir = info.getBoundingClientRect();
+        const lh = parseFloat(getComputedStyle(title).lineHeight) || 20;
+        const lines = Math.round(title.getBoundingClientRect().height / lh);
+        const ar = acts ? acts.getBoundingClientRect() : null;
+        const overlap = ar ? !(ar.right <= ir.left + 1 || ar.left >= ir.right - 1) && !(ar.top >= ir.bottom - 1) : false;
+        if (lines > 2 || ir.width < 100 || overlap) bad.push({ n: sl.dataset.slot, w: Math.round(ir.width), lines, overlap });
+      }
+      return { total: slots.length, bad };
+    })()`);
+    await c.ctx.close();
+    record("存档槽在 320×480 @130% 下标题最多两行、信息区不被按钮挤窄", r.bad.length === 0 && r.total >= 3, r);
+  }
+
   // 1at 矮屏标题页：标题完整可见 + 首屏至少 7 个菜单按钮（v3.5.254）
   // 背景：320×480 / 844×390 @130% 下大标题 84px + 50px 外边距把 9 个按钮挤到折叠外，首屏只露 4 个。
   for (const vp of [{ width: 320, height: 480 }, { width: 844, height: 390 }]) {

@@ -545,6 +545,15 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
 }
 .save-slot .slot-actions button:hover { background: rgba(180,80,120,0.7); }
 
+/* v3.5.255：320 宽 + 130% 界面字号时，存档槽里「28px 槽号 + 两个按钮」把 .slot-info 挤到 ~50px，
+   16px×1.3≈21px 的中文标题只能一字一行竖排（实测「快存档 — 空 —」竖成一列，玩家读不出是什么）。
+   窄屏让操作按钮换到第二行，信息区独占整行宽度。 */
+@media (max-width: 480px) {
+  .save-slot { flex-wrap: wrap; row-gap: 8px; }
+  .save-slot .slot-info { flex: 1 1 calc(100% - 56px); min-width: 0; }
+  .save-slot .slot-actions { flex: 1 1 100%; justify-content: flex-end; }
+}
+
 /* 设置 */
 .config-row {
   display: flex;
