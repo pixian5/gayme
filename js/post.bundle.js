@@ -818,7 +818,7 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
         <div style="height:100%;width:${Math.round(l/V.length*100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>
       </div>
     </div>`;r.overlayBody.innerHTML=k+'<div class="cg-grid" data-cg-grid></div><div data-cg-sentinel style="height:1px"></div><div data-cg-more style="text-align:center;color:rgba(255,255,255,0.55);padding:14px;font-size:calc(12px * var(--ui-scale, 1));">向下滚动加载更多</div>';const d=r.overlayBody.querySelector("[data-cg-grid]"),u=r.overlayBody.querySelector("[data-cg-sentinel]"),C=r.overlayBody.querySelector("[data-cg-more]");let b=0;const y=4;let m=null;function T(){d.querySelectorAll("[data-cg]:not([data-bound])").forEach(B=>{B.dataset.bound="1",B.style.cursor="pointer",B.onclick=()=>{$(),K(B.dataset.cg)}})}function z(){if(!d.isConnected){m&&(m.disconnect(),o===m&&(o=null));return}const B=V.slice(b,b+y);B.length&&(d.insertAdjacentHTML("beforeend",B.map(W=>{const M=i.isCGUnlocked(W.id);return`<div class="cg-card ${M?"unlocked":"locked"}"${M?` data-cg="${W.id}"`:""}>
-          ${M?_(W,"card"):`<div class="cg-locked-placeholder"><div>？？？</div><div style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,255,255,0.62);margin-top:8px;">${W.heroine}</div></div>`}
+          ${M?_(W,"card"):'<div class="cg-locked-placeholder"><div>？？？</div></div>'}
           <div class="cg-info">
             <div class="cg-title">${M?W.title:"未解锁"}</div>
             <div class="cg-heroine">${W.heroine}</div>

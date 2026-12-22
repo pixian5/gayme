@@ -139,3 +139,11 @@ server/*.pid
 /qa-results/empty276-*.png
 /qa-results/tmp-276*.mjs
 /qa-results/defects-276.log
+/qa-results/cgcard277-*.png
+/qa-results/desk277-*.png
+/qa-results/panel277-*.png
+/qa-results/online276-*.png
+/qa-results/tmp-277*.mjs
+/qa-results/defects-277.log
+/qa-results/title278-*.png
+/qa-results/tmp-278*.mjs

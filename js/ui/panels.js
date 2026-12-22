@@ -618,7 +618,7 @@ window.SakuraPanels = function (C) {
       grid.insertAdjacentHTML("beforeend", slice.map((cg) => {
         const unlocked = Saves.isCGUnlocked(cg.id);
         return `<div class="cg-card ${unlocked ? "unlocked" : "locked"}"${unlocked ? ` data-cg="${cg.id}"` : ""}>
-          ${unlocked ? cgArt(cg, "card") : `<div class="cg-locked-placeholder"><div>？？？</div><div style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,255,255,0.62);margin-top:8px;">${cg.heroine}</div></div>`}
+          ${unlocked ? cgArt(cg, "card") : `<div class="cg-locked-placeholder"><div>？？？</div></div>`}
           <div class="cg-info">
             <div class="cg-title">${unlocked ? cg.title : "未解锁"}</div>
             <div class="cg-heroine">${cg.heroine}</div>
