@@ -1,3 +1,8 @@
+/* v3.5.247：玩法层按钮与「解读文本」跟随「界面字号」——167 处。
+   按钮（确认/重置/就这色/收光/拨号）决定玩家敢不敢按，解读文本是玩完之后唯一要读的结论；
+   两者原本桌面 14~15px、`@media (max-width:768px)` 降到 13px，130% 下和说明栏 16.9px 差一截。
+   已验证：抽测 13→16.9px、14→18.2px，`scrollWidth > clientWidth` 为 0（无裁切）；
+   逐玩法越界对照 390 为 10→10、320 为 53→53，未新增越界。 */
 /* v3.5.246：玩法层「状态信息行」跟随「界面字号」--ui-scale（本批 59 处：-info / -hint / -progress）。
    这些是浮在玩法画布上的胶囊标签（`.bt-info`「剩余 3 次」、`.ln-info`「焦距 42」、`.ec-info`「已定位 2/3」、
    `.tl-info`「排好 4/7」、`.triage-progress` 等），是玩家判断「还差几步、还要不要继续」的唯一读数；
@@ -549,7 +554,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(180,80,120,0.5));
   border: 1px solid rgba(255,220,235,0.4);
   border-radius: 20px;
-  color: #fff8ee; font-size: 15px; font-family: inherit;
+  color: #fff8ee; font-size: calc(15px * var(--ui-scale, 1)); font-family: inherit;
   letter-spacing: 2px; cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -913,7 +918,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   border: 1px solid rgba(220,200,255,0.3);
   border-radius: 16px;
   color: #fff8ee; font-family: inherit;
-  font-size: 14px; cursor: pointer;
+  font-size: calc(14px * var(--ui-scale, 1)); cursor: pointer;
   transition: all 0.2s ease;
 }
 .dw-actions button:hover { background: rgba(220,200,255,0.2); }
@@ -1142,7 +1147,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(120,160,220,0.5), rgba(80,100,180,0.4));
   border: 1px solid rgba(200,220,255,0.3);
   border-radius: 20px;
-  color: #fff; font-size: 15px; font-family: inherit;
+  color: #fff; font-size: calc(15px * var(--ui-scale, 1)); font-family: inherit;
   letter-spacing: 2px; cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1167,7 +1172,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(120,160,220,0.6), rgba(80,100,180,0.5));
   border: 1px solid rgba(200,220,255,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 15px; letter-spacing: 3px; cursor: pointer;
+  font-family: inherit; font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 3px; cursor: pointer;
 }
 
 /* ============ v0.9.0 心声听诊 ============ */
@@ -1231,7 +1236,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(120,255,150,0.5), rgba(80,200,120,0.5));
   border: 1px solid rgba(120,255,150,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 15px; letter-spacing: 3px; cursor: pointer;
+  font-family: inherit; font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 3px; cursor: pointer;
 }
 
 /* ============ v0.9.0 信物拼图 ============ */
@@ -1303,7 +1308,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.5), rgba(140,60,160,0.4));
   border: 1px solid rgba(255,200,220,0.3);
   border-radius: 20px;
-  color: #fff; font-size: 15px; font-family: inherit;
+  color: #fff; font-size: calc(15px * var(--ui-scale, 1)); font-family: inherit;
   letter-spacing: 2px; cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1328,7 +1333,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(140,60,160,0.5));
   border: 1px solid rgba(255,200,220,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 15px; letter-spacing: 3px; cursor: pointer;
+  font-family: inherit; font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 3px; cursor: pointer;
 }
 
 /* ============ v0.9.0 气味调香 ============ */
@@ -1400,7 +1405,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(255,200,100,0.5), rgba(216,160,80,0.4));
   border: 1px solid rgba(255,220,150,0.3);
   border-radius: 20px;
-  color: #fff; font-size: 15px; font-family: inherit;
+  color: #fff; font-size: calc(15px * var(--ui-scale, 1)); font-family: inherit;
   letter-spacing: 2px; cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1425,7 +1430,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(255,200,100,0.6), rgba(216,160,80,0.5));
   border: 1px solid rgba(255,220,150,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 15px; letter-spacing: 3px; cursor: pointer;
+  font-family: inherit; font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 3px; cursor: pointer;
 }
 
 /* ============ v1.0.0 呼吸引导 ============ */
@@ -1509,7 +1514,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(120,160,220,0.6), rgba(80,100,180,0.5));
   border: 1px solid rgba(200,220,255,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 15px; letter-spacing: 3px; cursor: pointer;
+  font-family: inherit; font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 3px; cursor: pointer;
 }
 
 /* ============ v1.0.0 时光胶囊 ============ */
@@ -1559,7 +1564,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.5), rgba(140,60,160,0.4));
   border: 1px solid rgba(255,200,220,0.3);
   border-radius: 20px;
-  color: #fff; font-size: 15px; font-family: inherit;
+  color: #fff; font-size: calc(15px * var(--ui-scale, 1)); font-family: inherit;
   letter-spacing: 3px; cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1588,7 +1593,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(140,60,160,0.5));
   border: 1px solid rgba(255,200,220,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 15px; letter-spacing: 3px; cursor: pointer;
+  font-family: inherit; font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 3px; cursor: pointer;
 }
 /* ============ v1.0.0 信纸折痕 ============ */
 .fold-layer {
@@ -1692,7 +1697,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(255,220,150,0.6), rgba(216,160,80,0.5));
   border: 1px solid rgba(255,220,150,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 15px; letter-spacing: 3px; cursor: pointer;
+  font-family: inherit; font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 3px; cursor: pointer;
 }
 
 /* ============ v1.0.0 倒影对齐 ============ */
@@ -1763,7 +1768,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(120,160,220,0.5), rgba(80,100,180,0.4));
   border: 1px solid rgba(200,220,255,0.3);
   border-radius: 20px;
-  color: #fff; font-size: 15px; font-family: inherit;
+  color: #fff; font-size: calc(15px * var(--ui-scale, 1)); font-family: inherit;
   letter-spacing: 2px; cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1783,7 +1788,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(120,160,220,0.6), rgba(80,100,180,0.5));
   border: 1px solid rgba(200,220,255,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 15px; letter-spacing: 3px; cursor: pointer;
+  font-family: inherit; font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 3px; cursor: pointer;
 }
 
 /* ============ v1.1.0 光影描绘 ============ */
@@ -1858,7 +1863,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   border: 1px solid rgba(255,220,140,0.3);
   border-radius: 18px;
   color: #ffe0a0;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -1882,7 +1887,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ld-reading-text {
-  font-size: 15px; color: #e8d8b8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d8b8;
   line-height: 1.8; margin-bottom: 14px;
 }
 .ld-reading-close {
@@ -1890,7 +1895,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(255,200,100,0.5), rgba(220,160,80,0.4));
   border: 1px solid rgba(255,220,140,0.5);
   border-radius: 18px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 
@@ -1951,7 +1956,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(180,80,120,0.5));
   border: 1px solid rgba(255,200,220,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .mm-reading {
@@ -1967,7 +1972,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .mm-reading-text {
-  font-size: 15px; color: #e8d0d8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d0d8;
   line-height: 1.8; margin-bottom: 14px;
 }
 .mm-reading-close {
@@ -1975,7 +1980,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.5), rgba(180,80,120,0.4));
   border: 1px solid rgba(255,200,220,0.5);
   border-radius: 18px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 
@@ -2091,7 +2096,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(120,160,220,0.6), rgba(80,120,180,0.5));
   border: 1px solid rgba(200,220,255,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .sn-reading {
@@ -2107,7 +2112,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .sn-reading-text {
-  font-size: 15px; color: #d0d8e8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0d8e8;
   line-height: 1.8; margin-bottom: 14px;
 }
 .sn-reading-close {
@@ -2115,7 +2120,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(120,160,220,0.5), rgba(80,120,180,0.4));
   border: 1px solid rgba(200,220,255,0.5);
   border-radius: 18px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 
@@ -2159,7 +2164,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(180,80,120,0.5));
   border: 1px solid rgba(255,200,220,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .pl-actions button:disabled {
@@ -2178,7 +2183,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .pl-reading-text {
-  font-size: 15px; color: #e8d0d8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d0d8;
   line-height: 1.8; margin-bottom: 14px;
 }
 .pl-reading-close {
@@ -2186,7 +2191,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.5), rgba(180,80,120,0.4));
   border: 1px solid rgba(255,200,220,0.5);
   border-radius: 18px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 
@@ -2262,7 +2267,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(180,80,120,0.5));
   border: 1px solid rgba(255,200,220,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .tea-actions button:disabled {
@@ -2281,7 +2286,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .tea-reading-text {
-  font-size: 15px; color: #e8d0d8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d0d8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -2388,7 +2393,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(100,120,200,0.5), rgba(80,100,180,0.4));
   border: 1px solid rgba(180,200,255,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .as-reading {
@@ -2404,7 +2409,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .as-reading-text {
-  font-size: 15px; color: #d0d8e8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0d8e8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -2469,7 +2474,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(180,80,120,0.5));
   border: 1px solid rgba(255,200,220,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .pa-actions button:disabled {
@@ -2488,7 +2493,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .pa-reading-text {
-  font-size: 15px; color: #e8d0d8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d0d8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -2575,7 +2580,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(180,80,120,0.5));
   border: 1px solid rgba(255,200,220,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .pi-actions button:disabled {
@@ -2594,7 +2599,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .pi-reading-text {
-  font-size: 15px; color: #e8d0d8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d0d8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -2656,7 +2661,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(180,80,120,0.5));
   border: 1px solid rgba(255,200,220,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .di-actions button:disabled {
@@ -2675,7 +2680,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .di-reading-text {
-  font-size: 15px; color: #e8d0d8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d0d8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -2732,7 +2737,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(100,150,200,0.6), rgba(80,120,180,0.5));
   border: 1px solid rgba(180,220,255,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .wd-actions button:disabled {
@@ -2751,7 +2756,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .wd-reading-text {
-  font-size: 15px; color: #d0d8e8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0d8e8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -2820,7 +2825,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,200,0.6), rgba(140,100,180,0.5));
   border: 1px solid rgba(216,180,232,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .de-actions button:disabled {
@@ -2839,7 +2844,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .de-reading-text {
-  font-size: 15px; color: #e0d8e8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e0d8e8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -2879,7 +2884,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(100,140,180,0.6), rgba(80,120,160,0.5));
   border: 1px solid rgba(180,200,220,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .rn-actions button:disabled {
@@ -2898,7 +2903,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .rn-reading-text {
-  font-size: 15px; color: #d0d8e0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0d8e0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -2941,7 +2946,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
   border: 1px solid rgba(232,200,160,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ru-actions button:disabled {
@@ -2960,7 +2965,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ru-reading-text {
-  font-size: 15px; color: #e0d0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e0d0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3036,7 +3041,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(120,140,200,0.6), rgba(90,110,170,0.5));
   border: 1px solid rgba(180,200,240,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .cl-actions button:disabled {
@@ -3055,7 +3060,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .cl-reading-text {
-  font-size: 15px; color: #d0d8e8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0d8e8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3121,7 +3126,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(220,160,90,0.6), rgba(180,120,60,0.5));
   border: 1px solid rgba(255,200,160,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .fo-actions button:disabled {
@@ -3140,7 +3145,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .fo-reading-text {
-  font-size: 15px; color: #e8d8c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d8c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3205,7 +3210,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,200,0.6), rgba(140,100,180,0.5));
   border: 1px solid rgba(216,180,232,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .sm-actions button:disabled {
@@ -3224,7 +3229,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .sm-reading-text {
-  font-size: 15px; color: #e0d8e8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e0d8e8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3268,7 +3273,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
   border: 1px solid rgba(216,180,140,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .tl-actions button:disabled {
@@ -3287,7 +3292,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .tl-reading-text {
-  font-size: 15px; color: #e8d8b8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d8b8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3330,7 +3335,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
   border: 1px solid rgba(216,180,140,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .sh-actions button:disabled {
@@ -3349,7 +3354,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .sh-reading-text {
-  font-size: 15px; color: #e8d8b8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d8b8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3392,7 +3397,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(220,120,60,0.6), rgba(180,80,40,0.5));
   border: 1px solid rgba(255,180,120,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .cd-actions button:disabled {
@@ -3411,7 +3416,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .cd-reading-text {
-  font-size: 15px; color: #e8c8a0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8c8a0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3484,7 +3489,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,200,0.6), rgba(140,100,180,0.5));
   border: 1px solid rgba(216,180,232,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .dl-actions button:disabled {
@@ -3504,7 +3509,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   font-family: "Menlo", "Monaco", "Courier New", monospace;
 }
 .dl-reading-text {
-  font-size: 15px; color: #e0d8e8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e0d8e8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3544,7 +3549,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(120,160,200,0.6), rgba(80,120,180,0.5));
   border: 1px solid rgba(200,220,255,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .fg-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -3561,7 +3566,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .fg-reading-text {
-  font-size: 15px; color: #d8e0f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d8e0f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3630,7 +3635,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,200,0.6), rgba(140,100,180,0.5));
   border: 1px solid rgba(216,180,232,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .sg-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -3647,7 +3652,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .sg-reading-text {
-  font-size: 15px; color: #e8d8e8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d8e8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3687,7 +3692,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(220,160,80,0.6), rgba(180,120,60,0.5));
   border: 1px solid rgba(255,200,120,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ch-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -3704,7 +3709,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ch-reading-text {
-  font-size: 15px; color: #e8d8b8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d8b8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3742,7 +3747,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
   border: 1px solid rgba(216,180,140,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .hg-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -3759,7 +3764,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .hg-reading-text {
-  font-size: 15px; color: #e8d8b8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d8b8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3802,7 +3807,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(255,140,170,0.7), rgba(200,100,140,0.6));
   border: 1px solid rgba(255,200,220,0.6);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .kt-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -3819,7 +3824,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .kt-reading-text {
-  font-size: 15px; color: #5a3a52;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #5a3a52;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3887,7 +3892,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
   border: 1px solid rgba(216,180,140,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .lk-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -3904,7 +3909,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .lk-reading-text {
-  font-size: 15px; color: #e8d8b8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e8d8b8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -3988,7 +3993,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,90,0.5), rgba(140,100,60,0.4));
   border: 1px solid rgba(180,140,120,0.5);
   border-radius: 20px; color: #5a4030;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .og-controls button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4005,7 +4010,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .og-reading-text {
-  font-size: 15px; color: #5a4030;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #5a4030;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4045,7 +4050,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(100,120,200,0.6), rgba(80,90,180,0.5));
   border: 1px solid rgba(180,200,255,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ob-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4062,7 +4067,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ob-reading-text {
-  font-size: 15px; color: #d8d8f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d8d8f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4102,7 +4107,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(255,220,120,0.6), rgba(220,180,80,0.5));
   border: 1px solid rgba(255,240,150,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ff-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4119,7 +4124,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ff-reading-text {
-  font-size: 15px; color: #f8e8b8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f8e8b8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4192,7 +4197,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
   border: 1px solid rgba(180,140,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .wc-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4209,7 +4214,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .wc-reading-text {
-  font-size: 15px; color: #5a4030;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #5a4030;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4265,7 +4270,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(216,168,120,0.7), rgba(180,140,90,0.6));
   border: 1px solid rgba(180,140,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .bt-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4282,7 +4287,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .bt-reading-text {
-  font-size: 15px; color: #2a3a4a;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #2a3a4a;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4322,7 +4327,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(100,120,200,0.6), rgba(80,90,180,0.5));
   border: 1px solid rgba(180,200,255,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ec-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4339,7 +4344,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ec-reading-text {
-  font-size: 15px; color: #d8d8f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d8d8f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4366,7 +4371,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .pf-ingredients { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
   /* v1.1.0 适配 */
   .ld-stage { width: 95%; height: 50vh; }
-  .ld-actions button { padding: 8px 18px; font-size: 13px; }
+  .ld-actions button { padding: 8px 18px; font-size: calc(13px * var(--ui-scale, 1)); }
   .mm-wave { height: 60px; }
   .mm-row label { width: 40px; font-size: 13px; }
   .sn-stage { width: 95%; height: 260px; }
@@ -4401,11 +4406,11 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .ff-stage, .bt-stage, .ec-stage { width: 95%; }
   .ff-actions button, .wc-actions button, .bt-actions button, .ec-actions button,
   .ff-reading-close, .wc-reading-close, .bt-reading-close, .ec-reading-close {
-    padding: 8px 18px; font-size: 13px;
+    padding: 8px 18px; font-size: calc(13px * var(--ui-scale, 1));
   }
   .ff-reading, .wc-reading, .bt-reading, .ec-reading { max-width: 92%; padding: 14px 18px; }
   .ff-reading-title, .wc-reading-title, .bt-reading-title, .ec-reading-title { font-size: 15px; }
-  .ff-reading-text, .wc-reading-text, .bt-reading-text, .ec-reading-text { font-size: 13px; }
+  .ff-reading-text, .wc-reading-text, .bt-reading-text, .ec-reading-text { font-size: calc(13px * var(--ui-scale, 1)); }
   .wc-chime { width: 28px; }
   .wc-chime-cap { width: 28px; height: 6px; }
   .wc-chime-rod { height: 48px; }
@@ -4421,11 +4426,11 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .cp-actions button, .tg-actions button, .bl-actions button, .pd-actions button,
   .pd-confirm,
   .cp-reading-close, .tg-reading-close, .bl-reading-close, .pd-reading-close {
-    padding: 8px 18px; font-size: 13px;
+    padding: 8px 18px; font-size: calc(13px * var(--ui-scale, 1));
   }
   .cp-reading, .tg-reading, .bl-reading, .pd-reading { max-width: 92%; padding: 14px 18px; }
   .cp-reading-title, .tg-reading-title, .bl-reading-title, .pd-reading-title { font-size: 15px; }
-  .cp-reading-text, .tg-reading-text, .bl-reading-text, .pd-reading-text { font-size: 13px; }
+  .cp-reading-text, .tg-reading-text, .bl-reading-text, .pd-reading-text { font-size: calc(13px * var(--ui-scale, 1)); }
   /* v2.0.0 适配 */
   .mt-canvas { height: 280px; }
   .sc-canvas { height: 320px; }
@@ -4436,11 +4441,11 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .sc-actions button, .sc-reading-close,
   .ln-confirm, .ln-reading-close,
   .tn-confirm, .tn-reading-close, .tn-pluck {
-    padding: 8px 18px; font-size: 13px;
+    padding: 8px 18px; font-size: calc(13px * var(--ui-scale, 1));
   }
   .mt-reading, .sc-reading, .ln-reading, .tn-reading { max-width: 92%; padding: 14px 18px; }
   .mt-reading-title, .sc-reading-title, .ln-reading-title, .tn-reading-title { font-size: 15px; }
-  .mt-reading-text, .sc-reading-text, .ln-reading-text, .tn-reading-text { font-size: 13px; }
+  .mt-reading-text, .sc-reading-text, .ln-reading-text, .tn-reading-text { font-size: calc(13px * var(--ui-scale, 1)); }
   .tn-list { gap: 6px; }
   .tn-string { padding: 6px 12px; font-size: 13px; }
   /* v2.1.0 适配 */
@@ -4453,11 +4458,11 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .st-confirm, .st-reading-close,
   .ab-confirm, .ab-reading-close,
   .sp-actions button, .sp-reading-close {
-    padding: 8px 18px; font-size: 13px;
+    padding: 8px 18px; font-size: calc(13px * var(--ui-scale, 1));
   }
   .ec-reading, .st-reading, .ab-reading, .sp-reading { max-width: 92%; padding: 14px 18px; }
   .ec-reading-title, .st-reading-title, .ab-reading-title, .sp-reading-title { font-size: 15px; }
-  .ec-reading-text, .st-reading-text, .ab-reading-text, .sp-reading-text { font-size: 13px; }
+  .ec-reading-text, .st-reading-text, .ab-reading-text, .sp-reading-text { font-size: calc(13px * var(--ui-scale, 1)); }
   .ab-slider-row { gap: 4px; }
   .ab-slider-label, .ab-slider-value { font-size: 11px; min-width: 24px; }
 }
@@ -4499,7 +4504,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(100,120,200,0.6), rgba(80,90,180,0.5));
   border: 1px solid rgba(180,200,255,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .cp-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4516,7 +4521,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .cp-reading-text {
-  font-size: 15px; color: #d8d8f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d8d8f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4579,7 +4584,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(255,220,120,0.6), rgba(200,180,80,0.5));
   border: 1px solid rgba(255,240,150,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .tg-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4617,7 +4622,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .tg-reading-text {
-  font-size: 15px; color: #f8e8b8;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f8e8b8;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4677,7 +4682,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
   border: 1px solid rgba(180,140,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .bl-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4694,7 +4699,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .bl-reading-text {
-  font-size: 15px; color: #5a4030;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #5a4030;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4732,7 +4737,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(200,180,100,0.6), rgba(160,140,80,0.5));
   border: 1px solid rgba(220,200,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .pd-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4749,7 +4754,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .pd-reading-text {
-  font-size: 15px; color: #f0e0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4791,7 +4796,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(200,180,100,0.6), rgba(160,140,80,0.5));
   border: 1px solid rgba(220,200,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .mt-actions button:disabled, .mt-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4808,7 +4813,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .mt-reading-text {
-  font-size: 15px; color: #f0e0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4851,7 +4856,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(255,230,150,0.6), rgba(180,160,90,0.5));
   border: 1px solid rgba(255,240,180,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .sc-actions button:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4868,7 +4873,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .sc-reading-text {
-  font-size: 15px; color: #f0e0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -4919,7 +4924,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(150,200,255,0.6), rgba(80,120,180,0.5));
   border: 1px solid rgba(170,210,255,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ln-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -4936,7 +4941,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ln-reading-text {
-  font-size: 15px; color: #d0e0f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0e0f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5013,7 +5018,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(200,180,100,0.6), rgba(160,140,80,0.5));
   border: 1px solid rgba(220,200,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .tn-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5030,7 +5035,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .tn-reading-text {
-  font-size: 15px; color: #f0e0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5078,7 +5083,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(150,150,200,0.5), rgba(100,100,160,0.4));
   border: 1px solid rgba(200,200,240,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ec-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5095,7 +5100,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ec-reading-text {
-  font-size: 15px; color: #c8c8e0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #c8c8e0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5143,7 +5148,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(200,80,60,0.6), rgba(160,60,40,0.5));
   border: 1px solid rgba(220,160,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .st-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5160,7 +5165,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .st-reading-text {
-  font-size: 15px; color: #f0e0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5215,7 +5220,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(100,180,200,0.5), rgba(80,140,180,0.4));
   border: 1px solid rgba(140,220,240,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ab-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5232,7 +5237,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ab-reading-text {
-  font-size: 15px; color: #b0e0e0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #b0e0e0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5275,7 +5280,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(200,168,80,0.5), rgba(160,128,60,0.4));
   border: 1px solid rgba(220,200,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .sp-confirm:disabled, .sp-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5292,7 +5297,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .sp-reading-text {
-  font-size: 15px; color: #f0e0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5342,7 +5347,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(200,100,200,0.5), rgba(100,150,255,0.4));
   border: 1px solid rgba(220,180,220,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ka-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5359,7 +5364,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ka-reading-text {
-  font-size: 15px; color: #f0d0f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0d0f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5402,7 +5407,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(200,168,80,0.5), rgba(160,128,60,0.4));
   border: 1px solid rgba(220,200,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ab_ac-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5419,7 +5424,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ab_ac-reading-text {
-  font-size: 15px; color: #f0e0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5474,7 +5479,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(100,160,200,0.5), rgba(80,128,160,0.4));
   border: 1px solid rgba(150,200,240,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .gr-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5491,7 +5496,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .gr-reading-text {
-  font-size: 15px; color: #d0e0f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0e0f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5534,7 +5539,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(100,200,140,0.5), rgba(80,160,100,0.4));
   border: 1px solid rgba(160,240,180,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .to-confirm:disabled, .to-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5551,7 +5556,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .to-reading-text {
-  font-size: 15px; color: #d0f0e0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0f0e0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5563,7 +5568,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .ab_ac-actions button, .ab_ac-reading-close,
   .gr-actions button, .gr-reading-close,
   .to-actions button, .to-reading-close {
-    padding: 8px 18px; font-size: 13px;
+    padding: 8px 18px; font-size: calc(13px * var(--ui-scale, 1));
   }
   .gr-sliders { gap: 6px; }
   .gr-slider-row { gap: 8px; }
@@ -5614,7 +5619,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(220,168,80,0.5), rgba(180,128,60,0.4));
   border: 1px solid rgba(240,200,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .su-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5631,7 +5636,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .su-reading-text {
-  font-size: 15px; color: #f0e0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5698,7 +5703,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(200,100,200,0.5), rgba(100,80,200,0.4));
   border: 1px solid rgba(220,180,220,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .dy-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5715,7 +5720,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .dy-reading-text {
-  font-size: 15px; color: #f0d0f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0d0f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5770,7 +5775,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(100,200,160,0.5), rgba(80,160,120,0.4));
   border: 1px solid rgba(160,240,200,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .wm-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5787,7 +5792,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .wm-reading-text {
-  font-size: 15px; color: #d0f0e0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0f0e0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5845,7 +5850,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(220,168,80,0.5), rgba(180,128,60,0.4));
   border: 1px solid rgba(240,200,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .wv-confirm:disabled, .wv-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5862,7 +5867,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .wv-reading-text {
-  font-size: 15px; color: #f0e0d0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0d0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -5877,7 +5882,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .dy-actions button, .dy-reading-close,
   .wm-actions button, .wm-reading-close,
   .wv-actions button, .wv-reading-close {
-    padding: 8px 18px; font-size: 13px;
+    padding: 8px 18px; font-size: calc(13px * var(--ui-scale, 1));
   }
   .wm-sliders, .dy-sliders { gap: 6px; }
   .wm-slider-row, .dy-slider-row { gap: 8px; }
@@ -5937,7 +5942,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(80,140,200,0.5), rgba(60,100,160,0.4));
   border: 1px solid rgba(160,200,240,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .mi-confirm:disabled, .mi-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -5954,7 +5959,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .mi-reading-text {
-  font-size: 15px; color: #d0e0f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0e0f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6033,7 +6038,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(220,120,80,0.5), rgba(180,90,60,0.4));
   border: 1px solid rgba(255,200,150,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .la-confirm:disabled, .la-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6050,7 +6055,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .la-reading-text {
-  font-size: 15px; color: #f0d0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0d0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6094,7 +6099,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(80,160,200,0.5), rgba(60,120,160,0.4));
   border: 1px solid rgba(160,220,255,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ri-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6111,7 +6116,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ri-reading-text {
-  font-size: 15px; color: #c0e0f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #c0e0f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6182,7 +6187,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(160,100,200,0.5), rgba(120,80,160,0.4));
   border: 1px solid rgba(220,180,255,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .mo-confirm:disabled, .mo-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6199,7 +6204,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .mo-reading-text {
-  font-size: 15px; color: #e0d0f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e0d0f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6218,7 +6223,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .la-actions button, .la-reading-close,
   .ri-actions button, .ri-reading-close,
   .mo-actions button, .mo-reading-close {
-    padding: 8px 18px; font-size: 13px;
+    padding: 8px 18px; font-size: calc(13px * var(--ui-scale, 1));
   }
 }
 
@@ -6285,7 +6290,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,80,0.5), rgba(140,100,60,0.4));
   border: 1px solid rgba(220,180,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .st-confirm:disabled, .st-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6302,7 +6307,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .st-reading-text {
-  font-size: 15px; color: #f0e0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6347,7 +6352,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(80,120,200,0.5), rgba(60,90,160,0.4));
   border: 1px solid rgba(160,200,255,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ce-confirm:disabled, .ce-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6364,7 +6369,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ce-reading-text {
-  font-size: 15px; color: #d0e0ff;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0e0ff;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6428,7 +6433,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(200,120,80,0.5), rgba(160,80,60,0.4));
   border: 1px solid rgba(255,180,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .dr-start:disabled, .dr-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6445,7 +6450,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .dr-reading-text {
-  font-size: 15px; color: #f0d0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0d0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6495,7 +6500,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(80,160,180,0.5), rgba(60,120,140,0.4));
   border: 1px solid rgba(160,220,240,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .va-confirm:disabled, .va-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6512,7 +6517,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .va-reading-text {
-  font-size: 15px; color: #d0e8f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0e8f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6528,7 +6533,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .ce-actions button, .ce-reading-close,
   .dr-actions button, .dr-reading-close,
   .va-actions button, .va-reading-close {
-    padding: 8px 18px; font-size: 13px;
+    padding: 8px 18px; font-size: calc(13px * var(--ui-scale, 1));
   }
 }
 
@@ -6575,7 +6580,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(80,160,180,0.5), rgba(60,120,140,0.4));
   border: 1px solid rgba(160,220,240,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .cly-start:disabled, .cly-stop:disabled, .cly-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6592,7 +6597,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .cly-reading-text {
-  font-size: 15px; color: #d0e8f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0e8f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6664,7 +6669,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(160,100,200,0.5), rgba(120,80,160,0.4));
   border: 1px solid rgba(220,180,255,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .ji-confirm:disabled, .ji-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6681,7 +6686,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .ji-reading-text {
-  font-size: 15px; color: #e0d0f0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #e0d0f0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6758,7 +6763,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(180,140,80,0.5), rgba(140,100,60,0.4));
   border: 1px solid rgba(220,180,120,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .chs-confirm:disabled, .chs-reset:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6775,7 +6780,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .chs-reading-text {
-  font-size: 15px; color: #f0e0c0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #f0e0c0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6874,7 +6879,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(135deg, rgba(80,180,140,0.5), rgba(60,140,100,0.4));
   border: 1px solid rgba(160,240,200,0.5);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 14px;
+  font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
 .fl-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -6891,7 +6896,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .fl-reading-text {
-  font-size: 15px; color: #d0f0e0;
+  font-size: calc(15px * var(--ui-scale, 1)); color: #d0f0e0;
   line-height: 1.8; margin-bottom: 14px;
 }
 
@@ -6963,7 +6968,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .postcard-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
 .postcard-reading { margin-top: 20px; padding: 18px; border-top: 1px solid rgba(255, 216, 228, 0.22); }
 .postcard-reading-title { color: #ffd88a; font-size: 17px; letter-spacing: 3px; }
-.postcard-reading-text { margin: 12px auto 16px; max-width: 560px; color: rgba(255, 240, 248, 0.86); font-size: 14px; line-height: 1.9; }
+.postcard-reading-text { margin: 12px auto 16px; max-width: 560px; color: rgba(255, 240, 248, 0.86); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.9; }
 
 /* ============ v2.7.3 后日谈时间线 ============ */
 .timeline-layer {
@@ -7067,7 +7072,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .timeline-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
 .timeline-reading { margin-top: 20px; padding: 18px; border-top: 1px solid rgba(216, 236, 255, 0.22); text-align: center; }
 .timeline-reading-title { color: #ffd88a; font-size: 17px; letter-spacing: 3px; }
-.timeline-reading-text { margin: 12px auto 16px; max-width: 600px; color: rgba(239, 247, 255, 0.86); font-size: 14px; line-height: 1.9; }
+.timeline-reading-text { margin: 12px auto 16px; max-width: 600px; color: rgba(239, 247, 255, 0.86); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.9; }
 
 /* ============ v2.7.3 后日谈回信分拣 ============ */
 .triage-layer {
@@ -7157,7 +7162,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .triage-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
 .triage-reading { margin-top: 20px; padding: 18px; border-top: 1px solid rgba(216, 241, 220, 0.22); text-align: center; }
 .triage-reading-title { color: #ffd88a; font-size: 17px; letter-spacing: 3px; }
-.triage-reading-text { margin: 12px auto 16px; max-width: 640px; color: rgba(239, 250, 240, 0.88); font-size: 14px; line-height: 1.9; }
+.triage-reading-text { margin: 12px auto 16px; max-width: 640px; color: rgba(239, 250, 240, 0.88); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.9; }
 
 /* ============ v2.7.4 后日谈留言墙 ============ */
 .wall-layer {
@@ -7247,7 +7252,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .wall-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
 .wall-reading { margin-top: 20px; padding: 18px; border-top: 1px solid rgba(255, 224, 176, 0.22); text-align: center; }
 .wall-reading-title { color: #ffd88a; font-size: 17px; letter-spacing: 3px; }
-.wall-reading-text { margin: 12px auto 16px; max-width: 660px; color: rgba(255, 244, 232, 0.88); font-size: 14px; line-height: 1.9; }
+.wall-reading-text { margin: 12px auto 16px; max-width: 660px; color: rgba(255, 244, 232, 0.88); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.9; }
 
 /* ============ v2.7.6 后日谈校刊校对 ============ */
 .proofread-layer {
@@ -7337,7 +7342,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .proofread-confirm:disabled { opacity: 0.4; cursor: not-allowed; }
 .proofread-reading { margin-top: 20px; padding: 18px; border-top: 1px solid rgba(220, 228, 255, 0.22); text-align: center; }
 .proofread-reading-title { color: #ffd88a; font-size: 17px; letter-spacing: 3px; }
-.proofread-reading-text { margin: 12px auto 16px; max-width: 680px; color: rgba(243, 245, 255, 0.88); font-size: 14px; line-height: 1.9; }
+.proofread-reading-text { margin: 12px auto 16px; max-width: 680px; color: rgba(243, 245, 255, 0.88); font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.9; }
 
 /* ============ v2.6.0 移动端适配 ============ */
 @media (max-width: 768px) {
@@ -7365,7 +7370,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
     .triage-actions button, .triage-reading-close,
     .wall-actions button, .wall-reading-close,
     .proofread-actions button, .proofread-reading-close {
-    padding: 8px 18px; font-size: 13px;
+    padding: 8px 18px; font-size: calc(13px * var(--ui-scale, 1));
   }
 }
 
@@ -7455,5 +7460,5 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .touch-dialog { min-height: 0; padding: 8px 14px; max-width: 100%; }
   .touch-dialogue-text { font-size: 15px; line-height: 1.6; }
   .touch-actions { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; }
-  .touch-actions button { padding: 8px 20px; font-size: 14px; }
+  .touch-actions button { padding: 8px 20px; font-size: calc(14px * var(--ui-scale, 1)); }
 }
