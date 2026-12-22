@@ -193,3 +193,6 @@ server/*.pid
 /qa-results/tmp-285*.mjs
 /qa-results/s285-*.png
 /qa-results/defects-285.log
+/qa-results/tmp-286*.mjs
+/qa-results/s286-*.png
+/qa-results/defects-286.log

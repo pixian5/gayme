@@ -1252,7 +1252,13 @@ test("翻页提示带页码且让出末行（v3.5.213 契约）", () => {
   const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
   const src = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   assert.match(src, /function dialogPageInfo\(\)/, "必须有 dialogPageInfo 统一算页码");
-  assert.match(src, /Math\.ceil\(over \/ step\) \+ 1/, "总页数必须按 0.82 屏步长推算");
+  // v3.5.286：页数不再按固定 0.82 屏步长推算——那样末页可能只多露 28px（不到一行），
+  // 点了像没反应（320 档 350 个溢出节点里 71 个如此）。改为 steps = ceil(over / cap)、
+  // size = over / steps，把溢出量等分：每页新增量相同且必然 ≥ cap/2。
+  assert.match(src, /function dialogPageMetrics\(t\)/, "必须有 dialogPageMetrics 统一算步长与页数");
+  assert.match(src, /const steps = Math\.max\(1, Math\.ceil\(over \/ cap\)\);/, "页数必须按 0.82 屏上限向上取整");
+  assert.match(src, /size: over \/ steps/, "步长必须把溢出量等分（末页不得只剩半行）");
+  assert.match(src, /const total = m\.steps \+ 1;/, "总页数 = 翻页次数 + 1");
   assert.match(src, /\$\{info\.page\}\/\$\{info\.total\}/, "提示文本必须带「当前页/总页数」");
   assert.match(src, /if \(!info \|\| info\.atEnd \|\| info\.total <= 1\)/, "翻到底/无溢出必须回到「▼」");
   // 正文上限不能超过框内可用高度，否则会压进 padding 区盖住提示

@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.286：翻页末页只多露半行——固定 0.82 屏步长下，某节点溢出 190px（正文 198px、步长 162px）时
+             第二下只多出 28px（不到一行 32px），第三屏与上一屏几乎一样，玩家点了像没反应；320×480
+             350 个溢出节点里 71 个如此（390 档 47 个、844×390 2 个）。改为把溢出量等分：
+             steps = ceil(over / 0.82 屏)、size = over / steps，每下新增量相同且必然 ≥ cap/2
+             （最差约 81px ≈ 2.5 行）；最后一步直接贴底，避免浮点误差又算出「还有下翻」。
    v3.5.285：对白末行孤字——#dialog-text 没设 text-wrap，中文长对白末行经常只剩两字（「毯。」「校。」
              「处。」），读起来像句尾被截。383 个长节点实测：320×480@130%（正文宽 259px）有 50 个末行
              ≤2 字、390×844（325px）22 个、1280×800（1070px）11 个；开 text-wrap: pretty 后分别降到
@@ -1551,10 +1556,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.285";
+  const GAME_VERSION = "3.5.286";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.286", note: "翻页末页只多露半行：翻页步长原先固定 0.82 屏（320×480 正文 198px → 162px），溢出量除不尽时最后一页只比上一页多露几十像素——某节点溢出 190px 时第二下只多 28px（不到一行 32px），第三屏几乎与上一屏相同，玩家点了像没反应；实测 320×480 的 350 个溢出节点里 **71 个**末页新增 < 0.6 行（390×844 47 个、844×390 2 个）。改为把溢出量等分（`dialogPageMetrics`：`steps = ceil(over / 0.82屏)`、`size = over / steps`），每下新增量相同且必然 ≥ cap/2（最差约 81px ≈ 2.5 行）；最后一步直接贴底，避免浮点累计误差又算出「还有下翻」。抽样 20 个长节点复测：320 档每下新增 95/111/127/149/157px 均等，末页新增 < 24px 的 0 个；页码契约（首屏 1/N、翻一页 2/N、翻到底回「▼」、节点不推进）不变。" },
     { ver: "3.5.285", note: "对白末行孤字：`#dialog-text` 缺 `text-wrap`，中文长对白末行常常只剩两字（「毯。」「校。」「处。」），读着像句尾被截。383 个 ≥40 字节点实测末行 ≤2 字的数量：320×480@130%（正文宽 259px）**50 → 0**、390×844（325px）**22 → 1**、1280×800（1070px）**11 → 0**，反向变差 0 个（中文单字等宽、无劈词风险）→ `#dialog-text { text-wrap: pretty }`。截图对比 `qa-results/s285-d5_rewind-off|pretty.png`、`s285-sy4_good_2c-off|pretty.png`。" },
     { ver: "3.5.284", note: "矮屏玩法层压最后一行的三处根源：①星象（d4_astronomy）@320×480@130% 总高 546 > 480，吸底的「确认星象」把星座名行与「当前：白羊座」压掉 1938px²，且胶囊半透明看得见字被糊 → .as-disk 由 min(280px,44vh) 收到 30vh，另加 (max-height:420px) 下 24vh（844×390/667×375 归零），复测 scrollH=clientH；②茶道（d4_tea）「相似度：90%」1600px²、钢琴（d5_piano）「先听一遍旋律——」2814px² 同属吸底压末行，根因是 37 个玩法层共写 padding:24px/gap:16px，矮屏内容普遍高出 60~70px → [class$=\"-layer\"]:not(.touch-layer) 纵向收到 padding-block 10px/row-gap 8px，≤420 高再收茶碗 96px、琴键 96px、钢琴内边距 8/gap 3，≤400 高茶碗 80px；③设置面板「数据备份」行在 215px 高滚动区里吸底，把上一行「粒子特效」压住 1472px²（另一处 608px² 与自身标签叠字）——裸选择器 [class$=\"-actions\"] 命中了 .config-data-actions/.slot-actions/.moment-actions/.acct-actions 这些正文内容，而 #overlay 就挂在 #game 内（加 #game 前缀仍命中）→ 选择器限定为 #game > .game-layer / #game > .mg-overlay 的直接子层，改后该行 position=static。工具侧：qa-overlap.mjs 新增 --gk=1（15 个剧情玩法节点 + 5 个后日谈玩法节点），root 找不到返回 __ROOT_MISSING__ 并单列「未覆盖」（旧版退回 document.body 会扫出整页假阳性）、结局屏开着时先回标题再跳节点（否则后续节点全空转）、进入前点掉 .gh-modal 的「知道了」、把层内可滚容器滚到底再量（吸底栏盖住滚动中的内容属设计，真缺陷是滚到底也看不到）；五视口 175 个状态 0 重叠 0 未覆盖。" },
     { ver: "3.5.283", note: "结局屏四处目视缺陷 + 面板底部渐隐：①真结局「★ 循环打破 ★」toast 压在结局大标题上（320×480@130% 实测把「花 信」两字整块盖住，而屏幕下方「✦ 你打破了时间的循环 ✦」本就说了同一句话）→ 删掉，与 v3.5.269 撤「⟲ 时间回溯」同口径；②结局正文末行孤字：13 个结局在 320 下 4 个末行只有 2 字（「去。」「着。」「生。」「环。」「走。」）→ text-wrap: pretty，断行点前移后变 3 字，已够长的末行与单行结局零变化；③循环提示「⟲ 第 N 次循环 · 关键词与记忆将被保留」22 字必然折两行、末行只剩「保留」→ 拆成两段 flex，窄屏（≤360px）隐藏「·」让第二段「关键词与记忆将被保留」整行（10 字）；④「樱 花 信 · 破 环」折成「樱 花 信 · 破 / 环」单字孤行 → 标题 text-wrap: balance（标题是字间空格排版，无劈词风险；正文仍不敢用）。另：可滚面板正文被面板边框一刀切断 → .overlay-body.is-scrollable:not(.at-bottom) 加底部 30px mask 渐隐，滚到底撤掉；4× CPU 降速下 320 滚动仍 60fps。" },
@@ -2395,15 +2401,28 @@
      其中 25 个要 4 页以上（最深 6 页），底部提示却只有一个「▼ 下翻」，玩家不知道
      还要点几次、也不知道自己读到第几页。现在溢出时显示「▼ 下翻 2/6」：
      总页数按翻页步长（0.82 屏）推算，当前页按已滚距离换算；翻到最后一页恢复「▼」。 */
+  /* v3.5.286：翻页步长改成「把溢出量等分」。
+     原先固定 0.82 屏：320×480 正文 198px、步长 162px，某节点溢出 190px 时，第二下只多露出
+     28px（不到一行 32px），第三屏几乎和上一屏一样，玩家点了像没反应；实测 320 档 350 个溢出
+     节点里 71 个末页新增 < 0.6 行。改成 steps = ceil(over / cap)、size = over / steps 后，
+     每次翻页新增量相同且必然 ≥ cap/2（最差约 81px ≈ 2.5 行），不会出现「点了没动静」的末页。 */
+  function dialogPageMetrics(t) {
+    const over = t.scrollHeight - t.clientHeight;
+    if (over <= 4) return null;
+    const cap = Math.max(40, Math.round(t.clientHeight * 0.82));
+    const steps = Math.max(1, Math.ceil(over / cap));
+    return { over, cap, steps, size: over / steps };
+  }
   function dialogPageInfo() {
     const t = el.dialogText;
     if (!t) return null;
-    const over = t.scrollHeight - t.clientHeight;
-    if (over <= 4) return { page: 1, total: 1, atEnd: true };
-    const step = Math.max(40, Math.round(t.clientHeight * 0.82));
-    const total = Math.ceil(over / step) + 1;
-    const page = Math.min(total, Math.ceil(Math.max(0, t.scrollTop) / step) + 1);
-    return { page, total, atEnd: over - t.scrollTop <= 4 };
+    const m = dialogPageMetrics(t);
+    if (!m) return { page: 1, total: 1, atEnd: true };
+    const total = m.steps + 1;
+    // 用四舍五入而不是向下取整：scrollTop 会被浏览器夹成整数，size = over/steps 常带小数，
+    // 首翻落在 154 而 size 是 154.2 时 floor 会把它算回第 1 页（defects「下翻提示带页码」就这么红的）。
+    const page = Math.min(total, Math.round(Math.max(0, t.scrollTop) / m.size) + 1);
+    return { page, total, atEnd: m.over - t.scrollTop <= 4 };
   }
   /* v3.5.222：记住阅读进度，转屏/拖窗口后按比例还原。
      原先只修了提示，位置仍保留旧像素值：竖屏读到 63% → 转横屏内容变短被夹到底（100%）
@@ -2440,8 +2459,11 @@
     if (!t) return false;
     if (t.scrollHeight <= t.clientHeight + 2) return false;
     if (dialogOverflowRemain() <= 4) return false;
-    const step = Math.max(40, Math.round(t.clientHeight * 0.82));
-    t.scrollTop = Math.min(t.scrollTop + step, t.scrollHeight);
+    const m = dialogPageMetrics(t);
+    const step = m ? m.size : Math.max(40, Math.round(t.clientHeight * 0.82));
+    // 最后一步直接贴底，避免浮点累计误差让末页只差 1~2px 又算成「还有下翻」
+    const next = t.scrollTop + step;
+    t.scrollTop = next >= t.scrollHeight - t.clientHeight - 1 ? t.scrollHeight : next;
     updateDialogScrollHint();
     return true;
   }
@@ -2449,7 +2471,8 @@
     const t = el.dialogText;
     if (!t) return false;
     if (t.scrollHeight <= t.clientHeight + 2 || t.scrollTop <= 0) return false;
-    const step = Math.max(40, Math.round(t.clientHeight * 0.82));
+    const m = dialogPageMetrics(t);
+    const step = m ? m.size : Math.max(40, Math.round(t.clientHeight * 0.82));
     t.scrollTop = Math.max(0, t.scrollTop - step);
     updateDialogScrollHint();
     return true;
