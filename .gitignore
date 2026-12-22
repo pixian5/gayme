@@ -133,3 +133,6 @@ server/*.pid
 /qa-results/scan272-*.png
 /qa-results/tmp-272*.mjs
 /qa-results/defects-273.log
+/qa-results/online273-*.png
+/qa-results/tmp-273*.mjs
+/qa-results/defects-275.log
