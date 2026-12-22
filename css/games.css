@@ -1,3 +1,6 @@
+/* v3.5.249：矮屏调音画布压到 180——`.tn-canvas` 固定 320 高，@130% 下整层 617px，滑块与「弹一下」
+   落在 473~529，第一屏只露 7px；吸底只能救最后一个容器，救不了中间的滑块，而滑块是核心操作。
+   压矮后总高 480 = 视口，滑块/弹一下/三根弦/确认全部首屏可见（canvas 按 rect 重设分辨率，不会拉伸）。 */
 /* v3.5.247：玩法层按钮与「解读文本」跟随「界面字号」——167 处。
    按钮（确认/重置/就这色/收光/拨号）决定玩家敢不敢按，解读文本是玩完之后唯一要读的结论；
    两者原本桌面 14~15px、`@media (max-width:768px)` 降到 13px，130% 下和说明栏 16.9px 差一截。
@@ -7465,6 +7468,11 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
     background: linear-gradient(180deg, rgba(16,14,22,0) 0%, rgba(16,14,22,0.86) 32%);
     padding-bottom: 6px;
   }
+  /* v3.5.249：调音（d9_tuning）的画布固定 320 高，加上选弦栏/滑杆/确认，@130% 下总高 617px，
+     滑块与「弹一下」落在 473~529，第一屏只露 7px——而滑块就是核心操作，吸底救不了中间的东西。
+     这里把矮屏画布压到 180 高（canvas 只做可视化，交互全在选弦栏/滑块/按钮上），
+     @130% 下总高降到 477，滑块、弹一下、确认全部首屏可见。 */
+  .tn-canvas { height: 180px; }
   .touch-layer { gap: 8px; padding: 10px 14px 62px; justify-content: flex-start; padding-top: 52px; }
   .touch-prompt { font-size: 14px; letter-spacing: 1px; }
   .touch-stage { width: min(34%, 200px); height: auto; max-height: none; }

@@ -1806,13 +1806,14 @@ test("缺陷回归（串行）", async () => {
     record("玩法层按钮跟随界面字号（130% 下 16.9px、文字未被裁）", bigOk && baseOk, { results });
   }
 
-  // 1ao 矮屏（320×480）玩法主操作吸附底部（v3.5.248）
+  // 1ao 矮屏（320×480）玩法主操作吸附底部（v3.5.248，v3.5.249 扩到 tuning/lens）
   // 背景：玩法层 overflow-y:auto，但 320×480 上多数玩法内容比视口高 90~470px，
   // 确认/重置落在首屏之外；玩家在拖画布/滑滑杆，不会想到滚，于是找不到「怎么结束这关」。
   // 断言：①320×480 @100% 与 @130%，三个代表玩法的按钮全部首屏可见（rect 在视口内）且点得到
   //       （elementFromPoint 命中按钮自身）；②390×844 不触发吸底（actions 仍是 static，避免桌面被改）。
   {
-    const CASES = ["d8_compass", "d13_mosaic", "d3_scentmem"];
+    // v3.5.249：把 tuning（滑块 320 画布压矮）与 lens（单确认键）也纳入——前者曾整块滑块落在首屏外
+    const CASES = ["d8_compass", "d13_mosaic", "d3_scentmem", "d9_tuning", "d9_lens"];
     const probe = `(async () => {
       const w = (ms) => new Promise((r) => setTimeout(r, ms));
       window.__game.newGame(); await w(800);
