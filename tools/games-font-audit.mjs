@@ -59,20 +59,32 @@ for (const { node, type } of list) {
         clipV: (r.left < -0.5 || r.right > vw + 0.5 || r.top < -0.5 || r.bottom > vh + 0.5),
         overPar: (r.left < par.left - 1 || r.right > par.right + 1) });
     }
-    return { layer: layer.id, n: out.length, items: out.slice(0, 40) };
+    // 按钮专项：@130% 下按钮文字是否被切（scrollWidth 超 clientWidth）或明显换行
+    const btns = [];
+    for (const bb of layer.querySelectorAll("button")) {
+      if (bb.offsetParent === null) continue;
+      const rb = bb.getBoundingClientRect();
+      if (rb.width < 1) continue;
+      const cut = bb.scrollWidth > bb.clientWidth + 1;
+      const wrap = rb.height > 64;
+      if (cut || wrap) btns.push({ t: (bb.textContent || "").trim().slice(0, 8), cut, wrap,
+        w: Math.round(rb.width), sw: bb.scrollWidth, cw: bb.clientWidth, h: Math.round(rb.height) });
+    }
+    return { layer: layer.id, n: out.length, items: out.slice(0, 40), btns };
   })()`);
   if (r && r.items) rows.push({ node, type, ...r });
   if (r && r.none) rows.push({ node, type, none: true });
 }
-let total = 0, clip = 0;
+let total = 0, clip = 0, btnBad = 0;
 for (const row of rows) {
   if (!row.items?.length) continue;
   total += row.items.length;
   const bad = row.items.filter((x) => x.clipV || x.overPar);
   clip += bad.length;
   if (bad.length) console.log("  BAD " + row.node + " " + JSON.stringify(bad));
+  if (row.btns && row.btns.length) { btnBad += row.btns.length; console.log("  BTN " + row.node + " " + JSON.stringify(row.btns)); }
   console.log(row.node, row.type, "n=" + row.items.length, "bad=" + bad.length,
     JSON.stringify(row.items.map((x) => x.cls + ":" + x.fs).slice(0, 10)));
 }
-console.log(`SUMMARY nodes=${rows.length} smallTexts=${total} clipped=${clip}`);
+console.log(`SUMMARY nodes=${rows.length} smallTexts=${total} clipped=${clip} btnIssue=${btnBad}`);
 await b.close();
