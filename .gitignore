@@ -126,3 +126,4 @@ server/*.pid
 /qa-results/end271-*.png
 /qa-results/online268-*.png
 /qa-results/online-index-*.html
+/qa-results/online271-*.png
