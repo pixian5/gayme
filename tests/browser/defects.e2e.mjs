@@ -2747,6 +2747,53 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1at 正文末行不被切半（v3.5.290）
+  //   原缺陷：320×480@130% 正文框上限 197.6px、行高 41.99px＝4.7 行，静止时最下面那行只露 16.8px，
+  //   523 个节点里 270 个溢出、269 个有半截行。现在打字结束/转屏后按行高向下取整，末行完整。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const probe = (nodeId) => `new Promise((resolve) => {
+      const t = document.getElementById('dialog-text');
+      const hint = document.getElementById('click-hint');
+      window.__game.gotoNode(${JSON.stringify(nodeId)});
+      setTimeout(() => {
+        document.getElementById('dialog-box').click();
+        setTimeout(() => {
+          const cs = getComputedStyle(t);
+          const lh = parseFloat(cs.lineHeight);
+          const boxBottom = t.getBoundingClientRect().top + t.clientHeight;
+          const tn = t.firstChild;
+          let partial = 0;
+          if (tn && tn.nodeType === 3) {
+            const range = document.createRange();
+            for (let i = 0; i < tn.data.length; i++) {
+              range.setStart(tn, i); range.setEnd(tn, i + 1);
+              const rc = range.getBoundingClientRect();
+              if (rc.height < 1) continue;
+              if (rc.bottom > boxBottom + 0.6 && rc.top < boxBottom - 0.6) { partial = Math.round(boxBottom - rc.top); break; }
+              if (rc.top > boxBottom) break;
+            }
+          }
+          resolve({ lh, ch: t.clientHeight, over: Math.round(t.scrollHeight - t.clientHeight),
+            residue: Math.round((t.clientHeight % lh) * 10) / 10, partial, hint: hint.textContent.trim() });
+        }, 700);
+      }, 700);
+    })`;
+    const r = await page.evaluate(`new Promise(async (resolve) => {
+      document.documentElement.style.setProperty('--ui-scale', '1.3');
+      window.__game.newGame();
+      setTimeout(() => document.querySelector('#tutorial-layer .tutorial-ok')?.click(), 600);
+      setTimeout(async () => {
+        const a = await (${probe('prologue_26')});
+        const b = await (${probe('common_day2_morning')});
+        resolve({ a, b });
+      }, 900);
+    })`);
+    const bad = [r.a, r.b].filter((x) => x.partial > 1 || x.over <= 0 || !/^▼ 下翻/.test(x.hint));
+    record('正文末行不被切半、仍有下翻提示 320x480@130%', bad.length === 0, r);
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

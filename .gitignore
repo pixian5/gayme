@@ -204,3 +204,8 @@ server/*.pid
 /qa-results/tmp-289*.mjs
 /qa-results/s289-*.png
 /qa-results/defects-289*.log
+/qa-results/tmp-290*.mjs
+/qa-results/tmp-290*.out
+/qa-results/tmp-290*.err
+/qa-results/s290-*.png
+/qa-results/defects-290.log

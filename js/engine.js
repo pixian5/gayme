@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.290：正文最后一行不再被切三分之一——320×480@130% 正文框 CSS 上限 197.6px、行高 41.99px，
+             198/41.99 = 4.7 行，静止时最下面那行只露 16.8px（约四成），270 个溢出节点里 **269 个**
+             都这样。现在打字结束/转屏后把可视高度按行高向下取整（≥3 行才动，无溢出即交回 CSS），
+             最后一行永远完整；实测 523 节点 0 个半截行（改前 269 个），提示与翻页契约照旧。
    v3.5.289：竖屏星盘再放大一点——320×480@130% 下星盘只有 30vh（144px），而层里那条
              「对齐后才能读到」的 .as-clue 即使一个字都没有也占着 20px + 8px 行距。
              现在 .as-clue:empty 直接不占位，省下的 14px 全给盘（33vh = 158px，+10%）；
@@ -1569,10 +1573,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.289";
+  const GAME_VERSION = "3.5.290";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.290", note: "正文最后一行被切掉三分之一：320×480@130% 的 `#dialog-text` CSS 上限是 56vh−52px＝197.6px，而行高 41.99px，198px 只装得下 4.7 行——静止画面最下面那行只露 **16.8px（四成）**，读起来像「这行被裁了一刀」；全量 523 个 ≥20 字节点里 270 个溢出，其中 **269 个**都有这道半截行。现在打字结束、转屏、改字号之后把正文可视高度按行高向下取整（`snapDialogLineBox`，少于 3 行不动、没有溢出就把高度交回 CSS），末行永远完整，藏起来的是「整行以下」——点一下翻页照旧读得到。实测 320×480@130% 半截行 **269 → 0**（523 节点全扫），翻页提示、阅读比例还原、「▼ 下翻」契约都不变。新增缺陷回归 1at。" },
     { ver: "3.5.289", note: "竖屏星盘白占一行：320×480@130% 的星象玩法里，`.as-clue`（对齐成功后才写入提示句的元素）平时一个字都没有，却带着 `min-height:20px` 常驻，加上 8px 行距白占 28px，盘只能停在 30vh（144px）。现在 `.as-clue:empty { display: none }` 撤掉空行，实测能安全挪出的余量 14px 全给盘：33vh = **158px（+10%）**；对齐后提示句照常出现（层多滚 7px，确认键吸底、与「当前：X」重叠 0px²）。四视口复测：320 档盘 144 → 158、390×844 仍 280、667×375 仍 210、844×390 仍 218。" },
     { ver: "3.5.288", note: "一屏余量不该报页码：320×480@130%（正文 198px、步长上限 162px）的 270 个溢出节点里 **132 个**「一屏就能看完」——提示却写「▼ 下翻 1/2」，玩家以为还有两屏，点一下已经到底；其中 32 个余量不足一行（最少 `prologue_26` 只多 12px），读起来更像「翻了半行就没了」。现在只有一屏余量（`total === 2`）时提示只写「▼ 下翻」，`total ≥ 3` 才报 `p/total`（`sy_13_good_2` 130% 下仍 `1/10`）；翻到底回「▼」、节点推进与阅读比例还原都不变。新增缺陷回归 1as（一屏余量只说「▼ 下翻」、多页仍报页码、翻到底节点不动）。" },
     { ver: "3.5.287", note: "横屏星象盘小到看不清：844×390 / 667×375 上，星象玩法为了「零遮挡」把星盘压到 24vh≈93px（v3.5.284 的收法），星位、指针、中央窗口全糊成一团小圆，等于把玩法核心藏了。现在宽 ≥600 且高 ≤420 时改左右两栏——盘在左可放到 **min(220px, 56vh)**（844 档 218px、667 档 210px，比原来大 2.3 倍），滑杆 + 星座名 + 「当前：X」+ 对齐后的提示句 + 「确认星象」在右列；实测层高 390=390 / 375=375 零滚动、0 个可交互元素出屏、确认键与信息行底 359/348 均留 30px 余量。竖屏 320×480 与桌面不变（星盘仍 30vh / 280px）。" },
@@ -2351,6 +2356,7 @@
     el.dialogText.textContent = kinsokuText(state.typingText);
     el.dialogText.setAttribute("aria-busy", "false");
     el.clickHint.style.opacity = "1";
+    snapDialogLineBox();
     dialogRewindIfOverflow();
     updateDialogScrollHint();
     const onDone = state.typeOnDone;
@@ -2496,6 +2502,32 @@
     updateDialogScrollHint();
     return true;
   }
+  /* v3.5.290：正文最后一行被切三分之一——溢出量不是行高整数倍时，静止画面最下面那行只露半截。
+     320×480@130% 有 32 个节点溢出不足一行（最少 12px，`prologue_26`），读起来像「这行被裁了」。
+     把可视高度按行高向下取整（≥3 行才动），最后一行永远完整；藏起来的是「整行以下」的内容，
+     点一下翻页照旧能读全。没有溢出或本来就对齐时清掉内联高度，交回 CSS。 */
+  function snapDialogLineBox() {
+    const t = el.dialogText;
+    if (!t) return;
+    // 必须先撤掉上一节点留下的内联高度再量：否则量到的是已经对齐过的 168，
+    // 算出来「无需调整」，反而把内联高度清成 CSS 的 197.6，半截行又回来了。
+    if (t.style.maxHeight) t.style.maxHeight = "";
+    const over = t.scrollHeight - t.clientHeight;
+    if (over <= 2) return;
+    const cs = getComputedStyle(t);
+    let lh = parseFloat(cs.lineHeight);
+    if (!Number.isFinite(lh) || lh <= 8) lh = (parseFloat(cs.fontSize) || 21) * 1.9;
+    if (!Number.isFinite(lh) || lh <= 8) return;
+    const padT = parseFloat(cs.paddingTop) || 0;
+    const padB = parseFloat(cs.paddingBottom) || 0;
+    const inner = t.clientHeight - padT - padB;
+    const lines = Math.floor((inner + 0.5) / lh);
+    if (lines < 3) return;
+    const target = Math.round(padT + lines * lh + padB);
+    if (t.clientHeight - target < 1) return;
+    t.style.maxHeight = `${target}px`;
+  }
+
   function dialogRewindIfOverflow() {
     const t = el.dialogText;
     if (!t) return;
@@ -4547,6 +4579,8 @@
       const widthChanged = window.innerWidth !== lastLayoutWidth;
       lastLayoutWidth = window.innerWidth;
       if (!state.inGame) return;
+      // v3.5.290：布局变了，行高对齐要按新宽度/字号重算（打字进行中不动，打完再收口）
+      if (!state.isTyping) snapDialogLineBox();
       // 只有宽度变化（旋转、拖窗口）才按比例还原；键盘弹出只改高度，保持原位置
       if (widthChanged && !state.isTyping) restoreReadProgress();
       updateDialogScrollHint();
