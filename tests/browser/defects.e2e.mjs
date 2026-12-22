@@ -1902,6 +1902,45 @@ test("缺陷回归（串行）", async () => {
     record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
   }
 
+  // 1as 非玩法面板文字不被裁切（流程图节点、账号副标题）（v3.5.252）
+  // 背景：流程图 `.flow-node` 原 nowrap+ellipsis，130% 下每个节点只剩十几个字加「…」，认不出是哪一幕；
+  // 设置页账号副标题「账号只在需要跨设备同步时使用，本地存档不受影响」在 320 宽整行省略。
+  // 断言：320×480 @130% 打开「流程图」与「设置」，面板内不出现「内容比容器宽且不横向滚动」的元素。
+  {
+    const c = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      window.__game.newGame(); await w(1200);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(400);
+      document.querySelector("#top-bar")?.classList.add("show");
+      const out = {};
+      for (const m of ["flowchart", "config"]) {
+        document.querySelector('[data-menu="' + m + '"]')?.click(); await w(1600);
+        const ov = document.querySelector("#overlay:not(.hidden)");
+        if (!ov) { out[m] = null; continue; }
+        const bad = [];
+        for (const el of ov.querySelectorAll("*")) {
+          if (el.offsetParent === null) continue;
+          const cs = getComputedStyle(el);
+          if (el.scrollWidth <= el.clientWidth + 2) continue;
+          if (cs.overflowX === "auto" || cs.overflowX === "scroll") continue;
+          const t = (el.innerText || "").trim().replace(/\\s+/g, " ");
+          // 只关心「玩家要读的成句文字」：性能计时标签（如 30ms / 100%）、极窄装饰不进断言
+          if (t.length < 8 || el.clientWidth < 60) continue;
+          bad.push((el.className || "").toString().split(" ")[0] + ":" + t.slice(0, 24));
+        }
+        out[m] = bad.slice(0, 6);
+        ov.querySelector(".overlay-close")?.click(); await w(400);
+      }
+      return out;
+    })()`);
+    await c.ctx.close();
+    const ok = r.flowchart && r.config && r.flowchart.length === 0 && r.config.length === 0;
+    record("非玩法面板文字不被裁切（流程图节点两行折行、账号副标题窄屏折行）", ok, r);
+  }
+
   // 1ao 矮屏（320×480）玩法主操作吸附底部（v3.5.248，v3.5.249 扩到 tuning/lens）
   // 背景：玩法层 overflow-y:auto，但 320×480 上多数玩法内容比视口高 90~470px，
   // 确认/重置落在首屏之外；玩家在拖画布/滑滑杆，不会想到滚，于是找不到「怎么结束这关」。

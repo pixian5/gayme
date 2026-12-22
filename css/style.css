@@ -960,9 +960,16 @@ body.game-layer-open #top-bar { opacity: 0 !important; pointer-events: none; }
   max-width: 240px;
   cursor: default;
   transition: all 0.2s ease;
-  white-space: nowrap;
+  /* v3.5.252：原来 nowrap + ellipsis，130% 下每个节点只剩十几个字加省略号，
+     玩家看不出「这是哪一段」——流程图的功能就是认路。改两行折行 + 行数上限，
+     保留原有卡片尺寸观感，最多两行，超出的仍在框内裁掉。 */
+  white-space: normal;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .flow-node.visited {
   background: linear-gradient(135deg, rgba(180,80,120,0.25), rgba(140,60,160,0.2));
@@ -1608,6 +1615,9 @@ body.no-blur #dialog-box {
 .acct-id { min-width: 0; flex: 1; }
 .acct-name { font-size: calc(17px * var(--ui-scale, 1)); color: #ffe8f0; letter-spacing: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .acct-sub { font-size: calc(11.5px * var(--ui-scale, 1)); color: rgba(255,220,235,0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* v3.5.252：320×480 上账号区副标题「账号只在需要跨设备同步时使用，本地存档不受影响」会整行省略，
+   而这句正是决定玩家敢不敢登录的说明。窄屏改为折行。 */
+@media (max-width: 480px) { .acct-sub { white-space: normal; overflow: visible; line-height: 1.5; } }
 .acct-pill { font-size: calc(10px * var(--ui-scale, 1)); letter-spacing: 1px; padding: 3px 9px; border-radius: 10px; color: #ffd8e4;
   background: rgba(180,80,120,0.28); border: 1px solid rgba(255,160,190,0.35); white-space: nowrap; }
 .acct-pill.small { font-size: calc(9px * var(--ui-scale, 1)); padding: 1px 6px; }
