@@ -7621,6 +7621,30 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   @media (max-height: 420px) {
     .as-disk { width: min(280px, 24vh); height: min(280px, 24vh); }
   }
+  /* v3.5.287：横屏宽屏（≥600 宽且 ≤420 高）不再把盘压到 24vh≈93px——那个尺寸连星位都分不出，
+     只是「零遮挡」的下限。改成左右两栏：盘在左（可放大到 240px / 62vh），滑杆 + 星座名 +
+     「当前：X」+ 确认按钮在右，纵向只占约 140px，既没有吸底压字也不用来回滚。 */
+  @media (max-height: 420px) and (min-width: 600px) {
+    #astronomy-layer {
+      display: grid;
+      grid-template-columns: minmax(0, 40%) minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto auto;
+      column-gap: 16px;
+      row-gap: 6px;
+      align-content: center;
+      align-items: center;
+    }
+    #astronomy-layer .as-prompt { grid-column: 1 / -1; grid-row: 1; }
+    #astronomy-layer .as-stage { grid-column: 1; grid-row: 2 / span 4; height: auto; width: 100%; }
+    #astronomy-layer .as-disk { width: min(220px, 56vh); height: min(220px, 56vh); }
+    #astronomy-layer .as-slider-wrap { grid-column: 2; grid-row: 2; }
+    #astronomy-layer .as-clue { text-align: left; }
+    #astronomy-layer .as-info { grid-column: 2; grid-row: 4; }
+    #astronomy-layer .as-actions {
+      grid-column: 2; grid-row: 5;
+      position: static; background: none; padding: 0; justify-self: start;
+    }
+  }
   /* v3.5.284：横屏手机（844×390 / 667×375）里「提示 + 舞台 + 控件 + 信息 + 吸底按钮」这套竖排
      普遍比视口高 60~70px，而 [class$="-actions"] 的 sticky 吸底会把最后一行字（茶道的
      「相似度：90%」1600px²、钢琴的「先听一遍旋律——」2814px²）压在按钮的渐变下面。
