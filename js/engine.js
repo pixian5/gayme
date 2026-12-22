@@ -3,6 +3,9 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.282：顶部提示压好感心条——flashHint 固定 top:88px，320×480@130% 下心条在 92~117、
+             提示条 88~200，重叠 4000px²，「新关键词」一弹就把诗雨/夏织/苏念的 ♡ 整条盖掉；
+             390 同理。改成按心条底边 +10px 下移，并夹在对话框上沿之上。
    v3.5.281：可滚提示条改到滚动区外——v3.5.280 的 sticky 角标普查 12 面板抓到 3 处压字
              （统计页「0 / 11」、关于页一行正文、设置页「40%」），改成面板底部独立一行
              「↓ 往下还有」，不参与滚动，滚到底由 JS 挂 .hidden 收起。
@@ -1528,10 +1531,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.281";
+  const GAME_VERSION = "3.5.282";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.282", note: "顶部提示条压住好感心条：flashHint 写死 position:fixed;top:88px，320×480@130% 下心条占 92~117、提示条占 88~200（「新关键词：学姐、樱花祭、回信」这类两行提示更高），重叠 4000px²——关键词/回忆提示一弹，诗雨/夏织/苏念 的心条被整条盖住；390×844 同样（3939px²）。改为每次弹出时按心条底边 +10px 定位，并夹在对话框上沿之上（避免矮屏把提示推到对白里）；桌面 1280×800 从 88 下移到 167，横屏 844×390 仍 88（心条在右侧不重叠）。同版新增 tools/qa-overlap.mjs：可见元素两两相交普查（带 --selftest 自检），51 个状态 0 重叠。" },
     { ver: "3.5.281", note: "浮层可滚提示条压字：v3.5.280 的 sticky 圆形「↓」浮在 .overlay-body 内容之上，12 个面板普查到 3 处压字——320×480 数据统计页盖住「0 / 11」、关于页盖住一行正文（498px²），1280×800 设置页盖住「40%」滑杆值（320px²）。浮动角标只要在内容之上就一定会压东西，改为滚动区外的独立一行「↓ 往下还有」（面板底部 26px，不参与滚动），滚到底或本来不用滚时整行隐藏，正文永不遮挡。三视口复测：gallery 2002/1618/507 提示条两态正确、压字 0、ovX 0。" },
     { ver: "3.5.280", note: "浮层遮罩太透 + 面板内容硬切：①#overlay 底色 rgba(6,4,12,0.82) 透光 18%，1280×800 结局图鉴满解锁态下，标题页的「樱时信笺」大标题和底部「关于」按钮连边框都清楚地透在面板外的遮罩上，320×480 下则是「关键词收集」，密集卡片读数时很干扰；加深到 0.92（透光 8%，与 CG 查看器的 0.985 拉开层次）。②图鉴 13 张卡、关键词长列表这类面板，.overlay-body 可滚但触屏不画滚动条，第三行卡片的「分支点」正好被裁在面板下沿，看起来像内容溢出；新增 watchOverlayScroll()，溢出时右下角显示 sticky 的圆形「↓」（与标题页同形态），滚到底淡出，不占位也不跳动。三视口复测。" },
     { ver: "3.5.279", note: "解锁态标题页又放不下 + 可滚提示误报：打通三条线后标题页是 11 项（多「★ 真结局 ★」「樱海后日谈」），1280×800 上内容高从 800 涨到 890，「关于」重新掉出视口——v3.5.278 的中等高度档只按 9 项定参数。按 11 项再收一档（按钮内边距 11→9、间距 10→8、标题 68→62、标题外边距 28→22、英文行 12→9），实测 11 项 scrollH 800 / clientH 800、11 项全可见。另修可滚提示误报：原来判据是 scrollHeight-clientHeight>4，390×844 解锁后 11 个按钮全在视口内（多出来的只是底部版本号）却照样显示「↓」，玩家往下滑什么也看不到；改为「最后一个可见按钮的 bottom 是否超出视口」，视觉线一致。" },
@@ -3618,6 +3622,20 @@
     }
     hint.textContent = text;
     hint.style.opacity = "1";
+    // v3.5.282：固定 top:88px 时，320×480 @130% 下提示条正好压住心条（诗雨/夏织/苏念 的 ♡，
+    // 心条 92~117、提示条 88~200，重叠 4000px²）；390 同理。改成按心条底边动态下移，
+    // 并夹在对话框上沿之上——关键词 / 回忆这类提示一弹就把好感度或对白盖住，读起来很脏。
+    const hb = document.getElementById("heart-bar");
+    const db = document.getElementById("dialog-box");
+    const hbR = hb && hb.getBoundingClientRect();
+    let top = 88;
+    if (hbR && hbR.height > 0 && hbR.bottom > top - 4) top = Math.round(hbR.bottom + 10);
+    hint.style.top = `${top}px`;
+    const dbR = db && !db.classList.contains("hidden") ? db.getBoundingClientRect() : null;
+    if (dbR && dbR.height > 0) {
+      const limit = Math.round(dbR.top - 8 - hint.offsetHeight);
+      if (top > limit && limit >= 60) hint.style.top = `${limit}px`;
+    }
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => { hint.style.opacity = "0"; }, duration);
   }

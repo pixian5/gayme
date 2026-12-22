@@ -169,3 +169,9 @@ server/*.pid
 /qa-results/tmp-281*.mjs
 /qa-results/defects-281.log
 /qa-results/on281-*.png
+# v3.5.282：重叠普查输出与提示条取证截图（本地证据，不入库）
+/qa-results/overlap*.json
+/qa-results/overlap*.txt
+/qa-results/s282-*.png
+/qa-results/tmp-282*.mjs
+/qa-results/defects-282.log
