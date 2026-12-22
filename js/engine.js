@@ -3,6 +3,22 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.271：390×844 结局屏横向溢出 18px——v3.5.269 给按钮加 nowrap 后，130% 下两个按钮的
+             min-content（156×2 + gap16 = 328）加 padding 80 把 .ending-content 撑到 408，
+             比 390 视口宽 18（defects 1al `ovX 18` 抓到）。修法：.ending-content 加
+             width:100% + border-box 钉在父宽内，并把窄档 media 的上限从 max-width:340px
+             提到 480px（390 也走 padding 18 / 字距 2 → 按钮 124×2+16=264 < 310）。
+   v3.5.270：结局屏折行均衡的尝试与撤回——320×480 @130% 下结局正文排成「…那只 / 手。」，
+             末行两个字；试给 #ending-text / #ending-loop-hint 加 text-wrap: balance，
+             实测中文没有空格、浏览器只按宽度均分，把「按住」劈成「按 / 住自己的」、
+             循环提示里的「关键词」劈成「关 / 键词」——比孤字更糟，已撤回，保持默认断行。
+   v3.5.269：结局屏三处可见缺陷（v3.5.268 线上截图时发现，发版后转真实缺陷的第一批）——
+             ①「返回标题」「结局图鉴」在 130% 下各只剩 136px，文字 90px + padding 64 装不下，
+             被折成「返回标/题」两行；②「♥ 苏念 · 心动 0 / 10」用了 margin-top:-16px，
+             与上面按钮下缘重叠 16px（100% 也重叠）；③进结局时弹的 toast「⟲ 时间回溯 ·
+             第 N 次循环」浮在屏幕中上，压住刚出现的结局标题，且与底部循环提示重复。
+             修法：按钮禁止折行 + 矮屏档 padding 18px / 字距 2px；心动小结负 margin 归零；
+             结局不再弹这条 toast。
    v3.5.268：320×480 @130% 结局屏内容底部顶到 480（零余量）——矮屏档给 #ending-title /
              #ending-text 收窄 margin 的两条规则与基础规则**特异性相同**（都是 1,0,0）
              且写在更前面，一直被后面的基础规则覆盖，实际仍是 24px / 40px；字体行高稍有
@@ -1473,10 +1489,13 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.268";
+  const GAME_VERSION = "3.5.271";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.271", note: "390×844 结局屏横向溢出 18px：v3.5.269 给结局按钮加 white-space:nowrap 后，130% 下两个按钮的 min-content 宽（四字 90 + padding 64 + 边框 2 = 156，两个 + gap16 = 328）加上 .ending-content 的 padding 80 把容器撑到 408，比 390 视口宽 18px，结局屏出现横向滚动（defects 1al 的 ovX 18 抓到）。修法：.ending-content 加 width:100% + box-sizing:border-box 钉在父宽内；窄档 media 的宽度上限从 max-width:340px 提到 480px，390 也走 padding 12/18、字距 2 → 按钮 124×2+16 = 264 < 310。" },
+    { ver: "3.5.270", note: "结局屏折行均衡的尝试与撤回：320×480 @130% 下结局正文排成「…那只 / 手。」，末行只有两个字。试给 #ending-text / #ending-loop-hint / #ending-affection 加 text-wrap: balance，实测中文没有词间空格，浏览器只按宽度均分，把「按住」劈成「按 / 住自己的」、「关键词」劈成「关 / 键词」，比孤字更糟，已撤回并记录。中文均衡断行需要词边界信息，浏览器给不了；控制行数只能靠字号与可用宽度。" },
+    { ver: "3.5.269", note: "结局屏三处可见缺陷：①「返回标题」「结局图鉴」在 130% 下各只剩 136px，四字文字 90px + padding 64 + 边框装不下，被折成「返回标/题」两行（两个按钮一起变 82px 方块）；②「♥ 苏念 · 心动 0 / 10」内联 margin-top:-16px，与上面按钮下缘重叠 16px（100% 与 130% 都重叠）；③进普通结局时弹的 toast「⟲ 时间回溯 · 第 N 次循环」浮在屏幕中上，正好压住刚出现的结局标题，而底部循环提示已经把同样信息说了一遍。修法：按钮 white-space:nowrap + 矮屏档 padding 12px 18px / 字距 2px（四字 86 + 36 + 2 = 124 < 136 单行）；心动小结 margin 归零 0 0 10px、循环提示 18→10，整体高度持平；结局不再弹这条 toast。" },
     { ver: "3.5.268", note: "320×480 @130% 结局屏内容零余量：矮屏档给 #ending-title / #ending-text 收窄 margin 的两条规则与基础规则特异性相同（1,0,0）且写在前面，被后面的基础规则整条覆盖，实际仍是 24px / 40px，内容底部正好等于 480；字体行高稍有差异就变 483 > 480，底部「⟲ 第 N 次循环」被裁（defects 1ab 偶发翻红）。改用 #ending-screen #ending-title / #ending-screen #ending-text（1,1,0）让 margin 真正生效（12px / 20px），实测 bottom 464、余量 16px。" },
     { ver: "3.5.267", note: "320×480 气味记忆第三行卡片读不全：6 张气味卡按基础规则排 2 列 3 行，层内容 584px > 视口 480px，「点击气味卡片辨认——」提示句被推到 489~511 整条掉出首屏；矮屏通用吸底规则 [class$=\"-actions\"] 又把「确认」贴在 423~472，正好压住第三行卡片的名称（415~436）与描述（444~462）——玩家既看不清第三行是什么气味，也点不到卡片下半。现在 (max-height:520px) and (max-width:480px) 单独一档：卡片改 3 列 2 行（同 667×375 矮屏口径，净宽 86px 仍容得下四字名称与两行描述）、图标 18px、名称 13px、描述 10px/1.3、提示句 15px、信息句 13px，实测层内容回到首屏内、提示句可见、吸底确认键不再与卡片重叠。" },
     { ver: "3.5.266", note: "横屏两处排版：①迷你玩法说明句被切成孤字行——844×390 下 .mg-hint 铺满 stage（760px），跑步「操作：…提示：错一次 combo 清零，稳住比抢快更重要」一行 80 余字，末尾「快更重要」四个字单独折到第二行，读起来像半句；现在说明收窄到 42em（≈546px）居中 + text-wrap:balance，三玩法（跑步/写作/涂色）实测两行均衡 191~653、整层仍 390=390 免滚。②塔罗横屏牌堆被裁——层高 543 > 390，牌堆 .tarot-deck 落在 340~470（130 高），底部 80px 在屏外，露在屏外的正是「点它抽牌」的入口本体下半截；新增 @media (max-height:420px)：槽 76×108、牌堆 66×92、标题 14px 单行、按钮与间距收紧，实测 844×390 免滚、牌堆 227~319 全在屏内、点 3 次 filled 3 且解读按钮 elementFromPoint 命中本体；667×375 仅剩 5px padding 溢出、无元素越界。" },
@@ -3191,7 +3210,9 @@
       // 普通结局：循环+1
       Saves.setFlag("loopCount", state.loopCount + 1);
       state.loopCount += 1;
-      flashHint(`⟲ 时间回溯 · 第 ${state.loopCount} 次循环`);
+      // v3.5.269：这里原来还会弹一条 toast「⟲ 时间回溯 · 第 N 次循环」，而结局屏底部本来就有
+      // 「⟲ 第 N 次循环 · 关键词与记忆将被保留」，信息重复；更糟的是 toast 浮在屏幕中上部，
+      // 正好压住刚出现的结局标题（320×480 @130% 实测盖住「挣」整个字）。结局屏自带说明，不再弹。
     }
     el.endingType.textContent = ending.type;
     el.endingType.style.color = ending.type.includes("TRUE") ? "#ffd88a" : (ending.type.includes("BAD") ? "#a8a8a8" : "#ffb8c8");
@@ -3203,18 +3224,24 @@
     if (!loopHint) {
       loopHint = document.createElement("div");
       loopHint.id = "ending-loop-hint";
-      loopHint.style.cssText = "text-align:center;margin-top:18px;font-size:calc(13px * var(--ui-scale, 1));color:rgba(255,200,220,0.5);letter-spacing:4px;";
+      loopHint.style.cssText = "text-align:center;margin-top:10px;font-size:calc(13px * var(--ui-scale, 1));color:rgba(255,200,220,0.5);letter-spacing:4px;";
       el.endingScreen.querySelector(".ending-content").appendChild(loopHint);
     }
+    // v3.5.269：margin-top 从 18px 收到 10px，配合下面心动小结去掉负 margin，给 320×480 @130% 腾出余量。
+    loopHint.style.marginTop = "10px";
     // v3.5.132：结局屏给出一条心动小结（只对三线普通结局显示；真结局/后日谈/学姐线不显示）。
     // 数据是一直在心跳条上显示的好感值，这里只是把它留在结局屏上，不改任何判定。
     let affLine = document.getElementById("ending-affection");
     if (!affLine) {
       affLine = document.createElement("div");
       affLine.id = "ending-affection";
-      affLine.style.cssText = "text-align:center;margin:-16px 0 22px;font-size:calc(14px * var(--ui-scale, 1));letter-spacing:3px;font-weight:600;";
+      affLine.style.cssText = "text-align:center;margin:0 0 10px;font-size:calc(14px * var(--ui-scale, 1));letter-spacing:3px;font-weight:600;";
       el.endingScreen.querySelector(".ending-content").insertBefore(affLine, loopHint);
     }
+    // v3.5.269：原来是 margin:-16px 0 22px —— 负的上边距让「♥ 苏念 · 心动 0 / 10」直接压在上一个
+    // `.ending-actions` 的下缘（100% 与 130% 都重叠 16px，把按钮边框和这行字糊在一起）。
+    // 现在归零，并把下方间距收到 10px；同时上面 loopHint 的 18→10，整体高度持平，320×480 仍留余量。
+    affLine.style.margin = "0 0 10px";
     const heroine = [
       { key: "shiyu", name: "诗雨", color: "#a8c5e8" },
       { key: "xiazhi", name: "夏织", color: "#f0b878" },

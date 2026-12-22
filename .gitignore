@@ -122,3 +122,7 @@ server/*.pid
 /qa-results/sm267-*.png
 /qa-results/defects-*.log
 /qa-results/contrast-*.png
+/qa-results/end271fix-*.png
+/qa-results/end271-*.png
+/qa-results/online268-*.png
+/qa-results/online-index-*.html

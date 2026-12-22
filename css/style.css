@@ -741,8 +741,16 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
   text-align: center;
   max-width: 640px;
   padding: 40px;
+  /* v3.5.271：flex 的 align-items: safe center 下，宽度 auto 会 shrink-to-fit 到内容的
+     min-content 宽；按钮加 nowrap 后两个按钮的 min-content（156×2 + gap 16 = 328）加上
+     padding 80 把容器撑到 408，比 390 视口宽 18px —— 结局屏出现横向溢出。
+     用 width:100% + border-box 把容器钉在父宽内，再靠下面的 media 档收按钮 padding。 */
+  width: 100%;
+  box-sizing: border-box;
 }
-@media (max-height: 560px), (max-width: 340px) {
+/* v3.5.271：上限从 340 提到 480 —— 390×844 @130% 两个 nowrap 按钮需要 328px 而内宽只有 310，
+   同样会溢出。手机（≤480）统一用窄档 padding。 */
+@media (max-height: 560px), (max-width: 480px) {
   /* 矮屏/窄屏（多数手机横竖切换与小屏 320）把结局屏留白收窄，给正文让出高度 */
   .ending-content {
     padding: 24px 16px;
@@ -758,6 +766,14 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
   }
   #ending-screen #ending-text {
     margin-bottom: 20px;
+  }
+  /* v3.5.269：320×480 @130% 两个结局按钮各只剩 136px 宽，而「返回标题」4 字在 19.5px + 3px 字距下
+     光文字就 90px，加 padding 32×2 与边框 → 156 > 136，按钮文字被折成两行（「返回标/题」），
+     两个按钮一起变成 82px 高的方块。收窄 padding 到 18px、字距 2px 后 4 字 86 + 36 + 2 = 124 < 136，
+     回到单行。 */
+  #ending-screen .ending-actions button {
+    padding: 12px 18px;
+    letter-spacing: 2px;
   }
 }
 #ending-type {
@@ -781,6 +797,10 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
   line-height: 2;
   color: rgba(255,235,245,0.85);
   margin-bottom: 40px;
+  /* v3.5.270：这里试过 text-wrap: balance（想让「…那只 / 手。」末尾两字不再孤零零），
+     但中文没有空格、balance 只按宽度均分，实测把「按住」劈成「按 / 住自己的」、
+     循环提示里的「关键词」劈成「关 / 键词」——比孤字更糟，已撤回。中文做均衡断行
+     需要词边界信息，浏览器给不了，保持默认断行 + 靠字号/宽度控制行数。 */
 }
 .ending-actions {
   display: flex;
@@ -798,6 +818,9 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
   letter-spacing: 3px;
   cursor: pointer;
   transition: all 0.25s ease;
+  /* v3.5.269：「返回标题」/「结局图鉴」都是四字，130% 下若允许折行会出现「返回标/题」这种断词。
+     禁止折行，靠矮屏档收 padding 保证宽度（见上面的 @media）。 */
+  white-space: nowrap;
 }
 .ending-actions button:hover {
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(180,80,160,0.6));
