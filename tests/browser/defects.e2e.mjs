@@ -1902,6 +1902,40 @@ test("缺陷回归（串行）", async () => {
     record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
   }
 
+  // 1ax 笔迹选择卡在 320 宽下排成两列，第三张不被切、触屏不显示空预览框（v3.5.258）
+  // 背景：三张 .hw-style 写死 200px，320 宽容器净宽 272px 只能一列到底，第三张「迟疑」落到视口下沿；
+  //       .hw-preview 只在桌面 hover 才有内容，触屏上是一个 50×70 的空框。
+  // 断言：首行两张卡顶端对齐；第三张卡底边在视口内；触屏下 .hw-preview 不可见（display:none）。
+  {
+    const c = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      window.__game.newGame(); await w(1200);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(400);
+      window.__game.gotoNode?.("letter_2_pre"); await w(1800);
+      document.querySelectorAll("button").forEach((b) => { if (b.textContent.trim() === "知道了") b.click(); });
+      await w(600);
+      const cards = [...document.querySelectorAll(".hw-style")];
+      if (cards.length < 3) return { err: "no cards", n: cards.length };
+      const rects = cards.map((x) => x.getBoundingClientRect());
+      const tops = rects.map((q) => Math.round(q.top));
+      const firstRow = tops.filter((t) => t === tops[0]).length;
+      const lastBottom = Math.round(Math.max(...rects.map((q) => q.bottom)));
+      const prev = document.querySelector(".hw-preview");
+      const layer = cards[0].closest('[class$="-layer"]');
+      return {
+        n: cards.length, firstRow, lastBottom, vh: innerHeight,
+        prevDisplay: prev ? getComputedStyle(prev).display : "none",
+        layerH: layer ? layer.scrollHeight : 0,
+      };
+    })()`);
+    await c.ctx.close();
+    const ok = !r.err && r.n >= 3 && r.firstRow >= 2 && r.lastBottom <= r.vh + 1 && r.prevDisplay === "none" && r.layerH > 0 && r.layerH < 560;
+    record("笔迹选择卡 320 宽下两列、三张全见、触屏无空预览框", ok, r);
+  }
+
   // 1aw 气味记忆卡在 320 宽下排成两列，而不是单列拉长（v3.5.257）
   // 背景：玩法层左右各 24px 内边距，320 宽时 .sm-stage 只有 258px，两张 130px 卡 + 14px gap = 274 放不下，
   // 六张卡退化成单列：层高 1040px（视口 3.2 倍），每张只剩 130px 宽、右侧大片空白，吸底「确认」压住末张卡文字。

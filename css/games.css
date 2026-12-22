@@ -4391,6 +4391,16 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
      窄屏让卡片按 50% 分两列，卡片高度随文字自然增长。 */
   .sm-stage { width: 100%; gap: 10px; }
   .sm-card { width: calc(50% - 5px); padding: 10px; }
+  /* v3.5.258：笔迹选择（letter_2_pre）三张卡写死 200px，320 宽时 .hw-styles 净宽 272，
+     只能一列排到底，第三张「迟疑」被切在视口下沿、要滚才看得到；右侧同样留大片空白。
+     窄屏与气味记忆同口径：容器吃满、卡片 calc(50% - 5px)。 */
+  .hw-styles { width: 100%; gap: 10px; }
+  .hw-style { width: calc(50% - 5px); padding: 12px; }
+  /* v3.5.258（续）：笔迹预览框只在桌面 hover 时有内容（mouseenter 填字），触屏永远空着——
+     320 下它是左下角一个 50×70 的空框，看起来像坏掉的控件。触屏（hover:none）直接不显示。 */
+  @media (hover: none) {
+    .hw-preview { display: none; }
+  }
   .sm-card-icon { font-size: 24px; }
   .sm-card-name { font-size: 14px; }
   .sm-card-desc { font-size: calc(11px * var(--ui-scale, 1)); }
