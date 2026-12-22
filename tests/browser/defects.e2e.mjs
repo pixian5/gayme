@@ -1902,6 +1902,45 @@ test("缺陷回归（串行）", async () => {
     record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
   }
 
+  // 1ba 矮屏横屏说明栏改模态 + 收起后单行胶囊，不再整片盖住玩法（v3.5.261）
+  // 背景：844×390 宽 >480 时不走模态，说明栏是左上 340px 浮卡、高 208~228px，
+  //       实测 d3_scentmem 有 9 个卡片/可点元素被它拦住点击（elementFromPoint 命中说明栏），
+  //       letter_2_pre 两张笔迹卡点不到；收起后还是 132×106 两行卡，压住提示句左半与首张卡。
+  // 断言：① 首次进入存在遮罩 .gh-scrim 且说明栏是 gh-modal；
+  //       ② 点「知道了」后说明栏高度 ≤ 48（单行胶囊）、提示句顶边 ≥ 胶囊底边、首张卡中心命中卡片本身。
+  {
+    const c = await openPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      window.__game.newGame(); await w(1200);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(300);
+      window.__game.gotoNode?.("d3_scentmem"); await w(1800);
+      const bar0 = document.querySelector(".game-help-bar");
+      const modal = { hasScrim: !!document.querySelector(".gh-scrim"), cls: bar0 ? bar0.className : "" };
+      const known = [...document.querySelectorAll(".gh-modal button")].find((b) => b.textContent.trim() === "知道了");
+      if (known) known.click(); else return { err: "no 知道了", modal };
+      await w(600);
+      const bar = document.querySelector(".game-help-bar");
+      const prompt = document.querySelector(".sm-prompt");
+      const card = document.querySelector(".sm-card");
+      const q = (x) => { const b = x.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), h: Math.round(b.height) }; };
+      let hit = null;
+      if (card) {
+        const k = card.getBoundingClientRect();
+        const el = document.elementFromPoint(Math.min(k.left + k.width / 2, innerWidth - 1), Math.min(k.top + k.height / 2, innerHeight - 1));
+        hit = el ? (el.className || "").toString() : null;
+      }
+      return { modal, bar: bar ? q(bar) : null, barCls: bar ? bar.className : "",
+        prompt: prompt ? q(prompt) : null, hit, scrimGone: !document.querySelector(".gh-scrim") };
+    })()`);
+    await c.ctx.close();
+    const ok = !r.err && r.modal.hasScrim && /gh-modal/.test(r.modal.cls) && r.scrimGone
+      && r.bar && r.bar.h <= 48 && r.prompt && r.bar.b <= r.prompt.t
+      && typeof r.hit === "string" && /sm-card/.test(r.hit);
+    record("矮屏横屏说明栏走模态、收起后单行胶囊不压玩法", ok, r);
+  }
+
   // 1az 矮屏玩法层给说明栏让出顶部、笔迹帮助不再提不存在的「确定」（v3.5.260）
   // 背景：@media (max-height:600px) 里玩法层 padding-top 只有 14px，而收起胶囊占 10~54px，
   //       320×480 下时光胶囊的提示句「给明天的自己写一句话——」被整条盖住、输入框上边框被切。

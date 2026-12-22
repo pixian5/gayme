@@ -66,12 +66,18 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
    手机上首次弹出后转屏到 844×390 时媒体查询失效，卡片掉回左上角、遮罩却还在——一张小卡浮在灰幕上。
    现在 gh-modal 的定位对所有宽度生效（是否走模态仍由 JS 在建栏时按窄屏决定）。 */
 .game-help-bar.gh-modal {
-  left: 8px; right: 8px; top: 50%; transform: translateY(-50%);
-  max-width: none; max-height: 74vh; overflow-y: auto; z-index: 57;
+  /* v3.5.261：矮屏横屏（844×390）也走模态后，原来的 left/right:8 会把阅读卡拉成 828px 宽的一行长文，
+     改成居中定宽（最多 560px）。窄屏 320 下宽度仍是 304，与改前一致。 */
+  left: 50%; top: 50%; transform: translate(-50%, -50%);
+  /* max-width:none 必须留着——基础 .game-help-bar 有 max-width:min(340px,78vw)，不覆盖的话
+     320 宽下模态卡会被压回 249.6px（1w 用例断言的 296 下限就过不去）。 */
+  width: min(560px, calc(100vw - 16px)); max-width: none; max-height: 74vh; overflow-y: auto; z-index: 57;
   padding: 12px 14px; font-size: calc(12.5px * var(--ui-scale, 1));
 }
-@media (max-width: 480px) {
-  /* 收起后：一行胶囊（怎么玩 / 展开 / 跳过），容器整体不吃触摸 */
+@media (max-width: 480px), (max-height: 600px) {
+  /* 收起后：一行胶囊（怎么玩 / 展开 / 跳过），容器整体不吃触摸。
+     v3.5.261：矮屏横屏（844×390）也走这条——原条件只有宽度 ≤480，横屏收起后是 132×106 的两行卡，
+     压在玩法提示句左半与第一张卡上；套上单行胶囊后是 44px 一行，层顶部已让出 56px，不再压内容。 */
   .game-help-bar.collapsed {
     pointer-events: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px;
     /* v3.5.259：.gh-toggle 用 padding + 负 margin 撑 40px 热区（左右各多出 10px），
@@ -671,8 +677,14 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
     align-items: flex-start;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-    padding-top: 14px;
-    padding-bottom: 20px;
+    /* v3.5.260/261：左上角还挂着「怎么玩」说明栏，收起后占 10~54px。原来只留 14px 顶距，
+       玩法自己的第一行提示（时光胶囊「给明天的自己写一句话——」、气味记忆「辨认之前闻过的气味——」）
+       被整条压住、输入框上边框被切。给说明栏让出 56px（10 顶距 + 44 胶囊 + 2 间隙）；
+       这些层本来就 flex-start + overflow-y:auto，下移只是多滚一点，不会裁切。 */
+    padding-top: 56px;
+    /* v3.5.261：顶距从 14 加到 56 会让本来就贴底的玩法（涂色 painting 844×390 实测 bottom 394）
+       掉出视口 4px；底距从 20 收到 8 把这点高度还回去。 */
+    padding-bottom: 8px;
   }
 
   /* 这四个是「层里一张卡片」结构：层只负责顶对齐，滚动交给卡片，避免双滚动条 */
@@ -690,18 +702,6 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
     max-height: 100%;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
-  }
-}
-
-/* v3.5.260：矮屏 + 窄屏时，玩法左上角还挂着「怎么玩」说明栏（收起后是 10~54px 的 44px 胶囊），
-   v3.5.196 这里只留了 14px 顶距，于是玩法自己的第一行提示（时光胶囊的「给明天的自己写一句话——」、
-   气味记忆的「辨认之前闻过的气味——…」）被整条压住看不见，输入框上边框也被切。
-   给说明栏让出 56px（10px 顶距 + 44px 胶囊 + 2px 间隙）；这部分层已 flex-start + overflow-y:auto，
-   下移不会裁切，最多多滚一点。 */
-@media (max-height: 600px) and (max-width: 480px) {
-  #game > .game-layer,
-  #game > .mg-overlay {
-    padding-top: 56px;
   }
 }
 

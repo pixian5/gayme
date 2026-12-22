@@ -479,7 +479,11 @@
        手指点在这片区域等于点空（dragging 平面收不到），玩家以为玩法「点不动」。
        现在首次进入是半透明遮罩 + 居中卡片（明确是阅读步骤），点「知道了」后收成一行胶囊；
        胶囊容器 pointer-events:none，只有「怎么玩 / 展开 / 跳过」吃触摸，其余触摸穿透到玩法区。 */
-    const narrow = !!(window.matchMedia && window.matchMedia("(max-width: 480px)").matches);
+    /* v3.5.261：横屏手机（844×390）宽度够但高度只有 390，说明栏走非模态浮卡时高 208~228px，
+       把玩法左上整片盖住——实测 d3_scentmem 有 9 个卡片/可点元素被它拦住点击、letter_2_pre 两张
+       笔迹卡点不到。所以「矮屏」也按窄屏处理：首次一律显式模态（遮罩 + 居中卡片），读完收成胶囊。 */
+    const narrow = !!(window.matchMedia && (window.matchMedia("(max-width: 480px)").matches
+      || window.matchMedia("(max-height: 600px)").matches));
     const modal = narrow && !seen;
     const toggleLabel = modal ? "知道了" : (seen ? "展开" : "收起");
 

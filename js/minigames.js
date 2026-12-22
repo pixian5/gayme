@@ -151,11 +151,13 @@
 /* v3.5.214：矮屏（844×390）整块内容高 421px > 390，stage 被居中后顶部 -15px，
    跳过键与标题被裁掉一截。矮屏收紧字号与间距，把整块压回视口内。 */
 @media (max-height: 600px) {
-  .mg-stage { padding: 8px 14px; }
-  .mg-skip { margin-bottom: 4px; padding: 4px 10px; font-size: 11px; }
+  /* v3.5.261：玩法层顶部给说明栏让出 56px 后，涂色整块 338px 高、可用只有 326px，底部溢出 4px。
+     这里再收紧 14px（跳过键/提示/计时各少 4~6px），把整块压回一屏。 */
+  .mg-stage { padding: 4px 12px; }
+  .mg-skip { margin-bottom: 4px; padding: 3px 10px; font-size: 11px; min-height: 36px; }
   .mg-title { font-size: 19px; letter-spacing: 4px; margin-bottom: 2px; }
-  .mg-hint { font-size: 11px; line-height: 1.45; margin-bottom: 8px; }
-  .mg-timer { font-size: 14px; padding: 2px 10px; margin-bottom: 8px; }
+  .mg-hint { font-size: 11px; line-height: 1.4; margin-bottom: 4px; }
+  .mg-timer { font-size: 14px; padding: 1px 10px; margin-bottom: 4px; }
   .mg-run-pad { margin: 2px 0; gap: 14px; }
   .mg-run-btn { min-height: 76px; font-size: 38px; }
   .mg-combo { font-size: 14px; margin-top: 6px; }
