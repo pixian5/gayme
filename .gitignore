@@ -99,3 +99,5 @@ server/*.pid
 /qa-results/game-*.png
 /qa-results/online-*.png
 /qa-results/shot-*.png
+/qa-results/land-*.png
+/qa-results/node-*.png
