@@ -462,7 +462,12 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
 #overlay {
   /* v3.4.97：整屏 backdrop-filter 在 4× CPU 下会给「关于」首开增加 200ms+ 绘制；
      改为更实的半透明底，保留压暗效果，不再每帧重算背景模糊。 */
-  background: rgba(6,4,12,0.82);
+  /* v3.5.280：0.82 透光 18%，标题页的「樱时信笺」大标题与菜单按钮会清楚地透上来
+     （1280×800 图鉴截图里「关于」按钮连边框都看得见），读密集内容时很干扰。
+     加深到 0.92（透光 8%），与 CG 查看器 0.985 拉开层次但足够压住背景。
+     v3.4.97：整屏 backdrop-filter 在 4× CPU 下会给「关于」首开增加 200ms+ 绘制；
+     改为更实的半透明底，保留压暗效果，不再每帧重算背景模糊。 */
+  background: rgba(6,4,12,0.92);
 }
 
 .overlay-panel {
@@ -513,6 +518,37 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
 }
 .overlay-body::-webkit-scrollbar { width: 6px; }
 .overlay-body::-webkit-scrollbar-thumb { background: rgba(255,200,220,0.3); border-radius: 3px; }
+
+/* v3.5.280：浮层可滚提示。与标题页同形态（右下角圆形「↓」），这里用
+   margin-left:auto 靠右（block 容器没有 align-self）。
+   只在真的溢出时生成（content 由 .is-scrollable 打开），否则每块面板末尾都会多
+   30px 空白，本来刚好放得下的面板会被挤出滚动条。
+   滚到底时只把 opacity 归零，不 display:none——否则 scrollHeight 少 30px，内容会跳一下。 */
+.overlay-body::after {
+  content: none;
+}
+.overlay-body.is-scrollable::after {
+  content: "↓";
+  position: sticky;
+  bottom: 6px;
+  display: block;
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  line-height: 30px;
+  text-align: center;
+  font-size: calc(14px * var(--ui-scale, 1));
+  color: #ffe8f0;
+  background: rgba(20, 10, 30, 0.82);
+  border: 1px solid rgba(255, 200, 220, 0.38);
+  border-radius: 50%;
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, 0.85);
+  transition: opacity 0.25s ease;
+  pointer-events: none;
+  animation: title-scroll-nudge 1.6s ease-in-out infinite;
+}
+.overlay-body.is-scrollable.at-bottom::after { opacity: 0; }
+body.reduce-motion .overlay-body::after { animation: none; }
 
 /* 存档槽 */
 .save-slot {

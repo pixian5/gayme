@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.280：浮层遮罩太透 + 面板内容硬切——#overlay 底 rgba(6,4,12,0.82) 透光 18%，标题页的
+             「樱时信笺」大标题与「关于」按钮连边框都清楚透上来；加深到 0.92。另给 .overlay-body
+             加可滚提示（图鉴 13 张卡 / 关键词长列表滚到一半就断在面板边框上），
+             判据 scrollHeight-clientHeight>8，滚到底淡出。
    v3.5.279：解锁态标题页再溢出 + 可滚误报——玩家打通三条线后标题页多出「★ 真结局 ★」「樱海
              后日谈」两个按钮，11 项在 1280×800 上涨到 890，「关于」重新掉出视口（v3.5.278 只按
              9 项压到 745）。中等高度档再收一档：按钮内边距 11→9（高 49→45）、间距 10→8、
@@ -1521,10 +1525,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.279";
+  const GAME_VERSION = "3.5.280";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.280", note: "浮层遮罩太透 + 面板内容硬切：①#overlay 底色 rgba(6,4,12,0.82) 透光 18%，1280×800 结局图鉴满解锁态下，标题页的「樱时信笺」大标题和底部「关于」按钮连边框都清楚地透在面板外的遮罩上，320×480 下则是「关键词收集」，密集卡片读数时很干扰；加深到 0.92（透光 8%，与 CG 查看器的 0.985 拉开层次）。②图鉴 13 张卡、关键词长列表这类面板，.overlay-body 可滚但触屏不画滚动条，第三行卡片的「分支点」正好被裁在面板下沿，看起来像内容溢出；新增 watchOverlayScroll()，溢出时右下角显示 sticky 的圆形「↓」（与标题页同形态），滚到底淡出，不占位也不跳动。三视口复测。" },
     { ver: "3.5.279", note: "解锁态标题页又放不下 + 可滚提示误报：打通三条线后标题页是 11 项（多「★ 真结局 ★」「樱海后日谈」），1280×800 上内容高从 800 涨到 890，「关于」重新掉出视口——v3.5.278 的中等高度档只按 9 项定参数。按 11 项再收一档（按钮内边距 11→9、间距 10→8、标题 68→62、标题外边距 28→22、英文行 12→9），实测 11 项 scrollH 800 / clientH 800、11 项全可见。另修可滚提示误报：原来判据是 scrollHeight-clientHeight>4，390×844 解锁后 11 个按钮全在视口内（多出来的只是底部版本号）却照样显示「↓」，玩家往下滑什么也看不到；改为「最后一个可见按钮的 bottom 是否超出视口」，视觉线一致。" },
     { ver: "3.5.278", note: "标题页一屏放不下：1280×800 桌面窗口里内容高 862px（.title-cn 84px + 标题外边距 50px + 9 个 55px 按钮 + 12px 间距），最末「关于」整项在视口外，而 .title-version 是 absolute 定位，会被滚上来的按钮压住；320×480 @130% 首屏只露 5 个半按钮，也没有任何「还能往下滚」的提示，玩家会以为菜单只有这些。修法：①中等高度档（宽>768 且 561≤高≤900）收标题 84→68、外边距 50→28、按钮内边距 14→11、间距 12→10，实测内容高 862→745，9 项一屏放下；②engine-title.js 新增 watchTitleScroll()，量 scrollHeight/clientHeight，溢出挂 .is-scrollable 让 CSS 显示 sticky 的「↓ 还有更多」，滚到底挂 .at-bottom 收起，并给按钮 scroll-snap-align:center，不再停在半截按钮上。复测 320×480 / 390×844 / 844×390 / 667×375 / 1280×800 五视口。" },
     { ver: "3.5.277", note: "CG 图鉴锁定卡的「角色名」写了两遍：占位区是「？？？+ 角色名」，卡片底部是「未解锁 + 角色名」，320×480 @130% 下同一张锁定卡上「林诗雨」上下各出现一次，看起来像渲染重复。去掉占位区那份，占位区只留「？？？」，底部保留「未解锁 / 角色名」。三视口复测卡片无越界、锁定态与解锁态布局不变。" },
@@ -3686,6 +3691,33 @@
       }
     });
   }
+  /* v3.5.280：浮层内容被硬切在面板下沿——#overlay-body 是可滚的，但触屏不画滚动条、
+     桌面也常被忽略，图鉴 13 张卡 / 关键词长列表滚到一半就「断」在面板边框上，看起来像溢出。
+     与标题页同口径：真的溢出就在右下角显示「↓」，滚到底淡出。判据用
+     scrollHeight-clientHeight（这里不像标题页有版本号那类尾部噪声，整块都是内容）。 */
+  var overlayScrollBound = false;
+  function measureOverlayScroll() {
+    const body = el.overlayBody;
+    if (!body) return;
+    const max = body.scrollHeight - body.clientHeight;
+    const need = max > 8;
+    body.classList.toggle("is-scrollable", need);
+    body.classList.toggle("at-bottom", !need || body.scrollTop >= max - 4);
+  }
+  function watchOverlayScroll() {
+    const body = el.overlayBody;
+    if (!body) return;
+    if (!overlayScrollBound) {
+      overlayScrollBound = true;
+      body.addEventListener("scroll", measureOverlayScroll, { passive: true });
+      window.addEventListener("resize", measureOverlayScroll, { passive: true });
+    }
+    body.scrollTop = 0;
+    measureOverlayScroll();
+    requestAnimationFrame(measureOverlayScroll);
+    setTimeout(measureOverlayScroll, 260);   // 图片 / 异步区块落定后补量一次
+  }
+
   function openOverlay(type) {
     if (!ensureOverlay()) { flashHint("界面模块未就绪，请稍后再试"); return; }
     if (!panels) {
@@ -3738,6 +3770,7 @@
       renderMs: type === "about" ? window.__gaymeAboutRenderMs : null,
       totalMs: Math.round((performance.now() - __overlayT0) * 10) / 10,
     };
+    watchOverlayScroll();
   }
   function closeOverlay() {
     if (!el.overlay) return;

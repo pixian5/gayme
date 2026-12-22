@@ -158,3 +158,9 @@ server/*.pid
 /qa-results/size279-*.png
 /qa-results/tmp-279*.mjs
 /qa-results/defects-279.log
+# v3.5.280：图鉴满解锁态扫描 + 浮层遮罩/箭头取证截图（本地证据，不入库）
+/qa-results/gal279-*.png
+/qa-results/online279-*.png
+/qa-results/s280-*.png
+/qa-results/tmp-280*.mjs
+/qa-results/defects-280.log
