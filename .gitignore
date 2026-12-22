@@ -127,3 +127,9 @@ server/*.pid
 /qa-results/online268-*.png
 /qa-results/online-index-*.html
 /qa-results/online271-*.png
+# v3.5.272/273 五屏扫描与图鉴查看器探针截图（本地取证，不入库）
+/qa-results/cgv272-*.png
+/qa-results/land272-*.png
+/qa-results/scan272-*.png
+/qa-results/tmp-272*.mjs
+/qa-results/defects-273.log

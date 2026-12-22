@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.273：CG 图鉴大图查看器小屏下计数被拆行——标题整串按字折行，320×480 @130% 实测
+             「走廊的初次相遇 · 林诗雨（1 /」+「3）」，括号里的页码被劈成两半读不出来。
+             修法：名称与计数分开放，「（N / M）」包一层 .cg-view-count 加 white-space:nowrap，
+             名称仍可正常折行，计数整块换行。
+   v3.5.272：CG 图鉴大图查看器的翻页按钮在小屏被挤成竖条——.cg-viewer-bar 是不换行的
+             flex 行，.cg-view-btn 没有 nowrap 且可被压缩，320×480 @130% 实测每个按钮只剩
+             65px，「‹ 上一张」四个字逐字换行变成细长竖条。修法：按钮 flex:0 0 auto +
+             white-space:nowrap；bar 允许换行并居中；窄档（≤560px 宽或高）让标题独占一行
+             （order:-1）压在两个按钮上方，实测按钮回到 96×45 单行、居中不溢出。
    v3.5.271：390×844 结局屏横向溢出 18px——v3.5.269 给按钮加 nowrap 后，130% 下两个按钮的
              min-content（156×2 + gap16 = 328）加 padding 80 把 .ending-content 撑到 408，
              比 390 视口宽 18（defects 1al `ovX 18` 抓到）。修法：.ending-content 加
@@ -1489,10 +1498,12 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.271";
+  const GAME_VERSION = "3.5.273";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.273", note: "CG 图鉴大图查看器小屏计数被拆行：标题整串「走廊的初次相遇 · 林诗雨（1 / 3）」按字折行，320×480 @130% 实测断成「…（1 /」+「3）」，括号里的页码被劈成两半，玩家看不出这是第几张。修法：名称与计数分开渲染，「（N / M）」包一层 .cg-view-count 加 white-space:nowrap，名称仍可正常折行、计数整块换行；三个视口（320×480 / 390×844 / 844×390 @130%）复测计数完整成块、无横向溢出。" },
+    { ver: "3.5.272", note: "CG 图鉴大图查看器的翻页按钮在小屏被挤成竖条：.cg-viewer-bar 是不换行的 flex 行，.cg-view-btn 没有 nowrap 又参与压缩，320×480 @130% 实测每个按钮只剩 65px 宽，「‹ 上一张」四个字逐字换行，变成两根细长竖条，中间的标题也被挤成三行。修法：按钮 flex:0 0 auto + white-space:nowrap（不再被压缩、不再逐字折行）；bar 允许换行并居中；窄档（宽或高 ≤560px）让标题独占一行压在按钮上方。实测按钮回到 96×45 单行、居中不溢出，390×844 与 844×390 同样整洁。" },
     { ver: "3.5.271", note: "390×844 结局屏横向溢出 18px：v3.5.269 给结局按钮加 white-space:nowrap 后，130% 下两个按钮的 min-content 宽（四字 90 + padding 64 + 边框 2 = 156，两个 + gap16 = 328）加上 .ending-content 的 padding 80 把容器撑到 408，比 390 视口宽 18px，结局屏出现横向滚动（defects 1al 的 ovX 18 抓到）。修法：.ending-content 加 width:100% + box-sizing:border-box 钉在父宽内；窄档 media 的宽度上限从 max-width:340px 提到 480px，390 也走 padding 12/18、字距 2 → 按钮 124×2+16 = 264 < 310。" },
     { ver: "3.5.270", note: "结局屏折行均衡的尝试与撤回：320×480 @130% 下结局正文排成「…那只 / 手。」，末行只有两个字。试给 #ending-text / #ending-loop-hint / #ending-affection 加 text-wrap: balance，实测中文没有词间空格，浏览器只按宽度均分，把「按住」劈成「按 / 住自己的」、「关键词」劈成「关 / 键词」，比孤字更糟，已撤回并记录。中文均衡断行需要词边界信息，浏览器给不了；控制行数只能靠字号与可用宽度。" },
     { ver: "3.5.269", note: "结局屏三处可见缺陷：①「返回标题」「结局图鉴」在 130% 下各只剩 136px，四字文字 90px + padding 64 + 边框装不下，被折成「返回标/题」两行（两个按钮一起变 82px 方块）；②「♥ 苏念 · 心动 0 / 10」内联 margin-top:-16px，与上面按钮下缘重叠 16px（100% 与 130% 都重叠）；③进普通结局时弹的 toast「⟲ 时间回溯 · 第 N 次循环」浮在屏幕中上，正好压住刚出现的结局标题，而底部循环提示已经把同样信息说了一遍。修法：按钮 white-space:nowrap + 矮屏档 padding 12px 18px / 字距 2px（四字 86 + 36 + 2 = 124 < 136 单行）；心动小结 margin 归零 0 0 10px、循环提示 18→10，整体高度持平；结局不再弹这条 toast。" },
@@ -3818,7 +3829,13 @@
           img.addEventListener("error", done, { once: true });
         }
       }
-      titleEl.textContent = `${cg.title} · ${cg.heroine}（${idx + 1} / ${unlocked.length}）`;
+      // v3.5.273：小屏下整串标题按字断行，「（1 / 3）」会被拆成「（1 /」+「3）」，计数读不出来。
+      // 计数单独包一层不可折行的 span（名称仍可正常折行）。
+      titleEl.textContent = `${cg.title} · ${cg.heroine}`;
+      const countEl = document.createElement("span");
+      countEl.className = "cg-view-count";
+      countEl.textContent = `（${idx + 1} / ${unlocked.length}）`;
+      titleEl.appendChild(countEl);
     };
     const nav = (d) => { idx = (idx + d + unlocked.length) % unlocked.length; show(); };
     show();
