@@ -1510,6 +1510,18 @@ button:focus-visible,
   box-shadow: 0 -12px 16px -8px rgba(20,10,30,0.85);
 }
 
+/* v3.5.254：矮屏（320×480 / 844×390）标题页压缩——130% 界面字号下大标题占 84px + 50px 外边距，
+   9 个按钮只露前 4 个（CG 图鉴之后全在首屏外，需滚动）。矮屏收标题字号与留白，让常用入口尽量一屏可见；
+   仍保留 #title-screen 的 overflow-y:auto 兜底，绝不裁掉「关于」。 */
+@media (max-height: 560px) {
+  .title-main { margin-bottom: 18px; }
+  .title-cn { font-size: clamp(48px, 12vh, 68px); letter-spacing: clamp(8px, 2vw, 14px); margin-bottom: 6px; }
+  .title-en { font-size: 11px; letter-spacing: 4px; margin-bottom: 8px; }
+  .title-sub { font-size: 13px; letter-spacing: 2px; }
+  .title-menu { gap: 6px; }
+  .title-menu button { padding: 8px 18px; font-size: 15px; }
+}
+
 /* 移动端标题布局：版本号改为流式，压缩菜单间距，避免与「关于」重叠 */
 @media (max-width: 768px) {
   .title-main { margin-bottom: 22px; }

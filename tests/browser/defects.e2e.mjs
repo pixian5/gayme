@@ -1902,6 +1902,24 @@ test("缺陷回归（串行）", async () => {
     record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
   }
 
+  // 1at 矮屏标题页：标题完整可见 + 首屏至少 7 个菜单按钮（v3.5.254）
+  // 背景：320×480 / 844×390 @130% 下大标题 84px + 50px 外边距把 9 个按钮挤到折叠外，首屏只露 4 个。
+  for (const vp of [{ width: 320, height: 480 }, { width: 844, height: 390 }]) {
+    const c = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      await w(600);
+      const cn = document.querySelector(".title-cn")?.getBoundingClientRect();
+      const btns = [...document.querySelectorAll(".title-menu button")];
+      const vis = btns.filter((x) => { const b = x.getBoundingClientRect(); return b.top >= -1 && b.bottom <= innerHeight + 1; });
+      const scr = document.querySelector("#title-screen");
+      return { vh: innerHeight, cnTop: cn ? Math.round(cn.top) : null, cnH: cn ? Math.round(cn.height) : 0, total: btns.length, visible: vis.length, scrollable: scr ? scr.scrollHeight > scr.clientHeight + 1 : false };
+    })()`);
+    await c.ctx.close();
+    record(`矮屏标题页 ${vp.width}×${vp.height}：标题完整可见且首屏 ≥7 个按钮`, r.cnTop >= 0 && r.cnH > 40 && r.visible >= 7 && r.total >= 9, r);
+  }
+
   // 1as 非玩法面板文字不被裁切（流程图节点、账号副标题）（v3.5.252）
   // 背景：流程图 `.flow-node` 原 nowrap+ellipsis，130% 下每个节点只剩十几个字加「…」，认不出是哪一幕；
   // 设置页账号副标题「账号只在需要跨设备同步时使用，本地存档不受影响」在 320 宽整行省略。
