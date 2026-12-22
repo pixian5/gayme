@@ -216,7 +216,8 @@
       helpBar?.remove(); // v3.4.16：说明栏与浮层同生共死
       layer.remove();
       // v3.5.224：只有最后一个玩法层离场才撤标记（同层内还有兄弟层时不撤）
-      if (!document.querySelector("#game > .game-layer")) document.body.classList.remove("game-layer-open");
+      // v3.5.264：迷你玩法层（.mg-overlay）也占着这个标记，两类层都不在时才撤
+      if (!document.querySelector("#game > .game-layer, #game > .mg-overlay")) document.body.classList.remove("game-layer-open");
       try {
         options.onCancel?.();
       } catch (err) {

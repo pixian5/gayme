@@ -257,6 +257,12 @@
 
     // v3.4.9：挂载进 #game（此前挂 body，逃出引擎清理/减动效/全图走查的作用域）
     (document.getElementById("game") || document.body).appendChild(overlay);
+    // v3.5.264：迷你玩法同样是全屏浮层（.mg-overlay z-index 100），必须挂同一个「玩法浮层打开」标记。
+    // 此前只有 gamekit 的 .game-layer 会挂 body.game-layer-open，迷你玩法不挂，于是 v3.5.224/263 的
+    // HUD 让位规则对它完全失效：320×480 @130% 实测顶栏六个图标、日期条「第 3 日 · 上午」、
+    // 心跳条「诗雨/夏树/桃花」全部整排压在「跳过这个玩法」胶囊与玩法标题上（心跳条与 .mg-stage
+    // 重叠 4206px²），截图 qa-results/mg-320x480-before.png。
+    document.body.classList.add("game-layer-open");
 
     let cleaned = false;
     let lifecycle = null;
@@ -269,6 +275,8 @@
       activeCancels.delete(cancel);
       lifecycle?.finish();
       overlay.remove();
+      // v3.5.264：还有 gamekit 玩法层或别的迷你玩法层时不撤标记（与 gamekit.js 同口径）
+      if (!document.querySelector("#game > .game-layer, #game > .mg-overlay")) document.body.classList.remove("game-layer-open");
     }
     activeCancels.add(cancel);
     lifecycle = window.GameLifecycle?.register(overlay, cancel) || null;
