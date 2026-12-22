@@ -1902,6 +1902,32 @@ test("缺陷回归（串行）", async () => {
     record("横屏矮屏（844×390）玩法操作元素首屏完整", ok, r);
   }
 
+  // 1ay 「怎么玩」收起胶囊在 320 宽下并成一行，热区不互相压住（v3.5.259）
+  // 背景：.collapsed 的 head 是 flex:1 1 auto，会把整行吃满（320 下 232px），跳过键被挤到第二行，
+  //       胶囊高 84px 压住玩法首行卡片；展开键用负 margin 撑 40px 热区，6px 列间距下与跳过键重叠 4px。
+  // 断言：bar 高 ≤ 48；head 与 skip 顶端对齐（同一行）；toggle 右边缘 ≤ skip 左边缘。
+  {
+    const c = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    const r = await c.page.evaluate(`(async () => {
+      const w = (ms) => new Promise((r) => setTimeout(r, ms));
+      localStorage.setItem("sakura_help_seen_v1", "[]");
+      document.documentElement.style.setProperty("--ui-scale", "1.3");
+      window.__game.newGame(); await w(1200);
+      document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(400);
+      window.__game.gotoNode?.("d3_scentmem"); await w(1800);
+      document.querySelectorAll("button").forEach((b) => { if (b.textContent.trim() === "知道了") b.click(); });
+      await w(700);
+      const bar = document.querySelector(".game-help-bar");
+      if (!bar) return { err: "no bar" };
+      const head = bar.querySelector(".gh-head"), skip = bar.querySelector(".gh-skip"), tog = bar.querySelector(".gh-toggle");
+      const q = (x) => { const b = x.getBoundingClientRect(); return { t: Math.round(b.top), b: Math.round(b.bottom), l: Math.round(b.left), r: Math.round(b.right), h: Math.round(b.height) }; };
+      return { bar: q(bar), head: q(head), skip: q(skip), toggle: q(tog), icon: bar.querySelector(".gh-icon") ? getComputedStyle(bar.querySelector(".gh-icon")).display : "none" };
+    })()`);
+    await c.ctx.close();
+    const ok = !r.err && r.bar.h <= 48 && r.head.t === r.skip.t && r.toggle.r <= r.skip.l - 1 && r.icon === "none";
+    record("「怎么玩」收起胶囊 320 宽单行、展开键热区不压跳过键", ok, r);
+  }
+
   // 1ax 笔迹选择卡在 320 宽下排成两列，第三张不被切、触屏不显示空预览框（v3.5.258）
   // 背景：三张 .hw-style 写死 200px，320 宽容器净宽 272px 只能一列到底，第三张「迟疑」落到视口下沿；
   //       .hw-preview 只在桌面 hover 才有内容，触屏上是一个 50×70 的空框。

@@ -73,10 +73,17 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 @media (max-width: 480px) {
   /* 收起后：一行胶囊（怎么玩 / 展开 / 跳过），容器整体不吃触摸 */
   .game-help-bar.collapsed {
-    pointer-events: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px;
+    pointer-events: none; display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px;
+    /* v3.5.259：.gh-toggle 用 padding + 负 margin 撑 40px 热区（左右各多出 10px），
+       原来 6px 的列间距不够，展开键的热区会压到「跳过这个玩法」上 4px；窄屏列间距给 16px 兜住。 */
     padding: 1px 8px; background: rgba(18,16,28,0.78);
   }
-  .game-help-bar.collapsed .gh-head { pointer-events: auto; flex: 1 1 auto; min-height: 40px; }
+  .game-help-bar.collapsed .gh-head { pointer-events: auto; flex: 0 1 auto; min-height: 40px; }
+  /* v3.5.259：胶囊原本想「一行」，但 head 是 flex:1 1 auto 会吃满整行（320 下宽 232 + 跳过 118 > 250），
+     跳过键被挤到第二行，胶囊高 84px，正好压住玩法首行卡片的上半截。窄屏去掉纯装饰的「?」图标、
+     head 不再抢剩余空间，两项并回一行（高 42px）。 */
+  .game-help-bar.collapsed .gh-icon { display: none; }
+  .game-help-bar.collapsed .gh-title { flex: 0 1 auto; white-space: nowrap; }
   .game-help-bar.collapsed .gh-toggle { min-height: 40px; min-width: 44px; }
   .game-help-bar.collapsed .gh-skip {
     pointer-events: auto; margin: 0; width: auto; padding: 0 8px; min-height: 40px;
