@@ -3597,6 +3597,89 @@ test("缺陷回归（串行）", async () => {
       && c320.cg.maxH <= 200 && c320.cg.maxTOver <= 0 && c320.cg.fully >= 1 && c320.cg.hOver === 0, c320);
   }
 
+  // 1bl 矮屏收件箱 / 朋友圈的单卡纵向预算（v3.5.309）
+  //   与 1bk 同源（844×390@130% 的 #overlay-body 内容可视 159px），但这两块不能靠加列解决：
+  //   收件箱单条 .inbox-msg 原 padding 14/16 + 40px 头像 + 三行（from 18.2 / 预览 15.6 / 时间 14.3）
+  //   = 106 高，首屏完整 1 条；朋友圈 .moment-card 原 padding 16 + 头 46 + 正文 3 行×34.6 + 操作 40
+  //   + 评论选项 46 = 283，首屏完整 0 条。
+  //   矮屏压到 inbox 56（首屏 2 条）、moments 176~201（首屏能看到头 + 正文前 2 行）。
+  {
+    const probeFeed = async (viewport, fontScale) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((fs) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: fs })), fontScale);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1300);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.waitForTimeout(200);
+      await page.click('.gh-modal button').catch(() => {});
+      const seeded = await page.evaluate(() => {
+        const chs = Object.keys(window.CHARACTERS || {});
+        for (let i = 1; i <= 6; i += 1) {
+          window.Saves.saveInbox({ id: `qa-bl-${i}`, char: chs[i % chs.length], from: `测试来信人${i}`, title: `第${i}封信`,
+            body: '这是一段用于压力测试的收信正文，长度控制在四十字上下，看看会不会被截断成一团。', ts: Date.now() - i * 3600 * 1000 });
+        }
+        const ms = (window.MOMENTS || []).slice(0, 5);
+        ms.forEach((m) => window.Saves.addMoment(m.id));
+        return { inbox: window.Saves.getInbox().length, moments: window.Saves.getMoments().length };
+      });
+      const measure = async (menu, cardSel, textSel) => {
+        await page.evaluate((m) => window.__game.openOverlay(m), menu);
+        await page.waitForTimeout(900);
+        const r = await page.evaluate(([sel, tsel]) => {
+          const body = document.getElementById('overlay-body');
+          const br = body.getBoundingClientRect();
+          const cards = [...body.querySelectorAll(sel)];
+          const rows = cards.map((el) => {
+            const q = el.getBoundingClientRect();
+            const t = el.querySelector(tsel);
+            let textTop = null; let lineH = null;
+            if (t) {
+              const tr = t.getBoundingClientRect();
+              textTop = tr.top;
+              lineH = parseFloat(getComputedStyle(t).lineHeight) || 20;
+            }
+            return { h: Math.round(q.height), bottom: Math.round(q.bottom), textTop, lineH };
+          });
+          return {
+            n: cards.length,
+            fully: rows.filter((x) => x.bottom <= br.bottom - 2).length,
+            maxH: Math.max(...rows.map((x) => x.h)),
+            // 首屏能看到「卡头 + 正文前两行」的卡数（收件箱用 from/preview 两行同理）
+            introVisible: rows.filter((x) => x.textTop !== null && x.textTop + 2 * x.lineH <= br.bottom - 2).length,
+            hOver: Math.max(0, body.scrollWidth - body.clientWidth),
+          };
+        }, [cardSel, textSel]);
+        await page.evaluate(() => document.querySelector('.overlay-close')?.click());
+        await page.waitForTimeout(280);
+        return r;
+      };
+      const inbox = await measure('inbox', '.inbox-msg', '.inbox-preview');
+      const moments = await measure('moments', '.moment-card', '.moment-text');
+      await ctx.close();
+      return { seeded, inbox, moments };
+    };
+
+    const f844 = await probeFeed({ width: 844, height: 390 }, 1.3);
+    record('矮屏收件箱 / 朋友圈一屏可读（844×390@130%）：消息单条 ≤60 且首屏 ≥2、动态单卡 ≤210 且首屏能看到正文前 2 行',
+      f844.seeded.inbox === 6 && f844.seeded.moments === 5
+      && f844.inbox.n === 6 && f844.inbox.maxH <= 60 && f844.inbox.fully >= 2 && f844.inbox.hOver === 0
+      && f844.moments.n === 5 && f844.moments.maxH <= 210 && f844.moments.introVisible >= 1 && f844.moments.hOver === 0, f844);
+
+    const f1280 = await probeFeed({ width: 1280, height: 800 }, 1.0);
+    record('桌面 1280×800 收件箱 / 朋友圈不退化（消息单条 ≤100 首屏 ≥4、动态单卡 ≤260 首屏 ≥2）',
+      f1280.seeded.inbox === 6 && f1280.inbox.maxH <= 100 && f1280.inbox.fully >= 4 && f1280.inbox.hOver === 0
+      && f1280.moments.maxH <= 260 && f1280.moments.fully >= 2 && f1280.moments.hOver === 0, f1280);
+
+    const f320 = await probeFeed({ width: 320, height: 480 }, 1.3);
+    record('窄屏 320×480@130% 收件箱单条 ≤80、首屏 ≥2、无横向溢出',
+      f320.seeded.inbox === 6 && f320.inbox.maxH <= 80 && f320.inbox.fully >= 2 && f320.inbox.hOver === 0
+      && f320.moments.maxH <= 340 && f320.moments.hOver === 0, f320);
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
