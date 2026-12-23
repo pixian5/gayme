@@ -13,7 +13,7 @@ window.SakuraPanels = function (C) {
   let activeCgObserver = null;
   const { el, state, Saves, SCRIPT, applyUiSettings, GAME_CHANGELOG, CGS, ENDINGS, KEYWORDS,
     applyAdd, applySet, updateHeartBar, cgArt, openCgViewer, showChoices, showLetter,
-    triggerEcho, importSlotFromFile, fadeBgm, createDefaultVariables, COMPOSE_RECIPES, MOMENTS, escapeHtml, flashHint, playSfx, gotoNode, backToTitle, newGame, closeOverlay, openOverlay, snapshot, quickSave, saveToSlot, loadFromSlot, removeActiveInteractionLayers, startAfterword, hasAllGoodEndings, isTrueEndUnlocked, GAME_VERSION, updateInboxBadge, playBgmForScene, stopBgm, setSfxVolume, setBgmVolume, sfxGain, stopParticles, bgmAudioEl, bgmGain, bgmVolume, particles, playTickAt, updateParticles } = C;
+    triggerEcho, importSlotFromFile, fadeBgm, createDefaultVariables, COMPOSE_RECIPES, MOMENTS, escapeHtml, flashHint, playSfx, gotoNode, backToTitle, newGame, closeOverlay, openOverlay, snapshot, quickSave, saveToSlot, loadFromSlot, confirmLoadOverCurrent, removeActiveInteractionLayers, startAfterword, hasAllGoodEndings, isTrueEndUnlocked, GAME_VERSION, updateInboxBadge, playBgmForScene, stopBgm, setSfxVolume, setBgmVolume, sfxGain, stopParticles, bgmAudioEl, bgmGain, bgmVolume, particles, playTickAt, updateParticles } = C;
   const get = (k) => C[k];
   /* v3.5.237：剧本 SCRIPT 是懒加载注入的——engine 建依赖对象 C 时用的是 main bundle 里的
      空占位 `Object.create(null)`，story.bundle.js 载入后 window.__setSakuraScript() 会把它
@@ -72,7 +72,11 @@ window.SakuraPanels = function (C) {
           }
           saveToSlot(slot);
         }
-        else if (act === "load") loadFromSlot(slot);
+        else if (act === "load") {
+          /* v3.5.311：局内读档会整局替换当前进度，先确认（标题页 / 结局屏无进度可丢，不弹）。 */
+          if (!confirmLoadOverCurrent(slot)) return;
+          loadFromSlot(slot);
+        }
         else if (act === "rename") {
           const data = Saves.load(slot);
           const name = window.prompt("为该存档命名（留空则清除）", data?.name || "");

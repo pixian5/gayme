@@ -3758,6 +3758,76 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1bn 读档的二次确认（v3.5.311，v3.5.310 覆盖/删除/导入确认的镜像）
+  //   背景：`loadFromSlot` 直接 `restoreSnapshot`，局内点错槽位就会整局替换当前进度，
+  //   未保存的内容立刻消失且无撤销。现在只有「局内」才问：标题页 / 结局屏没有可丢的进度。
+  //   断言：①局内点「读取」弹 1 条且文案含槽号；选取消 → 正文不变、面板仍开；
+  //         ②选确定 → 正文换成存档节点；③标题页点「读取」不弹、直接进局。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(() => window.__game.newGame());
+    await page.waitForTimeout(1300);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.waitForTimeout(200);
+    await page.click('.gh-modal button').catch(() => {});
+    await page.waitForTimeout(300);
+    const dialogText = () => page.evaluate(() => (document.getElementById('dialog-text')?.textContent || '').slice(0, 24));
+    const overlayOpen = () => page.evaluate(() => Boolean(document.querySelector('#overlay') && !document.querySelector('#overlay').hidden));
+
+    // 局内先存一个槽
+    await page.evaluate(() => window.__game.openOverlay('save'));
+    await page.waitForTimeout(600);
+    await page.evaluate(() => document.querySelector('#overlay-body button[data-act="save"][data-slot="3"]')?.click());
+    await page.waitForTimeout(500);
+    const savedNode = await page.evaluate(() => window.Saves.load(3)?.nodeId || '');
+    await page.evaluate(() => document.querySelector('.overlay-close')?.click());
+    await page.waitForTimeout(300);
+
+    // 走到别的节点
+    await page.evaluate(() => window.__game.gotoNode('letter_1'));
+    await page.waitForTimeout(800);
+    const before = await dialogText();
+
+    let dialogMode = 'dismiss';
+    const seen = [];
+    page.removeAllListeners('dialog');
+    page.on('dialog', async (d) => { seen.push(d.message()); if (dialogMode === 'accept') await d.accept(); else await d.dismiss(); });
+
+    await page.evaluate(() => window.__game.openOverlay('load'));
+    await page.waitForTimeout(600);
+    dialogMode = 'dismiss';
+    seen.length = 0;
+    await page.evaluate(() => document.querySelector('#overlay-body button[data-act="load"][data-slot="3"]')?.click());
+    await page.waitForTimeout(700);
+    const afterDismiss = await dialogText();
+    const askedInGame = seen.length === 1 && /读取槽位 4/.test(seen[0]) && /当前这一局/.test(seen[0]);
+    const dismissKept = afterDismiss === before && (await overlayOpen()) === true;
+
+    dialogMode = 'accept';
+    seen.length = 0;
+    await page.evaluate(() => document.querySelector('#overlay-body button[data-act="load"][data-slot="3"]')?.click());
+    await page.waitForTimeout(1000);
+    const afterAccept = await dialogText();
+    const acceptApplied = seen.length === 1 && afterAccept !== before && afterAccept.length > 0;
+
+    // 标题页读档不弹确认
+    await page.evaluate(() => window.__game.backToTitle?.());
+    await page.waitForTimeout(1000);
+    await page.evaluate(() => window.__game.openOverlay('load'));
+    await page.waitForTimeout(700);
+    dialogMode = 'dismiss';
+    seen.length = 0;
+    await page.evaluate(() => document.querySelector('#overlay-body button[data-act="load"][data-slot="3"]')?.click());
+    await page.waitForTimeout(1000);
+    const titleNoDialog = seen.length === 0 && (await dialogText()).length > 0;
+
+    record('局内读档先确认、取消不改当前进度；标题页读档不弹（844×390）',
+      Boolean(savedNode) && askedInGame && dismissKept && acceptApplied && titleNoDialog,
+      { savedNode, askedInGame, dismissKept, acceptApplied, titleNoDialog, before, afterDismiss, afterAccept });
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
