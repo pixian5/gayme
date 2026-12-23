@@ -680,6 +680,11 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   .config-row--sfx:has(input[type="range"]) > label { flex: 1 1 auto; }
   .config-row--sfx > .config-sfx-test { margin-left: 0; }
   .config-sfx-test { margin-left: auto; }
+  /* v3.5.294：「界面模糊」选项文案长（192px），标签后只剩 146px，缩短文案也只差几像素。
+     窄屏整行分区：标签一行、下拉满宽。 */
+  .config-row--wide-select { flex-wrap: wrap; }
+  .config-row--wide-select > label { flex: 1 1 100%; }
+  .config-row--wide-select > select { flex: 1 1 100%; width: 100%; }
 }
 .config-row select {
   background: rgba(255,255,255,0.08);

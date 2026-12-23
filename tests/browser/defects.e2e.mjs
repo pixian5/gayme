@@ -2904,6 +2904,33 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1ax 「界面模糊」下拉在窄屏整行分区、文案不裁（v3.5.294）
+  //   原缺陷：三个选项最长「自动（低配关闭）」在 320@130% 下需要 192px，标签后只剩 146px，
+  //   于是标签一行、下拉缩进在左，与其它行的「标签 … 下拉」右对齐不一致。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(`window.__game.newGame()`);
+    await page.waitForTimeout(1200);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.evaluate(`document.querySelector('[data-menu="config"]')?.click()`);
+    await page.waitForTimeout(900);
+    const r = await page.evaluate(`(() => {
+      const row = [...document.querySelectorAll('.config-row')].find((x) => x.querySelector('select') && /界面模糊/.test(x.textContent));
+      if (!row) return null;
+      const rowBox = row.getBoundingClientRect();
+      const lb = row.querySelector('label').getBoundingClientRect();
+      const sel = row.querySelector('select');
+      const sb = sel.getBoundingClientRect();
+      return { rowW: Math.round(rowBox.width - 16), selW: Math.round(sb.width), selX: Math.round(sb.left), rowX: Math.round(rowBox.left + 8),
+        below: sb.top >= lb.bottom - 1, clip: sel.scrollWidth - sel.clientWidth,
+        optionW: Math.max(...[...sel.options].map((o) => o.textContent.length)) };
+    })()`);
+    record('设置「界面模糊」窄屏整行分区、下拉满宽、文案不裁 320x480@130%',
+      !!r && r.selW >= r.rowW - 2 && Math.abs(r.selX - r.rowX) <= 2 && r.below && r.clip === 0 && r.optionW >= 6, r);
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

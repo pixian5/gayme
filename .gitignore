@@ -220,3 +220,7 @@ server/*.pid
 /qa-results/s293-*
 /qa-results/defects-293.log
 /qa-results/defects-293b.log
+/qa-results/tmp-294*
+/qa-results/s294-*
+/qa-results/defects-294.log
+/qa-results/orphan294.json

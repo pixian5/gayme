@@ -2,9 +2,14 @@
 // 用法：
 //   PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright VW=390 VH=844 node tools/games-font-audit.mjs
 //   PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright VW=320 VH=480 node tools/games-font-audit.mjs
-// 输出：每个玩法节点的 <13.4px 可见叶子元素数、越界数（clipV 出视口 / overPar 出父容器）、BAD 明细，
-//      末行 SUMMARY nodes/smallTexts/clipped。改字号前后各跑一次同视口，比 clipped 与节点+类名清单，
-//      一条不增才算安全（v3.5.246 基线：390 为 10、320 为 53）。
+// 输出：每个玩法节点的 <13.4px 可见叶子元素数、硬裁切数与「可滚动救回」数、BAD 明细，
+//      末行 SUMMARY nodes/smallTexts/hardClip/scrollable/btnIssue。
+// v3.5.295：原判据 clipV 直接拿 getBoundingClientRect 与视口比，把「元素在可滚容器里、当前只是滚出视口」
+//   也算成越界（320 档 53 条里绝大多数是这种），导致 clipped 长期居高不下、真假混在一起。
+//   现在逐级向上求两层矩形：
+//     hard   —— 视口 ∩ 所有 overflow:hidden/clip 祖先（真裁切，玩家看不到也滚不出来）
+//     reach  —— 只有「最近的 overflow:auto/scroll 且内容确实可滚」的祖先，算可救回
+//   元素出 hard 且不在任何可滚祖先内 → hardClip（真缺陷）；否则 → scrollable（信息项）。
 import { chromium } from "playwright";
 const BASE = process.env.PLAY_BASE_URL || "http://127.0.0.1:41799/";
 const b = await chromium.launch({ args: ["--no-sandbox"] });
@@ -54,10 +59,29 @@ for (const { node, type } of list) {
       if (!(fs < 13.4)) continue;
       const r = el.getBoundingClientRect();
       if (r.width < 1 || r.height < 1) continue;
+      // 逐级向上求「硬裁剪矩形」：视口 ∩ overflow:hidden/clip 祖先；同时记录是否有可滚祖先能救回
+      let hl = 0, ht = 0, hr = vw, hb = vh;
+      let scrollable = false;
+      for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+        const acs = getComputedStyle(a);
+        const ox = acs.overflowX, oy = acs.overflowY;
+        const canScroll = (oy === "auto" || oy === "scroll") && a.scrollHeight > a.clientHeight + 1
+          || (ox === "auto" || ox === "scroll") && a.scrollWidth > a.clientWidth + 1;
+        if (canScroll) scrollable = true;
+        if (ox === "hidden" || ox === "clip" || oy === "hidden" || oy === "clip") {
+          const ar = a.getBoundingClientRect();
+          hl = Math.max(hl, ar.left); ht = Math.max(ht, ar.top);
+          hr = Math.min(hr, ar.right); hb = Math.min(hb, ar.bottom);
+        }
+      }
+      const outside = (r.left < hl - 1 || r.right > hr + 1 || r.top < ht - 1 || r.bottom > hb + 1);
       const par = el.parentElement.getBoundingClientRect();
+      const parCS = getComputedStyle(el.parentElement);
+      const parVisible = parCS.overflowX === "visible" && parCS.overflowY === "visible";
       out.push({ cls: (el.className||"").toString().split(" ")[0], fs: +fs.toFixed(1), pos: cs.position,
-        clipV: (r.left < -0.5 || r.right > vw + 0.5 || r.top < -0.5 || r.bottom > vh + 0.5),
-        overPar: (r.left < par.left - 1 || r.right > par.right + 1) });
+        hardClip: outside && !scrollable,
+        scrollable: outside && scrollable,
+        overPar: parVisible && (r.left < par.left - 1 || r.right > par.right + 1) });
     }
     // 按钮专项：@130% 下按钮文字是否被切（scrollWidth 超 clientWidth）或明显换行
     const btns = [];
@@ -75,16 +99,17 @@ for (const { node, type } of list) {
   if (r && r.items) rows.push({ node, type, ...r });
   if (r && r.none) rows.push({ node, type, none: true });
 }
-let total = 0, clip = 0, btnBad = 0;
+let total = 0, clip = 0, scroll = 0, btnBad = 0;
 for (const row of rows) {
   if (!row.items?.length) continue;
   total += row.items.length;
-  const bad = row.items.filter((x) => x.clipV || x.overPar);
+  const bad = row.items.filter((x) => x.hardClip || x.overPar);
   clip += bad.length;
+  scroll += row.items.filter((x) => x.scrollable).length;
   if (bad.length) console.log("  BAD " + row.node + " " + JSON.stringify(bad));
   if (row.btns && row.btns.length) { btnBad += row.btns.length; console.log("  BTN " + row.node + " " + JSON.stringify(row.btns)); }
   console.log(row.node, row.type, "n=" + row.items.length, "bad=" + bad.length,
     JSON.stringify(row.items.map((x) => x.cls + ":" + x.fs).slice(0, 10)));
 }
-console.log(`SUMMARY nodes=${rows.length} smallTexts=${total} clipped=${clip} btnIssue=${btnBad}`);
+console.log(`SUMMARY nodes=${rows.length} smallTexts=${total} hardClip=${clip} scrollable=${scroll} btnIssue=${btnBad}`);
 await b.close();

@@ -109,7 +109,10 @@ window.SakuraPanels = function (C) {
       <div class="config-row"><label>减少动效</label>
         <select id="cfg-reducemotion"><option value="true" ${s.reduceMotion ? "selected" : ""}>开启</option><option value="false" ${!s.reduceMotion ? "selected" : ""}>关闭</option></select>
       </div>
-      <div class="config-row"><label>界面模糊</label>
+      <!-- v3.5.294：这一行三个选项文案最长（自动（低配关闭）），320@130% 下 select 需要 192px，
+           而标签后只剩 146px——不管怎么缩短都会差几像素换行，落成「标签一行、下拉在左缩进」的错位观感。
+           窄屏改为整行分区：标签独占一行、下拉满宽，看起来是刻意分组。 -->
+      <div class="config-row config-row--wide-select"><label>界面模糊</label>
         <select id="cfg-blur">
           <option value="auto" ${s.blurAuto !== false ? "selected" : ""}>自动（低配关闭）</option>
           <option value="on" ${s.blurAuto === false && s.blurEffects !== false ? "selected" : ""}>始终开启</option>
