@@ -3030,6 +3030,51 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1bb 后日谈时间线层：事件卡不再被 40px 触控下限压扁、窄屏单列可读（v3.5.299）
+  //   原缺陷：`#game [class$="-layer"] button { min-height:40px }`（1-2-1）盖掉 `.timeline-event`
+  //   的 82px，四张卡 h=40 / sh=77~95，文字纵向被切；且池子两列每列 93px，日期逐字竖排。
+  {
+    for (const [w, h, tag] of [[320, 480, '320x480'], [844, 390, '844x390']]) {
+      const { ctx, page } = await openPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1200);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.waitForTimeout(200);
+      await page.click('.gh-modal button').catch(() => {});
+      await page.evaluate(() => window.__game.gotoNode('afterword_timeline'));
+      await page.waitForTimeout(2400);
+      await page.click('.gh-modal button').catch(() => {});
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(`(() => {
+        const L = document.querySelector('#timeline-layer');
+        if (!L || getComputedStyle(L).display === 'none') return null;
+        const stage = L.querySelector('.timeline-stage');
+        const evs = [...L.querySelectorAll('#timeline-pool .timeline-event')].map((e) => {
+          const b = e.getBoundingClientRect();
+          return { w: Math.round(b.width), h: Math.round(b.height), sh: e.scrollHeight, cut: e.scrollHeight > e.clientHeight + 1 };
+        });
+        const acts = L.querySelector('.timeline-actions');
+        const acs = getComputedStyle(acts);
+        const label = L.querySelector('.timeline-pool-label');
+        return {
+          evs, count: evs.length,
+          stageCl: stage.clientHeight, stageSh: stage.scrollHeight,
+          over: stage.scrollHeight - stage.clientHeight,
+          actsStatic: acs.position === 'static', actsNoBg: acs.backgroundImage === 'none',
+          labelHidden: label ? getComputedStyle(label).display === 'none' : true,
+        };
+      })()`);
+      const singleCol = w < 560;
+      record(`时间线事件卡内容不被裁切 ${tag}`,
+        !!r && r.count === 4 && r.evs.every((e) => !e.cut && e.h >= e.sh - 1 && e.w >= (singleCol ? 150 : 300)), r && r.evs);
+      // 320 竖屏 4 张卡必然超出 200px 可视区（可滚属正常），横屏 844 两列两行应当零滚动
+      record(`时间线层按钮行回到常态（无吸底渐变横带） ${tag}`, !!r && r.actsStatic && r.actsNoBg, r);
+      record(`时间线层可视区排布合理 ${tag}`, !!r && (w < 560 ? r.over > 0 && r.stageCl > 180 : r.over <= 8), r);
+      await ctx.close();
+    }
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

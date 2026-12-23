@@ -145,7 +145,9 @@
         const button = document.createElement("button");
         button.type = "button";
         button.className = "timeline-event";
-        button.innerHTML = `<strong>${escapeHtml(event.date || "")}</strong>${escapeHtml(event.label || event.id)}<small>${escapeHtml(event.desc || "")}</small>`;
+        // v3.5.299：原来 date/label/desc 是按钮 flex 的三个直接子项，窄屏下各自被压到
+        // min-content，日期变成「樱/花/祭」竖排。与已排卡统一包一层 span，按块级排下来。
+        button.innerHTML = `<span><strong>${escapeHtml(event.date || "")}</strong>${escapeHtml(event.label || event.id)}<small>${escapeHtml(event.desc || "")}</small></span>`;
         button.onclick = () => {
           order.push(event.id);
           render();

@@ -7722,6 +7722,44 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
     flex: 1 1 auto; min-height: 0;
     overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
+  /* v3.5.299：时间线的事件卡被压成 40px 高、文字被切——`@media (pointer:coarse),(max-width:480px)`
+     的 `#game [class$="-layer"] button { min-height:40px }`（1-2-1）盖掉了 `.timeline-event` 的
+     `min-height:82px`（0-1-0）；同时 stage 是 grid 且高度被定死，自动行被压到 29px，
+     `.timeline-pool`（min-height 86）只剩 27px 可视高，四张卡几乎全被裁掉。
+     这里用 2-1-0 把卡片还原成内容高；stage 的自动行改成 max-content 并顶对齐，让溢出交给滚动。 */
+  #game > #timeline-layer .timeline-event { min-height: 0; height: auto; }
+  .timeline-stage { grid-auto-rows: max-content; align-content: start; }
+  /* v3.5.299：横屏 844×390 时标题+说明吃掉 67px，滚动区只剩 134px，两列两行（178px）
+     的第二行整排看不见。这个高度下说明文字改为让位——「怎么玩 展开」里仍有完整规则。 */
+  @media (max-height: 420px) {
+    .timeline-hint, .triage-hint, .wall-hint, .proofread-hint, .postcard-hint { display: none; }
+    /* 分组标签在这么矮的屏上也是纯开销（牌面本身就能区分「已排/待排」），一起让位 */
+    .timeline-order-label, .timeline-pool-label { display: none; }
+    .timeline-stage, .timeline-order, .timeline-pool { gap: 6px; }
+  }
+  /* v3.5.299：320@130% 下 stage 只有 189px 宽，池子排两列后每列 93px——日期、标题、说明
+     全被挤成竖排逐字，读不出内容。窄屏改单列（卡片 176px），信息恢复正常排版。 */
+  /* 只在窄屏改单列：横屏 844 宽时两列各 335px，文字完全放得下，
+     单列反而把 4 张卡排成一竖串，134px 的滚动区只能看一张。 */
+  @media (max-width: 560px) {
+    .timeline-order, .timeline-pool { grid-template-columns: minmax(0, 1fr); }
+  }
+  /* 单列后信息行与卡内边距再各收一点，让 189px 的滚动区多露出一张卡 */
+  .timeline-info { margin: 6px 0; }
+  #game > #timeline-layer .timeline-event { padding: 9px 10px; }
+  /* 横屏 390 高时卡内边距再收 3px，两行 4 张卡正好落在 168px 的滚动区里（必须写在这条之后，
+     否则被上面的 9px 按顺序盖回去） */
+  @media (max-height: 420px) {
+    #game > #timeline-layer .timeline-event { padding: 4px 10px; }
+    #game > #timeline-layer .timeline-order, #game > #timeline-layer .timeline-pool { padding: 6px; }
+  }
+  /* v3.5.299：空态「已排顺序」占位框仍按 min-height 86 撑开，加上两个分组标签就吃掉 130px，
+     189px 的可视高里只剩一条卡片边。空态时把虚线框压成一行提示。 */
+  /* 空态（还没排任何事件）时整个「已排顺序」分组先不占位——189px 的可视高里
+     标签 + 占位框就有 83px，四张事件卡一张都露不全；点第一张后分组自然出现。 */
+  .timeline-stage:has(> #timeline-order > .timeline-empty) > .timeline-order-label,
+  .timeline-stage:has(> #timeline-order > .timeline-empty) > #timeline-order { display: none; }
+  .timeline-empty { padding: 6px 8px; font-size: calc(12px * var(--ui-scale, 1)); line-height: 1.4; }
   /* 标题/说明行也顺手收掉孤字（「排好」「远。」单独掉一行） */
   .timeline-prompt, .triage-prompt, .wall-prompt, .proofread-prompt,
   .timeline-hint, .triage-hint, .wall-hint, .proofread-hint { text-wrap: pretty; }
@@ -7773,6 +7811,15 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
      在宽屏/横屏露出一条比卡片更黑的横带；这里用 2-1-0 把它还原成普通行。 */
   #game > #postcard-layer .postcard-actions {
     padding: 6px 0 2px; flex: 0 0 auto; position: static; background: none;
+  }
+  /* v3.5.299：另外四个后日谈层早就改成了「卡片 flex column、按钮常态在卡底」，通用吸底规则
+     却还在给按钮行加 sticky + 半透明渐变，深色层背景上露出比卡片更黑的横带
+     （320×480 竖屏按钮后面那条、844×390 横屏整条都看得见）。按明信片口径一起收掉。 */
+  #game > #timeline-layer .timeline-actions,
+  #game > #triage-layer .triage-actions,
+  #game > #wall-layer .wall-actions,
+  #game > #proofread-layer .proofread-actions {
+    position: static; background: none; padding: 6px 0 2px; flex: 0 0 auto;
   }
 
   /* v3.5.296：横屏手机（844×390 / 667×375）更矮——竖排最少也要 411px（顶部 56 + 键盘 226 + 按钮 54），

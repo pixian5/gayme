@@ -247,3 +247,9 @@ qa-results/s298-*
 qa-results/land298*.log
 qa-results/shot298*.log
 qa-results/defects-298.log
+qa-results/defects-299.log
+qa-results/tmp-299*
+qa-results/s299-*
+qa-results/tl299*.log
+qa-results/audit320-299.log
+qa-results/unit-299.log

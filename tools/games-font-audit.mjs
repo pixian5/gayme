@@ -3,7 +3,8 @@
 //   PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright VW=390 VH=844 node tools/games-font-audit.mjs
 //   PLAYWRIGHT_BROWSERS_PATH=/home/user/.cache/ms-playwright VW=320 VH=480 node tools/games-font-audit.mjs
 // 输出：每个玩法节点的 <13.4px 可见叶子元素数、硬裁切数与「可滚动救回」数、BAD 明细，
-//      末行 SUMMARY nodes/smallTexts/hardClip/scrollable/btnIssue。
+//      末行 SUMMARY nodes/smallTexts/hardClip/scrollable/btnIssue；v3.5.299 起每个节点另打一行
+//      SCROLL（可滚动救回的条目：类名/字号/可滚祖先与方向/越界方向与像素）。
 // v3.5.295：原判据 clipV 直接拿 getBoundingClientRect 与视口比，把「元素在可滚容器里、当前只是滚出视口」
 //   也算成越界（320 档 53 条里绝大多数是这种），导致 clipped 长期居高不下、真假混在一起。
 //   现在逐级向上求两层矩形：
@@ -62,12 +63,28 @@ for (const { node, type } of list) {
       // 逐级向上求「硬裁剪矩形」：视口 ∩ overflow:hidden/clip 祖先；同时记录是否有可滚祖先能救回
       let hl = 0, ht = 0, hr = vw, hb = vh;
       let scrollable = false;
+      // v3.5.299：原来只记「有没有可滚祖先」，25 处 scrollable 到底是谁、能滚多少、滚到哪能看见，全无线索。
+      // 现在把最近的那个可滚祖先记下来（类名 + 方向 + 剩余可滚量），后面按节点打成 SCROLL 行。
+      let via = null;
       for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
         const acs = getComputedStyle(a);
         const ox = acs.overflowX, oy = acs.overflowY;
-        const canScroll = (oy === "auto" || oy === "scroll") && a.scrollHeight > a.clientHeight + 1
-          || (ox === "auto" || ox === "scroll") && a.scrollWidth > a.clientWidth + 1;
-        if (canScroll) scrollable = true;
+        const canY = (oy === "auto" || oy === "scroll") && a.scrollHeight > a.clientHeight + 1;
+        const canX = (ox === "auto" || ox === "scroll") && a.scrollWidth > a.clientWidth + 1;
+        const canScroll = canY || canX;
+        if (canScroll) {
+          scrollable = true;
+          if (!via) {
+            const ar0 = a.getBoundingClientRect();
+            via = {
+              el: (a.id ? "#" + a.id : "") + (typeof a.className === "string" && a.className ? "." + a.className.trim().split(/\s+/)[0] : ""),
+              dir: canY && canX ? "xy" : (canY ? "y" : "x"),
+              restY: canY ? a.scrollHeight - a.clientHeight : 0,
+              restX: canX ? a.scrollWidth - a.clientWidth : 0,
+              box: [Math.round(ar0.left), Math.round(ar0.top), Math.round(ar0.right), Math.round(ar0.bottom)],
+            };
+          }
+        }
         if (ox === "hidden" || ox === "clip" || oy === "hidden" || oy === "clip") {
           const ar = a.getBoundingClientRect();
           hl = Math.max(hl, ar.left); ht = Math.max(ht, ar.top);
@@ -85,6 +102,9 @@ for (const { node, type } of list) {
       out.push({ cls: (el.className||"").toString().split(" ")[0], fs: +fs.toFixed(1), pos: cs.position,
         hardClip: outside && !scrollable,
         scrollable: outside && scrollable,
+        // 越出硬矩形的方向与距离（滚到可见后应回到 0 以内），给 SCROLL 明细定位用
+        outBy: outside ? { l: Math.round(hl - r.left), t: Math.round(ht - r.top), r: Math.round(r.right - hr), b: Math.round(r.bottom - hb) } : null,
+        via,
         overPar: overPar && parentIsBox,
         anchorLabel: overPar && !parentIsBox });
     }
@@ -116,6 +136,12 @@ for (const row of rows) {
   scroll += row.items.filter((x) => x.scrollable).length;
   if (bad.length) console.log("  BAD " + row.node + " " + JSON.stringify(bad));
   if (row.btns && row.btns.length) { btnBad += row.btns.length; console.log("  BTN " + row.node + " " + JSON.stringify(row.btns)); }
+  // v3.5.299：把「靠滚动救回」的条目逐条打出来，便于判断是设计（长列表/后日谈）还是该压的排版
+  const sc = row.items.filter((x) => x.scrollable);
+  if (sc.length) {
+    console.log("  SCROLL " + row.node + " " + row.layer + " " + JSON.stringify(
+      sc.map((x) => ({ cls: x.cls, fs: x.fs, by: x.via, out: x.outBy }))));
+  }
   console.log(row.node, row.type, "n=" + row.items.length, "bad=" + bad.length,
     JSON.stringify(row.items.map((x) => x.cls + ":" + x.fs).slice(0, 10)));
 }
