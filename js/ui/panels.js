@@ -22,6 +22,80 @@ window.SakuraPanels = function (C) {
      这里每次渲染都重新取，优先 window.SCRIPT（注入后最新），再退回 C.SCRIPT。 */
   const getScript = () => (typeof window !== "undefined" && window.SCRIPT) || C.SCRIPT || {};
 
+  /* v3.5.313：存档「命名」原来用原生 window.prompt —— 它会弹出浏览器对话框，盖住整个游戏、
+     样式与面板完全不一致、移动端容易被拦（部分 WebView 直接返回 null），而且 prompt 是同步阻塞，
+     对话框开着时游戏主循环与音频都被卡住。改为**槽内就地编辑**：
+       点「命名」→ 标题位置变成 <input>（预填原名、全选）→ 回车 / 点别处 = 保存，Esc = 取消。
+     这条是 v3.5.310 与 v3.5.311（覆盖/删除/导入/读取四处补确认）漏掉的第五处「交互风格不一」。 */
+  function startRenameSlot(slot, mode) {
+    const data = Saves.load(slot);
+    if (!data) { flashHint("该槽位没有存档"); return; }
+    const slotEl = el.overlayBody.querySelector(`.save-slot[data-slot="${slot}"]`);
+    const titleEl = slotEl?.querySelector(".slot-title");
+    const actionsEl = slotEl?.querySelector(".slot-actions");
+    if (!titleEl || !actionsEl || titleEl.querySelector(".slot-rename")) return;
+    /* 保存**节点**而不是 innerHTML 字符串：取消时要连按钮上已绑的 onclick 一起还原，
+       用字符串还原会让「覆盖 / 命名 / 导出 / 删除」变成死按钮（v3.5.313 第一版就踩了这个坑）。 */
+    const oldTitleNodes = Array.from(titleEl.childNodes);
+    const oldActionNodes = Array.from(actionsEl.children);
+    const input = document.createElement("input");
+    input.className = "slot-rename";
+    input.type = "text";
+    input.maxLength = 20;
+    input.value = data.name || "";
+    input.placeholder = "留空则清除命名";
+    input.setAttribute("aria-label", "存档名称");
+    titleEl.innerHTML = "";
+    titleEl.appendChild(input);
+    /* 编辑态把按钮组换成「确定 / 取消」：移动端软键盘上不一定有回车键，光靠「回车保存、
+       点别处保存」玩家发现不了怎么落地，两个显式按钮才是可发现的出口。 */
+    actionsEl.innerHTML = `<button data-act="rename-ok">确定</button><button data-act="rename-cancel">取消</button>`;
+    const restore = () => {
+      titleEl.textContent = "";
+      oldTitleNodes.forEach((n) => titleEl.appendChild(n));
+      actionsEl.textContent = "";
+      oldActionNodes.forEach((n) => actionsEl.appendChild(n));
+    };
+    let finished = false;
+    /* commit=true 保存（回车 / 点确定 / 失焦），false 取消（Esc / 点取消）。失焦按保存处理，
+       是因为移动端软键盘收起、或玩家直接点了别处，都比「悄悄丢弃刚打的字」更符合预期。 */
+    const finish = (commit) => {
+      if (finished) return;
+      finished = true;
+      if (!commit) { restore(); return; }
+      const next = input.value.trim();
+      if (next === (data.name || "")) { restore(); return; }
+      if (Saves.renameSave(slot, next)) {
+        renderSaveSlots(mode);
+        flashHint(next ? "已命名" : "已清除命名");
+      } else {
+        restore();
+        flashHint("命名失败：浏览器存储不可用");
+      }
+    };
+    /* 按钮必须在 pointerdown 阶段 preventDefault 抢在 input 的 blur 之前——否则点「取消」时
+       先触发 blur → finish(true) 已经保存了，取消按钮等于没生效。 */
+    const bindBtn = (act, commit) => {
+      const btn = actionsEl.querySelector(`button[data-act="${act}"]`);
+      if (!btn) return;
+      btn.addEventListener("pointerdown", (e) => e.preventDefault());
+      btn.addEventListener("click", (e) => { e.stopPropagation(); e.preventDefault(); finish(commit); });
+    };
+    bindBtn("rename-ok", true);
+    bindBtn("rename-cancel", false);
+    input.addEventListener("keydown", (e) => {
+      /* 面板打开时 document 上有个全局 Escape → closeOverlay（engine.js 快捷键表），
+         这里必须先吃掉按键，否则在输入框里按 Esc 会把整个存档面板关掉。 */
+      e.stopPropagation();
+      if (e.key === "Enter") { e.preventDefault(); finish(true); }
+      else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+    });
+    input.addEventListener("click", (e) => e.stopPropagation());
+    input.addEventListener("blur", () => finish(true));
+    input.focus();
+    input.select();
+  }
+
   function renderSaveSlots(mode) {
     let html = "";
     for (let i = 0; i < 9; i++) {
@@ -77,11 +151,7 @@ window.SakuraPanels = function (C) {
           if (!confirmLoadOverCurrent(slot)) return;
           loadFromSlot(slot);
         }
-        else if (act === "rename") {
-          const data = Saves.load(slot);
-          const name = window.prompt("为该存档命名（留空则清除）", data?.name || "");
-          if (name !== null && Saves.renameSave(slot, name)) { renderSaveSlots(mode); flashHint("已命名"); }
-        }
+        else if (act === "rename") startRenameSlot(slot, mode);
         else if (act === "export") {
           const slotData = Saves.exportSlot(slot);
           if (!slotData) { flashHint("该槽位没有存档"); return; }

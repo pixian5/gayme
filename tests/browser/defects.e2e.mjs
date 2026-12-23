@@ -3893,6 +3893,126 @@ test("缺陷回归（串行）", async () => {
       { n320, n390, land, desk });
   }
 
+  // 1bp 存档「命名」槽内就地编辑（v3.5.313）
+  //   原来用原生 window.prompt：盖住整个游戏、样式与面板不统一、同步阻塞主循环，
+  //   部分移动端 WebView 直接返回 null。改为槽内 <input>：回车/点确定/失焦保存，Esc/点取消撤销，
+  //   编辑态按钮组换成「确定 / 取消」。断言三档全链路，并**断言全程没有原生 dialog**。
+  {
+    const probeRename = async (viewport, scale) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      const dialogs = [];
+      page.on('dialog', async (d) => { dialogs.push(d.message()); await d.accept(); });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((sc) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: sc })), scale);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1200);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.click('.gh-modal button').catch(() => {});
+      await page.evaluate(() => window.__game.openOverlay('save'));
+      await page.waitForTimeout(700);
+      await page.click('.save-slot[data-slot="1"] button[data-act="save"]');
+      await page.waitForTimeout(450);
+      const snap = () => page.evaluate(`(() => {
+        const slot = document.querySelector('.save-slot[data-slot="1"]');
+        return {
+          name: (window.Saves.load(1) || {}).name,
+          title: (slot.querySelector('.slot-title') || {}).textContent.trim(),
+          hasInput: !!slot.querySelector('.slot-rename'),
+          acts: [...slot.querySelectorAll('.slot-actions button')].map((b) => b.dataset.act),
+          overlayOpen: !document.getElementById('overlay').classList.contains('hidden'),
+          cancelHit: !!slot.querySelector('button[data-act="rename-cancel"]'),
+        };
+      })()`);
+
+      /* 1) 点「命名」→ 槽内 input，且已聚焦、maxlength 20 */
+      await page.click('.save-slot[data-slot="1"] button[data-act="rename"]');
+      await page.waitForTimeout(220);
+      const editing = await page.evaluate(`(() => {
+        const inp = document.querySelector('.save-slot[data-slot="1"] .slot-rename');
+        const t = document.querySelector('.save-slot[data-slot="1"] .slot-title');
+        const body = document.getElementById('overlay-body');
+        return inp ? {
+          focused: document.activeElement === inp, maxLength: inp.maxLength,
+          w: Math.round(inp.getBoundingClientRect().width), infoW: Math.round(t.getBoundingClientRect().width),
+          hOver: Math.max(0, body.scrollWidth - body.clientWidth),
+          hasOk: !!document.querySelector('.save-slot[data-slot="1"] button[data-act="rename-ok"]'),
+          hasCancel: !!document.querySelector('.save-slot[data-slot="1"] button[data-act="rename-cancel"]'),
+        } : null;
+      })()`);
+
+      /* 2) 输入 + 回车 = 保存 */
+      await page.fill('.save-slot[data-slot="1"] .slot-rename', '樱时第一幕');
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(350);
+      const afterEnter = await snap();
+
+      /* 3) 再进编辑 + Esc = 取消：名字不变、面板不关、按钮组还原且仍可用 */
+      await page.click('.save-slot[data-slot="1"] button[data-act="rename"]');
+      await page.waitForTimeout(200);
+      await page.fill('.save-slot[data-slot="1"] .slot-rename', '不该保存');
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(320);
+      const afterEsc = await snap();
+      /* 取消之后按钮不能变哑巴：再点一次「命名」应能重新进入编辑 */
+      await page.click('.save-slot[data-slot="1"] button[data-act="rename"]');
+      await page.waitForTimeout(200);
+      const reEditable = await page.evaluate(() => !!document.querySelector('.save-slot[data-slot="1"] .slot-rename'));
+
+      /* 4) 点「取消」按钮 = 不保存（不能被 input 的 blur 抢先提交） */
+      await page.fill('.save-slot[data-slot="1"] .slot-rename', '点了取消');
+      await page.click('.save-slot[data-slot="1"] button[data-act="rename-cancel"]');
+      await page.waitForTimeout(320);
+      const afterCancelBtn = await snap();
+
+      /* 5) 点「确定」按钮 = 保存 */
+      await page.click('.save-slot[data-slot="1"] button[data-act="rename"]');
+      await page.waitForTimeout(200);
+      await page.fill('.save-slot[data-slot="1"] .slot-rename', '点了确定');
+      await page.click('.save-slot[data-slot="1"] button[data-act="rename-ok"]');
+      await page.waitForTimeout(320);
+      const afterOkBtn = await snap();
+
+      /* 6) 失焦 = 保存；留空 = 清除命名（回落场景名） */
+      await page.click('.save-slot[data-slot="1"] button[data-act="rename"]');
+      await page.waitForTimeout(200);
+      await page.fill('.save-slot[data-slot="1"] .slot-rename', '失焦保存');
+      await page.click('.save-slot[data-slot="3"] .slot-no', { force: true });
+      await page.waitForTimeout(320);
+      const afterBlur = await snap();
+      await page.click('.save-slot[data-slot="1"] button[data-act="rename"]');
+      await page.waitForTimeout(200);
+      await page.fill('.save-slot[data-slot="1"] .slot-rename', '');
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(320);
+      const afterClear = await snap();
+
+      await ctx.close();
+      return { editing, afterEnter, afterEsc, reEditable, afterCancelBtn, afterOkBtn, afterBlur, afterClear, dialogs };
+    };
+
+    const judge = (r) => Boolean(r.editing)
+      && r.editing.focused && r.editing.maxLength === 20 && r.editing.hasOk && r.editing.hasCancel
+      && r.editing.w >= r.editing.infoW - 2 && r.editing.hOver === 0
+      && r.afterEnter.name === '樱时第一幕' && !r.afterEnter.hasInput && r.afterEnter.overlayOpen
+      && r.afterEsc.name === '樱时第一幕' && !r.afterEsc.hasInput && r.afterEsc.overlayOpen
+      && r.reEditable === true
+      && r.afterCancelBtn.name === '樱时第一幕' && !r.afterCancelBtn.hasInput && r.afterCancelBtn.acts.includes('rename')
+      && r.afterOkBtn.name === '点了确定' && !r.afterOkBtn.hasInput
+      && r.afterBlur.name === '失焦保存' && !r.afterBlur.hasInput
+      && r.afterClear.name === '' && Boolean(r.afterClear.title) && !r.afterClear.hasInput
+      && r.dialogs.length === 0;
+
+    const r390 = await probeRename({ width: 390, height: 844 }, 1.0);
+    const r320 = await probeRename({ width: 320, height: 480 }, 1.3);
+    const rDesk = await probeRename({ width: 1280, height: 800 }, 1.0);
+    record('存档命名改为槽内就地编辑：回车/确定/失焦保存、Esc/取消撤销、全程无原生 dialog（320/390/1280）',
+      judge(r390) && judge(r320) && judge(rDesk),
+      { r390, r320, rDesk });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

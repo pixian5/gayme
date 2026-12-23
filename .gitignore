@@ -303,3 +303,6 @@ qa-results/l311-*
 qa-results/defects-312*.log
 qa-results/tmp-312*
 qa-results/l312-*
+qa-results/defects-313*.log
+qa-results/tmp-313*
+qa-results/l313-*
