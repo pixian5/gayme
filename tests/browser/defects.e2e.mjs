@@ -3449,6 +3449,78 @@ test("缺陷回归（串行）", async () => {
       && Math.abs(narrowSave.slotW - narrowSave.contentW) <= 2 && narrowSave.overX === 0, narrowSave);
   }
 
+  // 1bj 有数据的存档槽（v3.5.307）
+  //   1bi 只量空槽，于是 v3.5.306 的两列网格通过了检查；真实存档（覆盖/命名/导出/删除 四个按钮
+  //   合计约 247px）塞进 330px 的槽后只给 .slot-info 剩 40px，中文标题与时间戳被压成一字一行的
+  //   竖排（844×390@130% 槽高 596px、一屏连一个完整槽都放不下）。断点从「视口宽」改成
+  //   「槽自身可用宽」后：信息区 ≥100px、正文行数正常、四个按钮仍在一行、槽高 ≤200。
+  {
+    const probeFilledSave = async (viewport) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(() => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: 1.3 })));
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1300);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.waitForTimeout(200);
+      await page.click('.gh-modal button').catch(() => {});
+      await page.evaluate(() => window.__game.openOverlay('save'));
+      await page.waitForTimeout(600);
+      for (const slot of [1, 2]) {
+        await page.evaluate((s) => document.querySelector(`#overlay-body button[data-act="save"][data-slot="${s}"]`)?.click(), slot);
+        await page.waitForTimeout(480);
+      }
+      const r = await page.evaluate(`(() => {
+        const body = document.getElementById('overlay-body');
+        const filled = [...body.querySelectorAll('.save-slot')].filter((e) => e.querySelector('button[data-act="del"]'));
+        if (!filled.length) return { noFilled: true };
+        const rows = filled.map((el) => {
+          const info = el.querySelector('.slot-info');
+          const meta = el.querySelector('.slot-meta');
+          const title = el.querySelector('.slot-title');
+          const btns = [...el.querySelectorAll('.slot-actions button')];
+          const boxes = btns.map((b) => b.getBoundingClientRect());
+          const ir = info.getBoundingClientRect();
+          const mr = meta.getBoundingClientRect();
+          const cs = getComputedStyle(meta);
+          const lh = parseFloat(cs.lineHeight) || (parseFloat(cs.fontSize) || 15) * 1.5;
+          return {
+            h: Math.round(el.getBoundingClientRect().height),
+            infoW: Math.round(ir.width),
+            metaLines: Math.max(1, Math.round(mr.height / lh)),
+            titleLines: Math.max(1, Math.round(title.getBoundingClientRect().height / (parseFloat(getComputedStyle(title).fontSize) * 1.2))),
+            btnRows: new Set(boxes.map((q) => Math.round(q.top))).size,
+            btns: btns.length,
+            btnMin: Math.min(...boxes.map((q) => Math.round(Math.min(q.width, q.height)))),
+          };
+        });
+        const br = body.getBoundingClientRect();
+        const fully = [...body.querySelectorAll('.save-slot')].filter((e) => e.getBoundingClientRect().bottom <= br.bottom - 2).length;
+        return { n: filled.length, rows, fully, hOver: Math.max(0, body.scrollWidth - body.clientWidth) };
+      })()`);
+      await ctx.close();
+      return r;
+    };
+
+    const w844 = await probeFilledSave({ width: 844, height: 390 });
+    record('有数据的存档槽不竖排（844×390@130%）：信息区 ≥100px、按钮一行、槽高 ≤200、首屏 ≥2',
+      !w844.noFilled && w844.n === 2 && w844.hOver === 0 && w844.fully >= 2
+      && w844.rows.every((x) => x.infoW >= 100 && x.btnRows === 1 && x.btns === 4 && x.h <= 200 && x.metaLines <= 2 && x.btnMin >= 40), w844);
+
+    const w1280 = await probeFilledSave({ width: 1280, height: 800 });
+    record('有数据的存档槽桌面 1280×800 信息区 ≥100px、按钮一行、槽高 ≤200',
+      !w1280.noFilled && w1280.n === 2 && w1280.hOver === 0
+      && w1280.rows.every((x) => x.infoW >= 100 && x.btnRows === 1 && x.btns === 4 && x.h <= 200), w1280);
+
+    const w320 = await probeFilledSave({ width: 320, height: 480 });
+    record('有数据的存档槽窄屏 320×480@130% 仍不竖排（信息区 ≥100px、按钮一行）',
+      !w320.noFilled && w320.n === 2 && w320.hOver === 0
+      && w320.rows.every((x) => x.infoW >= 100 && x.btnRows === 1 && x.btns === 4), w320);
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

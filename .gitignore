@@ -279,3 +279,10 @@ qa-results/l305-*
 qa-results/w305-*
 qa-results/c305-*
 qa-results/m305-*
+qa-results/defects-306*.log
+qa-results/tmp-306*
+qa-results/x306-*
+qa-results/g306-*
+qa-results/defects-307*.log
+qa-results/tmp-307*
+qa-results/d307-*
