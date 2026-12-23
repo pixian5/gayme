@@ -3152,6 +3152,62 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1be 矮屏（320×480@130%）玩法层溢出收口（v3.5.302）
+  //   原缺陷：7 个玩法层内容高于视口 5~37px，吸底的「确认/继续」压住状态行、末张卡片或筹码；
+  //   折纸（d4_fold）的纸张被 flex 压成 2px 高——核心对象直接看不见。
+  //   断言：①六层 over ≤4；②每个按钮与核心控件（滑杆/画布/方阵/输入框）矩形交集为 0；
+  //        ③折纸纸张高度 ≥ 80（看得见纸）。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(() => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: 1.3 })));
+    await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(`window.__game.newGame()`);
+    await page.waitForTimeout(1300);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.waitForTimeout(200);
+    await page.click('.gh-modal button').catch(() => {});
+    for (const id of ['d4_evening_scent', 'd8_balance', 'd4_fold', 'd13_mirror', 'd15_jigsaw', 'd15_flag']) {
+      await page.evaluate((n) => window.__game.gotoNode(n), id);
+      await page.waitForTimeout(2200);
+      for (let i = 0; i < 3; i++) {
+        const btn = await page.$('.gh-modal button');
+        if (btn) { await btn.click({ force: true }).catch(() => {}); await page.waitForTimeout(220); } else break;
+      }
+      const r = await page.evaluate(`(() => {
+        const L = [...document.querySelectorAll('#game > .game-layer, #game > [class$="-layer"]')]
+          .filter((e) => !/-(bg|char|clue|tutorial)-layer/.test(e.id || '') && getComputedStyle(e).display !== 'none'
+            && e.getBoundingClientRect().height > 40).pop();
+        if (!L) return { none: true };
+        const rect = (e) => e.getBoundingClientRect();
+        const inter = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+        const cands = [...L.querySelectorAll('input[type="range"], canvas, input, textarea')]
+          .filter((e) => { const q = rect(e); return q.width > 24 && q.height > 12; });
+        const grids = [...L.querySelectorAll('[class*="grid"], [class*="board"], [class*="cells"], [class*="slots"]')]
+          .filter((e) => { const q = rect(e); return q.width > 60 && q.height > 60; });
+        const btns = [...L.querySelectorAll('button')].filter((b) => b.offsetParent !== null);
+        const hits = [];
+        for (const b of btns) {
+          const q = rect(b);
+          for (const c of [...cands, ...grids]) {
+            if (c === b || b.contains(c)) continue;
+            if (inter(q, rect(c))) hits.push((b.textContent || '').trim().slice(0, 4) + '×' + (c.className || c.tagName));
+          }
+        }
+        const paper = L.querySelector('.fd-paper');
+        return {
+          layer: L.id, over: L.scrollHeight - L.clientHeight, hits: [...new Set(hits)],
+          paperH: paper ? Math.round(rect(paper).height) : null,
+        };
+      })()`);
+      record(`矮屏玩法层不溢出且按钮不压核心控件 ${id}`,
+        !!r && !r.none && r.over <= 4 && r.hits.length === 0 && (id !== 'd4_fold' || r.paperH >= 80), r);
+    }
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

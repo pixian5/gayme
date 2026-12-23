@@ -260,3 +260,9 @@ qa-results/unit-300*.log
 qa-results/defects-301*.log
 qa-results/tmp-301*
 qa-results/s301-*
+qa-results/defects-302*.log
+qa-results/tmp-302*
+qa-results/s302*
+qa-results/cover-*.log
+qa-results/p302*.log
+qa-results/scent302.log

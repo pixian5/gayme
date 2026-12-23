@@ -7884,3 +7884,104 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
     }
   }
 }
+
+/* ── v3.5.302：320×480@130% 玩法层溢出收口 ─────────────────────────────────
+   起因：吸底按钮 × 核心控件交集普查（qa-results/tmp-301cover.mjs，枚举口径改为「节点字段 ∩
+   GameKit 类型」后覆盖到 97 个玩法节点）在 320×480@130% 上量出 7 个层溢出 5~37px，
+   共同表现是吸底的「确认/继续」压住状态行（已填 x/y、已嗅到）或最后一张卡片/筹码。
+   处理口径：矮屏（≤560 高）单独一档，压提示行、压画布/方阵、压动作卡，把内容收回视口内，
+   不改玩法判定、不改桌面与大屏布局。 */
+@media (max-height: 560px) {
+  /* 气味辨认（d4_evening_scent）：提示两行 80px + 卡片 2 行 278px + 状态行 20px + 按钮 51px
+     = 465px > 416px 可用高，「继续」压在「已嗅到」与第三张卡上。 */
+  #game > .scent-layer { padding: 56px 12px 6px; gap: 8px; justify-content: flex-start; }
+  #game > .scent-layer .scent-prompt {
+    font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 1px; padding: 5px 10px;
+  }
+  #game > .scent-layer .scent-grid { gap: 8px; }
+  #game > .scent-layer .scent-card { width: 96px; height: 104px; gap: 6px; }
+  #game > .scent-layer .scent-icon { font-size: 26px; }
+  #game > .scent-layer .scent-name {
+    font-size: calc(12px * var(--ui-scale, 1)); letter-spacing: 1px;
+  }
+  #game > .scent-layer .scent-status { font-size: calc(12px * var(--ui-scale, 1)); }
+
+  /* 天平（d8_balance）：画布 205px + 5 枚筹码折两行 114px + 按钮 54px 超出 33px，
+     第 5 枚筹码下半截被「确认」压住。 */
+  #game > .balance-layer { padding: 56px 12px 6px; gap: 8px; }
+  #game > .balance-layer .bl-canvas { max-height: min(150px, 32vh); }
+  #game > .balance-layer .bl-prompt { font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 1px; }
+  #game > .balance-layer .bl-item { width: 44px; height: 44px; font-size: 18px; }
+  #game > .balance-layer .bl-pool { gap: 8px; }
+
+  /* 折纸（d4_fold）：纸张被 flex 压成 2px 高——核心对象直接看不见；四个动作卡排成一列 300px。
+     纸张不再参与压缩，动作卡改两列。 */
+  #game > .fold-layer { padding: 56px 10px 6px; gap: 8px; }
+  #game > .fold-layer .fd-prompt { font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 1px; }
+  #game > .fold-layer .fd-paper { width: 220px; height: 120px; flex: 0 0 auto; }
+  #game > .fold-layer .fd-paper-text { font-size: calc(16px * var(--ui-scale, 1)); letter-spacing: 4px; }
+  #game > .fold-layer .fd-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(100%, 300px);
+  }
+  #game > .fold-layer .fd-action { padding: 6px 8px; }
+  #game > .fold-layer .fd-action-label {
+    font-size: calc(12px * var(--ui-scale, 1)); letter-spacing: 1px; margin-bottom: 2px;
+  }
+  #game > .fold-layer .fd-action-desc { font-size: calc(10px * var(--ui-scale, 1)); }
+  #game > .fold-layer .fd-controls button {
+    padding: 8px 20px; font-size: calc(13px * var(--ui-scale, 1));
+  }
+
+  /* 镜像 / 拼图 / 围棋 / 旗帜：状态行（已填 x/y、剩 n 步）整行落在吸底按钮下面 5~20px。
+     方阵按宽度正方形排，收窄到 252px 即可让出 40px 以上。 */
+  #game > .mirror-layer .mi-grid,
+  #game > .jigsaw-layer .ji-slots,
+  #game > .chess-layer .chs-board { width: min(100%, 238px); }
+  /* 镜像的方阵是 aspect-ratio:1 + 内联 grid-template-rows: repeat(n,1fr)：只收宽度时高度
+     仍按行内容顶到 280px，必须把高度也钉死，行高才真正跟着缩。 */
+  #game > .mirror-layer .mi-grid {
+    height: 238px; aspect-ratio: auto; box-sizing: border-box;
+  }
+  #game > .mirror-layer .mi-cell { min-height: 0; }
+  #game > .mirror-layer,
+  #game > .jigsaw-layer,
+  #game > .chess-layer { gap: 8px; }
+  #game > .flag-layer .fl-description {
+    font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 1px; padding: 6px 12px;
+  }
+  #game > .flag-layer .fl-options { gap: 8px; }
+  #game > .flag-layer .fl-flag { width: 108px; height: 108px; padding: 6px; gap: 4px; }
+  #game > .flag-layer .fl-flag-canvas { max-height: 66px; }
+  #game > .flag-layer { gap: 8px; }
+}
+
+/* 折纸在横屏（844×390）单列竖排仍然放不下：纸张 120 + 两行动作卡 + 控制键 > 328px 可用高。
+   与调音/拨号同口径改左右两栏——纸在左、动作卡与控制键在右。 */
+@media (max-height: 420px) and (min-width: 600px) {
+  #game > .fold-layer {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-content: center; justify-content: center;
+    column-gap: 16px; row-gap: 6px;
+  }
+  #game > .fold-layer .fd-prompt { grid-column: 1 / -1; }
+  #game > .fold-layer .fd-paper { grid-column: 1; justify-self: center; width: 200px; height: 110px; }
+  #game > .fold-layer .fd-actions { grid-column: 2; grid-row: 2; align-self: center; width: 100%; }
+  #game > .fold-layer .fd-controls { grid-column: 2; grid-row: 3; justify-content: center; }
+}
+
+/* 横屏（844×390）方阵类玩法仍放不下：竖排里「方阵 + 状态行 + 吸底按钮」总和超过 328px 可用高，
+   按钮会压住「点亮 0 / 16 格」这类状态行。矮于 420 时把方阵再收到 200px 见方，尺寸与
+   v3.5.251 给成对画布的口径一致（横屏不追求大图，只求整关一屏做完）。 */
+@media (max-height: 420px) {
+  #game > .mirror-layer .mi-grid { width: 164px; height: 164px; }
+  #game > .jigsaw-layer .ji-slots,
+  #game > .chess-layer .chs-board { width: 164px; }
+  /* 旗帜卡按「宽而扁」摆：74px 见方时「红底白圆居中」六个字折成四行、字溢出卡外，
+     改成 150×74 的横卡，旗面 4:3 只占高 38px，标签一行放得下。 */
+  #game > .flag-layer .fl-flag { width: 150px; height: 74px; padding: 4px 6px; gap: 2px; }
+  #game > .flag-layer .fl-flag-canvas { max-height: 38px; }
+  #game > .flag-layer .fl-flag-label { font-size: calc(11px * var(--ui-scale, 1)); letter-spacing: 1px; }
+  #game > .flag-layer .fl-description {
+    font-size: calc(12px * var(--ui-scale, 1)); padding: 4px 10px;
+  }
+}
