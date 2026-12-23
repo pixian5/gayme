@@ -78,10 +78,15 @@ for (const { node, type } of list) {
       const par = el.parentElement.getBoundingClientRect();
       const parCS = getComputedStyle(el.parentElement);
       const parVisible = parCS.overflowX === "visible" && parCS.overflowY === "visible";
+      const overPar = parVisible && (r.left < par.left - 1 || r.right > par.right + 1);
+      // v3.5.295：锚点标签（星星名/热点名/靶点名）本来就会比它挂的那个点宽——父容器小到不是"容器"
+      // （宽或高 < 40px）时这属于设计，不算越界；只有父容器是真正的面板/卡片时才算。
+      const parentIsBox = par.width >= 40 && par.height >= 40;
       out.push({ cls: (el.className||"").toString().split(" ")[0], fs: +fs.toFixed(1), pos: cs.position,
         hardClip: outside && !scrollable,
         scrollable: outside && scrollable,
-        overPar: parVisible && (r.left < par.left - 1 || r.right > par.right + 1) });
+        overPar: overPar && parentIsBox,
+        anchorLabel: overPar && !parentIsBox });
     }
     // 按钮专项：@130% 下按钮文字是否被切（scrollWidth 超 clientWidth）或明显换行
     const btns = [];
@@ -90,20 +95,23 @@ for (const { node, type } of list) {
       const rb = bb.getBoundingClientRect();
       if (rb.width < 1) continue;
       const cut = bb.scrollWidth > bb.clientWidth + 1;
-      const wrap = rb.height > 64;
-      if (cut || wrap) btns.push({ t: (bb.textContent || "").trim().slice(0, 8), cut, wrap,
-        w: Math.round(rb.width), sw: bb.scrollWidth, cw: bb.clientWidth, h: Math.round(rb.height) });
+      // v3.5.295：原来 h>64 就算问题，可 @130% 下按钮文字换两行本来就会超过 64px——那是正常换行。
+      // 真正的问题是「换行后被容器裁掉」：内容高 > 可视高。横向裁字仍看 scrollWidth。
+      const vCut = bb.scrollHeight > bb.clientHeight + 1;
+      if (cut || vCut) btns.push({ t: (bb.textContent || "").trim().slice(0, 8), cut, vCut,
+        w: Math.round(rb.width), sw: bb.scrollWidth, cw: bb.clientWidth, sh: bb.scrollHeight, ch: bb.clientHeight, h: Math.round(rb.height) });
     }
     return { layer: layer.id, n: out.length, items: out.slice(0, 40), btns };
   })()`);
   if (r && r.items) rows.push({ node, type, ...r });
   if (r && r.none) rows.push({ node, type, none: true });
 }
-let total = 0, clip = 0, scroll = 0, btnBad = 0;
+let total = 0, clip = 0, scroll = 0, anchors = 0, btnBad = 0;
 for (const row of rows) {
   if (!row.items?.length) continue;
   total += row.items.length;
   const bad = row.items.filter((x) => x.hardClip || x.overPar);
+  anchors += row.items.filter((x) => x.anchorLabel).length;
   clip += bad.length;
   scroll += row.items.filter((x) => x.scrollable).length;
   if (bad.length) console.log("  BAD " + row.node + " " + JSON.stringify(bad));
@@ -111,5 +119,5 @@ for (const row of rows) {
   console.log(row.node, row.type, "n=" + row.items.length, "bad=" + bad.length,
     JSON.stringify(row.items.map((x) => x.cls + ":" + x.fs).slice(0, 10)));
 }
-console.log(`SUMMARY nodes=${rows.length} smallTexts=${total} hardClip=${clip} scrollable=${scroll} btnIssue=${btnBad}`);
+console.log(`SUMMARY nodes=${rows.length} smallTexts=${total} hardClip=${clip} scrollable=${scroll} anchorLabel=${anchors} btnIssue=${btnBad}`);
 await b.close();

@@ -224,3 +224,6 @@ server/*.pid
 /qa-results/s294-*
 /qa-results/defects-294.log
 /qa-results/orphan294.json
+/qa-results/audit320*-295.log
+/qa-results/audit390*-295.log
+/qa-results/defects-295.log
