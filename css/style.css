@@ -787,6 +787,14 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   .config-row--wide-select { flex-wrap: wrap; }
   .config-row--wide-select > label { flex: 1 1 100%; }
   .config-row--wide-select > select { flex: 1 1 100%; width: 100%; }
+  /* v3.5.314：窄屏（flex 档）下「清空所有存档与图鉴」与「数据备份」这两行的控件放不下时换到第二行，
+     而 .config-row 的 justify-content:space-between 在「一行只剩一个 item」时退化成左对齐——
+     实测 320×480@130% 里「清空」按钮左沿 43（右侧空出 170px）、数据备份按钮组右端 275，
+     与上面五条滑杆的数值列右端 277 差 2~170px，右边界参差、看着像没对齐。
+     这两处操作型控件统一 margin-left:auto 右对齐，与滑杆行的数值列形成同一条右边界。
+     （`.config-sfx-test` 要排除：音效行的「▶ 试听」是刻意贴左，见 v3.5.293。） */
+  .config-row > button:not(.config-sfx-test),
+  .config-data-actions > div { margin-left: auto; }
 }
 .config-row select {
   background: rgba(255,255,255,0.08);

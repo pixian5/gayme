@@ -4013,6 +4013,58 @@ test("缺陷回归（串行）", async () => {
       { r390, r320, rDesk });
   }
 
+  // 1bq 设置面板「清空」与「数据备份」两行窄屏右对齐（v3.5.314）
+  //   窄屏 flex 档里这两行的控件放不下会换到第二行，而 space-between 在「一行只剩一个 item」时
+  //   退化成左对齐：320×480@130% 实测「清空」按钮右端 110（右侧空 170px）、数据备份按钮组右端 275，
+  //   与五条滑杆的数值列右端 277 对不上。改成 margin-left:auto 后两者都是 277（390 档 345、
+  //   844 档 749、1280 档 967），四档与数值列右端一致。
+  {
+    const probeRight = async (viewport, scale) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((sc) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: sc })), scale);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1200);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.click('.gh-modal button').catch(() => {});
+      await page.evaluate(() => window.__game.openOverlay('config'));
+      await page.waitForTimeout(900);
+      const r = await page.evaluate(`(() => {
+        const body = document.getElementById('overlay-body');
+        const vals = [...body.querySelectorAll('.config-row .config-val')].map((v) => Math.round(v.getBoundingClientRect().right));
+        const box = body.querySelector('.config-data-actions > div');
+        const clear = document.getElementById('cfg-clear');
+        return {
+          valRights: vals,
+          uniqVal: [...new Set(vals)],
+          dataRight: box ? Math.round(box.getBoundingClientRect().right) : null,
+          clearRight: clear ? Math.round(clear.getBoundingClientRect().right) : null,
+          clearH: clear ? Math.round(clear.getBoundingClientRect().height) : null,
+          hOver: Math.max(0, body.scrollWidth - body.clientWidth),
+        };
+      })()`);
+      await ctx.close();
+      return r;
+    };
+    /* 数值列右端是这一屏的公共右边界（v3.5.312 已保证五条一致）；「清空」按钮与数据备份按钮组
+       要落在同一条线上，容差 2px（2.6em 取整会差 1~2px）。 */
+    const judge = (r) => r.uniqVal.length === 1
+      && Math.abs(r.dataRight - r.uniqVal[0]) <= 2
+      && Math.abs(r.clearRight - r.uniqVal[0]) <= 2
+      && r.clearH >= 36 && r.hOver === 0;
+
+    const n320 = await probeRight({ width: 320, height: 480 }, 1.3);
+    const n390 = await probeRight({ width: 390, height: 844 }, 1.3);
+    const land = await probeRight({ width: 844, height: 390 }, 1.3);
+    const desk = await probeRight({ width: 1280, height: 800 }, 1.0);
+    record('设置面板「清空」与「数据备份」两行右端与滑杆数值列同一条线（320/390/844/1280）',
+      judge(n320) && judge(n390) && judge(land) && judge(desk),
+      { n320, n390, land, desk });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
