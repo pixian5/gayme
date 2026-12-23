@@ -1651,14 +1651,22 @@ test("缺陷回归（串行）", async () => {
       await c2.ctx.close();
       results.push({ VW, VH, big, base });
     }
-    const bigOk = results.every(({ big }) => near(big.inbox.from, 18.2) && near(big.inbox.preview, 15.6) && near(big.inbox.meta, 14.3)
-      && near(big.inbox.tag, 13) && near(big.moments.name, 18.2) && near(big.moments.time, 14.3)
-      && near(big.moments.text, 18.2) && near(big.moments.act, 16.9)
-      && big.inbox.ovX <= 0 && big.moments.ovX <= 0);
-    const baseOk = results.every(({ base }) => near(base.inbox.from, 14) && near(base.inbox.preview, 12) && near(base.inbox.meta, 11)
-      && near(base.inbox.tag, 10) && near(base.moments.name, 14) && near(base.moments.time, 11)
-      && near(base.moments.text, 14) && near(base.moments.act, 13));
-    record("收件箱与朋友圈跟随界面字号（130% 下 18.2/15.6/14.3/13 与 18.2/14.3/18.2/16.9px、零横向溢出）", bigOk && baseOk,
+    /* v3.5.309 起矮屏档（max-height:560px，320×480 命中）把收件箱字号压到 12/11/10 —— 单条高度
+       106 → 56 的主要来源之一，所以两档的期望值必须分开写：390×844 仍是 14/12/11，320×480 是 12/11/10。
+       朋友圈字号两档一致（只压了头像与行距），期望不变。 */
+    const EXP = {
+      844: { base: { from: 14, preview: 12, meta: 11, tag: 10, name: 14, time: 11, text: 14, act: 13 },
+             big:  { from: 18.2, preview: 15.6, meta: 14.3, tag: 13, name: 18.2, time: 14.3, text: 18.2, act: 16.9 } },
+      480: { base: { from: 12, preview: 11, meta: 10, tag: 10, name: 14, time: 11, text: 14, act: 13 },
+             big:  { from: 15.6, preview: 14.3, meta: 13, tag: 13, name: 18.2, time: 14.3, text: 18.2, act: 16.9 } },
+    };
+    const matchSet = (got, exp) => near(got.inbox.from, exp.from) && near(got.inbox.preview, exp.preview)
+      && near(got.inbox.meta, exp.meta) && near(got.inbox.tag, exp.tag)
+      && near(got.moments.name, exp.name) && near(got.moments.time, exp.time)
+      && near(got.moments.text, exp.text) && near(got.moments.act, exp.act);
+    const bigOk = results.every(({ VH, big }) => matchSet(big, EXP[VH].big) && big.inbox.ovX <= 0 && big.moments.ovX <= 0);
+    const baseOk = results.every(({ VH, base }) => matchSet(base, EXP[VH].base));
+    record("收件箱与朋友圈跟随界面字号（390 档 130% 18.2/15.6/14.3/13、320 矮屏档 15.6/14.3/13；零横向溢出）", bigOk && baseOk,
       { results });
   }
 
