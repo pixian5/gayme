@@ -7746,8 +7746,15 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .postcard-card {
     padding: 14px 12px;
     max-height: calc(100vh - 64px);
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
+    /* v3.5.298：吸底条用不透明底会在宽屏/横屏露出一条比卡片更黑的横带（卡片本身 0.9 透明）。
+       改成与另外四层同一套结构：卡片竖排、印章区滚动、按钮留在卡底，
+       这样不滚动时完全看不出分层，滚动时也不会透字。 */
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .postcard-stamps {
+    flex: 0 1 auto; min-height: 0;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
   .postcard-prompt { font-size: 17px; letter-spacing: 1px; }
   .postcard-hint { margin: 6px auto 10px; font-size: calc(12px * var(--ui-scale, 1)); text-wrap: pretty; }
@@ -7762,12 +7769,10 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .postcard-info { margin: 8px 0 8px; font-size: calc(12px * var(--ui-scale, 1)); }
   .postcard-actions { gap: 8px; }
   .postcard-actions button { padding: 7px 14px; letter-spacing: 1px; }
-  /* 吸底条必须完全不透明并带一道细线，否则下面的「请选择 2 枚印记」与第 4 枚印章文字会透出来叠字。 */
-  .postcard-card > .postcard-actions {
-    position: sticky; bottom: 0; z-index: 2;
-    background: rgba(32, 22, 42, 1);
-    border-top: 1px solid rgba(255, 216, 228, 0.16);
-    padding: 6px 0 2px;
+  /* 通用矮屏规则 `#game > .game-layer [class$="-actions"]`（1-2-0）会给按钮行加 sticky + 半透明渐变，
+     在宽屏/横屏露出一条比卡片更黑的横带；这里用 2-1-0 把它还原成普通行。 */
+  #game > #postcard-layer .postcard-actions {
+    padding: 6px 0 2px; flex: 0 0 auto; position: static; background: none;
   }
 
   /* v3.5.296：横屏手机（844×390 / 667×375）更矮——竖排最少也要 411px（顶部 56 + 键盘 226 + 按钮 54），

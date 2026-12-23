@@ -242,3 +242,8 @@ qa-results/shot297*.log
 qa-results/wall297.log
 defects-297*.log
 qa-results/defects-297*.log
+qa-results/tmp-298*
+qa-results/s298-*
+qa-results/land298*.log
+qa-results/shot298*.log
+qa-results/defects-298.log
