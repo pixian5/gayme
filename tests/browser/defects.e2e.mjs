@@ -3828,6 +3828,71 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1bo 设置面板五条滑杆右端与长度一致（v3.5.312）
+  //   「自动模式基础延迟」原显示「4000ms」，比其它行数值宽 20px，数值列自适应时把这一行滑杆压短：
+  //   320×480@130% 滑杆右端 217/197/217/217/217、长度 175/154/175/175/175。
+  //   改按秒显示（4.0s）后五条都在 4 字符内。断言四档：右端 / 长度 / 数值左沿三者各自唯一，
+  //   且延迟行数值以 s 结尾（防止哪天又被改回 ms）。
+  {
+    const probeCfg = async (viewport, scale) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((sc) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: sc })), scale);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1200);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.click('.gh-modal button').catch(() => {});
+      await page.evaluate(() => window.__game.openOverlay('config'));
+      await page.waitForTimeout(900);
+      const r = await page.evaluate(`(() => {
+        const rows = [...document.querySelectorAll('#overlay-body .config-row')];
+        const out = [];
+        for (const row of rows) {
+          const range = row.querySelector('input[type="range"]');
+          if (!range) continue;
+          const rb = range.getBoundingClientRect();
+          const val = row.querySelector('.config-val');
+          const vb = val ? val.getBoundingClientRect() : null;
+          out.push({
+            label: (row.querySelector('label')?.textContent || '').trim().slice(0, 8),
+            right: Math.round(rb.right), w: Math.round(rb.width),
+            valLeft: vb ? Math.round(vb.left) : null,
+            valText: val ? (val.textContent || '').trim() : '',
+          });
+        }
+        const body = document.getElementById('overlay-body');
+        return { rows: out, hOver: Math.max(0, body.scrollWidth - body.clientWidth) };
+      })()`);
+      await ctx.close();
+      return r;
+    };
+    const uniq = (arr) => new Set(arr).size;
+    /* 音效行滑杆天然更短：同一行还放着「▶ 试听」（v3.5.293 的设计），宽屏 844/1280 下
+       它比其它四条短 93/80px 是刻意的。所以**长度一致性只对另外四条**断言，音效只要求
+       右端对齐 + ≥160px；右端与数值左沿对五条都要求一致。 */
+    const check = (r) => {
+      const nonSfx = r.rows.filter((x) => !/音效/.test(x.label));
+      const sfx = r.rows.find((x) => /音效/.test(x.label));
+      return r.rows.length === 5 && r.hOver === 0
+        && nonSfx.length === 4 && uniq(nonSfx.map((x) => x.w)) === 1
+        && uniq(r.rows.map((x) => x.right)) === 1
+        && uniq(r.rows.map((x) => x.valLeft)) === 1
+        && nonSfx.every((x) => x.w >= 160) && !!sfx && sfx.w >= 160
+        && /s$/.test(r.rows.find((x) => /自动/.test(x.label))?.valText || '');
+    };
+
+    const n320 = await probeCfg({ width: 320, height: 480 }, 1.3);
+    const n390 = await probeCfg({ width: 390, height: 844 }, 1.3);
+    const land = await probeCfg({ width: 844, height: 390 }, 1.3);
+    const desk = await probeCfg({ width: 1280, height: 800 }, 1.0);
+    record('设置面板五条滑杆右端/长度/数值左沿四档一致，延迟按秒显示（320/390/844/1280）',
+      check(n320) && check(n390) && check(land) && check(desk),
+      { n320, n390, land, desk });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

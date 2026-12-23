@@ -123,7 +123,7 @@ window.SakuraPanels = function (C) {
       <div class="config-row">
         <label>自动模式基础延迟</label>
         <input type="range" id="cfg-autodelay" min="500" max="4000" step="100" value="${escapeHtml(String(s.autoDelay))}">
-        <span id="cfg-autodelay-val" class="config-val">${escapeHtml(String(s.autoDelay))}ms</span>
+        <span id="cfg-autodelay-val" class="config-val">${escapeHtml((s.autoDelay / 1000).toFixed(1))}s</span>
       </div>
       <div class="config-row"><label>粒子特效</label>
         <select id="cfg-particles"><option value="true" ${s.particles ? "selected" : ""}>开启</option><option value="false" ${!s.particles ? "selected" : ""}>关闭</option></select>
@@ -185,7 +185,10 @@ window.SakuraPanels = function (C) {
     ts.oninput = () => { tsVal.textContent = ts.value + "ms"; Saves.updateSetting("textSpeed", parseInt(ts.value)); };
     const ad = document.getElementById("cfg-autodelay");
     const adVal = document.getElementById("cfg-autodelay-val");
-    ad.oninput = () => { adVal.textContent = ad.value + "ms"; Saves.updateSetting("autoDelay", parseInt(ad.value)); };
+    /* v3.5.312：延迟行原来显示「4000ms」，比其它行数值（「80ms」「130%」）宽 20px，把这一行的
+       滑杆压短——320×480@130% 五条滑杆右端 217/197/217/217/217。改成秒（step 100ms = 0.1s，无损），
+       五条数值都落在 4 个字符内，滑杆长度与右端一起对齐（右端全部 217、长度全部 175）。 */
+    ad.oninput = () => { adVal.textContent = (ad.value / 1000).toFixed(1) + "s"; Saves.updateSetting("autoDelay", parseInt(ad.value)); };
     document.getElementById("cfg-particles").onchange = (e) => {
       Saves.updateSetting("particles", e.target.value === "true");
       if (!Saves.settings.particles) stopParticles();
