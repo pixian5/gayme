@@ -257,3 +257,6 @@ qa-results/defects-300*.log
 qa-results/tmp-300*
 qa-results/s300-*
 qa-results/unit-300*.log
+qa-results/defects-301*.log
+qa-results/tmp-301*
+qa-results/s301-*

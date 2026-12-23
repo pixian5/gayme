@@ -1,0 +1,133 @@
+/* 正文末行审计（v3.5.301）：逐节点渲染，检查对话框正文的「最后一行」是否被裁或只剩孤字。
+   用法：
+     PLAYWRIGHT_BROWSERS_PATH=... VW=844 VH=390 SCALE=1.3 node tools/games-text-tail-audit.mjs
+     VW=320 VH=480  同理
+
+   为什么单独一个工具：render-sweep 只判 `#dialog-box` 有没有越出视口（右下角被裁），
+   但正文框自己有固定高度，长句会先在框内被裁（`scrollHeight > clientHeight`），
+   或在 130% 字号下把最后一个字挤成独占一行。这两类都「框在视口里」，巡逻看不见。
+
+   输出三类（都按「真实可读性」判定，不看数字好不好看）：
+     CLIP  <节点> 正文被纵向裁切 → bottom 越界像素、行数、可见行数
+     ORPHAN<节点> 末行只有 1~2 个字（禁则之外的孤字）
+     BOX   <节点> 对话框（含边框）越出视口
+
+   退出码：有问题为 1（便于挂进本地巡检脚本），无问题 0。
+   先探活本地静态服务：curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:41799/
+*/
+import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
+
+const BASE = process.env.BASE || "http://127.0.0.1:41799/";
+const VW = Number(process.env.VW || 844);
+const VH = Number(process.env.VH || 390);
+const SCALE = Number(process.env.SCALE || 1.3);
+const ORPHAN_MAX = Number(process.env.ORPHAN_MAX || 2);
+
+const browser = await chromium.launch({ ...chromiumLaunchOptions(), args: ["--no-sandbox"] });
+const ctx = await browser.newContext({
+  viewport: { width: VW, height: VH },
+  hasTouch: true,
+  isMobile: VW < 900,
+  serviceWorkers: "block",
+});
+const page = await ctx.newPage();
+await page.goto(BASE, { waitUntil: "domcontentloaded" });
+await page.waitForFunction(() => typeof SCRIPT !== "undefined" && window.__game && window.__game.isStoryReady?.(), null, { timeout: 60000 });
+await page.evaluate(async (scale) => {
+  localStorage.setItem("sakura_letters_settings_v2", JSON.stringify({ fontScale: scale }));
+  localStorage.setItem("sakura_help_seen_v1", "[]");
+  window.__game.newGame();
+  await new Promise((r) => setTimeout(r, 600));
+  document.querySelector("#tutorial-layer .tutorial-ok")?.click();
+  await new Promise((r) => setTimeout(r, 200));
+  document.querySelector(".gh-modal button")?.click();
+  await new Promise((r) => setTimeout(r, 200));
+}, SCALE);
+
+const ids = await page.evaluate(() => Object.keys(SCRIPT));
+const bad = [];
+const stats = { nodes: ids.length, texted: 0, clip: 0, orphan: 0, box: 0, minLastW: 1e9 };
+
+for (const id of ids) {
+  const r = await page.evaluate(async (id) => {
+    // 先清空正文再切节点：纯流程节点（if/choice/letter/minigame）不会写正文，
+    // 不清空就会读到上一个节点的残留文本，把这类节点也算成「有正文」。
+    const pre = document.getElementById("dialog-text");
+    if (pre) pre.textContent = "";
+    window.__game.gotoNode(id);
+    await new Promise((res) => setTimeout(res, 90));
+    const box = document.getElementById("dialog-box");
+    const dt = document.getElementById("dialog-text");
+    if (!box || !dt) return { skip: true };
+    const text = (dt.textContent || "").trim();
+    if (!text) return { skip: true };
+    const br = box.getBoundingClientRect();
+    const cs = getComputedStyle(dt);
+    const clipY = dt.scrollHeight - dt.clientHeight;      // 框内纵向被裁
+    const clipX = dt.scrollWidth - dt.clientWidth;        // 横向被裁（不换行的长英数串）
+    // 按字符量行：用 Range 取每个字的 rect，按 top 分组，最后一行宽度/字数
+    const walker = document.createTreeWalker(dt, NodeFilter.SHOW_TEXT);
+    const lines = new Map();
+    let chars = 0;
+    while (walker.nextNode()) {
+      const n = walker.currentNode;
+      const s = n.nodeValue || "";
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (!ch.trim()) continue;
+        const range = document.createRange();
+        range.setStart(n, i);
+        range.setEnd(n, i + 1);
+        const rect = range.getBoundingClientRect();
+        if (!rect.width && !rect.height) continue;
+        const key = Math.round(rect.top);
+        const prev = lines.get(key) || { count: 0, right: 0, left: rect.left, chs: [] };
+        prev.count++;
+        prev.right = Math.max(prev.right, rect.right);
+        prev.left = Math.min(prev.left, rect.left);
+        prev.chs.push(ch);
+        lines.set(key, prev);
+        chars++;
+      }
+    }
+    const keys = [...lines.keys()].sort((a, b) => a - b);
+    const last = keys.length ? lines.get(keys[keys.length - 1]) : null;
+    const dtRect = dt.getBoundingClientRect();
+    const lh = parseFloat(cs.lineHeight) || 20;
+    const lastTopAbs = keys.length ? Number(keys[keys.length - 1]) : null;
+    return {
+      textLen: text.length,
+      lines: keys.length,
+      lastCount: last ? last.count : 0,
+      lastW: last ? Math.round(last.right - last.left) : 0,
+      lastText: last ? last.chs.join("") : "",
+      clipY, clipX,
+      lineHeight: parseFloat(cs.lineHeight) || 0,
+      dtBottom: Math.round(dtRect.bottom),
+      dtBoxBottom: Math.round(dtRect.top + dt.clientHeight),
+      boxOut: br.right > innerWidth + 2 || br.left < -2 || br.bottom > innerHeight + 2,
+      // 最后一行是否落在正文可视区之外（行盒底部超过 content bottom）
+      lastLineCut: lastTopAbs === null ? false : lastTopAbs + lh > dtRect.top + dt.clientHeight + 1,
+    };
+  }, id);
+  if (r.skip) continue;
+  stats.texted++;
+  if (r.lastW && r.lastW < stats.minLastW) stats.minLastW = r.lastW;
+  const problems = [];
+  if (r.clipY > 1) { stats.clip++; problems.push(`CLIP  y+${r.clipY}px lines=${r.lines}`); }
+  if (r.clipX > 1) { stats.clip++; problems.push(`CLIP  x+${r.clipX}px`); }
+  if (r.lastLineCut) { stats.clip++; problems.push(`CLIP  last-line-below-box`); }
+  if (r.lastCount > 0 && r.lastCount <= ORPHAN_MAX && r.lines > 1) {
+    stats.orphan++;
+    problems.push(`ORPHAN tail="${r.lastText}" w=${r.lastW}px lines=${r.lines}`);
+  }
+  if (r.boxOut) { stats.box++; problems.push(`BOX   越出视口`); }
+  if (problems.length) bad.push(`${id}\t${problems.join(" | ")}\tlen=${r.textLen} lh=${r.lineHeight}`);
+}
+
+console.log(`VIEW ${VW}x${VH}@${SCALE} nodes=${stats.nodes} texted=${stats.texted} clip=${stats.clip} orphan=${stats.orphan} box=${stats.box} minLastW=${stats.minLastW === 1e9 ? "-" : stats.minLastW}`);
+for (const line of bad) console.log(line);
+await ctx.close();
+await browser.close();
+process.exit(bad.length ? 1 : 0);

@@ -7781,6 +7781,14 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .mo-grid { width: auto; }
   #game .mo-target { width: 92px; }
   #game .mo-current { width: min(190px, calc(100vw - 128px)); }
+  /* v3.5.301：调音（d9_tuning）在 844×390@130% 上层内容 396 > 390，吸底的「确认」正好压在
+     滑杆左端（截图里按钮盖住滑杆起始段），而滑杆就是核心操作。横屏只有 390 高、左上角还要
+     给说明胶囊让 56px，把画布再收到 130（只做可视化）并把行距 14→8，滑杆整条露出来。 */
+  @media (max-height: 420px) {
+    /* 通用 `#game > .game-layer` 是顶对齐左对齐（为长内容层准备的），调音内容固定且居中才好看 */
+    #game > .tuning-layer { gap: 8px; align-items: center; justify-content: center; }
+    .tn-canvas { height: 130px; }
+  }
   /* 「0 / 16」跟在「已填 0/16 格」后面完全重复，矮屏直接去掉 */
   .mo-progress { display: none; }
   @media (max-height: 420px) {

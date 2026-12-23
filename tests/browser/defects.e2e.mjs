@@ -3114,6 +3114,44 @@ test("缺陷回归（串行）", async () => {
     }
   }
 
+  // 1bd 横屏 844×390 调音玩法：吸底的「确认」不能压在滑杆上（v3.5.301）
+  //   原缺陷：层内容 396 > 390，sticky 的按钮行正好盖住滑杆左端（滑杆就是核心操作）。
+  //   断言：①层溢出 ≤4；②所有按钮与滑杆的矩形交集为 0；③滑杆完整在视口内。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(`window.__game.newGame()`);
+    await page.waitForTimeout(1200);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.waitForTimeout(200);
+    await page.click('.gh-modal button').catch(() => {});
+    await page.evaluate(() => window.__game.gotoNode('d9_tuning'));
+    await page.waitForTimeout(2400);
+    await page.click('.gh-modal button').catch(() => {});
+    await page.waitForTimeout(400);
+    const r = await page.evaluate(`(() => {
+      const L = document.querySelector('#tuning-layer');
+      if (!L || getComputedStyle(L).display === 'none') return null;
+      const slider = L.querySelector('.tn-slider');
+      if (!slider) return { noSlider: true };
+      const s = slider.getBoundingClientRect();
+      const btns = [...L.querySelectorAll('button')].filter((b) => b.offsetParent !== null);
+      const overlap = btns.filter((b) => {
+        const q = b.getBoundingClientRect();
+        return q.left < s.right && q.right > s.left && q.top < s.bottom && q.bottom > s.top;
+      }).map((b) => (b.textContent || '').trim().slice(0, 4));
+      return {
+        over: L.scrollHeight - L.clientHeight,
+        overlap,
+        sliderInView: s.top >= 0 && s.bottom <= innerHeight && s.left >= 0 && s.right <= innerWidth,
+        sliderW: Math.round(s.width),
+      };
+    })()`);
+    record('横屏调音滑杆不被按钮遮挡（844×390）',
+      !!r && !r.noSlider && r.over <= 4 && r.overlap.length === 0 && r.sliderInView && r.sliderW > 100, r);
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
