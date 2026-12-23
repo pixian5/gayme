@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.5.314",
+  "version": "3.5.315",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -41,7 +41,8 @@
     "test:conditional": "node --test tests/browser/conditional.e2e.mjs",
     "test:verify-release": "bash tools/test-fixtures/run_verify_offline.sh",
     "test:all": "bash scripts/run-all-tests.sh",
-    "test:render-sweep": "node tests/browser/render-sweep.e2e.mjs"
+    "test:render-sweep": "node tests/browser/render-sweep.e2e.mjs",
+    "test:tail": "node --test tests/browser/text-tail-gate.e2e.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -24,6 +24,8 @@ run npm run test:overflow
 run npm run test:defects
 # v3.5.216：637 节点全量渲染巡逻（正向 2 档视口 + 负向自检），约 100s
 run npm run test:render-sweep
+# v3.5.315：正文末行门禁（CLIP/ORPHAN/BOX），两档各约 2 分钟
+run npm run test:tail
 run npm run test:persistence
 run npm run test:offline
 run npm run test:settings

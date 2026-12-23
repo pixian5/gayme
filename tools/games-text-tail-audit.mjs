@@ -37,6 +37,10 @@ await page.waitForFunction(() => typeof SCRIPT !== "undefined" && window.__game 
 await page.evaluate(async (scale) => {
   localStorage.setItem("sakura_letters_settings_v2", JSON.stringify({ fontScale: scale }));
   localStorage.setItem("sakura_help_seen_v1", "[]");
+  /* v3.5.315：把打字速度设到最快（5ms/字）。审计看的是「整句排完后的末行」，
+     与打字快慢无关；若不加速，637 个节点每个都要等一整句打完（默认 30ms/字），
+     单档要跑十几分钟，挂进 npm test 不现实。 */
+  try { window.Saves && window.Saves.updateSetting && window.Saves.updateSetting("textSpeed", 5); } catch (e) {}
   window.__game.newGame();
   await new Promise((r) => setTimeout(r, 600));
   document.querySelector("#tutorial-layer .tutorial-ok")?.click();
@@ -47,7 +51,7 @@ await page.evaluate(async (scale) => {
 
 const ids = await page.evaluate(() => Object.keys(SCRIPT));
 const bad = [];
-const stats = { nodes: ids.length, texted: 0, clip: 0, orphan: 0, box: 0, minLastW: 1e9 };
+const stats = { nodes: ids.length, texted: 0, clip: 0, orphan: 0, box: 0, needsScroll: 0, skip: 0, minLastW: 1e9 };
 
 for (const id of ids) {
   const r = await page.evaluate(async (id) => {
@@ -56,12 +60,32 @@ for (const id of ids) {
     const pre = document.getElementById("dialog-text");
     if (pre) pre.textContent = "";
     window.__game.gotoNode(id);
-    await new Promise((res) => setTimeout(res, 90));
+    /* v3.5.315：原来固定等 90ms 就量 —— 打字机还在逐字输出（速度默认 30ms/字），
+       量到的是「前 34 个字」的中间态，最后一行自然是半截字（还报过 ORPHAN tail="像有"）。
+       改为等打字机真正结束：引擎在打字期间给 #dialog-text 置 aria-busy="true"，
+       completeTyping() 置回 "false"；纯流程节点（无正文）根本不会置 busy，直接通过。 */
+    await new Promise((res) => {
+      const t0 = Date.now();
+      let started = false;   // 是否已看到「本节点真的开始写正文」
+      const iv = setInterval(() => {
+        const dt = document.getElementById("dialog-text");
+        const txt = dt ? (dt.textContent || "") : "";
+        const busy = dt && dt.getAttribute("aria-busy") === "true";
+        if (busy || txt) started = true;
+        if (started && !busy) { clearInterval(iv); res(); return; }
+        /* 纯流程节点（if/choice/letter/minigame）既不置 busy 也不写正文：
+           给 400ms 观察窗就放行，否则每个这类节点都要白等满超时（120 个 × 8s = 16 分钟） */
+        if (!started && Date.now() - t0 > 400) { clearInterval(iv); res(); return; }
+        if (Date.now() - t0 > 8000) { clearInterval(iv); res(); }
+      }, 30);
+    });
+    /* 兜底：个别路径可能没走 completeTyping（例如节点自带立即结算），再确认一次文本已定型 */
+    await new Promise((res) => setTimeout(res, 40));
     const box = document.getElementById("dialog-box");
     const dt = document.getElementById("dialog-text");
-    if (!box || !dt) return { skip: true };
+    if (!box || !dt) return { skip: true, rawLen: -2 };
     const text = (dt.textContent || "").trim();
-    if (!text) return { skip: true };
+    if (!text) return { skip: true, rawLen: (dt.textContent || "").length };
     const br = box.getBoundingClientRect();
     const cs = getComputedStyle(dt);
     const clipY = dt.scrollHeight - dt.clientHeight;      // 框内纵向被裁
@@ -103,6 +127,10 @@ for (const id of ids) {
       lastW: last ? Math.round(last.right - last.left) : 0,
       lastText: last ? last.chs.join("") : "",
       clipY, clipX,
+      /* v3.5.315：矮屏档 #dialog-text 是 max-height + overflow-y:auto（设计允许滚动，
+         v3.5.200 还专门做了「打出新行时贴着底部跟随」）。此时 scrollHeight > clientHeight
+         是**正常的可滚动**，不是被裁。原判据一视同仁，320×480@130% 一次报出 452 个假的 CLIP。 */
+      scrollable: (cs.overflowY === "auto" || cs.overflowY === "scroll"),
       lineHeight: parseFloat(cs.lineHeight) || 0,
       dtBottom: Math.round(dtRect.bottom),
       dtBoxBottom: Math.round(dtRect.top + dt.clientHeight),
@@ -111,13 +139,18 @@ for (const id of ids) {
       lastLineCut: lastTopAbs === null ? false : lastTopAbs + lh > dtRect.top + dt.clientHeight + 1,
     };
   }, id);
-  if (r.skip) continue;
+  if (r.skip) { stats.skip++; if (process.env.SKIP_LOG) console.log("SKIP " + id + " len=" + (r.rawLen ?? -1)); continue; }
   stats.texted++;
   if (r.lastW && r.lastW < stats.minLastW) stats.minLastW = r.lastW;
   const problems = [];
-  if (r.clipY > 1) { stats.clip++; problems.push(`CLIP  y+${r.clipY}px lines=${r.lines}`); }
+  if (r.scrollable) {
+    /* 可滚动正文：溢出即「需要滚一下」，只统计不判红 */
+    if (r.clipY > 1 || r.lastLineCut) stats.needsScroll++;
+  } else {
+    if (r.clipY > 1) { stats.clip++; problems.push(`CLIP  y+${r.clipY}px lines=${r.lines}`); }
+    if (r.lastLineCut) { stats.clip++; problems.push(`CLIP  last-line-below-box`); }
+  }
   if (r.clipX > 1) { stats.clip++; problems.push(`CLIP  x+${r.clipX}px`); }
-  if (r.lastLineCut) { stats.clip++; problems.push(`CLIP  last-line-below-box`); }
   if (r.lastCount > 0 && r.lastCount <= ORPHAN_MAX && r.lines > 1) {
     stats.orphan++;
     problems.push(`ORPHAN tail="${r.lastText}" w=${r.lastW}px lines=${r.lines}`);
@@ -126,7 +159,7 @@ for (const id of ids) {
   if (problems.length) bad.push(`${id}\t${problems.join(" | ")}\tlen=${r.textLen} lh=${r.lineHeight}`);
 }
 
-console.log(`VIEW ${VW}x${VH}@${SCALE} nodes=${stats.nodes} texted=${stats.texted} clip=${stats.clip} orphan=${stats.orphan} box=${stats.box} minLastW=${stats.minLastW === 1e9 ? "-" : stats.minLastW}`);
+console.log(`VIEW ${VW}x${VH}@${SCALE} nodes=${stats.nodes} texted=${stats.texted} clip=${stats.clip} orphan=${stats.orphan} box=${stats.box} needsScroll=${stats.needsScroll} skip=${stats.skip} minLastW=${stats.minLastW === 1e9 ? "-" : stats.minLastW}`);
 for (const line of bad) console.log(line);
 await ctx.close();
 await browser.close();
