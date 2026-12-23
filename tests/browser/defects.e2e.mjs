@@ -3075,6 +3075,45 @@ test("缺陷回归（串行）", async () => {
     }
   }
 
+  // 1bc 马赛克拼图矮屏改左右并排（v3.5.300）
+  //   原缺陷：`@media (max-width:768px)` 把 .mo-stage 排成竖排，两张 200px 方阵叠成 460px，
+  //   加标题/说明/按钮整层 665px > 480，确认键被挤出首屏 185px；而且「目标」在上「当前」在下，
+  //   玩家没法边看目标边拼。
+  //   断言：320×480 与 844×390 两档——层不溢出、目标与当前同排（top 差 < 60）、
+  //         当前盘单格 ≥34px、确认键在视口内。
+  {
+    for (const [w, h, tag] of [[320, 480, '320x480'], [844, 390, '844x390']]) {
+      const { ctx, page } = await openPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1200);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.waitForTimeout(200);
+      await page.click('.gh-modal button').catch(() => {});
+      await page.evaluate(() => window.__game.gotoNode('d13_mosaic'));
+      await page.waitForTimeout(2400);
+      await page.click('.gh-modal button').catch(() => {});
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(`(() => {
+        const L = document.querySelector('#mosaic-layer');
+        if (!L || getComputedStyle(L).display === 'none') return null;
+        const t = L.querySelector('#mo-target').getBoundingClientRect();
+        const c = L.querySelector('#mo-current').getBoundingClientRect();
+        const cell = L.querySelector('#mo-current .mo-cell').getBoundingClientRect();
+        const conf = L.querySelector('.mo-confirm').getBoundingClientRect();
+        return {
+          over: L.scrollHeight - L.clientHeight,
+          sameRow: Math.abs(t.top - c.top) < 60,
+          cell: Math.round(Math.min(cell.width, cell.height)),
+          confInView: conf.top >= 0 && conf.bottom <= innerHeight,
+        };
+      })()`);
+      record(`马赛克拼图矮屏左右并排且能一屏操作 ${tag}`,
+        !!r && r.over <= 4 && r.sameRow && r.cell >= 34 && r.confInView, r);
+      await ctx.close();
+    }
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

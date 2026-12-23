@@ -7768,6 +7768,25 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   }
   /* v3.5.299：空态「已排顺序」占位框仍按 min-height 86 撑开，加上两个分组标签就吃掉 130px，
      189px 的可视高里只剩一条卡片边。空态时把虚线框压成一行提示。 */
+  /* v3.5.300：马赛克拼图在矮屏被 `@media (max-width:768px)` 排成竖排——两张 200px 方阵
+     叠起来 460px，加标题/说明/按钮整层 665px，确认按钮被挤到屏幕外 185px；更糟的是
+     「目标」和「当前」上下分开，玩家没法边看目标边拼。矮屏改回左右并排，方阵按短边收。
+     这一层整体可滚是不得已的退路，不该是常态。 */
+  /* 层本身的 `56px 24px 8px` 是给左上角说明胶囊让位的通用规则（1-2-0 以上），
+     矮屏这里要压回自己的节奏，必须带 `#game >` 才压得住 */
+  #game > .mosaic-layer { padding: 8px 12px 6px; gap: 6px; align-items: center; justify-content: center; }
+  .mo-stage { flex-direction: row; gap: 10px; align-items: flex-start; }
+  /* 「目标」当参照缩略图，「当前」保到能点的尺寸：320 宽下 92 + 10 + 190 = 292 ≤ 296，
+     当前盘单格约 42px（原来两盘都缩到 117px 时单格只有 24，点不准） */
+  .mo-grid { width: auto; }
+  #game .mo-target { width: 92px; }
+  #game .mo-current { width: min(190px, calc(100vw - 128px)); }
+  /* 「0 / 16」跟在「已填 0/16 格」后面完全重复，矮屏直接去掉 */
+  .mo-progress { display: none; }
+  @media (max-height: 420px) {
+    #game .mo-current { width: min(168px, calc(100vw - 128px)); }
+  }
+  .mo-prompt { font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 2px; }
   /* 空态（还没排任何事件）时整个「已排顺序」分组先不占位——189px 的可视高里
      标签 + 占位框就有 83px，四张事件卡一张都露不全；点第一张后分组自然出现。 */
   .timeline-stage:has(> #timeline-order > .timeline-empty) > .timeline-order-label,
