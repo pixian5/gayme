@@ -5369,6 +5369,21 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 3px; text-align: center;
 }
 .sp-stage { position: relative; width: min(95%, 560px); }
+/* v3.5.304：类名撞车。`.sp-*` 前缀被「情绪光谱」（spectrum-layer）和「沙画」（sandpaint-layer）共用，
+   而光谱那份 `.sp-stage` 是 `width/height: min(60vmin,360px)` 的正圆 + `overflow:hidden`（见上方 v0.8.0 段）。
+   沙画层复用同名类后，舞台上没有写 `height`，于是吃到光谱的 60vmin——390×844 实测舞台只有 **234** 高，
+   而画布是 **320** 高：画布溢出舞台 86px，正好钻到底部「重置/确认」按钮下面（900+ 全量普查仅这一处 HIT）。
+   这里把沙画舞台复位成纯包装盒，画布按视口兜底。 */
+#game > .sandpaint-layer .sp-stage {
+  width: min(95%, 560px);
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+  cursor: default;
+}
+#game > .sandpaint-layer .sp-canvas { height: min(320px, 46vh); }
 .sp-canvas {
   width: 100%; height: 320px;
   background: #1a0a05;

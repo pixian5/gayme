@@ -3273,6 +3273,50 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1bg 沙画（d10_sandpaint）竖屏画布不再溢出舞台、被按钮盖住（v3.5.304）
+  //   根因是类名撞车：`.sp-*` 被「情绪光谱」和「沙画」共用，光谱那份 `.sp-stage` 是
+  //   `width/height:min(60vmin,360px)` 的正圆 + overflow:hidden；沙画舞台没写 height，
+  //   390×844 上只有 234 高而画布 320——画布溢出 86px 钻到底部按钮下面。
+  //   断言：①画布完整落在舞台内（四边各留 1px 容差）；②按钮与画布矩形交集为 0；
+  //        ③画布高 ≥200；④整层 over ≤4。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(() => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: 1.3 })));
+    await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(`window.__game.newGame()`);
+    await page.waitForTimeout(1300);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.waitForTimeout(200);
+    await page.click('.gh-modal button').catch(() => {});
+    await page.evaluate(() => window.__game.gotoNode('d10_sandpaint'));
+    await page.waitForTimeout(2400);
+    for (let i = 0; i < 3; i++) {
+      const btn = await page.$('.gh-modal button');
+      if (btn) { await btn.click({ force: true }).catch(() => {}); await page.waitForTimeout(220); } else break;
+    }
+    const r = await page.evaluate(`(() => {
+      const L = document.querySelector('.sandpaint-layer');
+      if (!L || getComputedStyle(L).display === 'none') return { none: true };
+      const stage = L.querySelector('.sp-stage');
+      const c = L.querySelector('.sp-canvas');
+      if (!stage || !c) return { noEl: true };
+      const s = stage.getBoundingClientRect(), q = c.getBoundingClientRect();
+      const inner = q.top >= s.top - 1 && q.bottom <= s.bottom + 1 && q.left >= s.left - 1 && q.right <= s.right + 1;
+      const btns = [...L.querySelectorAll('button')].filter((b) => b.offsetParent !== null);
+      const hits = btns.filter((b) => {
+        const t = b.getBoundingClientRect();
+        return t.left < q.right - 0.5 && t.right > q.left + 0.5 && t.top < q.bottom - 0.5 && t.bottom > q.top + 0.5;
+      }).map((b) => (b.textContent || '').trim().slice(0, 4));
+      return { over: L.scrollHeight - L.clientHeight, inner, hits, canvasH: Math.round(q.height), stageH: Math.round(s.height) };
+    })()`);
+    record('沙画画布完整在舞台内且不被按钮盖住（390×844@130%）',
+      !!r && !r.none && !r.noEl && r.over <= 4 && r.inner && r.hits.length === 0 && r.canvasH >= 200, r);
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
