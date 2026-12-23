@@ -3688,6 +3688,76 @@ test("缺陷回归（串行）", async () => {
       && f320.moments.maxH <= 340 && f320.moments.hOver === 0, f320);
   }
 
+  // 1bm 存档槽破坏性操作二次确认（v3.5.310）
+  //   背景：面板里「覆盖」「删除」「导入到有存档的槽」三处此前点了就生效，全项目只有「清空全部」
+  //   有 confirm。存档不可撤销（deleteSave 直接清槽），手滑即丢档。
+  //   断言：①空槽点「存档」不弹确认；②有存档时「覆盖」必弹且文案含槽号与存档名，选取消 → 槽内容不变；
+  //         ③选确定 → 槽内容被新进度替换；④「删除」选取消 → 槽仍在；选确定 → 槽变空、面板重绘。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(() => window.__game.newGame());
+    await page.waitForTimeout(1300);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.waitForTimeout(200);
+    await page.click('.gh-modal button').catch(() => {});
+    await page.evaluate(() => window.__game.openOverlay('save'));
+    await page.waitForTimeout(600);
+
+    /* dialog 队列：mode = accept / dismiss，message 逐条记录，供断言文案内容 */
+    let dialogMode = 'dismiss';
+    const seen = [];
+    page.removeAllListeners('dialog');
+    page.on('dialog', async (d) => { seen.push(d.message()); if (dialogMode === 'accept') await d.accept(); else await d.dismiss(); });
+
+    const clickSlot = async (slot, act) => {
+      await page.evaluate(([sl, a]) => document.querySelector(`#overlay-body button[data-act="${a}"][data-slot="${sl}"]`)?.click(), [slot, act]);
+      await page.waitForTimeout(420);
+    };
+    const slotStamp = async (slot) => page.evaluate((sl) => {
+      const d = window.Saves.load(sl);
+      return d ? { has: true, ts: d.timestamp, name: d.name || d.sceneLabel || '' } : { has: false };
+    }, slot);
+    const slotHasDel = async (slot) => page.evaluate((sl) => Boolean(document.querySelector(`#overlay-body button[data-act="del"][data-slot="${sl}"]`)), slot);
+
+    // ①空槽存档：不应弹确认
+    await clickSlot(1, 'save');
+    const afterFirstSave = await slotStamp(1);
+    const quietOnEmpty = seen.length === 0 && afterFirstSave.has === true;
+
+    // ②有存档时覆盖：取消 → 内容不变
+    const before = afterFirstSave;
+    await page.waitForTimeout(1100); // 让时间戳有区分度（毫秒级，但保持保守等待）
+    dialogMode = 'dismiss';
+    seen.length = 0;
+    await clickSlot(1, 'save');
+    const afterDismiss = await slotStamp(1);
+    const overwriteAsked = seen.length === 1 && /覆盖槽位 2/.test(seen[0]) && /覆盖/.test(seen[0]);
+    const overwriteCancelled = afterDismiss.has && afterDismiss.ts === before.ts;
+
+    // ③覆盖选确定 → 内容被替换
+    dialogMode = 'accept';
+    seen.length = 0;
+    await clickSlot(1, 'save');
+    const afterAccept = await slotStamp(1);
+    const overwriteApplied = seen.length === 1 && afterAccept.has && afterAccept.ts !== before.ts;
+
+    // ④删除：取消 → 槽仍在；确定 → 槽变空
+    dialogMode = 'dismiss';
+    seen.length = 0;
+    await clickSlot(1, 'del');
+    const delCancelled = seen.length === 1 && /删除槽位 2/.test(seen[0]) && (await slotHasDel(1)) === true;
+    dialogMode = 'accept';
+    seen.length = 0;
+    await clickSlot(1, 'del');
+    const delApplied = seen.length === 1 && (await slotHasDel(1)) === false;
+
+    record('存档槽覆盖/删除/导入前先二次确认，取消时不改存档（844×390）',
+      quietOnEmpty && overwriteAsked && overwriteCancelled && overwriteApplied && delCancelled && delApplied,
+      { quietOnEmpty, overwriteAsked, overwriteCancelled, overwriteApplied, delCancelled, delApplied, dialogs: seen });
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

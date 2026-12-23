@@ -294,3 +294,6 @@ qa-results/defects-309*.log
 qa-results/tmp-309*
 qa-results/g309-*
 qa-results/e309-*
+qa-results/defects-310*.log
+qa-results/tmp-310*
+qa-results/l310-*

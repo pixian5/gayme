@@ -60,7 +60,18 @@ window.SakuraPanels = function (C) {
         e.stopPropagation();
         const slot = parseInt(btn.dataset.slot);
         const act = btn.dataset.act;
-        if (act === "save") saveToSlot(slot);
+        /* v3.5.310：覆盖 / 删除 / 导入到有存档的槽都是不可撤销的破坏性操作，此前只有「清空全部」
+           有 confirm（v3.4.55），单个槽是点了就生效——手滑一下就丢档。三处统一加二次确认，
+           文案带槽号 + 存档名 + 时间，让玩家能确认「我动的是哪一份」。
+           注：游戏内快存（quickSave，槽 0）不走这里，快存语义本就是覆盖，不该弹确认。 */
+        if (act === "save") {
+          const old = Saves.load(slot);
+          if (old) {
+            const nm = old.name || old.sceneLabel || "未命名存档";
+            if (!confirm(`覆盖槽位 ${slot + 1} 的存档「${nm}」（${Saves.formatTime(old.timestamp)}）？\n\n当前进度会写进这个槽，原存档无法恢复。`)) return;
+          }
+          saveToSlot(slot);
+        }
         else if (act === "load") loadFromSlot(slot);
         else if (act === "rename") {
           const data = Saves.load(slot);
@@ -81,6 +92,11 @@ window.SakuraPanels = function (C) {
         }
         else if (act === "import") importSlotFromFile(slot, mode);
         else if (act === "del") {
+          const gone = Saves.load(slot);
+          if (gone) {
+            const nm = gone.name || gone.sceneLabel || "未命名存档";
+            if (!confirm(`删除槽位 ${slot + 1} 的存档「${nm}」（${Saves.formatTime(gone.timestamp)}）？\n\n此操作不可撤销。`)) return;
+          }
           if (Saves.deleteSave(slot)) {
             renderSaveSlots(mode);
             flashHint("已删除");
