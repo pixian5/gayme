@@ -52,7 +52,9 @@ window.SakuraPanels = function (C) {
         </div>`;
       }
     }
-    el.overlayBody.innerHTML = html;
+    /* v3.5.306：九个存档槽原来是九条单列长条（670px 宽），内容集中在两端、中间大片空白，
+       1280×800 首屏只 6 条、844×390 只 2 条。外层包 .save-grid 走自动网格（窄屏 1 列、宽屏 2 列）。 */
+    el.overlayBody.innerHTML = `<div class="save-grid">${html}</div>`;
     el.overlayBody.querySelectorAll("button[data-act]").forEach((btn) => {
       btn.onclick = (e) => {
         e.stopPropagation();

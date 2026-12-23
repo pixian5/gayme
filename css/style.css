@@ -573,12 +573,20 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 }
 
 /* 存档槽 */
+/* v3.5.306：九个槽单列长条 → 自动网格。铺满 670px 的一行里内容只占两端（槽号/标题靠左、
+   按钮靠右），中间是空白；1280×800 首屏 6 条、844×390 只 2 条。宽屏 2 列后 9 条一屏排完。 */
+.save-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 10px;
+}
 .save-slot {
   display: flex;
   align-items: center;
   gap: 16px;
   padding: 14px;
-  margin-bottom: 10px;
+  /* v3.5.306：间距交给 .save-grid 的 gap，槽自己不再带 margin-bottom（否则网格行距翻倍） */
+  margin-bottom: 0;
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(255,200,220,0.1);
   border-radius: 12px;

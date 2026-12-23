@@ -3393,6 +3393,62 @@ test("缺陷回归（串行）", async () => {
       !ns.noGrid && ns.cols === 1 && Math.abs(ns.cardW - ns.contentW) <= 2 && ns.overX === 0 && ns.hOver === 0, narrow);
   }
 
+  // 1bi 存档 / 读档面板宽屏改两列网格（v3.5.306，v3.5.305 统计卡同族）
+  //   九个槽原是九条 670px 单列长条（自带 margin-bottom），内容只占两端：
+  //   1280×800@100% 首屏 6 条、844×390@130% 只 2 条。改 .save-grid 自动网格后：
+  //   ①844 档两列、首屏完整槽 ≥4、按钮 ≥40×40、无溢出；②1280 档两列、9 条全在一屏；
+  //   ③320 档仍单列满宽（槽宽 = 正文区内容宽）。
+  {
+    const probeSave = async (viewport, menu) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(() => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: 1.3 })));
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1300);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.waitForTimeout(200);
+      await page.click('.gh-modal button').catch(() => {});
+      await page.evaluate((m) => window.__game.openOverlay(m), menu);
+      await page.waitForTimeout(700);
+      const r = await page.evaluate(`(() => {
+        const body = document.getElementById('overlay-body');
+        const grid = body && body.querySelector('.save-grid');
+        if (!grid) return { noGrid: true };
+        const br = body.getBoundingClientRect();
+        const cs = getComputedStyle(body);
+        const contentW = Math.round(br.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+        const rects = [...grid.children].map((e) => e.getBoundingClientRect());
+        const cols = new Set(rects.map((q) => Math.round(q.left))).size;
+        const fully = rects.filter((q) => q.bottom <= br.bottom - 2).length;
+        const pr = document.querySelector('#overlay .overlay-panel').getBoundingClientRect();
+        const overX = [...grid.querySelectorAll('*')].filter((e) => e.getBoundingClientRect().width > 0)
+          .map((e) => Math.round(Math.max(0, e.getBoundingClientRect().right - pr.right - 1))).filter((x) => x > 1).length;
+        const tiny = [...grid.querySelectorAll('button')].filter((e) => { const q = e.getBoundingClientRect(); return q.width > 0 && (q.width < 40 || q.height < 40); }).length;
+        return { n: rects.length, cols, fully, slotW: Math.round(rects[0].width), contentW, overX, hOver: Math.max(0, body.scrollWidth - body.clientWidth), tiny };
+      })()`);
+      await ctx.close();
+      return r;
+    };
+
+    const wide = await probeSave({ width: 844, height: 390 }, 'save');
+    const wideLoad = await probeSave({ width: 844, height: 390 }, 'load');
+    record('存档/读档槽宽屏两列、首屏 ≥4 且无溢出（844×390@130%）',
+      !wide.noGrid && !wideLoad.noGrid && wide.n === 9 && wide.cols === 2 && wide.fully >= 4
+      && wide.overX === 0 && wide.hOver === 0 && wide.tiny === 0
+      && wideLoad.n === 9 && wideLoad.cols === 2 && wideLoad.overX === 0 && wideLoad.tiny === 0, { wide, wideLoad });
+
+    const desk = await probeSave({ width: 1280, height: 800 }, 'save');
+    record('存档槽桌面 1280×800 两列、9 条全在一屏', !desk.noGrid && desk.n === 9 && desk.cols === 2 && desk.fully === 9, desk);
+
+    const narrowSave = await probeSave({ width: 320, height: 480 }, 'save');
+    record('存档槽窄屏仍单列满宽（320×480@130%）',
+      !narrowSave.noGrid && narrowSave.n === 9 && narrowSave.cols === 1
+      && Math.abs(narrowSave.slotW - narrowSave.contentW) <= 2 && narrowSave.overX === 0, narrowSave);
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
