@@ -2359,27 +2359,35 @@
       const topY = ch * 0.15;
       const botY = ch * 0.85;
       const W = Math.min(cw * 0.4, 120);
-      // 上瓶
+      // 上瓶轮廓（水位填充要复用同一条路径做裁剪，故抽成函数）
+      const vesselPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(cx - W/2, topY);
+        ctx.lineTo(cx - W/2, topY + (botY - topY) * 0.4);
+        ctx.lineTo(cx - W/4, topY + (botY - topY) * 0.5);
+        ctx.lineTo(cx - W/4, botY - 10);
+        ctx.lineTo(cx + W/4, botY - 10);
+        ctx.lineTo(cx + W/4, topY + (botY - topY) * 0.5);
+        ctx.lineTo(cx + W/2, topY + (botY - topY) * 0.4);
+        ctx.lineTo(cx + W/2, topY);
+        ctx.closePath();
+      };
+      vesselPath();
       ctx.strokeStyle = "rgba(200,220,255,0.6)";
       ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(cx - W/2, topY);
-      ctx.lineTo(cx - W/2, topY + (botY - topY) * 0.4);
-      ctx.lineTo(cx - W/4, topY + (botY - topY) * 0.5);
-      ctx.lineTo(cx - W/4, botY - 10);
-      ctx.lineTo(cx + W/4, botY - 10);
-      ctx.lineTo(cx + W/4, topY + (botY - topY) * 0.5);
-      ctx.lineTo(cx + W/2, topY + (botY - topY) * 0.4);
-      ctx.lineTo(cx + W/2, topY);
-      ctx.closePath();
       ctx.stroke();
-      // 上瓶水位
+      // 上瓶水位（v3.5.303：原来直接 fillRect 满宽，水位一高就漫出收窄的瓶身两侧，
+      // 视觉上「水从瓶壁外面流出来」；改为按瓶身路径裁剪后再填。）
       const waterTop = topY + (botY - topY) * 0.4 * (1 - ratio);
       const grad = ctx.createLinearGradient(0, waterTop, 0, botY - 10);
       grad.addColorStop(0, "rgba(120,180,220,0.7)");
       grad.addColorStop(1, "rgba(80,140,200,0.9)");
+      ctx.save();
+      vesselPath();
+      ctx.clip();
       ctx.fillStyle = grad;
-      ctx.fillRect(cx - W/2 + 2, waterTop, W - 4, botY - 10 - waterTop);
+      ctx.fillRect(cx - W/2, waterTop, W, botY - 10 - waterTop);
+      ctx.restore();
       // 水流
       if (startTime && !stopped && ratio < 1) {
         ctx.strokeStyle = "rgba(120,180,220,0.8)";

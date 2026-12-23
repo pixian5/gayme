@@ -7985,3 +7985,131 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
     font-size: calc(12px * var(--ui-scale, 1)); padding: 4px 10px;
   }
 }
+
+
+/* ── v3.5.303：横屏（≤420 高）玩法层溢出收口 ───────────────────────────────
+   来源：v3.5.302 的玩法普查（97 节点 / `qa-results/tmp-301cover.mjs`）在 844×390@130%
+   量出 15 个层仍溢出 9~312px，其中 6 处是吸底按钮压在滑杆/画布/方阵上（HIT）。
+   第一版试过「统一压 canvas 的 max-height」，实测两种翻车被否：
+   ① 风向标 `.va-canvas` 是 `aspect-ratio:1` + `border-radius:50%`，只压 max-height 把罗盘压成椭圆；
+   ② 水钟/涟漪等按 `ch` 比例重绘，压到 120 后器物被压成扁盒、水位刻度读不出。
+   故横屏一律改「左右两栏」：画布在左占满可用高度，读数/滑杆/按钮在右，桌面与竖屏不动。 */
+@media (max-height: 420px) {
+  /* 画布类八层：星盘 / 齿轮 / 风车 / 水钟 / 涟漪 / 天体 / 风 / 风向标。 */
+  #game > :is(.astrolabe-layer, .gear-layer, .windmill-layer, .clepsydra-layer,
+              .ripple-layer, .celestial-layer, .wind-layer, .vane-layer) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+    column-gap: 18px;
+    row-gap: 6px;
+    align-content: center;
+    justify-content: center;
+  }
+  #game > :is(.astrolabe-layer, .gear-layer, .windmill-layer, .clepsydra-layer,
+              .ripple-layer, .celestial-layer, .wind-layer, .vane-layer) > [class$="-prompt"] {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  #game > :is(.astrolabe-layer, .gear-layer, .windmill-layer, .clepsydra-layer,
+              .ripple-layer, .celestial-layer, .wind-layer, .vane-layer) > [class$="-stage"] {
+    grid-column: 1;
+    grid-row: 2 / span 4;
+    align-self: center;
+  }
+  #game > :is(.astrolabe-layer, .gear-layer, .windmill-layer, .clepsydra-layer,
+              .ripple-layer, .celestial-layer, .wind-layer, .vane-layer) [class$="-canvas"] {
+    /* 注意是后代选择器：画布在 *-stage 里面，不是层的直接子元素（写成 `>` 会静默匹配不到，
+       旧规则 [class$="-canvas"]{max-height:min(200px,46vh)} 就把高度按回 46vh）。 */
+    width: 100%;
+    height: 226px;
+    max-height: none;
+    /* 舞台是 flex 竖排，格子高度被两栏行高收口后 canvas 会被 flex-shrink 压矮（实测风向标 272→190 变椭圆），
+       必须关掉收缩。 */
+    flex: 0 0 auto;
+  }
+  #game > :is(.astrolabe-layer, .gear-layer, .windmill-layer, .clepsydra-layer,
+              .ripple-layer, .celestial-layer, .wind-layer, .vane-layer)
+    > :is([class$="-sliders"], [class$="-progress"], [class$="-current"],
+          [class$="-target-display"], [class$="-controls"]) {
+    grid-column: 2;
+    align-self: center;
+  }
+  #game > :is(.astrolabe-layer, .gear-layer, .windmill-layer, .clepsydra-layer,
+              .ripple-layer, .celestial-layer, .wind-layer, .vane-layer) > [class$="-actions"] {
+    grid-column: 2;
+    justify-content: flex-start;
+    align-self: center;
+  }
+  #game > :is(.astrolabe-layer, .gear-layer, .windmill-layer, .clepsydra-layer,
+              .ripple-layer, .celestial-layer, .wind-layer, .vane-layer) > [class$="-stage"] {
+    gap: 6px;
+  }
+  /* 风向标罗盘是正方形（aspect-ratio:1 + 正圆边框），横屏必须同时钉宽高，只压高度会变椭圆。 */
+  #game > .vane-layer .va-canvas {
+    width: 226px;
+    height: 226px;
+    max-height: 226px;
+    aspect-ratio: auto;
+    flex: 0 0 auto;
+  }
+  /* 星盘/齿轮/风车的读数胶囊是 absolute bottom-left，画布收到 272 后会压住器物下沿，改挂左上。 */
+  #game > :is(.astrolabe-layer, .gear-layer, .windmill-layer) .ab-info,
+  #game > .gear-layer .gr-info,
+  #game > .windmill-layer .wm-info {
+    top: 4px;
+    bottom: auto;
+    left: 6px;
+    padding: 2px 8px;
+  }
+
+  /* 聚焦（d3_focus）：近景框 260 固定高 + 三行读数 = 478，「确认焦距」压在滑杆上。 */
+  #game > .focus-layer { gap: 6px; }
+  #game > .focus-layer .fo-scene { height: 148px; }
+
+  /* 织布（d12_weave）：方阵按宽度正方形，480 宽就是 480 高（层 702），按钮压方阵。
+     方阵收到 164 后舞台还是 480 宽、方阵靠左，改居中收口。 */
+  #game > .weave-layer { align-items: center; }
+  #game > .weave-layer .wv-stage { width: auto; max-width: 100%; align-items: center; }
+  #game > .weave-layer .wv-grid { width: 164px; }
+
+  /* 调色（d5_palette）：舞台 147 + 三行滑杆 93 + 读数，按钮压最后一行滑杆。
+     横屏有宽度，改左右两栏：色块在左，滑杆/读数/按钮在右。 */
+  #game > .palette-layer {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, 420px);
+    align-content: center;
+    justify-content: center;
+    column-gap: 18px;
+    row-gap: 6px;
+  }
+  #game > .palette-layer .pa-prompt { grid-column: 1 / -1; text-align: left; }
+  #game > .palette-layer .pa-stage { grid-column: 1; grid-row: 2 / span 3; align-self: center; }
+  #game > .palette-layer .pa-controls { grid-column: 2; grid-row: 2; align-self: center; }
+  #game > .palette-layer .pa-info { grid-column: 2; grid-row: 3; text-align: left; }
+  #game > .palette-layer .pa-actions { grid-column: 2; grid-row: 4; justify-content: flex-start; }
+
+  /* 染料（d12_dye）：两块 100 色样 + 标签 + 三行滑杆竖排 = 250，按钮压滑杆。
+     试过把舞台改横向（色样左、滑杆右），实测右侧「色差 72（目标 ≤ 75）」被挤成 4 行竖排、滑杆只剩 120 宽，
+     读数读不出——否掉。改为只收色样边长，保住竖排读数。 */
+  #game > .dye-layer .dy-swatches { gap: 16px; }
+  #game > .dye-layer .dy-swatch { width: 78px; height: 78px; }
+  #game > .dye-layer .dy-stage { gap: 10px; }
+
+  /* 鼓（d14_drum）：目标行 + 200px 鼓面 = 271，按钮压鼓面下沿。 */
+  #game > .drum-layer .dr-drum { width: 132px; height: 132px; font-size: calc(16px * var(--ui-scale, 1)); }
+  #game > .drum-layer .dr-stage { gap: 6px; }
+
+  /* 灯笼（d13_lantern）：灯架固定 180 高 + 目标行 = 252，按钮压灯架下沿。 */
+  #game > .lantern-layer .la-lanterns { height: 118px; }
+  #game > .lantern-layer .la-lantern { height: 88px; }
+  #game > .lantern-layer .la-stage { gap: 6px; }
+
+  /* 沉默选择（d4_silence）：提示两行 44 + 计时环 80 + 提示句 + 两个选项 160 = 406。 */
+  #game > .silenceChoice-layer { gap: 4px; }
+  #game > .silenceChoice-layer .silence-prompt {
+    font-size: calc(15px * var(--ui-scale, 1));
+    letter-spacing: 1px;
+  }
+  #game > .silenceChoice-layer .silence-timer { transform: scale(0.72); transform-origin: center; }
+  #game > .silenceChoice-layer .silence-options { width: min(100%, 460px); }
+}

@@ -3208,6 +3208,71 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1bf 横屏（844×390@130%）玩法层溢出收口 + 画布不被压扁（v3.5.303）
+  //   原缺陷：15 个玩法层内容高于视口 9~312px，6 处吸底按钮压在滑杆/方阵/画布上；
+  //   修法首版「统一压 canvas max-height」把风向标罗盘压成椭圆、水钟器物压成扁盒，被本条②③否掉。
+  //   断言：①每层 over ≤4；②按钮与滑杆/画布/方阵/输入框矩形交集为 0；
+  //        ③画布可辨识下限：canvas 高 ≥180、风向标罗盘宽高差 ≤3（正方形）；
+  //        ④所有滑杆完整在视口内且宽 ≥100。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(() => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: 1.3 })));
+    await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(`window.__game.newGame()`);
+    await page.waitForTimeout(1300);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.waitForTimeout(200);
+    await page.click('.gh-modal button').catch(() => {});
+    const ids = ['d3_focus', 'd12_weave', 'd12_windmill', 'd5_palette', 'd11_gear', 'd10_astrolabe',
+      'd14_drum', 'd13_lantern', 'd14_vane', 'd15_clepsydra', 'd12_dye', 'd4_silence',
+      'd13_ripple', 'd14_celestial', 'd4_wind'];
+    for (const id of ids) {
+      await page.evaluate((n) => window.__game.gotoNode(n), id);
+      await page.waitForTimeout(2200);
+      for (let i = 0; i < 3; i++) {
+        const btn = await page.$('.gh-modal button');
+        if (btn) { await btn.click({ force: true }).catch(() => {}); await page.waitForTimeout(220); } else break;
+      }
+      const r = await page.evaluate(`(() => {
+        const L = [...document.querySelectorAll('#game > .game-layer, #game > [class$="-layer"]')]
+          .filter((e) => !/-(bg|char|clue|tutorial)-layer/.test(e.id || '') && getComputedStyle(e).display !== 'none'
+            && e.getBoundingClientRect().height > 40).pop();
+        if (!L) return { none: true };
+        const rect = (e) => e.getBoundingClientRect();
+        const inter = (a, b) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+        const cands = [...L.querySelectorAll('input[type="range"], canvas, input, textarea')]
+          .filter((e) => { const q = rect(e); return q.width > 24 && q.height > 12; });
+        const grids = [...L.querySelectorAll('[class*="grid"], [class*="board"], [class*="cells"], [class*="slots"]')]
+          .filter((e) => { const q = rect(e); return q.width > 60 && q.height > 60; });
+        const btns = [...L.querySelectorAll('button')].filter((b) => b.offsetParent !== null);
+        const hits = [];
+        for (const b of btns) {
+          const q = rect(b);
+          for (const c of [...cands, ...grids]) {
+            if (c === b || b.contains(c)) continue;
+            if (inter(q, rect(c))) hits.push((b.textContent || '').trim().slice(0, 4) + '×' + (c.className || c.tagName));
+          }
+        }
+        const canvases = [...L.querySelectorAll('canvas')].filter((c) => rect(c).width > 40 && rect(c).height > 40);
+        const minCanvasH = canvases.length ? Math.min(...canvases.map((c) => Math.round(rect(c).height))) : 999;
+        const vane = L.querySelector('.va-canvas');
+        const vaneSquare = vane ? Math.abs(rect(vane).width - rect(vane).height) : 0;
+        const sliders = [...L.querySelectorAll('input[type="range"]')].filter((e) => rect(e).width > 30);
+        const slidersOk = sliders.every((e) => { const q = rect(e); return q.top >= 0 && q.bottom <= innerHeight && q.width >= 100; });
+        return {
+          layer: L.id || L.className, over: L.scrollHeight - L.clientHeight, hits: [...new Set(hits)],
+          minCanvasH, vaneSquare, slidersOk,
+        };
+      })()`);
+      record(`横屏玩法层不溢出且按钮不压核心控件 ${id}`,
+        !!r && !r.none && r.over <= 4 && r.hits.length === 0 && r.minCanvasH >= 180 && r.vaneSquare <= 3 && r.slidersOk, r);
+    }
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
