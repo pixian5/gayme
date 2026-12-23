@@ -7684,4 +7684,41 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .touch-dialogue-text { font-size: 15px; line-height: 1.6; }
   .touch-actions { position: absolute; left: 0; right: 0; bottom: 8px; display: flex; justify-content: center; }
   .touch-actions button { padding: 8px 20px; font-size: calc(14px * var(--ui-scale, 1)); }
+
+  /* v3.5.296：320×480@130% 拨号玩法（d4_dial）整层超 130px——键盘 4 行 ×70px＝310px，加显示屏 71、
+     按钮组 112（三个按钮被挤成两行），第 4 行「* 0 #」被吸底的按钮组压住，「0」根本点不到，必须滚动。
+     矮屏把键压到 52px、行距 6、按钮组收成单行不折行，显示屏收一圈：整层 480 内零滚动、零遮挡。
+     注意此段必须放在本块末尾——基础规则 `.dl-actions button` 在后面，媒体查询不加特异性，
+     写在前面的 padding/字号会被基础规则盖掉（实测按钮仍是 92×48 两行高）。 */
+  #dial-layer .dl-prompt { font-size: 15px; letter-spacing: 1px; }
+  #dial-layer .dl-display { font-size: 30px; letter-spacing: 5px; padding: 8px 16px; min-width: 220px; }
+  #dial-layer .dl-pad { grid-template-columns: repeat(3, 52px); gap: 6px; margin: 4px 0; }
+  #dial-layer .dl-key { width: 52px; height: 52px; font-size: 19px; }
+  #dial-layer .dl-actions { flex-wrap: nowrap; gap: 8px; }
+  /* 按钮必须不缩不折行：nowrap 的 flex 行会把按钮压窄，「退格」被挤成竖排两行。 */
+  #dial-layer .dl-actions button {
+    padding: 8px 12px; letter-spacing: 1px; font-size: calc(13px * var(--ui-scale, 1));
+    white-space: nowrap; flex: 0 0 auto;
+  }
+  /* v3.5.296：横屏手机（844×390 / 667×375）更矮——竖排最少也要 411px（顶部 56 + 键盘 226 + 按钮 54），
+     照样压住按键。宽屏有横向余量，改左右两栏：键盘在左，显示屏 / 提示 / 按钮竖排在右。 */
+  @media (max-height: 420px) and (min-width: 600px) {
+    #dial-layer {
+      display: grid;
+      grid-template-columns: minmax(0, auto) minmax(0, 340px);
+      grid-template-rows: auto auto auto auto;
+      column-gap: 20px; row-gap: 6px;
+      align-content: center; justify-content: center;
+    }
+    #dial-layer .dl-prompt { grid-column: 1 / -1; grid-row: 1; }
+    #dial-layer .dl-pad { grid-column: 1; grid-row: 2 / span 3; align-self: center; margin: 0; }
+    #dial-layer .dl-display { grid-column: 2; grid-row: 2; justify-self: start; }
+    #dial-layer .dl-info { grid-column: 2; grid-row: 3; text-align: left; }
+    /* 通用矮屏规则 `#game > .game-layer [class$="-actions"]` 是 1-2-0，比 `#dial-layer .dl-actions`(1-1-0)
+       更高——吸底与渐变遮罩会残留成按钮右侧一条深色横带（844×390 截图可见）。这里提到 2-1-0 才盖得住。 */
+    #game > #dial-layer .dl-actions {
+      grid-column: 2; grid-row: 4; position: static; background: none; padding: 0;
+      justify-content: flex-start; align-self: start; flex-wrap: wrap;
+    }
+  }
 }
