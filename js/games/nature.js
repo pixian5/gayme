@@ -66,7 +66,7 @@
       </div>
       <div class="as-slider-wrap">
         <input type="range" id="as-slider" min="0" max="${constellations.length - 1}" step="1" value="0">
-        <div class="as-labels">${constellations.map((c,i) => `<span data-i="${i}">${conLabels[c]||c}</span>`).join("")}</div>
+        <div class="as-labels">${constellations.map((c,i) => `<span data-i="${i}">${(conLabels[c] || c).replace(/座$/, "")}</span>`).join("")}</div>
       </div>
       <div class="as-info" id="as-info">当前：${conLabels[constellations[0]] || constellations[0]}</div>
       <div class="as-actions">

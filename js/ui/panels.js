@@ -124,11 +124,16 @@ window.SakuraPanels = function (C) {
       <div class="config-row"><label>背景音乐</label>
         <select id="cfg-bgm"><option value="true" ${s.bgm ? "selected" : ""}>开启</option><option value="false" ${!s.bgm ? "selected" : ""}>关闭</option></select>
       </div>
-      <div class="config-row">
+      <!-- v3.5.293：试听按钮原来和滑杆同排，320@130% 下滑杆只剩 88px。改成两段结构：
+           「标签 … 试听」一行、「滑杆 数值」一行——用 flex-basis:100% 的包裹层强制换行，
+           这样不论界面字号是 100% 还是 130% 都不会再把滑杆挤窄（靠 order 的写法在 100% 档会四条挤一行）。 -->
+      <div class="config-row config-row--sfx">
         <label>音效音量</label>
-        <input type="range" id="cfg-sfxvolume" min="0" max="1" step="0.1" value="${escapeHtml(String(s.sfxVolume ?? 0.6))}">
-        <span id="cfg-sfxvolume-val" class="config-val">${Math.round((s.sfxVolume ?? 0.6) * 100)}%</span>
         <button id="cfg-sfx-test" type="button" class="config-sfx-test" aria-label="试听音效">▶ 试听</button>
+        <div class="config-slider-line">
+          <input type="range" id="cfg-sfxvolume" min="0" max="1" step="0.1" value="${escapeHtml(String(s.sfxVolume ?? 0.6))}">
+          <span id="cfg-sfxvolume-val" class="config-val">${Math.round((s.sfxVolume ?? 0.6) * 100)}%</span>
+        </div>
       </div>
       <div class="config-row">
         <label>背景音乐音量</label>

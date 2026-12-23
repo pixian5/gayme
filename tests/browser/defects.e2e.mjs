@@ -2864,7 +2864,43 @@ test("缺陷回归（串行）", async () => {
       return report;
     })()`);
     const bad = r.filter((x) => !x.sameLine || x.valClip > 1 || x.sliderW < 70);
-    record('设置滑杆行：数值与滑杆同行、不裁字、滑杆≥70px 320x480@130%', r.length >= 4 && bad.length === 0, { rows: r, bad });
+    // v3.5.293：「▶ 试听」提到标签行后，音效滑杆不再被挤到 88px
+    const sfx = r.find((x) => /音效/.test(x.label));
+    record('设置滑杆行：数值与滑杆同行、不裁字、滑杆≥70px（音效≥160px）320x480@130%',
+      r.length >= 4 && bad.length === 0 && !!sfx && sfx.sliderW >= 160, { rows: r, bad, sfx });
+    await ctx.close();
+  }
+
+  // 1aw 星象星座名单行、盘再大一档、对齐态零溢出（v3.5.293）
+  //   原缺陷：星座名「白羊座」3 字在 31px 列宽里折成两行（32px 高），既难看又白吃 16px。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(`window.__game.newGame()`);
+    await page.waitForTimeout(1200);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.evaluate(`window.__game.gotoNode('d4_astronomy')`);
+    await page.waitForTimeout(2400);
+    await page.click('.gh-modal button').catch(() => {});
+    const r = await page.evaluate(`new Promise((resolve) => {
+      const L = document.getElementById('astronomy-layer');
+      const spans = [...L.querySelectorAll('.as-labels span')];
+      const labelLines = Math.max(...spans.map((x) => Math.round(x.getBoundingClientRect().height)));
+      const labelText = spans.map((x) => x.textContent.trim()).join('');
+      const diskH = Math.round(L.querySelector('.as-disk').getBoundingClientRect().height);
+      const scroll0 = L.scrollHeight - L.clientHeight;
+      const s = document.getElementById('as-slider');
+      s.value = '6'; s.dispatchEvent(new Event('input', { bubbles: true }));
+      setTimeout(() => {
+        const info = L.querySelector('#as-info').getBoundingClientRect();
+        const conf = L.querySelector('#as-confirm').getBoundingClientRect();
+        resolve({ labelLines, labelText, diskH, scroll0, scroll1: L.scrollHeight - L.clientHeight,
+          ov: Math.round(Math.max(0, Math.min(info.bottom, conf.bottom) - Math.max(info.top, conf.top))) });
+      }, 600);
+    })`);
+    record('星象星座名单行、盘≥185px、对齐态零溢出 320x480@130%',
+      r.labelLines > 0 && r.labelLines <= 20 && !/座/.test(r.labelText)
+      && r.diskH >= 185 && r.scroll0 === 0 && r.scroll1 === 0 && r.ov === 0, r);
     await ctx.close();
   }
 

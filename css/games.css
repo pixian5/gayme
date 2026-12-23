@@ -7619,7 +7619,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
      = 52px），白吃掉 27px；实测 17px + 字距 0 正好单行（25px）。省下的高度全给盘：33vh → 36vh
      （158 → 172px），而且对齐成功、提示句出现后也不再溢出（33vh 时对齐态要滚 7px，现在 0）。 */
   .as-prompt { font-size: 17px; letter-spacing: 0; }
-  .as-disk { width: min(280px, 36vh); height: min(280px, 36vh); }
+  /* v3.5.293：星座名去掉「座」字后由两行 32px 变一行 16px，省下的 16px 再给盘：36vh → 39vh */
+  .as-disk { width: min(280px, 39vh); height: min(280px, 39vh); }
   /* v3.5.289：没对上星座时 .as-clue 只有 min-height:20px 的空白行，白占 20px + 8px 行距；
      实测 320×480@130% 里能安全挪出的余量是 14px，盘从 30vh（144px）提到 33vh（158px，+10%）；:empty 只在
      没有文字时收起，对齐成功写入提示句后照旧占位（那一屏本来就允许滚动，确认键是吸底的）。 */
