@@ -3521,6 +3521,82 @@ test("缺陷回归（串行）", async () => {
       && w320.rows.every((x) => x.infoW >= 100 && x.btnRows === 1 && x.btns === 4), w320);
   }
 
+  // 1bk 矮屏下两个「收集图鉴」的首屏密度（v3.5.308）
+  //   844×390@130% 的 overlay-body 内容可视高只有 179px，而 CG 图鉴是 minmax(220px,1fr) 两列
+  //   → 卡片 327×269，首屏完整卡 0 张（连缩略图都只能看到上半截）；结局图鉴 .gallery-card
+  //   18px padding + 三行字 = 122 高，同样一张都露不全。矮屏（max-height:560px）把它们改成
+  //   CG 4 列/卡 126、结局 3 列/卡 102~124，并压掉收集进度条 16px 外边距与 14/18 padding。
+  {
+    const probeCollections = async (viewport, fontScale) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((fs) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: fs })), fontScale);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1300);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.waitForTimeout(200);
+      await page.click('.gh-modal button').catch(() => {});
+      const unlocked = await page.evaluate(() => {
+        const cgs = (window.CGS || []).slice(0, 8);
+        cgs.forEach((c) => window.Saves.unlockCG(c.id));
+        return cgs.length;
+      });
+      const measure = async (menu, cardSel, titleSel) => {
+        await page.evaluate((m) => window.__game.openOverlay(m), menu);
+        await page.waitForTimeout(1400); // CG 首批 4 张 + IntersectionObserver 追加
+        const r = await page.evaluate(([sel, tsel]) => {
+          const body = document.getElementById('overlay-body');
+          const br = body.getBoundingClientRect();
+          const cards = [...body.querySelectorAll(sel)];
+          const rows = cards.map((el) => {
+            const q = el.getBoundingClientRect();
+            const t = el.querySelector(tsel);
+            return {
+              w: Math.round(q.width), h: Math.round(q.height), bottom: Math.round(q.bottom),
+              tOver: t ? Math.round(t.scrollWidth - t.clientWidth) : 0,
+            };
+          });
+          return {
+            n: cards.length,
+            fully: rows.filter((x) => x.bottom <= br.bottom - 2).length,
+            w: [...new Set(rows.map((x) => x.w))],
+            maxH: Math.max(...rows.map((x) => x.h)),
+            maxTOver: Math.max(...rows.map((x) => x.tOver)),
+            hOver: Math.max(0, body.scrollWidth - body.clientWidth),
+          };
+        }, [cardSel, titleSel]);
+        await page.evaluate(() => document.querySelector('.overlay-close')?.click());
+        await page.waitForTimeout(300);
+        return r;
+      };
+      const cg = await measure('cg', '.cg-card', '.cg-title');
+      const gal = await measure('gallery', '.gallery-card', '.g-title');
+      await ctx.close();
+      return { unlocked, cg, gal };
+    };
+
+    const c844 = await probeCollections({ width: 844, height: 390 }, 1.3);
+    record('矮屏收集图鉴一屏可读（844×390@130%）：CG 4 列卡高 ≤160、结局卡高 ≤140、首屏各 ≥3、无横向溢出',
+      c844.unlocked >= 8 && c844.cg.n >= 4 && c844.gal.n >= 9
+      && c844.cg.w.every((w) => w <= 200) && c844.cg.maxH <= 160 && c844.cg.fully >= 3
+      && c844.cg.maxTOver <= 20 && c844.cg.hOver === 0
+      && c844.gal.maxH <= 140 && c844.gal.fully >= 3 && c844.gal.hOver === 0, c844);
+
+    const c1280 = await probeCollections({ width: 1280, height: 800 }, 1.0);
+    record('桌面 1280×800 收集图鉴不退化（CG 仍 2 列 ≥300 宽、结局 3 列、无溢出）',
+      c1280.unlocked >= 8 && c1280.cg.n >= 4 && c1280.gal.n >= 9
+      && c1280.cg.w.every((w) => w >= 300 && w <= 400) && c1280.cg.maxH <= 270 && c1280.cg.hOver === 0
+      && c1280.gal.w.every((w) => w >= 180) && c1280.gal.maxH <= 130 && c1280.gal.hOver === 0, c1280);
+
+    const c320 = await probeCollections({ width: 320, height: 480 }, 1.3);
+    record('窄屏 320×480@130% 收集图鉴单列可读（CG 卡高 ≤200、标题不截断、首屏 ≥1）',
+      c320.unlocked >= 8 && c320.cg.n >= 4 && c320.cg.w.every((w) => w >= 200)
+      && c320.cg.maxH <= 200 && c320.cg.maxTOver <= 0 && c320.cg.fully >= 1 && c320.cg.hOver === 0, c320);
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

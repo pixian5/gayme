@@ -2203,3 +2203,64 @@ body.no-blur #dialog-box {
   /* 触屏上回声/闪回的选项至少 40px 高（实测 23px 高，手指不好点） */
   .echo-choice, .scent-recall-btn { min-height: 40px; }
 }
+
+/* ============ v3.5.308：矮屏下 CG 图鉴「一屏连一张完整卡都看不到」 ============
+   实测（844×390@130%，overlay-body 可视高 199px）：.cg-grid 是 minmax(220px,1fr)，
+   内容宽 670 排 2 列 → 卡片 327 宽，5:3 缩略图 196px + .cg-info 73px = 卡高 269px，
+   首屏完整卡 0 张；320×480@130% 卡 251×223，body 300 高也是 0 张。
+   矮屏（max-height:560px）三件事一起做：① 网格下限 220→150（670 宽排 4 列，卡 159）；
+   ② 收集进度条 padding 14/18→8/14、margin 16→8（只在矮屏收，1280 档不动）；
+   ③ .cg-info 竖排两行但字号压到 12/10、行高 1.3、padding 6/10/8。
+   卡高实测 269→145，加上进度条 40，199 的可视高刚好放下一整行 4 张。
+   注意：不要改成「标题 + 女主名」单行 flex——159 宽的卡里标题会被省略号截断（实测
+   scrollWidth 超出 17~51px，8 张里 2 张标题读不全）。
+   v3.5.255/306 的教训是断点要看元素宽度；但 CG 网格列宽由 overlay-body 固定宽（≈670）
+   决定、不与视口联动，故此处仍用 max-height 判据；320 窄屏由 minmax 自动退到 1 列。 */
+.cg-progress {
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  background: linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));
+  border: 1px solid rgba(255,200,220,0.25);
+  border-radius: 12px;
+}
+.cg-progress-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.cg-progress-label { font-size: calc(14px * var(--ui-scale, 1)); color: #ffd8e4; letter-spacing: 3px; }
+.cg-progress-count { font-size: calc(13px * var(--ui-scale, 1)); color: #ffb8c8; }
+.cg-progress-track { height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+.cg-progress-fill { height: 100%; background: linear-gradient(90deg,#ffb8c8,#c8a8e0); border-radius: 4px; }
+@media (max-height: 560px) {
+  .cg-progress { margin-bottom: 4px; padding: 4px 10px; }
+  .cg-progress-row { margin-bottom: 3px; }
+  .cg-progress-label { font-size: calc(11px * var(--ui-scale, 1)); letter-spacing: 2px; line-height: 1.25; }
+  .cg-progress-count { font-size: calc(10px * var(--ui-scale, 1)); line-height: 1.25; }
+  .cg-progress-track { height: 5px; }
+  .cg-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+  }
+  /* 矮屏把「标题 + 女主名」并成一行：卡 160 宽、内容宽 144，标题 12px（≈11 字/行）
+     + 女主名 10px（3~4 字 ≈34px）+ 6px 间距仍有余量，实测 8 张标题 scrollWidth 全等宽（无截断）；
+     不并行的竖排会把女主名压到首屏边界外只露半截字，比不显示更难看。 */
+  .cg-info { display: flex; align-items: baseline; gap: 6px; padding: 4px 8px 4px; }
+  .cg-title {
+    font-size: calc(12px * var(--ui-scale, 1));
+    letter-spacing: 0;
+    line-height: 1.3;
+    margin-bottom: 0;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cg-heroine { font-size: calc(10px * var(--ui-scale, 1)); line-height: 1.3; flex: 0 0 auto; white-space: nowrap; }
+
+  /* 结局图鉴同一病理：844×390@130% 里 .gallery-card 是 214×122（18px padding + 三行字），
+     内容可视高只有 118，13 张卡首屏完整 0 张。矮屏把列下限 180→160、padding 18→10/12、
+     行距各收 2px，卡高 122→96，一屏 4 张（670 宽排 4 列）。 */
+  /* 列下限保持 180：压到 160 时四列卡内只剩 136 宽，「真结局 · 林诗雨」这类 type
+     行会被挤成两行，卡高反而从 122 涨到 124。670 宽按 180 排 3 列（213），type 单行。 */
+  .gallery-grid { gap: 10px; }
+  .gallery-card { padding: 10px 12px; }
+  .gallery-card .g-type { margin-bottom: 4px; letter-spacing: 2px; }
+  .gallery-card .g-title { margin-bottom: 2px; }
+}

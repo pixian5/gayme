@@ -407,7 +407,8 @@ window.SakuraPanels = function (C) {
   function renderGallery() {
     // 收集进度（v3.3.1）：已解锁结局 / 总结局，让玩家看到收集缺口
     const unlockedCount = ENDINGS.filter((e) => Saves.isEndingUnlocked(e.id)).length;
-    const progressBar = `<div style="margin-bottom:16px;padding:14px 18px;background:linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));border:1px solid rgba(255,200,220,0.25);border-radius:12px;">
+    // v3.5.308：加 .cg-progress 作为三个收集面板的统一钩子（本面板内部仍走内联样式，矮屏压缩只作用于 CG 图鉴）
+    const progressBar = `<div class="cg-progress">
       <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
         <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">✦ 结局收集</span>
         <span style="font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;">${unlockedCount} / ${ENDINGS.length}</span>
@@ -464,7 +465,8 @@ window.SakuraPanels = function (C) {
     // 收集进度（v3.3.1）：关键词 / 合成配方 / 记忆片段
     const kwTotal = Object.keys(KEYWORDS).length;
     const recipeTotal = (window.COMPOSE_RECIPES || []).length;
-    const progressBar = `<div style="margin-bottom:16px;padding:14px 18px;background:linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));border:1px solid rgba(255,200,220,0.25);border-radius:12px;">
+    // v3.5.308：加 .cg-progress 作为三个收集面板的统一钩子（本面板内部仍走内联样式，矮屏压缩只作用于 CG 图鉴）
+    const progressBar = `<div class="cg-progress">
       <!-- v3.5.256：原来两边都允许收缩，320 宽 + 130% 时左侧「✦ 收集进度」被压到一两个汉字宽，
            断成「✦ 收」/「集进度」两行（右侧那串数字挤满整行）。左标题不换行、不收缩，
            右侧计数允许整体换到下一行并右对齐。 -->
@@ -586,13 +588,14 @@ window.SakuraPanels = function (C) {
     disposeCgGallery();
     // 收集进度（v3.3.1）：已解锁 CG / 总 CG
     const unlockedCount = CGS.filter((cg) => Saves.isCGUnlocked(cg.id)).length;
-    const progressBar = `<div style="margin-bottom:16px;padding:14px 18px;background:linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));border:1px solid rgba(255,200,220,0.25);border-radius:12px;">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;">
-        <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">✦ CG 收集</span>
-        <span style="font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;">${unlockedCount} / ${CGS.length}</span>
+    // v3.5.308：外框样式整体挪到 CSS 的 .cg-progress，矮屏（max-height:560px）才能覆盖 padding/margin
+    const progressBar = `<div class="cg-progress">
+      <div class="cg-progress-row">
+        <span class="cg-progress-label">✦ CG 收集</span>
+        <span class="cg-progress-count">${unlockedCount} / ${CGS.length}</span>
       </div>
-      <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
-        <div style="height:100%;width:${Math.round((unlockedCount / CGS.length) * 100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>
+      <div class="cg-progress-track">
+        <div class="cg-progress-fill" style="width:${Math.round((unlockedCount / CGS.length) * 100)}%;"></div>
       </div>
     </div>`;
     // v3.4.97：首批 6 张，滚动到哨兵再追加；避免一次插入 11 张 <picture> 造成 400ms+ 长任务。

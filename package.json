@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.5.307",
+  "version": "3.5.308",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
