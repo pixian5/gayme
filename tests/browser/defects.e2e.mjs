@@ -2931,6 +2931,48 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1ay 拨号玩法（d4_dial）输入阶段键盘不被吸底按钮压住、整层不溢出（v3.5.296）
+  //   原缺陷：320×480@130% 键盘 4 行 ×70px＝310px，加显示屏 71 与挤成两行的按钮组 112，
+  //   整层超 130px，第 4 行「* 0 #」被半透明按钮盖住——「0」点不到还得滚动。
+  //   注意：键盘在 4s「记住号码」倒计时结束后才出现，必须等过去再量。
+  for (const [w, h] of [[320, 480], [844, 390]]) {
+    const { ctx, page } = await openPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: w < 600 });
+    await page.evaluate(`localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: 1.3 }))`);
+    await page.reload();
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(`window.__game.newGame()`);
+    await page.waitForTimeout(1200);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.waitForTimeout(200);
+    await page.click('.gh-modal button').catch(() => {});
+    await page.evaluate(`window.__game.gotoNode('d4_dial')`);
+    await page.waitForTimeout(2400);
+    await page.click('.gh-modal button').catch(() => {});
+    await page.waitForTimeout(6000);
+    const r = await page.evaluate(`(() => {
+      const L = document.getElementById('dial-layer');
+      if (!L) return null;
+      const keys = [...L.querySelectorAll('.dl-key')];
+      const rects = keys.map((k) => k.getBoundingClientRect());
+      const acts = [...L.querySelectorAll('.dl-actions button')].map((b) => b.getBoundingClientRect());
+      // 每个键与任一按钮的交集面积（真缺陷是按钮压在键上，半透明仍看得见字，但点不到）
+      let ov = 0;
+      rects.forEach((kr) => acts.forEach((ar) => {
+        const w2 = Math.min(kr.right, ar.right) - Math.max(kr.left, ar.left);
+        const h2 = Math.min(kr.bottom, ar.bottom) - Math.max(kr.top, ar.top);
+        if (w2 > 0 && h2 > 0) ov += w2 * h2;
+      }));
+      const rows = new Set(acts.map((a) => Math.round(a.top))).size;
+      const minKey = Math.round(Math.min(...rects.map((x) => Math.min(x.width, x.height))));
+      const allIn = rects.every((x) => x.bottom <= innerHeight + 1 && x.top >= 0);
+      return { over: L.scrollHeight - L.clientHeight, keys: keys.length, ov: Math.round(ov),
+        rows, minKey, allIn, vw: innerWidth, vh: innerHeight };
+    })()`);
+    record(`拨号键盘不被按钮压住、整层不溢出 ${w}x${h}@130%`,
+      !!r && r.keys === 12 && r.over === 0 && r.ov === 0 && r.rows === 1 && r.minKey >= 44 && r.allIn, r);
+    await ctx.close();
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

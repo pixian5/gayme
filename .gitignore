@@ -227,3 +227,11 @@ server/*.pid
 /qa-results/audit320*-295.log
 /qa-results/audit390*-295.log
 /qa-results/defects-295.log
+
+# v3.5.296 取证与日志（本地产物，不入库）
+qa-results/tmp-296*
+qa-results/s296-*
+qa-results/dial296*.log
+qa-results/shot296.log
+qa-results/scroll296.log
+qa-results/defects-296.log
