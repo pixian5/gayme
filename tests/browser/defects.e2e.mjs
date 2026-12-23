@@ -2328,14 +2328,23 @@ test("缺陷回归（串行）", async () => {
       document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
       window.__game.gotoNode("afterword_wall"); await w(4500);
       document.querySelectorAll(".gh-modal .gh-toggle").forEach((b) => b.click()); await w(250);
+      // v3.5.297：墙层的滚动体从 .wall-card 下移到 .wall-columns（卡片改「标题固定 / 中间滚动 / 按钮常驻」），
+      // 这里改成「取层内真正能滚的那个元素」，不再写死卡片。
       const card = document.querySelector(".wall-card");
-      card.scrollTop = Math.round((card.scrollHeight - card.clientHeight) * 0.5);
+      const findScroller = () => [...card.querySelectorAll("*"), card]
+        .find((e) => e.scrollHeight - e.clientHeight > 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)) || card;
+      window.__wallScroller = findScroller();
+      window.__wallScroller.scrollTop = Math.round((window.__wallScroller.scrollHeight - window.__wallScroller.clientHeight) * 0.5);
       await w(350);
     })()`);
     const readPct = () => page.evaluate(() => {
-      const c = document.querySelector(".wall-card");
+      const card = document.querySelector(".wall-card");
+      // 读取时重新找一次（转屏后可能换元素）
+      const c = window.__wallScroller && window.__wallScroller.isConnected
+        ? window.__wallScroller
+        : ([...card.querySelectorAll("*"), card].find((e) => e.scrollHeight - e.clientHeight > 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)) || card);
       const max = c.scrollHeight - c.clientHeight;
-      return { pct: max > 0 ? Math.round((c.scrollTop / max) * 100) : -1, max };
+      return { pct: max > 0 ? Math.round((c.scrollTop / max) * 100) : -1, max, el: c.className };
     });
     const p1 = await readPct();
     await page.setViewportSize({ width: 844, height: 390 });
@@ -2970,6 +2979,54 @@ test("缺陷回归（串行）", async () => {
     })()`);
     record(`拨号键盘不被按钮压住、整层不溢出 ${w}x${h}@130%`,
       !!r && r.keys === 12 && r.over === 0 && r.ov === 0 && r.rows === 1 && r.minKey >= 44 && r.allIn, r);
+    await ctx.close();
+  }
+
+  // 1az 后日谈五层在 320×480@130% 不再溢出、按钮不被滚动内容压住（v3.5.297）
+  //   原缺陷：四层卡片 442 > 可用 416，卡底 26px 落到视口外，「确认」被切；
+  //   明信片卡 662px（印章被 max-width:768 媒体查询排成 1 列）超 246px，卷轴以下全看不见。
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 320, height: 480 }, hasTouch: true, isMobile: true });
+    await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+    await page.evaluate(`window.__game.newGame()`);
+    await page.waitForTimeout(1200);
+    await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await page.waitForTimeout(200);
+    await page.click('.gh-modal button').catch(() => {});
+    const ids = ['afterword_postcard', 'afterword_timeline', 'afterword_mailbox_triage', 'afterword_wall', 'afterword_proofread'];
+    for (const id of ids) {
+      await page.evaluate((id) => window.__game.gotoNode(id), id);
+      await page.waitForTimeout(2200);
+      await page.click('.gh-modal button').catch(() => {});
+      await page.waitForTimeout(400);
+      const r = await page.evaluate(`(() => {
+        const L = [...document.querySelectorAll('#game > *')].filter((e) => /-layer$/.test(e.id || '') && getComputedStyle(e).display !== 'none').pop();
+        if (!L) return null;
+        const card = L.querySelector('[class$="-card"]');
+        const cb = card.getBoundingClientRect();
+        const btn = card.querySelector('[class$="-actions"] button');
+        const bb = btn.getBoundingClientRect();
+        // 卡片可视区内、按钮上边缘以上的最后一个可见内容块（滚动体中）是否越过按钮
+        const scroller = card.querySelector('[class$="-stage"], [class$="-columns"]');
+        const sr = scroller && scroller.getBoundingClientRect();
+        const stamps = [...L.querySelectorAll('.postcard-stamp')].map((s) => s.getBoundingClientRect());
+        const cols = stamps.length ? new Set(stamps.map((x) => Math.round(x.left))).size : 0;
+        return {
+          layer: L.id, over: L.scrollHeight - L.clientHeight,
+          cardBottom: Math.round(cb.bottom), btnBottom: Math.round(bb.bottom), btnTop: Math.round(bb.top),
+          btnInCard: bb.bottom <= cb.bottom + 1 && bb.top >= cb.top - 1,
+          scrollerBottom: sr ? Math.round(sr.bottom) : null,
+          // 滚动体不能盖到按钮上（两者是上下邻居，不是叠层）
+          gap: sr ? Math.round(bb.top - sr.bottom) : null,
+          stamps: stamps.length, cols,
+          stampsIn: stamps.every((x) => x.bottom <= cb.bottom + 1),
+          vh: innerHeight,
+        };
+      })()`);
+      const okPostcard = id !== 'afterword_postcard' || (r && r.stamps === 4 && r.cols === 2 && r.stampsIn);
+      record(`后日谈层不溢出、按钮完整可见 ${id} 320x480@130%`,
+        !!r && r.over === 0 && r.btnInCard && r.btnBottom <= r.vh && (r.gap === null || r.gap >= 0) && okPostcard, r);
+    }
     await ctx.close();
   }
 

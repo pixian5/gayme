@@ -235,3 +235,10 @@ qa-results/dial296*.log
 qa-results/shot296.log
 qa-results/scroll296.log
 qa-results/defects-296.log
+qa-results/tmp-297*
+qa-results/s297-*
+qa-results/after297*.log
+qa-results/shot297*.log
+qa-results/wall297.log
+defects-297*.log
+qa-results/defects-297*.log

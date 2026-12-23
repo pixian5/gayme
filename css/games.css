@@ -7700,6 +7700,76 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
     padding: 8px 12px; letter-spacing: 1px; font-size: calc(13px * var(--ui-scale, 1));
     white-space: nowrap; flex: 0 0 auto;
   }
+  /* v3.5.297：后日谈四层（timeline / triage / wall / proofread）在 320×480@130% 上卡片 442px，
+     而层可用高度只有 416（480 − 顶 56 − 底 8）——卡片底下 26px 落到视口外，「确认」按钮被切一半。
+     原来的 `max-height:100%` 是百分比，在 `height:auto` 的 flex 层里解析不出确定值（等同 none）。
+     改成按视口算的确定值，卡片内部滚动（本来就是 overflow:auto），按钮在卡片内吸底常驻可见。 */
+  .timeline-card,
+  .triage-card,
+  .wall-card,
+  .proofread-card {
+    max-height: calc(100vh - 64px);
+    /* 卡片自身改成「上面固定、中间滚动、底部按钮常驻」的竖排容器：
+       原来的做法是整卡滚动 + 按钮 sticky 吸底，实测按钮停在卡片底上方约 40px，
+       半透明渐变让下面的事件卡透出来叠字（320×480@130% 截图可见「夜/信」穿在按钮上）。 */
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .timeline-stage,
+  .triage-columns,
+  .wall-columns,
+  .proofread-columns {
+    flex: 1 1 auto; min-height: 0;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  /* 标题/说明行也顺手收掉孤字（「排好」「远。」单独掉一行） */
+  .timeline-prompt, .triage-prompt, .wall-prompt, .proofread-prompt,
+  .timeline-hint, .triage-hint, .wall-hint, .proofread-hint { text-wrap: pretty; }
+  /* v3.5.297：标题 + 说明在 320@130% 吃掉 127~141px（prompt 两行 46、hint 三行 81），
+     中间真正的操作区只剩一百多像素——triage 首屏连「来信」一张纸条都看不到。
+     矮屏把标题压到 15px/字距 0、说明压到 12px×scale 且收掉外边距，能腾回约 40px 给操作区。 */
+  .timeline-prompt, .triage-prompt, .wall-prompt, .proofread-prompt {
+    font-size: 15px; letter-spacing: 0; line-height: 1.35;
+  }
+  .timeline-hint, .triage-hint, .wall-hint, .proofread-hint {
+    font-size: calc(12px * var(--ui-scale, 1)); line-height: 1.5;
+    margin: 4px 0 6px;
+  }
+  /* 滚动区底部一道渐隐，提示「下面还有内容」——否则首屏看着像被切断 */
+  .timeline-stage, .triage-columns, .wall-columns, .proofread-columns {
+    mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+  }
+  /* v3.5.297：明信片层卡片 662px（提示两行 60 + 说明两行 48 + 印章 3 行 364 + 信息 24 + 按钮 46 + 内边距），
+     320×480 上超出 246px，卷轴以下整块看不见。矮屏把卡片收成可滚的定高卡，并把印章/说明/提示压紧。 */
+  .postcard-layer { padding: 56px 10px 8px; }
+  .postcard-card {
+    padding: 14px 12px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .postcard-prompt { font-size: 17px; letter-spacing: 1px; }
+  .postcard-hint { margin: 6px auto 10px; font-size: calc(12px * var(--ui-scale, 1)); text-wrap: pretty; }
+  .postcard-prompt, .postcard-info { text-wrap: pretty; }
+  /* v3.5.297：`@media (max-width:768px)` 把印章排成 1 列，4 枚在 320 宽下就是 4 行 400px 高，
+     卡片必然滚 59px 且第 4 枚被吸底按钮压住。矮屏恢复 2 列（同 v3.5.257 气味记忆的做法）：
+     4 枚排 2 行，卡片内容 380 左右完全放得下，零滚动。 */
+  .postcard-stamps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .postcard-stamp { min-height: 0; padding: 9px 10px; }
+  .postcard-stamp strong { font-size: 15px; letter-spacing: 1px; }
+  .postcard-stamp span { margin-top: 4px; font-size: 11px; line-height: 1.45; }
+  .postcard-info { margin: 8px 0 8px; font-size: calc(12px * var(--ui-scale, 1)); }
+  .postcard-actions { gap: 8px; }
+  .postcard-actions button { padding: 7px 14px; letter-spacing: 1px; }
+  /* 吸底条必须完全不透明并带一道细线，否则下面的「请选择 2 枚印记」与第 4 枚印章文字会透出来叠字。 */
+  .postcard-card > .postcard-actions {
+    position: sticky; bottom: 0; z-index: 2;
+    background: rgba(32, 22, 42, 1);
+    border-top: 1px solid rgba(255, 216, 228, 0.16);
+    padding: 6px 0 2px;
+  }
+
   /* v3.5.296：横屏手机（844×390 / 667×375）更矮——竖排最少也要 411px（顶部 56 + 键盘 226 + 按钮 54），
      照样压住按键。宽屏有横向余量，改左右两栏：键盘在左，显示屏 / 提示 / 按钮竖排在右。 */
   @media (max-height: 420px) and (min-width: 600px) {
