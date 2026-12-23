@@ -50,6 +50,17 @@ await page.evaluate(async (scale) => {
 }, SCALE);
 
 const ids = await page.evaluate(() => Object.keys(SCRIPT));
+
+/* v3.5.316：先离开 newGame 的起始节点。引擎 gotoNode 有「同节点防重入」——
+   已在游戏内且 currentNode 就是目标节点时会直接 return（v3.4.17），
+   而我们又在 gotoNode 前把正文清空了，于是读到空文本、被当成纯流程节点跳过。
+   实测受害的正是第一个 id = prologue_1（玩家看到的第一屏）。
+   这里只要先跳到任意另一个节点，后续每个 id 都与上一个不同，就不会再撞上防重入。 */
+await page.evaluate(() => {
+  const first = Object.keys(SCRIPT).find((k) => k !== "prologue_1");
+  if (first) window.__game.gotoNode(first);
+});
+await new Promise((r) => setTimeout(r, 120));
 const bad = [];
 const stats = { nodes: ids.length, texted: 0, clip: 0, orphan: 0, box: 0, needsScroll: 0, skip: 0, minLastW: 1e9 };
 
