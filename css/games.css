@@ -7744,6 +7744,19 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   @media (max-width: 560px) {
     .timeline-order, .timeline-pool { grid-template-columns: minmax(0, 1fr); }
   }
+  /* v3.5.299：排进「已排顺序」的卡如果保持整卡高度，点第一张后这一块就占满 199px 的滚动区，
+     剩下三张待排卡被整个顶到折线以下——玩家每排一张都要滚回去找下一张。
+     已排的卡改横向编号条（序号 + 日期 + 标题，去掉已读过的说明），4 张一排 30px 高。 */
+  .timeline-order { display: flex; gap: 6px; overflow-x: auto; min-height: 0; padding: 6px; }
+  #game > #timeline-layer .timeline-event.timeline-ordered {
+    flex: 0 0 auto; align-items: center; gap: 6px; padding: 4px 8px;
+  }
+  #game > #timeline-layer .timeline-event.timeline-ordered > span:last-child { white-space: nowrap; }
+  #game > #timeline-layer .timeline-event.timeline-ordered strong { display: inline; }
+  /* 已排条只留「序号 + 日期」：四件事的日期本来就互不相同，去掉标题与说明后
+     320 宽下两条能并排，不必横向滚 */
+  #game > #timeline-layer .timeline-event.timeline-ordered .timeline-ordered-label,
+  #game > #timeline-layer .timeline-event.timeline-ordered small { display: none; }
   /* 单列后信息行与卡内边距再各收一点，让 189px 的滚动区多露出一张卡 */
   .timeline-info { margin: 6px 0; }
   #game > #timeline-layer .timeline-event { padding: 9px 10px; }

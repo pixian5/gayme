@@ -132,7 +132,8 @@
           const button = document.createElement("button");
           button.type = "button";
           button.className = "timeline-event timeline-ordered";
-          button.innerHTML = `<span class="timeline-index">${index + 1}</span><span><strong>${escapeHtml(event.date || "")}</strong>${escapeHtml(event.label || id)}<small>${escapeHtml(event.desc || "")}</small></span>`;
+          // v3.5.299：标题包一层 em，矮屏「已排顺序」把它收成「序号 + 日期」的窄条
+        button.innerHTML = `<span class="timeline-index">${index + 1}</span><span><strong>${escapeHtml(event.date || "")}</strong><em class="timeline-ordered-label">${escapeHtml(event.label || id)}</em><small>${escapeHtml(event.desc || "")}</small></span>`;
           button.onclick = () => {
             order.splice(index, 1);
             render();
