@@ -271,3 +271,11 @@ qa-results/tmp-303*
 qa-results/s303-*
 qa-results/cover-844d.log
 qa-results/cover-844e.log
+qa-results/defects-304*.log
+qa-results/defects-305*.log
+qa-results/tmp-305*
+qa-results/p305-*
+qa-results/l305-*
+qa-results/w305-*
+qa-results/c305-*
+qa-results/m305-*

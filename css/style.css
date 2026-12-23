@@ -561,6 +561,17 @@ body.reduce-motion .overlay-body.is-scrollable { -webkit-mask-image: none; mask-
 body.reduce-motion .overlay-footer::before { animation: none; }
 .overlay-footer.hidden { display: none; }
 
+/* v3.5.305：数据统计八张卡改自动网格。
+   此前八张卡是八条单列大卡（panels.js 里各自内联 margin-bottom），844×390 @130% 下面板正文区
+   宽 718px 却只排一列、首屏只容得下 2 张（第 3 张被面板底边切掉半个标题），玩家看「累计时长」
+   得滚 6 屏；而同一批面板里流程图（.flow-*）与图鉴（.gallery-grid）本来就是多列，统计是漏网的一处。
+   用 auto-fill + min(100%, 280px) 保证 320 宽下仍是 1 列（250px 内容区不会被挤成两列半）。 */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+
 /* 存档槽 */
 .save-slot {
   display: flex;
@@ -667,6 +678,32 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   min-width: 0;
 }
 .config-slider-line input[type="range"] { flex: 1 1 auto; min-width: 0; width: auto; }
+/* v3.5.305：宽屏（≥700px）设置四行滑杆原来靠 flex space-between 各自分配——
+   844×390 @130% 实测「文字速度」标签右沿到滑杆左沿空 96px、「背景音乐音量」空 138px，
+   音效行滑杆被拉成 448px 而其余仍是 200px，右端数值却都贴在同一列右沿，整块像随手摆的。
+   宽屏改三列网格（标签 220 / 滑杆弹性 / 数值右对齐），四条滑杆左端与右端数值都对齐成一列；
+   音效行多一个「▶ 试听」，拆开 .config-slider-line 用四列排同一行。窄屏规则不动。 */
+@media (min-width: 700px) {
+  .config-row:has(> input[type="range"]) {
+    display: grid;
+    /* 数值列固定 5.5em：之前是 auto 列，「30ms」与「1200ms」宽度差 21px，
+       连带四条滑杆右端参差（356/335/356…），看着不像一列。 */
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr) 5.5em;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .config-row:has(> input[type="range"]) > input[type="range"] { width: 100%; max-width: 360px; justify-self: start; }
+  .config-row:has(> input[type="range"]) > .config-val { justify-self: end; }
+  .config-row--sfx {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) auto minmax(0, 1fr) 5.5em;
+    align-items: center;
+    column-gap: 12px;
+  }
+  .config-row--sfx .config-slider-line { display: contents; }
+  .config-row--sfx input[type="range"] { width: 100%; max-width: 360px; justify-self: start; }
+  .config-row--sfx .config-val { justify-self: end; }
+}
 /* 窄屏：音效行多一个试听按钮，允许换行并收窄滑杆，避免横向溢出 */
 @media (max-width: 480px) {
   .config-row { flex-wrap: wrap; gap: 6px; }

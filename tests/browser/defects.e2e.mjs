@@ -3317,6 +3317,82 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 1bh 宽屏面板用上宽度：数据统计改两列网格 + 设置滑杆四行对齐（v3.5.305）
+  //   背景：统计八张卡原是八条单列大卡（内联 margin-bottom），844×390@130% 正文区宽 718px
+  //   只排一列、首屏可见 2 张（第 3 张被面板底边切掉）；同一批面板里流程图/图鉴本来就多列。
+  //   设置四行滑杆靠 flex space-between 分配——标签右沿到滑杆左沿空 96~138px，
+  //   音效行滑杆被拉成 448px 而其余 200px，右端数值都贴同一列右沿，整块像随手摆的。
+  //   断言（844×390@130%）：①统计网格两列、首屏完整卡 ≥4；②四条滑杆左端同列、宽度相同、
+  //   数值右端同列、标签到滑杆间距 ≤20；③统计与设置都不横向溢出。
+  //   同时锁窄屏不回归：320×480@130% 统计仍是单列、卡宽等于正文区宽。
+  {
+    const measure = async (viewport) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(() => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: 1.3 })));
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1300);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.waitForTimeout(200);
+      await page.click('.gh-modal button').catch(() => {});
+      const openMenu = async (menu) => {
+        await page.evaluate((m) => document.querySelector('#top-bar button[data-menu="' + m + '"]')?.click(), menu);
+        await page.waitForTimeout(700);
+      };
+      await openMenu('stats');
+      const stats = await page.evaluate(`(() => {
+        const body = document.getElementById('overlay-body');
+        const grid = body && body.querySelector('.stat-grid');
+        if (!grid) return { noGrid: true };
+        const br = body.getBoundingClientRect();
+        const cards = [...grid.children].map((e) => e.getBoundingClientRect());
+        const cols = new Set(cards.map((r) => Math.round(r.left))).size;
+        const fully = cards.filter((r) => r.bottom <= br.bottom - 2).length;
+        const pr = document.querySelector('#overlay .overlay-panel').getBoundingClientRect();
+        const overX = [...grid.querySelectorAll('div,span')].filter((e) => e.getBoundingClientRect().width > 0)
+          .map((e) => Math.round(Math.max(0, e.getBoundingClientRect().right - pr.right - 1))).filter((x) => x > 1).length;
+        // 正文区「内容宽」= 内边距内可用宽（padding 20px 24px），卡宽应等于它才是满列
+        const cs = getComputedStyle(body);
+        const contentW = Math.round(br.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
+        return { cols, fully, n: cards.length, cardW: Math.round(cards[0].width), contentW, overX, hOver: Math.max(0, body.scrollWidth - body.clientWidth) };
+      })()`);
+      await page.click('.overlay-close').catch(() => {});
+      await page.waitForTimeout(250);
+      await openMenu('config');
+      const config = await page.evaluate(`(() => {
+        const rows = [...document.querySelectorAll('#overlay .config-row:has(> input[type=range])')];
+        const info = rows.map((r) => {
+          const rg = r.querySelector('input[type=range]').getBoundingClientRect();
+          const v = r.querySelector('.config-val').getBoundingClientRect();
+          const l = r.querySelector('label').getBoundingClientRect();
+          return { rangeLeft: Math.round(rg.left), rangeW: Math.round(rg.width), valRight: Math.round(v.right), gap: Math.round(rg.left - l.right) };
+        });
+        const pr = document.querySelector('#overlay .overlay-panel').getBoundingClientRect();
+        const overX = [...document.querySelectorAll('#overlay .config-row *')].filter((e) => e.getBoundingClientRect().width > 0)
+          .map((e) => Math.round(Math.max(0, e.getBoundingClientRect().right - pr.right - 1))).filter((x) => x > 1).length;
+        return { rows: info, overX };
+      })()`);
+      await ctx.close();
+      return { stats, config };
+    };
+
+    const wide = await measure({ width: 844, height: 390 });
+    const ws = wide.stats, wc = wide.config.rows;
+    const sameCol = (k) => new Set(wc.map((r) => r[k])).size === 1;
+    record('宽屏面板用上宽度：统计两列 + 滑杆四行对齐（844×390@130%）',
+      !ws.noGrid && ws.cols === 2 && ws.fully >= 4 && ws.overX === 0 && ws.hOver === 0
+      && wc.length === 4 && sameCol('rangeLeft') && sameCol('rangeW') && sameCol('valRight')
+      && wc.every((r) => r.gap <= 20) && wide.config.overX === 0, wide);
+
+    const narrow = await measure({ width: 320, height: 480 });
+    const ns = narrow.stats;
+    record('窄屏统计仍单列且不溢出（320×480@130%）',
+      !ns.noGrid && ns.cols === 1 && Math.abs(ns.cardW - ns.contentW) <= 2 && ns.overX === 0 && ns.hOver === 0, narrow);
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
