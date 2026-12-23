@@ -119,7 +119,7 @@ window.SakuraPanels = function (C) {
         html += `<div class="save-slot" data-slot="${i}">
           <div class="slot-no">${i + 1}</div>
           <div class="slot-info">
-            <div class="slot-title">${isQuick ? "快存槽 · 未存过" : "未存过档"}</div>
+            <div class="slot-title">${isQuick ? "快存槽" : "未存过档"}</div>
             <div class="slot-meta slot-empty">${mode === "save" ? "点「存档」写入当前进度" : "点「导入」读入外部存档"}</div>
           </div>
           <div class="slot-actions">${mode === "save" ? `<button data-act="save" data-slot="${i}">存档</button>` : ""}<button data-act="import" data-slot="${i}">导入</button></div>

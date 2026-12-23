@@ -4065,6 +4065,69 @@ test("缺陷回归（串行）", async () => {
       { n320, n390, land, desk });
   }
 
+  // 1br 存档空槽文案：两种模式语义分明、标题不被省略号截断（v3.5.316）
+  //   原来空槽写「快存槽 / 空槽位」+「— 空 —」：标题和副文案说的是同一件事（空），
+  //   「空槽位」还容易被读成「槽位号为空」；玩家看不出下一步该点哪个按钮。
+  //   现在标题 = 快存槽 / 未存过档，副文案 = 按模式给操作提示（save「点存档写入」/ load「点导入读入」）。
+  //   同时锁死「标题不被 text-overflow:ellipsis 截断」——844×390@130% save 模式槽位宽只有 112px，
+  //   第一版写成「快存槽 · 未存过」当场被截成「快存槽 · 未存…」，是这条用例要防的回归。
+  {
+    const probeSlots = async (viewport, scale) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((sc) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: sc })), scale);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1200);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.click('.gh-modal button').catch(() => {});
+      const out = {};
+      for (const mode of ['save', 'load']) {
+        await page.evaluate((m) => window.__game.openOverlay(m), mode);
+        await page.waitForTimeout(700);
+        out[mode] = await page.evaluate(`(() => {
+          const pick = (slot) => {
+            const el = document.querySelector('.save-slot[data-slot="' + slot + '"]');
+            if (!el) return null;
+            const t = el.querySelector('.slot-title');
+            const m = el.querySelector('.slot-meta');
+            return {
+              title: (t.textContent || '').trim(),
+              meta: (m.textContent || '').trim(),
+              titleCut: t.scrollWidth > t.clientWidth + 1,
+              metaOver: m.scrollWidth - m.clientWidth,
+            };
+          };
+          return { quick: pick(0), one: pick(1), eight: pick(8) };
+        })()`);
+        await page.evaluate(() => document.querySelector('#overlay .overlay-close')?.click());
+        await page.waitForTimeout(300);
+      }
+      await ctx.close();
+      return out;
+    };
+    /* 三个槽都要满足：无旧文案、标题不截、副文案无横向溢出；
+       save 模式副文案必须提「存档」、load 模式必须提「导入」（否则玩家不知道能做什么）。 */
+    const judge = (r) => ['quick', 'one', 'eight'].every((k) => {
+      const s = r.save[k] && r.load[k];
+      if (!s) return false;
+      return [r.save[k], r.load[k]].every((x) => !x.title.includes('空槽位')
+          && !x.meta.includes('— 空 —') && !x.titleCut && x.metaOver <= 1)
+        && r.save[k].meta.includes('存档') && r.load[k].meta.includes('导入')
+        && r.save.quick.title === '快存槽';
+    });
+
+    const n320 = await probeSlots({ width: 320, height: 480 }, 1.3);
+    const n390 = await probeSlots({ width: 390, height: 844 }, 1.3);
+    const land = await probeSlots({ width: 844, height: 390 }, 1.3);
+    const desk = await probeSlots({ width: 1280, height: 800 }, 1.0);
+    record('存档空槽文案语义分明且标题不被截断（320/390/844/1280 × save/load）',
+      judge(n320) && judge(n390) && judge(land) && judge(desk),
+      { n320, n390, land, desk });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

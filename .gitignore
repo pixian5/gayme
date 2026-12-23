@@ -316,3 +316,7 @@ qa-results/tail-844*
 qa-results/sweep-315*
 qa-results/tmp-315*
 qa-results/l315-*
+# v3.5.316：空槽文案探针与回归日志
+qa-results/defects-316*
+qa-results/tmp-316*
+qa-results/l316-*
