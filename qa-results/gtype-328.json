@@ -1,0 +1,67 @@
+{
+ "390x844@130": [
+  {
+   "text": "NORMAL · 林诗雨",
+   "cardW": 153,
+   "typeW": 115,
+   "typeH": 40,
+   "sw": 115,
+   "cw": 115,
+   "lines": 2,
+   "ls": "1px"
+  },
+  {
+   "text": "NORMAL · 夏织",
+   "cardW": 153,
+   "typeW": 115,
+   "typeH": 40,
+   "sw": 115,
+   "cw": 115,
+   "lines": 2,
+   "ls": "1px"
+  },
+  {
+   "text": "NORMAL · 苏念",
+   "cardW": 153,
+   "typeW": 115,
+   "typeH": 40,
+   "sw": 115,
+   "cw": 115,
+   "lines": 2,
+   "ls": "1px"
+  },
+  {
+   "text": "LOOP ENDING · 真结局前章",
+   "cardW": 153,
+   "typeW": 115,
+   "typeH": 40,
+   "sw": 115,
+   "cw": 115,
+   "lines": 2,
+   "ls": "1px"
+  },
+  {
+   "text": "AFTERWORD · 三人",
+   "cardW": 153,
+   "typeW": 115,
+   "typeH": 40,
+   "sw": 115,
+   "cw": 115,
+   "lines": 2,
+   "ls": "1px"
+  }
+ ],
+ "320x480@130": [],
+ "1280x800@100": [
+  {
+   "text": "LOOP ENDING · 真结局前章",
+   "cardW": 214,
+   "typeW": 176,
+   "typeH": 34,
+   "sw": 176,
+   "cw": 176,
+   "lines": 2,
+   "ls": "3px"
+  }
+ ]
+}

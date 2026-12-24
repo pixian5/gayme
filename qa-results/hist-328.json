@@ -1,0 +1,94 @@
+{
+ "1280x800@100": {
+  "errs": [],
+  "states": {
+   "50": {
+    "text": "显示最近 50 条对话（最多保留 200 条）",
+    "visible": true,
+    "inView": true,
+    "ovX": false,
+    "color": "rgba(255, 255, 255, 0.45)",
+    "fs": "11px",
+    "entries": 50
+   },
+   "200": {
+    "text": "只保留最近 200 条对话——更早的已随剧情移出",
+    "visible": true,
+    "inView": true,
+    "ovX": false,
+    "color": "rgba(255, 255, 255, 0.45)",
+    "fs": "11px",
+    "entries": 200
+   }
+  }
+ },
+ "390x844@130": {
+  "errs": [],
+  "states": {
+   "50": {
+    "text": "显示最近 50 条对话（最多保留 200 条）",
+    "visible": true,
+    "inView": true,
+    "ovX": false,
+    "color": "rgba(255, 255, 255, 0.45)",
+    "fs": "14.3px",
+    "entries": 50
+   },
+   "200": {
+    "text": "只保留最近 200 条对话——更早的已随剧情移出",
+    "visible": true,
+    "inView": true,
+    "ovX": false,
+    "color": "rgba(255, 255, 255, 0.45)",
+    "fs": "14.3px",
+    "entries": 200
+   }
+  }
+ },
+ "320x480@130": {
+  "errs": [],
+  "states": {
+   "50": {
+    "text": "显示最近 50 条对话（最多保留 200 条）",
+    "visible": true,
+    "inView": true,
+    "ovX": false,
+    "color": "rgba(255, 255, 255, 0.45)",
+    "fs": "14.3px",
+    "entries": 50
+   },
+   "200": {
+    "text": "只保留最近 200 条对话——更早的已随剧情移出",
+    "visible": true,
+    "inView": true,
+    "ovX": false,
+    "color": "rgba(255, 255, 255, 0.45)",
+    "fs": "14.3px",
+    "entries": 200
+   }
+  }
+ },
+ "844x390@130": {
+  "errs": [],
+  "states": {
+   "50": {
+    "text": "显示最近 50 条对话（最多保留 200 条）",
+    "visible": true,
+    "inView": true,
+    "ovX": false,
+    "color": "rgba(255, 255, 255, 0.45)",
+    "fs": "14.3px",
+    "entries": 50
+   },
+   "200": {
+    "text": "只保留最近 200 条对话——更早的已随剧情移出",
+    "visible": true,
+    "inView": true,
+    "ovX": false,
+    "color": "rgba(255, 255, 255, 0.45)",
+    "fs": "14.3px",
+    "entries": 200
+   }
+  }
+ }
+}

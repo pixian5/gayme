@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.328：「历史」只保留最近 200 条，界面上从没说过。state.history 到顶就从头部 shift，
+            玩家玩到 200 段后回看早期剧情只发现「没了」，既不知道为什么，也不知道能回看多远。
+            现在历史浮层写明实际条数与上限（未达顶「显示最近 N 条对话（最多保留 200 条）」、
+            达顶「只保留最近 200 条对话——更早的已随剧情移出」），上限只从 engine 的 MAX_HISTORY
+            一处取值（__game.maxHistory），面板里不硬编码数字。同轮修图鉴结局卡的类型行：
+            390×844@130% 下卡片内容宽仅 115px，「AFTERWORD · 三人」首行实测 129px 撑出内容框，
+            「LOOP ENDING · 真结局前章」被切成 4 行；窄屏把 type 行字距 3px→1px、字号 12px→11px
+            （随界面字号缩放），四档实测全部 2 行且零溢出。新增 tests/history-limit.test.mjs。
+
    v3.5.327：玩家亲手写的换行在「回响」里被吃掉。自由写信的正文（content）是原样带 \n 存进
             sakura_letters_letters 的，但历史条目的 .h-text 是 white-space: normal——三行信回看
             时挤成「第一行 第二行 第三行」一大行，段落与分行全丢（同一条样式也管着对话页与选项
@@ -1812,10 +1821,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.327";
+  const GAME_VERSION = "3.5.328";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.328", note: "「历史」只能回看最近 200 条，界面上从没说过：state.history 到顶就从头 shift，玩家玩到 200 段之后回看早期剧情只发现「没了」，没有任何解释。现在历史浮层写明实际条数与上限，达上限时改成「只保留最近 N 条，更早的已随剧情移出」（上限仍取 engine 的 MAX_HISTORY 单一来源，不再散落数字）。同轮修图鉴结局卡的类型行：390×844@130% 下「AFTERWORD · 三人」这类 type 行首行 129px 撑出 115px 内容框（letter-spacing 3px 不随字号缩放 + 英文长词不可断），窄屏收字距到 1px 并允许词内断行。新增 tests/history-limit.test.mjs。" },
     { ver: "3.5.327", note: "玩家亲手写的换行在「回响」里被吃掉：自由写信的正文带 \\n 原样存进记录，但历史条目的 .h-text 是 white-space: normal —— 三行信回看时挤成一大行，段落与分行全丢（同一条样式也管着对话页与选项式回信）。改为 pre-wrap + overflow-wrap: anywhere，保留换行与行首缩进、超长无空格串不撑破面板。另补「对话 / 回响」切换按钮的 tab 语义：此前只是普通 button，读屏念「对话 按钮」听不出停在哪页；现在 tablist + role=tab + aria-selected（切换随重渲染更新）+ aria-controls。新增 tests/history-linebreak.test.mjs（2 条：h-text 必须 pre-wrap + anywhere、「对话/回响」必须带 tab 语义与动态选中态）。实测 1280×800 与 390×844@130%：同一封三行信改前 1 行 26px、改后 3 行 77px，横向溢出 0，切换 tab 选中态正确，0 JS 错误" },
     { ver: "3.5.326", note: "自由写信寄出后没有任何反馈：「寄出」一点，选项区直接清空、剧情跳到下一段，玩家分不清寄成功还是点漏了（收件箱的自由回复一直有「✦ 回复触发：…」）。现在寄出后给浮字——命中分支念这次回信解锁的记忆标题（✦ 已寄出 · 回信·写下去），没命中给「✦ 信件已寄出」，均不露内部 id。另修「回响」页只列 echo: 前缀回声选择、玩家自己写的信一条都不显示（自由写信与选项式回信都存在 sakura_letters_letters 里）的问题：回响页新增「✦ 你写下的信」一段，按时间倒序列出信件正文与所在场景摘要，旧存档里已不存在的节点显示「一封信」而不暴露内部 id；数据与存储键未改动。新增 tests/letter-receipt.test.mjs（3 条：寄出必给反馈且不含裸 id、回响页必须渲染非 echo 信件、空态判据同时看回声与信件）" },
     { ver: "3.5.325", note: "玩家可见的浮字提示直出内部 id：序章线索与回声选项的「✦ 记忆片段」念的是记忆 id（诗雨·地图 / 诗雨·开场·鼓励），而图鉴里同一条记忆叫「涂改的地图」/「推门一笔」；收件箱自由回复命中匹配时更直接显示「✦ 回复触发：brave」（calm / write_on / take_break / yes_run / rest_first 同理，全是英文内部 id）。三处改为可读标题（memory.title || memory.id、memoryTitle 兜底「有回应」）。新增 tests/hint-ids.test.mjs（全量扫描 flashHint 模板禁止直出 .id + 三处逐项断言 + 收件箱 matchings 的 id 确实是英文不可读，反向验证把任一处改回 .id 即打红）。只改文案取值，玩法与数值不变" },
@@ -2645,6 +2655,10 @@
   }
 
   /* ============ 历史记录 ============ */
+  /* v3.5.328：历史只保留最近 MAX_HISTORY 条，超出的从头部移出——这个上限以前只存在于代码里，
+     界面上从没说过，玩家玩到 200 条之后回看早期剧情只会发现「没了」却不知道为什么。
+     「历史」浮层现在会写明实际条数与上限（panels.renderHistory 读 window.__game.maxHistory），
+     这里保持唯一的常量来源，改上限只改这一处。 */
   function pushHistory(speaker, text, nodeId) {
     state.history.push({ speaker, text, nodeId, ts: Date.now() });
     if (state.history.length > MAX_HISTORY) state.history.shift();
@@ -5950,6 +5964,8 @@
   //   （纯暴露，无行为变化；正式环境也无害，均为只读或玩家可触发的操作）
   window.__game = { state, gotoNode, newGame, backToTitle, openOverlay, closeOverlay,
     snapshot, quickSave, saveToSlot, loadFromSlot, openCgViewer,
+    /* v3.5.328：历史保留上限的唯一来源（panels 渲染「历史」页时用它算说明文案） */
+    maxHistory: MAX_HISTORY,
     // v3.5.206：线索气泡暴露给 e2e 量触点（之前只能靠真实剧本热点触发，测不到收起按钮尺寸）
     showClueTip: (clue, anchor) => panels.showClueTip(clue, anchor),
     // v3.5.208：自动播放停留时长（纯函数）暴露给 e2e 直接核对公式

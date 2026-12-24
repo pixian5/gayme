@@ -1,0 +1,49 @@
+{
+ "errs": [],
+ "afterAdvance": {
+  "node": "prologue_4",
+  "hist": 4
+ },
+ "continueBtn": {
+  "found": true,
+  "label": "继续游戏",
+  "opacity": "1",
+  "borderStyle": "solid"
+ },
+ "afterContinue": {
+  "node": "prologue_4",
+  "hist": 5
+ },
+ "slot3Node": "prologue_4",
+ "afterLoad": {
+  "node": "prologue_4",
+  "wantSlot3": "prologue_4"
+ },
+ "before": {
+  "letters": 3,
+  "cgs": 1,
+  "slots": 2
+ },
+ "dump": "{\"schemaVersion\":3,\"exportedAt\":1798128138462,\"records\":{\"sakura_letters_saves_v2\":{\"slots\":[{\"slot\":0,\"timestamp\":1798128133321,\"name\":\"\",\"nodeId\":\"prologue_4\",\"variables\":{\"affection\":{\"shiyu\":0,\"xiazhi\":0,\"sunian\":0}},\"sceneLabel\":\"走廊\",\"dialogPreview\":\"【???】——同学，你挡在路中间了。\",\"day\":1,\"time\":\"morning\",\"currentBg\":\"hallway\",\"history\":[{\"speaker\":\"旁白\",\"text\":\"四月，樱海学园。连风都染着粉白，从校门口一路铺到教学楼，像有人提前替我铺好了红毯。\",\"nodeId\":\"prologue_1\",\"ts\":1798128128870},{\"speaker\":\"旁白\",\"text\":\"我，沈屿。两周前父亲说工作调动，母亲说随你便。两个人已经冷战三个月。我选了住校。\",\"nodeId\":\"prologue_2\",\"ts\":1798128131186},{\"speaker\":\"旁白\",\"text\":\"手里攥着皱巴巴的入学通知书，胸口闷得发紧。教学楼的钟响起来时，我还没找到教务处。\",\"nodeId\":\"prologue_3\",\"ts\":1798128132044},{\"speaker\":\"???\",\"text\":\"——同学，你挡在路中间了。\",\"nodeId\":\"prologue_4\",\"ts\":1798128132896}],\"visitedNodes\":{\"prologue_1\":1,\"prologue_2\":1,\"prologue_3\":1,\"prologue_4\":1},\"loopCount\":0,\"playCount\":0},null,null,{\"slot\":3,\"timestamp\":1798128135942,\"name\":\"\",\"nodeId\":\"prologue_4\",\"variables\":{\"affection\":{\"shiyu\":0,\"xiazhi\":0,\"sunian\":0}},\"sceneLabel\":\"走廊\",\"dialogPreview\":\"【???】——同学，你挡在路中间了。\",\"day\":1,\"time\":\"morning\",\"currentBg\":\"hallway\",\"history\":[{\"speaker\":\"旁白\",\"text\":\"四月，樱海学园。连风都染着粉白，从校门口一路铺到教学楼，像有人提前替我铺好了红毯。\",\"nodeId\":\"prologue_1\",\"ts\":1798128128870},{\"speaker\":\"旁白\",\"text\":\"我，沈屿。两周前父亲说工作调动，母亲说随你便。两个人已经冷战三个月。我选了住校。\",\"nodeId\":\"prologue_2\",\"ts\":1798128131186},{\"speaker\":\"旁白\",\"text\":\"手里攥着皱巴巴的入学通知书，胸口闷得发紧。教学楼的钟响起来时，我还没找到教务处。\",\"nodeId\":\"prologue_3\",\"ts\":1798128132044},{\"speaker\":\"???\",\"text\":\"——同学，你挡在路中间了。\",\"nodeId\":\"prologue_4\",\"ts\":1798128132896},{\"speaker\":\"???\",\"text\":\"——同学，你挡在路中间了。\",\"nodeId\":\"prologue_4\",\"ts\":1798128134534}],\"visitedNodes\":{\"prologue_1\":1,\"prologue_2\":1,\"prologue_3\":1,\"prologue_4\":1},\"loopCount\":0,\"playCount\":0},null,null,null,null,null],\"lastSlot\":3},\"sakura_letters_autosave_v2\":{\"savedAt\":1798128136347,\"snapshot\":{\"nodeId\":\"prologue_16\",\"variables\":{\"affection\":{\"shiyu\":0,\"xiazhi\":0,\"sunian\":0}},\"sceneLabel\":\"走廊\",\"dialogPreview\":\"【沈屿】（……角色 A？她在写什么？）\",\"day\":1,\"time\":\"morning\",\"currentBg\":\"hallway\",\"history\":[{\"speaker\":\"旁白\",\"text\":\"四月，樱海学园。连风都染着粉白，从校门口一路铺到教学楼，像有人提前替我铺好了红毯。\",\"nodeId\":\"prologue_1\",\"ts\":1798128128870},{\"speaker\":\"旁白\",\"text\":\"我，沈屿。两周前父亲说工作调动，母亲说随你便。两个人已经冷战三个月。我选了住校。\",\"nodeId\":\"prologue_2\",\"ts\":1798128131186},{\"speaker\":\"旁白\",\"text\":\"手里攥着皱巴巴的入学通知书，胸口闷得发紧。教学楼的钟响起来时，我还没找到教务处。\",\"nodeId\":\"prologue_3\",\"ts\":1798128132044},{\"speaker\":\"???\",\"text\":\"——同学，你挡在路中间了。\",\"nodeId\":\"prologue_4\",\"ts\":1798128132896},{\"speaker\":\"???\",\"text\":\"——同学，你挡在路中间了。\",\"nodeId\":\"prologue_4\",\"ts\":1798128134534}],\"visitedNodes\":{\"prologue_1\":1,\"prologue_2\":1,\"prologue_3\":1,\"prologue_4\":1,\"prologue_16\":1},\"loopCount\":0,\"playCount\":0}},\"sakura_letters_keywords_v2\":[\"林诗雨\"],\"sakura_letters_cg_v2\":[\"cg_1\"],\"sakura_letters_letters_v2\":{\"true_letter_free\":{\"answers\":{\"content\":\"第一行甲\\n第二行乙\",\"matched\":[\"勇敢\"]},\"ts\":1798128138460},\"letter_1\":{\"answers\":{\"content\":\"选项式的一封\",\"matched\":[]},\"ts\":1798128138460},\"echo:true_break_4\":{\"answers\":{\"content\":\"回声内容丙\"},\"ts\":1798128138460}},\"sakura_letters_flags_v2\":{\"tutorialSeen\":true},\"sakura_letters_stats_v2\":{\"playMs\":5139}},\"currentSession\":{\"nodeId\":\"prologue_4\",\"variables\":{\"affection\":{\"shiyu\":0,\"xiazhi\":0,\"sunian\":0}},\"sceneLabel\":\"走廊\",\"dialogPreview\":\"【???】——同学，你挡在路中间了。\",\"day\":1,\"time\":\"morning\",\"currentBg\":\"hallway\",\"history\":[{\"speaker\":\"旁白\",\"text\":\"四月，樱海学园。连风都染着粉白，从校门口一路铺到教学楼，像有人提前替我铺好了红毯。\",\"nodeId\":\"prologue_1\",\"ts\":1798128128870},{\"speaker\":\"旁白\",\"text\":\"我，沈屿。两周前父亲说工作调动，母亲说随你便。两个人已经冷战三个月。我选了住校。\",\"nodeId\":\"prologue_2\",\"ts\":1798128131186},{\"speaker\":\"旁白\",\"text\":\"手里攥着皱巴巴的入学通知书，胸口闷得发紧。教学楼的钟响起来时，我还没找到教务处。\",\"nodeId\":\"prologue_3\",\"ts\":1798128132044},{\"speaker\":\"???\",\"text\":\"——同学，你挡在路中间了。\",\"nodeId\":\"prologue_4\",\"ts\":1798128132896},{\"speaker\":\"???\",\"text\":\"——同学，你挡在路中间了。\",\"nodeId\":\"prologue_4\",\"ts\":1798128134534},{\"speaker\":\"???\",\"text\":\"——同学，你挡在路中间了。\",\"nodeId\":\"prologue_4\",\"ts\":1798128137255}],\"visitedNodes\":{\"prologue_1\":1,\"prologue_2\":1,\"prologue_3\":1,\"prologue_4\":1},\"loopCount\":0,\"playCount\":0}}",
+ "clearOk": 0,
+ "importOk": true,
+ "after": {
+  "letters": 3,
+  "cgs": 1,
+  "slots": 2,
+  "slot3": "prologue_4"
+ },
+ "importErr": null,
+ "histTest": {
+  "entries": 200,
+  "nodes": 603,
+  "ms": 73,
+  "hasLimitNote": false,
+  "firstLine": [
+   "对话",
+   "回响 (3)",
+   "旁白",
+   "第 259 条历史文本"
+  ]
+ }
+}

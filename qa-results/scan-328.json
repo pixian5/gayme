@@ -1,0 +1,381 @@
+{
+ "1280x800@100": {
+  "title": {
+   "hit": [],
+   "len": 124
+  },
+  "menus": {
+   "save": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 450,
+    "txt": "1\n快存槽\n点「存档」\n存档\n导入\n2\n未存过档\n点「存档」\n存档\n导入\n3\n未存过档\n点「存档」\n存档\n导入\n4\n未存过档\n点「存档」\n存档\n导入\n5\n未存过档\n点「存档」\n存档"
+   },
+   "load": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 450,
+    "txt": "1\n快存槽\n点「导入」\n导入\n2\n未存过档\n点「导入」\n导入\n3\n未存过档\n点「导入」\n导入\n4\n未存过档\n点「导入」\n导入\n5\n未存过档\n点「导入」\n导入\n6\n未存过档\n点「导入"
+   },
+   "config": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 754,
+    "txt": "文字速度（越小越快）\n30ms\n自动模式基础延迟\n1.2s\n粒子特效\n开启\n关闭\n减少动效\n开启\n关闭\n界面模糊\n自动（低配关闭）\n始终开启\n始终关闭\n界面字号\n100%\n背景音乐"
+   },
+   "gallery": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 720,
+    "txt": "✦ 结局收集\n0 / 13\nGOOD · 林诗雨\n？？？？\n尚未解锁\nNORMAL · 林诗雨\n？？？？\n尚未解锁\nBAD · 林诗雨\n？？？？\n尚未解锁\nGOOD · 夏织\n？？"
+   },
+   "keywords": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 616,
+    "txt": "✦ 收集进度\n关键词 0/11 · 合成 0/11 · 记忆 0 段\n✦ 已发现关键词\n关键词\n？？？？\n尚未发现\n关键词稀有\n？？？？\n尚未发现\n关键词\n？？？？\n尚未发现\n关键"
+   },
+   "cg": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1252,
+    "txt": "✦ CG 收集\n0 / 11\n？？？\n未解锁\n林诗雨\n？？？\n未解锁\n夏织\n？？？\n未解锁\n苏念\n？？？\n未解锁\n共通\n？？？\n未解锁\n共通\n？？？\n未解锁\n共通\n？？？\n未解锁\n"
+   },
+   "flowchart": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1954,
+    "txt": "序章 · 第 1 日\n🔒四月，樱海学园。连风都染着粉白，…\n🔒跟我来。座位在你前面，看不清黑板…\n🔒转学生！正好——你是新来的对吧？…\n🔒……别动。…\n🔒书包侧袋里多了一"
+   },
+   "stats": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 324,
+    "txt": "剧情进度\n0 / 637\n结局收集\n0 / 13\nCG 收集\n0 / 11\n关键词\n0 / 11\n合成回忆\n0 / 11\n记忆片段\n0 条\n游玩周目\n第 1 周目\n累计时长\n0 分"
+   },
+   "history": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 192,
+    "txt": "对话\n回响\n暂无历史记录"
+   },
+   "inbox": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 183,
+    "txt": "收件箱是空的"
+   },
+   "moments": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 183,
+    "txt": "还没有动态"
+   },
+   "about": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1103,
+    "txt": "樱时信笺\n\nSakura · Letters\n\nv3.5.327 · Demo\n\n版本更新\n\n在樱花开落的季节，写下属于你的回信。\n\n视觉小说 / 校园青春\n3 位女主 + 学姐线"
+   }
+  },
+  "errs": []
+ },
+ "390x844@130": {
+  "title": {
+   "hit": [],
+   "len": 124
+  },
+  "menus": {
+   "save": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1290,
+    "txt": "1\n快存槽\n点「存档」\n存档\n导入\n2\n未存过档\n点「存档」\n存档\n导入\n3\n未存过档\n点「存档」\n存档\n导入\n4\n未存过档\n点「存档」\n存档\n导入\n5\n未存过档\n点「存档」\n存档"
+   },
+   "load": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1290,
+    "txt": "1\n快存槽\n点「导入」\n导入\n2\n未存过档\n点「导入」\n导入\n3\n未存过档\n点「导入」\n导入\n4\n未存过档\n点「导入」\n导入\n5\n未存过档\n点「导入」\n导入\n6\n未存过档\n点「导入"
+   },
+   "config": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1133,
+    "txt": "文字速度（越小越快）\n30ms\n自动模式基础延迟\n1.2s\n粒子特效\n开启\n关闭\n减少动效\n开启\n关闭\n界面模糊\n自动（低配关闭）\n始终开启\n始终关闭\n界面字号\n130%\n背景音乐"
+   },
+   "gallery": {
+    "bad": [],
+    "overflow": [
+     {
+      "cls": "g-type",
+      "sw": 129,
+      "cw": 115,
+      "t": "AFTERWORD · 三人"
+     }
+    ],
+    "empty": false,
+    "h": 1196,
+    "txt": "✦ 结局收集\n0 / 13\nGOOD · 林诗雨\n？？？？\n尚未解锁\nNORMAL · 林诗雨\n？？？？\n尚未解锁\nBAD · 林诗雨\n？？？？\n尚未解锁\nGOOD · 夏织\n？？"
+   },
+   "keywords": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 976,
+    "txt": "✦ 收集进度\n关键词 0/11 · 合成 0/11 · 记忆 0 段\n✦ 已发现关键词\n关键词\n？？？？\n尚未发现\n关键词稀有\n？？？？\n尚未发现\n关键词\n？？？？\n尚未发现\n关键"
+   },
+   "cg": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 793,
+    "txt": "✦ CG 收集\n0 / 11\n？？？\n未解锁\n林诗雨\n？？？\n未解锁\n夏织\n？？？\n未解锁\n苏念\n？？？\n未解锁\n共通\n？？？\n未解锁\n共通\n？？？\n未解锁\n共通\n？？？\n未解锁\n"
+   },
+   "flowchart": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 4369,
+    "txt": "序章 · 第 1 日\n🔒四月，樱海学园。连风都染着粉白，…\n🔒跟我来。座位在你前面，看不清黑板…\n🔒转学生！正好——你是新来的对吧？…\n🔒……别动。…\n🔒书包侧袋里多了一"
+   },
+   "stats": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 652,
+    "txt": "剧情进度\n0 / 637\n结局收集\n0 / 13\nCG 收集\n0 / 11\n关键词\n0 / 11\n合成回忆\n0 / 11\n记忆片段\n0 条\n游玩周目\n第 1 周目\n累计时长\n0 分"
+   },
+   "history": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 204,
+    "txt": "对话\n回响\n暂无历史记录"
+   },
+   "inbox": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 190,
+    "txt": "收件箱是空的"
+   },
+   "moments": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 190,
+    "txt": "还没有动态"
+   },
+   "about": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1608,
+    "txt": "樱时信笺\n\nSakura · Letters\n\nv3.5.327 · Demo\n\n版本更新\n\n在樱花开落的季节，写下属于你的回信。\n\n视觉小说 / 校园青春\n3 位女主 + 学姐线"
+   }
+  },
+  "errs": []
+ },
+ "320x480@130": {
+  "title": {
+   "hit": [],
+   "len": 124
+  },
+  "menus": {
+   "save": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1290,
+    "txt": "1\n快存槽\n点「存档」\n存档\n导入\n2\n未存过档\n点「存档」\n存档\n导入\n3\n未存过档\n点「存档」\n存档\n导入\n4\n未存过档\n点「存档」\n存档\n导入\n5\n未存过档\n点「存档」\n存档"
+   },
+   "load": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1290,
+    "txt": "1\n快存槽\n点「导入」\n导入\n2\n未存过档\n点「导入」\n导入\n3\n未存过档\n点「导入」\n导入\n4\n未存过档\n点「导入」\n导入\n5\n未存过档\n点「导入」\n导入\n6\n未存过档\n点「导入"
+   },
+   "config": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1169,
+    "txt": "文字速度（越小越快）\n30ms\n自动模式基础延迟\n1.2s\n粒子特效\n开启\n关闭\n减少动效\n开启\n关闭\n界面模糊\n自动（低配关闭）\n始终开启\n始终关闭\n界面字号\n130%\n背景音乐"
+   },
+   "gallery": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1564,
+    "txt": "✦ 结局收集\n0 / 13\nGOOD · 林诗雨\n？？？？\n尚未解锁\nNORMAL · 林诗雨\n？？？？\n尚未解锁\nBAD · 林诗雨\n？？？？\n尚未解锁\nGOOD · 夏织\n？？"
+   },
+   "keywords": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1408,
+    "txt": "✦ 收集进度\n关键词 0/11 · 合成 0/11 · 记忆 0 段\n✦ 已发现关键词\n关键词\n？？？？\n尚未发现\n关键词稀有\n？？？？\n尚未发现\n关键词\n？？？？\n尚未发现\n关键"
+   },
+   "cg": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1642,
+    "txt": "✦ CG 收集\n0 / 11\n？？？\n未解锁\n林诗雨\n？？？\n未解锁\n夏织\n？？？\n未解锁\n苏念\n？？？\n未解锁\n共通\n？？？\n未解锁\n共通\n？？？\n未解锁\n共通\n？？？\n未解锁\n"
+   },
+   "flowchart": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 4369,
+    "txt": "序章 · 第 1 日\n🔒四月，樱海学园。连风都染着粉白，…\n🔒跟我来。座位在你前面，看不清黑板…\n🔒转学生！正好——你是新来的对吧？…\n🔒……别动。…\n🔒书包侧袋里多了一"
+   },
+   "stats": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 652,
+    "txt": "剧情进度\n0 / 637\n结局收集\n0 / 13\nCG 收集\n0 / 11\n关键词\n0 / 11\n合成回忆\n0 / 11\n记忆片段\n0 条\n游玩周目\n第 1 周目\n累计时长\n0 分"
+   },
+   "history": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 204,
+    "txt": "对话\n回响\n暂无历史记录"
+   },
+   "inbox": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 190,
+    "txt": "收件箱是空的"
+   },
+   "moments": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 190,
+    "txt": "还没有动态"
+   },
+   "about": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1828,
+    "txt": "樱时信笺\n\nSakura · Letters\n\nv3.5.327 · Demo\n\n版本更新\n\n在樱花开落的季节，写下属于你的回信。\n\n视觉小说 / 校园青春\n3 位女主 + 学姐线"
+   }
+  },
+  "errs": []
+ },
+ "844x390@130": {
+  "title": {
+   "hit": [],
+   "len": 124
+  },
+  "menus": {
+   "save": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 510,
+    "txt": "1\n快存槽\n点「存档」\n存档\n导入\n2\n未存过档\n点「存档」\n存档\n导入\n3\n未存过档\n点「存档」\n存档\n导入\n4\n未存过档\n点「存档」\n存档\n导入\n5\n未存过档\n点「存档」\n存档"
+   },
+   "load": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 510,
+    "txt": "1\n快存槽\n点「导入」\n导入\n2\n未存过档\n点「导入」\n导入\n3\n未存过档\n点「导入」\n导入\n4\n未存过档\n点「导入」\n导入\n5\n未存过档\n点「导入」\n导入\n6\n未存过档\n点「导入"
+   },
+   "config": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 829,
+    "txt": "文字速度（越小越快）\n30ms\n自动模式基础延迟\n1.2s\n粒子特效\n开启\n关闭\n减少动效\n开启\n关闭\n界面模糊\n自动（低配关闭）\n始终开启\n始终关闭\n界面字号\n130%\n背景音乐"
+   },
+   "gallery": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 668,
+    "txt": "✦ 结局收集\n0 / 13\nGOOD · 林诗雨\n？？？？\n尚未解锁\nNORMAL · 林诗雨\n？？？？\n尚未解锁\nBAD · 林诗雨\n？？？？\n尚未解锁\nGOOD · 夏织\n？？"
+   },
+   "keywords": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 572,
+    "txt": "✦ 收集进度\n关键词 0/11 · 合成 0/11 · 记忆 0 段\n✦ 已发现关键词\n关键词\n？？？？\n尚未发现\n关键词稀有\n？？？？\n尚未发现\n关键词\n？？？？\n尚未发现\n关键"
+   },
+   "cg": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 392,
+    "txt": "✦ CG 收集\n0 / 11\n？？？\n未解锁\n林诗雨\n？？？\n未解锁\n夏织\n？？？\n未解锁\n苏念\n？？？\n未解锁\n共通\n？？？\n未解锁\n共通\n？？？\n未解锁\n共通\n？？？\n未解锁\n"
+   },
+   "flowchart": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 2283,
+    "txt": "序章 · 第 1 日\n🔒四月，樱海学园。连风都染着粉白，…\n🔒跟我来。座位在你前面，看不清黑板…\n🔒转学生！正好——你是新来的对吧？…\n🔒……别动。…\n🔒书包侧袋里多了一"
+   },
+   "stats": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 348,
+    "txt": "剧情进度\n0 / 637\n结局收集\n0 / 13\nCG 收集\n0 / 11\n关键词\n0 / 11\n合成回忆\n0 / 11\n记忆片段\n0 条\n游玩周目\n第 1 周目\n累计时长\n0 分"
+   },
+   "history": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 204,
+    "txt": "对话\n回响\n暂无历史记录"
+   },
+   "inbox": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 190,
+    "txt": "收件箱是空的"
+   },
+   "moments": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 190,
+    "txt": "还没有动态"
+   },
+   "about": {
+    "bad": [],
+    "overflow": [],
+    "empty": false,
+    "h": 1278,
+    "txt": "樱时信笺\n\nSakura · Letters\n\nv3.5.327 · Demo\n\n版本更新\n\n在樱花开落的季节，写下属于你的回信。\n\n视觉小说 / 校园青春\n3 位女主 + 学姐线"
+   }
+  },
+  "errs": []
+ }
+}

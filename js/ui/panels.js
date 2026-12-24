@@ -528,10 +528,20 @@ window.SakuraPanels = function (C) {
       return;
     }
 
+    /* v3.5.328：历史记录是有上限的（engine 的 MAX_HISTORY，超出从头部移出），但界面从没说过——
+       玩家玩到上限后回看早期剧情只发现「没了」，没有任何解释，也不知道自己能回看多远。
+       说明必须用真实条数与真实上限，所以上限只从 window.__game.maxHistory 取（拿不到就不显示，
+       宁可不写也不写错数字）。 */
+    const histLimit = Number(window.__game && window.__game.maxHistory) || 0;
+    const histCount = state.history.length;
+    const histNote = !histLimit ? ""
+      : (histCount >= histLimit
+        ? `<div class="history-limit-note">只保留最近 ${histLimit} 条对话——更早的已随剧情移出</div>`
+        : `<div class="history-limit-note">显示最近 ${histCount} 条对话（最多保留 ${histLimit} 条）</div>`);
     if (!state.history.length) {
       el.overlayBody.innerHTML = tabs + '<div style="text-align:center;color:rgba(255,255,255,0.62);padding:40px;">暂无历史记录</div>';
     } else {
-      el.overlayBody.innerHTML = tabs + state.history.slice().reverse().map((h) =>
+      el.overlayBody.innerHTML = tabs + histNote + state.history.slice().reverse().map((h) =>
         `<div class="history-entry">
           <div class="h-speaker">${escapeHtml(h.speaker)}</div>
           <div class="h-text">${kinsoku(escapeHtml(h.text))}</div>
@@ -601,7 +611,7 @@ window.SakuraPanels = function (C) {
     el.overlayBody.innerHTML = progressBar + `<div class="gallery-grid">` + ENDINGS.map((e) => {
       const unlocked = Saves.isEndingUnlocked(e.id);
       return `<div class="gallery-card ${unlocked ? "unlocked" : "locked"}">
-        <div class="g-type">${e.type} · ${e.heroine}</div>
+        <div class="g-type g-type-ending">${e.type} · ${e.heroine}</div>
         <div class="g-title">${unlocked ? e.title : "？？？？"}</div>
         <div class="g-desc">${unlocked ? e.desc : "尚未解锁"}</div>
         ${unlocked && e.note ? `<div style="margin-top:6px;font-size:calc(11px * var(--ui-scale, 1));line-height:1.6;color:rgba(255,216,228,0.55);">${escapeHtml(e.note)}</div>` : ""}

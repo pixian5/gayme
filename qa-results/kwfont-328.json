@@ -1,0 +1,74 @@
+{
+ "390x844@130": {
+  "keywords": {
+   "ending": null,
+   "kwOrMem": {
+    "fs": 15.6,
+    "ls": "3px",
+    "t": "关键词",
+    "ovX": false
+   },
+   "titleFs": 20.8,
+   "endingCount": 0
+  },
+  "gallery": {
+   "ending": {
+    "fs": 14.3,
+    "ls": "1px",
+    "t": "GOOD · 林诗雨",
+    "ovX": false
+   },
+   "kwOrMem": null,
+   "titleFs": 20.8,
+   "endingCount": 13
+  }
+ },
+ "390x844@100": {
+  "keywords": {
+   "ending": null,
+   "kwOrMem": {
+    "fs": 12,
+    "ls": "3px",
+    "t": "关键词",
+    "ovX": false
+   },
+   "titleFs": 16,
+   "endingCount": 0
+  },
+  "gallery": {
+   "ending": {
+    "fs": 11,
+    "ls": "1px",
+    "t": "GOOD · 林诗雨",
+    "ovX": false
+   },
+   "kwOrMem": null,
+   "titleFs": 16,
+   "endingCount": 13
+  }
+ },
+ "1280x800@130": {
+  "keywords": {
+   "ending": null,
+   "kwOrMem": {
+    "fs": 15.6,
+    "ls": "3px",
+    "t": "关键词",
+    "ovX": false
+   },
+   "titleFs": 20.8,
+   "endingCount": 0
+  },
+  "gallery": {
+   "ending": {
+    "fs": 15.6,
+    "ls": "3px",
+    "t": "GOOD · 林诗雨",
+    "ovX": false
+   },
+   "kwOrMem": null,
+   "titleFs": 20.8,
+   "endingCount": 13
+  }
+ }
+}
