@@ -3770,6 +3770,70 @@ test("缺陷回归（串行）", async () => {
       { l844, l320, l390, l1280 });
   }
 
+  // 1bv 存档槽长名字触屏可看全（v3.5.320）
+  //   背景：`.slot-title` 从 v3.5.307 起是单行 `text-overflow:ellipsis`（为控槽高），
+  //   而自定义命名最长 20 字、场景名最长 8 字 —— 窄屏信息区只有 169~248px，15 字的名字必被截，
+  //   而且原来连 title 属性都没有，截了就彻底看不到。现在带 title + data-full-name，点被截的标题弹全名。
+  //   断言：①844×390@130% 与 320×480@130% 标题 truncated=true 且 title/data-full-name 等于原名；
+  //   ②真实点标题中心 → #flash-hint 文案等于原名；③1280×800 未截断时不弹（不打扰）。
+  {
+    const LONG = '樱海学园旧校舍三楼钟楼计时室';
+    const probeSlotName = async (viewport, fontScale) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      const errs = [];
+      page.on('pageerror', (e) => errs.push(String(e).slice(0, 90)));
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((fs) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: fs })), fontScale);
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(async (long) => {
+        window.__game.newGame();
+        await new Promise((r) => setTimeout(r, 900));
+        document.querySelector('#tutorial-layer .tutorial-ok')?.click();
+        window.__game.gotoNode('prologue_3');
+        await new Promise((r) => setTimeout(r, 700));
+        window.__game.saveToSlot(1);
+        await new Promise((r) => setTimeout(r, 400));
+        window.Saves.renameSave(1, long);
+        window.__game.openOverlay('load');
+        await new Promise((r) => setTimeout(r, 700));
+      }, LONG);
+      const info = await page.evaluate(() => {
+        const t = document.querySelector('.save-slot[data-slot="1"] .slot-title');
+        if (!t) return { missing: true };
+        const r = t.getBoundingClientRect();
+        return {
+          text: t.textContent.trim(), full: t.dataset.fullName || null, attr: t.getAttribute('title'),
+          truncated: t.scrollWidth > t.clientWidth + 1, sw: t.scrollWidth, cw: t.clientWidth,
+          cx: Math.round(r.x + r.width / 2), cy: Math.round(r.y + r.height / 2),
+        };
+      });
+      let hint = null;
+      if (!info.missing) {
+        // 上一次测试可能留了提示条，先清掉再点，确保读到的是本次的
+        await page.evaluate(() => { const h = document.getElementById('flash-hint'); if (h) h.textContent = ''; });
+        await page.mouse.click(info.cx, info.cy);
+        await page.waitForTimeout(250);
+        hint = await page.evaluate(() => {
+          const h = document.getElementById('flash-hint');
+          return h ? (h.textContent || '').trim() : null;
+        });
+      }
+      await ctx.close();
+      return { info, hint, errs };
+    };
+
+    const a844 = await probeSlotName({ width: 844, height: 390 }, 1.3);
+    const a320 = await probeSlotName({ width: 320, height: 480 }, 1.3);
+    const a1280 = await probeSlotName({ width: 1280, height: 800 }, 1.0);
+    record('存档槽长名字触屏可看全（被截时点标题弹全名，320/844 弹、1280 未截不弹）',
+      !!(a844.info.truncated && a844.info.full === LONG && a844.info.attr === LONG && a844.hint === LONG
+        && a320.info.truncated && a320.info.full === LONG && a320.hint === LONG
+        && a1280.info.truncated === false && a1280.hint !== LONG
+        && a844.errs.length === 0 && a320.errs.length === 0 && a1280.errs.length === 0),
+      { a844, a320, a1280 });
+  }
+
   // 1bl 矮屏收件箱 / 朋友圈的单卡纵向预算（v3.5.309）
   //   与 1bk 同源（844×390@130% 的 #overlay-body 内容可视 159px），但这两块不能靠加列解决：
   //   收件箱单条 .inbox-msg 原 padding 14/16 + 40px 头像 + 三行（from 18.2 / 预览 15.6 / 时间 14.3）

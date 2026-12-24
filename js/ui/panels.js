@@ -102,10 +102,15 @@ window.SakuraPanels = function (C) {
       const data = Saves.data.slots[i];
       const isQuick = i === 0;
       if (data) {
+        /* v3.5.320：标题是单行省略（v3.5.307 为控槽高而定的），而自定义命名最长 20 字、
+           场景名最长 8 字（「樱海学园·校门」），窄屏 112px 信息区里必然被截。
+           原来截了就彻底看不到全名（连 title 都没有）。现在 title 属性留给桌面 hover，
+           data-full-name 由下面的点按委托在触屏上给顶部提示。 */
+        const fullName = `${data.name || data.sceneLabel || "未知场景"}${isQuick ? " · 快存" : ""}`;
         html += `<div class="save-slot" data-slot="${i}">
           <div class="slot-no">${i + 1}</div>
           <div class="slot-info">
-            <div class="slot-title">${escapeHtml(data.name || data.sceneLabel || "未知场景")}${isQuick ? " · 快存" : ""}</div>
+            <div class="slot-title" title="${escapeHtml(fullName)}" data-full-name="${escapeHtml(fullName)}">${escapeHtml(fullName)}</div>
             <div class="slot-meta">${Saves.formatTime(data.timestamp)} · ${escapeHtml(data.dialogPreview || "")}</div>
           </div>
           <div class="slot-actions">
@@ -129,6 +134,21 @@ window.SakuraPanels = function (C) {
     /* v3.5.306：九个存档槽原来是九条单列长条（670px 宽），内容集中在两端、中间大片空白，
        1280×800 首屏只 6 条、844×390 只 2 条。外层包 .save-grid 走自动网格（窄屏 1 列、宽屏 2 列）。 */
     el.overlayBody.innerHTML = `<div class="save-grid">${html}</div>`;
+    /* v3.5.320：标题被省略号截掉后没有别的途径看全名（触屏没有 hover）。
+       点标题给一句顶部提示显示完整名字；只绑一次（overlayBody 元素恒定，innerHTML 换内容不换元素），
+       命名编辑态（标题里已插入 input）与未被截断的标题都不打扰。 */
+    if (!el.overlayBody.dataset.slotTitleBound) {
+      el.overlayBody.dataset.slotTitleBound = "1";
+      el.overlayBody.addEventListener("click", (e) => {
+        const t = e.target && e.target.closest ? e.target.closest(".slot-title") : null;
+        if (!t || t.querySelector(".slot-rename")) return;
+        const full = t.dataset.fullName;
+        if (!full) return;
+        // 没被截断就不用弹（避免把短名字也顶到屏幕上）
+        if (t.scrollWidth <= t.clientWidth + 1) return;
+        flashHint(full);
+      });
+    }
     el.overlayBody.querySelectorAll("button[data-act]").forEach((btn) => {
       btn.onclick = (e) => {
         e.stopPropagation();
