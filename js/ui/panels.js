@@ -1120,7 +1120,11 @@ window.SakuraPanels = function (C) {
        `inbox:<msg.id>` 存在同一张草稿表里（与信件草稿用 letter.id 并列，键前缀区分不串档）。
        已经回复过 / 已过期的消息不会再让玩家输入，顺手把残留草稿清掉，避免 localStorage 越攒越多。 */
     const INBOX_DRAFT_KEY = "inbox:" + msg.id;
-    if (isReplied || isExpired) {
+    /* v3.5.334：过期时**不再**清草稿。此前超时一到，卡片自动关闭、消息标死、草稿被删，
+       玩家在最后几秒写的东西一个界面痕迹都不留（实测写 22 字到点，重开只看到「未在限时内回复」）。
+       限时失败是设计，「写过的字连看都看不到」不是 —— 过期卡片改为把当时写的内容只读展示。
+       只有「已回复」才清（已经寄出的回复在 msg.replied 里，草稿没有意义）。 */
+    if (isReplied) {
       try { Saves.clearLetterDraft(INBOX_DRAFT_KEY); } catch (e) {}
     }
     if (isReplied) {
@@ -1139,6 +1143,15 @@ window.SakuraPanels = function (C) {
       note.style.cssText = "margin-top:8px;padding:12px;background:rgba(120,120,140,0.12);border-left:3px solid rgba(150,150,170,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:#c0c0c0;line-height:1.8;";
       note.textContent = "未在限时内回复。消息已过期。";
       card.appendChild(note);
+      // v3.5.334：把你当时写的内容还给你 —— 只读，不可再寄出（超时的消息不会再被回复）
+      const lostDraft = (() => { try { return Saves.getLetterDraft(INBOX_DRAFT_KEY); } catch (e) { return null; } })();
+      if (lostDraft && lostDraft.text) {
+        const mine = document.createElement("div");
+        mine.className = "inbox-lost-draft";
+        mine.style.cssText = "margin-top:8px;padding:12px;background:rgba(90,80,110,0.18);border-left:3px solid rgba(180,160,200,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:rgba(240,232,248,0.86);line-height:1.8;letter-spacing:1px;white-space:pre-wrap;user-select:text;-webkit-user-select:text;";
+        mine.innerHTML = `<b style="color:#d8c8e8;">你写了一半（没能寄出）：</b><br>${escapeHtml(lostDraft.text)}`;
+        card.appendChild(mine);
+      }
       const close = document.createElement("button");
       close.textContent = "关闭";
       close.className = "choice-btn";
@@ -1161,7 +1174,10 @@ window.SakuraPanels = function (C) {
         card.appendChild(countdown);
         function updateCountdown() {
           const s = Math.max(0, Math.floor(remaining / 1000));
-          countdown.textContent = `⏳ 倒计时 ${s}s`;
+          // v3.5.334：最后 5 秒告诉玩家还有「稍后回复」这条路 —— 草稿会留住，不必硬赶
+        countdown.textContent = s <= 5 && s > 0
+          ? `⏳ 倒计时 ${s}s · 写不完可先点下方「稍后回复」`
+          : `⏳ 倒计时 ${s}s`;
           countdown.classList.toggle("warn", s <= 10);
         }
         updateCountdown();

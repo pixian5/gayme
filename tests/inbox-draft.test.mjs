@@ -24,9 +24,12 @@ test("接线层：打字防抖落盘、再打开带出、寄出即清、已回�
   assert.match(body, /Saves\.saveLetterDraft\(INBOX_DRAFT_KEY, ta\.value\)/, "落盘必须存当前输入内容");
   assert.match(body, /Saves\.getLetterDraft\(INBOX_DRAFT_KEY\)/, "再次打开必须尝试带出草稿");
   assert.match(body, /已带出上次没写完的回复/, "带出草稿时必须给一句提示");
-  // 已回复 / 已过期分支都要清，避免 localStorage 里攒一堆永远不会再打开的消息草稿
-  assert.match(body, /if \(isReplied \|\| isExpired\) \{[\s\S]{0,200}Saves\.clearLetterDraft\(INBOX_DRAFT_KEY\)/,
-    "已回复或已过期的消息必须清掉残留草稿");
+  /* v3.5.334 起口径变更：**只有已回复才清草稿**。过期不再清 —— 超时卡片要把玩家当时写的内容
+     只读还给玩家（见 tests/inbox-timeout-draft.test.mjs）。这里只断言「已回复必清」。 */
+  assert.match(body, /if \(isReplied\) \{\s*\n\s*try \{ Saves\.clearLetterDraft\(INBOX_DRAFT_KEY\)/,
+    "已回复的消息必须清掉残留草稿");
+  assert.doesNotMatch(body, /if \(isReplied \|\| isExpired\)[\s\S]{0,120}clearLetterDraft/,
+    "过期不能再清草稿（v3.5.334）");
 
   const send = body.slice(body.indexOf("send.onclick = () => {"), body.indexOf("send.onclick = () => {") + 1200);
   assert.match(send, /clearTimeout\(inboxDraftTimer\)/, "寄出必须停掉未触发的防抖，否则 350ms 后草稿又被写回来");

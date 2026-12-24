@@ -1,0 +1,114 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T23:37:47.568Z",
+  "timeline": [
+    {
+      "tag": "opened",
+      "ms": 1798155470992,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 3s",
+      "draft": null,
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 3s✉ 寄出"
+    },
+    {
+      "tag": "typed",
+      "ms": 1798155471534,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 3s",
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 3s✉ 寄出"
+    },
+    {
+      "tag": "t+500ms",
+      "ms": 1798155472040,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 2s",
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 2s✉ 寄出"
+    },
+    {
+      "tag": "t+1000ms",
+      "ms": 1798155472544,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 2s",
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 2s✉ 寄出"
+    },
+    {
+      "tag": "t+1500ms",
+      "ms": 1798155473047,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 1s",
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 1s✉ 寄出"
+    },
+    {
+      "tag": "t+2000ms",
+      "ms": 1798155473552,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 1s",
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 1s✉ 寄出"
+    },
+    {
+      "tag": "t+2500ms",
+      "ms": 1798155474055,
+      "card": false,
+      "ta": false,
+      "countdown": null,
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": true,
+        "replied": null
+      },
+      "hint": "消息超时未回复",
+      "cardText": ""
+    }
+  ],
+  "typedText": "我正在写一段有内容的话，还没写完就到点了。",
+  "reopen": {
+    "cardExists": true,
+    "cardText": " 林 林诗雨 限时 只有 3 秒。 未在限时内回复。消息已过期。关闭",
+    "showsExpiredNote": true,
+    "showsMyText": false,
+    "hasTextarea": false
+  },
+  "finalDraft": null,
+  "errors": []
+}

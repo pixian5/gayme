@@ -1,0 +1,129 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T23:39:39.764Z",
+  "timeline": [
+    {
+      "tag": "opened",
+      "ms": 1798155583251,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 3s · 写不完可先点下方「稍后回复」",
+      "draft": null,
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 3s · 写"
+    },
+    {
+      "tag": "typed",
+      "ms": 1798155583779,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 3s · 写不完可先点下方「稍后回复」",
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 3s · 写"
+    },
+    {
+      "tag": "t+500ms",
+      "ms": 1798155584285,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 2s · 写不完可先点下方「稍后回复」",
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 2s · 写"
+    },
+    {
+      "tag": "t+1000ms",
+      "ms": 1798155584789,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 2s · 写不完可先点下方「稍后回复」",
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 2s · 写"
+    },
+    {
+      "tag": "t+1500ms",
+      "ms": 1798155585293,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 1s · 写不完可先点下方「稍后回复」",
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 1s · 写"
+    },
+    {
+      "tag": "t+2000ms",
+      "ms": 1798155585798,
+      "card": true,
+      "ta": true,
+      "countdown": "⏳ 倒计时 1s · 写不完可先点下方「稍后回复」",
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": false,
+        "replied": null
+      },
+      "hint": null,
+      "cardText": " 林 林诗雨 限时 只有 3 秒。 ⏳ 倒计时 1s · 写"
+    },
+    {
+      "tag": "t+2500ms",
+      "ms": 1798155586301,
+      "card": false,
+      "ta": false,
+      "countdown": null,
+      "draft": "我正在写一段有内容的话，",
+      "msg": {
+        "expired": true,
+        "replied": null
+      },
+      "hint": "消息超时未回复",
+      "cardText": ""
+    }
+  ],
+  "typedText": "我正在写一段有内容的话，还没写完就到点了。",
+  "reopen": {
+    "cardExists": true,
+    "cardText": " 林 林诗雨 限时 只有 3 秒。 未在限时内回复。消息已过期。你写了一半（没能寄出）：我正在写一段有内容的话，还没写完",
+    "showsExpiredNote": true,
+    "showsMyText": true,
+    "hasTextarea": false
+  },
+  "finalDraft": {
+    "text": "我正在写一段有内容的话，还没写完就到点了。",
+    "ts": 1798155583625
+  },
+  "afterFix": {
+    "countdownSamples": [
+      "⏳ 倒计时 3s · 写不完可先点下方「稍后回复」",
+      "⏳ 倒计时 3s · 写不完可先点下方「稍后回复」",
+      "⏳ 倒计时 2s · 写不完可先点下方「稍后回复」",
+      "⏳ 倒计时 2s · 写不完可先点下方「稍后回复」",
+      "⏳ 倒计时 1s · 写不完可先点下方「稍后回复」",
+      "⏳ 倒计时 1s · 写不完可先点下方「稍后回复」"
+    ],
+    "reopenShowsMyText": true,
+    "reopenKeepsDraft": true
+  },
+  "errors": []
+}
