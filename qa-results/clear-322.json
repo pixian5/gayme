@@ -1,0 +1,19 @@
+{
+ "errs": [],
+ "before": {
+  "cg": true,
+  "ending": true,
+  "help": "[\"dial\",\"tea\",\"bottle\"]",
+  "gesture": "[\"doodle\",\"collage\"]",
+  "keys": 10
+ },
+ "after": {
+  "cg": false,
+  "ending": false,
+  "help": null,
+  "gesture": null,
+  "leftKeys": [
+   "sakura_letters_meta_v3"
+  ]
+ }
+}

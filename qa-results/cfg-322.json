@@ -1,0 +1,58 @@
+{
+ "errs": [],
+ "applied": {
+  "handlers": {
+   "textSpeed": "ok",
+   "autoDelay": "ok",
+   "particles": "ok",
+   "reducemotion": "ok",
+   "fontscale": "ok",
+   "bgm": "ok",
+   "sfxvolume": "ok",
+   "bgmvolume": "ok"
+  },
+  "settings": {
+   "textSpeed": 20,
+   "autoDelay": 1500,
+   "bgmVolume": 0.7,
+   "sfxVolume": 0.3,
+   "particles": false,
+   "bgm": false,
+   "fontScale": 1.3,
+   "reduceMotion": true,
+   "blurEffects": true,
+   "blurAuto": true
+  },
+  "uiAfterRedraw": {
+   "textspeed": "20",
+   "autodelay": "1500",
+   "particles": "false",
+   "reducemotion": "true",
+   "fontscale": "1.3",
+   "bgm": "false",
+   "sfxvolume": "0.3",
+   "bgmvolume": "0.7"
+  },
+  "cssScale": "1.3",
+  "bodyClass": "no-blur overlay-open reduce-motion",
+  "htmlClass": "",
+  "htmlData": "{}"
+ },
+ "after": {
+  "settings": {
+   "textSpeed": 20,
+   "autoDelay": 1500,
+   "bgmVolume": 0.7,
+   "sfxVolume": 0.3,
+   "particles": false,
+   "bgm": false,
+   "fontScale": 1.3,
+   "reduceMotion": true,
+   "blurEffects": true,
+   "blurAuto": true
+  },
+  "cssScale": "1.3",
+  "bodyClass": "title-mode reduce-motion no-blur",
+  "htmlData": "{}"
+ }
+}

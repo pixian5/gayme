@@ -1,0 +1,259 @@
+{
+ "total": 637,
+ "reachable": 577,
+ "unreachable": [
+  "true_end_entry",
+  "true_2",
+  "true_3",
+  "true_4",
+  "true_5",
+  "true_choice",
+  "true_6",
+  "true_7",
+  "true_8",
+  "true_9",
+  "true_ending",
+  "true_break_loop",
+  "true_break_2",
+  "true_break_3",
+  "true_break_4",
+  "true_break_5a",
+  "true_break_5b",
+  "true_break_5c",
+  "true_break_5d",
+  "true_break_6",
+  "true_break_7",
+  "true_break_8",
+  "true_break_ending",
+  "afterword_entry",
+  "afterword_three",
+  "afterword_postcard",
+  "afterword_stamp",
+  "afterword_4",
+  "afterword_signature",
+  "afterword_signature_meet",
+  "afterword_signature_care",
+  "afterword_signature_blank",
+  "afterword_reply_arrival",
+  "afterword_senior_window",
+  "afterword_senior_flashback",
+  "afterword_senior_letter",
+  "afterword_reply",
+  "afterword_reply_meet",
+  "afterword_reply_release",
+  "afterword_reply_write",
+  "afterword_reply_default",
+  "afterword_timeline",
+  "afterword_autumn",
+  "afterword_mailbox",
+  "afterword_mailbox_reply",
+  "afterword_mailbox_stay",
+  "afterword_mailbox_step",
+  "afterword_mailbox_listen",
+  "afterword_mailbox_default",
+  "afterword_mailbox_rules",
+  "afterword_mailbox_rule_sign",
+  "afterword_mailbox_rule_ask",
+  "afterword_mailbox_rule_space",
+  "afterword_mailbox_triage",
+  "afterword_wall",
+  "afterword_wall_reflection",
+  "afterword_proofread",
+  "afterword_proofread_clean",
+  "afterword_proofread_recheck",
+  "afterword_ending"
+ ],
+ "noOut": [],
+ "edgesOfUnreachable": {
+  "true_end_entry": [
+   "true_2"
+  ],
+  "true_2": [
+   "true_3"
+  ],
+  "true_3": [
+   "true_4"
+  ],
+  "true_4": [
+   "true_5"
+  ],
+  "true_5": [
+   "true_choice"
+  ],
+  "true_choice": [
+   "true_6",
+   "true_break_loop"
+  ],
+  "true_6": [
+   "true_7"
+  ],
+  "true_7": [
+   "true_8"
+  ],
+  "true_8": [
+   "true_9"
+  ],
+  "true_9": [
+   "true_ending"
+  ],
+  "true_ending": [],
+  "true_break_loop": [
+   "true_break_2"
+  ],
+  "true_break_2": [
+   "true_break_3"
+  ],
+  "true_break_3": [
+   "true_break_4"
+  ],
+  "true_break_4": [
+   "true_break_5a",
+   "true_break_5b",
+   "true_break_5c",
+   "true_break_5d"
+  ],
+  "true_break_5a": [
+   "true_break_6"
+  ],
+  "true_break_5b": [
+   "true_break_6"
+  ],
+  "true_break_5c": [
+   "true_break_6"
+  ],
+  "true_break_5d": [
+   "true_break_6"
+  ],
+  "true_break_6": [
+   "true_break_7"
+  ],
+  "true_break_7": [
+   "true_break_8"
+  ],
+  "true_break_8": [
+   "true_break_ending"
+  ],
+  "true_break_ending": [],
+  "afterword_entry": [
+   "afterword_three"
+  ],
+  "afterword_three": [
+   "afterword_postcard"
+  ],
+  "afterword_postcard": [
+   "afterword_stamp"
+  ],
+  "afterword_stamp": [
+   "afterword_4"
+  ],
+  "afterword_4": [
+   "afterword_signature"
+  ],
+  "afterword_signature": [
+   "afterword_signature_meet",
+   "afterword_signature_care",
+   "afterword_signature_blank"
+  ],
+  "afterword_signature_meet": [
+   "afterword_reply_arrival"
+  ],
+  "afterword_signature_care": [
+   "afterword_reply_arrival"
+  ],
+  "afterword_signature_blank": [
+   "afterword_reply_arrival"
+  ],
+  "afterword_reply_arrival": [
+   "afterword_senior_window"
+  ],
+  "afterword_senior_window": [
+   "afterword_senior_flashback"
+  ],
+  "afterword_senior_flashback": [
+   "afterword_senior_letter"
+  ],
+  "afterword_senior_letter": [
+   "afterword_reply"
+  ],
+  "afterword_reply": [
+   "afterword_reply_meet",
+   "afterword_reply_release",
+   "afterword_reply_write",
+   "afterword_reply_default"
+  ],
+  "afterword_reply_meet": [
+   "afterword_timeline"
+  ],
+  "afterword_reply_release": [
+   "afterword_timeline"
+  ],
+  "afterword_reply_write": [
+   "afterword_timeline"
+  ],
+  "afterword_reply_default": [
+   "afterword_timeline"
+  ],
+  "afterword_timeline": [
+   "afterword_autumn"
+  ],
+  "afterword_autumn": [
+   "afterword_mailbox"
+  ],
+  "afterword_mailbox": [
+   "afterword_mailbox_reply"
+  ],
+  "afterword_mailbox_reply": [
+   "afterword_mailbox_stay",
+   "afterword_mailbox_step",
+   "afterword_mailbox_listen",
+   "afterword_mailbox_default"
+  ],
+  "afterword_mailbox_stay": [
+   "afterword_mailbox_rules"
+  ],
+  "afterword_mailbox_step": [
+   "afterword_mailbox_rules"
+  ],
+  "afterword_mailbox_listen": [
+   "afterword_mailbox_rules"
+  ],
+  "afterword_mailbox_default": [
+   "afterword_mailbox_rules"
+  ],
+  "afterword_mailbox_rules": [
+   "afterword_mailbox_rule_sign",
+   "afterword_mailbox_rule_ask",
+   "afterword_mailbox_rule_space"
+  ],
+  "afterword_mailbox_rule_sign": [
+   "afterword_mailbox_triage"
+  ],
+  "afterword_mailbox_rule_ask": [
+   "afterword_mailbox_triage"
+  ],
+  "afterword_mailbox_rule_space": [
+   "afterword_mailbox_triage"
+  ],
+  "afterword_mailbox_triage": [
+   "afterword_wall"
+  ],
+  "afterword_wall": [
+   "afterword_wall_reflection"
+  ],
+  "afterword_wall_reflection": [
+   "afterword_proofread"
+  ],
+  "afterword_proofread": [
+   "afterword_ending",
+   "afterword_proofread_clean",
+   "afterword_proofread_recheck"
+  ],
+  "afterword_proofread_clean": [
+   "afterword_ending"
+  ],
+  "afterword_proofread_recheck": [
+   "afterword_ending"
+  ],
+  "afterword_ending": []
+ }
+}

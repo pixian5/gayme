@@ -166,6 +166,13 @@ const PROOFREAD_KEY    = "sakura_letters_proofread_v2";   // 后日谈校刊校�
 const META_KEY        = "sakura_letters_meta_v3";
 // v3.3.10：统计元数据（累计游玩时长等），与剧情 flags 分离，避免互相覆盖
 const STATS_KEY       = "sakura_letters_stats_v2";
+/* v3.5.322：新手引导「已看过」标记。这两把键原来由 js/gamekit.js 裸读写
+   （`sakura_help_seen_v1` 玩法说明栏、`sakura_gesture_demo_v1` 手势演示），
+   从没登记进 GAME_STORAGE_KEYS —— 「清空所有存档与图鉴」后它们仍留在 localStorage，
+   玩家重置后第一次进玩法不再弹「怎么玩」说明、也不再出手势示意，看起来像没清干净。
+   现在纳入统一清单：clearAll / 整包导出 / 导入都会带上它们。改键名时 gamekit 同步。 */
+const HELP_SEEN_KEY     = "sakura_help_seen_v1";
+const GESTURE_DEMO_KEY  = "sakura_gesture_demo_v1";
 const STORAGE_SCHEMA_VERSION = 3;
 
 const GAME_STORAGE_KEYS = [STORAGE_KEY, AUTOSAVE_KEY, ENDINGS_KEY, KEYWORDS_KEY, CG_KEY, LETTERS_KEY,
@@ -184,7 +191,8 @@ const GAME_STORAGE_KEYS = [STORAGE_KEY, AUTOSAVE_KEY, ENDINGS_KEY, KEYWORDS_KEY,
   STAMP_KEY, ASTROLABE_KEY, SANDPAINT_KEY, KALEIDO_KEY, ABACUS_KEY, GEAR_KEY, TOPO_KEY,
   SUNDIAL_KEY, DYE_KEY, WINDMILL_KEY, WEAVE_KEY, MIRROR_KEY, LANTERN_KEY, RIPPLE_KEY,
   MOSAIC_KEY, STELE_KEY, CELESTIAL_KEY, DRUM_KEY, VANE_KEY, CLEPSYDRA_KEY, JIGSAW_KEY,
-  CHESS_KEY, FLAG_KEY, TIMELINE_KEY, TRIAGE_KEY, WALL_KEY, PROOFREAD_KEY];
+  CHESS_KEY, FLAG_KEY, TIMELINE_KEY, TRIAGE_KEY, WALL_KEY, PROOFREAD_KEY,
+  HELP_SEEN_KEY, GESTURE_DEMO_KEY];
 
 // 账号云同步只关心「存档变化」：整包存档与自动进度。设置滑杆等频繁写入不触发上传。
 const SAVE_EVENT_KEYS = new Set([STORAGE_KEY, AUTOSAVE_KEY]);

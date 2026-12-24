@@ -1,0 +1,7894 @@
+{
+ "errs": [],
+ "nodes": {
+  "prologue_1": {
+   "next": "prologue_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "prologue_2": {
+   "next": "prologue_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "prologue_3": {
+   "next": "prologue_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "prologue_4": {
+   "next": "prologue_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "prologue_5": {
+   "next": "prologue_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "prologue_6": {
+   "next": "prologue_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "prologue_7": {
+   "next": "prologue_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "prologue_8": {
+   "next": "prologue_9",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": {
+    "affection": {
+     "shiyu": 1
+    }
+   },
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "prologue_9": {
+   "next": "prologue_10",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "prologue_10": {
+   "next": "prologue_11",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "teacher"
+  },
+  "prologue_11": {
+   "next": "prologue_12",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "prologue_12": {
+   "next": "prologue_13",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "prologue_13": {
+   "next": "prologue_14",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "prologue_14": {
+   "next": "prologue_15",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "prologue_15": {
+   "next": "prologue_16",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "prologue_16": {
+   "next": "prologue_17",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "prologue_17": {
+   "next": "prologue_18",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "prologue_18": {
+   "next": "prologue_19",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "prologue_19": {
+   "next": "prologue_20",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "prologue_20": {
+   "next": "prologue_21",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "prologue_21": {
+   "next": "prologue_22",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": {
+    "affection": {
+     "xiazhi": 1
+    }
+   },
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "prologue_22": {
+   "next": "prologue_23",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "prologue_23": {
+   "next": "prologue_24",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "prologue_24": {
+   "next": "prologue_25",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "prologue_25": {
+   "next": "prologue_26",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "prologue_26": {
+   "next": "prologue_27",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "prologue_27": {
+   "next": "prologue_28",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "prologue_28": {
+   "next": "prologue_29",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "prologue_29": {
+   "next": "prologue_30",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "prologue_30": {
+   "next": "prologue_31",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "prologue_31": {
+   "next": "prologue_32",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "prologue_32": {
+   "next": "prologue_33",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "prologue_33": {
+   "next": "prologue_34",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "prologue_34": {
+   "next": "prologue_35",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "prologue_35": {
+   "next": "d1_night_stars",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "common_day2_morning": {
+   "next": "day2_choice",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "day2_choice": {
+   "next": null,
+   "opts": [
+    {
+     "text": "图书馆（林诗雨）",
+     "next": "d2_library_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 1
+      }
+     }
+    },
+    {
+     "text": "操场（夏织）",
+     "next": "d2_field_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 1
+      }
+     }
+    },
+    {
+     "text": "美术室（苏念）",
+     "next": "d2_art_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "sunian": 1
+      }
+     }
+    },
+    {
+     "text": "天台透气",
+     "next": "d2_rooftop_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shen": 1
+      }
+     }
+    },
+    {
+     "text": "★ 旧校舍后面（？） ★",
+     "next": "d2_senior_easter",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": true,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shen": 2
+      }
+     }
+    }
+   ],
+   "loops": [
+    {
+     "text": "⟲ 直接去樱花树下（循环记忆）",
+     "next": "d2_loop_memory",
+     "reqMem": "序章·诗雨",
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": 1,
+     "add": null
+    },
+    {
+     "text": "⟲⟲ 找学姐问个明白（深度循环）",
+     "next": "d2_loop_senior",
+     "reqMem": "诗雨·走廊",
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": 2,
+     "add": null
+    }
+   ],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "d2_loop_memory": {
+   "next": "d2_loop_memory_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "d2_loop_memory_2": {
+   "next": "d2_loop_memory_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "d2_loop_memory_3": {
+   "next": "d2_loop_memory_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "d2_loop_memory_4": {
+   "next": "d2_loop_memory_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "d2_loop_memory_5": {
+   "next": "d2_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "d2_loop_senior": {
+   "next": "d2_loop_senior_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_loop_senior_2": {
+   "next": "d2_loop_senior_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_loop_senior_3": {
+   "next": "d2_loop_senior_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_loop_senior_4": {
+   "next": "d2_loop_senior_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_loop_senior_5": {
+   "next": "d2_loop_senior_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_loop_senior_6": {
+   "next": "d2_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_senior_easter": {
+   "next": "d2_senior_easter_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_senior_easter_2": {
+   "next": "d2_senior_easter_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_senior_easter_3": {
+   "next": "d2_senior_easter_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_senior_easter_4": {
+   "next": "d2_senior_easter_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_senior_easter_5": {
+   "next": "d2_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d2_library_1": {
+   "next": "d2_library_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d2_library_2": {
+   "next": "d2_library_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d2_library_3": {
+   "next": "d2_library_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "d2_library_4": {
+   "next": "d2_library_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d2_library_5": {
+   "next": "d2_library_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "d2_library_6": {
+   "next": "d2_library_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d2_library_7": {
+   "next": "d2_library_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "d2_library_8": {
+   "next": "d2_library_doodle",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d2_library_doodle": {
+   "next": "d2_library_9",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d2_library_encourage": {
+   "next": "d2_library_9",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d2_library_calm": {
+   "next": "d2_library_9",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d2_library_9": {
+   "next": "d2_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "d2_field_1": {
+   "next": "d2_field_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d2_field_2": {
+   "next": "d2_field_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "d2_field_3": {
+   "next": "d2_field_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d2_field_4": {
+   "next": "d2_field_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "d2_field_5": {
+   "next": "d2_field_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d2_field_6": {
+   "next": "d2_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "d2_art_1": {
+   "next": "d2_art_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d2_art_2": {
+   "next": "d2_art_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d2_art_3": {
+   "next": "d2_art_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d2_art_4": {
+   "next": "d2_art_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d2_art_5": {
+   "next": "d2_art_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d2_art_6": {
+   "next": "d2_art_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d2_art_7": {
+   "next": "d2_art_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d2_art_8": {
+   "next": "d2_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d2_rooftop_1": {
+   "next": "d2_rooftop_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d2_rooftop_2": {
+   "next": "d2_rooftop_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d2_rooftop_3": {
+   "next": "d2_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d2_noon": {
+   "next": "d2_noon_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": null
+  },
+  "d2_noon_2": {
+   "next": "d2_noon_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": null
+  },
+  "d2_noon_3": {
+   "next": "d2_noon_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": null
+  },
+  "d2_noon_4": {
+   "next": "d2_noon_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": "shiyu"
+  },
+  "d2_noon_5": {
+   "next": "d2_noon_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": "xiazhi"
+  },
+  "d2_noon_6": {
+   "next": "d2_noon_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": "shiyu"
+  },
+  "d2_noon_7": {
+   "next": "d2_noon_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": null
+  },
+  "d2_noon_8": {
+   "next": "d2_noon_9",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": "xiazhi"
+  },
+  "d2_noon_9": {
+   "next": "d2_noon_10",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": "shiyu"
+  },
+  "d2_noon_10": {
+   "next": "d2_evening",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": null
+  },
+  "d2_evening": {
+   "next": "d2_dreamweave",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d2_dreamweave": {
+   "next": "d3_tarot",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d3_tarot": {
+   "next": "d3_spectrum",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "d3_spectrum": {
+   "next": "common_day3_morning",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "letter_2_pre": {
+   "next": "letter_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "common_day3_morning": {
+   "next": "d3_choice",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "teacher"
+  },
+  "d1_night_stars": {
+   "next": "d1_night_home",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": "shiyu"
+  },
+  "d1_night_home": {
+   "next": "common_day2_morning",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d3_stethoscope": {
+   "next": "common_day3_afternoon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "common_day3_afternoon": {
+   "next": "d3_evening",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": null
+  },
+  "d4_puzzle": {
+   "next": "d4_evening_scent",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_puzzle_named": {
+   "next": "d4_evening_scent",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d5_perfume": {
+   "next": "common_day5_afternoon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d5_perfume_sakura": {
+   "next": "common_day5_afternoon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d5_perfume_other": {
+   "next": "common_day5_afternoon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "common_day5_afternoon": {
+   "next": "common_day5_morning",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d3_choice": {
+   "next": null,
+   "opts": [
+    {
+     "text": "帮林诗雨整理报名表",
+     "next": "d3_shiyu_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 2
+      }
+     }
+    },
+    {
+     "text": "陪夏织热身",
+     "next": "d3_xiazhi_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 2
+      }
+     }
+    },
+    {
+     "text": "去美术室叫苏念",
+     "next": "d3_sunian_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "sunian": 2
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "d3_shiyu_1": {
+   "next": "d3_shiyu_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "d3_shiyu_2": {
+   "next": "d3_shiyu_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "d3_shiyu_3": {
+   "next": "d3_shiyu_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "d3_shiyu_4": {
+   "next": "d3_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "d3_xiazhi_1": {
+   "next": "d3_xiazhi_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d3_xiazhi_2": {
+   "next": "d3_xiazhi_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "d3_xiazhi_3": {
+   "next": "d3_xiazhi_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d3_xiazhi_4": {
+   "next": "d3_xiazhi_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "d3_xiazhi_5": {
+   "next": "d3_xiazhi_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d3_xiazhi_6": {
+   "next": "d3_xiazhi_minigame",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d3_xiazhi_minigame": {
+   "next": "d3_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": "running",
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d3_sunian_1": {
+   "next": "d3_sunian_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d3_sunian_2": {
+   "next": "d3_sunian_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d3_sunian_3": {
+   "next": "d3_sunian_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d3_sunian_4": {
+   "next": "d3_sunian_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d3_sunian_5": {
+   "next": "d3_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d3_noon": {
+   "next": "d3_noon_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": null
+  },
+  "d3_noon_2": {
+   "next": "d3_noon_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": "xiazhi"
+  },
+  "d3_noon_3": {
+   "next": "d3_noon_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": "xiazhi"
+  },
+  "d3_noon_4": {
+   "next": "d3_noon_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": "xiazhi"
+  },
+  "d3_noon_5": {
+   "next": "d3_noon_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": null
+  },
+  "d3_noon_6": {
+   "next": "d3_stethoscope",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": null
+  },
+  "d3_evening": {
+   "next": "letter_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "letter_1": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "letter_1_after": {
+   "next": "d3_season",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d3_season": {
+   "next": "dream_night_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "dream_night_1": {
+   "next": "d3_rubbing",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "common_day4_morning": {
+   "next": "d4_choice",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "teacher"
+  },
+  "d4_choice": {
+   "next": null,
+   "opts": [
+    {
+     "text": "文艺社 · 帮林诗雨排剧本",
+     "next": "d4_shiyu_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 2
+      }
+     }
+    },
+    {
+     "text": "田径社 · 帮夏织布置场地",
+     "next": "d4_xiazhi_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 2
+      }
+     }
+    },
+    {
+     "text": "美术社 · 帮苏念搬画",
+     "next": "d4_sunian_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "sunian": 2
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "d4_shiyu_1": {
+   "next": "d4_shiyu_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d4_shiyu_2": {
+   "next": "d4_shiyu_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "d4_shiyu_3": {
+   "next": "d4_shiyu_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d4_shiyu_4": {
+   "next": "d4_shiyu_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "d4_shiyu_5": {
+   "next": "d4_shiyu_minigame",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d4_shiyu_minigame": {
+   "next": "d4_shiyu_collage",
+   "opts": [],
+   "loops": [],
+   "minigame": "writing",
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d4_shiyu_collage": {
+   "next": "d4_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d4_shiyu_poem_good": {
+   "next": "d4_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d4_shiyu_poem_spare": {
+   "next": "d4_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "d4_xiazhi_1": {
+   "next": "d4_xiazhi_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d4_xiazhi_2": {
+   "next": "d4_xiazhi_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "d4_xiazhi_3": {
+   "next": "d4_xiazhi_rhythm",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d4_xiazhi_rhythm": {
+   "next": "d4_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d4_xiazhi_sync": {
+   "next": "d4_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d4_xiazhi_lost": {
+   "next": "d4_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "d4_sunian_1": {
+   "next": "d4_sunian_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d4_sunian_2": {
+   "next": "d4_sunian_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d4_sunian_3": {
+   "next": "d4_sunian_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d4_sunian_4": {
+   "next": "d4_sunian_minigame",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d4_sunian_minigame": {
+   "next": "d4_sunian_photo",
+   "opts": [],
+   "loops": [],
+   "minigame": "painting",
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d4_sunian_photo": {
+   "next": "d4_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d4_sunian_shot_good": {
+   "next": "d4_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d4_sunian_shot_bad": {
+   "next": "d4_noon",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d4_noon": {
+   "next": "d4_noon_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": null
+  },
+  "d4_noon_2": {
+   "next": "d4_noon_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": null
+  },
+  "d4_noon_3": {
+   "next": "d4_noon_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": "shiyu"
+  },
+  "d4_noon_4": {
+   "next": "d4_noon_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": "sunian"
+  },
+  "d4_noon_5": {
+   "next": "d4_evening",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": null
+  },
+  "d4_evening": {
+   "next": "d4_puzzle",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_evening_scent": {
+   "next": "d4_scent_recall",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_scent_recall": {
+   "next": "d4_silence",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_silence": {
+   "next": "d4_touch",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_touch": {
+   "next": "d4_temperature",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "shiyu"
+  },
+  "d4_temperature": {
+   "next": "letter_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "shiyu"
+  },
+  "d4_temp_warm": {
+   "next": "letter_2_pre",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "shiyu"
+  },
+  "d4_temp_cool": {
+   "next": "letter_2_pre",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "shiyu"
+  },
+  "letter_2": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "letter_2_after": {
+   "next": "d4_night_family",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_night_family": {
+   "next": "d4_night_family_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_night_family_2": {
+   "next": "d4_breath",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_breath": {
+   "next": "d4_fold",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_fold": {
+   "next": "d4_reflection",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_reflection": {
+   "next": "d4_timecapsule",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rain",
+   "char": null
+  },
+  "d4_timecapsule": {
+   "next": "d4_lightdraw",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_lightdraw": {
+   "next": "d4_tea",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d5_mimic": {
+   "next": "d5_pulse",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": "shiyu"
+  },
+  "d5_pulse": {
+   "next": "d5_perfume",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": "shiyu"
+  },
+  "d4_tea": {
+   "next": "d4_astronomy",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_astronomy": {
+   "next": "d5_palette",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d5_palette": {
+   "next": "d5_piano",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "d5_piano": {
+   "next": "d5_rewind",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d5_rewind": {
+   "next": "d4_dice",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_dice": {
+   "next": "d4_wind",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_wind": {
+   "next": "d4_decode",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d4_decode": {
+   "next": "d4_rain",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_rain": {
+   "next": "d4_tealeaf",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_tealeaf": {
+   "next": "d4_shadow",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_shadow": {
+   "next": "d4_candle",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_candle": {
+   "next": "d4_dial",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_dial": {
+   "next": "d4_voice_note",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_voice_note": {
+   "next": "d4_voice_choice",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_voice_choice": {
+   "next": null,
+   "opts": [
+    {
+     "text": "留给明天的自己",
+     "next": "d4_voice_self",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "留给电话那头的人",
+     "next": "d4_voice_them",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "不录了，写在纸上",
+     "next": "d4_voice_paper",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_voice_self": {
+   "next": "d4_voice_end",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_voice_them": {
+   "next": "d4_voice_end",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_voice_paper": {
+   "next": "d4_voice_end",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d4_voice_end": {
+   "next": "d5_foggy",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d5_foggy": {
+   "next": "d5_sugar",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d5_sugar": {
+   "next": "d5_chime",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d5_chime": {
+   "next": "d5_hourglass",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d5_hourglass": {
+   "next": "d6_chapter_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "senior"
+  },
+  "d6_chapter_open": {
+   "next": "d6_kite",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "d9_chapter_open": {
+   "next": "d9_metronome",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "d10_senior_slip": {
+   "next": "d10_senior_slip_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": "senior"
+  },
+  "d10_senior_slip_2": {
+   "next": "d10_eclipse",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d12_chapter_open": {
+   "next": "d12_sundial",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "d6_kite": {
+   "next": "d6_lock",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "d6_lock": {
+   "next": "d6_origami",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d6_origami": {
+   "next": "d6_orbit",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d6_orbit": {
+   "next": "d7_firefly",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d7_firefly": {
+   "next": "d7_windchime",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "forest",
+   "char": null
+  },
+  "d7_windchime": {
+   "next": "d7_bottle",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d7_bottle": {
+   "next": "d7_echoloc",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "river",
+   "char": null
+  },
+  "d7_echoloc": {
+   "next": "d8_compass",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "tunnel",
+   "char": null
+  },
+  "d8_old_photo": {
+   "next": "d8_old_photo_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "d8_old_photo_2": {
+   "next": "d8_old_photo_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "d8_old_photo_3": {
+   "next": "d8_compass",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "sunian"
+  },
+  "d8_compass": {
+   "next": "d8_telegraph",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sea",
+   "char": null
+  },
+  "d8_telegraph": {
+   "next": "d8_balance",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "attic",
+   "char": null
+  },
+  "d8_balance": {
+   "next": "d8_pendulum",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d8_pendulum": {
+   "next": "d9_chapter_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "clock_room",
+   "char": null
+  },
+  "d9_metronome": {
+   "next": "d9_starchart",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "music_room",
+   "char": null
+  },
+  "d9_starchart": {
+   "next": "d9_lens",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d9_lens": {
+   "next": "d9_tuning",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "lab",
+   "char": null
+  },
+  "d9_tuning": {
+   "next": "d10_senior_slip",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "music_room",
+   "char": null
+  },
+  "d10_eclipse": {
+   "next": "d10_stamp",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d10_stamp": {
+   "next": "d10_astrolabe",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "d10_astrolabe": {
+   "next": "d10_sandpaint",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d10_sandpaint": {
+   "next": "d11_kaleido",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d11_kaleido": {
+   "next": "d11_abacus",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d11_abacus": {
+   "next": "d11_gear",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "d11_gear": {
+   "next": "d11_topo",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "workshop",
+   "char": null
+  },
+  "d11_topo": {
+   "next": "d12_chapter_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d12_sundial": {
+   "next": "d12_dye",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d12_dye": {
+   "next": "d12_windmill",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d12_windmill": {
+   "next": "d12_weave",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "d12_weave": {
+   "next": "d13_mirror",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "d13_mirror": {
+   "next": "d13_lantern",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d13_lantern": {
+   "next": "d13_ripple",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": null
+  },
+  "d13_ripple": {
+   "next": "d13_mosaic",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "pond",
+   "char": null
+  },
+  "d13_mosaic": {
+   "next": "d14_stele",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d14_stele": {
+   "next": "d14_celestial",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "d14_celestial": {
+   "next": "d14_drum",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "observatory",
+   "char": null
+  },
+  "d14_drum": {
+   "next": "d14_vane",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "music_room",
+   "char": null
+  },
+  "d14_vane": {
+   "next": "d15_clepsydra",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d15_clepsydra": {
+   "next": "d15_jigsaw",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "courtyard",
+   "char": null
+  },
+  "d15_jigsaw": {
+   "next": "d15_chess",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "d15_chess": {
+   "next": "d15_flag",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "club_room",
+   "char": null
+  },
+  "d15_flag": {
+   "next": "d15_rewind",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "courtyard",
+   "char": null
+  },
+  "d15_flag_hit": {
+   "next": "d15_rewind",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "courtyard",
+   "char": null
+  },
+  "d15_flag_miss": {
+   "next": "d15_rewind",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "courtyard",
+   "char": null
+  },
+  "d15_rewind": {
+   "next": "d5_loop_arrival",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "courtyard",
+   "char": null
+  },
+  "d5_loop_arrival": {
+   "next": "d5_loop_choice",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d5_loop_choice": {
+   "next": null,
+   "opts": [
+    {
+     "text": "把记得的事写在信封背面",
+     "next": "d5_loop_letter",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "先上天台，等她叫我",
+     "next": "d5_mimic",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "重新读一遍匿名信的落款",
+     "next": "d5_loop_signature",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d5_loop_letter": {
+   "next": "d5_mimic",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d5_loop_signature": {
+   "next": "d5_mimic",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d3_rubbing": {
+   "next": "d3_collect",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "d3_collect": {
+   "next": "d3_focus",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "d3_focus": {
+   "next": "d3_scentmem",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d3_scentmem": {
+   "next": "common_day4_morning",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "common_day5_morning": {
+   "next": "d5_route_check",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "d5_route_check": {
+   "next": null,
+   "opts": [
+    {
+     "text": "图书馆找林诗雨",
+     "next": "route_shiyu_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "操场找夏织",
+     "next": "route_xiazhi_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "美术室找苏念",
+     "next": "route_sunian_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [
+    {
+     "text": "⟲ 去旧校舍找学姐",
+     "next": "route_senior_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": "true_unbroken",
+     "hasRequires": false,
+     "minLoop": 1,
+     "add": null
+    }
+   ],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "route_shiyu_1": {
+   "next": "sy_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_2": {
+   "next": "sy_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_3": {
+   "next": "sy_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy_4": {
+   "next": "sy_4b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_4b": {
+   "next": "sy_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_5": {
+   "next": "sy_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_6": {
+   "next": "sy_6b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy_6b": {
+   "next": "sy_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_7": {
+   "next": "sy_choice_a",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_choice_a": {
+   "next": null,
+   "opts": [
+    {
+     "text": "伸手，翻到第一页。",
+     "next": "sy_a_read_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 3
+      }
+     }
+    },
+    {
+     "text": "把手收回来，等她递。",
+     "next": "sy_a_wait_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 1
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy_a_read_1": {
+   "next": "sy_a_read_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy_a_read_2": {
+   "next": "sy_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_a_wait_1": {
+   "next": "sy_a_wait_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy_a_wait_2": {
+   "next": "sy_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_8": {
+   "next": "sy_8b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy_8b": {
+   "next": "sy_9",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_9": {
+   "next": "sy2_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy2_open": {
+   "next": "sy2_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "sy2_1": {
+   "next": "sy2_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "sy2_2": {
+   "next": "sy2_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "sy2_3": {
+   "next": "sy2_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "sy2_4": {
+   "next": "sy2_choice_b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy2_choice_b": {
+   "next": null,
+   "opts": [
+    {
+     "text": "写给她看。三年都写了，不差这一本。",
+     "next": "sy2_b_write_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 2
+      }
+     }
+    },
+    {
+     "text": "先把表填了。写不写，跟表没关系。",
+     "next": "sy2_b_study_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 1
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy2_b_write_1": {
+   "next": "sy2_b_write_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy2_b_write_2": {
+   "next": "sy2_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy2_b_study_1": {
+   "next": "sy2_b_study_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy2_b_study_2": {
+   "next": "sy2_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy2_5": {
+   "next": "sy2_if",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy2_if": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "sy2_5a": {
+   "next": "sy2_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy2_5b": {
+   "next": "sy2_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy2_6": {
+   "next": "sy2_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "sy2_7": {
+   "next": "sy2_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "sy2_8": {
+   "next": "sy2_9",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": "shiyu"
+  },
+  "sy2_9": {
+   "next": "sy3_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy3_open": {
+   "next": "sy3_1_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "sy3_1_gate": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "sy3_1_write": {
+   "next": "sy3_2_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy3_1_study": {
+   "next": "sy3_2_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy3_2_gate": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "sy3_2_read": {
+   "next": "sy3_2b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy3_2_wait": {
+   "next": "sy3_2b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy3_2b": {
+   "next": "sy3_3_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy3_3_gate": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "sy3_3_write": {
+   "next": "sy3_choice_c",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "sy3_3_study": {
+   "next": "sy3_choice_c",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "sy3_choice_c": {
+   "next": null,
+   "opts": [
+    {
+     "text": "我替你去交。签你的笔名。",
+     "next": "sy3_c_me_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 2
+      }
+     }
+    },
+    {
+     "text": "这名字得你自己签。签不下去就不交。",
+     "next": "sy3_c_her_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 2
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy3_c_me_1": {
+   "next": "sy3_c_me_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy3_c_me_2": {
+   "next": "sy3_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy3_c_her_1": {
+   "next": "sy3_c_her_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "sy3_c_her_2": {
+   "next": "sy3_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy3_4": {
+   "next": "sy3_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy3_5": {
+   "next": "sy3_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy3_6": {
+   "next": "sy_minigame",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "shiyu"
+  },
+  "sy_minigame": {
+   "next": "sy_choice_1",
+   "opts": [],
+   "loops": [],
+   "minigame": "writing",
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_choice_1": {
+   "next": null,
+   "opts": [
+    {
+     "text": "那就让她回头之后，开始活下去。",
+     "next": "sy4_gate",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 3
+      }
+     }
+    },
+    {
+     "text": "也许她该先写完半章，再决定。",
+     "next": "sy_10_normal",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 2
+      }
+     }
+    },
+    {
+     "text": "也许她真的该消失一次。",
+     "next": "sy_10_bad",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy4_gate": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "sy4_me_1": {
+   "next": "sy4_me_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": null
+  },
+  "sy4_me_2": {
+   "next": "sy4_me_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "shiyu"
+  },
+  "sy4_me_3": {
+   "next": "sy_12_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "xz4_1": {
+   "next": "xz4_if",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": "xiazhi"
+  },
+  "xz4_if": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "xz4_2_run": {
+   "next": "xz4_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": "xiazhi"
+  },
+  "xz4_run_care": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "xz4_2_run_train": {
+   "next": "xz4_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": "xiazhi"
+  },
+  "xz4_2_bench": {
+   "next": "xz4_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": "xiazhi"
+  },
+  "xz4_3": {
+   "next": "xz4_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": "xiazhi"
+  },
+  "xz4_4": {
+   "next": "xz4_out",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz4_out": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "xz4_bad_1": {
+   "next": "xz4_bad_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": null
+  },
+  "xz4_bad_2": {
+   "next": "xz_11_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "xiazhi"
+  },
+  "sy_10_good": {
+   "next": "sy_11_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "shiyu"
+  },
+  "sy_11_good": {
+   "next": "sy_12_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": null
+  },
+  "sy_12_good": {
+   "next": "sy4_good_1_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy4_good_1_gate": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "sy4_good_1_read": {
+   "next": "sy4_good_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "sy4_good_1_wait": {
+   "next": "sy4_good_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "sy4_good_2": {
+   "next": "sy4_good_2b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "shiyu"
+  },
+  "sy4_good_2b": {
+   "next": "sy4_good_2c",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "sy4_good_2c": {
+   "next": "sy4_good_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "sy4_good_3": {
+   "next": "sy4_good_3b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": "shiyu"
+  },
+  "sy4_good_3b": {
+   "next": "sy_13_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "sy_13_good": {
+   "next": "sy_13_good_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "shiyu"
+  },
+  "sy_13_good_2": {
+   "next": "sy_14_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "shiyu"
+  },
+  "sy_14_good": {
+   "next": "sy_15_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "shiyu"
+  },
+  "sy_15_good": {
+   "next": "sy_ending_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "shiyu"
+  },
+  "sy_ending_good": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "shiyu_good",
+   "add": null,
+   "set": null,
+   "bg": "ending_good",
+   "char": "shiyu"
+  },
+  "sy_10_normal": {
+   "next": "sy_11_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy_11_normal": {
+   "next": "sy_12_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "shiyu"
+  },
+  "sy_12_normal": {
+   "next": "sy4_normal_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "shiyu"
+  },
+  "sy4_normal_1": {
+   "next": "sy4_normal_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "sy4_normal_2": {
+   "next": "sy4_normal_2b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "shiyu"
+  },
+  "sy4_normal_2b": {
+   "next": "sy4_normal_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "shiyu"
+  },
+  "sy4_normal_3": {
+   "next": "sy_13_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "sy_13_normal": {
+   "next": "sy_14_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "shiyu"
+  },
+  "sy_14_normal": {
+   "next": "sy_ending_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "shiyu"
+  },
+  "sy_ending_normal": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "shiyu_normal",
+   "add": null,
+   "set": null,
+   "bg": "ending_normal",
+   "char": "shiyu"
+  },
+  "sy_10_bad": {
+   "next": "sy_10_bad_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "shiyu"
+  },
+  "sy_10_bad_2": {
+   "next": "sy4_bad_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": null
+  },
+  "sy4_bad_gate": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "sy4_bad_me_1": {
+   "next": "sy4_bad_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy4_bad_her_1": {
+   "next": "sy4_bad_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy4_bad_1": {
+   "next": "sy4_bad_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "sy4_bad_2": {
+   "next": "sy4_bad_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy4_bad_3": {
+   "next": "sy4_bad_3b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sy4_bad_3b": {
+   "next": "sy4_bad_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "sy4_bad_4": {
+   "next": "sy_11_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "sy_11_bad": {
+   "next": "sy_12_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rain",
+   "char": null
+  },
+  "sy_12_bad": {
+   "next": "sy_13_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy_13_bad": {
+   "next": "sy_13_bad_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "sy_13_bad_2": {
+   "next": "sy_ending_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": null
+  },
+  "sy_ending_bad": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "shiyu_bad",
+   "add": null,
+   "set": null,
+   "bg": "ending_bad",
+   "char": null
+  },
+  "route_xiazhi_1": {
+   "next": "xz_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_2": {
+   "next": "xz_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_3": {
+   "next": "xz_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "xz_4": {
+   "next": "xz_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_5": {
+   "next": "xz_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "xz_6": {
+   "next": "xz_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_7": {
+   "next": "xz_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_8": {
+   "next": "xz_8b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "xz_8b": {
+   "next": "xz_8c",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_8c": {
+   "next": "xz_choice_a",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_choice_a": {
+   "next": null,
+   "opts": [
+    {
+     "text": "先停下，去医务室。",
+     "next": "xz_a_treat",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 3
+      }
+     }
+    },
+    {
+     "text": "练完这组再说。",
+     "next": "xz_a_train",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 1
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "xz_a_treat": {
+   "next": "xz_a_treat_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_a_treat_2": {
+   "next": "xz_a_treat_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "xiazhi"
+  },
+  "xz_a_treat_3": {
+   "next": "xz_9_pre",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_a_train": {
+   "next": "xz_a_train_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_a_train_2": {
+   "next": "xz_a_train_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "xz_a_train_3": {
+   "next": "xz_9_pre",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_9_pre": {
+   "next": "xz_9",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_9": {
+   "next": "xz_mg_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_minigame": {
+   "next": "xz_after_minigame",
+   "opts": [],
+   "loops": [],
+   "minigame": "running",
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_after_minigame": {
+   "next": "xz2_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_mg_gate": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "xz_minigame_treat": {
+   "next": "xz_after_minigame_treat",
+   "opts": [],
+   "loops": [],
+   "minigame": "running",
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_after_minigame_treat": {
+   "next": "xz2_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz2_open": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "xz2_1_train": {
+   "next": "xz2_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz2_1_treat": {
+   "next": "xz2_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "xiazhi"
+  },
+  "xz2_2": {
+   "next": "xz2_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "xiazhi"
+  },
+  "xz2_3": {
+   "next": "xz2_3b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "xiazhi"
+  },
+  "xz2_3b": {
+   "next": "xz2_choice_b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "club_room",
+   "char": "xiazhi"
+  },
+  "xz2_choice_b": {
+   "next": null,
+   "opts": [
+    {
+     "text": "我替你把名字报上去，先把名额占住。",
+     "next": "xz2_b_me_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 1
+      }
+     }
+    },
+    {
+     "text": "表给你，你自己签。",
+     "next": "xz2_b_her_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 2
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "xz2_b_me_1": {
+   "next": "xz2_b_me_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "club_room",
+   "char": null
+  },
+  "xz2_b_me_2": {
+   "next": "xz2_4a",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "xiazhi"
+  },
+  "xz2_b_her_1": {
+   "next": "xz2_b_her_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "xiazhi"
+  },
+  "xz2_b_her_2": {
+   "next": "xz2_4a",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz2_4a": {
+   "next": "xz2_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz2_4": {
+   "next": "xz3_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz3_1": {
+   "next": "xz3_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz3_2": {
+   "next": "xz3_2b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz3_2b": {
+   "next": "xz3_if",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "xiazhi"
+  },
+  "xz3_if": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "xz3_3_me": {
+   "next": "xz3_4_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz3_3_her": {
+   "next": "xz3_4_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz3_4": {
+   "next": "xz3_4b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "xiazhi"
+  },
+  "xz3_4_gate": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "xz3_4_train": {
+   "next": "xz3_4b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "xiazhi"
+  },
+  "xz3_4b": {
+   "next": "xz3_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "club_room",
+   "char": "xiazhi"
+  },
+  "xz3_5": {
+   "next": "xz3_choice_c",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "club_room",
+   "char": "xiazhi"
+  },
+  "xz3_choice_c": {
+   "next": null,
+   "opts": [
+    {
+     "text": "让她上，她能跑。",
+     "next": "xz3_c_run",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 1
+      }
+     }
+    },
+    {
+     "text": "先报替补，等复查。",
+     "next": "xz3_c_bench",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 2
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "club_room",
+   "char": null
+  },
+  "xz3_c_run": {
+   "next": "xz3_5b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz3_c_bench": {
+   "next": "xz3_5b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz3_5b": {
+   "next": "xz3_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "xiazhi"
+  },
+  "xz3_6": {
+   "next": "xz_choice_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_choice_1": {
+   "next": null,
+   "opts": [
+    {
+     "text": "我陪你。一直陪你到终点线。",
+     "next": "xz_10_good",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 3
+      }
+     }
+    },
+    {
+     "text": "我陪你练，但先让老陈点头。",
+     "next": "xz_10_normal",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "xiazhi": 2
+      }
+     }
+    },
+    {
+     "text": "你不需要别人陪，你自己就够了。",
+     "next": "xz_10_bad",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": null
+  },
+  "xz_10_good": {
+   "next": "xz4_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_11_good": {
+   "next": "xz_11_good_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz11_care": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "xz_11_good_train": {
+   "next": "xz_11_good_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz_11_good_2": {
+   "next": "xz_11_good_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_11_good_3": {
+   "next": "xz_12_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_12_good": {
+   "next": "xz_13_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz_13_good": {
+   "next": "xz_14_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz_14_good": {
+   "next": "xz_15_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz_15_good": {
+   "next": "xz_15_good_b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "ending_good",
+   "char": "xiazhi"
+  },
+  "xz_15_good_b": {
+   "next": "xz_ending_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "sportsmeet",
+   "char": "xiazhi"
+  },
+  "xz_ending_good": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "xiazhi_good",
+   "add": null,
+   "set": null,
+   "bg": "ending_good",
+   "char": "xiazhi"
+  },
+  "xz_10_normal": {
+   "next": "xz4_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_11_normal": {
+   "next": "xz_11_normal_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz_11_normal_2": {
+   "next": "xz_12_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_12_normal": {
+   "next": "xz_13_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz_13_normal": {
+   "next": "xz_14_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz_14_normal": {
+   "next": "xz_14_normal_b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz_14_normal_b": {
+   "next": "xz_ending_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "summer",
+   "char": "xiazhi"
+  },
+  "xz_ending_normal": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "xiazhi_normal",
+   "add": null,
+   "set": null,
+   "bg": "ending_normal",
+   "char": "xiazhi"
+  },
+  "xz_10_bad": {
+   "next": "xz4_bad_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "field",
+   "char": "xiazhi"
+  },
+  "xz_11_bad": {
+   "next": "xz_12_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rain",
+   "char": "xiazhi"
+  },
+  "xz_12_bad": {
+   "next": "xz_13_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "winter",
+   "char": null
+  },
+  "xz_13_bad": {
+   "next": "xz_13_bad_b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "winter",
+   "char": null
+  },
+  "xz_13_bad_b": {
+   "next": "xz_ending_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "winter",
+   "char": null
+  },
+  "xz_ending_bad": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "xiazhi_bad",
+   "add": null,
+   "set": null,
+   "bg": "ending_bad",
+   "char": null
+  },
+  "route_sunian_1": {
+   "next": "sn_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_2": {
+   "next": "sn_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_3": {
+   "next": "sn_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn_4": {
+   "next": "sn_choice_a",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_choice_a": {
+   "next": null,
+   "opts": [
+    {
+     "text": "蹲下去，展开一个。",
+     "next": "sn_a_read_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "sunian": 3
+      }
+     }
+    },
+    {
+     "text": "绕过去，只看画。",
+     "next": "sn_a_leave_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "sunian": 1
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn_a_read_1": {
+   "next": "sn_a_read_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn_a_read_2": {
+   "next": "sn_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_a_leave_1": {
+   "next": "sn_a_leave_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_a_leave_2": {
+   "next": "sn_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_5": {
+   "next": "sn_5b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn_5b": {
+   "next": "sn_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_5b_release": {
+   "next": "sn_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_5b_calm": {
+   "next": "sn_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_6": {
+   "next": "sn_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_7": {
+   "next": "sn_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_8": {
+   "next": "sn_9",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn_9": {
+   "next": "sn_minigame",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn_minigame": {
+   "next": "sn_10",
+   "opts": [],
+   "loops": [],
+   "minigame": "painting",
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_10": {
+   "next": "sn_c1_close",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_c1_close": {
+   "next": "sn_c1_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_c1_1": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn_c1_1_read": {
+   "next": "sn_c1_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn_c1_1_leave": {
+   "next": "sn_c1_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn_c1_2": {
+   "next": "sn2_open_0",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn2_open_0": {
+   "next": "sn2_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn2_open": {
+   "next": "sn2_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn2_1": {
+   "next": "sn2_1b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn2_1b": {
+   "next": "sn2_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn2_2": {
+   "next": "sn2_2_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn2_2_gate": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn2_2_read": {
+   "next": "sn2_choice_b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn2_2_leave": {
+   "next": "sn2_choice_b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn2_choice_b": {
+   "next": null,
+   "opts": [
+    {
+     "text": "陪她去行政楼盖章，把材料交上去。",
+     "next": "sn2_b_expo_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "sunian": 3
+      }
+     }
+    },
+    {
+     "text": "先别交。把她的草稿开个网展。",
+     "next": "sn2_b_web_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "sunian": 1
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn2_b_expo_1": {
+   "next": "sn2_b_expo_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn2_b_expo_2": {
+   "next": "sn2_join",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn2_b_web_1": {
+   "next": "sn2_b_web_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "sunian"
+  },
+  "sn2_b_web_2": {
+   "next": "sn2_join",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "sunian"
+  },
+  "sn2_join": {
+   "next": "sn2_join_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "workshop",
+   "char": "sunian"
+  },
+  "sn2_join_2": {
+   "next": "sn2_end_night",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "courtyard",
+   "char": "sunian"
+  },
+  "sn2_end_night": {
+   "next": "sn3_open_0",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "sunian"
+  },
+  "sn3_open_0": {
+   "next": "sn3_open_0_track",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": "sunian"
+  },
+  "sn3_open_0_track": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "sn3_open_0_expo": {
+   "next": "sn3_open_0b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "sn3_open_0_web": {
+   "next": "sn3_open_0b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": null
+  },
+  "sn3_open_0b": {
+   "next": "sn3_open_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": "sunian"
+  },
+  "sn3_open_1": {
+   "next": "sn3_open_1b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn3_open_1b": {
+   "next": "sn3_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn3_open": {
+   "next": "sn3_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn3_2": {
+   "next": "sn3_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn3_1": {
+   "next": "sn3_choice_c",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn3_choice_c": {
+   "next": null,
+   "opts": [
+    {
+     "text": "松手。让她出来。",
+     "next": "sn3_c_loose_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "sunian": 4
+      }
+     }
+    },
+    {
+     "text": "先按住。等省展结果下来再说。",
+     "next": "sn3_c_hold_1",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "sn3_c_loose_1": {
+   "next": "sn3_c_loose_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn3_c_loose_2": {
+   "next": "sn3_c_loose_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn3_c_loose_3": {
+   "next": "sn4_open_0",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn3_c_hold_1": {
+   "next": "sn3_c_hold_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn3_c_hold_2": {
+   "next": "sn3_c_hold_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn3_c_hold_3": {
+   "next": "sn4_open_0",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn4_open_0": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "sn4_result_expo": {
+   "next": "sn4_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn4_result_web": {
+   "next": "sn4_open",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn4_open": {
+   "next": "sn4_open_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn4_open_2": {
+   "next": "sn4_1_0",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn4_1_0": {
+   "next": "sn4_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn4_1": {
+   "next": "sn4_1b",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn4_1b": {
+   "next": "sn4_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn4_2": {
+   "next": "sn_choice_1",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn_choice_1": {
+   "next": null,
+   "opts": [
+    {
+     "text": "挂上去。让她站在人前。",
+     "next": "sn4_gate_a",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "先拍下来，发到网上。",
+     "next": "sn_10_normal",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "收起来。也许她本来就不该出来。",
+     "next": "sn_10_bad",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": null
+  },
+  "sn4_gate_a": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "sn4_gate_b": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": null,
+   "char": null
+  },
+  "sn4_hold_end": {
+   "next": "sn_10_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn4_wall": {
+   "next": "sn_10_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn_10_good": {
+   "next": "sn_11_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn_11_good": {
+   "next": "sn_11_good_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "autumn",
+   "char": "sunian"
+  },
+  "sn_11_good_2": {
+   "next": "sn_12_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_12_good": {
+   "next": "sn_12_good_gate",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "autumn",
+   "char": "sunian"
+  },
+  "sn_12_good_gate": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "autumn",
+   "char": null
+  },
+  "sn_12_good_read": {
+   "next": "sn_13_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "autumn",
+   "char": "sunian"
+  },
+  "sn_12_good_leave": {
+   "next": "sn_13_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "autumn",
+   "char": "sunian"
+  },
+  "sn_13_good": {
+   "next": "sn_14_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "autumn",
+   "char": "sunian"
+  },
+  "sn_14_good": {
+   "next": "sn_ending_good",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "ending_good",
+   "char": "sunian"
+  },
+  "sn_ending_good": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "sunian_good",
+   "add": null,
+   "set": null,
+   "bg": "ending_good",
+   "char": "sunian"
+  },
+  "sn_10_normal": {
+   "next": "sn_11_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn_11_normal": {
+   "next": "sn_12_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "sunian"
+  },
+  "sn_12_normal": {
+   "next": "sn_13_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "sunian"
+  },
+  "sn_13_normal": {
+   "next": "sn_ending_normal",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "sunian"
+  },
+  "sn_ending_normal": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "sunian_normal",
+   "add": null,
+   "set": null,
+   "bg": "ending_normal",
+   "char": "sunian"
+  },
+  "sn_10_bad": {
+   "next": "sn_11_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "sunian"
+  },
+  "sn_11_bad": {
+   "next": "sn_12_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "winter",
+   "char": null
+  },
+  "sn_12_bad": {
+   "next": "sn_12_bad_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "winter",
+   "char": null
+  },
+  "sn_12_bad_2": {
+   "next": "sn_13_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "sn_13_bad": {
+   "next": "sn_ending_bad",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "ending_bad",
+   "char": null
+  },
+  "sn_ending_bad": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "sunian_bad",
+   "add": null,
+   "set": null,
+   "bg": "ending_bad",
+   "char": null
+  },
+  "true_end_entry": {
+   "next": "true_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "true_2": {
+   "next": "true_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "true_3": {
+   "next": "true_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "senior"
+  },
+  "true_4": {
+   "next": "true_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "senior"
+  },
+  "true_5": {
+   "next": "true_choice",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": "senior"
+  },
+  "true_choice": {
+   "next": null,
+   "opts": [
+    {
+     "text": "一个敢走进别人人生的人。",
+     "next": "true_6",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "一个敢写下自己的人。",
+     "next": "true_6",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "一个敢回头看的人。",
+     "next": "true_6",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [
+    {
+     "text": "★ 「樱花信」—— 把祭信与未寄信合在一起 ★",
+     "next": "true_break_loop",
+     "reqMem": null,
+     "reqCompose": "樱花信",
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": 0,
+     "add": null
+    }
+   ],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "true_6": {
+   "next": "true_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "shen"
+  },
+  "true_7": {
+   "next": "true_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": null
+  },
+  "true_8": {
+   "next": "true_9",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "xiazhi"
+  },
+  "true_9": {
+   "next": "true_ending",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "sunian"
+  },
+  "true_ending": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "true_unbroken",
+   "add": null,
+   "set": null,
+   "bg": "ending_true",
+   "char": null
+  },
+  "true_break_loop": {
+   "next": "true_break_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "senior"
+  },
+  "true_break_2": {
+   "next": "true_break_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "senior"
+  },
+  "true_break_3": {
+   "next": "true_break_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "senior"
+  },
+  "true_break_4": {
+   "next": "true_break_5d",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "shen"
+  },
+  "true_break_5a": {
+   "next": "true_break_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "senior"
+  },
+  "true_break_5b": {
+   "next": "true_break_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "senior"
+  },
+  "true_break_5c": {
+   "next": "true_break_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "senior"
+  },
+  "true_break_5d": {
+   "next": "true_break_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "senior"
+  },
+  "true_break_6": {
+   "next": "true_break_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": null
+  },
+  "true_break_7": {
+   "next": "true_break_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "xiazhi"
+  },
+  "true_break_8": {
+   "next": "true_break_ending",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "sunian"
+  },
+  "true_break_ending": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "true_end",
+   "add": null,
+   "set": null,
+   "bg": "ending_true",
+   "char": null
+  },
+  "route_senior_1": {
+   "next": "senior_2",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_2": {
+   "next": "senior_3",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_3": {
+   "next": null,
+   "opts": [
+    {
+     "text": "我替你走完。",
+     "next": "senior_4a",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "我陪你停一会儿。",
+     "next": "senior_4b",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "我来看看你。",
+     "next": "senior_4c",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_4a": {
+   "next": "senior_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_4b": {
+   "next": "senior_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_4c": {
+   "next": "senior_5",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_5": {
+   "next": "senior_6",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_6": {
+   "next": "senior_7",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "library",
+   "char": "senior"
+  },
+  "senior_7": {
+   "next": "senior_8",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "rooftop",
+   "char": "senior"
+  },
+  "senior_8": {
+   "next": null,
+   "opts": [
+    {
+     "text": "画一扇开着的窗。",
+     "next": "senior_9a",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "画一条没有终点的路。",
+     "next": "senior_9b",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "什么都不画，留白。",
+     "next": "senior_9c",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "senior"
+  },
+  "senior_9a": {
+   "next": "senior_10",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "senior"
+  },
+  "senior_9b": {
+   "next": "senior_10",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "senior"
+  },
+  "senior_9c": {
+   "next": "senior_10",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "senior"
+  },
+  "senior_10": {
+   "next": "senior_11",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_11": {
+   "next": null,
+   "opts": [
+    {
+     "text": "留下，先给你写一封。",
+     "next": "senior_12",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "去合成那封信。",
+     "next": "senior_11b",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    },
+    {
+     "text": "什么都不做，陪你坐到天亮。",
+     "next": "senior_11c",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": null
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_11b": {
+   "next": "senior_12",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_11c": {
+   "next": "senior_14",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_12": {
+   "next": "senior_13_default",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_13_stay": {
+   "next": "senior_14",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_13_go": {
+   "next": "senior_14",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_13_see": {
+   "next": "senior_14",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_13_default": {
+   "next": "senior_14",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "hallway",
+   "char": "senior"
+  },
+  "senior_14": {
+   "next": "senior_ending",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": "senior"
+  },
+  "senior_ending": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "senior_shadow",
+   "add": null,
+   "set": null,
+   "bg": "ending_true",
+   "char": null
+  },
+  "afterword_entry": {
+   "next": "afterword_three",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "festival",
+   "char": null
+  },
+  "afterword_three": {
+   "next": "afterword_postcard",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": null
+  },
+  "afterword_postcard": {
+   "next": "afterword_stamp",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "afterword_stamp": {
+   "next": "afterword_4",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": "shiyu"
+  },
+  "afterword_4": {
+   "next": "afterword_signature",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "afterword_signature": {
+   "next": null,
+   "opts": [
+    {
+     "text": "写下「下次见」",
+     "next": "afterword_signature_meet",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 1,
+       "xiazhi": 1,
+       "sunian": 1
+      }
+     }
+    },
+    {
+     "text": "写下「照顾好自己」",
+     "next": "afterword_signature_care",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "shiyu": 1,
+       "shen": 1
+      }
+     }
+    },
+    {
+     "text": "留一行空白",
+     "next": "afterword_signature_blank",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "affection": {
+       "sunian": 1,
+       "shen": 1
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "afterword_signature_meet": {
+   "next": "afterword_reply_arrival",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "shiyu"
+  },
+  "afterword_signature_care": {
+   "next": "afterword_reply_arrival",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "xiazhi"
+  },
+  "afterword_signature_blank": {
+   "next": "afterword_reply_arrival",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "sunian"
+  },
+  "afterword_reply_arrival": {
+   "next": "afterword_senior_window",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "afterword_senior_window": {
+   "next": "afterword_senior_flashback",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "afterword_senior_flashback": {
+   "next": "afterword_senior_letter",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": null
+  },
+  "afterword_senior_letter": {
+   "next": "afterword_reply",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "home_room",
+   "char": null
+  },
+  "afterword_reply": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "afterword_reply_meet": {
+   "next": "afterword_timeline",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": "shiyu"
+  },
+  "afterword_reply_release": {
+   "next": "afterword_timeline",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": "xiazhi"
+  },
+  "afterword_reply_write": {
+   "next": "afterword_timeline",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": "sunian"
+  },
+  "afterword_reply_default": {
+   "next": "afterword_timeline",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "afterword_timeline": {
+   "next": "afterword_autumn",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "afterword_autumn": {
+   "next": "afterword_mailbox",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": null
+  },
+  "afterword_mailbox": {
+   "next": "afterword_mailbox_reply",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "afterword_mailbox_reply": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "afterword_mailbox_stay": {
+   "next": "afterword_mailbox_rules",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "afterword_mailbox_step": {
+   "next": "afterword_mailbox_rules",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": "xiazhi"
+  },
+  "afterword_mailbox_listen": {
+   "next": "afterword_mailbox_rules",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "afterword_mailbox_default": {
+   "next": "afterword_mailbox_rules",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "afterword_mailbox_rules": {
+   "next": null,
+   "opts": [
+    {
+     "text": "每一封回信都写上名字和日期。",
+     "next": "afterword_mailbox_rule_sign",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "personality": {
+       "honest": 1
+      }
+     }
+    },
+    {
+     "text": "先问对方需要什么，再给建议。",
+     "next": "afterword_mailbox_rule_ask",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "personality": {
+       "kind": 1
+      }
+     }
+    },
+    {
+     "text": "允许只留下空白，不催任何人回答。",
+     "next": "afterword_mailbox_rule_space",
+     "reqMem": null,
+     "reqCompose": null,
+     "reqEnding": null,
+     "hasRequires": false,
+     "minLoop": null,
+     "add": {
+      "personality": {
+       "patient": 1
+      }
+     }
+    }
+   ],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "afterword_mailbox_rule_sign": {
+   "next": "afterword_mailbox_triage",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "school_gate",
+   "char": "shiyu"
+  },
+  "afterword_mailbox_rule_ask": {
+   "next": "afterword_mailbox_triage",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cafeteria",
+   "char": "xiazhi"
+  },
+  "afterword_mailbox_rule_space": {
+   "next": "afterword_mailbox_triage",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "afterword_mailbox_triage": {
+   "next": "afterword_wall",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "afterword_wall": {
+   "next": "afterword_wall_reflection",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "afterword_wall_reflection": {
+   "next": "afterword_proofread",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "cherry_full",
+   "char": null
+  },
+  "afterword_proofread": {
+   "next": "afterword_ending",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": null
+  },
+  "afterword_proofread_clean": {
+   "next": "afterword_ending",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "classroom",
+   "char": "shiyu"
+  },
+  "afterword_proofread_recheck": {
+   "next": "afterword_ending",
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": null,
+   "add": null,
+   "set": null,
+   "bg": "art_room",
+   "char": "sunian"
+  },
+  "afterword_ending": {
+   "next": null,
+   "opts": [],
+   "loops": [],
+   "minigame": null,
+   "ending": "afterword",
+   "add": null,
+   "set": null,
+   "bg": "ending_true",
+   "char": null
+  }
+ },
+ "keys": 637
+}
