@@ -86,3 +86,8 @@ QBASE=https://…/ QOUT=qa-results/hist-328-online.json node qa-results/tmp-328h
 
 **用法**：解锁窗口到了先手跑一次 `./tools/box_lock_watch.sh`，出 `READY_FOR_DEPLOY` 再按第 5 节命令核验；
 若一直是 `LOCKED` 到 17:18Z 之后，说明平台没自动放行，必须等申诉回复。
+
+**环境注意**：本机 `cron` 服务原本是**停止**状态（`service --status-all` 显示 `[-] cron`），crontab 装了也不会跑。
+本轮已 `sudo -n service cron start` 启动（现 `[+] cron`），并用一条一次性 `* * * * * /bin/true` 验证 cron 真的在调度
+（`/var/log/syslog` 有 CRON 记录），随后删除测试条目，crontab 现在只剩 gayme 那一行。
+云电脑重启后 cron 可能不会自启，下轮开工若发现 `box-lock-watch.log` 停止增长，先 `service cron start` 再判断盒子状态。
