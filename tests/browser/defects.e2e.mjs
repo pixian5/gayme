@@ -3569,6 +3569,7 @@ test("缺陷回归（串行）", async () => {
           });
           return {
             n: cards.length,
+            cols: new Set(cards.map((e) => Math.round(e.getBoundingClientRect().left))).size,
             fully: rows.filter((x) => x.bottom <= br.bottom - 2).length,
             w: [...new Set(rows.map((x) => x.w))],
             maxH: Math.max(...rows.map((x) => x.h)),
@@ -3603,6 +3604,24 @@ test("缺陷回归（串行）", async () => {
     record('窄屏 320×480@130% 收集图鉴单列可读（CG 卡高 ≤200、标题不截断、首屏 ≥1）',
       c320.unlocked >= 8 && c320.cg.n >= 4 && c320.cg.w.every((w) => w >= 200)
       && c320.cg.maxH <= 200 && c320.cg.maxTOver <= 0 && c320.cg.fully >= 1 && c320.cg.hOver === 0, c320);
+
+    /* v3.5.317：竖屏手机（390×844，最常见尺寸）此前完全没被收集图鉴用例覆盖 ——
+       v3.5.308 只修了矮屏（max-height:560），竖屏落到默认 minmax(220px,1fr)，
+       内容宽 317 只排 1 列、卡 317×263，首屏完整 **1 张**，11 张要滚十屏。
+       现在「宽 ≤480 且高 ≥561」单独一档改 2 列，且信息区竖排（标题独占 133px），
+       130% 下 5 字标题也不再被省略号截（修前 maxTOver=26）。
+       两档实测：100% 卡 153×137 / 首屏 6；130% 卡 153×146 / 首屏 6；结局图鉴 2 列 8 与 6。 */
+    const c390 = await probeCollections({ width: 390, height: 844 }, 1.0);
+    record('竖屏手机 390×844 收集图鉴两列可读（CG 2 列 ≥140 宽、卡高 ≤145、首屏 ≥5、标题不截断）',
+      c390.unlocked >= 8 && c390.cg.n >= 8 && c390.cg.cols === 2 && c390.cg.w.every((w) => w >= 140 && w <= 175)
+      && c390.cg.maxH <= 145 && c390.cg.fully >= 5 && c390.cg.maxTOver <= 0 && c390.cg.hOver === 0
+      && c390.gal.cols === 2 && c390.gal.maxH <= 145 && c390.gal.fully >= 6 && c390.gal.hOver === 0, c390);
+
+    const c390x = await probeCollections({ width: 390, height: 844 }, 1.3);
+    record('竖屏手机 390×844@130% 收集图鉴两列仍可读（CG 卡高 ≤155、首屏 ≥5、5 字标题不截断）',
+      c390x.unlocked >= 8 && c390x.cg.n >= 8 && c390x.cg.cols === 2 && c390x.cg.w.every((w) => w >= 140 && w <= 175)
+      && c390x.cg.maxH <= 155 && c390x.cg.fully >= 5 && c390x.cg.maxTOver <= 0 && c390x.cg.hOver === 0
+      && c390x.gal.cols === 2 && c390x.gal.maxH <= 175 && c390x.gal.fully >= 5 && c390x.gal.hOver === 0, c390x);
   }
 
   // 1bl 矮屏收件箱 / 朋友圈的单卡纵向预算（v3.5.309）
