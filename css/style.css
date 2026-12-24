@@ -330,6 +330,18 @@ body.title-mode #heart-bar { display: none; }
      反向变差 0 个；中文没有劈词风险，故直接开 pretty。 */
   text-wrap: pretty;
 }
+/* v3.5.329：剧情 / 信件正文可选中。
+   body 是全站 user-select:none（防止拖选打断点击手感），结果玩家连一句台词都复制不了、
+   手机上也没法长按查生词。这里只放开**纯阅读区**：#dialog-text（对白正文）、
+   .history-entry .h-text（历史与回响正文，含玩家自己写的信）、#choices .letter-prompt（来信正文）。
+   按钮、选项、图鉴卡一律不动 —— 卡片和选项是点击目标，拖选松手会误触发。
+   配套 js：对话区拖动选字松手仍会冒泡一次 click，engine.js 里 dialogSelectionJustMade() 会拦掉。 */
+#dialog-text,
+.history-entry .h-text,
+#choices .letter-prompt {
+  user-select: text;
+  -webkit-user-select: text;
+}
 #dialog-text .caret {
   display: inline-block;
   width: 2px;

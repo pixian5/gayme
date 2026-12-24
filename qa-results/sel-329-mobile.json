@@ -1,0 +1,33 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T18:17:37.655Z",
+  "cases": [
+    {
+      "viewport": "390x844@130%",
+      "dialogUserSelect": "text",
+      "dragSelLen": 16,
+      "nodeBefore": "prologue_4",
+      "nodeAfter": "prologue_4",
+      "advanced": false,
+      "letterPrompt": "MISSING"
+    },
+    {
+      "viewport": "320x480@130%",
+      "dialogUserSelect": "text",
+      "dragSelLen": 16,
+      "nodeBefore": "prologue_4",
+      "nodeAfter": "prologue_4",
+      "advanced": false,
+      "letterPrompt": "MISSING"
+    },
+    {
+      "viewport": "1280x800@100%",
+      "dialogUserSelect": "text",
+      "dragSelLen": 13,
+      "nodeBefore": "prologue_4",
+      "nodeAfter": "prologue_4",
+      "advanced": false,
+      "letterPrompt": "MISSING"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "size": {
+    "width": 1280,
+    "height": 800
+  },
+  "at": "2026-12-24T18:17:00.473Z",
+  "userSelect": {
+    "body": "none",
+    "dialog": "text",
+    "dialogBox": "none"
+  },
+  "dragSelectText": "⁠—⁠—同学⁠，你挡在路中间了⁠。",
+  "dragSelect": {
+    "selLen": 16,
+    "node": "prologue_4"
+  },
+  "plainClick": {
+    "before": "prologue_4",
+    "after": "prologue_5",
+    "advanced": true
+  },
+  "clickWithSelection": {
+    "before": "prologue_5",
+    "after": "prologue_5",
+    "advanced": false
+  },
+  "clickAfterClearSel": {
+    "before": "prologue_5",
+    "after": "prologue_6",
+    "advanced": true
+  },
+  "overlay": {
+    "hText": "text",
+    "overlayBtn": "none",
+    "note": "none",
+    "count": 4
+  },
+  "letterPrompt": "MISSING"
+}

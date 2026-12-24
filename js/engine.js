@@ -3,6 +3,16 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.329：正文之前一句都选不中 —— body 是全站 user-select:none（为了点击手感），
+            结果玩家想复制台词、手机上长按查生词全都不行（实测拖选 0 字）。现在只放开纯阅读区：
+            #dialog-text（对白）、.history-entry .h-text（历史与回响正文）、#choices .letter-prompt
+            （来信正文），按钮/选项/图鉴卡一律保持不可选，避免拖选误触。
+            配套守卫：正文可选之后，拖动选字松手仍会往 dialogBox 冒泡一次 click，顺着推进会
+            「选一段话剧情自己翻页」；dialogSelectionJustMade() 用「选区非空 + 锚点在正文内 +
+            500ms 内刚变化」三条拦下，点空白清选区（选区已 collapse）照常推进。
+            实测 1280×800：拖选 16 字、节点不变；无选区点击照常推进；关掉守卫反向验证会推进。
+            新增 tests/text-selectable.test.mjs。
+
    v3.5.328：「历史」只保留最近 200 条，界面上从没说过。state.history 到顶就从头部 shift，
             玩家玩到 200 段后回看早期剧情只发现「没了」，既不知道为什么，也不知道能回看多远。
             现在历史浮层写明实际条数与上限（未达顶「显示最近 N 条对话（最多保留 200 条）」、
@@ -1821,10 +1831,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.328";
+  const GAME_VERSION = "3.5.329";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.329", note: "正文一句都选不中：body 是全站 user-select:none（保点击手感），连对白、历史、来信正文都选不了，玩家没法复制台词，手机也没法长按查生词（1280×800 实测拖选 0 字）。只放开纯阅读区——#dialog-text、.history-entry .h-text、#choices .letter-prompt——按钮/选项/图鉴卡保持不可选。开着选择会带来第二个问题：拖选松手浏览器仍冒泡一次 click，会顺手推进剧情（反向验证：关掉守卫拖选 prologue_4→prologue_5）。故新增 dialogSelectionJustMade()：选区非空 + 锚点在 #dialog-text 内 + 500ms 内刚变化才吞掉这次点击，点空白清选区照常推进。实测拖选 16 字节点不变、无选区点击推进、清选区后点击推进。新增 tests/text-selectable.test.mjs。" },
     { ver: "3.5.328", note: "「历史」只能回看最近 200 条，界面上从没说过：state.history 到顶就从头 shift，玩家玩到 200 段之后回看早期剧情只发现「没了」，没有任何解释。现在历史浮层写明实际条数与上限，达上限时改成「只保留最近 N 条，更早的已随剧情移出」（上限仍取 engine 的 MAX_HISTORY 单一来源，不再散落数字）。同轮修图鉴结局卡的类型行：390×844@130% 下「AFTERWORD · 三人」这类 type 行首行 129px 撑出 115px 内容框（letter-spacing 3px 不随字号缩放 + 英文长词不可断），窄屏收字距到 1px 并允许词内断行。新增 tests/history-limit.test.mjs。" },
     { ver: "3.5.327", note: "玩家亲手写的换行在「回响」里被吃掉：自由写信的正文带 \\n 原样存进记录，但历史条目的 .h-text 是 white-space: normal —— 三行信回看时挤成一大行，段落与分行全丢（同一条样式也管着对话页与选项式回信）。改为 pre-wrap + overflow-wrap: anywhere，保留换行与行首缩进、超长无空格串不撑破面板。另补「对话 / 回响」切换按钮的 tab 语义：此前只是普通 button，读屏念「对话 按钮」听不出停在哪页；现在 tablist + role=tab + aria-selected（切换随重渲染更新）+ aria-controls。新增 tests/history-linebreak.test.mjs（2 条：h-text 必须 pre-wrap + anywhere、「对话/回响」必须带 tab 语义与动态选中态）。实测 1280×800 与 390×844@130%：同一封三行信改前 1 行 26px、改后 3 行 77px，横向溢出 0，切换 tab 选中态正确，0 JS 错误" },
     { ver: "3.5.326", note: "自由写信寄出后没有任何反馈：「寄出」一点，选项区直接清空、剧情跳到下一段，玩家分不清寄成功还是点漏了（收件箱的自由回复一直有「✦ 回复触发：…」）。现在寄出后给浮字——命中分支念这次回信解锁的记忆标题（✦ 已寄出 · 回信·写下去），没命中给「✦ 信件已寄出」，均不露内部 id。另修「回响」页只列 echo: 前缀回声选择、玩家自己写的信一条都不显示（自由写信与选项式回信都存在 sakura_letters_letters 里）的问题：回响页新增「✦ 你写下的信」一段，按时间倒序列出信件正文与所在场景摘要，旧存档里已不存在的节点显示「一封信」而不暴露内部 id；数据与存储键未改动。新增 tests/letter-receipt.test.mjs（3 条：寄出必给反馈且不含裸 id、回响页必须渲染非 echo 信件、空态判据同时看回声与信件）" },
@@ -5447,7 +5458,23 @@
   // v3.5.211：玩家自己滑正文时提示也要跟着变，否则滚到底还写着「▼ 下翻」
   el.dialogText.addEventListener("scroll", updateDialogScrollHint, { passive: true });
 
+  /* v3.5.329：正文允许选中之后，拖动选字松手时浏览器照样会往 dialogBox 冒泡一次 click，
+     顺着 5449 的推进逻辑就会「选了一段话，剧情自己也翻过去了」。这里用两个条件拦：
+     ① 选区非空且锚点确实在 #dialog-text 内；② 这次 selectionchange 就发生在 500ms 内（真的刚选完）。
+     点空白处清选区时选区已 collapse、toString() 为空，条件①不成立，照常推进，不会出现「第一下没反应」。 */
+  let lastSelectionAt = 0;
+  document.addEventListener("selectionchange", () => { lastSelectionAt = Date.now(); }, { passive: true });
+  function dialogSelectionJustMade() {
+    const sel = window.getSelection && window.getSelection();
+    if (!sel || sel.isCollapsed) return false;
+    if (!String(sel.toString()).trim()) return false;
+    const anchor = sel.anchorNode;
+    if (!anchor || !el.dialogText.contains(anchor)) return false;
+    return Date.now() - lastSelectionAt < 500;
+  }
+
   el.dialogBox.addEventListener("click", () => {
+    if (dialogSelectionJustMade()) return;
     if (state.isTyping) skipTyping();
     else if (state.inGame && !dialogScrollPage()) advance();
   });

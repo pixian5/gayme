@@ -1226,7 +1226,10 @@ test("长对白先翻页再推进（v3.5.210 契约）", () => {
   // 原来点一下就 gotoNode(next)，前面大段永远读不到。这里锁住翻页函数与四个调用点。
   const src = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
   assert.match(src, /function dialogScrollPage\(\)/, "dialogScrollPage 必须存在");
-  assert.match(src, /el\.dialogBox\.addEventListener\("click", \(\) => \{\s*if \(state\.isTyping\) skipTyping\(\);\s*else if \(state\.inGame && !dialogScrollPage\(\)\) advance\(\);/, "鼠标/触控点击必须先翻页再推进");
+  // v3.5.329：正文可选中后，click 开头多了一道「刚选完字就不推进」的守卫，
+  // 这里把守卫放进可选组，仍然要求「跳字 / 翻页 / 推进」三者顺序不变（守卫本身由
+  // tests/text-selectable.test.mjs 单钉，且要求它在最前）。
+  assert.match(src, /el\.dialogBox\.addEventListener\("click", \(\) => \{\s*(?:if \(dialogSelectionJustMade\(\)\) return;\s*)?if \(state\.isTyping\) skipTyping\(\);\s*else if \(state\.inGame && !dialogScrollPage\(\)\) advance\(\);/, "鼠标/触控点击必须先翻页再推进");
   assert.match(src, /else if \(!dialogScrollPage\(\)\) advance\(\);/, "空格/回车必须先翻页再推进");
   assert.match(src, /if \(dialogScrollPage\(\)\) \{ scheduleAutoAdvance\(node\); return; \}/, "自动播放必须先翻页再推进");
   assert.match(src, /dialogRewindIfOverflow\(\);/, "打字结束必须回到文首，不能停在文末");
