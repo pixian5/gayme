@@ -1,0 +1,184 @@
+[
+ {
+  "nodeId": "d2_library_doodle",
+  "kind": "doodle",
+  "actions": 1,
+  "done": false,
+  "advanced": null,
+  "confirmSeen": true,
+  "confirmEnabledAt": null,
+  "errs": [],
+  "layer": true,
+  "stuck": "layer-gone",
+  "conf": null
+ },
+ {
+  "nodeId": "d2_dreamweave",
+  "kind": "dreamweave",
+  "actions": 14,
+  "done": false,
+  "advanced": null,
+  "confirmSeen": true,
+  "confirmEnabledAt": null,
+  "errs": [],
+  "layer": true,
+  "stuck": "confirm-not-enabled",
+  "conf": [
+   {
+    "disabled": true,
+    "text": "解读梦境"
+   }
+  ]
+ },
+ {
+  "nodeId": "d3_tarot",
+  "kind": "tarot",
+  "actions": 13,
+  "done": false,
+  "advanced": null,
+  "confirmSeen": true,
+  "confirmEnabledAt": null,
+  "errs": [],
+  "layer": true,
+  "stuck": "confirm-not-enabled",
+  "conf": [
+   {
+    "disabled": true,
+    "text": "解读"
+   }
+  ]
+ },
+ {
+  "nodeId": "d3_spectrum",
+  "kind": "spectrum",
+  "actions": 2,
+  "done": true,
+  "advanced": null,
+  "confirmSeen": true,
+  "confirmEnabledAt": 1,
+  "errs": [],
+  "layer": true
+ },
+ {
+  "nodeId": "letter_2_pre",
+  "kind": "handwriting",
+  "actions": 1,
+  "done": false,
+  "advanced": null,
+  "confirmSeen": false,
+  "confirmEnabledAt": null,
+  "errs": [],
+  "layer": true,
+  "stuck": "layer-gone",
+  "conf": null
+ },
+ {
+  "nodeId": "d1_night_stars",
+  "kind": "constellation",
+  "actions": 14,
+  "done": false,
+  "advanced": null,
+  "confirmSeen": true,
+  "confirmEnabledAt": null,
+  "errs": [],
+  "layer": true,
+  "stuck": "confirm-not-enabled",
+  "conf": [
+   {
+    "disabled": true,
+    "text": "解读星图"
+   }
+  ]
+ },
+ {
+  "nodeId": "d3_stethoscope",
+  "kind": "stethoscope",
+  "actions": 14,
+  "done": false,
+  "advanced": null,
+  "confirmSeen": false,
+  "confirmEnabledAt": null,
+  "errs": [],
+  "layer": true,
+  "stuck": "confirm-not-enabled",
+  "conf": []
+ },
+ {
+  "nodeId": "d4_puzzle",
+  "kind": "puzzle",
+  "actions": 14,
+  "done": false,
+  "advanced": null,
+  "confirmSeen": true,
+  "confirmEnabledAt": null,
+  "errs": [],
+  "layer": true,
+  "stuck": "confirm-not-enabled",
+  "conf": [
+   {
+    "disabled": true,
+    "text": "解读拼图"
+   }
+  ]
+ },
+ {
+  "nodeId": "d5_perfume",
+  "kind": "perfume",
+  "actions": 14,
+  "done": false,
+  "advanced": null,
+  "confirmSeen": true,
+  "confirmEnabledAt": null,
+  "errs": [],
+  "layer": true,
+  "stuck": "confirm-not-enabled",
+  "conf": [
+   {
+    "disabled": true,
+    "text": "解读香方"
+   }
+  ]
+ },
+ {
+  "nodeId": "d3_season",
+  "kind": "season",
+  "actions": 2,
+  "done": true,
+  "advanced": null,
+  "confirmSeen": true,
+  "confirmEnabledAt": 1,
+  "errs": [],
+  "layer": true
+ },
+ {
+  "nodeId": "d4_shiyu_collage",
+  "kind": "collage",
+  "actions": 4,
+  "done": false,
+  "advanced": null,
+  "confirmSeen": true,
+  "confirmEnabledAt": 3,
+  "errs": [],
+  "layer": true,
+  "stuck": "confirm-not-enabled",
+  "conf": [
+   {
+    "disabled": false,
+    "text": "✦ 完成"
+   }
+  ]
+ },
+ {
+  "nodeId": "d4_xiazhi_rhythm",
+  "kind": "rhythm",
+  "actions": 14,
+  "done": false,
+  "advanced": null,
+  "confirmSeen": false,
+  "confirmEnabledAt": null,
+  "errs": [],
+  "layer": true,
+  "stuck": "confirm-not-enabled",
+  "conf": []
+ }
+]

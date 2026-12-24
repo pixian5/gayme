@@ -1,0 +1,650 @@
+[
+ {
+  "tag": "320x480@130",
+  "scale": 1.3,
+  "errs": [],
+  "vw": 320,
+  "vh": 480,
+  "screenScroll": {
+   "sh": 719,
+   "ch": 480,
+   "overflowY": "auto"
+  },
+  "screenRect": {
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 480
+  },
+  "menu": {
+   "overflowX": false,
+   "cols": "none",
+   "gap": "8px"
+  },
+  "btns": [
+   {
+    "action": "new",
+    "text": "开始新游戏",
+    "visible": true,
+    "x": 35,
+    "y": 185,
+    "w": 250,
+    "h": 44,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "continue",
+    "text": "继续游戏",
+    "visible": true,
+    "x": 35,
+    "y": 237,
+    "w": 250,
+    "h": 44,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "load",
+    "text": "读取存档",
+    "visible": true,
+    "x": 35,
+    "y": 289,
+    "w": 250,
+    "h": 44,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "gallery",
+    "text": "结局图鉴",
+    "visible": true,
+    "x": 35,
+    "y": 341,
+    "w": 250,
+    "h": 44,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "cg",
+    "text": "CG 图鉴",
+    "visible": true,
+    "x": 35,
+    "y": 393,
+    "w": 250,
+    "h": 44,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "keywords",
+    "text": "关键词收集",
+    "visible": true,
+    "x": 35,
+    "y": 445,
+    "w": 250,
+    "h": 44,
+    "inViewport": false,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "flowchart",
+    "text": "流程图",
+    "visible": true,
+    "x": 35,
+    "y": 497,
+    "w": 250,
+    "h": 44,
+    "inViewport": false,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "stats",
+    "text": "数据统计",
+    "visible": true,
+    "x": 35,
+    "y": 549,
+    "w": 250,
+    "h": 44,
+    "inViewport": false,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "trueend",
+    "text": "★ 真结局 ★",
+    "visible": false,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "afterword",
+    "text": "樱海后日谈",
+    "visible": false,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "about",
+    "text": "关于",
+    "visible": true,
+    "x": 35,
+    "y": 601,
+    "w": 250,
+    "h": 44,
+    "inViewport": false,
+    "fontPx": 15,
+    "cut": false
+   }
+  ],
+  "versionText": "v3.5.322 · Demo",
+  "titleRect": {
+   "y": 16,
+   "h": 82
+  }
+ },
+ {
+  "tag": "390x844@130",
+  "scale": 1.3,
+  "errs": [],
+  "vw": 390,
+  "vh": 844,
+  "screenScroll": {
+   "sh": 844,
+   "ch": 844,
+   "overflowY": "auto"
+  },
+  "screenRect": {
+   "x": 0,
+   "y": 0,
+   "w": 390,
+   "h": 844
+  },
+  "menu": {
+   "overflowX": false,
+   "cols": "none",
+   "gap": "8px"
+  },
+  "btns": [
+   {
+    "action": "new",
+    "text": "开始新游戏",
+    "visible": true,
+    "x": 55,
+    "y": 243,
+    "w": 280,
+    "h": 47,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   },
+   {
+    "action": "continue",
+    "text": "继续游戏",
+    "visible": true,
+    "x": 55,
+    "y": 298,
+    "w": 280,
+    "h": 47,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   },
+   {
+    "action": "load",
+    "text": "读取存档",
+    "visible": true,
+    "x": 55,
+    "y": 353,
+    "w": 280,
+    "h": 47,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   },
+   {
+    "action": "gallery",
+    "text": "结局图鉴",
+    "visible": true,
+    "x": 55,
+    "y": 408,
+    "w": 280,
+    "h": 47,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   },
+   {
+    "action": "cg",
+    "text": "CG 图鉴",
+    "visible": true,
+    "x": 55,
+    "y": 463,
+    "w": 280,
+    "h": 47,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   },
+   {
+    "action": "keywords",
+    "text": "关键词收集",
+    "visible": true,
+    "x": 55,
+    "y": 518,
+    "w": 280,
+    "h": 47,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   },
+   {
+    "action": "flowchart",
+    "text": "流程图",
+    "visible": true,
+    "x": 55,
+    "y": 573,
+    "w": 280,
+    "h": 47,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   },
+   {
+    "action": "stats",
+    "text": "数据统计",
+    "visible": true,
+    "x": 55,
+    "y": 628,
+    "w": 280,
+    "h": 47,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   },
+   {
+    "action": "trueend",
+    "text": "★ 真结局 ★",
+    "visible": false,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   },
+   {
+    "action": "afterword",
+    "text": "樱海后日谈",
+    "visible": false,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   },
+   {
+    "action": "about",
+    "text": "关于",
+    "visible": true,
+    "x": 55,
+    "y": 683,
+    "w": 280,
+    "h": 47,
+    "inViewport": true,
+    "fontPx": 17,
+    "cut": false
+   }
+  ],
+  "versionText": "v3.5.322 · Demo",
+  "titleRect": {
+   "y": 57,
+   "h": 77
+  }
+ },
+ {
+  "tag": "844x390@130",
+  "scale": 1.3,
+  "errs": [],
+  "vw": 844,
+  "vh": 390,
+  "screenScroll": {
+   "sh": 623,
+   "ch": 390,
+   "overflowY": "auto"
+  },
+  "screenRect": {
+   "x": 0,
+   "y": 0,
+   "w": 844,
+   "h": 390
+  },
+  "menu": {
+   "overflowX": false,
+   "cols": "none",
+   "gap": "6px"
+  },
+  "btns": [
+   {
+    "action": "new",
+    "text": "开始新游戏",
+    "visible": true,
+    "x": 282,
+    "y": 152,
+    "w": 280,
+    "h": 39,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "continue",
+    "text": "继续游戏",
+    "visible": true,
+    "x": 282,
+    "y": 197,
+    "w": 280,
+    "h": 39,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "load",
+    "text": "读取存档",
+    "visible": true,
+    "x": 282,
+    "y": 242,
+    "w": 280,
+    "h": 39,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "gallery",
+    "text": "结局图鉴",
+    "visible": true,
+    "x": 282,
+    "y": 287,
+    "w": 280,
+    "h": 39,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "cg",
+    "text": "CG 图鉴",
+    "visible": true,
+    "x": 282,
+    "y": 332,
+    "w": 280,
+    "h": 39,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "keywords",
+    "text": "关键词收集",
+    "visible": true,
+    "x": 282,
+    "y": 377,
+    "w": 280,
+    "h": 39,
+    "inViewport": false,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "flowchart",
+    "text": "流程图",
+    "visible": true,
+    "x": 282,
+    "y": 422,
+    "w": 280,
+    "h": 39,
+    "inViewport": false,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "stats",
+    "text": "数据统计",
+    "visible": true,
+    "x": 282,
+    "y": 467,
+    "w": 280,
+    "h": 39,
+    "inViewport": false,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "trueend",
+    "text": "★ 真结局 ★",
+    "visible": false,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "afterword",
+    "text": "樱海后日谈",
+    "visible": false,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "inViewport": true,
+    "fontPx": 15,
+    "cut": false
+   },
+   {
+    "action": "about",
+    "text": "关于",
+    "visible": true,
+    "x": 282,
+    "y": 512,
+    "w": 280,
+    "h": 39,
+    "inViewport": false,
+    "fontPx": 15,
+    "cut": false
+   }
+  ],
+  "versionText": "v3.5.322 · Demo",
+  "titleRect": {
+   "y": 16,
+   "h": 69
+  }
+ },
+ {
+  "tag": "1280x800@100",
+  "scale": 1,
+  "errs": [],
+  "vw": 1280,
+  "vh": 800,
+  "screenScroll": {
+   "sh": 800,
+   "ch": 800,
+   "overflowY": "auto"
+  },
+  "screenRect": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 800
+  },
+  "menu": {
+   "overflowX": false,
+   "cols": "none",
+   "gap": "8px"
+  },
+  "btns": [
+   {
+    "action": "new",
+    "text": "开始新游戏",
+    "visible": true,
+    "x": 500,
+    "y": 244,
+    "w": 280,
+    "h": 43,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   },
+   {
+    "action": "continue",
+    "text": "继续游戏",
+    "visible": true,
+    "x": 500,
+    "y": 295,
+    "w": 280,
+    "h": 43,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   },
+   {
+    "action": "load",
+    "text": "读取存档",
+    "visible": true,
+    "x": 500,
+    "y": 346,
+    "w": 280,
+    "h": 43,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   },
+   {
+    "action": "gallery",
+    "text": "结局图鉴",
+    "visible": true,
+    "x": 500,
+    "y": 397,
+    "w": 280,
+    "h": 43,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   },
+   {
+    "action": "cg",
+    "text": "CG 图鉴",
+    "visible": true,
+    "x": 500,
+    "y": 448,
+    "w": 280,
+    "h": 43,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   },
+   {
+    "action": "keywords",
+    "text": "关键词收集",
+    "visible": true,
+    "x": 500,
+    "y": 499,
+    "w": 280,
+    "h": 43,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   },
+   {
+    "action": "flowchart",
+    "text": "流程图",
+    "visible": true,
+    "x": 500,
+    "y": 550,
+    "w": 280,
+    "h": 43,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   },
+   {
+    "action": "stats",
+    "text": "数据统计",
+    "visible": true,
+    "x": 500,
+    "y": 601,
+    "w": 280,
+    "h": 43,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   },
+   {
+    "action": "trueend",
+    "text": "★ 真结局 ★",
+    "visible": false,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   },
+   {
+    "action": "afterword",
+    "text": "樱海后日谈",
+    "visible": false,
+    "x": 0,
+    "y": 0,
+    "w": 0,
+    "h": 0,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   },
+   {
+    "action": "about",
+    "text": "关于",
+    "visible": true,
+    "x": 500,
+    "y": 652,
+    "w": 280,
+    "h": 43,
+    "inViewport": true,
+    "fontPx": 16,
+    "cut": false
+   }
+  ],
+  "versionText": "v3.5.322 · Demo",
+  "titleRect": {
+   "y": 74,
+   "h": 89
+  }
+ }
+]
