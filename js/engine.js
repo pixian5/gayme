@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.327：玩家亲手写的换行在「回响」里被吃掉。自由写信的正文（content）是原样带 \n 存进
+            sakura_letters_letters 的，但历史条目的 .h-text 是 white-space: normal——三行信回看
+            时挤成「第一行 第二行 第三行」一大行，段落与分行全丢（同一条样式也管着对话页与选项
+            式回信）。改为 pre-wrap + overflow-wrap: anywhere（保留换行与行首缩进，超长无空格串
+            不撑破面板）。另补「对话 / 回响」两颗切换按钮的 tab 语义：此前只是普通 button，读屏
+            念「对话 按钮 / 回响 按钮」，听不出当前停在哪一页；现在 tablist + role=tab +
+            aria-selected（切换时随重渲染更新）+ aria-controls。新增 tests/history-linebreak.test.mjs。
+
    v3.5.326：自由写信寄出后屏幕上毫无反馈——「寄出」一点，选项区直接清空、剧情跳到下一段，
             玩家分不清是寄成功了还是点漏了（收件箱的自由回复一直有「✦ 回复触发：…」）。
             现在寄出后给一句浮字：命中分支念这次回信解锁的记忆标题（「✦ 已寄出 · 回信·写下
@@ -1804,10 +1812,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.326";
+  const GAME_VERSION = "3.5.327";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.327", note: "玩家亲手写的换行在「回响」里被吃掉：自由写信的正文带 \\n 原样存进记录，但历史条目的 .h-text 是 white-space: normal —— 三行信回看时挤成一大行，段落与分行全丢（同一条样式也管着对话页与选项式回信）。改为 pre-wrap + overflow-wrap: anywhere，保留换行与行首缩进、超长无空格串不撑破面板。另补「对话 / 回响」切换按钮的 tab 语义：此前只是普通 button，读屏念「对话 按钮」听不出停在哪页；现在 tablist + role=tab + aria-selected（切换随重渲染更新）+ aria-controls。新增 tests/history-linebreak.test.mjs（2 条：h-text 必须 pre-wrap + anywhere、「对话/回响」必须带 tab 语义与动态选中态）。实测 1280×800 与 390×844@130%：同一封三行信改前 1 行 26px、改后 3 行 77px，横向溢出 0，切换 tab 选中态正确，0 JS 错误" },
     { ver: "3.5.326", note: "自由写信寄出后没有任何反馈：「寄出」一点，选项区直接清空、剧情跳到下一段，玩家分不清寄成功还是点漏了（收件箱的自由回复一直有「✦ 回复触发：…」）。现在寄出后给浮字——命中分支念这次回信解锁的记忆标题（✦ 已寄出 · 回信·写下去），没命中给「✦ 信件已寄出」，均不露内部 id。另修「回响」页只列 echo: 前缀回声选择、玩家自己写的信一条都不显示（自由写信与选项式回信都存在 sakura_letters_letters 里）的问题：回响页新增「✦ 你写下的信」一段，按时间倒序列出信件正文与所在场景摘要，旧存档里已不存在的节点显示「一封信」而不暴露内部 id；数据与存储键未改动。新增 tests/letter-receipt.test.mjs（3 条：寄出必给反馈且不含裸 id、回响页必须渲染非 echo 信件、空态判据同时看回声与信件）" },
     { ver: "3.5.325", note: "玩家可见的浮字提示直出内部 id：序章线索与回声选项的「✦ 记忆片段」念的是记忆 id（诗雨·地图 / 诗雨·开场·鼓励），而图鉴里同一条记忆叫「涂改的地图」/「推门一笔」；收件箱自由回复命中匹配时更直接显示「✦ 回复触发：brave」（calm / write_on / take_break / yes_run / rest_first 同理，全是英文内部 id）。三处改为可读标题（memory.title || memory.id、memoryTitle 兜底「有回应」）。新增 tests/hint-ids.test.mjs（全量扫描 flashHint 模板禁止直出 .id + 三处逐项断言 + 收件箱 matchings 的 id 确实是英文不可读，反向验证把任一处改回 .id 即打红）。只改文案取值，玩法与数值不变" },
     { ver: "3.5.324", note: "序章线索热点 / 梦境场景 / 气泡「✕ 收起」是 div + onclick 的伪按钮，没有 role 也没有 tabindex——键盘和读屏都到不了：纯键盘玩家在 prologue_8 永远找不出那 3 个环境线索（关键词、记忆片段、性格点一并拿不到），进梦境后只能「✕ 醒来」，4 个场景的碎片与剧情文本全丢。三处统一补 role=button + tabIndex=0 + aria-label 并接 Enter/空格触发，已发现/已看过时同步朗读状态；焦点描边沿用 css 已有的 [role=button]:focus-visible，视觉零改动。新增 tests/clickable-keys.test.mjs（三处逐项断言 + 全量扫描新的 div+onclick 伪按钮，遮罩层点空白关闭除外）" },

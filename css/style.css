@@ -815,7 +815,11 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   border-radius: 0 8px 8px 0;
 }
 .history-entry .h-speaker { font-size: calc(13px * var(--ui-scale, 1)); color: #ffb8c8; margin-bottom: 2px; }
-.history-entry .h-text { font-size: calc(15px * var(--ui-scale, 1)); color: #e8e0d0; line-height: 1.7; }
+/* v3.5.327：玩家在自由写信里按下的换行，存储里是原样保留的（content 带 \n），
+   但这里原来是 white-space: normal —— 回响页把整封信折叠成一大行，段落全丢；
+   玩家写「第一行 / 第二行 / 第三行」回看时变成「第一行 第二行 第三行」。
+   pre-wrap 保留换行与行首缩进，长英文/URL 用 anywhere 兜住不撑破面板。 */
+.history-entry .h-text { font-size: calc(15px * var(--ui-scale, 1)); color: #e8e0d0; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* 图鉴 */
 .gallery-grid {

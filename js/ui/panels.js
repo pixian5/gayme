@@ -468,9 +468,13 @@ window.SakuraPanels = function (C) {
       .map(([id, rec]) => ({ id, rec, ts: rec.ts || 0 }))
       .sort((a, b) => b.ts - a.ts);
     const echoCount = echoes.length + written.length;
-    const tabs = `<div style="display:flex;gap:8px;margin-bottom:12px;">
-      <button data-tab="dialog" style="flex:1;padding:8px;background:${historyTab === "dialog" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));">对话</button>
-      <button data-tab="echo" style="flex:1;padding:8px;background:${historyTab === "echo" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));">回响${echoCount ? ` (${echoCount})` : ""}</button>
+    /* v3.5.327：这两颗切换按钮此前只是普通 button —— 读屏念「对话 按钮 / 回响 按钮」，
+       听不出当前停在哪一页，键盘也只能 Tab 过去看不出选中态。补 tablist / tab / aria-selected
+       与 aria-controls（面板就是 overlay-body 本身，id 固定）。 */
+    const tabSel = (name) => (historyTab === name ? "true" : "false");
+    const tabs = `<div role="tablist" style="display:flex;gap:8px;margin-bottom:12px;">
+      <button role="tab" aria-selected="${tabSel("dialog")}" aria-controls="overlay-body" data-tab="dialog" style="flex:1;padding:8px;background:${historyTab === "dialog" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));">对话</button>
+      <button role="tab" aria-selected="${tabSel("echo")}" aria-controls="overlay-body" data-tab="echo" style="flex:1;padding:8px;background:${historyTab === "echo" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));">回响${echoCount ? ` (${echoCount})` : ""}</button>
     </div>`;
 
     if (historyTab === "echo") {

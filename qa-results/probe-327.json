@@ -1,0 +1,32 @@
+{
+ "textarea": {
+  "maxlength": "200",
+  "rows": null,
+  "placeholder": "写下你想对三年前的学姐，或者三年后的自己说的话…"
+ },
+ "afterSend": {
+  "node": "true_break_5d",
+  "stored": "{\"answers\":{\"content\":\"第一行，写给学姐。\\n第二行：< 这是尖括号 & 这是与号。\\n第三行，结束。\",\"matched\":[]},\"ts\":1798124590147}"
+ },
+ "echo": {
+  "found": true,
+  "textContent": "第一行⁠，写给学姐⁠。\n第二行⁠：<⁠; 这是尖括号 &⁠; 这是与号⁠。\n第三行⁠，结束⁠。",
+  "innerTextLines": 1,
+  "whiteSpace": "normal",
+  "height": 26,
+  "htmlHasBr": false,
+  "hasAngle": true,
+  "hasAmp": true
+ },
+ "long": {
+  "accepted": 200,
+  "entryHeight": null,
+  "textLen": null,
+  "bodyScroll": {
+   "sh": 315,
+   "ch": 315
+  },
+  "ovX": 0
+ },
+ "errs": []
+}
