@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.323：设置面板的 5 条滑杆在辅助技术里没有名字。renderConfig 每行是「左边 <label>、
+             右边控件」的兄弟结构，label 没有 for、控件也没有 aria-label——读屏软件念到
+             「文字速度」那一条时只有「滑杆，当前值 30」，玩家听不出这是文字速度还是背景音乐
+             音量（全站在 214 个可见控件里筛，就这 5 条滑杆无名；4 个下拉同样只靠 option 文本
+             兜着）。现在 5 条滑杆与 4 个下拉都带 aria-label，滑杆再带 aria-valuetext（「30毫秒」
+             「1.5秒」「130%」），拖动时同步更新，读屏不再念裸数字；隐藏的文件选择器补 aria-hidden。
+             新增 tests/a11y-config.test.mjs 契约（renderConfig 内每个 input/select 必须有
+             aria-label、滑杆要有 aria-valuetext 且 oninput 里同步）。
+
    v3.5.322：「清空所有存档与图鉴」清不干净——玩法说明栏（`sakura_help_seen_v1`）与手势演示
              （`sakura_gesture_demo_v1`）这两把「已看过」标记由 js/gamekit.js 裸读写，从没登记进
              js/saves.js 的 GAME_STORAGE_KEYS 清单，clearAll 遍历清单自然漏掉它们：玩家点清空、
@@ -1772,10 +1781,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.322";
+  const GAME_VERSION = "3.5.323";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.323", note: "设置面板的 5 条滑杆读屏没有名字：每行是「左 label、右控件」的兄弟结构，label 没有 for、控件也没有 aria-label，读屏念到「文字速度（越小越快）」那一条只有「滑杆，当前值 30」——玩家听不出在调文字速度还是 BGM 音量（214 个可见控件里就这 5 条无名）。现在 5 条滑杆与 4 个下拉都带 aria-label（文字速度（越小越快）/自动模式基础延迟/界面字号/音效音量/背景音乐音量/粒子特效/减少动效/界面模糊/背景音乐），滑杆再带 aria-valuetext（30毫秒 / 1.5秒 / 130%）并在 oninput 里同步，读屏不再念裸数字；隐藏的导入文件选择器补 aria-hidden。新增 tests/a11y-config.test.mjs 契约，反向验证删一条 aria-label 即打红。仅改可访问性标注，视觉与交互不变" },
     { ver: "3.5.322", note: "「清空所有存档与图鉴」清不干净：玩法说明栏的「已看过」标记（sakura_help_seen_v1）与手势演示标记（sakura_gesture_demo_v1）由 js/gamekit.js 直接读写，从没登记进 js/saves.js 的 GAME_STORAGE_KEYS，clearAll 按清单清自然漏掉。实测：解锁 CG / 结局 / 存档并存好这两个标记后点「清空」，CG 与结局确实归零，两把标记仍留在 localStorage——玩家重新开局第一次进玩法不再弹「怎么玩」说明、也不再出手势示意。现在两键纳入统一清单，清空 / 导出 / 导入都覆盖；同时新增 tests/storage-keys.test.mjs 契约（源码里任何 sakura* 存储键必须在清单内、清单内不许有死键），反向验证：把两键移出清单后该用例立刻打红。仅改存储清理范围，玩法与剧情不变" },
     { ver: "3.5.321", note: "存档槽副信息行（时间 · 对白预览）被两行 clamp 截断后同样没处看全：.slot-meta 从 3.5.307 起是 -webkit-line-clamp:2（为控槽高），130% 下 844×390 / 390×844 / 320×480 三档 scrollHeight 66~88 > clientHeight 44，第三行起被切掉，且连 title 都没有。3.5.320 只补了标题那一行。现在副信息带 title + data-full-meta，复用同一条点按委托：命中 .slot-meta 时按 scrollHeight > clientHeight 判截断并弹顶部提示显示全文（未截断不打扰，空槽的「点「存档」」提示不带 data-full-meta 天然不弹）。四档实测：三档 130% 点弹全文、1280×800@100% 不截不弹、320 档标题通路仍正常、无 JS 错误" },
     { ver: "3.5.320", note: "存档槽名字被截断后没处看全名：.slot-title 从 3.5.307 起单行省略（为控槽高），自定义命名最长 20 字、场景名最长 8 字，窄屏信息区 169~248px 下必被截，而且连 title 属性都没有。现在槽标题带 title（桌面悬停）+ data-full-name，点标题若被截就给顶部提示显示完整名字，未截断时不打扰；命名编辑态与读取/覆盖按钮不受影响。四档实测：844×390@130%（248px）与 320×480@130%（169px）点标题弹全名，390×844 与 1280×800 未截断不弹" },

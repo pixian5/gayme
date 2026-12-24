@@ -226,25 +226,27 @@ window.SakuraPanels = function (C) {
     el.overlayBody.innerHTML = `
       <div class="config-row">
         <label>文字速度（越小越快）</label>
-        <input type="range" id="cfg-textspeed" min="5" max="80" value="${escapeHtml(String(s.textSpeed))}">
+        <input type="range" id="cfg-textspeed" min="5" max="80" value="${escapeHtml(String(s.textSpeed))}"
+               aria-label="文字速度（越小越快）" aria-valuetext="${escapeHtml(String(s.textSpeed))}毫秒">
         <span id="cfg-textspeed-val" class="config-val">${escapeHtml(String(s.textSpeed))}ms</span>
       </div>
       <div class="config-row">
         <label>自动模式基础延迟</label>
-        <input type="range" id="cfg-autodelay" min="500" max="4000" step="100" value="${escapeHtml(String(s.autoDelay))}">
+        <input type="range" id="cfg-autodelay" min="500" max="4000" step="100" value="${escapeHtml(String(s.autoDelay))}"
+               aria-label="自动模式基础延迟" aria-valuetext="${escapeHtml((s.autoDelay / 1000).toFixed(1))}秒">
         <span id="cfg-autodelay-val" class="config-val">${escapeHtml((s.autoDelay / 1000).toFixed(1))}s</span>
       </div>
       <div class="config-row"><label>粒子特效</label>
-        <select id="cfg-particles"><option value="true" ${s.particles ? "selected" : ""}>开启</option><option value="false" ${!s.particles ? "selected" : ""}>关闭</option></select>
+        <select id="cfg-particles" aria-label="粒子特效"><option value="true" ${s.particles ? "selected" : ""}>开启</option><option value="false" ${!s.particles ? "selected" : ""}>关闭</option></select>
       </div>
       <div class="config-row"><label>减少动效</label>
-        <select id="cfg-reducemotion"><option value="true" ${s.reduceMotion ? "selected" : ""}>开启</option><option value="false" ${!s.reduceMotion ? "selected" : ""}>关闭</option></select>
+        <select id="cfg-reducemotion" aria-label="减少动效"><option value="true" ${s.reduceMotion ? "selected" : ""}>开启</option><option value="false" ${!s.reduceMotion ? "selected" : ""}>关闭</option></select>
       </div>
       <!-- v3.5.294：这一行三个选项文案最长（自动（低配关闭）），320@130% 下 select 需要 192px，
            而标签后只剩 146px——不管怎么缩短都会差几像素换行，落成「标签一行、下拉在左缩进」的错位观感。
            窄屏改为整行分区：标签独占一行、下拉满宽，看起来是刻意分组。 -->
       <div class="config-row config-row--wide-select"><label>界面模糊</label>
-        <select id="cfg-blur">
+        <select id="cfg-blur" aria-label="界面模糊">
           <option value="auto" ${s.blurAuto !== false ? "selected" : ""}>自动（低配关闭）</option>
           <option value="on" ${s.blurAuto === false && s.blurEffects !== false ? "selected" : ""}>始终开启</option>
           <option value="off" ${s.blurAuto === false && s.blurEffects === false ? "selected" : ""}>始终关闭</option>
@@ -252,11 +254,12 @@ window.SakuraPanels = function (C) {
       </div>
       <div class="config-row">
         <label>界面字号</label>
-        <input type="range" id="cfg-fontscale" min="0.9" max="1.3" step="0.05" value="${escapeHtml(String(s.fontScale ?? 1))}">
+        <input type="range" id="cfg-fontscale" min="0.9" max="1.3" step="0.05" value="${escapeHtml(String(s.fontScale ?? 1))}"
+               aria-label="界面字号" aria-valuetext="${escapeHtml(String(Math.round((s.fontScale ?? 1) * 100)))}%">
         <span id="cfg-fontscale-val" class="config-val">${Math.round((s.fontScale ?? 1) * 100)}%</span>
       </div>
       <div class="config-row"><label>背景音乐</label>
-        <select id="cfg-bgm"><option value="true" ${s.bgm ? "selected" : ""}>开启</option><option value="false" ${!s.bgm ? "selected" : ""}>关闭</option></select>
+        <select id="cfg-bgm" aria-label="背景音乐"><option value="true" ${s.bgm ? "selected" : ""}>开启</option><option value="false" ${!s.bgm ? "selected" : ""}>关闭</option></select>
       </div>
       <!-- v3.5.293：试听按钮原来和滑杆同排，320@130% 下滑杆只剩 88px。改成两段结构：
            「标签 … 试听」一行、「滑杆 数值」一行——用 flex-basis:100% 的包裹层强制换行，
@@ -265,13 +268,15 @@ window.SakuraPanels = function (C) {
         <label>音效音量</label>
         <button id="cfg-sfx-test" type="button" class="config-sfx-test" aria-label="试听音效">▶ 试听</button>
         <div class="config-slider-line">
-          <input type="range" id="cfg-sfxvolume" min="0" max="1" step="0.1" value="${escapeHtml(String(s.sfxVolume ?? 0.6))}">
+          <input type="range" id="cfg-sfxvolume" min="0" max="1" step="0.1" value="${escapeHtml(String(s.sfxVolume ?? 0.6))}"
+                 aria-label="音效音量" aria-valuetext="${escapeHtml(String(Math.round((s.sfxVolume ?? 0.6) * 100)))}%">
           <span id="cfg-sfxvolume-val" class="config-val">${Math.round((s.sfxVolume ?? 0.6) * 100)}%</span>
         </div>
       </div>
       <div class="config-row">
         <label>背景音乐音量</label>
-        <input type="range" id="cfg-bgmvolume" min="0" max="1" step="0.1" value="${escapeHtml(String(s.bgmVolume ?? 0.4))}">
+        <input type="range" id="cfg-bgmvolume" min="0" max="1" step="0.1" value="${escapeHtml(String(s.bgmVolume ?? 0.4))}"
+               aria-label="背景音乐音量" aria-valuetext="${escapeHtml(String(Math.round((s.bgmVolume ?? 0.4) * 100)))}%">
         <span id="cfg-bgmvolume-val" class="config-val">${Math.round((s.bgmVolume ?? 0.4) * 100)}%</span>
       </div>
       <div class="config-row">
@@ -283,7 +288,7 @@ window.SakuraPanels = function (C) {
         <div>
           <button id="cfg-export" type="button">导出 JSON</button>
           <button id="cfg-import" type="button">导入 JSON</button>
-          <input id="cfg-import-file" type="file" accept="application/json,.json" hidden>
+          <input id="cfg-import-file" type="file" accept="application/json,.json" hidden aria-hidden="true">
         </div>
       </div>
       <div class="config-row"><label style="color:rgba(255,200,220,0.6);">已通关周目数</label><span style="color:#ffb8c8;">${state.playCount}</span></div>
@@ -291,13 +296,13 @@ window.SakuraPanels = function (C) {
     `;
     const ts = document.getElementById("cfg-textspeed");
     const tsVal = document.getElementById("cfg-textspeed-val");
-    ts.oninput = () => { tsVal.textContent = ts.value + "ms"; Saves.updateSetting("textSpeed", parseInt(ts.value)); };
+    ts.oninput = () => { tsVal.textContent = ts.value + "ms"; ts.setAttribute("aria-valuetext", ts.value + "毫秒"); Saves.updateSetting("textSpeed", parseInt(ts.value)); };
     const ad = document.getElementById("cfg-autodelay");
     const adVal = document.getElementById("cfg-autodelay-val");
     /* v3.5.312：延迟行原来显示「4000ms」，比其它行数值（「80ms」「130%」）宽 20px，把这一行的
        滑杆压短——320×480@130% 五条滑杆右端 217/197/217/217/217。改成秒（step 100ms = 0.1s，无损），
        五条数值都落在 4 个字符内，滑杆长度与右端一起对齐（右端全部 217、长度全部 175）。 */
-    ad.oninput = () => { adVal.textContent = (ad.value / 1000).toFixed(1) + "s"; Saves.updateSetting("autoDelay", parseInt(ad.value)); };
+    ad.oninput = () => { adVal.textContent = (ad.value / 1000).toFixed(1) + "s"; ad.setAttribute("aria-valuetext", (ad.value / 1000).toFixed(1) + "秒"); Saves.updateSetting("autoDelay", parseInt(ad.value)); };
     document.getElementById("cfg-particles").onchange = (e) => {
       Saves.updateSetting("particles", e.target.value === "true");
       if (!Saves.settings.particles) stopParticles();
@@ -332,6 +337,7 @@ window.SakuraPanels = function (C) {
     sfxSlider.oninput = () => {
       const v = parseFloat(sfxSlider.value);
       sfxVal.textContent = Math.round(v * 100) + "%";
+      sfxSlider.setAttribute("aria-valuetext", Math.round(v * 100) + "%");
       Saves.updateSetting("sfxVolume", v);
       if (typeof setSfxVolume === "function") setSfxVolume(v);
       else if (sfxGain) sfxGain.gain.value = v;
@@ -348,6 +354,7 @@ window.SakuraPanels = function (C) {
     bgmSlider.oninput = () => {
       const v = parseFloat(bgmSlider.value);
       bgmVal.textContent = Math.round(v * 100) + "%";
+      bgmSlider.setAttribute("aria-valuetext", Math.round(v * 100) + "%");
       Saves.updateSetting("bgmVolume", v);
       if (typeof setBgmVolume === "function") setBgmVolume(v);
       else {
@@ -362,6 +369,7 @@ window.SakuraPanels = function (C) {
     fontSlider.oninput = () => {
       const v = parseFloat(fontSlider.value);
       fontVal.textContent = Math.round(v * 100) + "%";
+      fontSlider.setAttribute("aria-valuetext", Math.round(v * 100) + "%");
       Saves.updateSetting("fontScale", v);
       applyUiSettings();
     };
