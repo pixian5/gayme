@@ -1,0 +1,95 @@
+{
+ "clues": {
+  "node": "prologue_8",
+  "count": 2,
+  "attrs": [
+   {
+    "tag": "div",
+    "role": "button",
+    "ti": "0",
+    "label": "可探索的线索",
+    "title": "可探索",
+    "w": 154,
+    "h": 176
+   },
+   {
+    "tag": "div",
+    "role": "button",
+    "ti": "0",
+    "label": "可探索的线索",
+    "title": "可探索",
+    "w": 128,
+    "h": 144
+   }
+  ]
+ },
+ "dream": {
+  "layer": true,
+  "count": 4,
+  "attrs": [
+   {
+    "tag": "div",
+    "role": "button",
+    "ti": "0",
+    "label": "梦境场景：图书馆",
+    "text": "📚图书馆"
+   },
+   {
+    "tag": "div",
+    "role": "button",
+    "ti": "0",
+    "label": "梦境场景：操场",
+    "text": "🏃操场"
+   },
+   {
+    "tag": "div",
+    "role": "button",
+    "ti": "0",
+    "label": "梦境场景：美术室",
+    "text": "🎨美术室"
+   },
+   {
+    "tag": "div",
+    "role": "button",
+    "ti": "0",
+    "label": "梦境场景：窗台",
+    "text": "✉窗台"
+   }
+  ],
+  "exitBtn": true
+ },
+ "errs": [],
+ "clueTabbed": true,
+ "clueTabSeq": [
+  "button.",
+  "button.",
+  "button.",
+  "button.",
+  "button.",
+  "button.",
+  "button.",
+  "button.",
+  "button.",
+  "button.",
+  "button.",
+  "button."
+ ],
+ "clueEnter": {
+  "before": 0,
+  "after": {
+   "found": 1,
+   "label": "线索（已发现）",
+   "tip": true,
+   "closeAttr": {
+    "role": "button",
+    "ti": "0",
+    "label": "收起线索气泡"
+   }
+  }
+ },
+ "dreamSceneTabbed": true,
+ "dreamTabSeq": [
+  "button.👁",
+  "div.dream-scene"
+ ]
+}

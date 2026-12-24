@@ -1,0 +1,236 @@
+{
+ "tabOrder": [
+  {
+   "tag": "button",
+   "id": "",
+   "cls": "",
+   "text": "开始新游戏",
+   "action": "new",
+   "inView": true
+  }
+ ],
+ "started": true,
+ "steps": [
+  {
+   "i": 0,
+   "from": "prologue_1",
+   "to": "prologue_2"
+  },
+  {
+   "i": 1,
+   "from": "prologue_2",
+   "to": "prologue_3"
+  },
+  {
+   "i": 2,
+   "from": "prologue_3",
+   "to": "prologue_4"
+  },
+  {
+   "i": 3,
+   "from": "prologue_4",
+   "to": "prologue_5"
+  },
+  {
+   "i": 4,
+   "from": "prologue_5",
+   "to": "prologue_6"
+  },
+  {
+   "i": 5,
+   "from": "prologue_6",
+   "to": "prologue_7"
+  },
+  {
+   "i": 6,
+   "from": "prologue_7",
+   "to": "prologue_8"
+  },
+  {
+   "i": 7,
+   "from": "prologue_8",
+   "to": "prologue_9"
+  },
+  {
+   "i": 8,
+   "from": "prologue_9",
+   "to": "prologue_10"
+  },
+  {
+   "i": 9,
+   "from": "prologue_10",
+   "to": "prologue_11"
+  },
+  {
+   "i": 10,
+   "from": "prologue_11",
+   "to": "prologue_12"
+  },
+  {
+   "i": 11,
+   "from": "prologue_12",
+   "to": "prologue_13"
+  },
+  {
+   "i": 12,
+   "from": "prologue_13",
+   "to": "prologue_14"
+  },
+  {
+   "i": 13,
+   "from": "prologue_14",
+   "to": "prologue_15"
+  },
+  {
+   "i": 14,
+   "from": "prologue_15",
+   "to": "prologue_16"
+  },
+  {
+   "i": 15,
+   "from": "prologue_16",
+   "to": "prologue_17"
+  },
+  {
+   "i": 16,
+   "from": "prologue_17",
+   "to": "prologue_18"
+  },
+  {
+   "i": 17,
+   "from": "prologue_18",
+   "to": "prologue_19"
+  },
+  {
+   "i": 18,
+   "from": "prologue_19",
+   "to": "prologue_20"
+  },
+  {
+   "i": 19,
+   "from": "prologue_20",
+   "to": "prologue_21"
+  },
+  {
+   "i": 20,
+   "from": "prologue_21",
+   "to": "prologue_22"
+  },
+  {
+   "i": 21,
+   "from": "prologue_22",
+   "to": "prologue_23"
+  },
+  {
+   "i": 22,
+   "from": "prologue_23",
+   "to": "prologue_24"
+  },
+  {
+   "i": 23,
+   "from": "prologue_24",
+   "to": "prologue_25"
+  },
+  {
+   "i": 24,
+   "from": "prologue_25",
+   "to": "prologue_26"
+  },
+  {
+   "i": 25,
+   "from": "prologue_26",
+   "to": "prologue_27"
+  },
+  {
+   "i": 26,
+   "from": "prologue_27",
+   "to": "prologue_28"
+  },
+  {
+   "i": 27,
+   "from": "prologue_28",
+   "to": "prologue_29"
+  },
+  {
+   "i": 28,
+   "from": "prologue_29",
+   "to": "prologue_30"
+  },
+  {
+   "i": 29,
+   "from": "prologue_30",
+   "to": "prologue_31"
+  },
+  {
+   "i": 30,
+   "from": "prologue_31",
+   "to": "prologue_32"
+  },
+  {
+   "i": 31,
+   "from": "prologue_32",
+   "to": "prologue_33"
+  },
+  {
+   "i": 32,
+   "from": "prologue_33",
+   "to": "prologue_34"
+  },
+  {
+   "i": 33,
+   "from": "prologue_34",
+   "to": "prologue_35"
+  },
+  {
+   "i": 34,
+   "from": "prologue_35",
+   "to": "d1_night_stars"
+  },
+  {
+   "i": 35,
+   "from": "d1_night_stars",
+   "to": "d1_night_stars"
+  },
+  {
+   "i": 36,
+   "from": "d1_night_stars",
+   "to": "d1_night_stars"
+  },
+  {
+   "i": 37,
+   "from": "d1_night_stars",
+   "to": "d1_night_stars"
+  },
+  {
+   "i": 38,
+   "from": "d1_night_stars",
+   "to": "d1_night_stars"
+  },
+  {
+   "i": 39,
+   "from": "d1_night_stars",
+   "to": "d1_night_stars"
+  },
+  {
+   "i": 40,
+   "from": "d1_night_stars",
+   "to": "d1_night_stars"
+  }
+ ],
+ "stuck": [
+  {
+   "i": 40,
+   "why": "no-advance-6x",
+   "node": "d1_night_stars",
+   "dialog": "没有人回答⁠。窗外樱花簌簌⁠。我决定先睡⁠，第二天再看⁠。"
+  }
+ ],
+ "choices": [],
+ "errs": [],
+ "final": {
+  "node": "d1_night_stars",
+  "visited": 36,
+  "inGame": true,
+  "hintVisible": false
+ }
+}

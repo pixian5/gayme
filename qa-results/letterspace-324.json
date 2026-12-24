@@ -1,0 +1,146 @@
+{
+ "trials": [
+  {
+   "round": 0,
+   "trace": [
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": true,
+     "btns": 0,
+     "inGame": true
+    },
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": true,
+     "btns": 0,
+     "inGame": true
+    },
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": true,
+     "btns": 0,
+     "inGame": true
+    },
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": false,
+     "btns": 3,
+     "inGame": true
+    }
+   ],
+   "after900": {
+    "node": "letter_1",
+    "typing": false,
+    "hidden": false,
+    "btns": 3,
+    "inGame": true
+   },
+   "recovered": {
+    "node": "letter_1_after",
+    "typing": false,
+    "hidden": true,
+    "btns": 0,
+    "inGame": true
+   }
+  },
+  {
+   "round": 1,
+   "trace": [
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": true,
+     "btns": 0,
+     "inGame": true
+    },
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": true,
+     "btns": 0,
+     "inGame": true
+    },
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": true,
+     "btns": 0,
+     "inGame": true
+    },
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": false,
+     "btns": 3,
+     "inGame": true
+    }
+   ],
+   "after900": {
+    "node": "letter_1",
+    "typing": false,
+    "hidden": false,
+    "btns": 3,
+    "inGame": true
+   },
+   "recovered": {
+    "node": "letter_1_after",
+    "typing": false,
+    "hidden": true,
+    "btns": 0,
+    "inGame": true
+   }
+  },
+  {
+   "round": 2,
+   "trace": [
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": true,
+     "btns": 0,
+     "inGame": true
+    },
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": true,
+     "btns": 0,
+     "inGame": true
+    },
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": true,
+     "btns": 0,
+     "inGame": true
+    },
+    {
+     "node": "letter_1",
+     "typing": false,
+     "hidden": false,
+     "btns": 3,
+     "inGame": true
+    }
+   ],
+   "after900": {
+    "node": "letter_1",
+    "typing": false,
+    "hidden": false,
+    "btns": 3,
+    "inGame": true
+   },
+   "recovered": {
+    "node": "letter_1_after",
+    "typing": false,
+    "hidden": true,
+    "btns": 0,
+    "inGame": true
+   }
+  }
+ ],
+ "errs": []
+}

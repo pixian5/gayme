@@ -1,0 +1,129 @@
+{
+ "reachedAtStep": 69,
+ "layers": [
+  {
+   "cls": "",
+   "role": "main",
+   "modal": null,
+   "tabindex": null,
+   "labelledby": null,
+   "btns": [
+    {
+     "t": "📩",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "🌸",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "📜",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "💾",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "📂",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "⚙️",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "🔑",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "🖼️",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "🗺️",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "📊",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "🏠",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    },
+    {
+     "t": "▶▶",
+     "dis": false,
+     "tab": 0,
+     "vis": true,
+     "h": 40
+    }
+   ]
+  }
+ ],
+ "tabOrder": [
+  {
+   "tag": "button",
+   "cls": "cs-reset",
+   "text": "重置",
+   "inLayer": true
+  },
+  {
+   "tag": "button",
+   "cls": "gh-toggle",
+   "text": "收起",
+   "inLayer": true
+  },
+  {
+   "tag": "button",
+   "cls": "gh-skip",
+   "text": "跳过这个玩法",
+   "inLayer": true
+  }
+ ],
+ "skipClicked": {
+  "node": "d1_night_home",
+  "layerGone": true
+ },
+ "errs": [],
+ "focusStart": {
+  "tag": "div",
+  "cls": "constellation-layer game-layer",
+  "text": "夜空散布星点——按你的直觉连"
+ },
+ "finalNode": "d1_night_home"
+}

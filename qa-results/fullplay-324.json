@@ -1,0 +1,63 @@
+{
+ "steps": 152,
+ "skips": 7,
+ "minigames": [
+  {
+   "node": "d1_night_stars",
+   "layer": "constellation-layer"
+  },
+  {
+   "node": "d2_library_doodle",
+   "layer": "doodle-layer"
+  },
+  {
+   "node": "d2_dreamweave",
+   "layer": "dreamweave-layer"
+  },
+  {
+   "node": "d3_tarot",
+   "layer": "tarot-layer"
+  },
+  {
+   "node": "d3_spectrum",
+   "layer": "spectrum-layer"
+  },
+  {
+   "node": "d3_stethoscope",
+   "layer": "stethoscope-layer"
+  },
+  {
+   "node": "d3_season",
+   "layer": "season-layer"
+  }
+ ],
+ "choices": [
+  {
+   "i": 75,
+   "node": "day2_choice",
+   "picked": "图书馆（林诗雨）"
+  },
+  {
+   "i": 121,
+   "node": "d3_choice",
+   "picked": "帮林诗雨整理报名表"
+  },
+  {
+   "i": 148,
+   "node": "letter_1",
+   "picked": "✉ 让她继续。停下会更疼。"
+  }
+ ],
+ "stuck": [
+  {
+   "i": 152,
+   "why": "space-no-advance",
+   "node": "dream_night_1"
+  }
+ ],
+ "ending": null,
+ "errs": [],
+ "visited": 82,
+ "playCount": 0,
+ "loopCount": 0
+}

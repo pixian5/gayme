@@ -1,0 +1,146 @@
+{
+ "timeline": [
+  {
+   "tag": "打字结束即刻",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": true,
+   "btns": [],
+   "active": "body"
+  },
+  {
+   "tag": "+100ms",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": true,
+   "btns": [],
+   "active": "body"
+  },
+  {
+   "tag": "+200ms",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": true,
+   "btns": [],
+   "active": "body"
+  },
+  {
+   "tag": "+300ms",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": true,
+   "btns": [],
+   "active": "body"
+  },
+  {
+   "tag": "+400ms",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": false,
+   "btns": [
+    "✉ 让她继续。停下会更疼。",
+    "✉ 让她停一停。喘口气再跑。",
+    "✉ 问她自己想跑多远。"
+   ],
+   "active": "body"
+  },
+  {
+   "tag": "+500ms",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": false,
+   "btns": [
+    "✉ 让她继续。停下会更疼。",
+    "✉ 让她停一停。喘口气再跑。",
+    "✉ 问她自己想跑多远。"
+   ],
+   "active": "body"
+  },
+  {
+   "tag": "+600ms",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": false,
+   "btns": [
+    "✉ 让她继续。停下会更疼。",
+    "✉ 让她停一停。喘口气再跑。",
+    "✉ 问她自己想跑多远。"
+   ],
+   "active": "body"
+  },
+  {
+   "tag": "+700ms",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": false,
+   "btns": [
+    "✉ 让她继续。停下会更疼。",
+    "✉ 让她停一停。喘口气再跑。",
+    "✉ 问她自己想跑多远。"
+   ],
+   "active": "body"
+  },
+  {
+   "tag": "+800ms",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": false,
+   "btns": [
+    "✉ 让她继续。停下会更疼。",
+    "✉ 让她停一停。喘口气再跑。",
+    "✉ 问她自己想跑多远。"
+   ],
+   "active": "body"
+  },
+  {
+   "tag": "+900ms",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": false,
+   "btns": [
+    "✉ 让她继续。停下会更疼。",
+    "✉ 让她停一停。喘口气再跑。",
+    "✉ 问她自己想跑多远。"
+   ],
+   "active": "body"
+  },
+  {
+   "tag": "+1000ms",
+   "node": "letter_1",
+   "typing": false,
+   "hidden": false,
+   "btns": [
+    "✉ 让她继续。停下会更疼。",
+    "✉ 让她停一停。喘口气再跑。",
+    "✉ 问她自己想跑多远。"
+   ],
+   "active": "body"
+  }
+ ],
+ "afterSpace": {
+  "tag": "按 Space 后",
+  "node": "letter_1_after",
+  "typing": true,
+  "hidden": true,
+  "btns": [],
+  "active": "body"
+ },
+ "afterDigit": {
+  "tag": "按 1 后",
+  "node": "letter_1_after",
+  "typing": false,
+  "hidden": true,
+  "btns": [],
+  "active": "body"
+ },
+ "tabHit": null,
+ "afterEnter": {
+  "tag": "Tab+Enter 后",
+  "node": "letter_1_after",
+  "typing": false,
+  "hidden": true,
+  "btns": [],
+  "active": "button"
+ },
+ "errs": []
+}
