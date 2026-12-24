@@ -3888,10 +3888,15 @@ test("缺陷回归（串行）", async () => {
     const m844 = await probeSlotMeta({ width: 844, height: 390 }, 1.3);
     const m320 = await probeSlotMeta({ width: 320, height: 480 }, 1.3);
     const m1280 = await probeSlotMeta({ width: 1280, height: 800 }, 1.0);
-    record('存档槽副信息行触屏可看全（被两行 clamp 截断时点它弹全文，320/844 弹、1280 未截不弹）',
+    /* 1280×800@100% 是否截断取决于对白预览有多长（实测同一条 prologue_3 预览 51/34 也被截 ——
+       信息区宽 248px、字号 15.6px 时三行就超）。所以这一档不做「必须不截」的死断言，
+       只做「截了就一定弹全、没截就一定不弹」的一致性断言：既锁住行为，又不会因剧本字数变化而假红。 */
+    const ok1280 = m1280.hint !== null
+      && (m1280.info.truncated ? m1280.hint === m1280.info.full : m1280.hint !== m1280.info.full);
+    record('存档槽副信息行触屏可看全（被两行 clamp 截断时点它弹全文，三档一致）',
       !!(m844.info.truncated && !!m844.info.full && m844.info.full.includes('·') && m844.info.attr === m844.info.full && m844.hint === m844.info.full
         && m320.info.truncated && !!m320.info.full && m320.hint === m320.info.full
-        && m1280.info.truncated === false && m1280.hint !== m1280.info.full
+        && ok1280
         && m844.errs.length === 0 && m320.errs.length === 0 && m1280.errs.length === 0),
       { m844, m320, m1280 });
   }
