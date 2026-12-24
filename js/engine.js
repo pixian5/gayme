@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.324：序章的线索热点、梦境的场景格、线索气泡的「✕ 收起」都是 div + onclick 的伪按钮，
+             没有 role、没有 tabindex，键盘和读屏都到不了——纯键盘玩家在 prologue_8 永远找不出那
+             3 个环境线索（连带拿不到线索解锁的关键词、记忆片段与性格点），进入梦境后也只能
+             「✕ 醒来」，4 个场景的碎片和剧情文本全都拿不到。三处统一补 role="button" + tabIndex=0 +
+             aria-label，并接 Enter / 空格触发；焦点描边沿用 css 已有的 [role="button"]:focus-visible，
+             视觉不变。新增 tests/clickable-keys.test.mjs：三处逐个断言 + 全量扫描「div + onclick 却
+             没有任何按钮语义」的元素（遮罩层点空白关闭除外）。
+
    v3.5.323：设置面板的 5 条滑杆在辅助技术里没有名字。renderConfig 每行是「左边 <label>、
              右边控件」的兄弟结构，label 没有 for、控件也没有 aria-label——读屏软件念到
              「文字速度」那一条时只有「滑杆，当前值 30」，玩家听不出这是文字速度还是背景音乐
@@ -1781,10 +1789,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.323";
+  const GAME_VERSION = "3.5.324";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.324", note: "序章线索热点 / 梦境场景 / 气泡「✕ 收起」是 div + onclick 的伪按钮，没有 role 也没有 tabindex——键盘和读屏都到不了：纯键盘玩家在 prologue_8 永远找不出那 3 个环境线索（关键词、记忆片段、性格点一并拿不到），进梦境后只能「✕ 醒来」，4 个场景的碎片与剧情文本全丢。三处统一补 role=button + tabIndex=0 + aria-label 并接 Enter/空格触发，已发现/已看过时同步朗读状态；焦点描边沿用 css 已有的 [role=button]:focus-visible，视觉零改动。新增 tests/clickable-keys.test.mjs（三处逐项断言 + 全量扫描新的 div+onclick 伪按钮，遮罩层点空白关闭除外）" },
     { ver: "3.5.323", note: "设置面板的 5 条滑杆读屏没有名字：每行是「左 label、右控件」的兄弟结构，label 没有 for、控件也没有 aria-label，读屏念到「文字速度（越小越快）」那一条只有「滑杆，当前值 30」——玩家听不出在调文字速度还是 BGM 音量（214 个可见控件里就这 5 条无名）。现在 5 条滑杆与 4 个下拉都带 aria-label（文字速度（越小越快）/自动模式基础延迟/界面字号/音效音量/背景音乐音量/粒子特效/减少动效/界面模糊/背景音乐），滑杆再带 aria-valuetext（30毫秒 / 1.5秒 / 130%）并在 oninput 里同步，读屏不再念裸数字；隐藏的导入文件选择器补 aria-hidden。新增 tests/a11y-config.test.mjs 契约，反向验证删一条 aria-label 即打红。仅改可访问性标注，视觉与交互不变" },
     { ver: "3.5.322", note: "「清空所有存档与图鉴」清不干净：玩法说明栏的「已看过」标记（sakura_help_seen_v1）与手势演示标记（sakura_gesture_demo_v1）由 js/gamekit.js 直接读写，从没登记进 js/saves.js 的 GAME_STORAGE_KEYS，clearAll 按清单清自然漏掉。实测：解锁 CG / 结局 / 存档并存好这两个标记后点「清空」，CG 与结局确实归零，两把标记仍留在 localStorage——玩家重新开局第一次进玩法不再弹「怎么玩」说明、也不再出手势示意。现在两键纳入统一清单，清空 / 导出 / 导入都覆盖；同时新增 tests/storage-keys.test.mjs 契约（源码里任何 sakura* 存储键必须在清单内、清单内不许有死键），反向验证：把两键移出清单后该用例立刻打红。仅改存储清理范围，玩法与剧情不变" },
     { ver: "3.5.321", note: "存档槽副信息行（时间 · 对白预览）被两行 clamp 截断后同样没处看全：.slot-meta 从 3.5.307 起是 -webkit-line-clamp:2（为控槽高），130% 下 844×390 / 390×844 / 320×480 三档 scrollHeight 66~88 > clientHeight 44，第三行起被切掉，且连 title 都没有。3.5.320 只补了标题那一行。现在副信息带 title + data-full-meta，复用同一条点按委托：命中 .slot-meta 时按 scrollHeight > clientHeight 判截断并弹顶部提示显示全文（未截断不打扰，空槽的「点「存档」」提示不带 data-full-meta 天然不弹）。四档实测：三档 130% 点弹全文、1280×800@100% 不截不弹、320 档标题通路仍正常、无 JS 错误" },
@@ -4366,11 +4375,21 @@
       spot.style.width = (clue.w || 8) + "%";
       spot.style.height = (clue.h || 8) + "%";
       spot.title = found ? "已发现" : "可探索";
+      // v3.5.324：热点原是 div + onclick，键盘与读屏都到不了（序章 prologue_8 的 3 个线索点，
+      // 纯键盘玩家永远找不出来，也就拿不到对应的关键词 / 记忆 / 性格点）。补按钮语义与键盘触发；
+      // 焦点描边由 css 的 [role="button"]:focus-visible 提供，视觉不变。
+      spot.setAttribute("role", "button");
+      spot.tabIndex = 0;
+      spot.setAttribute("aria-label", found ? "线索（已发现）" : "可探索的线索");
+      spot.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); spot.click(); }
+      });
       spot.onclick = (e) => {
         e.stopPropagation();
         if (found) return;
         Saves.markClueFound(clue.id);
         spot.classList.add("found");
+        spot.setAttribute("aria-label", "线索（已发现）");
         if (clue.keyword && Saves.unlockKeyword(clue.keyword)) flashHint(`✦ 线索解锁关键词：${clue.keyword}`);
         if (clue.memory && !Saves.isMemoryUnlocked(clue.memory.id)) {
           Saves.saveMemory(clue.memory.id, clue.memory.text || clue.text, clue.memory.title);
@@ -4439,9 +4458,18 @@
       const btn = document.createElement("div");
       btn.className = "dream-scene";
       btn.innerHTML = `<div class="ds-icon">${sc.icon || "✦"}</div><div>${escapeHtml(sc.label || "场景")}</div>`;
+      // v3.5.324：同线索热点——div + onclick 键盘不可达，进入梦境后纯键盘玩家只能「醒来」，
+      // 4 个场景的碎片、性格点与剧情文本全都拿不到。
+      btn.setAttribute("role", "button");
+      btn.tabIndex = 0;
+      btn.setAttribute("aria-label", `梦境场景：${sc.label || "场景"}`);
+      btn.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); btn.click(); }
+      });
       btn.onclick = () => {
         if (btn.classList.contains("visited")) return;
         btn.classList.add("visited");
+        btn.setAttribute("aria-label", `梦境场景：${sc.label || "场景"}（已看过）`);
         // v3.4.54：打开新场景前先关掉上一张卡，避免多张卡片在同一中心叠住
         if (activeSceneCard) activeSceneCard.remove();
         // 显示场景对话
@@ -5465,8 +5493,12 @@
   });
 
   function isEditableTarget(target) {
+    // v3.5.324：加上 [role='button']——线索热点 / 梦境场景这类伪按钮拿到键盘焦点后，
+    // 全局 handler 的 capture 监听会先一步把 Enter/空格当成「推进对白」，元素自己的
+    // keydown 还没跑到剧情就翻页了（实测线索点刚按 Enter 就整层重渲染、线索没被点亮）。
+    // 有按钮语义的焦点目标一律让给它自己处理，与原生 button 同待遇。
     return target instanceof Element && !!target.closest(
-      "input, textarea, select, button, [contenteditable='true'], [role='textbox']"
+      "input, textarea, select, button, [contenteditable='true'], [role='textbox'], [role='button']"
     );
   }
 

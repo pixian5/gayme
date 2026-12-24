@@ -1219,6 +1219,14 @@ window.SakuraPanels = function (C) {
       // 加 .clue-close 类，窄屏/触控下按 40px 最小触点处理。
       close.className = "clue-close";
       close.style.cssText = "margin-top:10px;text-align:right;color:rgba(255,200,220,0.6);font-size:calc(12px * var(--ui-scale, 1));cursor:pointer;letter-spacing:2px;";
+      // v3.5.324：气泡的「✕ 收起」也是 div + onclick，键盘拿不到焦点；气泡盖在屏幕上时
+      // 键盘玩家只能靠点别处或等它消失。补按钮语义与键盘触发。
+      close.setAttribute("role", "button");
+      close.tabIndex = 0;
+      close.setAttribute("aria-label", "收起线索气泡");
+      close.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); close.click(); }
+      });
       close.onclick = (e) => { e.stopPropagation(); tip.remove(); };
       tip.appendChild(close);
     }, 100);
