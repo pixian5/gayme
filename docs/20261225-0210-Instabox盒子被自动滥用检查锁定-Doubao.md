@@ -69,3 +69,20 @@ QBASE=https://…/ QOUT=qa-results/hist-328-online.json node qa-results/tmp-328h
    并把「每 5–10 分钟探活保活」从「只是防冷却」升级为「同时监控是否被 lock」。
 3. **备用通道**：男项目目前只有 Instabox 单通道，盒子被 lock 即整站不可用。建议评估
    （a）腾讯云静态托管 + 反向代理；或（b）第二个 Instabox 盒子做冷备，二者都需要用户确认对外地址策略。
+
+## 7. 盒锁守卫（本轮已落地并生效）
+
+`tools/box_lock_watch.sh`（新增，`chmod +x`）：
+
+- 只用**轻量 curl** 探 `$BASE/VERSION`，**不碰 SDK connect**（lock 期每次 connect 都会在平台侧留错误日志）。
+- 三态 + 一兜底：`DEPLOYED`（线上 = 本地 VERSION，rc=0）／`READY_FOR_DEPLOY`（已解锁但线上落后，rc=2，此时才该发版核验）／
+  `LOCKED`（http 409，rc=3，并从 body 抠出 `until …Z` 解锁时刻）／`UNREACHABLE`（000/502 等，非锁）。
+- 每次一行 JSON 追加到 `logs/box-lock-watch.log`（`logs/` 已被 `.gitignore` 忽略，不入库）。
+- 已装本机 crontab：`*/10 * * * * /home/user/gayme-v3470/tools/box_lock_watch.sh --quiet`
+  （原先没有任何 gayme 相关 cron，`awk '!seen[$0]++'` 去重后写入，只多这一行）。
+
+实测一次（02:07 北京）：`LOCKED | 盒子仍被平台暂停，解锁到 2026-12-25T17:18:09Z（UTC）`，rc=3，日志行
+`{"state":"LOCKED","http":"409","local":"3.5.328","until":"2026-12-25T17:18:09Z"}`。
+
+**用法**：解锁窗口到了先手跑一次 `./tools/box_lock_watch.sh`，出 `READY_FOR_DEPLOY` 再按第 5 节命令核验；
+若一直是 `LOCKED` 到 17:18Z 之后，说明平台没自动放行，必须等申诉回复。
