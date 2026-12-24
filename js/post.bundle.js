@@ -679,7 +679,7 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
           <div class="slot-no">${c+1}</div>
           <div class="slot-info">
             <div class="slot-title">${v?"快存槽":"未存过档"}</div>
-            <div class="slot-meta slot-empty">${l==="save"?"点「存档」写入当前进度":"点「导入」读入外部存档"}</div>
+            <div class="slot-meta slot-empty">${l==="save"?"点「存档」":"点「导入」"}</div>
           </div>
           <div class="slot-actions">${l==="save"?`<button data-act="save" data-slot="${c}">存档</button>`:""}<button data-act="import" data-slot="${c}">导入</button></div>
         </div>`}r.overlayBody.innerHTML=`<div class="save-grid">${E}</div>`,r.overlayBody.querySelectorAll("button[data-act]").forEach(c=>{c.onclick=p=>{p.stopPropagation();const v=parseInt(c.dataset.slot),_=c.dataset.act;if(_==="save"){const g=i.load(v);if(g){const m=g.name||g.sceneLabel||"未命名存档";if(!confirm(`覆盖槽位 ${v+1} 的存档「${m}」（${i.formatTime(g.timestamp)}）？
