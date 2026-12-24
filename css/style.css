@@ -2081,6 +2081,38 @@ body.no-blur #dialog-box {
   border-color: rgba(255,200,220,0.18);
 }
 
+/* v3.5.319：玩法里「确认/提交」灰置时给出可见反馈。
+   原来这类按钮灰掉后唯一的原因说明在 title 属性里 —— 触屏没有 hover，玩家只会觉得
+   「点了没反应」。视觉沿用 3.5.220「虚线边 + 半透明」的弱化语言，并在按钮底部贴一条全宽的「未完成」细条
+   （absolute、left/right:0 不越界、pointer-events:none，不占布局也不挡点击）。
+   点一下灰按钮会由 gamekit.js 的 pointerdown 捕获弹顶部提示，说明还差什么。 */
+button.confirm-locked {
+  /* 0.85：各玩法自己的 :disabled 常把 opacity 压到 0.4，叠加后按钮文字与「未完成」条都糊掉；
+     这里抬到 0.85 让虚线边与状态条看得清，仍然一眼是「不可点」（配 cursor:not-allowed）。 */
+  opacity: 0.85 !important;
+  border-style: dashed !important;
+  cursor: not-allowed;
+  position: relative;
+}
+button.confirm-locked::after {
+  /* 贴底全宽条：left/right:0 不越出按钮盒子，避免把 scrollWidth 撑大
+     （1an 用例用 scrollWidth>clientWidth 判「文字被裁」，越界角标会被误判成裁切）。 */
+  content: "未完成";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  line-height: 12px;
+  text-align: center;
+  background: rgba(255,150,185,0.30);
+  color: #fff2f7;
+  font-size: calc(9px * var(--ui-scale, 1));
+  letter-spacing: 2px;
+  border-radius: 0 0 9px 9px;
+  pointer-events: none;
+}
+
 /* v3.5.223：窄屏展开顶栏不再挤压按钮。
    此前 max-width:480px 下 #top-bar 是 flex-wrap:nowrap，展开后 14 个按钮要塞进 320px：
    实测每个按钮被压到 21×21px（CSS 要求 44×44），最左的「收件箱」直接跑到屏幕外（left -42，

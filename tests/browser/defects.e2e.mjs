@@ -3702,6 +3702,74 @@ test("缺陷回归（串行）", async () => {
       && f320.again.n === 0 && f320.swap.n === 1 && f320.errs.length === 0, f320);
   }
 
+  // 1bu 玩法灰置按钮的「为什么点不了」要看得见（v3.5.319）
+  //   背景：玩法里的「完成/确认」按钮初始 disabled，原因说明（v3.4.21）只写在 title 属性里。
+  //   触屏没有 hover，玩家看到灰按钮点一下没反应，也读不到「还没完成交互」——点了两次就以为卡死。
+  //   现在 `.confirm-locked` 有可见外观（虚线边 + 右上「未完成」角标），点一下由 gamekit 的
+  //   pointerdown 捕获弹顶部提示。断言四档：①命中 disabled 确认按钮且带 confirm-locked；
+  //   ②计算样式 border-style=dashed、::after 内容含「未完成」且 pointer-events=none（不挡点击）；
+  //   ③真实 mouse 点按钮中心（先收起窄屏「怎么玩」模态，否则点会被遮罩吃掉）→ #flash-hint 出现
+  //   且文案含「还不能点」；④无 JS 报错。
+  {
+    const probeLockHint = async (viewport, fontScale) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      const errs = [];
+      page.on("pageerror", (e) => errs.push(String(e).slice(0, 100)));
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((fs) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: fs })), fontScale);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1200);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.evaluate(() => window.__game.gotoNode('d3_rubbing'));
+      await page.waitForTimeout(1200);
+      // 窄屏首次进玩法会挂「怎么玩」模态（.gh-scrim），点它会吃掉按钮上的点击
+      const scrim = await page.$('.gh-scrim');
+      const hadScrim = !!scrim;
+      if (scrim) await page.click('.gh-modal button').catch(() => {});
+      await page.waitForTimeout(300);
+      const vis = await page.evaluate(() => {
+        const btn = document.querySelector('button.ru-confirm');
+        if (!btn) return { found: false };
+        const cs = getComputedStyle(btn);
+        const after = getComputedStyle(btn, '::after');
+        const r = btn.getBoundingClientRect();
+        return {
+          found: true, disabled: btn.disabled, locked: btn.classList.contains('confirm-locked'),
+          dashed: cs.borderTopStyle === 'dashed', badge: (after.content || '').includes('未完成'),
+          pointer: after.pointerEvents, cx: Math.round(r.x + r.width / 2), cy: Math.round(r.y + r.height / 2),
+        };
+      });
+      let hint = null;
+      if (vis.found) {
+        await page.mouse.click(vis.cx, vis.cy);
+        await page.waitForTimeout(250);
+        hint = await page.evaluate(() => {
+          const h = document.getElementById('flash-hint');
+          if (!h) return null;
+          return { text: (h.textContent || '').trim(), opacity: h.style.opacity };
+        });
+      }
+      await ctx.close();
+      return { hadScrim, vis, hint, errs };
+    };
+
+    const judge = (r) => !!(r.vis.found && r.vis.disabled && r.vis.locked && r.vis.dashed && r.vis.badge
+      && r.vis.pointer === 'none'
+      && r.hint && r.hint.opacity === '1' && r.hint.text.includes('还不能点')
+      && r.errs.length === 0);
+
+    const l844 = await probeLockHint({ width: 844, height: 390 }, 1.3);
+    const l320 = await probeLockHint({ width: 320, height: 480 }, 1.3);
+    const l390 = await probeLockHint({ width: 390, height: 844 }, 1.0);
+    const l1280 = await probeLockHint({ width: 1280, height: 800 }, 1.0);
+    record('玩法灰置按钮的不可点原因触屏可见（虚线+未完成角标+点按提示，320/390/844/1280）',
+      judge(l844) && judge(l320) && judge(l390) && judge(l1280),
+      { l844, l320, l390, l1280 });
+  }
+
   // 1bl 矮屏收件箱 / 朋友圈的单卡纵向预算（v3.5.309）
   //   与 1bk 同源（844×390@130% 的 #overlay-body 内容可视 159px），但这两块不能靠加列解决：
   //   收件箱单条 .inbox-msg 原 padding 14/16 + 40px 头像 + 三行（from 18.2 / 预览 15.6 / 时间 14.3）

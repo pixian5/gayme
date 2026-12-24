@@ -377,7 +377,11 @@
     }
 
     /* v3.4.21 确认按钮提示：按钮灰置（disabled）时补 title/aria-disabled 说明，
-       让玩家知道「还要做什么才能点」。观察 layer 内的按钮状态变化，动态同步文案。 */
+       让玩家知道「还要做什么才能点」。观察 layer 内的按钮状态变化，动态同步文案。
+       v3.5.319：这条说明原来只活在 title 里——触屏没有 hover，「按钮指着不动」的玩家
+       永远读不到原因。现在 ①`.confirm-locked` 有了可见外观（虚线边 + 半透明 + 「未完成」角标，
+       CSS 在 style.css）②点一下灰按钮就弹一句顶部提示（disabled 元素不派发 click，
+       所以用 pointerdown 捕获 + elementFromPoint 定位命中的按钮）。 */
     const CONFIRM_SEL = 'button[class*="-confirm"], button[class*="-submit"], button[class*="-finish"]';
     function syncConfirmHints() {
       layer.querySelectorAll(CONFIRM_SEL).forEach((btn) => {
@@ -386,17 +390,32 @@
           if (!btn.dataset.hintApplied) {
             btn.dataset.hintApplied = "1";
             btn.title = `还没完成交互——${label} 目前不可用`;
+            btn.dataset.lockHint = `「${label}」还不能点：先把这一步做完`;
             btn.setAttribute("aria-disabled", "true");
             btn.classList.add("confirm-locked");
           }
         } else if (btn.dataset.hintApplied) {
           delete btn.dataset.hintApplied;
+          delete btn.dataset.lockHint;
           btn.title = "";
           btn.removeAttribute("aria-disabled");
           btn.classList.remove("confirm-locked");
         }
       });
     }
+    // 触屏/鼠标点灰按钮 → 顶部提示原因（1.2 秒内不重复刷）
+    let lockHintAt = 0;
+    layer.addEventListener("pointerdown", (ev) => {
+      // disabled 元素的 click 被抑制、事件会落到父层，所以用坐标反查真正命中的元素
+      const hit = document.elementFromPoint && document.elementFromPoint(ev.clientX, ev.clientY);
+      const btn = hit && hit.closest ? hit.closest(CONFIRM_SEL) : null;
+      if (!btn || !btn.disabled) return;
+      const now = Date.now();
+      if (now - lockHintAt < 1200) return;
+      lockHintAt = now;
+      const label = (btn.textContent || "").trim().slice(0, 8) || "确认";
+      flashHint(btn.dataset.lockHint || `「${label}」还不能点：先把这一步做完`);
+    }, true);
     if (typeof MutationObserver === "function") {
       const mo = new MutationObserver(() => syncConfirmHints());
       mo.observe(layer, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled"] });
