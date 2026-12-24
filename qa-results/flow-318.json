@@ -1,0 +1,238 @@
+[
+ {
+  "vp": "844x390@1.3",
+  "vw": 844,
+  "vh": 390,
+  "bodyW": 718,
+  "bodyH": 199,
+  "viewH": 159,
+  "contentH": 2283,
+  "hOver": 0,
+  "nGroups": 8,
+  "nNodes": 66,
+  "inViewNodes": 2,
+  "clippedNodes": 0,
+  "overNodes": 0,
+  "groupsInFirstScreen": 1,
+  "fullGroups": 0,
+  "sample": [
+   {
+    "title": "序章 · 第 1 日",
+    "titleBottom": 172,
+    "titleInView": true,
+    "n": 5,
+    "inViewNum": 2,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 63
+   },
+   {
+    "title": "共通线 · 第 2-5 日",
+    "titleBottom": 373,
+    "titleInView": false,
+    "n": 15,
+    "inViewNum": 0,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 63
+   },
+   {
+    "title": "林诗雨线",
+    "titleBottom": 860,
+    "titleInView": false,
+    "n": 7,
+    "inViewNum": 0,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 63
+   },
+   {
+    "title": "夏织线",
+    "titleBottom": 1061,
+    "titleInView": false,
+    "n": 7,
+    "inViewNum": 0,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 63
+   }
+  ]
+ },
+ {
+  "vp": "320x480@1.3",
+  "vw": 320,
+  "vh": 480,
+  "bodyW": 299,
+  "bodyH": 300,
+  "viewH": 260,
+  "contentH": 4369,
+  "hOver": 0,
+  "nGroups": 8,
+  "nNodes": 66,
+  "inViewNodes": 3,
+  "clippedNodes": 0,
+  "overNodes": 0,
+  "groupsInFirstScreen": 1,
+  "fullGroups": 0,
+  "sample": [
+   {
+    "title": "序章 · 第 1 日",
+    "titleBottom": 167,
+    "titleInView": true,
+    "n": 5,
+    "inViewNum": 3,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 63
+   },
+   {
+    "title": "共通线 · 第 2-5 日",
+    "titleBottom": 559,
+    "titleInView": false,
+    "n": 15,
+    "inViewNum": 0,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 63
+   },
+   {
+    "title": "林诗雨线",
+    "titleBottom": 1573,
+    "titleInView": false,
+    "n": 7,
+    "inViewNum": 0,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 63
+   },
+   {
+    "title": "夏织线",
+    "titleBottom": 1943,
+    "titleInView": false,
+    "n": 7,
+    "inViewNum": 0,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 63
+   }
+  ]
+ },
+ {
+  "vp": "390x844@1",
+  "vw": 390,
+  "vh": 844,
+  "bodyW": 365,
+  "bodyH": 621,
+  "viewH": 581,
+  "contentH": 3560,
+  "hOver": 0,
+  "nGroups": 8,
+  "nNodes": 66,
+  "inViewNodes": 8,
+  "clippedNodes": 0,
+  "overNodes": 0,
+  "groupsInFirstScreen": 2,
+  "fullGroups": 1,
+  "sample": [
+   {
+    "title": "序章 · 第 1 日",
+    "titleBottom": 185,
+    "titleInView": true,
+    "n": 5,
+    "inViewNum": 5,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 53
+   },
+   {
+    "title": "共通线 · 第 2-5 日",
+    "titleBottom": 524,
+    "titleInView": true,
+    "n": 15,
+    "inViewNum": 3,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 53
+   },
+   {
+    "title": "林诗雨线",
+    "titleBottom": 1218,
+    "titleInView": false,
+    "n": 7,
+    "inViewNum": 0,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 53
+   },
+   {
+    "title": "夏织线",
+    "titleBottom": 1539,
+    "titleInView": false,
+    "n": 7,
+    "inViewNum": 0,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 53
+   }
+  ]
+ },
+ {
+  "vp": "1280x800@1",
+  "vw": 1280,
+  "vh": 800,
+  "bodyW": 718,
+  "bodyH": 535,
+  "viewH": 495,
+  "contentH": 1954,
+  "hOver": 0,
+  "nGroups": 8,
+  "nNodes": 66,
+  "inViewNodes": 16,
+  "clippedNodes": 0,
+  "overNodes": 0,
+  "groupsInFirstScreen": 2,
+  "fullGroups": 1,
+  "sample": [
+   {
+    "title": "序章 · 第 1 日",
+    "titleBottom": 206,
+    "titleInView": true,
+    "n": 5,
+    "inViewNum": 5,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 53
+   },
+   {
+    "title": "共通线 · 第 2-5 日",
+    "titleBottom": 380,
+    "titleInView": true,
+    "n": 15,
+    "inViewNum": 11,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 53
+   },
+   {
+    "title": "林诗雨线",
+    "titleBottom": 779,
+    "titleInView": false,
+    "n": 7,
+    "inViewNum": 0,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 53
+   },
+   {
+    "title": "夏织线",
+    "titleBottom": 952,
+    "titleInView": false,
+    "n": 7,
+    "inViewNum": 0,
+    "clippedNum": 0,
+    "overNum": 0,
+    "firstNodeH": 53
+   }
+  ]
+ }
+]

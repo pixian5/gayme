@@ -791,12 +791,59 @@ window.SakuraPanels = function (C) {
           const visited = state.visitedNodes[nid] > 0;
           const isEnding = node.ending;
           const text = node.ending ? node.ending.title : (node.choice ? "选择" : (node.text || "").slice(0, 16) + "…");
-          return `<div class="flow-node ${visited ? "visited" : ""} ${isEnding ? "ending" : ""}" title="${escapeHtml(node.text || "")}">
+          /* v3.5.318：节点只显示前 16 字，完整正文原来只放在 title 属性里 —— 触屏设备没有 hover，
+             手机上玩家永远读不到那段话，而「流程图」的用途正是认路。现在节点可点开看全文。 */
+          return `<div class="flow-node ${visited ? "visited" : ""} ${isEnding ? "ending" : ""}" data-node="${escapeHtml(nid)}"
+              role="button" tabindex="0" aria-expanded="false" title="${escapeHtml(node.text || "")}">
             ${visited ? "" : "🔒"}${escapeHtml(text)}
           </div>`;
         }).join("")}</div>
       </div>`;
     }).join("") + `<div style="text-align:center;color:rgba(255,255,255,0.62);padding:20px;font-size:calc(12px * var(--ui-scale, 1));">已访问节点：${Object.keys(state.visitedNodes).length}</div>`;
+
+    /* v3.5.318：点节点展开该节点完整正文（触屏没有 title 悬停）。
+       规则：①同一时间只展开一个节点，点已展开的节点收起；②详情插在该节点之后、独占整行；
+       ③选择节点列出选项文字，结局节点补一行结局标题；④键盘 Enter/Space 等效。 */
+    const closeDetail = () => {
+      const d = el.overlayBody.querySelector(".flow-detail");
+      if (d) d.remove();
+      el.overlayBody.querySelectorAll('.flow-node[aria-expanded="true"]').forEach((n) => n.setAttribute("aria-expanded", "false"));
+    };
+    const openDetail = (nodeEl) => {
+      const nid = nodeEl.getAttribute("data-node");
+      const node = getScript()[nid];
+      if (!node) return;
+      const already = nodeEl.getAttribute("aria-expanded") === "true";
+      closeDetail();
+      if (already) return;
+      const parts = [];
+      if (node.ending) parts.push(`<div class="flow-detail-line"><b>结局</b>${escapeHtml(node.ending.title || "")}</div>`);
+      if (node.choice) {
+        const opts = (node.choice.options || node.choice.choices || []).map((o) => escapeHtml(o.text || o.label || String(o)));
+        parts.push(`<div class="flow-detail-line"><b>选项</b></div>`);
+        if (opts.length) parts.push(`<ul class="flow-detail-opts">${opts.map((t) => `<li>${t}</li>`).join("")}</ul>`);
+      } else if (node.text) {
+        parts.push(`<div class="flow-detail-line"><b>正文</b>${escapeHtml(node.text)}</div>`);
+      }
+      if (!parts.length) parts.push(`<div class="flow-detail-line"><b>说明</b>该节点没有可显示的正文（流程转向节点）。</div>`);
+      const box = document.createElement("div");
+      box.className = "flow-detail";
+      box.innerHTML = parts.join("");
+      nodeEl.insertAdjacentElement("afterend", box);
+      nodeEl.setAttribute("aria-expanded", "true");
+    };
+    el.overlayBody.addEventListener("click", (e) => {
+      const nodeEl = e.target.closest(".flow-node");
+      if (!nodeEl) return;
+      openDetail(nodeEl);
+    });
+    el.overlayBody.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const nodeEl = e.target.closest(".flow-node");
+      if (!nodeEl) return;
+      e.preventDefault();
+      openDetail(nodeEl);
+    });
   }
 
   function renderPersonalityCard() {

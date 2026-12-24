@@ -1227,6 +1227,8 @@ body.reduce-motion .overlay-footer::before { animation: none; }
      保留原有卡片尺寸观感，最多两行，超出的仍在框内裁掉。 */
   white-space: normal;
   line-height: 1.45;
+  /* v3.5.318：节点可点开看全文（触屏没有 title 悬停） */
+  cursor: pointer;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -1245,6 +1247,40 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 }
 .flow-node.ending.visited {
   box-shadow: 0 0 12px rgba(255,200,140,0.4);
+}
+
+/* v3.5.318：流程图节点展开的完整正文。独占一整行（flex 容器里 flex-basis:100%），
+   长段落给 max-height + 内滚动，避免一个 400 字节点把整组推到几屏之外。 */
+.flow-detail {
+  flex: 0 0 100%;
+  margin: 2px 0 6px;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,200,220,0.28);
+  border-radius: 10px;
+  font-size: calc(13px * var(--ui-scale, 1));
+  line-height: 1.65;
+  color: rgba(255,255,255,0.86);
+  max-height: 42vh;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+.flow-detail-line + .flow-detail-line { margin-top: 6px; }
+.flow-detail-line b {
+  color: #ffd88a;
+  font-weight: normal;
+  margin-right: 8px;
+  letter-spacing: 2px;
+}
+.flow-detail-opts {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: rgba(255,255,255,0.78);
+}
+.flow-detail-opts li { margin: 2px 0; }
+/* 矮屏（≤560 高）下详情也收一档，避免展开后连按钮都看不到 */
+@media (max-height: 560px) {
+  .flow-detail { max-height: 32vh; padding: 8px 10px; font-size: calc(12px * var(--ui-scale, 1)); line-height: 1.5; }
 }
 
 /* ============ 标题画面真结局按钮 ============ */

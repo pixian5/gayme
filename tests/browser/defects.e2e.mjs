@@ -3624,6 +3624,84 @@ test("缺陷回归（串行）", async () => {
       && c390x.gal.cols === 2 && c390x.gal.maxH <= 175 && c390x.gal.fully >= 5 && c390x.gal.hOver === 0, c390x);
   }
 
+  // 1bt 流程图节点可点开看全文（v3.5.318）
+  //   背景：`.flow-node` 只渲染 node.text 的前 16 字 + 「…」，完整正文只放在 title 属性里 ——
+  //   触屏设备没有 hover，手机上玩家永远读不到那段话，而「流程图」的用途正是认路（v3.5.252 已为
+  //   此把节点从单行省略改成两行折行，但两行仍然装不下 40~400 字的对白）。
+  //   现在点节点在它下面展开 `.flow-detail`（独占整行、max-height 42vh 内滚），再点收起、点别的切换。
+  //   断言：①展开后只有一个详情、文本长度 ≥20 且含 prologue_1 结尾「红毯」；②再点同一节点收起；
+  //   ③点第二个节点切换（aria-expanded 转移）；④四档横向不溢出、无 JS 报错。
+  {
+    const probeFlowDetail = async (viewport, fontScale) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      const errs = [];
+      page.on("pageerror", (e) => errs.push(String(e).slice(0, 100)));
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((fs) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: fs })), fontScale);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(`window.__game.newGame()`);
+      await page.waitForTimeout(1200);
+      await page.click('#tutorial-layer .tutorial-ok').catch(() => {});
+      await page.click('.gh-modal button').catch(() => {});
+      await page.evaluate(() => window.__game.openOverlay('flowchart'));
+      await page.waitForTimeout(800);
+      // 展开 prologue_1
+      const first = await page.evaluate(() => {
+        const n = [...document.querySelectorAll('#overlay-body .flow-node')].find((x) => x.getAttribute('data-node') === 'prologue_1');
+        if (!n) return { missing: true };
+        n.click();
+        const d = n.nextElementSibling;
+        const body = document.getElementById('overlay-body');
+        const panel = document.querySelector('#overlay .overlay-panel').getBoundingClientRect();
+        const dr = d ? d.getBoundingClientRect() : null;
+        return {
+          n: document.querySelectorAll('#overlay-body .flow-detail').length,
+          ok: !!(d && d.classList.contains('flow-detail')),
+          textLen: d ? (d.innerText || '').trim().length : 0,
+          hasTail: d ? (d.innerText || '').includes('红毯') : false,
+          hOver: d ? Math.max(0, d.scrollWidth - d.clientWidth) : -1,
+          rightOver: dr ? Math.round(dr.right - panel.right) : null,
+          aria: document.querySelectorAll('#overlay-body .flow-node[aria-expanded="true"]').length,
+        };
+      });
+      const again = await page.evaluate(() => {
+        const n = [...document.querySelectorAll('#overlay-body .flow-node')].find((x) => x.getAttribute('data-node') === 'prologue_1');
+        n.click();
+        return {
+          n: document.querySelectorAll('#overlay-body .flow-detail').length,
+          aria: document.querySelectorAll('#overlay-body .flow-node[aria-expanded="true"]').length,
+        };
+      });
+      const swap = await page.evaluate(() => {
+        const n = [...document.querySelectorAll('#overlay-body .flow-node')].find((x) => x.getAttribute('data-node') === 'prologue_8');
+        n.click();
+        return {
+          n: document.querySelectorAll('#overlay-body .flow-detail').length,
+          expanded: document.querySelector('#overlay-body .flow-node[aria-expanded="true"]')?.getAttribute('data-node'),
+        };
+      });
+      await ctx.close();
+      return { first, again, swap, errs };
+    };
+
+    const f844 = await probeFlowDetail({ width: 844, height: 390 }, 1.3);
+    record('流程图节点可展开全文（844×390@130%）：点击展开唯一详情、含完整正文、再点收起、可切换',
+      f844.first.n === 1 && f844.first.ok && f844.first.aria === 1
+      && f844.first.textLen >= 20 && f844.first.hasTail
+      && f844.first.hOver <= 1 && f844.first.rightOver <= 1
+      && f844.again.n === 0 && f844.again.aria === 0
+      && f844.swap.n === 1 && f844.swap.expanded === 'prologue_8'
+      && f844.errs.length === 0, f844);
+
+    const f320 = await probeFlowDetail({ width: 320, height: 480 }, 1.3);
+    record('流程图节点可展开全文（320×480@130%）：窄屏详情不横向溢出、全文可达',
+      f320.first.n === 1 && f320.first.ok && f320.first.textLen >= 20 && f320.first.hasTail
+      && f320.first.hOver <= 1 && f320.first.rightOver <= 1
+      && f320.again.n === 0 && f320.swap.n === 1 && f320.errs.length === 0, f320);
+  }
+
   // 1bl 矮屏收件箱 / 朋友圈的单卡纵向预算（v3.5.309）
   //   与 1bk 同源（844×390@130% 的 #overlay-body 内容可视 159px），但这两块不能靠加列解决：
   //   收件箱单条 .inbox-msg 原 padding 14/16 + 40px 头像 + 三行（from 18.2 / 预览 15.6 / 时间 14.3）
