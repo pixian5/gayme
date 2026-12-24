@@ -1,0 +1,66 @@
+{
+ "desktop": {
+  "found": true,
+  "tablist": true,
+  "whiteSpace": "pre-wrap",
+  "lines": 3,
+  "innerText": "第一行⁠，写给学姐⁠。\n第二行⁠：那一年的春天 &⁠; 樱花⁠。\n第三行⁠，结束⁠。",
+  "height": 77,
+  "entryW": 670,
+  "bodyW": 718,
+  "ovX": 0,
+  "tabBefore": [
+   {
+    "t": "对话",
+    "sel": "true"
+   },
+   {
+    "t": "回响 (1)",
+    "sel": "false"
+   }
+  ],
+  "tabAfter": [
+   {
+    "t": "对话",
+    "sel": "false"
+   },
+   {
+    "t": "回响 (1)",
+    "sel": "true"
+   }
+  ],
+  "errs": []
+ },
+ "phone": {
+  "found": true,
+  "tablist": true,
+  "whiteSpace": "pre-wrap",
+  "lines": 3,
+  "innerText": "第一行⁠，写给学姐⁠。\n第二行⁠：那一年的春天 &⁠; 樱花⁠。\n第三行⁠，结束⁠。",
+  "height": 77,
+  "entryW": 317,
+  "bodyW": 365,
+  "ovX": 0,
+  "tabBefore": [
+   {
+    "t": "对话",
+    "sel": "true"
+   },
+   {
+    "t": "回响 (1)",
+    "sel": "false"
+   }
+  ],
+  "tabAfter": [
+   {
+    "t": "对话",
+    "sel": "false"
+   },
+   {
+    "t": "回响 (1)",
+    "sel": "true"
+   }
+  ],
+  "errs": []
+ }
+}
