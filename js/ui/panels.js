@@ -454,6 +454,10 @@ window.SakuraPanels = function (C) {
   // 在这些禁止落行首的字符前插入 U+2060 WORD JOINER，窄屏下不再出现「——」孤悬行首。
   const KINSOKU_TRIGGER = /([\u2014\u2026\u3001\u3002\uff0c\uff1f\uff01\uff1b\uff1a\u201d\u300b\u300d\uff09\u300f\u3011,.;:?!)\]%])/g;
   const kinsoku = (s) => String(s ?? "").replace(KINSOKU_TRIGGER, "\u2060$1");
+  /* v3.5.330：信件记录的 answers 有三种形态——字符串（选项式回信）、
+     {content, matched}（自由写信）、{value, text}（选择回响）。历史版本回看要走同一套取文逻辑。 */
+  const answerText = (raw) => (typeof raw === "string" ? raw
+    : (raw && (raw.content || raw.text)) || "");
 
   function renderHistory() {
     const letters = Saves.getLetters();
@@ -482,10 +486,12 @@ window.SakuraPanels = function (C) {
         el.overlayBody.innerHTML = tabs + '<div style="text-align:center;color:rgba(255,255,255,0.62);padding:40px;">还没有留下选择——你的每一次回答，都会在这里留下回响</div>';
       } else {
         const sectionHead = (text) => `<div style="font-size:calc(13px * var(--ui-scale, 1));color:#c8a8e0;letter-spacing:3px;margin:4px 0 10px;">${text}</div>`;
-        /* 信件记录按 letter.id 唯一存放（recordStore 语义），同一次回信重写会覆盖上一封。
-           这行小字把事实讲清楚，免得玩家以为旧信被吞了却找不到原因。 */
-        const writtenNote = written.length
-          ? '<div style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,255,255,0.45);letter-spacing:1px;margin:-4px 0 8px;">同一封信只保留最近一次</div>'
+        /* v3.5.330：同一封信重写不再覆盖 —— saves.js 的 saveLetter 会把旧内容推进 history
+           （最多 letterHistoryMax 版，最新在前）。说明里的数字只从 Saves 取，拿不到就不写，
+           避免面板里再硬编码一个「5」跟存储层走偏。旧存档没有 history 字段，照常只显示当前版。 */
+        const histMax = Number(window.Saves && window.Saves.letterHistoryMax) || 0;
+        const writtenNote = written.length && histMax
+          ? `<div class="history-limit-note">同一封信重写会保留此前写过的内容（最多 ${histMax} 版），点「展开」可回看</div>`
           : "";
         const writtenHtml = written.length ? sectionHead("✦ 你写下的信") + writtenNote + written.map((l) => {
           /* v3.5.326：信件记录是按 letter.id 存的（如 true_letter_free），与所在节点 id
@@ -502,11 +508,21 @@ window.SakuraPanels = function (C) {
           }
           const where = node && node.text ? node.text.slice(0, 24) + "…" : "一封信";
           const raw = l.rec && (l.rec.answers !== undefined ? l.rec.answers : l.rec.content);
-          const what = typeof raw === "string" ? raw
-            : (raw && (raw.content || raw.text)) || "";
+          const what = answerText(raw);   // v3.5.330：与历史版本共用同一套取文逻辑
+          /* v3.5.330：旧版本折叠在「展开此前 N 版」后面，默认收起（回响页本来就很长），
+             展开后逐版标「第 N 版」并带时间，玩家能确认自己上次到底写了什么。 */
+          const hist = Array.isArray(l.rec && l.rec.history) ? l.rec.history : [];
+          const olderHtml = hist.length ? `<button type="button" class="history-more" data-more="${escapeHtml(l.id)}" aria-expanded="false">展开此前 ${hist.length} 版</button>
+            <div class="history-older" data-older="${escapeHtml(l.id)}" hidden>${hist.map((h, i) => {
+              const oldWhat = answerText(h.answers);
+              const when = h.ts ? Saves.formatTime(h.ts) : "";
+              return `<div class="h-old"><div class="h-old-tag">第 ${hist.length - i} 版${when ? " · " + escapeHtml(when) : ""}</div>
+                <div class="h-text">${kinsoku(escapeHtml(oldWhat))}</div></div>`;
+            }).join("")}</div>` : "";
           return `<div class="history-entry">
             <div class="h-speaker">你写的信 · ${escapeHtml(where)}</div>
             <div class="h-text">${kinsoku(escapeHtml(what))}</div>
+            ${olderHtml}
           </div>`;
         }).join("") : "";
         const echoHtml = echoes.length ? sectionHead("✦ 留下过的回答") + echoes.slice().sort((a, b) => b.ts - a.ts).map((l) => {
@@ -524,6 +540,17 @@ window.SakuraPanels = function (C) {
       }
       el.overlayBody.querySelectorAll("button[data-tab]").forEach((b) => {
         b.onclick = () => { historyTab = b.dataset.tab; renderHistory(); };
+      });
+      // v3.5.330：展开/收起旧版本（默认收起；aria-expanded 同步，读屏能听出状态）
+      el.overlayBody.querySelectorAll("button[data-more]").forEach((btn) => {
+        btn.onclick = () => {
+          const box = el.overlayBody.querySelector(`[data-older="${btn.dataset.more}"]`);
+          if (!box) return;
+          const open = box.hasAttribute("hidden");
+          if (open) box.removeAttribute("hidden"); else box.setAttribute("hidden", "");
+          btn.setAttribute("aria-expanded", open ? "true" : "false");
+          btn.textContent = open ? "收起此前版本" : `展开此前 ${box.children.length} 版`;
+        };
       });
       return;
     }

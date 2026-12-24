@@ -1,0 +1,40 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T19:18:22.432Z",
+  "runs": [
+    {
+      "step": "A",
+      "textareaWasEmpty": true,
+      "saved": true
+    },
+    {
+      "step": "after-A",
+      "rec": {
+        "content": "甲：写给你第一封。",
+        "histLen": 0
+      }
+    },
+    {
+      "step": "B",
+      "textareaWasEmpty": true,
+      "saved": true
+    },
+    {
+      "step": "after-B",
+      "rec": {
+        "content": "乙：第二封，改了口径。",
+        "histLen": 1,
+        "hist": [
+          "甲：写给你第一封。"
+        ]
+      }
+    }
+  ],
+  "ui": {
+    "moreText": "展开此前 1 版",
+    "moreCount": 1
+  },
+  "uiOld": [
+    "甲：写给你第一封。"
+  ]
+}

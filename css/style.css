@@ -2472,3 +2472,29 @@ button.confirm-locked::after {
      130% 下保持 15.6px（跟随界面字号），所以不能按 .gallery-card .g-type 一刀切。 */
   .gallery-card .g-type-ending { letter-spacing: 1px; font-size: calc(11px * var(--ui-scale, 1)); }
 }
+
+/* v3.5.330：回响页「你写下的信」旧版本折叠区。
+   默认 hidden（属性控制），展开后逐版列出，时间与「第 N 版」用弱化色，
+   正文沿用 .h-text 的可选中与换行规则（v3.5.327/329）。 */
+.history-more {
+  margin: 6px 0 8px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: calc(11px * var(--ui-scale, 1));
+  letter-spacing: 1px;
+  color: #ffd8e4;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 200, 220, 0.28);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.history-more:hover { background: rgba(255, 255, 255, 0.12); }
+.history-older { margin: 0 0 10px; padding-left: 10px; border-left: 2px solid rgba(255, 200, 220, 0.22); }
+.history-older .h-old + .h-old { margin-top: 8px; }
+.h-old-tag {
+  font-size: calc(10px * var(--ui-scale, 1));
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.42);
+  margin-bottom: 2px;
+}
+.history-older .h-text { color: rgba(232, 224, 208, 0.78); }

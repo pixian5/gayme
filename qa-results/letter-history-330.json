@@ -1,0 +1,79 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T19:18:08.411Z",
+  "store": {
+    "first": {
+      "content": "第一封信：今天的风很轻。",
+      "ts": 1798139891375,
+      "histLen": 0,
+      "hist": []
+    },
+    "second": {
+      "content": "第二封信：我还是没敢说出口。",
+      "ts": 1798139891382,
+      "histLen": 1,
+      "hist": [
+        "第一封信：今天的风很轻。"
+      ]
+    },
+    "capped": {
+      "content": "第七封",
+      "ts": 1798139891403,
+      "histLen": 5,
+      "hist": [
+        "第六封",
+        "第五封",
+        "第四封",
+        "第三封",
+        "第二封信：我还是没敢说出口。"
+      ]
+    },
+    "sameContent": {
+      "histBefore": 5,
+      "histAfter": 5,
+      "tsGrew": true,
+      "orderKept": true
+    },
+    "legacyRead": {
+      "has": true,
+      "histIsArray": false,
+      "histLen": 0
+    }
+  },
+  "ui": {
+    "collapsed": {
+      "noteText": "同一封信重写会保留此前写过的内容（最多 5 版），点「展开」可回看",
+      "moreCount": 1,
+      "moreText": "展开此前 5 版",
+      "ariaExpanded": "false",
+      "olderHidden": true,
+      "oldCount": 5,
+      "cardOverflow": 0
+    },
+    "expanded": {
+      "ariaExpanded": "true",
+      "moreText": "收起此前版本",
+      "olderHidden": false,
+      "tags": [
+        "第 5 版 · 2026-12-25 03:18",
+        "第 4 版 · 2026-12-25 03:18",
+        "第 3 版 · 2026-12-25 03:18",
+        "第 2 版 · 2026-12-25 03:18",
+        "第 1 版 · 2026-12-25 03:18"
+      ],
+      "texts": [
+        "第六封",
+        "第五封",
+        "第四封",
+        "第三封",
+        "第二封信：我还是没敢说出口。"
+      ],
+      "overflowX": 0,
+      "visibleInViewport": true
+    },
+    "collapsedAgain": {
+      "ariaExpanded": "false",
+      "olderHidden": true
+    }
+  }
+}

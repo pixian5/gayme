@@ -3,6 +3,16 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.330：同一封信重写会静默吞掉上一封 —— 信件记录按 letter.id 唯一存放（recordStore 语义），
+            玩家改口再寄一次，回看只剩最后一版，界面只有一行「同一封信只保留最近一次」小字。
+            现在 saves.js 的 saveLetter 自己实现：内容变了就把旧内容推进 history（最多 5 版、最新在前、
+            每条带 answers 与 ts），内容没变则保留已有 history（反复点寄出不会把历史刷空）；
+            上限 LETTER_HISTORY_MAX=5 单一来源，面板通过 Saves.letterHistoryMax 取值。
+            回响页「你写下的信」每条加「展开此前 N 版」（默认收起、aria-expanded 同步），
+            展开后逐版标「第 N 版 · 时间」并用弱化色正文；旧存档没有 history 字段照常只显示当前版。
+            实测：连写 7 版历史停在 5（保留第 2~6 版）、内容相同再寄历史不变 ts 更新、
+            390×844 展开 5 版无横向溢出；真实写信 UI 写两封 → 历史 1 条且展开可见。新增 tests/letter-history.test.mjs。
+
    v3.5.329：正文之前一句都选不中 —— body 是全站 user-select:none（为了点击手感），
             结果玩家想复制台词、手机上长按查生词全都不行（实测拖选 0 字）。现在只放开纯阅读区：
             #dialog-text（对白）、.history-entry .h-text（历史与回响正文）、#choices .letter-prompt
@@ -1831,10 +1841,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.329";
+  const GAME_VERSION = "3.5.330";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.330", note: "同一封信重写静默吞上一封：信件按 letter.id 唯一存放，改口重寄后回看只剩最后一版（界面只有一行「同一封信只保留最近一次」）。saveLetter 改为自己实现：内容变了把旧内容推进 history（最多 5 版、最新在前、带 answers+ts），内容没变保留已有 history；上限 LETTER_HISTORY_MAX=5 单一来源，面板经 Saves.letterHistoryMax 取值。回响页每条「你写下的信」加「展开此前 N 版」（默认收起、aria-expanded 同步、第 N 版+时间、弱化色正文）；旧存档无 history 字段照常显示。实测连写 7 版历史停在 5、同内容再寄不刷历史、390×844 无横向溢出、真实 UI 写两封后展开可见第一封。新增 tests/letter-history.test.mjs。" },
     { ver: "3.5.329", note: "正文一句都选不中：body 是全站 user-select:none（保点击手感），连对白、历史、来信正文都选不了，玩家没法复制台词，手机也没法长按查生词（1280×800 实测拖选 0 字）。只放开纯阅读区——#dialog-text、.history-entry .h-text、#choices .letter-prompt——按钮/选项/图鉴卡保持不可选。开着选择会带来第二个问题：拖选松手浏览器仍冒泡一次 click，会顺手推进剧情（反向验证：关掉守卫拖选 prologue_4→prologue_5）。故新增 dialogSelectionJustMade()：选区非空 + 锚点在 #dialog-text 内 + 500ms 内刚变化才吞掉这次点击，点空白清选区照常推进。实测拖选 16 字节点不变、无选区点击推进、清选区后点击推进。新增 tests/text-selectable.test.mjs。" },
     { ver: "3.5.328", note: "「历史」只能回看最近 200 条，界面上从没说过：state.history 到顶就从头 shift，玩家玩到 200 段之后回看早期剧情只发现「没了」，没有任何解释。现在历史浮层写明实际条数与上限，达上限时改成「只保留最近 N 条，更早的已随剧情移出」（上限仍取 engine 的 MAX_HISTORY 单一来源，不再散落数字）。同轮修图鉴结局卡的类型行：390×844@130% 下「AFTERWORD · 三人」这类 type 行首行 129px 撑出 115px 内容框（letter-spacing 3px 不随字号缩放 + 英文长词不可断），窄屏收字距到 1px 并允许词内断行。新增 tests/history-limit.test.mjs。" },
     { ver: "3.5.327", note: "玩家亲手写的换行在「回响」里被吃掉：自由写信的正文带 \\n 原样存进记录，但历史条目的 .h-text 是 white-space: normal —— 三行信回看时挤成一大行，段落与分行全丢（同一条样式也管着对话页与选项式回信）。改为 pre-wrap + overflow-wrap: anywhere，保留换行与行首缩进、超长无空格串不撑破面板。另补「对话 / 回响」切换按钮的 tab 语义：此前只是普通 button，读屏念「对话 按钮」听不出停在哪页；现在 tablist + role=tab + aria-selected（切换随重渲染更新）+ aria-controls。新增 tests/history-linebreak.test.mjs（2 条：h-text 必须 pre-wrap + anywhere、「对话/回响」必须带 tab 语义与动态选中态）。实测 1280×800 与 390×844@130%：同一封三行信改前 1 行 26px、改后 3 行 77px，横向溢出 0，切换 tab 选中态正确，0 JS 错误" },

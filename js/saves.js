@@ -14,6 +14,9 @@ const ENDINGS_KEY   = "sakura_letters_endings_v2";
 const KEYWORDS_KEY  = "sakura_letters_keywords_v2";
 const CG_KEY        = "sakura_letters_cg_v2";
 const LETTERS_KEY   = "sakura_letters_letters_v2";
+// v3.5.330：同一封信最多留 5 版历史（含当前版之外的旧版）。上限放这里单一来源，
+// 面板渲染说明文案时也从 window.__game 取，不在两处各写一个数字。
+const LETTER_HISTORY_MAX = 5;
 const FLAGS_KEY     = "sakura_letters_flags_v2";
 const COMPOSED_KEY  = "sakura_letters_composed_v2";
 const MEMORIES_KEY  = "sakura_letters_memories_v2";
@@ -705,8 +708,32 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   ...unlockListStore(CG_KEY, "getCGs", "unlockCG", "isCGUnlocked"),
 
   /* ============ 信件回执 ============ */
+  // v3.5.330：同一封信重写不再无声覆盖上一封。工厂只提供「按 nodeId 唯一存放」的语义
+  // （其他 10 处 recordStore 用途不动），信件这一处改用自己实现的 saveLetter：
+  // 内容变了就把旧内容推进 history（最多 LETTER_HISTORY_MAX 条，最新在前），
+  // 内容没变则保留已有 history（避免「反复点寄出但文本没改」把历史刷空）。
   ...recordStore(LETTERS_KEY, "Letter", ["answers"],
-    { list: "getLetters", save: "saveLetter", one: "getLetter" }),
+    { list: "getLetters", save: "saveLetterRaw", one: "getLetter" }),
+
+  saveLetter(nodeId, answers) {
+    const all = this.getLetters();
+    const prev = all[nodeId];
+    const record = { answers, ts: Date.now() };
+    const sameAsPrev = !!prev && JSON.stringify(prev.answers) === JSON.stringify(answers);
+    const prevHistory = prev && Array.isArray(prev.history) ? prev.history : [];
+    if (sameAsPrev) {
+      if (prevHistory.length) record.history = prevHistory;
+    } else if (prev) {
+      // 旧记录入历史：answers 与 ts 一起存，展开时才说得清「哪一版、什么时候」
+      const history = [{ answers: prev.answers, ts: prev.ts || 0 }].concat(prevHistory);
+      record.history = history.slice(0, LETTER_HISTORY_MAX);
+    }
+    all[nodeId] = record;
+    return this._write(LETTERS_KEY, JSON.stringify(all));
+  },
+
+  // 面板要写「保留最近 N 次」的说明，上限只从这里取（不在 ui 里硬编码数字）
+  letterHistoryMax: LETTER_HISTORY_MAX,
 
   /* ============ 全局标记（多周目） ============ */
   getFlags() {
