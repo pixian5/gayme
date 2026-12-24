@@ -460,26 +460,63 @@ window.SakuraPanels = function (C) {
     const echoes = Object.entries(letters)
       .filter(([id]) => String(id).startsWith("echo:"))
       .map(([id, rec]) => ({ id, answers: rec.answers || rec, ts: rec.ts }));
+    /* v3.5.326：「回响」页此前只列 echo: 前缀的回声选择，玩家自己寄出的信（自由写信写满 200 字、
+       或选项式回信）全都不在里面——写完再想回看，翻遍面板也找不到。这里把非 echo: 的信件记录
+       一并列出来（数据一个字节没动，只扩展展示）。 */
+    const written = Object.entries(letters)
+      .filter(([id]) => !String(id).startsWith("echo:"))
+      .map(([id, rec]) => ({ id, rec, ts: rec.ts || 0 }))
+      .sort((a, b) => b.ts - a.ts);
+    const echoCount = echoes.length + written.length;
     const tabs = `<div style="display:flex;gap:8px;margin-bottom:12px;">
       <button data-tab="dialog" style="flex:1;padding:8px;background:${historyTab === "dialog" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));">对话</button>
-      <button data-tab="echo" style="flex:1;padding:8px;background:${historyTab === "echo" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));">回响${echoes.length ? ` (${echoes.length})` : ""}</button>
+      <button data-tab="echo" style="flex:1;padding:8px;background:${historyTab === "echo" ? "rgba(180,80,120,0.7)" : "rgba(255,255,255,0.08)"};border:1px solid rgba(255,200,220,0.3);border-radius:8px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));">回响${echoCount ? ` (${echoCount})` : ""}</button>
     </div>`;
 
     if (historyTab === "echo") {
-      if (!echoes.length) {
+      if (!echoCount) {
         el.overlayBody.innerHTML = tabs + '<div style="text-align:center;color:rgba(255,255,255,0.62);padding:40px;">还没有留下选择——你的每一次回答，都会在这里留下回响</div>';
       } else {
-        el.overlayBody.innerHTML = tabs + echoes.slice().sort((a, b) => b.ts - a.ts).map((l) => {
+        const sectionHead = (text) => `<div style="font-size:calc(13px * var(--ui-scale, 1));color:#c8a8e0;letter-spacing:3px;margin:4px 0 10px;">${text}</div>`;
+        /* 信件记录按 letter.id 唯一存放（recordStore 语义），同一次回信重写会覆盖上一封。
+           这行小字把事实讲清楚，免得玩家以为旧信被吞了却找不到原因。 */
+        const writtenNote = written.length
+          ? '<div style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,255,255,0.45);letter-spacing:1px;margin:-4px 0 8px;">同一封信只保留最近一次</div>'
+          : "";
+        const writtenHtml = written.length ? sectionHead("✦ 你写下的信") + writtenNote + written.map((l) => {
+          /* v3.5.326：信件记录是按 letter.id 存的（如 true_letter_free），与所在节点 id
+             （true_break_4）不是同一个键，直接 getScript()[id] 必然查不到、只能显示「一封信」。
+             先按节点 id 查，查不到再在剧本里反查 node.letter.id === 记录键 的节点，
+             这样玩家能在信旁边看到当时是哪一幕。旧存档里节点已删除时仍退回「一封信」。 */
+          let node = getScript()[l.id];
+          if (!node) {
+            const script = getScript();
+            for (const key in script) {
+              const candidate = script[key];
+              if (candidate && candidate.letter && candidate.letter.id === l.id) { node = candidate; break; }
+            }
+          }
+          const where = node && node.text ? node.text.slice(0, 24) + "…" : "一封信";
+          const raw = l.rec && (l.rec.answers !== undefined ? l.rec.answers : l.rec.content);
+          const what = typeof raw === "string" ? raw
+            : (raw && (raw.content || raw.text)) || "";
+          return `<div class="history-entry">
+            <div class="h-speaker">你写的信 · ${escapeHtml(where)}</div>
+            <div class="h-text">${kinsoku(escapeHtml(what))}</div>
+          </div>`;
+        }).join("") : "";
+        const echoHtml = echoes.length ? sectionHead("✦ 留下过的回答") + echoes.slice().sort((a, b) => b.ts - a.ts).map((l) => {
           const nodeId = String(l.id).slice(5);
           const node = getScript()[nodeId];
-          const where = node ? (node.text || "").slice(0, 24) + "…" : nodeId;
+          const where = node ? (node.text || "").slice(0, 24) + "…" : "那一刻";
           // v3.4.4：自由回信（answers.content）与选择回响（answers.text）都入列
           const what = (l.answers && (l.answers.text || l.answers.content)) || JSON.stringify(l.answers || "");
           return `<div class="history-entry">
             <div class="h-speaker">你的选择 · ${escapeHtml(where)}</div>
             <div class="h-text">${kinsoku(escapeHtml(what))}</div>
           </div>`;
-        }).join("");
+        }).join("") : "";
+        el.overlayBody.innerHTML = tabs + writtenHtml + echoHtml;
       }
       el.overlayBody.querySelectorAll("button[data-tab]").forEach((b) => {
         b.onclick = () => { historyTab = b.dataset.tab; renderHistory(); };

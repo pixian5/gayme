@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.326：自由写信寄出后屏幕上毫无反馈——「寄出」一点，选项区直接清空、剧情跳到下一段，
+            玩家分不清是寄成功了还是点漏了（收件箱的自由回复一直有「✦ 回复触发：…」）。
+            现在寄出后给一句浮字：命中分支念这次回信解锁的记忆标题（「✦ 已寄出 · 回信·写下
+            去」，不露内部 id），没命中给「✦ 信件已寄出」。同时「回响」页此前只列 echo: 前缀的
+            回声选择，玩家自己写的信（自由写信 / 选项式回信）一条都不显示、想回看找不到；现在
+            额外列出「✦ 你写下的信」一段（数据不改，只扩展示）。新增 tests/letter-receipt.test.mjs。
+
    v3.5.325：玩家可见的浮字提示把内部 id 直接念给玩家。序章线索的记忆提示写作
             「✦ 记忆片段：诗雨·地图」——图鉴里同一条记忆叫「涂改的地图」（记忆列表一直用
             title || id 渲染），同一个东西两处两个名字；更明显的是收件箱自由回复命中匹配时
@@ -1797,10 +1804,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.325";
+  const GAME_VERSION = "3.5.326";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.326", note: "自由写信寄出后没有任何反馈：「寄出」一点，选项区直接清空、剧情跳到下一段，玩家分不清寄成功还是点漏了（收件箱的自由回复一直有「✦ 回复触发：…」）。现在寄出后给浮字——命中分支念这次回信解锁的记忆标题（✦ 已寄出 · 回信·写下去），没命中给「✦ 信件已寄出」，均不露内部 id。另修「回响」页只列 echo: 前缀回声选择、玩家自己写的信一条都不显示（自由写信与选项式回信都存在 sakura_letters_letters 里）的问题：回响页新增「✦ 你写下的信」一段，按时间倒序列出信件正文与所在场景摘要，旧存档里已不存在的节点显示「一封信」而不暴露内部 id；数据与存储键未改动。新增 tests/letter-receipt.test.mjs（3 条：寄出必给反馈且不含裸 id、回响页必须渲染非 echo 信件、空态判据同时看回声与信件）" },
     { ver: "3.5.325", note: "玩家可见的浮字提示直出内部 id：序章线索与回声选项的「✦ 记忆片段」念的是记忆 id（诗雨·地图 / 诗雨·开场·鼓励），而图鉴里同一条记忆叫「涂改的地图」/「推门一笔」；收件箱自由回复命中匹配时更直接显示「✦ 回复触发：brave」（calm / write_on / take_break / yes_run / rest_first 同理，全是英文内部 id）。三处改为可读标题（memory.title || memory.id、memoryTitle 兜底「有回应」）。新增 tests/hint-ids.test.mjs（全量扫描 flashHint 模板禁止直出 .id + 三处逐项断言 + 收件箱 matchings 的 id 确实是英文不可读，反向验证把任一处改回 .id 即打红）。只改文案取值，玩法与数值不变" },
     { ver: "3.5.324", note: "序章线索热点 / 梦境场景 / 气泡「✕ 收起」是 div + onclick 的伪按钮，没有 role 也没有 tabindex——键盘和读屏都到不了：纯键盘玩家在 prologue_8 永远找不出那 3 个环境线索（关键词、记忆片段、性格点一并拿不到），进梦境后只能「✕ 醒来」，4 个场景的碎片与剧情文本全丢。三处统一补 role=button + tabIndex=0 + aria-label 并接 Enter/空格触发，已发现/已看过时同步朗读状态；焦点描边沿用 css 已有的 [role=button]:focus-visible，视觉零改动。新增 tests/clickable-keys.test.mjs（三处逐项断言 + 全量扫描新的 div+onclick 伪按钮，遮罩层点空白关闭除外）" },
     { ver: "3.5.323", note: "设置面板的 5 条滑杆读屏没有名字：每行是「左 label、右控件」的兄弟结构，label 没有 for、控件也没有 aria-label，读屏念到「文字速度（越小越快）」那一条只有「滑杆，当前值 30」——玩家听不出在调文字速度还是 BGM 音量（214 个可见控件里就这 5 条无名）。现在 5 条滑杆与 4 个下拉都带 aria-label（文字速度（越小越快）/自动模式基础延迟/界面字号/音效音量/背景音乐音量/粒子特效/减少动效/界面模糊/背景音乐），滑杆再带 aria-valuetext（30毫秒 / 1.5秒 / 130%）并在 oninput 里同步，读屏不再念裸数字；隐藏的导入文件选择器补 aria-hidden。新增 tests/a11y-config.test.mjs 契约，反向验证删一条 aria-label 即打红。仅改可访问性标注，视觉与交互不变" },
@@ -3496,6 +3504,12 @@
         const matched = Saves.rankReplies(letter.matchings, content);
         // 保存信件内容
         Saves.saveLetter(letter.id, { content, matched: matched.map(m => m.id) });
+        // v3.5.326：自由写信寄出后此前屏幕上没有任何反馈——信一寄出就直接跳下一段剧情，
+        // 玩家分不清「寄出去了」还是「点漏了」。与收件箱自由回复的口径对齐：命中分支时念这次
+        // 回信解锁的记忆标题（不含内部 id），没命中就给一句「信件已寄出」。
+        flashHint(matched.length > 0
+          ? `✦ 已寄出 · ${matched[0].memoryTitle || matched[0].title || "有回应"}`
+          : "✦ 信件已寄出");
         // 给出回信
         const reply = matched.length > 0 ? matched[0] : (letter.defaultReply || { next: currentNodeId });
         el.choices.classList.add("hidden");
