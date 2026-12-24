@@ -1,0 +1,20 @@
+{
+ "hits": {
+  "ok": true,
+  "hint": "✦ 已寄出 · 写给学姐·勇敢",
+  "node": "true_break_5a"
+ },
+ "misses": {
+  "ok": true,
+  "hint": "✦ 信件已寄出",
+  "node": "true_break_5d"
+ },
+ "echo": {
+  "hasWrittenSection": true,
+  "hasFirst": false,
+  "hasSecond": true,
+  "tabLabel": "回响 (1)",
+  "snippet": "对话\n回响 (1)\n✦ 你写下的信\n同一封信只保留最近一次\n你写的信 · 樱花树下，我把纸铺开。这一次，不是抄，不是选。是…\n嗯嗯好的知道了"
+ },
+ "errs": []
+}
