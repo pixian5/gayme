@@ -1,0 +1,81 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T20:29:21.622Z",
+  "steps": {
+    "afterWrites": {
+      "content": "第三版：我把那句「你写得很好」改了三次才寄出去。",
+      "histLen": 2,
+      "hist": [
+        "第二版：这次停下来问了她一句，她笑了一下。",
+        "第一版：今天只是路过走廊，什么也没说。"
+      ]
+    },
+    "buttons": {
+      "count": 2,
+      "items": [
+        {
+          "text": "改回这一版",
+          "node": "true_break_4",
+          "letter": "true_letter_free",
+          "idx": "0",
+          "aria": "把第 2 版填回写信框",
+          "visible": true
+        },
+        {
+          "text": "改回这一版",
+          "node": "true_break_4",
+          "letter": "true_letter_free",
+          "idx": "1",
+          "aria": "把第 1 版填回写信框",
+          "visible": true
+        }
+      ]
+    },
+    "confirmBar": {
+      "barVisible": true,
+      "tip": "会回到那封信重新填写，当前进度不会自动保存。",
+      "yes": "确认改回",
+      "no": "取消",
+      "btnHiddenAfterClick": true,
+      "overflowX": 0
+    },
+    "afterCancel": {
+      "barGone": true,
+      "btnBack": true
+    },
+    "afterRestore": {
+      "node": "true_break_4",
+      "overlayClosed": true,
+      "taValue": "第一版：今天只是路过走廊，什么也没说。",
+      "hintText": null,
+      "focused": true,
+      "chars": 19
+    },
+    "afterResend": {
+      "content": "第一版：今天只是路过走廊，什么也没说，但记住了她的鞋带松了。",
+      "isEdited": true,
+      "histLen": 3,
+      "hist": [
+        {
+          "t": "第三版：我把那句「你写得很好」改了三次才寄出去。",
+          "ts": true
+        },
+        {
+          "t": "第二版：这次停下来问了她一句，她笑了一下。",
+          "ts": true
+        },
+        {
+          "t": "第一版：今天只是路过走廊，什么也没说。",
+          "ts": true
+        }
+      ]
+    },
+    "inPlace": {
+      "overlayClosed": true,
+      "taValue": "第三版：我把那句「你写得很好」改了三次才寄出去。",
+      "taLen": 24,
+      "node": "true_break_4"
+    }
+  },
+  "errors": []
+}

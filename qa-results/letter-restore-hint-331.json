@@ -1,0 +1,16 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T20:29:52.760Z",
+  "before": {
+    "value": "",
+    "hint": "0 / 200"
+  },
+  "callResult": true,
+  "after": {
+    "value": "回填测试：这一版有二十个字左右吧。",
+    "hint": "17 / 200"
+  },
+  "expected": 17,
+  "rejectNonLetter": false,
+  "rejectEmpty": false
+}

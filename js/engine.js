@@ -3,6 +3,17 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.331：旧版本只能看不能改 —— v3.5.330 让「展开此前 N 版」能回看，但想「还是第一版写得好」
+            时只能自己照着重打一遍。现在每版下面加「改回这一版」：点开先出就地确认条
+            （会离开当前进度，不用原生 confirm，窄屏上原生弹窗会顶掉键盘避让），
+            确认后 restoreLetterDraft() 跳回那封信所在节点、把这一版正文填进输入框并同步字数计数，
+            不自动寄出（寄出会改剧情走向，必须玩家自己按）；已停在那封信上时直接填、不重进节点。
+            回填按 letter.id 记住，玩家中途跑去别的信不会被误填；读档/新游戏清空待回填，不串档。
+            拿不到节点 key（旧存档节点已删）或正文为空时不渲染按钮，避免点了跳到空处。
+            实测：写三版 → 展开 → 取消可回退 → 确认后 textarea 值=第 1 版、计数 0/200→17/200、
+            焦点在输入框、浮层已关；改一处再寄 → 历史 3 条（第三/二/一版，各带时间）；
+            就在该节点时再点改回 → 就地填、节点不变；非信件节点与空文本返回 false。
+
    v3.5.330：同一封信重写会静默吞掉上一封 —— 信件记录按 letter.id 唯一存放（recordStore 语义），
             玩家改口再寄一次，回看只剩最后一版，界面只有一行「同一封信只保留最近一次」小字。
             现在 saves.js 的 saveLetter 自己实现：内容变了就把旧内容推进 history（最多 5 版、最新在前、
@@ -1841,10 +1852,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.330";
+  const GAME_VERSION = "3.5.331";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.331", note: "旧版本只能看不能改：v3.5.330 的回响页能展开此前 N 版，但玩家想「还是第一版写得好」时只能自己重打。现在每版加「改回这一版」→ 就地确认条（会离开当前进度，不用原生 confirm）→ restoreLetterDraft() 跳回那封信并把这一版正文填进输入框、同步字数计数，不自动寄出；已在该信上时直接填不重进节点。回填按 letter.id 匹配，读档/新游戏清空不串档；拿不到节点 key 或正文为空不渲染按钮。实测写三版→取消可回退→确认后 textarea=第 1 版、计数 0/200→17/200、焦点在框内；改一处再寄历史 3 条；非信件节点/空文本返回 false。新增 tests/letter-restore.test.mjs。" },
     { ver: "3.5.330", note: "同一封信重写静默吞上一封：信件按 letter.id 唯一存放，改口重寄后回看只剩最后一版（界面只有一行「同一封信只保留最近一次」）。saveLetter 改为自己实现：内容变了把旧内容推进 history（最多 5 版、最新在前、带 answers+ts），内容没变保留已有 history；上限 LETTER_HISTORY_MAX=5 单一来源，面板经 Saves.letterHistoryMax 取值。回响页每条「你写下的信」加「展开此前 N 版」（默认收起、aria-expanded 同步、第 N 版+时间、弱化色正文）；旧存档无 history 字段照常显示。实测连写 7 版历史停在 5、同内容再寄不刷历史、390×844 无横向溢出、真实 UI 写两封后展开可见第一封。新增 tests/letter-history.test.mjs。" },
     { ver: "3.5.329", note: "正文一句都选不中：body 是全站 user-select:none（保点击手感），连对白、历史、来信正文都选不了，玩家没法复制台词，手机也没法长按查生词（1280×800 实测拖选 0 字）。只放开纯阅读区——#dialog-text、.history-entry .h-text、#choices .letter-prompt——按钮/选项/图鉴卡保持不可选。开着选择会带来第二个问题：拖选松手浏览器仍冒泡一次 click，会顺手推进剧情（反向验证：关掉守卫拖选 prologue_4→prologue_5）。故新增 dialogSelectionJustMade()：选区非空 + 锚点在 #dialog-text 内 + 500ms 内刚变化才吞掉这次点击，点空白清选区照常推进。实测拖选 16 字节点不变、无选区点击推进、清选区后点击推进。新增 tests/text-selectable.test.mjs。" },
     { ver: "3.5.328", note: "「历史」只能回看最近 200 条，界面上从没说过：state.history 到顶就从头 shift，玩家玩到 200 段之后回看早期剧情只发现「没了」，没有任何解释。现在历史浮层写明实际条数与上限，达上限时改成「只保留最近 N 条，更早的已随剧情移出」（上限仍取 engine 的 MAX_HISTORY 单一来源，不再散落数字）。同轮修图鉴结局卡的类型行：390×844@130% 下「AFTERWORD · 三人」这类 type 行首行 129px 撑出 115px 内容框（letter-spacing 3px 不随字号缩放 + 英文长词不可断），窄屏收字距到 1px 并允许词内断行。新增 tests/history-limit.test.mjs。" },
@@ -2291,6 +2303,11 @@
   // v3.4.98：newGame 首帧延后执行；外部若立刻 gotoNode（调试/e2e），
   // 在 gotoNode 入口先落地新档状态并取消这次自动开始，避免旧流程覆盖目标节点。
   let pendingNewGame = null;
+
+  /* v3.5.331：回响页「改回这一版」的待回填正文。
+     玩家点旧版 → 跳回那封信的节点 → 信件界面渲染时把正文填进输入框。
+     必须跨一次节点跳转保存，所以放模块级；换档/新游戏时清空，避免串到别的存档。 */
+  let pendingLetterDraft = null;
 
   const MAX_HISTORY = 200;
   /* v3.5.208：自动播放原来固定等 settings.autoDelay（默认 1200ms）就跳下一句，
@@ -3532,6 +3549,14 @@
       hint.style.cssText = "font-size:12px;color:rgba(255,200,220,0.5);text-align:right;letter-spacing:1px;";
       hint.textContent = "0 / 200";
       ta.oninput = () => { hint.textContent = `${ta.value.length} / 200`; };
+      /* v3.5.331：从回响页「改回这一版」跳回来的，把那一版正文填进来（含字数计数同步）。
+         只在 letter.id 对上时消费，玩家中途跑去别的信不会被误填。 */
+      const pendingDraft = takePendingLetterDraft(letter.id);
+      if (pendingDraft) {
+        fillLetterDraft(ta, pendingDraft);
+        // 这一刻 textarea 还没挂进文档，focus 要等一帧后才有意义
+        setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 80);
+      }
       wrap.appendChild(hint);
 
       const sendBtn = document.createElement("button");
@@ -3987,6 +4012,8 @@
       loadStory().then(() => restoreSnapshot(data)).catch(storyFailed);
       return false;
     }
+    // v3.5.331：换档时清掉「改回这一版」的待回填正文，避免串到另一份存档的信里
+    pendingLetterDraft = null;
     if (!data || !SCRIPT[nodeId]) {
       flashHint("存档损坏或剧情节点不存在");
       return false;
@@ -4028,6 +4055,54 @@
     const data = Saves.load(slot);
     if (!data) { flashHint("该槽位为空"); return; }
     restoreSnapshot(data);
+  }
+
+  /* v3.5.331：回响页「展开此前 N 版」只能看，改不回去——玩家想「还是第一版写得好」时
+     只能自己重新打一遍。这里给一条回填通道：点旧版 → 跳回那封信所在节点 → 正文填进输入框，
+     玩家可以接着改、直接寄出。不自动寄出（寄出会改剧情走向，必须由玩家自己按）。
+     返回 false 时（节点已删 / 不是信件节点）面板侧保持确认条不动，由玩家取消。 */
+  function restoreLetterDraft(nodeId, text) {
+    const body = typeof text === "string" ? text.trim() : "";
+    if (!nodeId || !body) return false;
+    const target = SCRIPT[nodeId];
+    if (!target || !target.letter) return false;
+    if (!storyReady) {
+      loadStory().then(() => restoreLetterDraft(nodeId, body)).catch(storyFailed);
+      return true;
+    }
+    pendingLetterDraft = { letterId: target.letter.id, text: body };
+    // 已经停在这封信上（输入框就在眼前）：直接填，不重进节点，省一次整屏重绘
+    const openTa = el.choices && el.choices.querySelector("textarea");
+    if (state.inGame && state.currentNode === nodeId && openTa) {
+      closeOverlay();
+      fillLetterDraft(openTa, pendingLetterDraft.text);
+      pendingLetterDraft = null;
+      flashHint("已回填这一版，改好后点「寄出」");
+      return true;
+    }
+    closeOverlay();
+    gotoNode(nodeId);
+    flashHint("回到这一版，改好后点「寄出」");
+    return true;
+  }
+
+  /* 把待回填正文写进输入框，并让字数计数跟着走（oninput 只在真实输入时触发） */
+  function fillLetterDraft(ta, text) {
+    ta.value = text;
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+    if (typeof ta.setSelectionRange === "function") {
+      try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {}
+    }
+    try { ta.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  /* 信件界面渲染时取一次：只有「同一個 letter.id」的待回填才会消费，避免填错信 */
+  function takePendingLetterDraft(letterId) {
+    if (!pendingLetterDraft) return "";
+    if (pendingLetterDraft.letterId !== letterId) return "";
+    const text = pendingLetterDraft.text;
+    pendingLetterDraft = null;
+    return text;
   }
 
   /* v3.5.311：读档会整局替换当前进度（restoreSnapshot 直接换 state.sessionId），而「读取」按钮
@@ -6004,6 +6079,8 @@
     snapshot, quickSave, saveToSlot, loadFromSlot, openCgViewer,
     /* v3.5.328：历史保留上限的唯一来源（panels 渲染「历史」页时用它算说明文案） */
     maxHistory: MAX_HISTORY,
+    /* v3.5.331：回响页「改回这一版」——跳回那封信并把旧版正文填进输入框 */
+    restoreLetterDraft,
     // v3.5.206：线索气泡暴露给 e2e 量触点（之前只能靠真实剧本热点触发，测不到收起按钮尺寸）
     showClueTip: (clue, anchor) => panels.showClueTip(clue, anchor),
     // v3.5.208：自动播放停留时长（纯函数）暴露给 e2e 直接核对公式

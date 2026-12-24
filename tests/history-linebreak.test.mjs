@@ -19,7 +19,9 @@ function hTextRule() {
 function historyBlock() {
   const i = panels.indexOf("function renderHistory(");
   assert.ok(i >= 0, "找不到 renderHistory");
-  return panels.slice(i, i + 6000);
+  // v3.5.331：同上，按函数边界切（回响页变长后 6000 字窗口会把对话页那段切掉）
+  const end = panels.indexOf("function renderGallery(", i);
+  return panels.slice(i, end > i ? end : i + 16000);
 }
 
 test("历史与回响的正文保留玩家写的换行", () => {

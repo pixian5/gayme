@@ -2498,3 +2498,51 @@ button.confirm-locked::after {
   margin-bottom: 2px;
 }
 .history-older .h-text { color: rgba(232, 224, 208, 0.78); }
+
+/* v3.5.331：回响页旧版本「改回这一版」与就地确认条。
+   回填会离开当前进度，所以先出确认条（不用原生 confirm：窄屏/触屏上会顶掉键盘避让）。
+   320 宽 + 130% 下三个元素必须能换行，不能把「取消」挤出卡片。 */
+.history-restore {
+  margin: 4px 0 2px;
+  padding: 3px 10px;
+  font-family: inherit;
+  font-size: calc(10px * var(--ui-scale, 1));
+  letter-spacing: 1px;
+  color: rgba(255, 216, 228, 0.86);
+  background: transparent;
+  border: 1px solid rgba(255, 200, 220, 0.26);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.history-restore:hover { background: rgba(255, 255, 255, 0.1); color: #ffe8f0; }
+.h-restore-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 6px;
+}
+.h-restore-tip {
+  flex: 1 1 100%;
+  min-width: 0;
+  font-size: calc(10px * var(--ui-scale, 1));
+  line-height: 1.6;
+  letter-spacing: 1px;
+  color: rgba(255, 216, 228, 0.72);
+  overflow-wrap: anywhere;
+}
+.h-restore-yes,
+.h-restore-no {
+  flex: 0 0 auto;
+  padding: 3px 12px;
+  font-family: inherit;
+  font-size: calc(10px * var(--ui-scale, 1));
+  letter-spacing: 1px;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 1px solid rgba(255, 200, 220, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffd8e4;
+}
+.h-restore-yes { border-color: rgba(255, 160, 190, 0.62); background: rgba(200, 90, 130, 0.28); }
+.h-restore-no:hover, .h-restore-yes:hover { filter: brightness(1.18); }

@@ -15,7 +15,10 @@ const engine = fs.readFileSync("js/engine.js", "utf8");
 function historyDialogBlock() {
   const i = panels.indexOf("function renderHistory(");
   assert.ok(i >= 0, "找不到 renderHistory");
-  return panels.slice(i, i + 7000);
+  // v3.5.331：回响页加了「改回这一版」之后函数变长，固定窗口会被截断——
+  // 改成按下一个函数边界切，之后再加功能也不会影响这两条断言。
+  const end = panels.indexOf("function renderGallery(", i);
+  return panels.slice(i, end > i ? end : i + 16000);
 }
 
 test("历史保留上限只有一处定义，并通过 __game.maxHistory 交给面板", () => {

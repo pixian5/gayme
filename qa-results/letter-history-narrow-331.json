@@ -1,0 +1,606 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T20:27:10.104Z",
+  "results": {
+    "320x480": {
+      "viewport": "320x480@130%",
+      "scaleApplied": {
+        "uiScale": "1.3",
+        "fontScale": 1
+      },
+      "histLen": 5,
+      "collapsed": {
+        "label": "collapsed",
+        "docOverflowX": 0,
+        "bodyOverflowX": 0,
+        "moreRect": {
+          "left": 50,
+          "right": 166,
+          "w": 117,
+          "h": 40
+        },
+        "moreText": "展开此前 5 版",
+        "olderRect": {
+          "left": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "olderHidden": true,
+        "oldCount": 5,
+        "tagRects": [
+          {
+            "text": "第 5 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 4 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 3 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 2 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 1 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          }
+        ],
+        "overflowers": [],
+        "overflowCount": 0
+      },
+      "expanded": {
+        "label": "expanded",
+        "docOverflowX": 0,
+        "bodyOverflowX": 0,
+        "moreRect": {
+          "left": 50,
+          "right": 163,
+          "w": 114,
+          "h": 40
+        },
+        "moreText": "收起此前版本",
+        "olderRect": {
+          "left": 50,
+          "right": 273,
+          "w": 224,
+          "h": 932
+        },
+        "olderHidden": false,
+        "oldCount": 5,
+        "tagRects": [
+          {
+            "text": "第 5 版 · 2026-12-25 04:27",
+            "left": 62,
+            "right": 273,
+            "w": 212,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 4 版 · 2026-12-25 04:27",
+            "left": 62,
+            "right": 273,
+            "w": 212,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 3 版 · 2026-12-25 04:27",
+            "left": 62,
+            "right": 273,
+            "w": 212,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 2 版 · 2026-12-25 04:27",
+            "left": 62,
+            "right": 273,
+            "w": 212,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 1 版 · 2026-12-25 04:27",
+            "left": 62,
+            "right": 273,
+            "w": 212,
+            "h": 19,
+            "lines": null
+          }
+        ],
+        "overflowers": [],
+        "overflowCount": 0
+      },
+      "collapsedAgain": {
+        "label": "collapsedAgain",
+        "docOverflowX": 0,
+        "bodyOverflowX": 0,
+        "moreRect": {
+          "left": 50,
+          "right": 166,
+          "w": 117,
+          "h": 40
+        },
+        "moreText": "展开此前 5 版",
+        "olderRect": {
+          "left": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "olderHidden": true,
+        "oldCount": 5,
+        "tagRects": [
+          {
+            "text": "第 5 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 4 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 3 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 2 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 1 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          }
+        ],
+        "overflowers": [],
+        "overflowCount": 0
+      }
+    },
+    "360x640": {
+      "viewport": "360x640@130%",
+      "scaleApplied": {
+        "uiScale": "1.3",
+        "fontScale": 1
+      },
+      "histLen": 5,
+      "collapsed": {
+        "label": "collapsed",
+        "docOverflowX": 0,
+        "bodyOverflowX": 0,
+        "moreRect": {
+          "left": 51,
+          "right": 168,
+          "w": 117,
+          "h": 40
+        },
+        "moreText": "展开此前 5 版",
+        "olderRect": {
+          "left": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "olderHidden": true,
+        "oldCount": 5,
+        "tagRects": [
+          {
+            "text": "第 5 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 4 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 3 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 2 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 1 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          }
+        ],
+        "overflowers": [],
+        "overflowCount": 0
+      },
+      "expanded": {
+        "label": "expanded",
+        "docOverflowX": 0,
+        "bodyOverflowX": 0,
+        "moreRect": {
+          "left": 51,
+          "right": 165,
+          "w": 114,
+          "h": 40
+        },
+        "moreText": "收起此前版本",
+        "olderRect": {
+          "left": 51,
+          "right": 312,
+          "w": 261,
+          "h": 800
+        },
+        "olderHidden": false,
+        "oldCount": 5,
+        "tagRects": [
+          {
+            "text": "第 5 版 · 2026-12-25 04:27",
+            "left": 63,
+            "right": 312,
+            "w": 249,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 4 版 · 2026-12-25 04:27",
+            "left": 63,
+            "right": 312,
+            "w": 249,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 3 版 · 2026-12-25 04:27",
+            "left": 63,
+            "right": 312,
+            "w": 249,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 2 版 · 2026-12-25 04:27",
+            "left": 63,
+            "right": 312,
+            "w": 249,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 1 版 · 2026-12-25 04:27",
+            "left": 63,
+            "right": 312,
+            "w": 249,
+            "h": 19,
+            "lines": null
+          }
+        ],
+        "overflowers": [],
+        "overflowCount": 0
+      },
+      "collapsedAgain": {
+        "label": "collapsedAgain",
+        "docOverflowX": 0,
+        "bodyOverflowX": 0,
+        "moreRect": {
+          "left": 51,
+          "right": 168,
+          "w": 117,
+          "h": 40
+        },
+        "moreText": "展开此前 5 版",
+        "olderRect": {
+          "left": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "olderHidden": true,
+        "oldCount": 5,
+        "tagRects": [
+          {
+            "text": "第 5 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 4 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 3 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 2 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 1 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          }
+        ],
+        "overflowers": [],
+        "overflowCount": 0
+      }
+    },
+    "390x844": {
+      "viewport": "390x844@130%",
+      "scaleApplied": {
+        "uiScale": "1.3",
+        "fontScale": 1
+      },
+      "histLen": 5,
+      "collapsed": {
+        "label": "collapsed",
+        "docOverflowX": 0,
+        "bodyOverflowX": 0,
+        "moreRect": {
+          "left": 52,
+          "right": 169,
+          "w": 117,
+          "h": 40
+        },
+        "moreText": "展开此前 5 版",
+        "olderRect": {
+          "left": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "olderHidden": true,
+        "oldCount": 5,
+        "tagRects": [
+          {
+            "text": "第 5 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 4 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 3 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 2 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 1 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          }
+        ],
+        "overflowers": [],
+        "overflowCount": 0
+      },
+      "expanded": {
+        "label": "expanded",
+        "docOverflowX": 0,
+        "bodyOverflowX": 0,
+        "moreRect": {
+          "left": 52,
+          "right": 165,
+          "w": 114,
+          "h": 40
+        },
+        "moreText": "收起此前版本",
+        "olderRect": {
+          "left": 52,
+          "right": 341,
+          "w": 290,
+          "h": 767
+        },
+        "olderHidden": false,
+        "oldCount": 5,
+        "tagRects": [
+          {
+            "text": "第 5 版 · 2026-12-25 04:27",
+            "left": 64,
+            "right": 341,
+            "w": 278,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 4 版 · 2026-12-25 04:27",
+            "left": 64,
+            "right": 341,
+            "w": 278,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 3 版 · 2026-12-25 04:27",
+            "left": 64,
+            "right": 341,
+            "w": 278,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 2 版 · 2026-12-25 04:27",
+            "left": 64,
+            "right": 341,
+            "w": 278,
+            "h": 19,
+            "lines": null
+          },
+          {
+            "text": "第 1 版 · 2026-12-25 04:27",
+            "left": 64,
+            "right": 341,
+            "w": 278,
+            "h": 19,
+            "lines": null
+          }
+        ],
+        "overflowers": [],
+        "overflowCount": 0
+      },
+      "collapsedAgain": {
+        "label": "collapsedAgain",
+        "docOverflowX": 0,
+        "bodyOverflowX": 0,
+        "moreRect": {
+          "left": 52,
+          "right": 169,
+          "w": 117,
+          "h": 40
+        },
+        "moreText": "展开此前 5 版",
+        "olderRect": {
+          "left": 0,
+          "right": 0,
+          "w": 0,
+          "h": 0
+        },
+        "olderHidden": true,
+        "oldCount": 5,
+        "tagRects": [
+          {
+            "text": "第 5 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 4 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 3 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 2 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          },
+          {
+            "text": "第 1 版 · 2026-12-25 04:27",
+            "left": 0,
+            "right": 0,
+            "w": 0,
+            "h": 0,
+            "lines": null
+          }
+        ],
+        "overflowers": [],
+        "overflowCount": 0
+      }
+    }
+  }
+}

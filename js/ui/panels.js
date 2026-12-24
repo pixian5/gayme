@@ -499,11 +499,14 @@ window.SakuraPanels = function (C) {
              先按节点 id 查，查不到再在剧本里反查 node.letter.id === 记录键 的节点，
              这样玩家能在信旁边看到当时是哪一幕。旧存档里节点已删除时仍退回「一封信」。 */
           let node = getScript()[l.id];
+          /* v3.5.331：「改回这一版」要按节点 id 跳回去，而记录键是 letter.id（两者不是同一个键），
+             所以反查时把命中的节点 key 一起留下；查不到节点时不给回填按钮（跳过去也是空）。 */
+          let nodeKey = node ? l.id : "";
           if (!node) {
             const script = getScript();
             for (const key in script) {
               const candidate = script[key];
-              if (candidate && candidate.letter && candidate.letter.id === l.id) { node = candidate; break; }
+              if (candidate && candidate.letter && candidate.letter.id === l.id) { node = candidate; nodeKey = key; break; }
             }
           }
           const where = node && node.text ? node.text.slice(0, 24) + "…" : "一封信";
@@ -516,8 +519,14 @@ window.SakuraPanels = function (C) {
             <div class="history-older" data-older="${escapeHtml(l.id)}" hidden>${hist.map((h, i) => {
               const oldWhat = answerText(h.answers);
               const when = h.ts ? Saves.formatTime(h.ts) : "";
+              /* v3.5.331：只能看不能回去，玩家想「还是第一版写得好」时要自己重打一遍。
+                 这里给一条回填通道：点它跳回那封信、把这一版正文填进输入框（不自动寄出）。
+                 旧存档里节点已删（拿不到 nodeKey）时不渲染按钮，避免点了跳到空处。 */
+              const restoreBtn = nodeKey && String(oldWhat || "").trim()
+                ? `<button type="button" class="history-restore" data-restore-node="${escapeHtml(nodeKey)}" data-restore-letter="${escapeHtml(l.id)}" data-restore-idx="${i}" aria-label="把第 ${hist.length - i} 版填回写信框">改回这一版</button>`
+                : "";
               return `<div class="h-old"><div class="h-old-tag">第 ${hist.length - i} 版${when ? " · " + escapeHtml(when) : ""}</div>
-                <div class="h-text">${kinsoku(escapeHtml(oldWhat))}</div></div>`;
+                <div class="h-text">${kinsoku(escapeHtml(oldWhat))}</div>${restoreBtn}</div>`;
             }).join("")}</div>` : "";
           return `<div class="history-entry">
             <div class="h-speaker">你写的信 · ${escapeHtml(where)}</div>
@@ -541,7 +550,7 @@ window.SakuraPanels = function (C) {
       el.overlayBody.querySelectorAll("button[data-tab]").forEach((b) => {
         b.onclick = () => { historyTab = b.dataset.tab; renderHistory(); };
       });
-      // v3.5.330：展开/收起旧版本（默认收起；aria-expanded 同步，读屏能听出状态）
+      /* v3.5.331：展开/收起旧版本（默认收起；aria-expanded 同步，读屏能听出状态） */
       el.overlayBody.querySelectorAll("button[data-more]").forEach((btn) => {
         btn.onclick = () => {
           const box = el.overlayBody.querySelector(`[data-older="${btn.dataset.more}"]`);
@@ -550,6 +559,41 @@ window.SakuraPanels = function (C) {
           if (open) box.removeAttribute("hidden"); else box.setAttribute("hidden", "");
           btn.setAttribute("aria-expanded", open ? "true" : "false");
           btn.textContent = open ? "收起此前版本" : `展开此前 ${box.children.length} 版`;
+        };
+      });
+      /* v3.5.331：「改回这一版」→ 就地确认（跳回那封信会离开当前进度，误触代价不小）。
+         不用原生 confirm：本作窄屏/触屏上原生弹窗既难看又会顶掉键盘避让。
+         确认后交给引擎回填；引擎返回 false（节点已删）时保留确认条，玩家可以取消。 */
+      el.overlayBody.querySelectorAll("button[data-restore-node]").forEach((btn) => {
+        btn.onclick = () => {
+          const row = btn.closest(".h-old");
+          if (!row || row.querySelector(".h-restore-confirm")) return;
+          const nodeId = btn.dataset.restoreNode;
+          const letterId = btn.dataset.restoreLetter;
+          const idx = Number(btn.dataset.restoreIdx || 0);
+          btn.setAttribute("hidden", "");
+          const bar = document.createElement("div");
+          bar.className = "h-restore-confirm";
+          bar.innerHTML = `<span class="h-restore-tip">会回到那封信重新填写，当前进度不会自动保存。</span>
+            <button type="button" class="h-restore-yes">确认改回</button>
+            <button type="button" class="h-restore-no">取消</button>`;
+          row.appendChild(bar);
+          bar.querySelector(".h-restore-no").onclick = () => {
+            bar.remove();
+            btn.removeAttribute("hidden");
+          };
+          bar.querySelector(".h-restore-yes").onclick = () => {
+            const rec = Saves.getLetter(letterId);
+            const entry = rec && Array.isArray(rec.history) ? rec.history[idx] : null;
+            const text = answerText(entry && entry.answers);
+            const restore = window.__game && window.__game.restoreLetterDraft;
+            const done = typeof restore === "function" && text && restore(nodeId, text);
+            if (!done) {
+              // 存档里那一条已经没了：不要静默什么都不做
+              bar.querySelector(".h-restore-tip").textContent = "这一版正文已不在存档里，无法回填。";
+              bar.querySelector(".h-restore-yes").setAttribute("hidden", "");
+            }
+          };
         };
       });
       return;
