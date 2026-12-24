@@ -1,0 +1,24 @@
+{
+ "errs": [],
+ "spaceOnClue": {
+  "node": "prologue_8",
+  "found": 1,
+  "tip": true,
+  "nodeUnchanged": true
+ },
+ "closeByEnter": {
+  "focused": true,
+  "tipGone": true
+ },
+ "dreamEnter": {
+  "visited": 1,
+  "cardOpen": true,
+  "label": "梦境场景：图书馆（已看过）",
+  "closeBtn": [
+   "✕ 醒来",
+   "合上"
+  ]
+ },
+ "shardsBefore": 0,
+ "dreamNodelay": "dream_night_1"
+}
