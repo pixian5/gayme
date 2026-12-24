@@ -1074,7 +1074,12 @@ window.SakuraPanels = function (C) {
             const memId = typeof matched[0].memory === "string" ? matched[0].memory : matched[0].memory.id;
             if (memId) Saves.saveMemory(memId, v, matched[0].memoryTitle);
           }
-          flashHint(matched.length > 0 ? `✦ 回复触发：${matched[0].id}` : "已寄出");
+          // v3.5.325：此前直出 matched[0].id（brave / calm / write_on / take_break / yes_run /
+          // rest_first 这些英文内部 id），玩家会看到「✦ 回复触发：brave」。改为念这次回复
+          // 解锁的记忆标题（如「回信·推开门」），没有标题时才退到一句不带内部信息的「有回应」。
+          flashHint(matched.length > 0
+            ? `✦ 回复触发：${matched[0].memoryTitle || matched[0].title || "有回应"}`
+            : "已寄出");
           layer.remove();
           updateHeartBar();
         };

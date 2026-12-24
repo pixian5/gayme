@@ -1,0 +1,338 @@
+[
+ {
+  "view": "844x390@1.3",
+  "barModal": {
+   "cls": "game-help-bar gh-modal",
+   "rect": {
+    "y": 82,
+    "h": 225
+   },
+   "maxH": "288.6px",
+   "overflowY": "auto",
+   "scrollH": 223,
+   "clientH": 223
+  },
+  "inModal": {
+   "text": "知道了",
+   "rect": {
+    "x": 640,
+    "y": 99,
+    "w": 47,
+    "h": 20
+   },
+   "bottomOver": -271,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-toggle",
+   "layer": {
+    "h": 390,
+    "top": 0
+   }
+  },
+  "skipModal": {
+   "text": "跳过这个玩法",
+   "rect": {
+    "x": 157,
+    "y": 262,
+    "w": 530,
+    "h": 33
+   },
+   "bottomOver": -95,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-skip",
+   "layer": null
+  },
+  "barCollapsed": {
+   "cls": "game-help-bar collapsed",
+   "rect": {
+    "y": 10,
+    "h": 44
+   }
+  },
+  "collapsed": {
+   "text": "展开",
+   "rect": {
+    "x": 78,
+    "y": 12,
+    "w": 44,
+    "h": 40
+   },
+   "bottomOver": -338,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-toggle",
+   "layer": {
+    "h": 390,
+    "top": 0
+   }
+  },
+  "skipCollapsed": {
+   "text": "跳过这个玩法",
+   "rect": {
+    "x": 138,
+    "y": 12,
+    "w": 112,
+    "h": 40
+   },
+   "bottomOver": -338,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-skip",
+   "layer": null
+  },
+  "errs": []
+ },
+ {
+  "view": "390x844@1.3",
+  "barModal": {
+   "cls": "game-help-bar gh-modal",
+   "rect": {
+    "y": 303,
+    "h": 238
+   },
+   "maxH": "624.56px",
+   "overflowY": "auto",
+   "scrollH": 236,
+   "clientH": 236
+  },
+  "inModal": {
+   "text": "知道了",
+   "rect": {
+    "x": 310,
+    "y": 310,
+    "w": 67,
+    "h": 40
+   },
+   "bottomOver": -494,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-toggle",
+   "layer": {
+    "h": 844,
+    "top": 0
+   }
+  },
+  "skipModal": {
+   "text": "跳过这个玩法",
+   "rect": {
+    "x": 23,
+    "y": 482,
+    "w": 344,
+    "h": 46
+   },
+   "bottomOver": -316,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-skip",
+   "layer": null
+  },
+  "barCollapsed": {
+   "cls": "game-help-bar collapsed",
+   "rect": {
+    "y": 10,
+    "h": 44
+   }
+  },
+  "collapsed": {
+   "text": "展开",
+   "rect": {
+    "x": 68,
+    "y": 12,
+    "w": 51,
+    "h": 40
+   },
+   "bottomOver": -792,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-toggle",
+   "layer": {
+    "h": 844,
+    "top": 0
+   }
+  },
+  "skipCollapsed": {
+   "text": "跳过这个玩法",
+   "rect": {
+    "x": 125,
+    "y": 12,
+    "w": 120,
+    "h": 40
+   },
+   "bottomOver": -792,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-skip",
+   "layer": null
+  },
+  "errs": []
+ },
+ {
+  "view": "320x480@1.3",
+  "barModal": {
+   "cls": "game-help-bar gh-modal",
+   "rect": {
+    "y": 107,
+    "h": 266
+   },
+   "maxH": "355.2px",
+   "overflowY": "auto",
+   "scrollH": 264,
+   "clientH": 264
+  },
+  "inModal": {
+   "text": "知道了",
+   "rect": {
+    "x": 240,
+    "y": 114,
+    "w": 67,
+    "h": 40
+   },
+   "bottomOver": -326,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-toggle",
+   "layer": {
+    "h": 480,
+    "top": 0
+   }
+  },
+  "skipModal": {
+   "text": "跳过这个玩法",
+   "rect": {
+    "x": 23,
+    "y": 314,
+    "w": 274,
+    "h": 46
+   },
+   "bottomOver": -120,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-skip",
+   "layer": null
+  },
+  "barCollapsed": {
+   "cls": "game-help-bar collapsed",
+   "rect": {
+    "y": 10,
+    "h": 44
+   }
+  },
+  "collapsed": {
+   "text": "展开",
+   "rect": {
+    "x": 68,
+    "y": 12,
+    "w": 51,
+    "h": 40
+   },
+   "bottomOver": -428,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-toggle",
+   "layer": {
+    "h": 480,
+    "top": 0
+   }
+  },
+  "skipCollapsed": {
+   "text": "跳过这个玩法",
+   "rect": {
+    "x": 125,
+    "y": 12,
+    "w": 120,
+    "h": 40
+   },
+   "bottomOver": -428,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-skip",
+   "layer": null
+  },
+  "errs": []
+ },
+ {
+  "view": "1280x800@1",
+  "barModal": {
+   "cls": "game-help-bar",
+   "rect": {
+    "y": 10,
+    "h": 176
+   },
+   "maxH": "none",
+   "overflowY": "visible",
+   "scrollH": 174,
+   "clientH": 174
+  },
+  "inModal": {
+   "text": "收起",
+   "rect": {
+    "x": 214,
+    "y": 21,
+    "w": 26,
+    "h": 16
+   },
+   "bottomOver": -763,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-toggle",
+   "layer": {
+    "h": 800,
+    "top": 0
+   }
+  },
+  "skipModal": {
+   "text": "跳过这个玩法",
+   "rect": {
+    "x": 21,
+    "y": 149,
+    "w": 219,
+    "h": 28
+   },
+   "bottomOver": -623,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-skip",
+   "layer": null
+  },
+  "barCollapsed": {
+   "cls": "game-help-bar collapsed",
+   "rect": {
+    "y": 10,
+    "h": 74
+   }
+  },
+  "collapsed": {
+   "text": "展开",
+   "rect": {
+    "x": 91,
+    "y": 21,
+    "w": 26,
+    "h": 16
+   },
+   "bottomOver": -763,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-toggle",
+   "layer": {
+    "h": 800,
+    "top": 0
+   }
+  },
+  "skipCollapsed": {
+   "text": "跳过这个玩法",
+   "rect": {
+    "x": 21,
+    "y": 47,
+    "w": 96,
+    "h": 28
+   },
+   "bottomOver": -725,
+   "inViewport": true,
+   "hitSelf": true,
+   "hitTag": "button.gh-skip",
+   "layer": null
+  },
+  "errs": []
+ }
+]

@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.325：玩家可见的浮字提示把内部 id 直接念给玩家。序章线索的记忆提示写作
+            「✦ 记忆片段：诗雨·地图」——图鉴里同一条记忆叫「涂改的地图」（记忆列表一直用
+            title || id 渲染），同一个东西两处两个名字；更明显的是收件箱自由回复命中匹配时
+            「✦ 回复触发：${matched[0].id}」把英文内部 id（brave / calm / write_on / take_break /
+            yes_run / rest_first）原样显示。三处统一改为可读标题（memory.title || memory.id、
+            memoryTitle 兜底「有回应」），新增 tests/hint-ids.test.mjs 契约（全量扫描 flashHint
+            模板禁止直出 .id，并逐项锁住三处写法）。只改文案取值，玩法与数值不变。
+
    v3.5.324：序章的线索热点、梦境的场景格、线索气泡的「✕ 收起」都是 div + onclick 的伪按钮，
              没有 role、没有 tabindex，键盘和读屏都到不了——纯键盘玩家在 prologue_8 永远找不出那
              3 个环境线索（连带拿不到线索解锁的关键词、记忆片段与性格点），进入梦境后也只能
@@ -1789,10 +1797,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.324";
+  const GAME_VERSION = "3.5.325";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.325", note: "玩家可见的浮字提示直出内部 id：序章线索与回声选项的「✦ 记忆片段」念的是记忆 id（诗雨·地图 / 诗雨·开场·鼓励），而图鉴里同一条记忆叫「涂改的地图」/「推门一笔」；收件箱自由回复命中匹配时更直接显示「✦ 回复触发：brave」（calm / write_on / take_break / yes_run / rest_first 同理，全是英文内部 id）。三处改为可读标题（memory.title || memory.id、memoryTitle 兜底「有回应」）。新增 tests/hint-ids.test.mjs（全量扫描 flashHint 模板禁止直出 .id + 三处逐项断言 + 收件箱 matchings 的 id 确实是英文不可读，反向验证把任一处改回 .id 即打红）。只改文案取值，玩法与数值不变" },
     { ver: "3.5.324", note: "序章线索热点 / 梦境场景 / 气泡「✕ 收起」是 div + onclick 的伪按钮，没有 role 也没有 tabindex——键盘和读屏都到不了：纯键盘玩家在 prologue_8 永远找不出那 3 个环境线索（关键词、记忆片段、性格点一并拿不到），进梦境后只能「✕ 醒来」，4 个场景的碎片与剧情文本全丢。三处统一补 role=button + tabIndex=0 + aria-label 并接 Enter/空格触发，已发现/已看过时同步朗读状态；焦点描边沿用 css 已有的 [role=button]:focus-visible，视觉零改动。新增 tests/clickable-keys.test.mjs（三处逐项断言 + 全量扫描新的 div+onclick 伪按钮，遮罩层点空白关闭除外）" },
     { ver: "3.5.323", note: "设置面板的 5 条滑杆读屏没有名字：每行是「左 label、右控件」的兄弟结构，label 没有 for、控件也没有 aria-label，读屏念到「文字速度（越小越快）」那一条只有「滑杆，当前值 30」——玩家听不出在调文字速度还是 BGM 音量（214 个可见控件里就这 5 条无名）。现在 5 条滑杆与 4 个下拉都带 aria-label（文字速度（越小越快）/自动模式基础延迟/界面字号/音效音量/背景音乐音量/粒子特效/减少动效/界面模糊/背景音乐），滑杆再带 aria-valuetext（30毫秒 / 1.5秒 / 130%）并在 oninput 里同步，读屏不再念裸数字；隐藏的导入文件选择器补 aria-hidden。新增 tests/a11y-config.test.mjs 契约，反向验证删一条 aria-label 即打红。仅改可访问性标注，视觉与交互不变" },
     { ver: "3.5.322", note: "「清空所有存档与图鉴」清不干净：玩法说明栏的「已看过」标记（sakura_help_seen_v1）与手势演示标记（sakura_gesture_demo_v1）由 js/gamekit.js 直接读写，从没登记进 js/saves.js 的 GAME_STORAGE_KEYS，clearAll 按清单清自然漏掉。实测：解锁 CG / 结局 / 存档并存好这两个标记后点「清空」，CG 与结局确实归零，两把标记仍留在 localStorage——玩家重新开局第一次进玩法不再弹「怎么玩」说明、也不再出手势示意。现在两键纳入统一清单，清空 / 导出 / 导入都覆盖；同时新增 tests/storage-keys.test.mjs 契约（源码里任何 sakura* 存储键必须在清单内、清单内不许有死键），反向验证：把两键移出清单后该用例立刻打红。仅改存储清理范围，玩法与剧情不变" },
@@ -4393,7 +4402,8 @@
         if (clue.keyword && Saves.unlockKeyword(clue.keyword)) flashHint(`✦ 线索解锁关键词：${clue.keyword}`);
         if (clue.memory && !Saves.isMemoryUnlocked(clue.memory.id)) {
           Saves.saveMemory(clue.memory.id, clue.memory.text || clue.text, clue.memory.title);
-          flashHint(`✦ 记忆片段：${clue.memory.id}`);
+          // v3.5.325：与图鉴一致，念标题（涂改的地图）；title 缺省时才退回 id
+          flashHint(`✦ 记忆片段：${clue.memory.title || clue.memory.id}`);
         }
         if (clue.personality) {
           for (const dim in clue.personality) Saves.addPersonality(dim, clue.personality[dim]);
@@ -4561,7 +4571,8 @@
         if (c.personality) for (const dim in c.personality) Saves.addPersonality(dim, c.personality[dim]);
         if (c.memory && !Saves.isMemoryUnlocked(c.memory.id)) {
           Saves.saveMemory(c.memory.id, c.memory.text, c.memory.title);
-          flashHint(`✦ 记忆片段：${c.memory.id}`);
+          // v3.5.325：同线索记忆，念标题（推门一笔）而不是 id（诗雨·开场·鼓励）
+          flashHint(`✦ 记忆片段：${c.memory.title || c.memory.id}`);
         }
         layer.remove();
         if (c.next) gotoNode(c.next);
