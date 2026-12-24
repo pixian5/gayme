@@ -306,6 +306,8 @@ npm run test:play                   # 十画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+> ⚠️ **运维事件（2026-12-25 02:10）**：Instabox 盒子被平台自动滥用检查判定「出站扫互联网（端口 3000 打 7592 个目标）」并整机暂停，lock 到 UTC `2026-12-25T17:18:09Z`（北京 12-26 01:18），线上 `/`、`/VERSION`、`/api/health` 全 409，数据保留；v3.5.328 已推双远端但因盒子被锁**尚未上线**。详见 [docs/20261225-0210-Instabox盒子被自动滥用检查锁定-Doubao.md](docs/20261225-0210-Instabox盒子被自动滥用检查锁定-Doubao.md)。
+
 - **v3.5.328**：「历史」只保留最近 200 条、界面从没说过（玩家回看早期剧情只发现「没了」）→ 历史页写明真实条数与上限，上限只从 `__game.maxHistory` 取、不硬编码；图鉴结局卡 type 行在 390×844@130% 首行 129px 撑出 115px 内容框、`LOOP ENDING · 真结局前章` 被切 4 行 → 窄屏字距 3px→1px、字号 12px→11px，四档全 2 行零溢出（刻意不用 `overflow-wrap: anywhere`）。新增 `tests/history-limit.test.mjs` 3 条。`npm test` 195/195。详见 [docs/20261225-0013-历史200条静默截断与图鉴类型行-v3.5.328-Doubao.md](docs/20261225-0013-历史200条静默截断与图鉴类型行-v3.5.328-Doubao.md)。
 - **v3.5.327**：玩家亲手写的换行在「回响」里被折叠 —— 正文带 `\n` 原样存进记录，但 `.history-entry .h-text` 是 `white-space: normal`，三行信回看只剩 1 行 26px（对话页与选项式回信同病）。改 `pre-wrap` + `overflow-wrap: anywhere`（三行 → 3 行 77px，空行/缩进保留）；「对话 / 回响」切换按钮补 `tablist` + `role=tab` + `aria-selected` + `aria-controls`。新增 `tests/history-linebreak.test.mjs` 2 条。`npm test` 192/192。详见 [docs/20261224-2305-信件换行被折叠-v3.5.327-Doubao.md](docs/20261224-2305-信件换行被折叠-v3.5.327-Doubao.md)。
 - **v3.5.326**：自由写信寄出后零反馈（选项区清空、剧情直接跳走）+「回响」页只列 `echo:` 前缀、玩家写的信一条都不显示。寄出加浮字「✦ 已寄出 · 记忆标题」/「✦ 信件已寄出」；回响页新增「✦ 你写下的信」（跨键反查场景摘要，节点缺失退回「一封信」），tab 计数与空态同算信件。新增 `tests/letter-receipt.test.mjs` 3 条。`npm test` 190/190。详见 [docs/20261224-2146-写信零反馈与回响缺信-v3.5.326-Doubao.md](docs/20261224-2146-写信零反馈与回响缺信-v3.5.326-Doubao.md)。
