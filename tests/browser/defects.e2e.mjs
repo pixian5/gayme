@@ -4069,6 +4069,14 @@ test("缺陷回归（串行）", async () => {
     await page.click('.gh-modal button').catch(() => {});
     await page.waitForTimeout(300);
     const dialogText = () => page.evaluate(() => (document.getElementById('dialog-text')?.textContent || '').slice(0, 24));
+    /* v3.5.321 加固：这条用例原来在 gotoNode 后固定等 800ms 就抓正文，而 letter_1 是长节点、
+       打字机 30ms/字还在输出 —— before 抓到「…却越」、afterDismiss 抓到「…却越跑」，
+       两串天然不等，dismissKept 被判 false（真机 42 分钟全量跑里偶发红，本轮复跑就中了）。
+       取消读档本来就不该动节点，所以要等打字机停稳再比文本。 */
+    const settleText = async () => {
+      await page.waitForFunction(() => !window.__game.state.isTyping, null, { timeout: 8000 }).catch(() => {});
+      await page.waitForTimeout(150);
+    };
     const overlayOpen = () => page.evaluate(() => Boolean(document.querySelector('#overlay') && !document.querySelector('#overlay').hidden));
 
     // 局内先存一个槽
@@ -4083,6 +4091,7 @@ test("缺陷回归（串行）", async () => {
     // 走到别的节点
     await page.evaluate(() => window.__game.gotoNode('letter_1'));
     await page.waitForTimeout(800);
+    await settleText();
     const before = await dialogText();
 
     let dialogMode = 'dismiss';
@@ -4096,6 +4105,7 @@ test("缺陷回归（串行）", async () => {
     seen.length = 0;
     await page.evaluate(() => document.querySelector('#overlay-body button[data-act="load"][data-slot="3"]')?.click());
     await page.waitForTimeout(700);
+    await settleText();
     const afterDismiss = await dialogText();
     const askedInGame = seen.length === 1 && /读取槽位 4/.test(seen[0]) && /当前这一局/.test(seen[0]);
     const dismissKept = afterDismiss === before && (await overlayOpen()) === true;
