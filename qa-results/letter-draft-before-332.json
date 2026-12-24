@@ -1,0 +1,12 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T21:46:25.045Z",
+  "typed": "写了一半的信：今天在走廊上其实想说的话都写在草稿里了，可还没想好要不要寄。",
+  "savedInLetters": false,
+  "afterBackToTitle": "",
+  "afterReload": "",
+  "verdict": {
+    "lostOnBackToTitle": true,
+    "lostOnReload": true
+  }
+}

@@ -14,6 +14,10 @@ const ENDINGS_KEY   = "sakura_letters_endings_v2";
 const KEYWORDS_KEY  = "sakura_letters_keywords_v2";
 const CG_KEY        = "sakura_letters_cg_v2";
 const LETTERS_KEY   = "sakura_letters_letters_v2";
+// v3.5.332：未寄出的信件草稿（按 letter.id 存 {text, ts}）。
+// 此前写信写一半只要回标题或刷新就全丢 —— 玩家以为「还没寄，应该还在」，
+// 回来面对的却是空输入框，而自由信最长 200 字，重写成本很高。
+const LETTER_DRAFT_KEY = "sakura_letters_letter_drafts_v1";
 // v3.5.330：同一封信最多留 5 版历史（含当前版之外的旧版）。上限放这里单一来源，
 // 面板渲染说明文案时也从 window.__game 取，不在两处各写一个数字。
 const LETTER_HISTORY_MAX = 5;
@@ -195,7 +199,7 @@ const GAME_STORAGE_KEYS = [STORAGE_KEY, AUTOSAVE_KEY, ENDINGS_KEY, KEYWORDS_KEY,
   SUNDIAL_KEY, DYE_KEY, WINDMILL_KEY, WEAVE_KEY, MIRROR_KEY, LANTERN_KEY, RIPPLE_KEY,
   MOSAIC_KEY, STELE_KEY, CELESTIAL_KEY, DRUM_KEY, VANE_KEY, CLEPSYDRA_KEY, JIGSAW_KEY,
   CHESS_KEY, FLAG_KEY, TIMELINE_KEY, TRIAGE_KEY, WALL_KEY, PROOFREAD_KEY,
-  HELP_SEEN_KEY, GESTURE_DEMO_KEY];
+  HELP_SEEN_KEY, GESTURE_DEMO_KEY, LETTER_DRAFT_KEY];
 
 // 账号云同步只关心「存档变化」：整包存档与自动进度。设置滑杆等频繁写入不触发上传。
 const SAVE_EVENT_KEYS = new Set([STORAGE_KEY, AUTOSAVE_KEY]);
@@ -734,6 +738,39 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
 
   // 面板要写「保留最近 N 次」的说明，上限只从这里取（不在 ui 里硬编码数字）
   letterHistoryMax: LETTER_HISTORY_MAX,
+
+  /* ============ 未寄出的信件草稿（v3.5.332） ============ */
+  // 只存「正在写、还没寄」的正文，按 letter.id 一条。寄出即删；清空所有数据也会删（已登记进 GAME_STORAGE_KEYS）。
+  // 上限沿用输入框的 200 字（ta.maxLength），避免别处写进来的超长串再被填回去撑爆界面。
+  getLetterDraft(letterId) {
+    if (!letterId) return null;
+    const all = this._read(LETTER_DRAFT_KEY, {}, v => v && typeof v === "object" && !Array.isArray(v));
+    const rec = all[letterId];
+    if (!rec || typeof rec.text !== "string" || !rec.text) return null;
+    return { text: rec.text, ts: rec.ts || 0 };
+  },
+
+  saveLetterDraft(letterId, text) {
+    if (!letterId) return false;
+    const body = typeof text === "string" ? text.slice(0, 200) : "";
+    const all = this._read(LETTER_DRAFT_KEY, {}, v => v && typeof v === "object" && !Array.isArray(v));
+    // 写空 = 玩家把内容删光了，草稿就应当消失（不然下次进来自动填一堆空白）
+    if (!body.trim()) {
+      if (!all[letterId]) return true;
+      delete all[letterId];
+    } else {
+      all[letterId] = { text: body, ts: Date.now() };
+    }
+    return this._write(LETTER_DRAFT_KEY, JSON.stringify(all));
+  },
+
+  clearLetterDraft(letterId) {
+    if (!letterId) return false;
+    const all = this._read(LETTER_DRAFT_KEY, {}, v => v && typeof v === "object" && !Array.isArray(v));
+    if (!all[letterId]) return true;
+    delete all[letterId];
+    return this._write(LETTER_DRAFT_KEY, JSON.stringify(all));
+  },
 
   /* ============ 全局标记（多周目） ============ */
   getFlags() {

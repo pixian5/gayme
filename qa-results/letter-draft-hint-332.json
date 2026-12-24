@@ -1,0 +1,16 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T21:48:45.980Z",
+  "reading": {
+    "hintVisible": true,
+    "hintText": "已带出上次没寄出的草稿",
+    "value": "上次写到一半的那封信，回来应该还在。",
+    "focused": true
+  },
+  "afterTimeout": {
+    "opacity": "0",
+    "height": 84
+  },
+  "emptyDraftDropped": null,
+  "truncated": 200
+}

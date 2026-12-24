@@ -1,0 +1,41 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T21:48:15.314Z",
+  "steps": {
+    "typed": {
+      "value": "写了一半的信：今天在走廊上想说的话都写在草稿里了，还没决定要不要寄。",
+      "count": "34 / 200"
+    },
+    "draftStored": {
+      "text": "写了一半的信：今天在走廊上想说的话都写在草稿里了，还没决定要不要寄。",
+      "ts": 1798148900785
+    },
+    "letterNotSaved": true,
+    "afterBackToTitle": {
+      "value": "写了一半的信：今天在走廊上想说的话都写在草稿里了，还没决定要不要寄。",
+      "count": "34 / 200",
+      "hint": ""
+    },
+    "afterReload": {
+      "value": "写了一半的信：今天在走廊上想说的话都写在草稿里了，还没决定要不要寄。",
+      "count": "34 / 200"
+    },
+    "afterSend": {
+      "letterSaved": true,
+      "draftCleared": true
+    },
+    "restoreBeatsDraft": {
+      "value": "第一版：已经寄出过的那一封。",
+      "draftNow": {
+        "text": "第一版：已经寄出过的那一封。",
+        "ts": 1798148914721
+      }
+    },
+    "clearAllCoversDraft": {
+      "before": true,
+      "after": false,
+      "raw": null
+    }
+  },
+  "errors": []
+}

@@ -3,6 +3,17 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.332：写信写一半退出，草稿全丢 —— 自由信输入框里的内容只在「寄出」时才落盘，
+            玩家回标题、切后台被回收、或刷新页面，回来面对的是空输入框（实测 34 字全丢），
+            而这封信最长 200 字、重写成本很高。现在按 letter.id 存草稿（saves 新增 LETTER_DRAFT_KEY
+            + getLetterDraft / saveLetterDraft / clearLetterDraft，已登记进 GAME_STORAGE_KEYS，
+            清空所有数据与导出备份都会覆盖）：打字防抖 350ms 落盘，空内容即删；
+            再次进入那封信时自动带出并提示「已带出上次没寄出的草稿」，光标落到末尾；
+            寄出后立刻清草稿并停掉未触发的防抖（否则 350ms 后又写回来）。
+            与「改回这一版」的优先级：玩家明确点了某一版 → 用它覆盖草稿（不当成上次没寄的内容）。
+            实测：写 34 字 → 回标题再进 34/200 带出 → 刷新后仍带出 → 寄出后 letterSaved 且 draft 清空 →
+            改回第一版时回填第一版（不是草稿）→ clearAll 后草稿键为 null；提示 1.6s 自行淡出。
+
    v3.5.331：旧版本只能看不能改 —— v3.5.330 让「展开此前 N 版」能回看，但想「还是第一版写得好」
             时只能自己照着重打一遍。现在每版下面加「改回这一版」：点开先出就地确认条
             （会离开当前进度，不用原生 confirm，窄屏上原生弹窗会顶掉键盘避让），
@@ -1852,10 +1863,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.331";
+  const GAME_VERSION = "3.5.332";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.332", note: "写信写一半退出，草稿全丢：自由信内容只在寄出时落盘，回标题/刷新回来就是空输入框（实测 34 字全丢），而信最长 200 字。现在按 letter.id 存草稿（LETTER_DRAFT_KEY + get/save/clearLetterDraft，已进 GAME_STORAGE_KEYS，清空与导出都覆盖）：打字防抖 350ms 落盘、空内容即删、再进那封信自动带出并提示「已带出上次没寄出的草稿」且光标到末尾；寄出即清并停掉防抖。「改回这一版」优先于草稿。实测回标题/刷新都带出、寄出后草稿 null、改回时回填那一版、clearAll 后键为 null、提示 1.6s 淡出、超长截断 200。新增 tests/letter-draft.test.mjs 2 条。" },
     { ver: "3.5.331", note: "旧版本只能看不能改：v3.5.330 的回响页能展开此前 N 版，但玩家想「还是第一版写得好」时只能自己重打。现在每版加「改回这一版」→ 就地确认条（会离开当前进度，不用原生 confirm）→ restoreLetterDraft() 跳回那封信并把这一版正文填进输入框、同步字数计数，不自动寄出；已在该信上时直接填不重进节点。回填按 letter.id 匹配，读档/新游戏清空不串档；拿不到节点 key 或正文为空不渲染按钮。实测写三版→取消可回退→确认后 textarea=第 1 版、计数 0/200→17/200、焦点在框内；改一处再寄历史 3 条；非信件节点/空文本返回 false。新增 tests/letter-restore.test.mjs。" },
     { ver: "3.5.330", note: "同一封信重写静默吞上一封：信件按 letter.id 唯一存放，改口重寄后回看只剩最后一版（界面只有一行「同一封信只保留最近一次」）。saveLetter 改为自己实现：内容变了把旧内容推进 history（最多 5 版、最新在前、带 answers+ts），内容没变保留已有 history；上限 LETTER_HISTORY_MAX=5 单一来源，面板经 Saves.letterHistoryMax 取值。回响页每条「你写下的信」加「展开此前 N 版」（默认收起、aria-expanded 同步、第 N 版+时间、弱化色正文）；旧存档无 history 字段照常显示。实测连写 7 版历史停在 5、同内容再寄不刷历史、390×844 无横向溢出、真实 UI 写两封后展开可见第一封。新增 tests/letter-history.test.mjs。" },
     { ver: "3.5.329", note: "正文一句都选不中：body 是全站 user-select:none（保点击手感），连对白、历史、来信正文都选不了，玩家没法复制台词，手机也没法长按查生词（1280×800 实测拖选 0 字）。只放开纯阅读区——#dialog-text、.history-entry .h-text、#choices .letter-prompt——按钮/选项/图鉴卡保持不可选。开着选择会带来第二个问题：拖选松手浏览器仍冒泡一次 click，会顺手推进剧情（反向验证：关掉守卫拖选 prologue_4→prologue_5）。故新增 dialogSelectionJustMade()：选区非空 + 锚点在 #dialog-text 内 + 500ms 内刚变化才吞掉这次点击，点空白清选区照常推进。实测拖选 16 字节点不变、无选区点击推进、清选区后点击推进。新增 tests/text-selectable.test.mjs。" },
@@ -3548,14 +3560,35 @@
       const hint = document.createElement("div");
       hint.style.cssText = "font-size:12px;color:rgba(255,200,220,0.5);text-align:right;letter-spacing:1px;";
       hint.textContent = "0 / 200";
-      ta.oninput = () => { hint.textContent = `${ta.value.length} / 200`; };
+      /* v3.5.332：打字过程中把草稿落到本地（防抖 350ms）。
+         此前写一半回标题/刷新就全丢 —— 200 字的信重写代价很高，而玩家以为「还没寄应该还在」。
+         防抖避免每敲一个字都写一次 localStorage；寄出时清掉（见下方 sendBtn）。 */
+      let draftTimer = 0;
+      const flushDraft = () => {
+        clearTimeout(draftTimer);
+        draftTimer = 0;
+        try { Saves.saveLetterDraft(letter.id, ta.value); } catch (e) {}
+      };
+      ta.oninput = () => {
+        hint.textContent = `${ta.value.length} / 200`;
+        clearTimeout(draftTimer);
+        draftTimer = setTimeout(flushDraft, 350);
+      };
       /* v3.5.331：从回响页「改回这一版」跳回来的，把那一版正文填进来（含字数计数同步）。
-         只在 letter.id 对上时消费，玩家中途跑去别的信不会被误填。 */
+         只在 letter.id 对上时消费，玩家中途跑去别的信不会被误填。
+         v3.5.332：「改回某一版」优先于上次没寄出的草稿 —— 玩家是明确点了那一版才回来的。 */
       const pendingDraft = takePendingLetterDraft(letter.id);
       if (pendingDraft) {
         fillLetterDraft(ta, pendingDraft);
         // 这一刻 textarea 还没挂进文档，focus 要等一帧后才有意义
         setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 80);
+      } else {
+        const savedDraft = Saves.getLetterDraft(letter.id);
+        if (savedDraft && savedDraft.text) {
+          fillLetterDraft(ta, savedDraft.text);
+          flashHint("已带出上次没寄出的草稿");
+          setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 80);
+        }
       }
       wrap.appendChild(hint);
 
@@ -3574,6 +3607,10 @@
         const matched = Saves.rankReplies(letter.matchings, content);
         // 保存信件内容
         Saves.saveLetter(letter.id, { content, matched: matched.map(m => m.id) });
+        // v3.5.332：既然寄出去了，草稿就没有意义了 —— 立刻清掉并停下防抖，避免 350ms 后又把草稿写回来
+        clearTimeout(draftTimer);
+        draftTimer = 0;
+        try { Saves.clearLetterDraft(letter.id); } catch (e) {}
         // v3.5.326：自由写信寄出后此前屏幕上没有任何反馈——信一寄出就直接跳下一段剧情，
         // 玩家分不清「寄出去了」还是「点漏了」。与收件箱自由回复的口径对齐：命中分支时念这次
         // 回信解锁的记忆标题（不含内部 id），没命中就给一句「信件已寄出」。
