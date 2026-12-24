@@ -1,0 +1,43 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-24T22:41:51.246Z",
+  "steps": {
+    "cardOpened": true,
+    "draftStored": {
+      "text": "建议让她推开门之后先停两秒，听走廊的风声，再决定往哪走。",
+      "ts": 1798152116880
+    },
+    "notRepliedYet": null,
+    "closedVia": "later",
+    "cardGone": true,
+    "reopen": {
+      "hasCard": true,
+      "value": "建议让她推开门之后先停两秒，听走廊的风声，再决定往哪走。",
+      "focused": true,
+      "hint": "已带出上次没写完的回复"
+    },
+    "reloadOpened": true,
+    "afterReload": {
+      "hasCard": true,
+      "value": "建议让她推开门之后先停两秒，听走廊的风声，再决定往哪走。",
+      "focused": true,
+      "hint": "已带出上次没写完的回复"
+    },
+    "afterSend": {
+      "replied": "建议让她推开门之后先停两秒，听走廊的风声，再决定往哪走。",
+      "draftCleared": true
+    },
+    "repliedCardClearsDraft": {
+      "showsYourReply": true,
+      "hasTextarea": false,
+      "draft": null
+    },
+    "noDeadlineCard": true,
+    "noDeadlineStillAlive": {
+      "cardAlive": true,
+      "countdownShown": false,
+      "expired": false
+    }
+  },
+  "errors": []
+}

@@ -1,0 +1,17 @@
+{
+  "what": "v3.5.333 修复前证据：收件箱自由回复写一半退出即丢",
+  "at": "2026-12-25T06:12Z(approx)",
+  "base_commit": "3833461 (v3.5.332)",
+  "method": "静态证据（跨 commit 对比），因为该路径的丢数据是结构性的：修复前 panels.js 里根本没有草稿调用",
+  "checks": {
+    "panels_js_letterDraft_calls_in_inbox": "1 次，且全部来自 v3.5.331 的「改回这一版」按钮（restoreLetterDraft），与本消息输入框无关",
+    "inbox_prefixed_draft_keys": 0,
+    "textarea_persist_point": "只有 send.onclick 里的 Saves.markInboxReplied(msg.id, v) 一处（panels.js:1185）",
+    "exit_paths_without_persist": [
+      "点「稍后回复（保留倒计时）」→ clearInterval + layer.remove()，textarea 未落盘",
+      "点右上关闭 / 点浮层外部 → 同上，未落盘",
+      "刷新页面 / 切后台被回收 → textarea 从未写入存储，必然为空"
+    ]
+  },
+  "conclusion": "修复前 maxLength=160 的收件箱自由回复在寄出之前的任何退出都会丢内容；而该消息带倒计时，「稍后回复」是常见操作，属于真实可见缺陷。"
+}

@@ -1115,6 +1115,14 @@ window.SakuraPanels = function (C) {
     const isExpired = msg.expired && msg.replied === null;
     const isReplied = msg.replied !== null;
 
+    /* v3.5.333：收件箱自由回复与自由写信是同一类「输入型内容」——写一半点「稍后回复」或直接关浮层，
+       之前写的内容全丢（这封有倒计时，玩家常因想不出怎么写先退出，回来面对空输入框）。草稿按
+       `inbox:<msg.id>` 存在同一张草稿表里（与信件草稿用 letter.id 并列，键前缀区分不串档）。
+       已经回复过 / 已过期的消息不会再让玩家输入，顺手把残留草稿清掉，避免 localStorage 越攒越多。 */
+    const INBOX_DRAFT_KEY = "inbox:" + msg.id;
+    if (isReplied || isExpired) {
+      try { Saves.clearLetterDraft(INBOX_DRAFT_KEY); } catch (e) {}
+    }
     if (isReplied) {
       const replyShow = document.createElement("div");
       replyShow.style.cssText = "margin-top:8px;padding:12px;background:rgba(120,200,140,0.12);border-left:3px solid rgba(150,220,170,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:#c8f0d0;line-height:1.8;letter-spacing:1px;";
@@ -1138,30 +1146,39 @@ window.SakuraPanels = function (C) {
       close.onclick = () => layer.remove();
       card.appendChild(close);
     } else {
-      // 限时倒计时（v3.3.6：按首次打开时间推算剩余，反复开关不再重置）
-      let remaining = Math.max(0, (msg.deadline || 0) - (Date.now() - (msg.openedAt || Date.now())));
-      const countdown = document.createElement("div");
-      countdown.className = "inbox-countdown";
-      card.appendChild(countdown);
-      function updateCountdown() {
-        const s = Math.max(0, Math.floor(remaining / 1000));
-        countdown.textContent = `⏳ 倒计时 ${s}s`;
-        countdown.classList.toggle("warn", s <= 10);
+      /* v3.5.333：倒计时只在真有 deadline 时启动。此前 deadline 缺失/为 0 的消息也会建 timer，
+         1 秒后 `remaining <= 0` 命中过期分支 —— 卡片自动关闭、消息被标成「未在限时内回复」，
+         玩家连一次都回复不了（本轮造无时限测试消息时实测）。现有三条消息都带 deadline，
+         所以没被玩家撞到；这里补上防护，避免以后新增无时限消息时踩同一个坑。
+         另外超时用 `layer.remove()` 会顺带清掉正在输入的内容 —— 草稿机制（同上）已经兜住，
+         下次进入那条消息时若能回复就带出，过期则由 isExpired 分支清残留。 */
+      let timer = null;
+      if (msg.deadline > 0) {
+        // 限时倒计时（v3.3.6：按首次打开时间推算剩余，反复开关不再重置）
+        let remaining = Math.max(0, msg.deadline - (Date.now() - (msg.openedAt || Date.now())));
+        const countdown = document.createElement("div");
+        countdown.className = "inbox-countdown";
+        card.appendChild(countdown);
+        function updateCountdown() {
+          const s = Math.max(0, Math.floor(remaining / 1000));
+          countdown.textContent = `⏳ 倒计时 ${s}s`;
+          countdown.classList.toggle("warn", s <= 10);
+        }
+        updateCountdown();
+        timer = setInterval(() => {
+          remaining -= 1000;
+          if (remaining <= 0) {
+            clearInterval(timer);
+            Saves.markInboxExpired(msg.id);
+            layer.remove();
+            flashHint("消息超时未回复");
+          } else updateCountdown();
+        }, 1000);
+        card._countdownTimer = timer;
       }
-      updateCountdown();
-      const timer = setInterval(() => {
-        remaining -= 1000;
-        if (remaining <= 0) {
-          clearInterval(timer);
-          Saves.markInboxExpired(msg.id);
-          layer.remove();
-          flashHint("消息超时未回复");
-        } else updateCountdown();
-      }, 1000);
-      card._countdownTimer = timer;
       // 卸载时清理
       const origRemove = layer.remove.bind(layer);
-      layer.remove = function() { clearInterval(timer); origRemove(); };
+      layer.remove = function() { if (timer) clearInterval(timer); origRemove(); };
 
       // 回复区
       const replyArea = document.createElement("div");
@@ -1173,6 +1190,23 @@ window.SakuraPanels = function (C) {
         ta.placeholder = msg.hint || "在此写下你想说的话…";
         ta.style.cssText = "width:100%;height:100px;padding:14px;background:rgba(20,15,30,0.85);border:1px solid rgba(255,200,220,0.3);border-radius:10px;color:#ffe8f0;font-family:inherit;font-size:calc(max(16px, 14px * var(--ui-scale, 1)));line-height:1.8;resize:none;";
         ta.maxLength = 160;
+        // v3.5.333：带出上次没写完的回复（与自由写信同一套草稿机制，防抖 350ms 落盘、写空即删）
+        const savedInboxDraft = (() => { try { return Saves.getLetterDraft(INBOX_DRAFT_KEY); } catch (e) { return null; } })();
+        if (savedInboxDraft && savedInboxDraft.text) {
+          ta.value = savedInboxDraft.text;
+          flashHint("已带出上次没写完的回复");
+          setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 80);
+        }
+        let inboxDraftTimer = 0;
+        const flushInboxDraft = () => {
+          clearTimeout(inboxDraftTimer);
+          inboxDraftTimer = 0;
+          try { Saves.saveLetterDraft(INBOX_DRAFT_KEY, ta.value); } catch (e) {}
+        };
+        ta.oninput = () => {
+          clearTimeout(inboxDraftTimer);
+          inboxDraftTimer = setTimeout(flushInboxDraft, 350);
+        };
         replyArea.appendChild(ta);
         const send = document.createElement("button");
         send.textContent = "✉ 寄出";
@@ -1182,6 +1216,10 @@ window.SakuraPanels = function (C) {
           const v = ta.value.trim();
           if (!v) { flashHint("不能为空"); return; }
           clearInterval(timer);
+          // v3.5.333：寄出后草稿没有意义，先停掉挂起的防抖再清，否则 350ms 后又写回来
+          clearTimeout(inboxDraftTimer);
+          inboxDraftTimer = 0;
+          try { Saves.clearLetterDraft(INBOX_DRAFT_KEY); } catch (e) {}
           Saves.markInboxReplied(msg.id, v);
           // 关键词检测：与 letter 节点共用 Saves.rankReplies（v3.5.113）
           // 此前这里仍是「第一个命中谁就赢」，同一句话在收件箱和信件里会判成不同分支。
