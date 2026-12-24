@@ -107,11 +107,16 @@ window.SakuraPanels = function (C) {
            原来截了就彻底看不到全名（连 title 都没有）。现在 title 属性留给桌面 hover，
            data-full-name 由下面的点按委托在触屏上给顶部提示。 */
         const fullName = `${data.name || data.sceneLabel || "未知场景"}${isQuick ? " · 快存" : ""}`;
+        /* v3.5.321：副信息行（时间 · 对白预览）是两行 clamp（-webkit-line-clamp:2，v3.5.307 为控槽高），
+           130% 字号下 844×390 / 390×844 / 320×480 三档实测 scrollHeight 66~88 > clientHeight 44，
+           第三行起被切掉，且原来既没有 title、也没有任何展开途径——玩家永远读不到那句话的后半截。
+           沿用 .slot-title 的做法：title 留给桌面 hover，data-full-meta 交给下方点按委托。 */
+        const fullMeta = `${Saves.formatTime(data.timestamp)} · ${data.dialogPreview || ""}`;
         html += `<div class="save-slot" data-slot="${i}">
           <div class="slot-no">${i + 1}</div>
           <div class="slot-info">
             <div class="slot-title" title="${escapeHtml(fullName)}" data-full-name="${escapeHtml(fullName)}">${escapeHtml(fullName)}</div>
-            <div class="slot-meta">${Saves.formatTime(data.timestamp)} · ${escapeHtml(data.dialogPreview || "")}</div>
+            <div class="slot-meta" title="${escapeHtml(fullMeta)}" data-full-meta="${escapeHtml(fullMeta)}">${Saves.formatTime(data.timestamp)} · ${escapeHtml(data.dialogPreview || "")}</div>
           </div>
           <div class="slot-actions">
             ${mode === "save" ? `<button data-act="save" data-slot="${i}">覆盖</button>` : `<button data-act="load" data-slot="${i}">读取</button>`}
@@ -136,17 +141,31 @@ window.SakuraPanels = function (C) {
     el.overlayBody.innerHTML = `<div class="save-grid">${html}</div>`;
     /* v3.5.320：标题被省略号截掉后没有别的途径看全名（触屏没有 hover）。
        点标题给一句顶部提示显示完整名字；只绑一次（overlayBody 元素恒定，innerHTML 换内容不换元素），
-       命名编辑态（标题里已插入 input）与未被截断的标题都不打扰。 */
+       命名编辑态（标题里已插入 input）与未被截断的标题都不打扰。
+       v3.5.321：同一条委托顺带管副信息行 `.slot-meta`——它被 `-webkit-line-clamp:2` 从**纵向**截断，
+       判据换成 scrollHeight > clientHeight；空槽的「点「存档」」提示不带 data-full-meta，天然不弹。 */
     if (!el.overlayBody.dataset.slotTitleBound) {
       el.overlayBody.dataset.slotTitleBound = "1";
       el.overlayBody.addEventListener("click", (e) => {
-        const t = e.target && e.target.closest ? e.target.closest(".slot-title") : null;
-        if (!t || t.querySelector(".slot-rename")) return;
-        const full = t.dataset.fullName;
-        if (!full) return;
-        // 没被截断就不用弹（避免把短名字也顶到屏幕上）
-        if (t.scrollWidth <= t.clientWidth + 1) return;
-        flashHint(full);
+        if (!e.target || !e.target.closest) return;
+        const t = e.target.closest(".slot-title");
+        if (t) {
+          if (t.querySelector(".slot-rename")) return;      // 命名编辑态里点的是 input
+          const full = t.dataset.fullName;
+          if (!full) return;
+          // 没被截断就不用弹（避免把短名字也顶到屏幕上）
+          if (t.scrollWidth <= t.clientWidth + 1) return;
+          flashHint(full);
+          return;
+        }
+        const m = e.target.closest(".slot-meta");
+        if (m) {
+          const full = m.dataset.fullMeta;
+          if (!full) return;
+          // 两行 clamp 是纵向截断：横向没溢出也可能被切掉后半截
+          if (m.scrollHeight <= m.clientHeight + 1) return;
+          flashHint(full);
+        }
       });
     }
     el.overlayBody.querySelectorAll("button[data-act]").forEach((btn) => {

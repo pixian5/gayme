@@ -320,3 +320,6 @@ qa-results/l315-*
 qa-results/defects-316*
 qa-results/tmp-316*
 qa-results/l316-*
+/qa-results/scan-*-games*.json
+/qa-results/scan-321games*.json
+/qa-results/cgviewer-*.png

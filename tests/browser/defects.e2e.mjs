@@ -3834,6 +3834,68 @@ test("缺陷回归（串行）", async () => {
       { a844, a320, a1280 });
   }
 
+  // 1bw 存档槽副信息行触屏可看全（v3.5.321）
+  //   背景：`.slot-meta`（时间 · 对白预览）从 v3.5.307 起是 `-webkit-line-clamp:2`（为控槽高），
+  //   130% 字号下 844×390 / 390×844 / 320×480 三档实测 scrollHeight 66~88 > clientHeight 44，
+  //   第三行起被切掉，而且连 title 都没有 —— 触屏和桌面都读不到后半截。v3.5.320 只补了标题那一行。
+  //   断言：①844×390@130% 与 320×480@130% 副信息 truncated=true（纵向判据）且 data-full-meta 含「·」；
+  //   ②真实点副信息中心 → #flash-hint 文案等于 data-full-meta；③1280×800 未截断时不弹（不打扰）。
+  {
+    const probeSlotMeta = async (viewport, fontScale) => {
+      const { ctx, page } = await openPage({ viewport, hasTouch: true, isMobile: true });
+      const errs = [];
+      page.on('pageerror', (e) => errs.push(String(e).slice(0, 90)));
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((fs) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: fs })), fontScale);
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate(async () => {
+        window.__game.newGame();
+        await new Promise((r) => setTimeout(r, 900));
+        document.querySelector('#tutorial-layer .tutorial-ok')?.click();
+        window.__game.gotoNode('prologue_3');
+        await new Promise((r) => setTimeout(r, 700));
+        window.__game.saveToSlot(1);
+        await new Promise((r) => setTimeout(r, 400));
+        window.__game.openOverlay('load');
+        await new Promise((r) => setTimeout(r, 700));
+      });
+      const info = await page.evaluate(() => {
+        const m = document.querySelector('.save-slot[data-slot="1"] .slot-meta');
+        if (!m) return { missing: true };
+        const r = m.getBoundingClientRect();
+        return {
+          text: m.textContent.trim().slice(0, 40), full: m.dataset.fullMeta || null, attr: m.getAttribute('title'),
+          // 两行 clamp 是纵向截断：scrollHeight 才是判据（横向可能一点不溢出）
+          truncated: m.scrollHeight > m.clientHeight + 1, sh: m.scrollHeight, ch: m.clientHeight,
+          cx: Math.round(r.x + r.width / 2), cy: Math.round(r.y + r.height / 2),
+        };
+      });
+      let hint = null;
+      if (!info.missing) {
+        await page.evaluate(() => { const h = document.getElementById('flash-hint'); if (h) h.textContent = ''; });
+        await page.mouse.click(info.cx, info.cy);
+        await page.waitForTimeout(250);
+        hint = await page.evaluate(() => {
+          const h = document.getElementById('flash-hint');
+          return h ? (h.textContent || '').trim() : null;
+        });
+      }
+      await ctx.close();
+      return { info, hint, errs };
+    };
+
+    const m844 = await probeSlotMeta({ width: 844, height: 390 }, 1.3);
+    const m320 = await probeSlotMeta({ width: 320, height: 480 }, 1.3);
+    const m1280 = await probeSlotMeta({ width: 1280, height: 800 }, 1.0);
+    record('存档槽副信息行触屏可看全（被两行 clamp 截断时点它弹全文，320/844 弹、1280 未截不弹）',
+      !!(m844.info.truncated && !!m844.info.full && m844.info.full.includes('·') && m844.info.attr === m844.info.full && m844.hint === m844.info.full
+        && m320.info.truncated && !!m320.info.full && m320.hint === m320.info.full
+        && m1280.info.truncated === false && m1280.hint !== m1280.info.full
+        && m844.errs.length === 0 && m320.errs.length === 0 && m1280.errs.length === 0),
+      { m844, m320, m1280 });
+  }
+
   // 1bl 矮屏收件箱 / 朋友圈的单卡纵向预算（v3.5.309）
   //   与 1bk 同源（844×390@130% 的 #overlay-body 内容可视 159px），但这两块不能靠加列解决：
   //   收件箱单条 .inbox-msg 原 padding 14/16 + 40px 头像 + 三行（from 18.2 / 预览 15.6 / 时间 14.3）
