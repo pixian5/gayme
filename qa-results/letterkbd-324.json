@@ -1,0 +1,22 @@
+{
+ "dom": {
+  "node": "letter_1",
+  "typing": true,
+  "choicesHidden": true,
+  "btns": [],
+  "inputs": [],
+  "active": "body.no-blur"
+ },
+ "tab": [
+  {
+   "tag": "button",
+   "cls": "",
+   "text": "📩",
+   "ph": ""
+  }
+ ],
+ "picked": {
+  "node": "letter_1"
+ },
+ "errs": []
+}
