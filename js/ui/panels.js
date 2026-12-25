@@ -139,8 +139,8 @@ window.SakuraPanels = function (C) {
         html += `<div class="save-slot" data-slot="${i}">
           <div class="slot-no">${i + 1}</div>
           <div class="slot-info">
-            <div class="slot-title" title="${escapeHtml(fullName)}" data-full-name="${escapeHtml(fullName)}">${escapeHtml(fullName)}</div>
-            <div class="slot-meta" title="${escapeHtml(fullMeta)}" data-full-meta="${escapeHtml(fullMeta)}">${Saves.formatTime(data.timestamp)} · ${escapeHtml(data.dialogPreview || "")}</div>
+            <div class="slot-title" role="button" tabindex="0" aria-label="查看完整存档名：${escapeHtml(fullName)}" title="${escapeHtml(fullName)}" data-full-name="${escapeHtml(fullName)}">${escapeHtml(fullName)}</div>
+            <div class="slot-meta" role="button" tabindex="0" aria-label="查看完整存档信息：${escapeHtml(fullMeta)}" title="${escapeHtml(fullMeta)}" data-full-meta="${escapeHtml(fullMeta)}">${Saves.formatTime(data.timestamp)} · ${escapeHtml(data.dialogPreview || "")}</div>
           </div>
           <div class="slot-actions">
             ${mode === "save" ? `<button data-act="save" data-slot="${i}">覆盖</button>` : `<button data-act="load" data-slot="${i}">读取</button>`}
@@ -170,26 +170,41 @@ window.SakuraPanels = function (C) {
        判据换成 scrollHeight > clientHeight；空槽的「点「存档」」提示不带 data-full-meta，天然不弹。 */
     if (!el.overlayBody.dataset.slotTitleBound) {
       el.overlayBody.dataset.slotTitleBound = "1";
+      /* v3.5.349：把「看全名」抽成一个函数，click 与键盘 Enter/空格共用（两条路径各写一套迟早分叉）。
+         判定「真的被截断」才弹：标题是横向溢出，副信息是两行 clamp 的纵向溢出。 */
+      const showSlotFull = (el) => {
+        if (!el) return false;
+        if (el.querySelector(".slot-rename")) return false;   // 命名编辑态里点的是 input
+        const name = el.dataset.fullName;
+        if (name) {
+          if (el.scrollWidth <= el.clientWidth + 1) return false;
+          flashHint(name);
+          return true;
+        }
+        const meta = el.dataset.fullMeta;
+        if (meta) {
+          if (el.scrollHeight <= el.clientHeight + 1) return false;
+          flashHint(meta);
+          return true;
+        }
+        return false;
+      };
       el.overlayBody.addEventListener("click", (e) => {
         if (!e.target || !e.target.closest) return;
         const t = e.target.closest(".slot-title");
-        if (t) {
-          if (t.querySelector(".slot-rename")) return;      // 命名编辑态里点的是 input
-          const full = t.dataset.fullName;
-          if (!full) return;
-          // 没被截断就不用弹（避免把短名字也顶到屏幕上）
-          if (t.scrollWidth <= t.clientWidth + 1) return;
-          flashHint(full);
-          return;
-        }
-        const m = e.target.closest(".slot-meta");
-        if (m) {
-          const full = m.dataset.fullMeta;
-          if (!full) return;
-          // 两行 clamp 是纵向截断：横向没溢出也可能被切掉后半截
-          if (m.scrollHeight <= m.clientHeight + 1) return;
-          flashHint(full);
-        }
+        if (showSlotFull(t)) return;
+        showSlotFull(e.target.closest(".slot-meta"));
+      });
+      /* 键盘同一条路：标题/副信息拿到焦点后按 Enter 或空格看全名。
+         空格要 preventDefault，否则面板会跟着滚一屏；stopPropagation 免得被全局快捷键当成别的东西。 */
+      el.overlayBody.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+        const cur = e.target && e.target.closest ? e.target.closest(".slot-title, .slot-meta") : null;
+        if (!cur) return;
+        if (cur.tagName === "BUTTON" || cur.querySelector("input, textarea")) return;
+        e.preventDefault();
+        e.stopPropagation();
+        showSlotFull(cur);
       });
     }
     el.overlayBody.querySelectorAll("button[data-act]").forEach((btn) => {

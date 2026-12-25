@@ -1,0 +1,35 @@
+{
+  "space": {
+    "scrollTopBefore": 0,
+    "after": {
+      "hint": "樱海学园旧校舍三楼尽头的秘密房间与那封信",
+      "scrollTop": 0
+    }
+  },
+  "emptySlot": {
+    "hasRole": null,
+    "tabindex": null,
+    "tabIndexProp": -1,
+    "cursor": "default"
+  },
+  "shortName": {
+    "focused": true,
+    "truncatedX": false,
+    "text": "短名",
+    "hint": null
+  },
+  "renameMode": {
+    "focused": true,
+    "after": {
+      "inputGone": true,
+      "title": "改过的名字",
+      "savedName": "改过的名字"
+    }
+  },
+  "focusRing": {
+    "outlineWidth": "2px",
+    "outlineStyle": "solid",
+    "matchesFocusVisible": true
+  },
+  "errors": []
+}

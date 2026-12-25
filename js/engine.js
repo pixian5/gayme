@@ -3,6 +3,18 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.349：存档槽里「点标题看全名」键盘够不着 —— 存档名被单行省略、副信息被两行 clamp，
+            触屏只能靠点那两行看完整内容（v3.5.320/321 给的），但它们是裸 div：实测在存档面板
+            连按 20 次 Tab，焦点 20/20 全在槽内按钮（覆盖/命名/导出/删除/导入）之间打转，
+            .slot-title 一次都落不到，程序化 focus() 也无效（tabIndex=-1）；更讽刺的是那时按 Enter
+            会再次执行当前按钮（实测弹出「已保存到槽位 2」）—— 玩家以为在看名字，其实又存了一次档。
+            修法：有完整内容可看的两行补 role=button + tabindex=0 + aria-label（「查看完整存档名/信息：
+            全文」），把看全名抽成 showSlotFull 供 click 与 Enter/空格共用（空格 preventDefault 防滚屏），
+            :focus-visible 画焦点环；空槽标题不带 tabindex（只是提示文字，别白占键盘步数）。
+            实测修复后 Tab 能落到标题与副信息、Enter/空格都弹出全名且 scrollTop 仍 0、
+            短名按 Enter 不弹（沿用「没截断就不打扰」）、命名编辑态 Enter 仍正常保存不被抢。
+            另修一处误导：整块 .save-slot 点了没有任何行为（动作都在里面的按钮上），却挂着
+            cursor:pointer + hover 高亮 —— 指针手型改回 default，hover 高亮保留作视觉分区。
    v3.5.348：撤回 v3.5.347 里那步「顺手把胶囊抬到 40px 触控底线」—— 它把朋友圈卡片撑高，
             直接顶破既有验收门禁：矮屏 844×390@130% 单卡 210 → 223、桌面 1280×800 260 → 275，
             首屏能看到的动态数从 2 掉到 0/1（两条缺陷用例转红）。门禁代表「手机上一屏至少看到两条
@@ -2003,10 +2015,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.348";
+  const GAME_VERSION = "3.5.349";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.349", note: "存档槽「点标题看全名」键盘够不着：存档名单行省略、副信息两行 clamp（v3.5.320/321 为触屏加了点按看全名），但这两行是裸 div —— 实测存档面板连按 20 次 Tab，焦点 20/20 全在槽内按钮间打转、.slot-title 落不到、focus() 无效；那时按 Enter 还会再次执行当前按钮（又存一次档）。修法：两行补 role=button + tabindex=0 + aria-label（含全文），看全名抽成 showSlotFull 供 click 与 Enter/空格共用（空格 preventDefault），:focus-visible 焦点环；空槽标题不占焦点。实测 Tab 能落到两行、Enter/空格弹出全名且 scrollTop 仍 0、短名不弹、命名态 Enter 仍保存。另修误导：整块 .save-slot 点了无行为却挂 cursor:pointer → 改 default（hover 高亮保留）。新增 tests/slot-title-keyboard.test.mjs 2 条，反向验证有效。" },
         { ver: "3.5.348", note: "撤回 v3.5.347 里「顺手把胶囊抬到 40px 触控底线」那一步：它把朋友圈卡片撑高，顶破既有验收门禁 —— 矮屏 844×390@130% 单卡 210→223、桌面 1280×800 260→275，首屏可见动态数掉到 0/1，两条缺陷用例转红。门禁代表「手机上一屏至少两条动态」的既定信息密度要求，改阈值让自己过更不可取 → 改回视觉 27px：#overlay button.moment-action{min-height:0} 豁免底线，::after 透明伪元素把命中区上扩 6px、下扩 2px（约 35px，向下只扩 2px 以免压到下面那排评论选项），手指照样点得准。实测四视口卡片几何与 HEAD 完全一致、上 5px 与下 1px 处点击都能真的点赞、向上 12px 不命中；契约补 min-height:0 与 ::after 两条断言。" },
 { ver: "3.5.347", note: "朋友圈点赞/评论键盘完全够不着：二者都是裸 <span class=\"moment-action\">，没有 role/tabindex —— 实测在朋友圈面板里连按 30 次 Tab，焦点 30/30 停在标题栏 .overlay-close 上打转，focus() 也无效，键盘/读屏玩家赞不了也评不了 → 改成真 button（点赞 aria-pressed + aria-label「谁 的动态」，评论 aria-label「评论：文案」），评论重渲染后按动态 id 把焦点送回该卡片下一个待评论项（都评完停点赞），加 .moment-action:focus-visible 焦点环。副产品：这两个胶囊原本 27px 高，手机上本来就难点，改 button 后落进 v3.5.198 的 40px 触控底线，用 inline-flex 居中，桌面端尺寸与卡片高度零变化。实测 Tab 30 次里 27 次落在可操作按钮、Enter 点赞 aria-pressed=true 且标签变「取消点赞 夏织 的动态」、空格取消点赞且 scrollTop 仍 0、评论后焦点落到下一条待评论项。新增 tests/moment-keyboard.test.mjs 2 条，反向验证有效（其中「胶囊抬到 40px」那一步已被 3.5.348 撤回）。" },
     { ver: "3.5.346", note: "收件箱消息列表项键盘打不开：列表项是裸 div + onclick，没有 role/tabindex —— 实测面板里连按 20 次 Tab，焦点 20/20 停在标题栏 .overlay-close，Enter 无反应，键盘/读屏玩家一条消息都打不开（收件箱还是限时玩法）→ 补 role=button + tabindex=0 + aria-label（谁·未读/已读/已回复/超时·标题），打开动作抽成 openMsg 供 click 与 Enter/空格共用（空格 preventDefault 防滚屏），加 .inbox-msg:focus-visible 焦点环。实测修复后 Tab 落到列表项、Enter 与空格都能打开回信卡、ESC 仍只关卡片、空格不滚动面板。新增 tests/inbox-keyboard.test.mjs 2 条，反向验证有效。" },

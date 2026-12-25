@@ -1,0 +1,71 @@
+{
+  "seed": {
+    "saved": false
+  },
+  "before": {
+    "title": {
+      "tag": "DIV",
+      "role": null,
+      "tabindex": null,
+      "tabIndexProp": -1,
+      "truncatedX": true,
+      "truncatedY": false,
+      "text": "樱海学园旧校舍三楼尽头的秘密房间与那封信",
+      "full": "樱海学园旧校舍三楼尽头的秘密房间与那封信",
+      "cursor": "pointer",
+      "slotCursor": "pointer"
+    },
+    "meta": {
+      "tag": "DIV",
+      "role": null,
+      "tabindex": null,
+      "tabIndexProp": -1,
+      "truncatedX": false,
+      "truncatedY": true,
+      "text": "2026-12-25 22:06 · （旁白）四月，樱海学园",
+      "full": "2026-12-25 22:06 · （旁白）四月，樱海学园。连风都染着粉白，从校门口一路铺到教学楼，像有",
+      "cursor": "pointer",
+      "slotCursor": "pointer"
+    }
+  },
+  "tabTrace": [
+    "BUTTON.[import]",
+    "BUTTON.[save]",
+    "BUTTON.[rename]",
+    "BUTTON.[export]",
+    "BUTTON.[del]",
+    "BUTTON.[save]",
+    "BUTTON.[import]",
+    "BUTTON.[save]",
+    "BUTTON.[import]",
+    "BUTTON.[save]",
+    "BUTTON.[import]",
+    "BUTTON.[save]",
+    "BUTTON.[import]",
+    "BUTTON.[save]",
+    "BUTTON.[import]",
+    "BUTTON.[save]",
+    "BUTTON.[import]",
+    "BUTTON.[save]",
+    "BUTTON.[import]",
+    "BUTTON.overlay-close"
+  ],
+  "landedOnTitle": 0,
+  "probe": {
+    "focusable": false,
+    "activeTag": "BUTTON"
+  },
+  "hintAfterEnter": "已保存到槽位 2",
+  "hintAfterClick": null,
+  "slotBlankClick": {
+    "before": {
+      "overlayOpen": false,
+      "slots": 9
+    },
+    "rect": {
+      "x": 0,
+      "y": 0
+    }
+  },
+  "errors": []
+}

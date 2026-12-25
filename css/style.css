@@ -605,7 +605,9 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   background: rgba(255,255,255,0.04);
   border: 1px solid rgba(255,200,220,0.1);
   border-radius: 12px;
-  cursor: pointer;
+  /* v3.5.349：整块存档槽点哪儿都没行为（动作都在里面的按钮上），指针手型是误导，改回默认。
+     槽内真正可点的只有「标题 / 副信息」（被截断时点一下看全名，见下方 .slot-title 规则）。 */
+  cursor: default;
   transition: all 0.2s ease;
 }
 .save-slot:hover {
@@ -646,6 +648,17 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+/* v3.5.349：标题（横向省略）与副信息（两行 clamp）被截断后，「点一下看全名」是唯一途径，
+   但它们是 div —— 键盘玩家 Tab 永远落不到（实测 20 次 Tab 全在槽内按钮之间打转），
+   触屏又是唯一能看的途径。这里让「有完整内容可看」的那两行本身成为可聚焦按钮：
+   指针手型、键盘 Enter/空格、以及可见焦点环。空槽没有 data-full-*，不受影响。 */
+.save-slot .slot-title[data-full-name],
+.save-slot .slot-meta[data-full-meta] { cursor: pointer; border-radius: 4px; }
+.save-slot .slot-title:focus-visible,
+.save-slot .slot-meta:focus-visible {
+  outline: 2px solid #ffb8c8; outline-offset: 2px;
+  background: rgba(255,255,255,0.08); color: #ffd8e4;
 }
 /* v3.5.313：存档命名改为槽内就地编辑（替代原生 prompt）。
    输入框要占满标题那一行的宽度、字号跟标题一致（16px × 界面字号），并用深底 + 亮边
