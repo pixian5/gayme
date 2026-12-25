@@ -869,7 +869,7 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
           <div class="inbox-preview">${i(p||c.title||"（无内容）")}</div>
           <div class="inbox-meta">${c.title?i(c.title)+" · ":""}${a.formatTime(c.ts)}</div>
         </div>
-      </div>`}).join("")+"</div>";r.overlayBody.innerHTML=M,r.overlayBody.querySelectorAll(".inbox-msg").forEach(c=>{c.onclick=()=>{const f=c.dataset.id,v=a.getInbox().find(p=>p.id===f);v&&(a.markInboxRead(f),ft(),Kt(v))}})}function Kt(s){let M=document.getElementById("inbox-reply-layer");M||(M=document.createElement("div"),M.id="inbox-reply-layer",M.className="inbox-reply-layer",document.getElementById("game").appendChild(M)),M.innerHTML="",D();const c=CHARACTERS[s.char]||{name:s.from||"未知",color:"#d8d8d8"},f=document.createElement("div");if(f.className="inbox-reply-card",f.innerHTML=`
+      </div>`}).join("")+"</div>";r.overlayBody.innerHTML=M,r.overlayBody.querySelectorAll(".inbox-msg").forEach(c=>{c.onclick=()=>{const f=c.dataset.id,v=a.getInbox().find(p=>p.id===f);v&&(a.markInboxRead(f),ft(),Kt(v))}})}function Kt(s){let M=document.getElementById("inbox-reply-layer");M&&(M.remove(),M=null),M||(M=document.createElement("div"),M.id="inbox-reply-layer",M.className="inbox-reply-layer",document.getElementById("game").appendChild(M)),M.innerHTML="",D();const c=CHARACTERS[s.char]||{name:s.from||"未知",color:"#d8d8d8"},f=document.createElement("div");if(f.className="inbox-reply-card",f.innerHTML=`
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
         <div class="inbox-avatar" style="background:${c.color};color:#1a1020;width:42px;height:42px;">${i(c.name.slice(0,1))}</div>
         <div>

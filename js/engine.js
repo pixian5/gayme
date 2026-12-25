@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.345：连着看两条限时消息，先开的那条到点会把后开的那张卡一起删掉 —— 回信卡只有一张层
+            （#inbox-reply-layer），第二次点开另一条消息时走的是「复用同一层」路径（layer.innerHTML = ""），
+            而旧卡片的倒计时 setInterval 只在 layer.remove() 里被清，于是旧 timer 到点执行的
+            layer.remove() 删掉的是**此刻这张新卡**：实测在 B 条（60 秒）里写字的当口，A 条（6 秒）
+            到点，B 的卡片整张消失、玩家收到「消息超时未回复 · 写过的内容还在这条里，点开可复制」
+            这句误导提示（过期的明明是 A），焦点还被送去收件箱按钮。修法：复用前先 layer.remove()
+            （走包装过的 remove，顺带清 timer 与 visibilitychange 监听）再重建。
+            实测修复后 B 卡片留在页面上、B 未过期、无提示；A 的过期改由「再次打开时按 openedAt 判定」
+            （v3.3.6 既有口径）兜住。
    v3.5.344：提示条在窄屏被压成竖柱 —— v3.5.341/342 的提示文案变长到三十来字，而 #flash-hint
             是 fixed + left:50% + translateX(-50%) 且没有 width，shrink-to-fit 的可用宽度等于
             「视口宽 - left」，于是 320 宽的屏幕上提示条宽度被锁死在 160px：那句「消息超时未回复 ·
@@ -1965,10 +1974,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.344";
+  const GAME_VERSION = "3.5.345";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.345", note: "连着看两条限时消息，先开的那条到点会把后开的那张卡一起删掉：回信卡只有一层（#inbox-reply-layer），第二次打开走「复用同一层」（layer.innerHTML = \"\"），旧倒计时的 setInterval 只在 layer.remove() 里被清 —— 旧 timer 到点执行的 remove 删的是此刻这张新卡，玩家正在写的内容连卡消失，还弹一句「消息超时未回复」误导提示（过期的其实是上一条）。实测 B（60s）里写字时 A（6s）到点 → B 卡片消失、B 未过期、提示误报；修复（复用前先 layer.remove() 再重建）后 B 卡片在、无提示、A 的过期交由再次打开时按 openedAt 判定。新增 tests/inbox-switch.test.mjs 2 条，反向验证有效。" },
     { ver: "3.5.344", note: "提示条在窄屏被压成竖柱：v3.5.341/342 的提示文案变长到三十来字，而 #flash-hint 用 fixed + left:50% + translateX(-50%) 且未设宽度，shrink-to-fit 的可用宽度只有「视口宽 - left」，320 宽屏幕上被锁死在 160px —— 实测「消息超时未回复 · 写过的内容还在这条里，点开可复制」渲染成 160×166 的六行竖柱，正压在对话框上方 → 加 width:max-content，按内容伸到 max-width 才换行。实测 320×480@130% 160×166（6 行）→ 272×112（4 行），390×844 → 342×84，768/1280 单行 491，短提示与不溢出、不压对话框均保持。新增 tests/flash-hint-width.test.mjs 2 条。" },
     { ver: "3.5.343", note: "自动播放/快进在浮层面板背后偷跑剧情：玩家开自动播放后打开设置或存档面板，背后定时器照常到点 gotoNode（实测面板开 9 秒 prologue_3→prologue_5），关面板再跳一个；若背后撞上选项，玩家回来只见已弹好的选择 → 自动推进与快进连跳的回调都先看 isOverlayOpen() 暂停，closeOverlay 末尾接回排期（onTextComplete）。实测面板开 9 秒节点不变、关掉后 9 秒内继续推进。新增 tests/auto-behind-overlay.test.mjs 2 条。" },
     { ver: "3.5.342", note: "限时消息自动超时关闭后键盘焦点掉在 body：玩家在输入框里写、倒计时到点、卡片被自动 remove（不是玩家点关闭），焦点落回 body，键盘/读屏玩家丢失位置，Tab 从背后工具栏重来 → 关卡片后把焦点送回「收件箱」按钮，提示改为告知草稿仍保留在这条里。实测修复前 activeElement=BODY、Tab 后落到 #btn-inbox；修复后 activeElement 直接是 #btn-inbox，草稿保留。新增 tests/inbox-expire-focus.test.mjs 2 条。" },

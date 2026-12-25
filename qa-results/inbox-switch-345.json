@@ -1,0 +1,25 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T10:28:05.331Z",
+  "afterOpenA": {
+    "layer": true,
+    "countdown": "⏳ 倒计时 5s · 写不完可先点下方「稍后回复」"
+  },
+  "afterOpenB": {
+    "layer": true,
+    "body": "林\n林诗雨\nB 条\n后打开的这条，玩家正在这里写字。\n⏳ 倒计时 59s\n稍后回",
+    "countdown": "⏳ 倒计时 59s"
+  },
+  "typed": null,
+  "afterATimeout": {
+    "layer": true,
+    "cardInDom": true,
+    "hint": null,
+    "aExpired": false,
+    "bExpired": false,
+    "bDraft": null,
+    "activeEl": "BODY"
+  },
+  "bugReproduced": false,
+  "errors": []
+}

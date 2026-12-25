@@ -1102,6 +1102,15 @@ window.SakuraPanels = function (C) {
 
   function showInboxReply(msg) {
     let layer = document.getElementById("inbox-reply-layer");
+    /* v3.5.345：切换到另一条消息时，此前只是 layer.innerHTML = "" 复用同一张卡 ——
+       旧卡片那个限时倒计时的 setInterval 只在 layer.remove() 里被清，于是旧 timer 到点执行的
+       layer.remove() 删掉的是**此刻这张新卡**：玩家正在写的内容随卡片一起消失，还收到一句
+       「消息超时未回复」的误导提示（过期的是上一条，提示说的却是眼前这条）。
+       改为先把旧层整体移除（走包装过的 remove，顺带清 timer 与 visibilitychange 监听）再重建。 */
+    if (layer) {
+      layer.remove();
+      layer = null;
+    }
     if (!layer) {
       layer = document.createElement("div");
       layer.id = "inbox-reply-layer";
