@@ -1078,7 +1078,13 @@ window.SakuraPanels = function (C) {
       if (m.expired && m.replied === null) tags = `<span class="inbox-tag expired">超时</span>`;
       else if (m.replied !== null) tags = `<span class="inbox-tag replied">已回复</span>`;
       else if (!m.read) tags = `<span class="inbox-tag unread">未读</span>`;
-      return `<div class="inbox-msg ${!m.read ? 'unread' : ''} ${m.expired && m.replied === null ? 'expired' : ''}" data-id="${escapeHtml(m.id)}">
+      /* v3.5.346：列表项原来是裸 <div> + onclick —— 键盘玩家 Tab 只能停在标题栏的关闭按钮上打转，
+         一条消息都打不开（实测 20 次 Tab，焦点 20/20 落在 .overlay-close，Enter 毫无反应）。
+         收件箱是限时玩法，键盘/读屏用户等于完全用不了。补 role=button + tabindex + aria-label，
+         并在下面把「打开这条消息」抽成一个函数，click 与 Enter/Space 共用。 */
+      const stateLabel = m.expired && m.replied === null ? "已超时" : (m.replied !== null ? "已回复" : (!m.read ? "未读" : "已读"));
+      const aria = `${ch.name}，${stateLabel}，${m.title || preview || "无标题"}`;
+      return `<div class="inbox-msg ${!m.read ? 'unread' : ''} ${m.expired && m.replied === null ? 'expired' : ''}" data-id="${escapeHtml(m.id)}" role="button" tabindex="0" aria-label="${escapeHtml(aria)}">
         <div class="inbox-avatar" style="background:${ch.color};color:#1a1020;">${escapeHtml(avatar)}</div>
         <div class="inbox-body">
           <div class="inbox-from">${tags}${escapeHtml(ch.name)}</div>
@@ -1089,13 +1095,23 @@ window.SakuraPanels = function (C) {
     }).join("") + '</div>';
     el.overlayBody.innerHTML = html;
     el.overlayBody.querySelectorAll(".inbox-msg").forEach(node => {
-      node.onclick = () => {
+      // v3.5.346：鼠标点与键盘确认走同一条路径（Enter / 空格）；空格要 preventDefault，
+      // 否则面板会跟着向下滚一屏，玩家以为「按了没反应」。
+      const openMsg = () => {
         const id = node.dataset.id;
         const msg = Saves.getInbox().find(x => x.id === id);
         if (!msg) return;
         Saves.markInboxRead(id);
         updateInboxBadge();
         showInboxReply(msg);
+      };
+      node.onclick = openMsg;
+      node.onkeydown = (ev) => {
+        if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
+          ev.preventDefault();
+          ev.stopPropagation();
+          openMsg();
+        }
       };
     });
   }

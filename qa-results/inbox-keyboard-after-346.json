@@ -1,0 +1,62 @@
+{
+  "attrs": {
+    "tag": "DIV",
+    "role": "button",
+    "tabindex": "0",
+    "tabIndexProp": 0,
+    "hasAria": "林诗雨，未读，键盘能开吗"
+  },
+  "tabSamples": [
+    {
+      "tag": "DIV",
+      "cls": "inbox-msg unread ",
+      "id": "",
+      "isMsg": true
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    },
+    {
+      "tag": "DIV",
+      "cls": "inbox-msg unread ",
+      "id": "",
+      "isMsg": true
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    },
+    {
+      "tag": "DIV",
+      "cls": "inbox-msg unread ",
+      "id": "",
+      "isMsg": true
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    },
+    {
+      "tag": "DIV",
+      "cls": "inbox-msg unread ",
+      "id": "",
+      "isMsg": true
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    }
+  ],
+  "landedOnMessage": true,
+  "enterOpened": false,
+  "errors": []
+}

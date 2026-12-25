@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.346：收件箱的消息列表项键盘打不开 —— 列表项是裸 <div class="inbox-msg"> + onclick，
+            没有 role/tabindex，键盘玩家在面板里按 Tab 只能停在标题栏那颗「✕」上打转：
+            实测从面板顶部连按 20 次 Tab，焦点 20/20 落在 .overlay-close，Enter 毫无反应，
+            一条消息都打不开（收件箱是限时玩法，键盘/读屏用户等于完全用不了）。
+            修法：列表项补 role="button" tabindex="0"（aria-label 带「谁 · 未读/已读/已回复/超时 ·
+            标题」），把「打开这条消息」抽成 openMsg，click 与 Enter/空格共用（空格 preventDefault，
+            否则整页跟着滚一屏），并给 .inbox-msg:focus-visible 画焦点环。
+            实测修复后 Tab 能落到列表项（landedOnMessage 由 false → true）、Enter 与空格都能打开
+            回信卡、ESC 仍只关卡片（inGame 保持 true）、空格不滚动面板。
    v3.5.345：连着看两条限时消息，先开的那条到点会把后开的那张卡一起删掉 —— 回信卡只有一张层
             （#inbox-reply-layer），第二次点开另一条消息时走的是「复用同一层」路径（layer.innerHTML = ""），
             而旧卡片的倒计时 setInterval 只在 layer.remove() 里被清，于是旧 timer 到点执行的
@@ -1974,10 +1983,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.345";
+  const GAME_VERSION = "3.5.346";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.346", note: "收件箱消息列表项键盘打不开：列表项是裸 div + onclick，没有 role/tabindex —— 实测面板里连按 20 次 Tab，焦点 20/20 停在标题栏 .overlay-close，Enter 无反应，键盘/读屏玩家一条消息都打不开（收件箱还是限时玩法）→ 补 role=button + tabindex=0 + aria-label（谁·未读/已读/已回复/超时·标题），打开动作抽成 openMsg 供 click 与 Enter/空格共用（空格 preventDefault 防滚屏），加 .inbox-msg:focus-visible 焦点环。实测修复后 Tab 落到列表项、Enter 与空格都能打开回信卡、ESC 仍只关卡片、空格不滚动面板。新增 tests/inbox-keyboard.test.mjs 2 条，反向验证有效。" },
     { ver: "3.5.345", note: "连着看两条限时消息，先开的那条到点会把后开的那张卡一起删掉：回信卡只有一层（#inbox-reply-layer），第二次打开走「复用同一层」（layer.innerHTML = \"\"），旧倒计时的 setInterval 只在 layer.remove() 里被清 —— 旧 timer 到点执行的 remove 删的是此刻这张新卡，玩家正在写的内容连卡消失，还弹一句「消息超时未回复」误导提示（过期的其实是上一条）。实测 B（60s）里写字时 A（6s）到点 → B 卡片消失、B 未过期、提示误报；修复（复用前先 layer.remove() 再重建）后 B 卡片在、无提示、A 的过期交由再次打开时按 openedAt 判定。新增 tests/inbox-switch.test.mjs 2 条，反向验证有效。" },
     { ver: "3.5.344", note: "提示条在窄屏被压成竖柱：v3.5.341/342 的提示文案变长到三十来字，而 #flash-hint 用 fixed + left:50% + translateX(-50%) 且未设宽度，shrink-to-fit 的可用宽度只有「视口宽 - left」，320 宽屏幕上被锁死在 160px —— 实测「消息超时未回复 · 写过的内容还在这条里，点开可复制」渲染成 160×166 的六行竖柱，正压在对话框上方 → 加 width:max-content，按内容伸到 max-width 才换行。实测 320×480@130% 160×166（6 行）→ 272×112（4 行），390×844 → 342×84，768/1280 单行 491，短提示与不溢出、不压对话框均保持。新增 tests/flash-hint-width.test.mjs 2 条。" },
     { ver: "3.5.343", note: "自动播放/快进在浮层面板背后偷跑剧情：玩家开自动播放后打开设置或存档面板，背后定时器照常到点 gotoNode（实测面板开 9 秒 prologue_3→prologue_5），关面板再跳一个；若背后撞上选项，玩家回来只见已弹好的选择 → 自动推进与快进连跳的回调都先看 isOverlayOpen() 暂停，closeOverlay 末尾接回排期（onTextComplete）。实测面板开 9 秒节点不变、关掉后 9 秒内继续推进。新增 tests/auto-behind-overlay.test.mjs 2 条。" },

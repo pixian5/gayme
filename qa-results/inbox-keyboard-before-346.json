@@ -1,0 +1,62 @@
+{
+  "attrs": {
+    "tag": "DIV",
+    "role": null,
+    "tabindex": null,
+    "tabIndexProp": -1,
+    "hasAria": null
+  },
+  "tabSamples": [
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    },
+    {
+      "tag": "BUTTON",
+      "cls": "overlay-close",
+      "id": "",
+      "isMsg": false
+    }
+  ],
+  "landedOnMessage": false,
+  "enterOpened": false,
+  "errors": []
+}

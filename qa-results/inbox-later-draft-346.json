@@ -1,0 +1,16 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T11:26:32.691Z",
+  "taFound": true,
+  "countdown1": "⏳ 倒计时 59s",
+  "afterLater": {
+    "layer": false,
+    "draft": "写了一半就点了稍后回复"
+  },
+  "reopen": {
+    "ta": "写了一半就点了稍后回复",
+    "countdown": "⏳ 倒计时 56s",
+    "hint": "已带出上次没写完的回复"
+  },
+  "errors": []
+}

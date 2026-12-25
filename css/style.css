@@ -1421,6 +1421,14 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 .inbox-msg.unread { border-left: 3px solid #ff8090; background: rgba(255,200,210,0.06); }
 .inbox-msg.expired { opacity: 0.5; }
 .inbox-msg:hover { background: rgba(255,255,255,0.08); transform: translateX(2px); }
+/* v3.5.346：列表项补了 tabindex，键盘聚焦必须有可见反馈（否则玩家不知道焦点在哪一条）。
+   :hover 的位移在键盘聚焦时也给一份，让「当前这条」和鼠标悬停的观感一致。 */
+.inbox-msg:focus-visible {
+  outline: 2px solid #ffb8c8;
+  outline-offset: 2px;
+  background: rgba(255,255,255,0.08);
+  transform: translateX(2px);
+}
 .inbox-avatar {
   flex: 0 0 40px; height: 40px;
   border-radius: 50%;
