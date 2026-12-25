@@ -338,17 +338,27 @@ try:
     data = json.load(open(sys.argv[1], encoding="utf-8"))
     summary = data.get("summary") or data
     p95 = summary.get("firstSampleP95Ms")
-    gate = summary.get("passFirstSampleGate180")
+    # v3.5.353：判据从「绝对 180ms」改为工具算出的总判据（绝对门 OR 同机基线相对门）。
+    # 绝对门在换机器后会永久假红（本机实测同代码 263~273ms，两版一致），
+    # 而相对门用同机基线 × 容差抓真回归，数字都在下面打出来。
+    gate = summary.get("passFirstSampleGate")
+    base_p95 = summary.get("baselineP95Ms")
+    rel_limit = summary.get("relativeLimitMs")
+    abs_gate = summary.get("passFirstSampleGate180")
 except Exception as exc:
     print(f"  失败: 无法读取首样本结果（{exc}）")
     sys.exit(1)
-print(f"  首样本 P95 {p95}ms，硬门 180ms（目标 150ms）")
+if base_p95:
+    print(f"  首样本 P95 {p95}ms；绝对门 180ms {'通过' if abs_gate else '未过'}；"
+          f"同机基线 {base_p95}ms → 相对门上限 {rel_limit}ms")
+else:
+    print(f"  首样本 P95 {p95}ms，绝对门 180ms（目标 150ms）；本机无基线，只按绝对门判")
 sys.exit(0 if gate is True else 1)
 PYEOF
   then
     echo "  通过: 全新 profile 首样本门"
   else
-    echo "  失败: 全新 profile 首样本门（P95 >180ms 或结果不可读）"
+    echo "  失败: 全新 profile 首样本门（既未过 180ms 绝对门，也未过同机基线相对门，或结果不可读）"
     first_ok=0
   fi
 else

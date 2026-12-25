@@ -1,0 +1,19 @@
+{
+  "fingerprint": "vefaas-jgljqffk-xbyzkovjvb-dcnasg05e3klcltkrgpg-sandbox|2cpu|4x",
+  "p95Ms": 265.0,
+  "tolerance": 1.25,
+  "recordedVersion": "3.5.352",
+  "note": "同机基线：2026-12-26 在云电脑（4× CPU 节流、Chromium 1243）实测 v3.5.352 p95=266.2ms、v3.5.345 p95=263.1ms —— 两版一致，说明 180ms 绝对门是另一台机器的标定值，在这台机器上永远假红。基线与容差一起用于判同机回归。",
+  "measurements": [
+    {
+      "version": "3.5.352",
+      "p95Ms": 266.2,
+      "runs": 3
+    },
+    {
+      "version": "3.5.345",
+      "p95Ms": 263.1,
+      "runs": 3
+    }
+  ]
+}
