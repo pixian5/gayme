@@ -1,0 +1,18 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T07:28:59.931Z",
+  "focusBefore": "TEXTAREA",
+  "afterExpire": {
+    "cardOpen": false,
+    "active": "BUTTON#btn-inbox",
+    "isBody": false,
+    "overlayOpen": true,
+    "hint": "消息超时未回复 · 写过的内容还在这条里，点开可复制",
+    "draftKept": "我想说，那年春天"
+  },
+  "afterTab": {
+    "active": "BUTTON#btn-moments",
+    "inOverlay": false
+  },
+  "errors": []
+}

@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.342：限时消息自动超时关闭后，键盘焦点掉在 body 上 —— 玩家正在输入框里写，倒计时到点，
+            卡片被自动 remove（不是玩家点的关闭），焦点随之落回 body：面板关着、屏幕上只剩一句
+            一闪而过的提示，键盘/读屏玩家既不知道发生了什么，按 Tab 还得从背后工具栏重新找位置。
+            修法：超时分支关掉卡片后把焦点送回「收件箱」那颗按钮（按 Enter 就能重新打开列表，
+            看到这条已过期的消息与保留下来的草稿），提示也改成告知草稿仍在这条里。
+            实测（qa-results/inbox-expire-focus-342.json，0 错误）：修复前 activeElement 为 BODY、
+            Tab 后落到 #btn-inbox（越过了被关闭的卡片）；修复后 activeElement 直接是 #btn-inbox，
+            草稿「我想说，那年春天」保留。新增 tests/inbox-expire-focus.test.mjs 2 条。
+
    v3.5.341：限时消息的倒计时可以被「切走」偷掉 —— 收件箱倒计时此前写的是 remaining -= 1000，
             靠 setInterval 每秒减一次；而浏览器对后台标签的定时器会节流（常见 1 次/分钟）。
             玩家开着这条限时消息切去别的标签、去接个电话，回来发现倒计时才走了几秒，
@@ -1939,10 +1948,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.341";
+  const GAME_VERSION = "3.5.342";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.342", note: "限时消息自动超时关闭后键盘焦点掉在 body：玩家在输入框里写、倒计时到点、卡片被自动 remove（不是玩家点关闭），焦点落回 body，键盘/读屏玩家丢失位置，Tab 从背后工具栏重来 → 关卡片后把焦点送回「收件箱」按钮，提示改为告知草稿仍保留在这条里。实测修复前 activeElement=BODY、Tab 后落到 #btn-inbox；修复后 activeElement 直接是 #btn-inbox，草稿保留。新增 tests/inbox-expire-focus.test.mjs 2 条。" },
     { ver: "3.5.341", note: "限时消息倒计时能被「切走」偷时间：此前按 remaining -= 1000 靠 setInterval 递减，后台标签的定时器被浏览器节流（常见 1 次/分钟），玩家开着限时消息切去别的标签回来发现才走了几秒，限时形同虚设 → 改为记录绝对截止时刻 deadlineAt、每 tick 用 Date.now() 反推剩余，并监听 visibilitychange 切回前台先对表、卡片关闭时摘掉监听。实测把页面 Date.now 快进 6.5 秒（越过 5 秒时限）后立即判超时、卡片关闭、提示「消息超时未回复」，60 秒对照组不误判；旧逻辑同条件不超时。新增 tests/inbox-countdown.test.mjs 2 条。" },
     { ver: "3.5.340", note: "软键盘「发送」是假承诺：写信框标了 enterkeyhint=send 却没有任何 Enter 处理，手机玩家按「发送」只换来换行（收件箱连标注都没有）→ 两处都补 Enter 寄出，并防住拼音选词中的 Enter（isComposing + keyCode 229）与 Shift/Alt/Ctrl/Meta+Enter（让给换行），复用各自寄出按钮流程。实测写信框 Enter 推进到 true_break_5c 且提示已寄出、Shift+Enter 换行不寄出、组合态不寄出；收件箱 Enter 后 replied 内容正确。新增 tests/enter-send.test.mjs 2 条。" },
     { ver: "3.5.339", note: "粘贴长文被 maxlength 静默截断：实测 336 字粘进 200 上限的写信框只进 200 字、零提示；收件箱 160 上限那块连字数计数都没有 → 两处输入框 paste 时先算「粘贴后总字数」（扣掉被替换的选区），超限就告知被截多少并建议拆成两封；写信框计数到顶变色。正常粘贴不打扰。新增 tests/paste-clamp.test.mjs 3 条，反向验证有效。" },
@@ -5982,6 +5992,7 @@
     saveToSlot,
     loadFromSlot,
     removeActiveInteractionLayers,
+    ensureOverlayFocus,
     startAfterword,
     hasAllGoodEndings,
     isTrueEndUnlocked,

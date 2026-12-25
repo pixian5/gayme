@@ -1224,8 +1224,21 @@ window.SakuraPanels = function (C) {
           if (remaining <= 0) {
             clearInterval(timer);
             Saves.markInboxExpired(msg.id);
+            /* v3.5.342：这张卡片是**自动**移除的（玩家没点关闭），而焦点此刻多半在输入框里、
+               甚至正在打字 —— 移除后焦点落回 body：面板还开着但焦点在面板外，键盘/读屏玩家
+               既不知道发生了什么，按 Tab 还被送到背后被盖住的工具栏按钮（实测落到 #btn-inbox，
+               v3.5.338 的 Tab 陷阱在面板外收不到）。这里把焦点先送回面板，人还留在收件箱里。 */
             layer.remove();
-            flashHint("消息超时未回复");
+            /* 「送回面板」在这里不成立 —— 回信卡是挂在 #game 上的独立层，打开它时浮层已经关了
+               （showInboxReply 里先 closeOverlay）。所以正确的落点是打开收件箱的那颗按钮：
+               玩家按 Enter 就能重新打开列表，看到这条已过期的消息和保留的草稿。
+               不处理时焦点落在 body，Tab 会从背后工具栏重新开始 —— 键盘/读屏玩家丢失位置。 */
+            const opener = document.getElementById("btn-inbox")
+              || ((get("el") || {}).topBar || document).querySelector?.("button");
+            if (opener && typeof opener.focus === "function" && (!document.activeElement || document.activeElement === document.body)) {
+              opener.focus();
+            }
+            flashHint("消息超时未回复 · 写过的内容还在这条里，点开可复制");
           } else updateCountdown();
         }, 500);
         /* 切回前台立刻对一次表：后台期间 tick 被节流，不补这一次会先显示一个过时的秒数。 */

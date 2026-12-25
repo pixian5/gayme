@@ -1,0 +1,27 @@
+import { test } from "node:test";
+import assert from "node:assert";
+import fs from "node:fs";
+
+const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
+
+test("限时消息自动超时关闭后焦点回到收件箱入口（v3.5.342）", () => {
+  const i = panels.lastIndexOf("Saves.markInboxExpired(msg.id)");
+  assert.ok(i > 0, "应有超时分⽀");
+  const body = panels.slice(Math.max(0, i - 200), i + 1600);
+  assert.ok(/btn-inbox/.test(body), "焦点应送回收件箱按钮");
+  assert.ok(/\.focus\(\)/.test(body), "要真的 focus");
+  // 顺序：先关卡片再送焦点（焦点元素被移除后浏览器会把焦点扔回 body，必须之后补）
+  assert.ok(body.indexOf("layer.remove();") < body.indexOf('document.getElementById("btn-inbox")'), "先移除卡片再补焦点");
+  // 只在焦点确实悬空时才抢，别覆盖玩家已经放好的焦点
+  assert.ok(/document\.activeElement === document\.body/.test(body), "焦点没悬空就不抢");
+  // 提示要告诉玩家草稿还在
+  assert.ok(/写过的内容还在这条里/.test(body), "提示应告知草稿保留");
+});
+
+test("超时闭环的既有行为未被破坏（v3.5.342 未动 v3.3.6/v3.5.334/v3.5.341）", () => {
+  const i = panels.lastIndexOf("Saves.markInboxExpired(msg.id)");
+  const body = panels.slice(Math.max(0, i - 200), i + 1600);
+  assert.ok(/clearInterval\(timer\)/.test(body), "要先停表");
+  assert.ok(/layer\.remove\(\)/.test(body), "要关卡片");
+  assert.ok(/deadlineAt - Date\.now\(\)/.test(panels), "v3.5.341 的墙钟计时还在");
+});
