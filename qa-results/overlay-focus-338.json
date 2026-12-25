@@ -1,0 +1,873 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T03:24:14.767Z",
+  "panels": {
+    "save": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "存档"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "存档"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "存档"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "存档"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "load": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "导入"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "config": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "INPUT",
+          "id": "cfg-autodelay",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": ""
+        },
+        {
+          "tag": "SELECT",
+          "id": "cfg-particles",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "开启关闭"
+        },
+        {
+          "tag": "SELECT",
+          "id": "cfg-reducemotion",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "开启关闭"
+        },
+        {
+          "tag": "SELECT",
+          "id": "cfg-blur",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "自动（低配关闭） 始终开启 始终"
+        },
+        {
+          "tag": "INPUT",
+          "id": "cfg-fontscale",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": ""
+        },
+        {
+          "tag": "SELECT",
+          "id": "cfg-bgm",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "开启关闭"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "cfg-sfx-test",
+          "cls": "config-sfx-test",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "▶ 试听"
+        },
+        {
+          "tag": "INPUT",
+          "id": "cfg-sfxvolume",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": ""
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "gallery": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "keywords": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "cg": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "flowchart": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "flow-node  ",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "🔒跟我来。座位在你前面，看不清"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "flow-node  ",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "🔒转学生！正好——你是新来的对"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "flow-node  ",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "🔒……别动。…"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "flow-node  ",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "🔒书包侧袋里多了一样东西——一"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "flow-node  ",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "🔒第二天早自习。林诗雨的笔在纸"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "flow-node  ",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "🔒选择"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "flow-node  ",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "🔒——你来啦。我就知道，第二个"
+        },
+        {
+          "tag": "DIV",
+          "id": "",
+          "cls": "flow-node  ",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "🔒中午。食堂人多得像沙丁鱼罐头"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "stats": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "history": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "回响"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "对话"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "回响"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "对话"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "回响"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "inbox": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "moments": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        },
+        {
+          "tag": "BUTTON",
+          "id": "",
+          "cls": "overlay-close",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✕"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    },
+    "about": {
+      "opened": true,
+      "seq": [
+        {
+          "tag": "SUMMARY",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "版本更新"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "✉ 反馈建议 · 邮件直达"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "patrickdearteaga"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "Voltiment555"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "Luckius"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "PWL"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "Kresiek The Furr"
+        },
+        {
+          "tag": "A",
+          "id": "",
+          "cls": "",
+          "inOverlay": true,
+          "isBody": false,
+          "text": "syncopika"
+        }
+      ],
+      "escaped": 0,
+      "firstInOverlay": true
+    }
+  },
+  "summary": {
+    "save": 0,
+    "load": 0,
+    "config": 0,
+    "gallery": 0,
+    "keywords": 0,
+    "cg": 0,
+    "flowchart": 0,
+    "stats": 0,
+    "history": 0,
+    "inbox": 0,
+    "moments": 0,
+    "about": 0
+  },
+  "errors": []
+}

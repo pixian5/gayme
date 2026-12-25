@@ -3,6 +3,16 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.338：七类浮层面板的焦点陷阱形同虚设 —— bindOverlayKeys 的 Tab 陷阱绑在 #overlay 的
+            keydown 上，只有焦点在面板内才收得到；而 openOverlay 里的 el.overlayBody.focus()
+            发生在渲染之前，图鉴/关键词/CG/统计/收件箱/朋友圈/关于这七类面板渲染后焦点实际落在
+            body 上（另五类面板各自渲染时会 focus 自己的元素，所以没暴露）。于是桌面键盘玩家
+            一按 Tab，焦点被浏览器原生送去背后的工具栏（💾 ⚙️ 🏠 ▶▶ ⏩），之后 keydown 不再
+            经过 #overlay，陷阱整段失效，甚至可能误触被盖住的按钮。现在：①新增 ensureOverlayFocus()
+            在渲染与滚动测量之后把焦点送进面板（优先第一个可聚焦内容，其次关闭按钮）；②全局 keydown
+            对 Tab 加兜底，焦点若在面板外先送回。实测 12 个面板 Tab×8 全部留在面板内（修复前 7 个
+            面板 8/8 全逃逸）。新增 tests/overlay-focus.test.mjs 3 条，反向验证有效。
+
    v3.5.337：#choices 里的键盘放行范围收窄 —— 自由写信（textarea）在 #choices 内，
             v3.4.75 为了让选项按钮收键盘，写成「焦点在 #choices 内就整体放行」，
             于是写信框里的 ESC 也被当成游戏快捷键：在写信框里按 ESC（打断打字的直觉动作）
@@ -1903,10 +1913,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.337";
+  const GAME_VERSION = "3.5.338";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.338", note: "七类浮层面板的焦点陷阱形同虚设：陷阱绑在 #overlay 的 keydown 上，而 openOverlay 的 focus() 发生在渲染之前，图鉴/关键词/CG/统计/收件箱/朋友圈/关于渲染后焦点落在 body，第一次 Tab 就被送去背后工具栏（💾 ⚙️ 🏠 ▶▶ ⏩），陷阱整段失效 → 新增 ensureOverlayFocus() 在渲染后送焦点 + 全局 Tab 兜底；实测 12 面板 Tab×8 全留在面板内（修复前 7 个面板 8/8 逃逸）。新增 tests/overlay-focus.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.337", note: "#choices 里的键盘放行范围收窄：自由写信的 textarea 也在 #choices 内，v3.4.75 的「焦点在 #choices 内就放行」让写信框里的 ESC 直接退标题（实测 inGame→false、titleVisible→true，节点进度丢失，草稿只救文字）→ 真正的文本输入控件无论挂在哪都先拦住；焦点离开输入框后按 ESC 也不再退标题，改为提示「正在写信：草稿已自动保存，寄出请点『寄出』」；选项按钮方向键移焦 + Enter 确认实测未受影响（d3_evening 三项）。新增 tests/letter-esc.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.336", note: "桌面按 ESC 写回信被踢回标题：回信卡挂在 #game 不在 #overlay，打开时又主动 closeOverlay()，于是被「没有浮层就回标题」的规则当空气，焦点离开输入框后按 ESC 直接回标题（实测 inGame→false、titleVisible→true，且回标题不自动存档）→ 卡片存在时 ESC 只关卡片（走包装过的 remove 顺带清倒计时），输入框内的 ESC 仍被守卫拦住。新增 tests/inbox-esc.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.335", note: "过期草稿能看却难复制：3.5.334 已把超时前写的内容只读还给玩家并放开 user-select，但手机上长按选 160 字仍难操作 → 加「复制这段」按钮，优先 navigator.clipboard.writeText，失败退回 textarea + execCommand，成功/失败都给一句反馈。新增 tests/inbox-draft-copy.test.mjs 2 条，反向验证有效。" },
@@ -4391,6 +4402,23 @@
       totalMs: Math.round((performance.now() - __overlayT0) * 10) / 10,
     };
     watchOverlayScroll();
+    ensureOverlayFocus();   // v3.5.338：渲染完再送焦点，见 ensureOverlayFocus 注释
+  }
+  /* v3.5.338：面板渲染完必须把焦点送进面板内。
+     焦点陷阱（bindOverlayKeys）绑在 #overlay 的 keydown 上，只有焦点在面板里才收得到；
+     而 openOverlay 里的 el.overlayBody.focus() 发生在渲染之前，图鉴/关键词/CG/统计/收件箱/
+     朋友圈/关于这七类面板渲染后焦点实际落在 body 上，于是第一次 Tab 被浏览器原生送去背后的
+     工具栏（💾 ⚙️ 🏠 ▶▶ ⏩），之后 keydown 不再经过 #overlay，陷阱整段失效 ——
+     键盘玩家会发现焦点跑到被面板盖住的按钮上，甚至误触。 */
+  function ensureOverlayFocus() {
+    if (!el.overlay || el.overlay.classList.contains("hidden")) return;
+    const active = document.activeElement;
+    if (active && active !== el.overlayBody && el.overlay.contains(active)) return;  // 已在面板内
+    const inner = el.overlayBody
+      ? el.overlayBody.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+      : null;
+    const target = inner || el.overlay.querySelector(".overlay-close") || el.overlayBody;
+    target?.focus?.();
   }
   function closeOverlay() {
     if (!el.overlay) return;
@@ -5759,6 +5787,12 @@
   document.addEventListener("keydown", (e) => {
     if (el.overlay && el.overlay.classList.contains("hidden") === false) {
       if (e.key === "Escape") closeOverlay();
+      /* v3.5.338：兜底 —— 焦点若因任何原因落在面板外（渲染时序、脚本焦点），
+         第一次 Tab 不该把它送去背后的工具栏；先送回面板内，交给面板自己的陷阱继续循环。 */
+      else if (e.key === "Tab" && !el.overlay.contains(document.activeElement)) {
+        e.preventDefault();
+        ensureOverlayFocus();
+      }
       return;
     }
     // v3.4.75：焦点落在选项按钮上时不再被 isEditableTarget 拦掉——
