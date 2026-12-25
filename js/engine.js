@@ -6153,6 +6153,8 @@
     GAME_VERSION,
     GAME_CHANGELOG,
     updateInboxBadge,
+    /* v3.5.351：面板层清空/导入数据后要能把朋友圈红点一起刷掉 */
+    updateMomentsBadge,
     applyUiSettings,
     playBgmForScene,
     stopBgm,

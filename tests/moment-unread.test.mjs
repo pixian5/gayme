@@ -55,3 +55,23 @@ test("未读口径有持久标记、看过即清零、且登记进存储清单",
   assert.notEqual(i, -1, "openOverlay 里没有「进朋友圈即已看」的分支");
   assert.ok(ENGINE.slice(i, i + 260).includes("markMomentsSeen"), "进面板没有标记已看");
 });
+
+test("清空 / 导入数据后两个角标都要同步（不能残留旧数字）", () => {
+  const PANELS = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
+  /* 面板层必须拿到刷新入口 */
+  assert.ok(PANELS.includes("updateInboxBadge, updateMomentsBadge"), "panels 没有接收 updateMomentsBadge");
+  /* 清空分支：clearAll 之后、flashHint 之前，两个角标都要刷 */
+  const ci = PANELS.indexOf("if (!Saves.clearAll())");
+  assert.notEqual(ci, -1, "找不到清空分支");
+  const clearSeg = PANELS.slice(ci, ci + 900);
+  assert.ok(clearSeg.includes("updateInboxBadge()"), "清空后没有刷新收件箱角标");
+  assert.ok(clearSeg.includes("updateMomentsBadge()"), "清空后没有刷新朋友圈角标");
+  /* 导入分支 */
+  const ii = PANELS.indexOf("Saves.importData(payload)");
+  assert.notEqual(ii, -1, "找不到导入分支");
+  const impSeg = PANELS.slice(ii, ii + 400);
+  assert.ok(impSeg.includes("updateInboxBadge()"), "导入后没有刷新收件箱角标");
+  assert.ok(impSeg.includes("updateMomentsBadge()"), "导入后没有刷新朋友圈角标");
+  /* 引擎必须把这个入口交给面板层（否则传进来是 undefined，调用静默无效） */
+  assert.match(ENGINE, /updateInboxBadge,\s*\n[^]*?updateMomentsBadge,/, "C 导出里缺 updateMomentsBadge");
+});

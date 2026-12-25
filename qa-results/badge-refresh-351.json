@@ -1,0 +1,26 @@
+{
+  "clicked": true,
+  "before": {
+    "inbox": {
+      "t": "",
+      "hidden": true
+    },
+    "moments": {
+      "t": "1",
+      "hidden": false
+    }
+  },
+  "after": {
+    "inbox": {
+      "t": "",
+      "hidden": true,
+      "n": 0
+    },
+    "moments": {
+      "t": "1",
+      "hidden": true,
+      "n": 0
+    },
+    "momentsCount": 0
+  }
+}
