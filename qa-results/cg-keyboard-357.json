@@ -1,0 +1,13 @@
+{
+  "ver": "3.5.357",
+  "what": "CG 图鉴解锁卡键盘可达 + Enter/空格打开查看器",
+  "env": { "viewport": "390x844", "browser": "chromium-1243 (Playwright)" },
+  "steps": [
+    { "name": "语义", "result": "role=button tabindex=0 aria-label=查看 CG：走廊的初次相遇（林诗雨）" },
+    { "name": "Tab 可达", "result": "Tab 序列停到卡片，aria-label 被读出" },
+    { "name": "Enter", "result": "打开 #cg-viewer-layer，标题「走廊的初次相遇 · 林诗雨（1 / 3）」" },
+    { "name": "空格", "result": "打开查看器，overlay-body scrollTop 0 → 0（未跳屏）" }
+  ],
+  "trap": "探针里若先 newGame 再 JS 直接 openOverlay，教程层 #tutorial-layer 仍在，其 document capture keydown 无条件 stopPropagation，会吞掉所有 Enter/空格 —— 表现为「Enter 打不开」，实际是教程层没关。改成先点「我知道了」再测即通过。",
+  "followup": "教程层被其它浮层盖住时仍吞 Enter/空格，属真实但低概率缺陷，记入下一步待实现"
+}

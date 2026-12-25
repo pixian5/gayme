@@ -925,7 +925,14 @@ window.SakuraPanels = function (C) {
       grid.querySelectorAll("[data-cg]:not([data-bound])").forEach((card) => {
         card.dataset.bound = "1";
         card.style.cursor = "pointer";
-        card.onclick = () => { closeOverlay(); openCgViewer(card.dataset.cg); };
+        const open = () => { closeOverlay(); openCgViewer(card.dataset.cg); };
+        card.onclick = open;
+        // v3.5.357：Enter / 空格等效点击；空格要挡掉默认滚动，否则面板会跳一屏、玩家以为没打开
+        card.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+          e.preventDefault();
+          open();
+        });
       });
     }
 
@@ -942,7 +949,11 @@ window.SakuraPanels = function (C) {
       if (!slice.length) return;
       grid.insertAdjacentHTML("beforeend", slice.map((cg) => {
         const unlocked = Saves.isCGUnlocked(cg.id);
-        return `<div class="cg-card ${unlocked ? "unlocked" : "locked"}"${unlocked ? ` data-cg="${cg.id}"` : ""}>
+        /* v3.5.357：解锁的 CG 卡此前是纯 div + JS 里挂 onclick —— 键盘 Tab 永远停不到、
+           读屏也念不出它可以打开，纯键盘玩家等于看不到任何 CG（右键「CG 收集」是收集玩法的一半）。
+           补 role/tabindex/aria-label，Enter 与空格都能打开查看器（与 v3.5.324 线索点、v3.5.346 收件箱一致）。
+           未解锁卡保持不可聚焦：它没有 data-cg、点了也没反应。 */
+        return `<div class="cg-card ${unlocked ? "unlocked" : "locked"}"${unlocked ? ` data-cg="${cg.id}" role="button" tabindex="0" aria-label="查看 CG：${escapeHtml(cg.title)}（${escapeHtml(cg.heroine)}）"` : ""}>
           ${unlocked ? cgArt(cg, "card") : `<div class="cg-locked-placeholder"><div>？？？</div></div>`}
           <div class="cg-info">
             <div class="cg-title">${unlocked ? cg.title : "未解锁"}</div>
