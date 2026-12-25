@@ -3,6 +3,16 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.351：朋友圈「新动态」这件事玩家根本不知道 —— 两个叠加的坑：
+            ① 新动态到达时提示条直接念内部 id（实测「🌸 新动态：m_d1_shiyu」），读不懂那是谁；
+            ② 朋友圈在顶栏没有未读红点（收件箱有），提示条 1.2 秒后消失，之后玩家既没任何标记、
+               也不知道该去看第几条 —— 只能靠反复打开面板往下翻。
+            修法：提示改成「🌸 夏织 发了新动态」（查不到人物时退到「朋友圈有新动态」，不再出现英文 id）；
+            新增 MOMENT_SEEN_KEY 记「看过哪些动态」，顶栏 🌸 挂与收件箱同款红点（9+ 封顶、pulse 动画、
+            aria-label「N 条未读动态」），进「朋友圈」面板即清零；红点与收件箱共用一套 CSS（改一处两边同步）。
+            实测：新动态到达后红点显示 1 且带 aria-label，打开朋友圈后红点隐藏、seen 落盘，
+            刷新后仍为 0（不会每次启动都弹）；存量玩家（有动态但从未看过）启动即显示未读数。
+
    v3.5.350：触控 40px 底线只覆盖了 #overlay，浮层之外四处可点目标漏网（390×844 粗指针实测）：
             CG 大图查看器「‹ 上一张 / 下一张 ›」39px 高、「✕ 关闭大图」38×43.7，
             回信卡底部「稍后回复（保留倒计时）」29px 高，关于页「版本更新」折叠标题 summary 24px 高、
@@ -2030,10 +2040,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.350";
+  const GAME_VERSION = "3.5.351";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.351", note: "朋友圈「新动态」玩家根本不知道：① 提示条直接念内部 id（实测「🌸 新动态：m_d1_shiyu」）；② 顶栏 🌸 没有未读红点（收件箱有），提示 1.2 秒后消失后再无任何标记，只能反复翻面板。修：提示改「🌸 夏织 发了新动态」（查不到人物退「朋友圈有新动态」，不再出现英文 id）；新增 MOMENT_SEEN_KEY 记已看动态，顶栏 🌸 挂与收件箱同款红点（9+ 封顶 / pulse / aria-label「N 条未读动态」），进朋友圈面板即清零，红点与收件箱共用一套 CSS。实测新动态后红点=1 且 aria-label 正确，打开面板后隐藏、seen 落盘、刷新仍为 0；存量玩家（有动态未看过）启动即显示未读数。" },
         { ver: "3.5.350", note: "触控 40px 底线只覆盖 #overlay，浮层外四处可点目标漏网：CG 大图查看器「上一张/下一张」39px、「✕ 关闭大图」38px，回信卡「稍后回复（保留倒计时）」29px，关于页「版本更新」折叠标题 24px、素材署名外链 17px。分档修：① CG 查看器真按钮补到 40px 盒子；② 回信卡底部按钮与 details 标题不能撑高（会顶破 v3.5.348 的一屏可读门禁），改用透明 ::after 把命中区扩到 40px、盒子零变化；③ 署名外链相邻多行互抢点击，改 inline-block + 6px 内边距把命中区提到 29px、行距 2.6（31.2px）保证行间不重叠且关于页总高不变。实测：CG 翻页 40px / 关闭 43.7×40、「稍后回复」命中 40px、summary 命中 40px 而 details 高度不变、署名链接 29px 互不重叠。另做两项普查（可点目标尺寸、可点目标互相重叠含遮挡判定）：四视口下除本版修的四处外，其余界面 0 个过小目标、0 处真重叠（28 条重叠初报经 elementFromPoint 与逐槽实点验证全是浮层压住对白文字的假阳性，8 个存档槽按钮中心全命中自身且点击真的写入存档）。" },
         { ver: "3.5.349", note: "存档槽「点标题看全名」键盘够不着：存档名单行省略、副信息两行 clamp（v3.5.320/321 为触屏加了点按看全名），但这两行是裸 div —— 实测存档面板连按 20 次 Tab，焦点 20/20 全在槽内按钮间打转、.slot-title 落不到、focus() 无效；那时按 Enter 还会再次执行当前按钮（又存一次档）。修法：两行补 role=button + tabindex=0 + aria-label（含全文），看全名抽成 showSlotFull 供 click 与 Enter/空格共用（空格 preventDefault），:focus-visible 焦点环；空槽标题不占焦点。实测 Tab 能落到两行、Enter/空格弹出全名且 scrollTop 仍 0、短名不弹、命名态 Enter 仍保存。另修误导：整块 .save-slot 点了无行为却挂 cursor:pointer → 改 default（hover 高亮保留）。新增 tests/slot-title-keyboard.test.mjs 2 条，反向验证有效。" },
         { ver: "3.5.348", note: "撤回 v3.5.347 里「顺手把胶囊抬到 40px 触控底线」那一步：它把朋友圈卡片撑高，顶破既有验收门禁 —— 矮屏 844×390@130% 单卡 210→223、桌面 1280×800 260→275，首屏可见动态数掉到 0/1，两条缺陷用例转红。门禁代表「手机上一屏至少两条动态」的既定信息密度要求，改阈值让自己过更不可取 → 改回视觉 27px：#overlay button.moment-action{min-height:0} 豁免底线，::after 透明伪元素把命中区上扩 6px、下扩 2px（约 35px，向下只扩 2px 以免压到下面那排评论选项），手指照样点得准。实测四视口卡片几何与 HEAD 完全一致、上 5px 与下 1px 处点击都能真的点赞、向上 12px 不命中；契约补 min-height:0 与 ::after 两条断言。" },
@@ -2468,6 +2479,8 @@
     heartBar:    document.getElementById("heart-bar"),
     clueLayer:   document.getElementById("clue-layer"),
     inboxBadge:  document.getElementById("inbox-badge"),
+    /* v3.5.351：朋友圈红点（收件箱有、朋友圈一直没有） */
+    momentsBadge: document.getElementById("moments-badge"),
     inboxBtn:    document.getElementById("btn-inbox"),
   };
 
@@ -3225,8 +3238,16 @@
       if (node.moment) {
         const list = Array.isArray(node.moment) ? node.moment : [node.moment];
         list.forEach((mid) => {
-          if (Saves.addMoment(mid)) flashHint(`🌸 新动态：${mid}`);
+          /* v3.5.351：此前这里直接念内部 id —— 实测提示条上写着「🌸 新动态：m_d1_shiyu」，
+             玩家读不懂那是谁、（更看不懂那不是中文）。改成「谁 发了新动态」，
+             查不到人物时退到不带内部信息的「有新动态」。 */
+          if (Saves.addMoment(mid)) {
+            const mom = (window.MOMENTS || []).find((x) => x.id === mid);
+            const who = mom && CHARACTERS[mom.char] ? CHARACTERS[mom.char].name : "";
+            flashHint(who ? `🌸 ${who} 发了新动态` : "🌸 朋友圈有新动态");
+          }
         });
+        updateMomentsBadge();
       }
       if (node.personality) {
         for (const dim in node.personality) Saves.addPersonality(dim, node.personality[dim]);
@@ -4550,6 +4571,11 @@
     pauseParticlesForOverlay();
     el.overlay.classList.remove("hidden");
     el.overlayBody.focus();
+    /* v3.5.351：进「朋友圈」即视为看过（面板会把动态全部列出来），红点清零。 */
+    if (type === "moments") {
+      Saves.markMomentsSeen(Saves.getMoments().map((m) => m && m.id).filter(Boolean));
+      updateMomentsBadge();
+    }
     if (type === "save" || type === "load") panels.renderSaveSlots(type);
     else if (type === "config") panels.renderConfig();
     else if (type === "history") panels.renderHistory();
@@ -4836,6 +4862,23 @@
   }
 
   /* ============ 收件箱 ============ */
+  /* v3.5.351：朋友圈未读红点。口径与收件箱一致（9+ 封顶），进「朋友圈」面板即清零。 */
+  function updateMomentsBadge() {
+    if (!el.momentsBadge) return;
+    const n = Saves.momentUnreadCount();
+    if (n > 0) {
+      el.momentsBadge.textContent = n > 9 ? "9+" : n;
+      el.momentsBadge.classList.remove("hidden");
+      el.momentsBadge.classList.add("pulse");
+      /* 读屏：角标的数字变化要有可播报的名字，否则读屏只会念「3」，不知道是什么 3 */
+      el.momentsBadge.setAttribute("aria-label", `${n} 条未读动态`);
+    } else {
+      el.momentsBadge.classList.add("hidden");
+      el.momentsBadge.classList.remove("pulse");
+      el.momentsBadge.removeAttribute("aria-label");
+    }
+  }
+
   function updateInboxBadge() {
     if (!el.inboxBadge) return;
     const n = Saves.inboxUnreadCount();
@@ -5238,6 +5281,7 @@
     updateAfterwordAccess();
     updateLoopBadge();
     updateInboxBadge();
+    updateMomentsBadge();
     syncTitleContinueState();
   }
 
@@ -6401,6 +6445,8 @@
     snapshot, quickSave, saveToSlot, loadFromSlot, openCgViewer,
     /* v3.5.328：历史保留上限的唯一来源（panels 渲染「历史」页时用它算说明文案） */
     maxHistory: MAX_HISTORY,
+    /* v3.5.351：朋友圈未读红点的刷新入口（e2e 与调试用） */
+    updateMomentsBadge,
     /* v3.5.331：回响页「改回这一版」——跳回那封信并把旧版正文填进输入框 */
     restoreLetterDraft,
     // v3.5.206：线索气泡暴露给 e2e 量触点（之前只能靠真实剧本热点触发，测不到收起按钮尺寸）

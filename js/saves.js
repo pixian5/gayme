@@ -30,6 +30,10 @@ const INBOX_KEY        = "sakura_letters_inbox_v2";       // 角色主动来信
 const MOMENTS_KEY      = "sakura_letters_moments_v2";     // 朋友圈动态
 const MOMENT_LIKES_KEY = "sakura_letters_moment_likes_v2";
 const MOMENT_COMMENTS_KEY = "sakura_letters_moment_comments_v2";
+/* v3.5.351：朋友圈「看过哪些动态」的持久标记。此前没有任何未读概念 —— 收件箱在顶栏有红点，
+   朋友圈一个都没有，新动态到达时只有 1.2 秒的提示条（prompt 里还直接写着内部 id），
+   错过提示就再也不知道有更新。这里记已看过的动态 id，未读数 = 已发布 − 已看。 */
+const MOMENT_SEEN_KEY = "sakura_letters_moment_seen_v1";
 const DREAM_KEY        = "sakura_letters_dream_v2";       // 梦境碎片
 const PERSONALITY_KEY  = "sakura_letters_personality_v2"; // 性格画像
 // v3.3.3：性格画像完整维度集合（剧情/玩法实际会写入的 8 个维度；
@@ -184,7 +188,7 @@ const STORAGE_SCHEMA_VERSION = 3;
 
 const GAME_STORAGE_KEYS = [STORAGE_KEY, AUTOSAVE_KEY, ENDINGS_KEY, KEYWORDS_KEY, CG_KEY, LETTERS_KEY,
   FLAGS_KEY, STATS_KEY, SETTINGS_KEY, COMPOSED_KEY, MEMORIES_KEY,
-  CLUES_KEY, INBOX_KEY, MOMENTS_KEY, MOMENT_LIKES_KEY, MOMENT_COMMENTS_KEY,
+  CLUES_KEY, INBOX_KEY, MOMENTS_KEY, MOMENT_LIKES_KEY, MOMENT_COMMENTS_KEY, MOMENT_SEEN_KEY,
   DREAM_KEY, PERSONALITY_KEY, DOODLE_KEY, COLLAGE_KEY, ECHO_KEY, PHOTO_KEY, RHYTHM_KEY,
   SCENT_KEY, SILENCE_KEY, TOUCH_KEY, TEMPERATURE_KEY, TAROT_KEY, DREAMWEAVE_KEY,
   HANDWRITING_KEY, SPECTRUM_KEY, CONSTELLATION_KEY, STETHOSCOPE_KEY, PUZZLE_KEY,
@@ -937,6 +941,19 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     return false;
   },
   isMomentPublished(id) { return this.getMoments().some(m => m.id === id); },
+  /* v3.5.351：「看过」标记。进「朋友圈」面板即视为全看过（面板本身会列出全部动态）。 */
+  getSeenMoments() { return this._read(MOMENT_SEEN_KEY, [], Array.isArray); },
+  markMomentsSeen(ids) {
+    const seen = new Set(this.getSeenMoments());
+    let changed = false;
+    (ids || []).forEach((id) => { if (id && !seen.has(id)) { seen.add(id); changed = true; } });
+    if (changed) this._write(MOMENT_SEEN_KEY, JSON.stringify([...seen]));
+    return changed;
+  },
+  momentUnreadCount() {
+    const seen = new Set(this.getSeenMoments());
+    return this.getMoments().filter((m) => m && !seen.has(m.id)).length;
+  },
   getLikedMoments() {
     return this._read(MOMENT_LIKES_KEY, [], Array.isArray);
   },

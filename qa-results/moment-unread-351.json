@@ -1,0 +1,33 @@
+{
+  "r1": {
+    "who": "shiyu",
+    "hasChar": true
+  },
+  "badge1": {
+    "text": "1",
+    "hidden": false,
+    "aria": "1 条未读动态",
+    "unread": 1
+  },
+  "badge2": {
+    "hidden": true,
+    "unread": 0,
+    "seen": [
+      "m_d1_shiyu"
+    ]
+  },
+  "badge3": {
+    "hidden": true,
+    "unread": 0
+  },
+  "hint": [
+    {
+      "id": "m_d1_shiyu",
+      "label": "found:shiyu"
+    },
+    {
+      "id": "nope_x",
+      "label": "fallback"
+    }
+  ]
+}

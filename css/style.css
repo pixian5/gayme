@@ -1344,7 +1344,8 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 
 /* —— 消息红点 —— */
 #btn-inbox, #btn-moments { position: relative; }
-#inbox-badge {
+/* v3.5.351：朋友圈红点与收件箱同一套样式（尺寸/动画共用，改一处两边同步） */
+#inbox-badge, #moments-badge {
   position: absolute;
   top: -4px; right: -4px;
   /* v3.5.245：角标尺寸与字号一起跟随界面字号——只放大字号会在 16px 高容器里顶出来，
@@ -1361,8 +1362,8 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   font-weight: 700;
   box-shadow: 0 0 6px rgba(255,80,80,0.7);
 }
-#inbox-badge.hidden { display: none; }
-#inbox-badge.pulse { animation: badgePulse 1.5s ease-in-out infinite; }
+#inbox-badge.hidden, #moments-badge.hidden { display: none; }
+#inbox-badge.pulse, #moments-badge.pulse { animation: badgePulse 1.5s ease-in-out infinite; }
 @keyframes badgePulse {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.18); }

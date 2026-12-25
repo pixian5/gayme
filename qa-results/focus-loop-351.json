@@ -1,0 +1,571 @@
+{
+  "errs": [],
+  "menus": {
+    "save": {
+      "afterOpen": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "存档",
+        "inOverlay": true,
+        "visible": true,
+        "tabindex": null
+      },
+      "tabOut": [],
+      "invisible": [],
+      "tabSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "backSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "afterClose": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "存档",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "restored": false
+    },
+    "load": {
+      "afterOpen": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "存档",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "tabOut": [
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#btn-auto.",
+        "BUTTON#btn-skip.",
+        "BUTTON#btn-more.",
+        "DIV#dialog-text.",
+        "BODY#.no-blur",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#btn-auto.",
+        "BUTTON#btn-skip.",
+        "BUTTON#btn-more.",
+        "DIV#dialog-text."
+      ],
+      "invisible": [],
+      "tabSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON#btn-auto",
+        "BUTTON#btn-skip",
+        "BUTTON#btn-more",
+        "DIV#dialog-text",
+        "BODY.no-blur",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON#btn-auto",
+        "BUTTON#btn-skip",
+        "BUTTON#btn-more",
+        "DIV#dialog-text"
+      ],
+      "backSeq": [
+        "BUTTON#btn-more",
+        "BUTTON#btn-skip",
+        "BUTTON#btn-auto"
+      ],
+      "afterClose": {
+        "tag": "BUTTON",
+        "id": "btn-auto",
+        "cls": "",
+        "text": "自动模式",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "restored": false
+    },
+    "config": {
+      "afterOpen": {
+        "tag": "INPUT",
+        "id": "cfg-textspeed",
+        "cls": "",
+        "text": "文字速度（越小越快）",
+        "inOverlay": true,
+        "visible": true,
+        "tabindex": null
+      },
+      "tabOut": [],
+      "invisible": [],
+      "tabSeq": [
+        "INPUT#cfg-autodelay",
+        "SELECT#cfg-particles",
+        "SELECT#cfg-reducemotion",
+        "SELECT#cfg-blur",
+        "INPUT#cfg-fontscale",
+        "SELECT#cfg-bgm",
+        "BUTTON#cfg-sfx-test.config-sfx-test",
+        "INPUT#cfg-sfxvolume",
+        "INPUT#cfg-bgmvolume",
+        "BUTTON#cfg-clear",
+        "BUTTON#cfg-export",
+        "BUTTON#cfg-import",
+        "BUTTON.overlay-close",
+        "INPUT#cfg-textspeed"
+      ],
+      "backSeq": [
+        "BUTTON",
+        "BUTTON#cfg-import",
+        "BUTTON#cfg-export"
+      ],
+      "afterClose": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "设置",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "restored": false
+    },
+    "gallery": {
+      "err": "no opener"
+    },
+    "keywords": {
+      "afterOpen": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "设置",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "tabOut": [
+        "BUTTON#.",
+        "BUTTON#btn-auto.",
+        "BUTTON#btn-skip.",
+        "BUTTON#btn-more.",
+        "DIV#dialog-text.",
+        "BODY#.no-blur",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#btn-auto.",
+        "BUTTON#btn-skip.",
+        "BUTTON#btn-more.",
+        "DIV#dialog-text.",
+        "BODY#.no-blur"
+      ],
+      "invisible": [],
+      "tabSeq": [
+        "BUTTON",
+        "BUTTON#btn-auto",
+        "BUTTON#btn-skip",
+        "BUTTON#btn-more",
+        "DIV#dialog-text",
+        "BODY.no-blur",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON#btn-auto",
+        "BUTTON#btn-skip",
+        "BUTTON#btn-more",
+        "DIV#dialog-text",
+        "BODY.no-blur"
+      ],
+      "backSeq": [
+        "DIV#dialog-text",
+        "BUTTON#btn-more",
+        "BUTTON#btn-skip"
+      ],
+      "afterClose": {
+        "tag": "BUTTON",
+        "id": "btn-skip",
+        "cls": "",
+        "text": "快进模式",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "restored": false
+    },
+    "cg": {
+      "afterOpen": {
+        "tag": "BUTTON",
+        "id": "btn-skip",
+        "cls": "",
+        "text": "快进模式",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "tabOut": [
+        "BUTTON#btn-more.",
+        "DIV#dialog-text.",
+        "BODY#.no-blur",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#btn-auto.",
+        "BUTTON#btn-skip.",
+        "BUTTON#btn-more.",
+        "DIV#dialog-text.",
+        "BODY#.no-blur",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#."
+      ],
+      "invisible": [],
+      "tabSeq": [
+        "BUTTON#btn-more",
+        "DIV#dialog-text",
+        "BODY.no-blur",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON#btn-auto",
+        "BUTTON#btn-skip",
+        "BUTTON#btn-more",
+        "DIV#dialog-text",
+        "BODY.no-blur",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "backSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BODY"
+      ],
+      "afterClose": {
+        "tag": "BODY",
+        "id": "",
+        "cls": "no-blur.title-mode",
+        "text": "📩 🌸 📜 💾 📂 ⚙️ 🔑",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "restored": false
+    },
+    "flowchart": {
+      "afterOpen": {
+        "tag": "BODY",
+        "id": "",
+        "cls": "no-blur.title-mode",
+        "text": "📩 🌸 📜 💾 📂 ⚙️ 🔑",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "tabOut": [
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#btn-auto.",
+        "BUTTON#btn-skip.",
+        "BUTTON#btn-more.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#."
+      ],
+      "invisible": [],
+      "tabSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON#btn-auto",
+        "BUTTON#btn-skip",
+        "BUTTON#btn-more",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "backSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "afterClose": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "CG 图鉴",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "restored": false
+    },
+    "stats": {
+      "afterOpen": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "CG 图鉴",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "tabOut": [
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BODY#.no-blur.title-mode",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#btn-auto.",
+        "BUTTON#btn-skip.",
+        "BUTTON#btn-more.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#."
+      ],
+      "invisible": [],
+      "tabSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BODY.no-blur.title-mode",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON#btn-auto",
+        "BUTTON#btn-skip",
+        "BUTTON#btn-more",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "backSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON#btn-more"
+      ],
+      "afterClose": {
+        "tag": "BUTTON",
+        "id": "btn-more",
+        "cls": "",
+        "text": "更多菜单",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "restored": false
+    },
+    "history": {
+      "afterOpen": {
+        "tag": "BUTTON",
+        "id": "btn-more",
+        "cls": "",
+        "text": "更多菜单",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "tabOut": [
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BODY#.no-blur.title-mode",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#btn-auto."
+      ],
+      "invisible": [],
+      "tabSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BODY.no-blur.title-mode",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON#btn-auto"
+      ],
+      "backSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "afterClose": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "存档",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "restored": false
+    },
+    "inbox": {
+      "afterOpen": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "存档",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "tabOut": [
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#btn-auto.",
+        "BUTTON#btn-skip.",
+        "BUTTON#btn-more.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#."
+      ],
+      "invisible": [],
+      "tabSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON#btn-auto",
+        "BUTTON#btn-skip",
+        "BUTTON#btn-more",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "backSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "afterClose": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "关键词收集",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "restored": false
+    },
+    "moments": {
+      "afterOpen": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "关键词收集",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "tabOut": [
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BODY#.no-blur.title-mode",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#btn-auto.",
+        "BUTTON#btn-skip.",
+        "BUTTON#btn-more.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#.",
+        "BUTTON#."
+      ],
+      "invisible": [],
+      "tabSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BODY.no-blur.title-mode",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON#btn-auto",
+        "BUTTON#btn-skip",
+        "BUTTON#btn-more",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "backSeq": [
+        "BUTTON",
+        "BUTTON",
+        "BUTTON"
+      ],
+      "afterClose": {
+        "tag": "BUTTON",
+        "id": "",
+        "cls": "",
+        "text": "开始新游戏",
+        "inOverlay": false,
+        "visible": true,
+        "tabindex": null
+      },
+      "restored": false
+    },
+    "about": {
+      "err": "no opener"
+    }
+  }
+}
