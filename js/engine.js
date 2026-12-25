@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.352：上一版刚给朋友圈加了未读红点，可这个红点对读屏用户等于不存在 ——
+            两个角标（收件箱 📩 / 朋友圈 🌸）都是「带 aria-label 的 button」的子节点，
+            按可访问名计算规则，button 的 aria-label 会覆盖整棵子树，子节点被当作 purely
+            presentational，角标里那个「3」根本不会成为独立节点、也不会被念出来。
+            改法：未读数写到**按钮自己**的 aria-label（「收件箱，3 条未读消息」/「朋友圈，1 条未读动态」），
+            清零时回落「收件箱」/「朋友圈」；角标元素反过来标 aria-hidden，避免将来去掉按钮标签时重复播报。
+            实测 aria snapshot：清零时 button 名「朋友圈」、有 1 条未读时「朋友圈，1 条未读动态」，
+            角标 span 不再单独出现在可访问树里。
+
    v3.5.351：朋友圈「新动态」这件事玩家根本不知道 —— 两个叠加的坑：
             ① 新动态到达时提示条直接念内部 id（实测「🌸 新动态：m_d1_shiyu」），读不懂那是谁；
             ② 朋友圈在顶栏没有未读红点（收件箱有），提示条 1.2 秒后消失，之后玩家既没任何标记、
@@ -2040,10 +2049,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.351";
+  const GAME_VERSION = "3.5.352";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.352", note: "上一版加的朋友圈红点对读屏用户等于不存在：两个角标都是「带 aria-label 的 button」的子节点，button 的 aria-label 覆盖整棵子树，子节点被当作 purely presentational，角标里的数字不会被念出来。改：未读数写进按钮自身的 aria-label（「收件箱，3 条未读消息」/「朋友圈，1 条未读动态」），清零回落「收件箱」/「朋友圈」，角标 span 标 aria-hidden 防重复播报。实测 aria snapshot：清零时按钮名「朋友圈」，1 条未读时「朋友圈，1 条未读动态」，角标 span 不再单独出现在可访问树。" },
         { ver: "3.5.351", note: "朋友圈「新动态」玩家根本不知道：① 提示条直接念内部 id（实测「🌸 新动态：m_d1_shiyu」）；② 顶栏 🌸 没有未读红点（收件箱有），提示 1.2 秒后消失后再无任何标记，只能反复翻面板。修：提示改「🌸 夏织 发了新动态」（查不到人物退「朋友圈有新动态」，不再出现英文 id）；新增 MOMENT_SEEN_KEY 记已看动态，顶栏 🌸 挂与收件箱同款红点（9+ 封顶 / pulse / aria-label「N 条未读动态」），进朋友圈面板即清零，红点与收件箱共用一套 CSS。实测新动态后红点=1 且 aria-label 正确，打开面板后隐藏、seen 落盘、刷新仍为 0；存量玩家（有动态未看过）启动即显示未读数。" },
         { ver: "3.5.350", note: "触控 40px 底线只覆盖 #overlay，浮层外四处可点目标漏网：CG 大图查看器「上一张/下一张」39px、「✕ 关闭大图」38px，回信卡「稍后回复（保留倒计时）」29px，关于页「版本更新」折叠标题 24px、素材署名外链 17px。分档修：① CG 查看器真按钮补到 40px 盒子；② 回信卡底部按钮与 details 标题不能撑高（会顶破 v3.5.348 的一屏可读门禁），改用透明 ::after 把命中区扩到 40px、盒子零变化；③ 署名外链相邻多行互抢点击，改 inline-block + 6px 内边距把命中区提到 29px、行距 2.6（31.2px）保证行间不重叠且关于页总高不变。实测：CG 翻页 40px / 关闭 43.7×40、「稍后回复」命中 40px、summary 命中 40px 而 details 高度不变、署名链接 29px 互不重叠。另做两项普查（可点目标尺寸、可点目标互相重叠含遮挡判定）：四视口下除本版修的四处外，其余界面 0 个过小目标、0 处真重叠（28 条重叠初报经 elementFromPoint 与逐槽实点验证全是浮层压住对白文字的假阳性，8 个存档槽按钮中心全命中自身且点击真的写入存档）。" },
         { ver: "3.5.349", note: "存档槽「点标题看全名」键盘够不着：存档名单行省略、副信息两行 clamp（v3.5.320/321 为触屏加了点按看全名），但这两行是裸 div —— 实测存档面板连按 20 次 Tab，焦点 20/20 全在槽内按钮间打转、.slot-title 落不到、focus() 无效；那时按 Enter 还会再次执行当前按钮（又存一次档）。修法：两行补 role=button + tabindex=0 + aria-label（含全文），看全名抽成 showSlotFull 供 click 与 Enter/空格共用（空格 preventDefault），:focus-visible 焦点环；空槽标题不占焦点。实测 Tab 能落到两行、Enter/空格弹出全名且 scrollTop 仍 0、短名不弹、命名态 Enter 仍保存。另修误导：整块 .save-slot 点了无行为却挂 cursor:pointer → 改 default（hover 高亮保留）。新增 tests/slot-title-keyboard.test.mjs 2 条，反向验证有效。" },
@@ -2481,6 +2491,7 @@
     inboxBadge:  document.getElementById("inbox-badge"),
     /* v3.5.351：朋友圈红点（收件箱有、朋友圈一直没有） */
     momentsBadge: document.getElementById("moments-badge"),
+    momentsBtn:  document.getElementById("btn-moments"),
     inboxBtn:    document.getElementById("btn-inbox"),
   };
 
@@ -4863,24 +4874,31 @@
 
   /* ============ 收件箱 ============ */
   /* v3.5.351：朋友圈未读红点。口径与收件箱一致（9+ 封顶），进「朋友圈」面板即清零。 */
+  /* v3.5.352：角标数字本身读屏念不出来。
+     两个角标都是「带 aria-label 的 button」的子节点 —— 按可访问名计算规则，button 的 aria-label
+     会覆盖整棵子树，子节点被当成 purely presentational，角标里那个「3」根本不会成为独立节点。
+     所以未读数必须写到**按钮自己的 aria-label** 上（读屏念「收件箱，3 条未读」），
+     角标元素反过来标 aria-hidden，免得哪天去掉按钮标签后重复播报。 */
   function updateMomentsBadge() {
     if (!el.momentsBadge) return;
+    el.momentsBadge.setAttribute("aria-hidden", "true");
     const n = Saves.momentUnreadCount();
     if (n > 0) {
       el.momentsBadge.textContent = n > 9 ? "9+" : n;
       el.momentsBadge.classList.remove("hidden");
       el.momentsBadge.classList.add("pulse");
-      /* 读屏：角标的数字变化要有可播报的名字，否则读屏只会念「3」，不知道是什么 3 */
-      el.momentsBadge.setAttribute("aria-label", `${n} 条未读动态`);
     } else {
       el.momentsBadge.classList.add("hidden");
       el.momentsBadge.classList.remove("pulse");
-      el.momentsBadge.removeAttribute("aria-label");
+    }
+    if (el.momentsBtn) {
+      el.momentsBtn.setAttribute("aria-label", n > 0 ? `朋友圈，${n} 条未读动态` : "朋友圈");
     }
   }
 
   function updateInboxBadge() {
     if (!el.inboxBadge) return;
+    el.inboxBadge.setAttribute("aria-hidden", "true");
     const n = Saves.inboxUnreadCount();
     if (n > 0) {
       el.inboxBadge.textContent = n > 9 ? "9+" : n;
@@ -4889,6 +4907,9 @@
     } else {
       el.inboxBadge.classList.add("hidden");
       el.inboxBadge.classList.remove("pulse");
+    }
+    if (el.inboxBtn) {
+      el.inboxBtn.setAttribute("aria-label", n > 0 ? `收件箱，${n} 条未读消息` : "收件箱");
     }
   }
 

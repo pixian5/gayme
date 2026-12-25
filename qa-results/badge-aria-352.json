@@ -1,0 +1,13 @@
+{
+  "zero": {
+    "moments": "朋友圈",
+    "inbox": "收件箱"
+  },
+  "one": {
+    "moments": "朋友圈，1 条未读动态",
+    "spanHidden": "true",
+    "text": "1"
+  },
+  "axMoments": "",
+  "axInbox": ""
+}

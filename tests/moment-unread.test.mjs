@@ -75,3 +75,16 @@ test("清空 / 导入数据后两个角标都要同步（不能残留旧数字�
   /* 引擎必须把这个入口交给面板层（否则传进来是 undefined，调用静默无效） */
   assert.match(ENGINE, /updateInboxBadge,\s*\n[^]*?updateMomentsBadge,/, "C 导出里缺 updateMomentsBadge");
 });
+
+test("未读数必须写在按钮自身的 aria-label 上（角标在按钮里，子节点不进可访问树）", () => {
+  const i = ENGINE.indexOf("function updateMomentsBadge()");
+  assert.notEqual(i, -1, "找不到 updateMomentsBadge");
+  const seg = ENGINE.slice(i, i + 900);
+  assert.ok(seg.includes("momentsBtn.setAttribute(\"aria-label\""), "朋友圈未读数没写到按钮 aria-label");
+  assert.ok(seg.includes('aria-hidden'), "角标没有标 aria-hidden（会与按钮标签重复播报）");
+  const j = ENGINE.indexOf("function updateInboxBadge()");
+  const seg2 = ENGINE.slice(j, j + 900);
+  assert.ok(seg2.includes("inboxBtn.setAttribute(\"aria-label\""), "收件箱未读数没写到按钮 aria-label");
+  /* 元素引用必须真的取到按钮 */
+  assert.match(ENGINE, /momentsBtn:\s*document\.getElementById\("btn-moments"\)/, "缺 btn-moments 元素引用");
+});
