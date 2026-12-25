@@ -1,0 +1,12 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T05:23:26.489Z",
+  "enterkeyhint": "send",
+  "shiftEnterValue": "我想写下那年春天\n",
+  "replied": {
+    "replied": "我想写下那年春天",
+    "read": true,
+    "cardGone": true
+  },
+  "errors": []
+}

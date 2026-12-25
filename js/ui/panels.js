@@ -1303,6 +1303,16 @@ window.SakuraPanels = function (C) {
           layer.remove();
           updateHeartBar();
         };
+        /* v3.5.340：与自由写信同一套 —— 手机软键盘「发送」要有反应（Enter 寄出、Shift/Alt+Enter 换行），
+           组合输入（拼音选词）期间的 Enter 是确认候选词，绝不能当寄出。 */
+        ta.setAttribute("enterkeyhint", "send");
+        ta.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter") return;
+          if (e.isComposing || e.keyCode === 229) return;
+          if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;
+          e.preventDefault();
+          send.click();
+        });
         replyArea.appendChild(send);
       } else {
         (msg.options || []).forEach(opt => {

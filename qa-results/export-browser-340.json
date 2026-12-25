@@ -1,0 +1,19 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T05:18:09.859Z",
+  "engines": {
+    "chromium": {
+      "launched": true,
+      "download": {
+        "name": "sakura-save-slot1.json",
+        "bytes": 582,
+        "hasNodeId": true
+      },
+      "errors": []
+    },
+    "webkit": {
+      "launched": true,
+      "error": "Error: page.waitForTimeout: Page crashed"
+    }
+  }
+}

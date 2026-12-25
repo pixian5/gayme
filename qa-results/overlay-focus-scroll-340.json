@@ -1,0 +1,89 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T05:17:10.080Z",
+  "panels": {
+    "save": {
+      "steps": 26,
+      "invisible": 0,
+      "worst": null,
+      "lastVisible": true,
+      "scrollEnd": 392
+    },
+    "config": {
+      "steps": 26,
+      "invisible": 0,
+      "worst": null,
+      "lastVisible": true,
+      "scrollEnd": 343
+    },
+    "gallery": {
+      "steps": 26,
+      "invisible": 0,
+      "worst": null,
+      "lastVisible": true,
+      "scrollEnd": 0
+    },
+    "keywords": {
+      "steps": 26,
+      "invisible": 0,
+      "worst": null,
+      "lastVisible": true,
+      "scrollEnd": 0
+    },
+    "cg": {
+      "steps": 26,
+      "invisible": 0,
+      "worst": null,
+      "lastVisible": true,
+      "scrollEnd": 0
+    },
+    "stats": {
+      "steps": 26,
+      "invisible": 0,
+      "worst": null,
+      "lastVisible": true,
+      "scrollEnd": 0
+    },
+    "history": {
+      "steps": 26,
+      "invisible": 0,
+      "worst": null,
+      "lastVisible": true,
+      "scrollEnd": 0
+    },
+    "inbox": {
+      "steps": 26,
+      "invisible": 0,
+      "worst": null,
+      "lastVisible": true,
+      "scrollEnd": 0
+    },
+    "moments": {
+      "steps": 26,
+      "invisible": 0,
+      "worst": null,
+      "lastVisible": true,
+      "scrollEnd": 0
+    },
+    "about": {
+      "steps": 26,
+      "invisible": 0,
+      "worst": null,
+      "lastVisible": true,
+      "scrollEnd": 396
+    }
+  },
+  "summary": {
+    "save": "0/26",
+    "config": "0/26",
+    "gallery": "0/26",
+    "keywords": "0/26",
+    "cg": "0/26",
+    "stats": "0/26",
+    "history": "0/26",
+    "inbox": "0/26",
+    "moments": "0/26",
+    "about": "0/26"
+  },
+  "errors": []
+}

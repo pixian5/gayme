@@ -1,0 +1,21 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T05:22:54.021Z",
+  "before": {
+    "node": "true_break_4",
+    "len": 8
+  },
+  "shiftEnter": {
+    "node": "true_break_4",
+    "value": "我想写下那年春天\n"
+  },
+  "imeEnter": {
+    "node": "true_break_4"
+  },
+  "enter": {
+    "node": "true_break_5c",
+    "hint": "✦ 已寄出 · 写给学姐·想念",
+    "textareaGone": true
+  },
+  "errors": []
+}

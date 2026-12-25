@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.340：软键盘「发送」键是个假承诺 —— 自由写信的 textarea 早就标着 enterkeyhint="send"
+            （手机软键盘右下角那颗键会显示「发送」），但代码里没有任何 Enter 处理：玩家按「发送」
+            只换来一个换行，以为寄出去了、结果什么都没发生；收件箱自由回复连这个标注都没有。
+            现在两处都补上 Enter 寄出 —— 并防住两类误伤：①拼音选词中的 Enter 是确认候选词，
+            用 isComposing + keyCode 229 两道判断挡住（Safari 老版本只给后者）；
+            ②Shift / Alt / Ctrl / Meta + Enter 一律让给换行与系统快捷键。
+            复用各自「寄出」按钮的同一套流程，不另写一份判定。新增 tests/enter-send.test.mjs 2 条。
+
    v3.5.339：粘贴长文被 maxlength 静默截断 —— 玩家从笔记里复制一段心里话（实测 336 字）粘进
             自由写信框（200 上限），只有前 200 字进去，字数计数虽然显示「200 / 200」，
             但没有任何「后半截没进去」的提示，玩家以为自己整段都贴上去了。收件箱自由回复
@@ -1921,10 +1929,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.339";
+  const GAME_VERSION = "3.5.340";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.340", note: "软键盘「发送」是假承诺：写信框标了 enterkeyhint=send 却没有任何 Enter 处理，手机玩家按「发送」只换来换行（收件箱连标注都没有）→ 两处都补 Enter 寄出，并防住拼音选词中的 Enter（isComposing + keyCode 229）与 Shift/Alt/Ctrl/Meta+Enter（让给换行），复用各自寄出按钮流程。实测写信框 Enter 推进到 true_break_5c 且提示已寄出、Shift+Enter 换行不寄出、组合态不寄出；收件箱 Enter 后 replied 内容正确。新增 tests/enter-send.test.mjs 2 条。" },
     { ver: "3.5.339", note: "粘贴长文被 maxlength 静默截断：实测 336 字粘进 200 上限的写信框只进 200 字、零提示；收件箱 160 上限那块连字数计数都没有 → 两处输入框 paste 时先算「粘贴后总字数」（扣掉被替换的选区），超限就告知被截多少并建议拆成两封；写信框计数到顶变色。正常粘贴不打扰。新增 tests/paste-clamp.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.338", note: "七类浮层面板的焦点陷阱形同虚设：陷阱绑在 #overlay 的 keydown 上，而 openOverlay 的 focus() 发生在渲染之前，图鉴/关键词/CG/统计/收件箱/朋友圈/关于渲染后焦点落在 body，第一次 Tab 就被送去背后工具栏（💾 ⚙️ 🏠 ▶▶ ⏩），陷阱整段失效 → 新增 ensureOverlayFocus() 在渲染后送焦点 + 全局 Tab 兜底；实测 12 面板 Tab×8 全留在面板内（修复前 7 个面板 8/8 逃逸）。新增 tests/overlay-focus.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.337", note: "#choices 里的键盘放行范围收窄：自由写信的 textarea 也在 #choices 内，v3.4.75 的「焦点在 #choices 内就放行」让写信框里的 ESC 直接退标题（实测 inGame→false、titleVisible→true，节点进度丢失，草稿只救文字）→ 真正的文本输入控件无论挂在哪都先拦住；焦点离开输入框后按 ESC 也不再退标题，改为提示「正在写信：草稿已自动保存，寄出请点『寄出』」；选项按钮方向键移焦 + Enter 确认实测未受影响（d3_evening 三项）。新增 tests/letter-esc.test.mjs 3 条，反向验证有效。" },
@@ -3624,7 +3633,9 @@
 
       const hint = document.createElement("div");
       hint.style.cssText = "font-size:12px;color:rgba(255,200,220,0.5);text-align:right;letter-spacing:1px;";
+      // v3.5.340：把「回车能寄出」写出来，否则玩家不会去试
       hint.textContent = "0 / 200";
+      hint.title = "Enter 寄出 · Shift+Enter 换行";
       /* v3.5.332：打字过程中把草稿落到本地（防抖 350ms）。
          此前写一半回标题/刷新就全丢 —— 200 字的信重写代价很高，而玩家以为「还没寄应该还在」。
          防抖避免每敲一个字都写一次 localStorage；寄出时清掉（见下方 sendBtn）。 */
@@ -3709,6 +3720,17 @@
         gotoNode(reply.next);
       };
       wrap.appendChild(sendBtn);
+      /* v3.5.340：软键盘右下角那颗键一直标着「发送」（enterkeyhint="send"），但代码里没有
+         任何 Enter 处理 —— 手机玩家按「发送」只换来一个换行，以为寄出去了、结果什么都没发生。
+         现在补上：Enter 寄出、Shift/Alt+Enter 换行；组合输入（拼音选词）期间按 Enter 是确认
+         候选词，绝不能当寄出（isComposing / keyCode 229 两道判断，Safari 老版本只给后者）。 */
+      ta.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter") return;
+        if (e.isComposing || e.keyCode === 229) return;
+        if (e.shiftKey || e.altKey || e.ctrlKey || e.metaKey) return;   // 留给换行/系统快捷键
+        e.preventDefault();
+        sendBtn.click();
+      });
       el.choices.appendChild(wrap);
       bindLetterKeyboardPad(wrap, ta, sendBtn);   // v3.5.218 软键盘遮挡
       return;
