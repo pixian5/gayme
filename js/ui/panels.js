@@ -925,7 +925,10 @@ window.SakuraPanels = function (C) {
       grid.querySelectorAll("[data-cg]:not([data-bound])").forEach((card) => {
         card.dataset.bound = "1";
         card.style.cursor = "pointer";
-        const open = () => { closeOverlay(); openCgViewer(card.dataset.cg); };
+        /* v3.5.358：不再 closeOverlay() —— 大图层已提到 z-index 60 盖在面板之上，
+           关掉大图就回到图鉴原来的位置（此前先关面板，关一张图就丢上下文）。
+           returnFocus 让关闭后焦点落回这张卡。 */
+        const open = () => { openCgViewer(card.dataset.cg, { returnFocus: card }); };
         card.onclick = open;
         // v3.5.357：Enter / 空格等效点击；空格要挡掉默认滚动，否则面板会跳一屏、玩家以为没打开
         card.addEventListener("keydown", (e) => {

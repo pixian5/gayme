@@ -1820,8 +1820,11 @@ button:focus-visible,
  * （320×480@130% 实测「（1 / 3）」压在「校门口一路」上），读起来脏；先试 0.96 仍能读到
  * 残字，最终压到 0.985（透光 1.5%，仅剩极淡痕迹）。低配模式（body.no-blur 会摘掉
  * backdrop-filter）没有模糊兜底，用 0.99。 */
+/* v3.5.358：大图层原本 z-index 40，低于 #overlay(50)，所以图鉴那边必须先关面板才看得见大图；
+   代价是关掉大图就丢了图鉴上下文（回到游戏画面，重开面板要重新找位置）。提到 60 盖住面板，
+   小图 → 大图 → 关闭 → 回到原来的列表位置，焦点也还在那张卡上。 */
 .cg-viewer-layer {
-  position: absolute; inset: 0; z-index: 40;
+  position: absolute; inset: 0; z-index: 60;
   display: flex; align-items: center; justify-content: center;
   background: rgba(8,4,16,0.985); backdrop-filter: blur(10px);
   padding: 4vh 4vw;

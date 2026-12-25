@@ -9,7 +9,9 @@ import fs from "node:fs";
 const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
 
 const handlerAt = engine.indexOf('// 快捷键\n  document.addEventListener("keydown", (e) => {');
-const handler = engine.slice(handlerAt, handlerAt + 2400);
+/* v3.5.358：窗口 2400 → 3000。这条断言只关心「卡片判断排在回标题之前」的相对顺序，
+   而 handler 开头新增了「CG 大图打开时让路」的一行守卫（+266 字符），把 backToTitle() 挤出了原窗口。 */
+const handler = engine.slice(handlerAt, handlerAt + 3000);
 
 test("全局 keydown 里，收件箱回信卡先于「回标题」被处理", () => {
   assert.ok(handlerAt > 0, "必须能定位全局快捷键处理");

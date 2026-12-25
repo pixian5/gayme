@@ -12,6 +12,13 @@
             实测：合成一次，「合成成功」先显示完整 1.2 秒，随后「合成回忆」接着显示，
             两条都读得到；单触发场景（新动态、存到槽位）文案与时长不变。
 
+   v3.5.358：CG 大图查看器两条键盘尾巴。① 关闭后焦点落到 <body>（layer.remove() 之后没人接），
+            键盘玩家每关一张就要从页面开头重新 Tab —— 关层统一走 close()，把焦点还给打开它的那张卡
+            （目标已被重渲染掉时不硬塞）。② 查看器不在 #overlay 里，engine 的浮层 Tab 陷阱管不到，
+            Tab 会穿到背后的顶栏上（焦点环跑出对话框、读屏走出 modal）→ 层内 Tab/Shift+Tab 循环。
+            同版：教程层被 #overlay 盖住时不再吃 Enter/空格（它是 document capture + 无条件
+            stopPropagation，看不见的教程曾吞掉面板里的所有按键）。
+
    v3.5.357：解锁的 CG 卡是纯 div + JS 里挂 onclick —— 键盘 Tab 永远停不到、读屏念不出它可打开，
             纯键盘玩家一张 CG 都看不了（CG 收集是收集玩法的一半）。补 role=button / tabindex=0 /
             aria-label「查看 CG：标题（女主）」，Enter 与空格等效点击（空格 preventDefault 防面板跳屏）；
@@ -2090,10 +2097,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.357";
+  const GAME_VERSION = "3.5.358";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.358", note: "① CG 大图查看器关闭后焦点丢到 <body>：键盘玩家每关一张都要从头 Tab → 关层统一 close()，焦点还给打开它的卡。② 查看器不在 #overlay 内，浮层 Tab 陷阱覆盖不到，Tab 会穿到背后顶栏 → 层内 Tab/Shift+Tab 循环。③ 教程层被 #overlay 盖住时仍吞 Enter/空格（document capture + stopPropagation）→ 被盖住就让路。" },
         { ver: "3.5.357", note: "CG 图鉴里解锁的卡是纯 div + JS onclick，键盘 Tab 停不到、读屏念不出可打开 → 补 role=button/tabindex/aria-label，Enter 与空格等效点击；未解锁卡保持不可聚焦。" },
         { ver: "3.5.356", note: "排队没区分两类提示：环境通知可等，动作回执（已保存到槽位/已删除/已复制/已回复/已点赞/已命名/导入结果/开关切换）等 1.5 秒就是点了没反应，玩家会重点一次。新增 flashAction() 抢占通道，33 处回执改走它；通知与关键词合成那两连继续排队。" },
         { ver: "3.5.355", note: "① 点被截断的存档名/副信息看全文属直接回应用户这一次点按，排队后变成「点了没反应」→ flashHint 加 preempt 抢占（清队列立即显示）。② 朋友圈点赞后「N 人赞」不更新（计数只在渲染时算），且该行 aria-hidden 让读屏听不到赞数 → 加 moment-likes、去 aria-hidden、点赞/取消时同步数字。" },
@@ -4227,6 +4235,11 @@
         document.removeEventListener("keydown", onKey, true);
         return;
       }
+      /* v3.5.358：教程层被盖住时让路。这条监听是 document 级 capture，无条件
+         stopPropagation + preventDefault —— 教程层 z-index 45、#overlay 是 50，
+         #overlay 打开时玩家根本看不见教程，但 Enter/空格照样被这里吞掉：
+         表现为「面板里按 Enter 没反应」（v3.5.357 排查 CG 卡键盘时踩到）。 */
+      if (document.querySelector("#overlay:not(.hidden)")) return;
       if (e.key === "Escape" || e.key === "Enter" || e.key === " ") {
         e.stopPropagation(); e.preventDefault(); layerClose();
       }
@@ -4835,12 +4848,21 @@
   }
 
   // v3.3.11：CG 大图查看器（放大已解锁 CG，方向键切换、Esc 关闭）
-  function openCgViewer(startId) {
+  /* v3.5.358：第二个参数 opts.returnFocus 允许调用方显式指定「关闭后把焦点还给谁」。
+     图鉴那边是先 closeOverlay() 再开查看器的，此时 document.activeElement 已经不在卡片上，
+     自动抓取会抓到 <body>（实测关闭后 focusClass=no-blur，焦点没回去）。 */
+  function openCgViewer(startId, opts) {
     const unlocked = (window.CGS || []).filter((cg) => Saves.isCGUnlocked(cg.id));
     // v3.5.276：空态不再静默 return——新玩家在结局屏点「结局图鉴」以前零反应（不开层、不提示），
     // 看起来像按钮坏了。现在开一层空面板说明「还没有解锁的画」，并给出下一步该做什么。
     if (!unlocked.length) { openCgViewerEmpty(); return; }
     let idx = Math.max(0, unlocked.findIndex((cg) => cg.id === startId));
+    /* v3.5.358：记住是谁打开的查看器。关闭后要把焦点还回去 —— 此前 layer.remove() 之后焦点落到
+       <body>，键盘用户关掉大图后 Tab 从页面开头重新数一遍（在 CG 图鉴里等于「关一张就要重走 13 下」）。 */
+    const given = opts && opts.returnFocus;
+    const returnFocus = given instanceof HTMLElement && given.isConnected
+      ? given
+      : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     const old = document.getElementById("cg-viewer-layer");
     if (old) old.remove();
     const layer = document.createElement("div");
@@ -4891,16 +4913,43 @@
       titleEl.appendChild(countEl);
     };
     const nav = (d) => { idx = (idx + d + unlocked.length) % unlocked.length; show(); };
+    /* v3.5.358：关层统一走 close()：移除 + 把焦点还给打开它的那张卡/按钮。
+       焦点目标已被重渲染掉（isConnected=false）时不硬塞，保持浏览器默认行为。 */
+    /* v3.5.358：可聚焦判据用 getClientRects() —— 图鉴是先 closeOverlay() 再开大图的，
+       此时卡片虽然在文档里（isConnected=true），但祖先 #overlay 已是 display:none，
+       对它 focus() 会静默失败、焦点照样丢到 <body>（实测 focusClass=no-blur）。
+       面板已关时退回顶栏那颗「图鉴」按钮；结局屏那条路上 returnFocus 本身可见，直接回位。 */
+    const canFocus = (node) => !!(node && node.isConnected && node.getClientRects().length);
+    const close = () => {
+      layer.remove();
+      if (canFocus(returnFocus)) { returnFocus.focus(); return; }
+      const barBtn = document.querySelector('#top-bar button[data-menu="cg"]');
+      if (canFocus(barBtn)) barBtn.focus();
+    };
     show();
     layer.querySelectorAll("[data-nav]").forEach((b) => {
       b.onclick = (e) => { e.stopPropagation(); nav(parseInt(b.dataset.nav, 10)); };
     });
-    layer.querySelector(".cg-viewer-close").onclick = (e) => { e.stopPropagation(); layer.remove(); };
-    layer.onclick = (e) => { if (e.target === layer) layer.remove(); };
+    layer.querySelector(".cg-viewer-close").onclick = (e) => { e.stopPropagation(); close(); };
+    layer.onclick = (e) => { if (e.target === layer) close(); };
     layer.onkeydown = (e) => {
-      if (e.key === "Escape") { e.stopPropagation(); layer.remove(); }
+      if (e.key === "Escape") { e.stopPropagation(); close(); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); nav(-1); }
       else if (e.key === "ArrowRight") { e.preventDefault(); nav(1); }
+      else if (e.key === "Tab") {
+        /* v3.5.358：模态层要困住 Tab。查看器不在 #overlay 里，engine 的浮层 Tab 陷阱管不到它，
+           此前 Tab 会穿到背后的顶栏/工具栏上（视觉上焦点环跑到大图外面），读屏也跟着走出对话框。 */
+        const f = Array.from(layer.querySelectorAll("button")).filter((b) => !b.disabled && b.offsetParent !== null);
+        if (!f.length) return;
+        const first = f[0];
+        const last = f[f.length - 1];
+        const act = document.activeElement;
+        if (e.shiftKey) {
+          if (act === first || !layer.contains(act)) { e.preventDefault(); last.focus(); }
+        } else if (act === last || !layer.contains(act)) {
+          e.preventDefault(); first.focus();
+        }
+      }
     };
     layer.focus();
   }
@@ -6114,6 +6163,10 @@
 
   // 快捷键
   document.addEventListener("keydown", (e) => {
+    /* v3.5.358：CG 大图层是 z-index 60 的模态，盖在 #overlay(50) 之上。它不在 #overlay 里，
+       所以下面那段「有浮层就抢 Tab / Esc 关浮层」会抢走它：焦点被 ensureOverlayFocus() 拽回面板、
+       Esc 关掉的是背后的图鉴面板而大图还开着（实测 Tab 落回 .cg-card、Esc 后层仍在）。 */
+    if (document.getElementById("cg-viewer-layer")) return;
     if (el.overlay && el.overlay.classList.contains("hidden") === false) {
       if (e.key === "Escape") closeOverlay();
       /* v3.5.338：兜底 —— 焦点若因任何原因落在面板外（渲染时序、脚本焦点），

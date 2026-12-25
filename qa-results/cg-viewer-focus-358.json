@@ -1,0 +1,17 @@
+{
+  "ver": "3.5.358",
+  "env": { "viewport": "390x844", "browser": "chromium-1243 (Playwright)" },
+  "fixed": [
+    "关闭大图后焦点丢到 <body>（键盘玩家每关一张都要从头 Tab）→ close() 归还焦点",
+    "查看器不在 #overlay 内，引擎浮层 Tab 陷阱 / Esc 抢走它（Tab 落回 .cg-card、Esc 关的是背后面板）→ 引擎 handler 先给大图让路",
+    "大图 z-index 40 < #overlay 50，只能先关面板才看得见 → 提到 60，关掉后回到图鉴原位置"
+  ],
+  "measured": {
+    "tutorial_covered_enter": "教程层被 #overlay 盖住时按 Enter，教程层仍在（不再被看不见的层吃掉）: true",
+    "open_focus_in_layer": true,
+    "tab_cycle": ["cg-view-btn", "cg-view-btn", "cg-viewer-close", "cg-view-btn", "cg-view-btn"],
+    "esc_after_close": { "layer": false, "overlayOpen": true, "activeClass": "cg-card unlocked", "activeIdx": 0 },
+    "mask_click_close": { "layer": false, "overlayOpen": true, "active": "cg-card unlocked", "scrollTop": 0 },
+    "second_card_then_esc": { "title": "操场上的阳光 · 夏织（2 / 3）", "layer": false, "overlayOpen": true, "activeIdx": 1 }
+  }
+}
