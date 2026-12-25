@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.339：粘贴长文被 maxlength 静默截断 —— 玩家从笔记里复制一段心里话（实测 336 字）粘进
+            自由写信框（200 上限），只有前 200 字进去，字数计数虽然显示「200 / 200」，
+            但没有任何「后半截没进去」的提示，玩家以为自己整段都贴上去了。收件箱自由回复
+            （160 上限）更隐蔽：那块输入框连字数计数都没有。现在：①两处输入框都在 paste 时
+            先算「这次粘贴之后会有多少字」（扣掉被替换的选区），超出就明确告知被截了多少、
+            并建议拆成两次寄出；②写信框字数计数到顶变色，长信写满一眼可见。
+            正常粘贴（不超限）不打扰。新增 tests/paste-clamp.test.mjs 3 条，反向验证有效。
+
    v3.5.338：七类浮层面板的焦点陷阱形同虚设 —— bindOverlayKeys 的 Tab 陷阱绑在 #overlay 的
             keydown 上，只有焦点在面板内才收得到；而 openOverlay 里的 el.overlayBody.focus()
             发生在渲染之前，图鉴/关键词/CG/统计/收件箱/朋友圈/关于这七类面板渲染后焦点实际落在
@@ -1913,10 +1921,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.338";
+  const GAME_VERSION = "3.5.339";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.339", note: "粘贴长文被 maxlength 静默截断：实测 336 字粘进 200 上限的写信框只进 200 字、零提示；收件箱 160 上限那块连字数计数都没有 → 两处输入框 paste 时先算「粘贴后总字数」（扣掉被替换的选区），超限就告知被截多少并建议拆成两封；写信框计数到顶变色。正常粘贴不打扰。新增 tests/paste-clamp.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.338", note: "七类浮层面板的焦点陷阱形同虚设：陷阱绑在 #overlay 的 keydown 上，而 openOverlay 的 focus() 发生在渲染之前，图鉴/关键词/CG/统计/收件箱/朋友圈/关于渲染后焦点落在 body，第一次 Tab 就被送去背后工具栏（💾 ⚙️ 🏠 ▶▶ ⏩），陷阱整段失效 → 新增 ensureOverlayFocus() 在渲染后送焦点 + 全局 Tab 兜底；实测 12 面板 Tab×8 全留在面板内（修复前 7 个面板 8/8 逃逸）。新增 tests/overlay-focus.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.337", note: "#choices 里的键盘放行范围收窄：自由写信的 textarea 也在 #choices 内，v3.4.75 的「焦点在 #choices 内就放行」让写信框里的 ESC 直接退标题（实测 inGame→false、titleVisible→true，节点进度丢失，草稿只救文字）→ 真正的文本输入控件无论挂在哪都先拦住；焦点离开输入框后按 ESC 也不再退标题，改为提示「正在写信：草稿已自动保存，寄出请点『寄出』」；选项按钮方向键移焦 + Enter 确认实测未受影响（d3_evening 三项）。新增 tests/letter-esc.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.336", note: "桌面按 ESC 写回信被踢回标题：回信卡挂在 #game 不在 #overlay，打开时又主动 closeOverlay()，于是被「没有浮层就回标题」的规则当空气，焦点离开输入框后按 ESC 直接回标题（实测 inGame→false、titleVisible→true，且回标题不自动存档）→ 卡片存在时 ESC 只关卡片（走包装过的 remove 顺带清倒计时），输入框内的 ESC 仍被守卫拦住。新增 tests/inbox-esc.test.mjs 3 条，反向验证有效。" },
@@ -3627,9 +3636,24 @@
       };
       ta.oninput = () => {
         hint.textContent = `${ta.value.length} / 200`;
+        // v3.5.339：到顶时计数变色，长信写满一眼能看出「已经不能再加了」
+        hint.style.color = ta.value.length >= ta.maxLength ? "rgba(255,150,170,0.95)" : "";
         clearTimeout(draftTimer);
         draftTimer = setTimeout(flushDraft, 350);
       };
+      /* v3.5.339：粘贴超长文本被 maxlength 静默截断 —— 实测粘贴 336 字只进 200 字，
+         字数计数虽然显示「200 / 200」，但玩家以为自己整段都贴上去了，后半截悄悄没了。
+         这里在粘贴时先算「要写进去多少字」，超出就明确告知被截了多少。 */
+      ta.addEventListener("paste", (ev) => {
+        const pasted = ((ev.clipboardData || window.clipboardData)?.getData("text")) || "";
+        const selected = Math.max(0, (ta.selectionEnd || 0) - (ta.selectionStart || 0));
+        const willBe = ta.value.length - selected + pasted.length;
+        if (willBe > ta.maxLength) {
+          const dropped = willBe - ta.maxLength;
+          // 等浏览器完成原生粘贴/截断再提示，避免与默认行为抢时序
+          setTimeout(() => flashHint(`最多 ${ta.maxLength} 字：超出的 ${dropped} 字没有写入，可拆成两封`), 0);
+        }
+      });
       /* v3.5.331：从回响页「改回这一版」跳回来的，把那一版正文填进来（含字数计数同步）。
          只在 letter.id 对上时消费，玩家中途跑去别的信不会被误填。
          v3.5.332：「改回某一版」优先于上次没寄出的草稿 —— 玩家是明确点了那一版才回来的。 */

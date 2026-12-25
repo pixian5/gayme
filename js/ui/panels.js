@@ -1256,6 +1256,17 @@ window.SakuraPanels = function (C) {
           clearTimeout(inboxDraftTimer);
           inboxDraftTimer = setTimeout(flushInboxDraft, 350);
         };
+        /* v3.5.339：这块输入框（160 字上限）连字数计数都没有，粘贴超长文本时
+           maxlength 静默截断，玩家完全无从发现后半截没进去 —— 粘贴时明确告知被截了多少。 */
+        ta.addEventListener("paste", (ev) => {
+          const pasted = ((ev.clipboardData || window.clipboardData)?.getData("text")) || "";
+          const selected = Math.max(0, (ta.selectionEnd || 0) - (ta.selectionStart || 0));
+          const willBe = ta.value.length - selected + pasted.length;
+          if (willBe > ta.maxLength) {
+            const dropped = willBe - ta.maxLength;
+            setTimeout(() => flashHint(`最多 ${ta.maxLength} 字：超出的 ${dropped} 字没有写入`), 0);
+          }
+        });
         replyArea.appendChild(ta);
         const send = document.createElement("button");
         send.textContent = "✉ 寄出";

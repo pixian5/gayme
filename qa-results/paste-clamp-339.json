@@ -1,0 +1,20 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T04:22:03.975Z",
+  "A_freeLetter": {
+    "hasTextarea": true,
+    "len": 200,
+    "max": 200,
+    "counter": "200 / 200",
+    "flashHint": "最多 200 字：超出的 136 字没有写入，可拆成两封"
+  },
+  "A_inputLen": 336,
+  "B_inbox": {
+    "hasTextarea": true,
+    "len": 160,
+    "max": 160,
+    "counter": "",
+    "flashHint": "最多 160 字：超出的 176 字没有写入"
+  },
+  "errors": []
+}
