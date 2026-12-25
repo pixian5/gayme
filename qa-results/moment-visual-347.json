@@ -27,35 +27,28 @@
     "now": {
       "card": {
         "w": 317,
-        "h": 292
+        "h": 249
       },
       "actions": {
         "w": 283,
-        "h": 51
+        "h": 38
       },
       "like": {
         "w": 74,
-        "h": 40
+        "h": 27
       },
       "comment": {
         "w": 62,
-        "h": 40
+        "h": 25
       },
       "list": {
         "w": 317,
-        "h": 556
+        "h": 485
       },
-      "scrollH": 596,
+      "scrollH": 525,
       "overflowX": false
     },
-    "diffs": [
-      "card.h: 249 -> 292",
-      "actions.h: 38 -> 51",
-      "like.h: 27 -> 40",
-      "comment.h: 25 -> 40",
-      "list.h: 485 -> 556",
-      "scrollH: 525 -> 596"
-    ]
+    "diffs": []
   },
   "320x480": {
     "base": {
@@ -85,35 +78,28 @@
     "now": {
       "card": {
         "w": 251,
-        "h": 250
+        "h": 199
       },
       "actions": {
         "w": 229,
-        "h": 45
+        "h": 28
       },
       "like": {
         "w": 70,
-        "h": 40
+        "h": 23
       },
       "comment": {
         "w": 58,
-        "h": 40
+        "h": 21
       },
       "list": {
         "w": 251,
-        "h": 466
+        "h": 381
       },
-      "scrollH": 506,
+      "scrollH": 421,
       "overflowX": false
     },
-    "diffs": [
-      "card.h: 199 -> 250",
-      "actions.h: 28 -> 45",
-      "like.h: 23 -> 40",
-      "comment.h: 21 -> 40",
-      "list.h: 381 -> 466",
-      "scrollH: 421 -> 506"
-    ]
+    "diffs": []
   },
   "768x1024": {
     "base": {

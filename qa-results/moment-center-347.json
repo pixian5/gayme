@@ -1,0 +1,74 @@
+{
+  "390x844": {
+    "like": {
+      "label": "🤍 点赞",
+      "btn": {
+        "w": 74,
+        "h": 27
+      },
+      "dy": 0,
+      "dx": 0,
+      "touchOK": false
+    },
+    "comment": {
+      "label": "加油。",
+      "btn": {
+        "w": 62,
+        "h": 25
+      },
+      "dy": 0,
+      "dx": 0,
+      "touchOK": false
+    },
+    "countDy": 0,
+    "overflowX": false
+  },
+  "320x480": {
+    "like": {
+      "label": "🤍 点赞",
+      "btn": {
+        "w": 70,
+        "h": 23
+      },
+      "dy": 0,
+      "dx": 0,
+      "touchOK": false
+    },
+    "comment": {
+      "label": "加油。",
+      "btn": {
+        "w": 58,
+        "h": 21
+      },
+      "dy": 0,
+      "dx": 0,
+      "touchOK": false
+    },
+    "countDy": 0,
+    "overflowX": false
+  },
+  "1280x800": {
+    "like": {
+      "label": "🤍 点赞",
+      "btn": {
+        "w": 74,
+        "h": 27
+      },
+      "dy": 0,
+      "dx": 0,
+      "touchOK": false
+    },
+    "comment": {
+      "label": "加油。",
+      "btn": {
+        "w": 62,
+        "h": 25
+      },
+      "dy": 0,
+      "dx": 0,
+      "touchOK": false
+    },
+    "countDy": 0,
+    "overflowX": false
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "390x844": {
+    "visualH": 27,
+    "visualW": 74,
+    "hit": {
+      "above5": "LIKE",
+      "below1": "LIKE",
+      "below5": "BUTTON.moment-action",
+      "above12": "DIV.moment-actions",
+      "center": "LIKE"
+    },
+    "likedTipTap": [
+      "m_d2_xiazhi"
+    ],
+    "likedAfter2": []
+  },
+  "320x480": {
+    "visualH": 23,
+    "visualW": 70,
+    "hit": {
+      "above5": "LIKE",
+      "below1": "LIKE",
+      "below5": "BUTTON.moment-action",
+      "above12": "DIV.moment-text",
+      "center": "LIKE"
+    },
+    "likedTipTap": [
+      "m_d2_xiazhi"
+    ],
+    "likedAfter2": []
+  }
+}

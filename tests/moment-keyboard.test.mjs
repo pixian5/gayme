@@ -49,7 +49,14 @@ test("键盘修复不破坏点赞/评论的既有行为（v3.5.347）", () => {
   assert.ok(/button\.moment-action\s*\{[^}]*display: inline-flex;[^}]*align-items: center;/.test(css),
     "40px 触控高度下文字必须垂直居中");
   assert.ok(/\.moment-action:focus-visible\s*\{[^}]*outline: 2px solid/.test(css), "要有可见焦点环");
-  // 触控比原来更好：v3.5.198 的 40px 底线要能命中它
+  // 触控：这两个胶囊**豁免** v3.5.198 的 40px 底线 —— 真抬到 40px 会把卡片撑高，
+  // 顶破「矮屏一屏可读 / 桌面不退化」门禁（实测 390 单卡 210→223、1280 260→275 两条缺陷用例转红）。
+  // 改为视觉 27px + 透明伪元素扩展命中区（上 6 / 下 2），手指点得准且布局不变。
+  assert.ok(/#overlay button\.moment-action\s*\{[^}]*min-height: 0;/.test(css),
+    "要豁免 40px 触控底线，否则朋友圈卡片被撑高、顶破一屏可读门禁");
+  assert.ok(/#overlay button\.moment-action::after\s*\{[^}]*position: absolute;[^}]*top: -6px;/.test(css),
+    "要用透明伪元素把命中区向上扩，视觉高度不变");
+  // v3.5.198 的 40px 底线本身仍要在（别的按钮还靠它）
   assert.ok(/#overlay button,\s*\n\s*#overlay \[role=button\],\s*\n\s*#overlay select \{ min-height: 40px; min-width: 40px; \}/.test(css),
-    "移动端 40px 触控底线仍要覆盖 overlay 内按钮");
+    "移动端 40px 触控底线本身不能被删（其他按钮还靠它）");
 });

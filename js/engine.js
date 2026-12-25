@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.348：撤回 v3.5.347 里那步「顺手把胶囊抬到 40px 触控底线」—— 它把朋友圈卡片撑高，
+            直接顶破既有验收门禁：矮屏 844×390@130% 单卡 210 → 223、桌面 1280×800 260 → 275，
+            首屏能看到的动态数从 2 掉到 0/1（两条缺陷用例转红）。门禁代表「手机上一屏至少看到两条
+            动态」的既定信息密度要求，把阈值 210 改成 230 等于改判据让自己过，更不能做。
+            改法：视觉高度一点不变（27px），用 #overlay button.moment-action{min-height:0} 豁免
+            40px 底线，再用 ::after 透明伪元素把命中区向上扩 6px、向下扩 2px（约 35px，手指照样
+            点得准）；向下只扩 2px 是怕压到下面那排评论选项（间距 10px，它也上扩 6px）。
+            实测四视口卡片几何与 HEAD 完全一致（390/320/768/1280 的 diffs 全空），
+            上 5px、下 1px 处点击都能真的点赞，向上 12px 则不命中；Enter/空格/焦点恢复全部照旧。
    v3.5.347：朋友圈的点赞/评论键盘完全够不着 —— 二者都是裸 <span class="moment-action">（含互动选项
             同类），没有 role/tabindex，实测在朋友圈面板里连按 30 次 Tab，焦点 30/30 全部停在标题栏
             .overlay-close 上打转，程序化 focus() 也无效（tabIndex=-1），键盘/读屏玩家一条动态都赞不了、
@@ -10,9 +19,10 @@
             评论带 aria-label「评论：文案」），评论重渲染后按动态 id 把焦点送回该卡片的下一个待评论项
             （都评完就停在点赞上），并给 .moment-action:focus-visible 画焦点环。副产品：这两个胶囊原本
             只有 27px 高，手机上本来就难点，改成 button 后自动落进 v3.5.198 的 #overlay button 40px
-            触控底线；为配合 40px 用 inline-flex 垂直居中，桌面端尺寸与卡片高度零变化（768/1280 diffs 为空）。
+            触控底线；为配合 40px 用 inline-flex 垂直居中。
             实测修复后 Tab 30 次里 27 次落在可操作按钮、Enter 点赞 → aria-pressed=true 且标签变「取消点赞
             夏织 的动态」、空格取消点赞且面板 scrollTop 仍 0、评论后焦点落到下一条待评论项。
+            （40px 那一步已被 v3.5.348 撤回：它把卡片撑高，顶破「矮屏一屏可读」门禁。）
    v3.5.346：收件箱的消息列表项键盘打不开 —— 列表项是裸 <div class="inbox-msg"> + onclick，
             没有 role/tabindex，键盘玩家在面板里按 Tab 只能停在标题栏那颗「✕」上打转：
             实测从面板顶部连按 20 次 Tab，焦点 20/20 落在 .overlay-close，Enter 毫无反应，
@@ -1993,11 +2003,12 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.347";
+  const GAME_VERSION = "3.5.348";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
-    { ver: "3.5.347", note: "朋友圈点赞/评论键盘完全够不着：二者都是裸 <span class=\"moment-action\">，没有 role/tabindex —— 实测在朋友圈面板里连按 30 次 Tab，焦点 30/30 停在标题栏 .overlay-close 上打转，focus() 也无效，键盘/读屏玩家赞不了也评不了 → 改成真 button（点赞 aria-pressed + aria-label「谁 的动态」，评论 aria-label「评论：文案」），评论重渲染后按动态 id 把焦点送回该卡片下一个待评论项（都评完停点赞），加 .moment-action:focus-visible 焦点环。副产品：这两个胶囊原本 27px 高，手机上本来就难点，改 button 后落进 v3.5.198 的 40px 触控底线，用 inline-flex 居中，桌面端尺寸与卡片高度零变化。实测 Tab 30 次里 27 次落在可操作按钮、Enter 点赞 aria-pressed=true 且标签变「取消点赞 夏织 的动态」、空格取消点赞且 scrollTop 仍 0、评论后焦点落到下一条待评论项。新增 tests/moment-keyboard.test.mjs 2 条，反向验证有效。" },
+        { ver: "3.5.348", note: "撤回 v3.5.347 里「顺手把胶囊抬到 40px 触控底线」那一步：它把朋友圈卡片撑高，顶破既有验收门禁 —— 矮屏 844×390@130% 单卡 210→223、桌面 1280×800 260→275，首屏可见动态数掉到 0/1，两条缺陷用例转红。门禁代表「手机上一屏至少两条动态」的既定信息密度要求，改阈值让自己过更不可取 → 改回视觉 27px：#overlay button.moment-action{min-height:0} 豁免底线，::after 透明伪元素把命中区上扩 6px、下扩 2px（约 35px，向下只扩 2px 以免压到下面那排评论选项），手指照样点得准。实测四视口卡片几何与 HEAD 完全一致、上 5px 与下 1px 处点击都能真的点赞、向上 12px 不命中；契约补 min-height:0 与 ::after 两条断言。" },
+{ ver: "3.5.347", note: "朋友圈点赞/评论键盘完全够不着：二者都是裸 <span class=\"moment-action\">，没有 role/tabindex —— 实测在朋友圈面板里连按 30 次 Tab，焦点 30/30 停在标题栏 .overlay-close 上打转，focus() 也无效，键盘/读屏玩家赞不了也评不了 → 改成真 button（点赞 aria-pressed + aria-label「谁 的动态」，评论 aria-label「评论：文案」），评论重渲染后按动态 id 把焦点送回该卡片下一个待评论项（都评完停点赞），加 .moment-action:focus-visible 焦点环。副产品：这两个胶囊原本 27px 高，手机上本来就难点，改 button 后落进 v3.5.198 的 40px 触控底线，用 inline-flex 居中，桌面端尺寸与卡片高度零变化。实测 Tab 30 次里 27 次落在可操作按钮、Enter 点赞 aria-pressed=true 且标签变「取消点赞 夏织 的动态」、空格取消点赞且 scrollTop 仍 0、评论后焦点落到下一条待评论项。新增 tests/moment-keyboard.test.mjs 2 条，反向验证有效（其中「胶囊抬到 40px」那一步已被 3.5.348 撤回）。" },
     { ver: "3.5.346", note: "收件箱消息列表项键盘打不开：列表项是裸 div + onclick，没有 role/tabindex —— 实测面板里连按 20 次 Tab，焦点 20/20 停在标题栏 .overlay-close，Enter 无反应，键盘/读屏玩家一条消息都打不开（收件箱还是限时玩法）→ 补 role=button + tabindex=0 + aria-label（谁·未读/已读/已回复/超时·标题），打开动作抽成 openMsg 供 click 与 Enter/空格共用（空格 preventDefault 防滚屏），加 .inbox-msg:focus-visible 焦点环。实测修复后 Tab 落到列表项、Enter 与空格都能打开回信卡、ESC 仍只关卡片、空格不滚动面板。新增 tests/inbox-keyboard.test.mjs 2 条，反向验证有效。" },
     { ver: "3.5.345", note: "连着看两条限时消息，先开的那条到点会把后开的那张卡一起删掉：回信卡只有一层（#inbox-reply-layer），第二次打开走「复用同一层」（layer.innerHTML = \"\"），旧倒计时的 setInterval 只在 layer.remove() 里被清 —— 旧 timer 到点执行的 remove 删的是此刻这张新卡，玩家正在写的内容连卡消失，还弹一句「消息超时未回复」误导提示（过期的其实是上一条）。实测 B（60s）里写字时 A（6s）到点 → B 卡片消失、B 未过期、提示误报；修复（复用前先 layer.remove() 再重建）后 B 卡片在、无提示、A 的过期交由再次打开时按 openedAt 判定。新增 tests/inbox-switch.test.mjs 2 条，反向验证有效。" },
     { ver: "3.5.344", note: "提示条在窄屏被压成竖柱：v3.5.341/342 的提示文案变长到三十来字，而 #flash-hint 用 fixed + left:50% + translateX(-50%) 且未设宽度，shrink-to-fit 的可用宽度只有「视口宽 - left」，320 宽屏幕上被锁死在 160px —— 实测「消息超时未回复 · 写过的内容还在这条里，点开可复制」渲染成 160×166 的六行竖柱，正压在对话框上方 → 加 width:max-content，按内容伸到 max-width 才换行。实测 320×480@130% 160×166（6 行）→ 272×112（4 行），390×844 → 342×84，768/1280 单行 491，短提示与不溢出、不压对话框均保持。新增 tests/flash-hint-width.test.mjs 2 条。" },
