@@ -9,8 +9,8 @@ const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf
 // 可用宽度只剩「视口宽 - left」，320 宽屏上被锁死在 160px，三十来字的提示渲染成六行竖柱。
 function hintCss() {
   // 注意：engine 里另有几处 hint.style.cssText（写信框字数计数等），必须锚在 flashHint 函数内
-  const i = engine.indexOf("function flashHint(");
-  assert.ok(i > 0, "应能找到 flashHint");
+  const i = engine.indexOf("function showHintNow(");
+  assert.ok(i > 0, "应能找到 showHintNow（v3.5.354 起渲染在这里）");
   return engine.slice(i, i + 1400);
 }
 

@@ -20,10 +20,10 @@ function freeLetterBlock() {
 
 test("自由写信寄出后有浮字回执，且文案不含内部 id", () => {
   const body = freeLetterBlock();
-  assert.match(body, /flashHint\(/, "寄出后没有 flashHint —— 玩家不知道信寄没寄出");
+  assert.match(body, /flashAction\(/, "寄出后没有回执（v3.5.356 起走 flashAction 抢占）—— 玩家不知道信寄没寄出");
   assert.match(body, /matched\.length > 0/, "回执没有区分命中 / 未命中两种结果");
   assert.match(body, /memoryTitle \|\| matched\[0\]\.title/, "命中时没有念记忆标题（可能又直出内部 id）");
-  const hints = [...body.matchAll(/flashHint\(([\s\S]*?)\);/g)].map((m) => m[1]);
+  const hints = [...body.matchAll(/flash(?:Action|Hint)\(([\s\S]*?)\);/g)].map((m) => m[1]);
   const bad = hints.filter((t) => /\$\{[^}]*\.id\}/.test(t) && !/title/.test(t));
   assert.deepEqual(bad, [], `寄出回执里裸出了内部 id：${bad.join(" | ")}`);
 });

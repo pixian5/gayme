@@ -12,6 +12,13 @@
             实测：合成一次，「合成成功」先显示完整 1.2 秒，随后「合成回忆」接着显示，
             两条都读得到；单触发场景（新动态、存到槽位）文案与时长不变。
 
+   v3.5.356：排队解决了「同 tick 互吃」，却没区分两类提示 —— 环境通知（新关键词/新 CG/新记忆/新消息/
+            新动态/梦境碎片）可以等，**动作回执**不能等：玩家刚点完「存档 / 删除 / 复制 / 回复 / 点赞 /
+            命名 / 导入」，回执排在别的提示后面要 1.2s + 320ms 才出现，体感就是「点了没反应」，
+            于是再点一次 —— 存档会覆盖、删除要重复确认。新增 `flashAction()`（= 抢占通道），
+            33 处动作回执全部改走它；环境通知仍走 `flashHint` 排队；关键词合成那两连保持
+            「合成成功先到、合成回忆排队」。
+
    v3.5.355：① 点被截断的存档名 / 副信息「看全文」是直接回应用户这一次点按 —— 排队后要等上一条提示
             淡出才出现，玩家体感就是「点了没反应」。`flashHint` 加 `preempt`：清空队列、立刻显示，
             两处看全文的调用点传入。② 朋友圈点赞后「N 人赞」不跟着变（计数只在渲染时算
@@ -2078,10 +2085,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.355";
+  const GAME_VERSION = "3.5.356";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.356", note: "排队没区分两类提示：环境通知可等，动作回执（已保存到槽位/已删除/已复制/已回复/已点赞/已命名/导入结果/开关切换）等 1.5 秒就是点了没反应，玩家会重点一次。新增 flashAction() 抢占通道，33 处回执改走它；通知与关键词合成那两连继续排队。" },
         { ver: "3.5.355", note: "① 点被截断的存档名/副信息看全文属直接回应用户这一次点按，排队后变成「点了没反应」→ flashHint 加 preempt 抢占（清队列立即显示）。② 朋友圈点赞后「N 人赞」不更新（计数只在渲染时算），且该行 aria-hidden 让读屏听不到赞数 → 加 moment-likes、去 aria-hidden、点赞/取消时同步数字。" },
         { ver: "3.5.354", note: "提示条把同一 tick 的多条提示互相吃掉：flashHint 直接改 textContent，第一条连一帧都看不到。必踩两处：关键词合成先「✦ 合成成功：X」再「✦ 合成回忆：Y」，玩家永远只看到后者、不知道合成了什么；一个节点同时带 keyword/cg/memory/inbox/moment 时只剩最后一条。改为排队（当前显示中则压队列，上限 4 条，淡出 320ms 后显示下一条），单次提示行为不变。" },
         { ver: "3.5.353", note: "发版自检的首样本门一直假红：工具默认本机 8098 已有静态服务，而 verify_release.sh 调用时没有服务，goto 直接 ERR_CONNECTION_REFUSED。① 工具自举本地静态服务（端口没人监听才起），且无论自起与否都先核对 /VERSION 等于本地版本；② 180ms 绝对门是另一台机器的标定值（本机实测 3.5.352 与 3.5.345 都是 263~273ms，非回归），判据改为「绝对门 OR 同机基线×1.25 相对门」，基线按 hostname+核数+节流倍率匹配；③ 分段打点顺序不成立时置 null 并标 segmentsValid，不再输出 -1033ms 这类噪声。实测核心 20 项全绿、首样本按相对门通过、退出码 0。" },
@@ -3845,7 +3853,7 @@
         if (willBe > ta.maxLength) {
           const dropped = willBe - ta.maxLength;
           // 等浏览器完成原生粘贴/截断再提示，避免与默认行为抢时序
-          setTimeout(() => flashHint(`最多 ${ta.maxLength} 字：超出的 ${dropped} 字没有写入，可拆成两封`), 0);
+          setTimeout(() => flashAction(`最多 ${ta.maxLength} 字：超出的 ${dropped} 字没有写入，可拆成两封`), 0);
         }
       });
       /* v3.5.331：从回响页「改回这一版」跳回来的，把那一版正文填进来（含字数计数同步）。
@@ -3860,7 +3868,7 @@
         const savedDraft = Saves.getLetterDraft(letter.id);
         if (savedDraft && savedDraft.text) {
           fillLetterDraft(ta, savedDraft.text);
-          flashHint("已带出上次没寄出的草稿");
+          flashAction("已带出上次没寄出的草稿");
           setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 80);
         }
       }
@@ -3872,7 +3880,7 @@
       sendBtn.style.cssText = "padding:12px 28px;background:linear-gradient(135deg, rgba(180,80,120,0.6), rgba(140,60,160,0.6));border:1px solid rgba(255,200,220,0.5);border-radius:10px;color:#ffd8e4;font-family:inherit;font-size:15px;letter-spacing:4px;cursor:pointer;";
       sendBtn.onclick = () => {
         const content = ta.value.trim();
-        if (!content) { flashHint("信件不能为空"); return; }
+        if (!content) { flashAction("信件不能为空"); return; }
         // 关键词检测：按命中关键词的个数决定回信分支（v3.5.112；v3.5.113 抽到 Saves.rankReplies）
         // 旧写法取「第一个命中的分支」，玩家写「我想写下那年春天」会先撞上「写下」被判成勇敢；
         // 改成命中数多的分支优先，同分才按配置顺序，判断依据更接近信里真正写了什么。
@@ -3888,7 +3896,7 @@
         // v3.5.326：自由写信寄出后此前屏幕上没有任何反馈——信一寄出就直接跳下一段剧情，
         // 玩家分不清「寄出去了」还是「点漏了」。与收件箱自由回复的口径对齐：命中分支时念这次
         // 回信解锁的记忆标题（不含内部 id），没命中就给一句「信件已寄出」。
-        flashHint(matched.length > 0
+        flashAction(matched.length > 0
           ? `✦ 已寄出 · ${matched[0].memoryTitle || matched[0].title || "有回应"}`
           : "✦ 信件已寄出");
         // 给出回信
@@ -3996,9 +4004,9 @@
       applyAdd(scaleAdd(node.scoreBonus));
       updateHeartBar();
       const grade = score >= 80 ? "完美" : (score >= 50 ? "不错" : "一般");
-      flashHint(`${grade}！得分 ${score}`);
+      flashAction(`${grade}！得分 ${score}`);
     } else {
-      flashHint(`得分 ${score}`);
+      flashAction(`得分 ${score}`);
     }
     // 按分数跳转
     if (node.scoreJump) {
@@ -4228,7 +4236,7 @@
 
   function startAfterword() {
     if (!isTrueEndUnlocked()) {
-      flashHint("完成真正的樱花信结局后才能进入后日谈");
+      flashAction("完成真正的樱花信结局后才能进入后日谈");
       return;
     }
     if (!storyReady) {
@@ -4276,7 +4284,7 @@
 
   function quickSave() {
     if (!state.inGame) return;
-    flashHint(Saves.quickSave(snapshot()) ? "已快存" : "快存失败：浏览器存储不可用");
+    flashAction(Saves.quickSave(snapshot()) ? "已快存" : "快存失败：浏览器存储不可用");
   }
 
   /* 自动存档（v2.9.8）：静默记录最后位置，防刷新 / 关页丢失。
@@ -4300,19 +4308,19 @@
       autoSaveFailStreak = 0;
     } else if (++autoSaveFailStreak >= 2 && !autoSaveWarned) {
       autoSaveWarned = true;
-      flashHint("自动存档不可用：请在设置 → 数据备份 导出 JSON");
+      flashAction("自动存档不可用：请在设置 → 数据备份 导出 JSON");
     }
   }
 
   function saveToSlot(slot) {
-    if (!state.inGame) { flashHint("当前无法存档"); return; }
+    if (!state.inGame) { flashAction("当前无法存档"); return; }
     if (Saves.save(slot, snapshot())) {
       // v3.5.71：只在存档浮层实际打开时刷新槽位列表。
       // window.__game.saveToSlot() / 快捷键等直写入口没有 overlayBody，旧代码会在这里空引用崩溃。
       if (panels && el.overlay && !el.overlay.classList.contains("hidden")) panels.renderSaveSlots("save");
-      flashHint(`已保存到槽位 ${slot + 1}`);
+      flashAction(`已保存到槽位 ${slot + 1}`);
     } else {
-      flashHint("保存失败：浏览器存储不可用");
+      flashAction("保存失败：浏览器存储不可用");
     }
   }
 
@@ -4337,7 +4345,7 @@
     // v3.5.331：换档时清掉「改回这一版」的待回填正文，避免串到另一份存档的信里
     pendingLetterDraft = null;
     if (!data || !SCRIPT[nodeId]) {
-      flashHint("存档损坏或剧情节点不存在");
+      flashAction("存档损坏或剧情节点不存在");
       return false;
     }
     state.sessionId += 1;
@@ -4375,7 +4383,7 @@
 
   function loadFromSlot(slot) {
     const data = Saves.load(slot);
-    if (!data) { flashHint("该槽位为空"); return; }
+    if (!data) { flashAction("该槽位为空"); return; }
     restoreSnapshot(data);
   }
 
@@ -4399,12 +4407,12 @@
       closeOverlay();
       fillLetterDraft(openTa, pendingLetterDraft.text);
       pendingLetterDraft = null;
-      flashHint("已回填这一版，改好后点「寄出」");
+      flashAction("已回填这一版，改好后点「寄出」");
       return true;
     }
     closeOverlay();
     gotoNode(nodeId);
-    flashHint("回到这一版，改好后点「寄出」");
+    flashAction("回到这一版，改好后点「寄出」");
     return true;
   }
 
@@ -4462,6 +4470,16 @@
       return;
     }
     showHintNow(text, duration);
+  }
+
+  /* v3.5.356：动作回执必须抢占。
+     提示条排队（v3.5.354）解决的是「同一 tick 多条提示互吃」，但没区分两类提示：
+       · 环境通知（新关键词 / 新 CG / 新记忆 / 新消息 / 新动态 / 梦境碎片）—— 可以等；
+       · 动作回执（已保存到槽位 / 已删除 / 已复制 / 已回复 / 已点赞 / 已命名 / 导入结果 / 开关切换）——
+         玩家刚点完，等 1.2s + 320ms 就是「点了没反应」，会再点一次（存档会覆盖、删除会重复确认）。
+     回执统一走这个函数（= `flashHint(text, duration, true)`），环境通知继续走 flashHint 排队。 */
+  function flashAction(text, duration = 1200) {
+    flashHint(text, duration, true);
   }
 
   function showHintNow(text, duration) {
@@ -4614,14 +4632,14 @@
   }
 
   function openOverlay(type) {
-    if (!ensureOverlay()) { flashHint("界面模块未就绪，请稍后再试"); return; }
+    if (!ensureOverlay()) { flashAction("界面模块未就绪，请稍后再试"); return; }
     if (!panels) {
       loadPostBundle()
         .then(() => {
           if (panels) openOverlay(type);
-          else flashHint("界面模块未就绪，请稍后再试");
+          else flashAction("界面模块未就绪，请稍后再试");
         })
-        .catch(() => flashHint("界面模块加载失败，请检查网络后重试"));
+        .catch(() => flashAction("界面模块加载失败，请检查网络后重试"));
       return;
     }
     const __overlayT0 = performance.now();
@@ -4739,12 +4757,12 @@
           }
           if (Saves.importSlot(slot, obj)) {
             panels.renderSaveSlots(mode);
-            flashHint(`已导入到槽位 ${slot + 1}`);
+            flashAction(`已导入到槽位 ${slot + 1}`);
           } else {
-            flashHint("导入失败：文件不是有效的存档");
+            flashAction("导入失败：文件不是有效的存档");
           }
         } catch (err) {
-          flashHint("导入失败：无法解析 JSON");
+          flashAction("导入失败：无法解析 JSON");
         }
       };
       reader.readAsText(file);
@@ -5999,7 +6017,7 @@
   document.getElementById("btn-auto").onclick = function () {
     state.autoMode = !state.autoMode;
     this.classList.toggle("active", state.autoMode);
-    flashHint(state.autoMode ? "自动模式 开" : "自动模式 关");
+    flashAction(state.autoMode ? "自动模式 开" : "自动模式 关");
     if (state.autoMode) {
       ensureAudio();
       const node = SCRIPT[state.currentNode];
@@ -6010,7 +6028,7 @@
   document.getElementById("btn-skip").onclick = function () {
     state.skipMode = !state.skipMode;
     this.classList.toggle("active", state.skipMode);
-    flashHint(state.skipMode ? "快进 开" : "快进 关");
+    flashAction(state.skipMode ? "快进 开" : "快进 关");
   };
 
 
@@ -6034,7 +6052,7 @@
       if (auto) candidates.push({ data: auto.snapshot, at: auto.savedAt || 0 });
       candidates.sort((x, y) => y.at - x.at);
       if (candidates.length) restoreSnapshot(candidates[0].data);
-      else flashHint("没有可继续的存档");
+      else flashAction("没有可继续的存档");
     } else if (a === "load") openOverlay("load");
     else if (a === "gallery") openOverlay("gallery");
     else if (a === "keywords") openOverlay("keywords");
@@ -6043,7 +6061,7 @@
     else if (a === "stats") openOverlay("stats");
     else if (a === "trueend") {
       if (!hasAllGoodEndings()) {
-        flashHint("先完成三位女主的 GOOD 结局");
+        flashAction("先完成三位女主的 GOOD 结局");
         return;
       }
       state.inGame = true;
@@ -6130,7 +6148,7 @@
        （草稿只救文字，回标题不自动存档）。这里给一句明确反馈，而不是静默无反应。 */
     if (e.key === "Escape" && !el.choices.classList.contains("hidden") && el.choices.querySelector("textarea")) {
       e.preventDefault();
-      flashHint("正在写信：草稿已自动保存，寄出请点「寄出」");
+      flashAction("正在写信：草稿已自动保存，寄出请点「寄出」");
       return;
     }
     if (e.key === "Escape") {
@@ -6219,6 +6237,7 @@
     MOMENTS: window.MOMENTS || [],
     escapeHtml,
     flashHint,
+    flashAction,
     playSfx,
     gotoNode,
     backToTitle,
@@ -6272,7 +6291,7 @@
   /* ============ 启动 ============ */
   // v2.7.9 起：向玩法框架基座注入宿主能力（剧情跳转 / 数值加成 / 心条刷新 / 顶部提示 / 转义）
   // v3.4.13 已读快通：快进中且已读（visited>1）时，GameKit 浮层自动中性收尾（详见 gamekit.createShell）
-  window.GameKit?.attachHost({ gotoNode, applyAdd, updateHeartBar, flashHint, escapeHtml, focusNodeContent,
+  window.GameKit?.attachHost({ gotoNode, applyAdd, updateHeartBar, flashHint, escapeHtml, focusNodeContent, flashAction,
     isFastReplay: (nodeId) => !!state.skipMode && (state.visitedNodes[nodeId] || 0) > 1 });
 
   // v3.4.76：低配检测——只看保守信号，避免高档机被误降级
@@ -6436,7 +6455,7 @@
     // 等标题页完成一次布局，确保 newGame/openOverlay 拿到的尺寸与正常点击一致。
     requestAnimationFrame(() => requestAnimationFrame(() => {
       if (button.classList.contains("hidden") || button.disabled) {
-        flashHint("这个快捷方式当前不可用");
+        flashAction("这个快捷方式当前不可用");
         return;
       }
       button.click();
@@ -6517,7 +6536,7 @@
       if (payload && payload.currentSession) Saves.autoSave(payload.currentSession);
       closeOverlay();
       backToTitle();
-      flashHint("备份已导入，请点「继续游戏」恢复");
+      flashAction("备份已导入，请点「继续游戏」恢复");
     });
     window.__gaymeMark?.("init-hooks");
     window.__gaymeMark?.("init-end");

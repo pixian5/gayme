@@ -13,7 +13,7 @@ window.SakuraPanels = function (C) {
   let activeCgObserver = null;
   const { el, state, Saves, SCRIPT, applyUiSettings, GAME_CHANGELOG, CGS, ENDINGS, KEYWORDS,
     applyAdd, applySet, updateHeartBar, cgArt, openCgViewer, showChoices, showLetter,
-    triggerEcho, importSlotFromFile, fadeBgm, createDefaultVariables, COMPOSE_RECIPES, MOMENTS, escapeHtml, flashHint, playSfx, gotoNode, backToTitle, newGame, closeOverlay, openOverlay, snapshot, quickSave, saveToSlot, loadFromSlot, confirmLoadOverCurrent, removeActiveInteractionLayers, startAfterword, hasAllGoodEndings, isTrueEndUnlocked, GAME_VERSION, updateInboxBadge, updateMomentsBadge, playBgmForScene, stopBgm, setSfxVolume, setBgmVolume, sfxGain, stopParticles, bgmAudioEl, bgmGain, bgmVolume, particles, playTickAt, updateParticles } = C;
+    triggerEcho, importSlotFromFile, fadeBgm, createDefaultVariables, COMPOSE_RECIPES, MOMENTS, escapeHtml, flashHint, flashAction, playSfx, gotoNode, backToTitle, newGame, closeOverlay, openOverlay, snapshot, quickSave, saveToSlot, loadFromSlot, confirmLoadOverCurrent, removeActiveInteractionLayers, startAfterword, hasAllGoodEndings, isTrueEndUnlocked, GAME_VERSION, updateInboxBadge, updateMomentsBadge, playBgmForScene, stopBgm, setSfxVolume, setBgmVolume, sfxGain, stopParticles, bgmAudioEl, bgmGain, bgmVolume, particles, playTickAt, updateParticles } = C;
   const get = (k) => C[k];
   /* v3.5.237：剧本 SCRIPT 是懒加载注入的——engine 建依赖对象 C 时用的是 main bundle 里的
      空占位 `Object.create(null)`，story.bundle.js 载入后 window.__setSakuraScript() 会把它
@@ -53,7 +53,7 @@ window.SakuraPanels = function (C) {
      这条是 v3.5.310 与 v3.5.311（覆盖/删除/导入/读取四处补确认）漏掉的第五处「交互风格不一」。 */
   function startRenameSlot(slot, mode) {
     const data = Saves.load(slot);
-    if (!data) { flashHint("该槽位没有存档"); return; }
+    if (!data) { flashAction("该槽位没有存档"); return; }
     const slotEl = el.overlayBody.querySelector(`.save-slot[data-slot="${slot}"]`);
     const titleEl = slotEl?.querySelector(".slot-title");
     const actionsEl = slotEl?.querySelector(".slot-actions");
@@ -91,10 +91,10 @@ window.SakuraPanels = function (C) {
       if (next === (data.name || "")) { restore(); return; }
       if (Saves.renameSave(slot, next)) {
         renderSaveSlots(mode);
-        flashHint(next ? "已命名" : "已清除命名");
+        flashAction(next ? "已命名" : "已清除命名");
       } else {
         restore();
-        flashHint("命名失败：浏览器存储不可用");
+        flashAction("命名失败：浏览器存储不可用");
       }
     };
     /* 按钮必须在 pointerdown 阶段 preventDefault 抢在 input 的 blur 之前——否则点「取消」时
@@ -232,7 +232,7 @@ window.SakuraPanels = function (C) {
         else if (act === "rename") startRenameSlot(slot, mode);
         else if (act === "export") {
           const slotData = Saves.exportSlot(slot);
-          if (!slotData) { flashHint("该槽位没有存档"); return; }
+          if (!slotData) { flashAction("该槽位没有存档"); return; }
           const blob = new Blob([JSON.stringify(slotData, null, 2)], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           const link = document.createElement("a");
@@ -240,7 +240,7 @@ window.SakuraPanels = function (C) {
           link.download = `sakura-save-slot${slot + 1}.json`;
           link.click();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          flashHint(`已导出槽位 ${slot + 1}`);
+          flashAction(`已导出槽位 ${slot + 1}`);
         }
         else if (act === "import") importSlotFromFile(slot, mode);
         else if (act === "del") {
@@ -251,9 +251,9 @@ window.SakuraPanels = function (C) {
           }
           if (Saves.deleteSave(slot)) {
             renderSaveSlots(mode);
-            flashHint("已删除");
+            flashAction("已删除");
           } else {
-            flashHint("删除失败：浏览器存储不可用");
+            flashAction("删除失败：浏览器存储不可用");
           }
         }
       };
@@ -422,7 +422,7 @@ window.SakuraPanels = function (C) {
       link.download = `sakura-letters-backup-${new Date().toISOString().slice(0, 10)}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 0);
-      flashHint(backup.incompleteKeys && backup.incompleteKeys.length
+      flashAction(backup.incompleteKeys && backup.incompleteKeys.length
         ? "备份不完整：部分本地数据无法读取"
         : "备份已导出");
     };
@@ -445,10 +445,10 @@ window.SakuraPanels = function (C) {
           if (state.inGame) {
             closeOverlay();
             backToTitle();
-            flashHint("备份已导入，请点「继续游戏」恢复");
+            flashAction("备份已导入，请点「继续游戏」恢复");
           }
         } catch (e) {
-          flashHint("导入失败：备份格式无效或存储不可用");
+          flashAction("导入失败：备份格式无效或存储不可用");
         } finally {
           importFile.value = "";
         }
@@ -464,7 +464,7 @@ window.SakuraPanels = function (C) {
         : "确定清空所有存档、图鉴、CG、关键词、合成、记忆和设置吗？此操作不可撤销。";
       if (confirm(tip)) {
         if (!Saves.clearAll()) {
-          flashHint("清空失败：浏览器存储不可用");
+          flashAction("清空失败：浏览器存储不可用");
           return;
         }
         state.playCount = 0;
@@ -479,7 +479,7 @@ window.SakuraPanels = function (C) {
            玩家点进去发现是空的。清完立刻同步两个角标。 */
         updateInboxBadge();
         updateMomentsBadge();
-        flashHint(hasCloud ? "已清空本机存档；自动同步已暂停，云端存档未动" : "已清空");
+        flashAction(hasCloud ? "已清空本机存档；自动同步已暂停，云端存档未动" : "已清空");
         closeOverlay();
       }
     };
@@ -868,7 +868,7 @@ window.SakuraPanels = function (C) {
         const a = btn.dataset.a, b = btn.dataset.b;
         const result = btn.dataset.result, resultName = btn.dataset.resultName;
         if (Saves.composeKeyword(a, b, result)) {
-          flashHint(`✦ 合成成功：${resultName}`);
+          flashAction(`✦ 合成成功：${resultName}`);
           // 合成回忆（v2.9.6）：合成产物解锁时写入记忆图鉴，让合成不只是真结局门票
           const memory = window.COMPOSED_MEMORIES?.[result];
           if (memory && !Saves.isMemoryUnlocked(memory.id)) {
@@ -1228,7 +1228,7 @@ window.SakuraPanels = function (C) {
         copyMine.className = "inbox-copy-draft";
         copyMine.style.cssText = "margin-top:8px;padding:6px 16px;background:rgba(60,40,80,0.6);border:1px solid rgba(255,200,220,0.35);border-radius:8px;color:#ffd8e4;font-family:inherit;font-size:calc(12px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;";
         copyMine.onclick = () => copyPlainText(lostDraft.text, (ok) => {
-          flashHint(ok ? "已复制" : "复制失败，可长按选中这段文字");
+          flashAction(ok ? "已复制" : "复制失败，可长按选中这段文字");
         });
         card.appendChild(copyMine);
       }
@@ -1285,7 +1285,7 @@ window.SakuraPanels = function (C) {
             if (opener && typeof opener.focus === "function" && (!document.activeElement || document.activeElement === document.body)) {
               opener.focus();
             }
-            flashHint("消息超时未回复 · 写过的内容还在这条里，点开可复制");
+            flashAction("消息超时未回复 · 写过的内容还在这条里，点开可复制");
           } else updateCountdown();
         }, 500);
         /* 切回前台立刻对一次表：后台期间 tick 被节流，不补这一次会先显示一个过时的秒数。 */
@@ -1320,7 +1320,7 @@ window.SakuraPanels = function (C) {
         const savedInboxDraft = (() => { try { return Saves.getLetterDraft(INBOX_DRAFT_KEY); } catch (e) { return null; } })();
         if (savedInboxDraft && savedInboxDraft.text) {
           ta.value = savedInboxDraft.text;
-          flashHint("已带出上次没写完的回复");
+          flashAction("已带出上次没写完的回复");
           setTimeout(() => { try { ta.focus({ preventScroll: true }); } catch (e) {} }, 80);
         }
         let inboxDraftTimer = 0;
@@ -1341,7 +1341,7 @@ window.SakuraPanels = function (C) {
           const willBe = ta.value.length - selected + pasted.length;
           if (willBe > ta.maxLength) {
             const dropped = willBe - ta.maxLength;
-            setTimeout(() => flashHint(`最多 ${ta.maxLength} 字：超出的 ${dropped} 字没有写入`), 0);
+            setTimeout(() => flashAction(`最多 ${ta.maxLength} 字：超出的 ${dropped} 字没有写入`), 0);
           }
         });
         replyArea.appendChild(ta);
@@ -1351,7 +1351,7 @@ window.SakuraPanels = function (C) {
         send.style.cssText = "padding:10px 22px;background:linear-gradient(135deg,rgba(180,80,120,0.5),rgba(140,60,160,0.5));border:1px solid rgba(255,200,220,0.5);border-radius:8px;color:#ffd8e4;letter-spacing:3px;cursor:pointer;";
         send.onclick = () => {
           const v = ta.value.trim();
-          if (!v) { flashHint("不能为空"); return; }
+          if (!v) { flashAction("不能为空"); return; }
           clearInterval(timer);
           // v3.5.333：寄出后草稿没有意义，先停掉挂起的防抖再清，否则 350ms 后又写回来
           clearTimeout(inboxDraftTimer);
@@ -1374,7 +1374,7 @@ window.SakuraPanels = function (C) {
           // v3.5.325：此前直出 matched[0].id（brave / calm / write_on / take_break / yes_run /
           // rest_first 这些英文内部 id），玩家会看到「✦ 回复触发：brave」。改为念这次回复
           // 解锁的记忆标题（如「回信·推开门」），没有标题时才退到一句不带内部信息的「有回应」。
-          flashHint(matched.length > 0
+          flashAction(matched.length > 0
             ? `✦ 回复触发：${matched[0].memoryTitle || matched[0].title || "有回应"}`
             : "已寄出");
           layer.remove();
@@ -1404,7 +1404,7 @@ window.SakuraPanels = function (C) {
             if (opt.personality) {
               for (const dim in opt.personality) Saves.addPersonality(dim, opt.personality[dim]);
             }
-            flashHint("已回复");
+            flashAction("已回复");
             layer.remove();
           };
           replyArea.appendChild(btn);
@@ -1477,7 +1477,7 @@ window.SakuraPanels = function (C) {
         const id = btn.dataset.id;
         const nowLiked = Saves.toggleLikeMoment(id);
         if (nowLiked === null) {
-          flashHint("操作失败：浏览器存储不可用");
+          flashAction("操作失败：浏览器存储不可用");
           return;
         }
         const m = moments.find(x => x.id === id);
@@ -1495,7 +1495,7 @@ window.SakuraPanels = function (C) {
            同一行原本还挂着 aria-hidden="true"，读屏用户更是从头到尾听不到赞数。 */
         const likesEl = btn.parentElement && btn.parentElement.querySelector(".moment-likes");
         if (likesEl && m) likesEl.textContent = `${(m.likes || 0) + (nowLiked ? 1 : 0)} 人赞`;
-        flashHint(nowLiked ? "已点赞" : "取消点赞");
+        flashAction(nowLiked ? "已点赞" : "取消点赞");
       };
     });
     // 评论
@@ -1510,7 +1510,7 @@ window.SakuraPanels = function (C) {
           if (opt && opt.personality) {
             for (const dim in opt.personality) Saves.addPersonality(dim, opt.personality[dim]);
           }
-          flashHint("已评论");
+          flashAction("已评论");
           renderMoments(id); // 刷新，并把焦点送回这条动态（键盘连续评论不能掉焦点）
         }
       };

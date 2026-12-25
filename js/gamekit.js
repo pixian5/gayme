@@ -51,6 +51,13 @@
     host.flashHint?.(message);
   }
 
+  /* v3.5.356：直接回应用户点按的提示（点了被禁用的「完成」问为什么点不了）要抢占，
+     不能排在别的提示后面等 1.5 秒 —— 那会被当成「点了没反应」。 */
+  function flashAction(message) {
+    if (host.flashAction) host.flashAction(message);
+    else host.flashHint?.(message);
+  }
+
   /* ---------- 注册与执行 ---------- */
   function register(type, handler) {
     if (typeof type !== "string" || !type || typeof handler !== "function") return false;
@@ -414,7 +421,7 @@
       if (now - lockHintAt < 1200) return;
       lockHintAt = now;
       const label = (btn.textContent || "").trim().slice(0, 8) || "确认";
-      flashHint(btn.dataset.lockHint || `「${label}」还不能点：先把这一步做完`);
+      flashAction(btn.dataset.lockHint || `「${label}」还不能点：先把这一步做完`);
     }, true);
     if (typeof MutationObserver === "function") {
       const mo = new MutationObserver(() => syncConfirmHints());

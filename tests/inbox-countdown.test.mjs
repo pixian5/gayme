@@ -20,7 +20,7 @@ test("倒计时超时仍走既有的过期闭环（v3.5.341 未破坏 v3.3.6/v3.
   const body = src.slice(i, i + 2200);
   assert.ok(/Saves\.markInboxExpired\(msg\.id\)/.test(body), "超时要标过期");
   assert.ok(/layer\.remove\(\)/.test(body), "超时要关卡片");
-  assert.ok(/flashHint\("消息超时未回复/.test(body), "超时要给提示");
+  assert.ok(/flashAction\("消息超时未回复/.test(body), "超时要给提示（v3.5.356 起动作回执走 flashAction 抢占）");
   // 只给真有 deadline 的消息建 timer（v3.5.333）
   assert.ok(/if \(msg\.deadline > 0\) \{/.test(src), "无时限消息不建 timer");
 });

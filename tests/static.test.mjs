@@ -264,7 +264,7 @@ test("自动存档连续失败会提示并引导导出备份", () => {
   // 刷新后回到旧位置；连续 2 次失败必须提示一次（同会话不重复刷屏）。
   assert.match(engine, /if \(Saves\.autoSave\(snapshot\(\)\)\) \{\s+autoSaveFailStreak = 0;/);
   assert.match(engine, /autoSaveFailStreak >= 2 && !autoSaveWarned/);
-  assert.match(engine, /flashHint\("自动存档不可用：请在设置 → 数据备份 导出 JSON"\)/);
+  assert.match(engine, /flashAction\("自动存档不可用：请在设置 → 数据备份 导出 JSON"\)/);
 });
 
 test("立绘位图清单与素材文件一一对应", () => {

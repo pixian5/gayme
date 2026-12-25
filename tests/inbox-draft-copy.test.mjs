@@ -22,6 +22,6 @@ test("过期草稿块必须带「复制这段」按钮，且复制的是草稿�
   const block = body.slice(body.indexOf("你写了一半（没能寄出）："), body.indexOf("} else {"));
   assert.match(block, /const copyMine = document\.createElement\("button"\)/, "必须真的渲染按钮");
   assert.match(block, /copyMine\.textContent = "复制这段"/, "按钮文案要一眼看懂");
-  assert.match(block, /copyPlainText\(lostDraft\.text,[\s\S]{0,120}flashHint\(ok \? "已复制" : "复制失败，可长按选中这段文字"\)/,
+  assert.match(block, /copyPlainText\(lostDraft\.text,[\s\S]{0,120}flashAction\(ok \? "已复制" : "复制失败，可长按选中这段文字"\)/,
     "必须复制草稿原文，并对成功/失败都给玩家一句反馈");
 });
