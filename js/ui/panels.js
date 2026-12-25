@@ -1406,7 +1406,15 @@ window.SakuraPanels = function (C) {
       // 稍后回复按钮
       const later = document.createElement("button");
       later.textContent = "稍后回复（保留倒计时）";
-      later.style.cssText = "margin-top:4px;padding:6px 14px;background:transparent;border:none;color:rgba(255,200,220,0.66);font-size:calc(12px * var(--ui-scale, 1));cursor:pointer;letter-spacing:2px;";
+      /* v3.5.350：这个按钮是回信卡底部的次要出口，只有 29px 高（12px 字 + 6px 上下内边距），
+         粗指针实测落在上面容易滑到卡片背景。撑高会顶动卡片右下角那排按钮，所以用类挂透明命中区
+         （CSS `#inbox-reply-layer button.inbox-later::after`），盒子尺寸一点没变。 */
+      later.className = "inbox-later";
+      /* v3.5.350：上边距 4 → 8px。这个按钮的命中区往上扩了 6px（见 .inbox-later::after），
+         而它上面紧跟着「选项一/选项二」按钮，间距只有 4px —— 实测扩张后会盖住最后一个选项的
+         底下 1~3px，点选项二的最底边反而触发「稍后回复」（卡片关掉、以为回复失败）。
+         拉开到 8px 后扩张区（6px）落在空隙里，实测最后一个选项的下沿与下沿 +2px 都命中选项本身。 */
+      later.style.cssText = "margin-top:8px;padding:6px 14px;background:transparent;border:none;color:rgba(255,200,220,0.66);font-size:calc(12px * var(--ui-scale, 1));cursor:pointer;letter-spacing:2px;";
       later.onclick = () => { clearInterval(timer); layer.remove(); };
       card.appendChild(later);
     }

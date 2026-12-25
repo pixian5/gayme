@@ -1,0 +1,145 @@
+{
+  "tag": "new",
+  "url": "http://127.0.0.1:41799/index.html",
+  "errs": [],
+  "about": {
+    "bodyScrollH": 1294,
+    "bodyClientH": 621,
+    "detailsH": 24,
+    "summaryRect": [
+      46.7,
+      363.1,
+      296.6,
+      24
+    ],
+    "linkRects": [
+      [
+        207.1,
+        833.1,
+        133.7,
+        34.8
+      ],
+      [
+        175.1,
+        913.5,
+        83.7,
+        34.8
+      ],
+      [
+        269.2,
+        913.5,
+        52.1,
+        34.8
+      ],
+      [
+        54.1,
+        948.3,
+        33.7,
+        34.8
+      ],
+      [
+        98.2,
+        948.3,
+        111.6,
+        34.8
+      ],
+      [
+        220.2,
+        948.3,
+        65.4,
+        34.8
+      ]
+    ],
+    "linkCount": 6,
+    "rowGaps": [
+      80.4,
+      34.8
+    ],
+    "summaryHit": {
+      "up4": "summary",
+      "up8": "summary",
+      "mid": "summary",
+      "down": "summary",
+      "below6": "summary"
+    }
+  },
+  "inboxReply": {
+    "cardRect": [
+      12,
+      331.5,
+      366,
+      181
+    ],
+    "laterRect": [
+      31,
+      464.5,
+      182,
+      29
+    ],
+    "laterHit": {
+      "boxTop": "later",
+      "up4": "later",
+      "up6": "later",
+      "up9": "DIV.inbox-reply-card",
+      "mid": "later",
+      "down3": "later",
+      "down5": "DIV.inbox-reply-card",
+      "down8": "DIV.inbox-reply-card"
+    },
+    "buttons": [
+      {
+        "t": "稍后回复（保留倒",
+        "r": [
+          31,
+          464.5,
+          182,
+          29
+        ]
+      }
+    ]
+  },
+  "cgViewer": {
+    "layerRect": [
+      0,
+      0,
+      390,
+      844
+    ],
+    "barRect": [
+      15.6,
+      501.9,
+      358.8,
+      72.5
+    ],
+    "btns": [
+      {
+        "label": "上一张",
+        "r": [
+          105.9,
+          534.4,
+          81.1,
+          40
+        ]
+      },
+      {
+        "label": "下一张",
+        "r": [
+          203,
+          534.4,
+          81.1,
+          40
+        ]
+      },
+      {
+        "label": "关闭大图",
+        "r": [
+          330.7,
+          269.6,
+          43.7,
+          40
+        ]
+      }
+    ],
+    "barOverflow": 0
+  }
+}

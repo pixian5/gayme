@@ -1,0 +1,105 @@
+{
+  "tag": "base",
+  "url": "http://127.0.0.1:41798/index.html",
+  "errs": [],
+  "about": {
+    "bodyScrollH": 1258,
+    "bodyClientH": 621,
+    "detailsH": 24,
+    "summaryRect": [
+      46.7,
+      363.1,
+      296.6,
+      24
+    ],
+    "linkRects": [],
+    "linkCount": 0,
+    "rowGaps": [],
+    "summaryHit": {
+      "up4": "summary",
+      "up8": "summary",
+      "mid": "summary",
+      "down": "summary",
+      "below6": "DIV"
+    }
+  },
+  "inboxReply": {
+    "cardRect": [
+      12,
+      333.5,
+      366,
+      177
+    ],
+    "laterRect": [
+      31,
+      462.5,
+      182,
+      29
+    ],
+    "laterHit": {
+      "boxTop": "later",
+      "up4": "DIV.inbox-reply-card",
+      "up6": "DIV.inbox-reply-card",
+      "up9": "DIV.inbox-reply-card",
+      "mid": "later",
+      "down3": "DIV.inbox-reply-card",
+      "down5": "DIV.inbox-reply-card",
+      "down8": "DIV.inbox-reply-card"
+    },
+    "buttons": [
+      {
+        "t": "稍后回复（保留倒",
+        "r": [
+          31,
+          462.5,
+          182,
+          29
+        ]
+      }
+    ]
+  },
+  "cgViewer": {
+    "layerRect": [
+      0,
+      0,
+      390,
+      844
+    ],
+    "barRect": [
+      15.6,
+      502.9,
+      358.8,
+      70.5
+    ],
+    "btns": [
+      {
+        "label": "上一张",
+        "r": [
+          105.9,
+          535.4,
+          81.1,
+          38
+        ]
+      },
+      {
+        "label": "下一张",
+        "r": [
+          203,
+          535.4,
+          81.1,
+          38
+        ]
+      },
+      {
+        "label": "关闭大图",
+        "r": [
+          330.7,
+          270.6,
+          43.7,
+          38
+        ]
+      }
+    ],
+    "barOverflow": 0
+  }
+}

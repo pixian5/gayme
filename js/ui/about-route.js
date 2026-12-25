@@ -28,16 +28,16 @@
         </p>
         ${state.loopCount > 0 ? `<p style="color:#c8a8e0;margin-top:20px;">⟲ 当前处于第 ${state.loopCount} 次循环</p>` : ""}
         ${state.playCount >= 1 ? `<p style="color:#ffd88a;margin-top:6px;">已打破循环 ${state.playCount} 次。彩蛋已开启 ♪</p>` : ""}
-        <p style="color:rgba(255,200,220,0.55);margin-top:16px;font-size:calc(12px * var(--ui-scale, 1));">反馈与问题：请使用上方邮件入口（附标题页右下角的版本号）</p><p style="color:rgba(255,255,255,0.35);margin-top:22px;font-size:calc(12px * var(--ui-scale, 1));line-height:1.9;">
+        <p style="color:rgba(255,200,220,0.55);margin-top:16px;font-size:calc(12px * var(--ui-scale, 1));">反馈与问题：请使用上方邮件入口（附标题页右下角的版本号）</p><p class="about-credits" style="color:rgba(255,255,255,0.35);margin-top:22px;font-size:calc(12px * var(--ui-scale, 1));line-height:1.9;">
           BGM：Patrick de Arteaga ·
-          <a href="https://patrickdearteaga.com" target="_blank" rel="noopener" style="color:#ffb8c8;">patrickdearteaga.com</a>
+          <a class="about-credit" href="https://patrickdearteaga.com" target="_blank" rel="noopener" style="color:#ffb8c8;">patrickdearteaga.com</a>
           （CC BY 4.0）<br>
           音效：Kenney Interface Sounds（CC0）· OpenGameArt 作者
-          <a href="https://opengameart.org/users/voltiment555" target="_blank" rel="noopener" style="color:#ffb8c8;">Voltiment555</a> /
-          <a href="https://opengameart.org/users/luckius" target="_blank" rel="noopener" style="color:#ffb8c8;">Luckius</a> /
-          <a href="https://opengameart.org/users/pwl" target="_blank" rel="noopener" style="color:#ffb8c8;">PWL</a> /
-          <a href="https://opengameart.org/users/kresiek-the-furry" target="_blank" rel="noopener" style="color:#ffb8c8;">Kresiek The Furry</a> /
-          <a href="https://opengameart.org/users/syncopika" target="_blank" rel="noopener" style="color:#ffb8c8;">syncopika</a>
+          <a class="about-credit" href="https://opengameart.org/users/voltiment555" target="_blank" rel="noopener" style="color:#ffb8c8;">Voltiment555</a> /
+          <a class="about-credit" href="https://opengameart.org/users/luckius" target="_blank" rel="noopener" style="color:#ffb8c8;">Luckius</a> /
+          <a class="about-credit" href="https://opengameart.org/users/pwl" target="_blank" rel="noopener" style="color:#ffb8c8;">PWL</a> /
+          <a class="about-credit" href="https://opengameart.org/users/kresiek-the-furry" target="_blank" rel="noopener" style="color:#ffb8c8;">Kresiek The Furry</a> /
+          <a class="about-credit" href="https://opengameart.org/users/syncopika" target="_blank" rel="noopener" style="color:#ffb8c8;">syncopika</a>
           （CC0）<br>字体：Noto Serif SC（SIL OFL 1.1）<br>
           AI 辅助：部分 CG / 立绘由智谱 CogView-3-Flash 生成，经人工筛选、LaMa 去水印与 rembg 抠图处理
         </p>

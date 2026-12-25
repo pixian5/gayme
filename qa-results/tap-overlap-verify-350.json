@@ -1,0 +1,104 @@
+{
+  "844x390": {
+    "samples": [
+      {
+        "sel": "#overlay button[data-act=\"save\"]",
+        "btnRect": [
+          298,
+          150,
+          50,
+          40
+        ],
+        "top": "BUTTON < DIV.slot-actions < DIV.save-slot < DIV.save-grid < DIV#overlay-body.overlay-body",
+        "isButton": true
+      },
+      {
+        "sel": "#overlay button[data-act=\"import\"]",
+        "btnRect": [
+          354,
+          150,
+          50,
+          40
+        ],
+        "top": "BUTTON < DIV.slot-actions < DIV.save-slot < DIV.save-grid < DIV#overlay-body.overlay-body",
+        "isButton": true
+      }
+    ],
+    "dialog": {
+      "id": "dialog-text",
+      "cls": "",
+      "rect": [
+        69,
+        240,
+        706,
+        100
+      ],
+      "z": "auto",
+      "pos": "static",
+      "pe": "auto",
+      "tabindex": "0"
+    },
+    "overlay": {
+      "z": "50",
+      "pos": "absolute",
+      "rect": [
+        0,
+        0,
+        844,
+        390
+      ]
+    },
+    "clickResult": "saved=false"
+  },
+  "390x844": {
+    "samples": [
+      {
+        "sel": "#overlay button[data-act=\"save\"]",
+        "btnRect": [
+          234,
+          222,
+          50,
+          40
+        ],
+        "top": "BUTTON < DIV.slot-actions < DIV.save-slot < DIV.save-grid < DIV#overlay-body.overlay-body",
+        "isButton": true
+      },
+      {
+        "sel": "#overlay button[data-act=\"import\"]",
+        "btnRect": [
+          290,
+          222,
+          50,
+          40
+        ],
+        "top": "BUTTON < DIV.slot-actions < DIV.save-slot < DIV.save-grid < DIV#overlay-body.overlay-body",
+        "isButton": true
+      }
+    ],
+    "dialog": {
+      "id": "dialog-text",
+      "cls": "",
+      "rect": [
+        33,
+        603,
+        325,
+        100
+      ],
+      "z": "auto",
+      "pos": "static",
+      "pe": "auto",
+      "tabindex": "0"
+    },
+    "overlay": {
+      "z": "50",
+      "pos": "absolute",
+      "rect": [
+        0,
+        0,
+        390,
+        844
+      ]
+    },
+    "clickResult": "saved=false"
+  }
+}

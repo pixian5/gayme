@@ -2048,6 +2048,29 @@ body.reduce-motion #title-screen::after { animation: none; }
   .dream-layer button { min-height: 40px; min-width: 40px; }
   /* v3.5.206：线索气泡的「✕ 收起」只有 22px 高，手机上难点 */
   .clue-close { min-height: 40px; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; }
+
+  /* v3.5.350：触控 40px 底线此前只写了 #overlay —— 浮层之外还有四处可点目标漏网。
+     390×844 粗指针实测：CG 大图查看器「上一张 / 下一张」39px 高、「✕ 关闭大图」38px 高，
+     回信卡「稍后回复（保留倒计时）」29px 高，关于页「版本更新」折叠标题（summary）24px 高，
+     素材署名外链 17px 高。手指落在这些上面不是点不中，就是滑到旁边去。
+     直接给它们加 min-height 会顶破 v3.5.348 那类「一屏可读」门禁（盒子长高就挤掉下面的内容），
+     所以按「能不能撑高」分档处理：
+     ① 真按钮、撑高只差 1~2px（CG 查看器）——直接补到 40px 盒子，bar 本就允许换行；
+     ② 撑高会改变卡片/列表结构（回信卡底部一行、details 折叠标题）——盒子不动，
+        用透明 ::after 把命中区上下各扩一圈，视觉零变化；
+     ③ 相邻多行都是链接（署名）——扩太多会互相抢点击，只做「inline-block + 内边距」把命中区
+        提到约 29px，同时把行距拉到 2.6（31.2px > 29px，行与行不重叠，排版高度不变）。 */
+  #cg-viewer-layer button { min-height: 40px; min-width: 40px; }
+  #inbox-reply-layer button.inbox-later { position: relative; }
+  #inbox-reply-layer button.inbox-later::after {
+    content: ""; position: absolute; left: 0; right: 0; top: -6px; bottom: -5px;
+  }
+  #about-changelog > summary { position: relative; }
+  #about-changelog > summary::after {
+    content: ""; position: absolute; left: 0; right: 0; top: -8px; bottom: -8px;
+  }
+  #overlay a.about-credit { display: inline-block; padding: 6px 3px; }
+  #overlay p.about-credits { line-height: 2.6; }
 }
 
 /* ⋯ 展开抽屉时收起心条与日期条（此时按钮多行铺开，必然与它们重叠；

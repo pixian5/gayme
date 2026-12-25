@@ -1,0 +1,212 @@
+{
+  "390x844": {
+    "title": [],
+    "errs": [],
+    "game": [],
+    "save": [],
+    "load": [],
+    "config": [
+      {
+        "kind": "rect",
+        "area": 170,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "select«背景音乐»"
+      }
+    ],
+    "gallery": [],
+    "keywords": [],
+    "cg": [],
+    "flowchart": [
+      {
+        "kind": "rect",
+        "area": 1575,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "div.flow-node«🔒选择»"
+      },
+      {
+        "kind": "rect",
+        "area": 2014,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "div.flow-node«🔒中午。食堂人多得像沙丁鱼罐头。我»"
+      }
+    ],
+    "stats": [],
+    "history": [],
+    "inbox": [],
+    "moments": [],
+    "about": [
+      {
+        "kind": "rect",
+        "area": 60,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "a«✉ 反馈建议 · 邮件直达»"
+      }
+    ],
+    "aboutOpen": []
+  },
+  "320x480": {
+    "title": [],
+    "errs": [],
+    "game": [],
+    "save": [
+      {
+        "kind": "rect",
+        "area": 1400,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "button«存档»"
+      },
+      {
+        "kind": "rect",
+        "area": 1400,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "button«导入»"
+      }
+    ],
+    "load": [
+      {
+        "kind": "rect",
+        "area": 1400,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "button«导入»"
+      }
+    ],
+    "config": [],
+    "gallery": [],
+    "keywords": [],
+    "cg": [],
+    "flowchart": [
+      {
+        "kind": "rect",
+        "area": 11869,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "div.flow-node«🔒书包侧袋里多了一样东西——一张折»"
+      }
+    ],
+    "stats": [],
+    "history": [],
+    "inbox": [],
+    "moments": [],
+    "about": [],
+    "aboutOpen": []
+  },
+  "844x390": {
+    "title": [],
+    "errs": [],
+    "game": [],
+    "save": [
+      {
+        "kind": "rect",
+        "area": 1525,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "button«存档»"
+      },
+      {
+        "kind": "rect",
+        "area": 1525,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "button«导入»"
+      },
+      {
+        "kind": "rect",
+        "area": 1525,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "button«存档»"
+      },
+      {
+        "kind": "rect",
+        "area": 1525,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "button«导入»"
+      }
+    ],
+    "load": [
+      {
+        "kind": "rect",
+        "area": 1525,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "button«导入»"
+      },
+      {
+        "kind": "rect",
+        "area": 1525,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "button«导入»"
+      }
+    ],
+    "config": [
+      {
+        "kind": "rect",
+        "area": 6601,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "input«自动模式基础延迟»"
+      }
+    ],
+    "gallery": [],
+    "keywords": [],
+    "cg": [],
+    "flowchart": [
+      {
+        "kind": "rect",
+        "area": 11775,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "div.flow-node«🔒转学生！正好——你是新来的对吧？»"
+      },
+      {
+        "kind": "rect",
+        "area": 5740,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "div.flow-node«🔒……别动。…»"
+      },
+      {
+        "kind": "rect",
+        "area": 11775,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "div.flow-node«🔒书包侧袋里多了一样东西——一张折»"
+      }
+    ],
+    "stats": [],
+    "history": [],
+    "inbox": [],
+    "moments": [],
+    "about": [],
+    "aboutOpen": []
+  },
+  "1280x800": {
+    "title": [],
+    "errs": [],
+    "game": [],
+    "save": [],
+    "load": [],
+    "config": [
+      {
+        "kind": "rect",
+        "area": 3864,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "input«界面字号»"
+      }
+    ],
+    "gallery": [],
+    "keywords": [],
+    "cg": [],
+    "flowchart": [
+      {
+        "kind": "rect",
+        "area": 7658,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "div.flow-node«🔒——把颜色匹配到对应的目标框。…»"
+      },
+      {
+        "kind": "rect",
+        "area": 7755,
+        "a": "div«四月⁠，樱海学园⁠。连风都染着粉白⁠»",
+        "b": "div.flow-node«🔒中午吃饭时，三女主破天荒坐到了一»"
+      }
+    ],
+    "stats": [],
+    "history": [],
+    "inbox": [],
+    "moments": [],
+    "about": [],
+    "aboutOpen": []
+  }
+}
