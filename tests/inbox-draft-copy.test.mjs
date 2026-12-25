@@ -5,7 +5,7 @@ import fs from "node:fs";
 
 const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
 const start = panels.indexOf("function showInboxReply(msg) {");
-const end = panels.indexOf("function renderMoments() {");
+const end = panels.indexOf("function renderMoments(");
 const body = panels.slice(start, end);
 
 test("复制帮助函数：优先 clipboard，失败退回 execCommand，两条路都要能收尾", () => {

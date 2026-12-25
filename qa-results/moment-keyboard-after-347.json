@@ -1,0 +1,119 @@
+{
+  "ok": true,
+  "steps": [],
+  "before": {
+    "like": {
+      "tag": "BUTTON",
+      "role": null,
+      "tabIndex": 0,
+      "ariaLabel": "点赞 夏织 的动态",
+      "text": "🤍 点赞",
+      "cursor": "pointer"
+    },
+    "comment": {
+      "tag": "BUTTON",
+      "role": null,
+      "tabIndex": 0,
+      "ariaLabel": "评论：别太拼。",
+      "text": "别太拼。",
+      "cursor": "pointer"
+    },
+    "count": {
+      "tag": "SPAN",
+      "role": null,
+      "tabIndex": -1,
+      "ariaLabel": null,
+      "text": "7 人赞",
+      "cursor": "default"
+    },
+    "overlayBtns": 7
+  },
+  "tabTrace": [
+    "BUTTON.moment-action.comment-opt[评论：别太拼。]",
+    "BUTTON.moment-action.comment-opt[评论：跑下去。]",
+    "BUTTON.moment-action.like-btn[点赞 林诗雨 的动态]",
+    "BUTTON.moment-action.comment-opt[评论：加油。]",
+    "BUTTON.moment-action.comment-opt[评论：你不写也没关系。]",
+    "BUTTON.moment-action.comment-opt[评论：（只看不评）]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.moment-action.like-btn[点赞 夏织 的动态]",
+    "BUTTON.moment-action.comment-opt[评论：别太拼。]",
+    "BUTTON.moment-action.comment-opt[评论：跑下去。]",
+    "BUTTON.moment-action.like-btn[点赞 林诗雨 的动态]",
+    "BUTTON.moment-action.comment-opt[评论：加油。]",
+    "BUTTON.moment-action.comment-opt[评论：你不写也没关系。]",
+    "BUTTON.moment-action.comment-opt[评论：（只看不评）]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.moment-action.like-btn[点赞 夏织 的动态]",
+    "BUTTON.moment-action.comment-opt[评论：别太拼。]",
+    "BUTTON.moment-action.comment-opt[评论：跑下去。]",
+    "BUTTON.moment-action.like-btn[点赞 林诗雨 的动态]",
+    "BUTTON.moment-action.comment-opt[评论：加油。]",
+    "BUTTON.moment-action.comment-opt[评论：你不写也没关系。]",
+    "BUTTON.moment-action.comment-opt[评论：（只看不评）]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.moment-action.like-btn[点赞 夏织 的动态]",
+    "BUTTON.moment-action.comment-opt[评论：别太拼。]",
+    "BUTTON.moment-action.comment-opt[评论：跑下去。]",
+    "BUTTON.moment-action.like-btn[点赞 林诗雨 的动态]",
+    "BUTTON.moment-action.comment-opt[评论：加油。]",
+    "BUTTON.moment-action.comment-opt[评论：你不写也没关系。]",
+    "BUTTON.moment-action.comment-opt[评论：（只看不评）]"
+  ],
+  "landedOnActionable": 27,
+  "landedOnClose": 3,
+  "focusTest": {
+    "focused": true
+  },
+  "likedBeforeEnter": [],
+  "likeAfterEnter": {
+    "liked": [
+      "m_d2_xiazhi"
+    ],
+    "label": "❤️ 已赞",
+    "ariaPressed": "true",
+    "ariaLabel": "取消点赞 夏织 的动态"
+  },
+  "likeAfterSpace": {
+    "liked": [],
+    "overlayScrollTop": 0
+  },
+  "styleSnap": {
+    "fontSize": "13px",
+    "padding": "4px 10px",
+    "letterSpacing": "2px",
+    "background": "rgba(255, 255, 255, 0.08)",
+    "border": "0px none",
+    "color": "rgb(255, 216, 228)",
+    "borderRadius": "6px",
+    "transition": "0.2s",
+    "btnW": 74,
+    "btnH": 40,
+    "actionsH": 51
+  },
+  "commentFocus": {
+    "activeClass": "moment-action comment-opt",
+    "activeLabel": "评论：跑下去。",
+    "comments": {
+      "m_d2_xiazhi": [
+        "c1"
+      ]
+    },
+    "optCount": 4
+  },
+  "optCountBefore": 5,
+  "mouseCtl": {
+    "dataId": "m_d2_xiazhi",
+    "dataValue": "c2"
+  },
+  "commentAfterClick": {
+    "comments": {
+      "m_d2_xiazhi": [
+        "c1",
+        "c2"
+      ]
+    },
+    "active": "moment-action like-btn "
+  },
+  "errors": []
+}

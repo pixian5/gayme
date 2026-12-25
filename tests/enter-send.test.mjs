@@ -25,7 +25,7 @@ test("自由写信：Enter 寄出，且要防住拼音选词与换行组合键",
 
 test("收件箱自由回复：同一套（Enter 寄出 + 组合输入保护 + enterkeyhint）", () => {
   const start = panels.indexOf("function showInboxReply(msg) {");
-  const body = panels.slice(start, panels.indexOf("function renderMoments() {"));
+  const body = panels.slice(start, panels.indexOf("function renderMoments("));
   const i = body.indexOf('ta.setAttribute("enterkeyhint", "send")');
   assert.ok(i > 0, "收件箱输入框要标明发送键");
   const block = body.slice(i, i + 700);

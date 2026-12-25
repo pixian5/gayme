@@ -1511,6 +1511,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   display: flex; gap: 12px; padding-top: 10px;
   border-top: 1px solid rgba(255,200,220,0.1);
   font-size: calc(13px * var(--ui-scale, 1));
+  align-items: center; /* 点赞按钮被 40px 触控底线抬高了，计数文字要跟着居中对齐 */
 }
 .moment-action {
   cursor: pointer; color: rgba(255,200,220,0.7); letter-spacing: 2px;
@@ -1519,6 +1520,20 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 }
 .moment-action:hover { background: rgba(255,255,255,0.08); color: #ffd8e4; }
 .moment-action.liked { color: #ff7090; }
+/* 点赞/评论从 <span> 改成真 <button>（键盘可达），重置 UA 默认样式。
+   注意：v3.5.198 的 #overlay button { min-height:40px } 会把它抬到 40px ——
+   这是**要的**：这两个小胶囊原本只有 27px 高，手机上本来就难点（只是以前不是 button 所以漏掉了）。 */
+button.moment-action {
+  appearance: none; -webkit-appearance: none;
+  background: none; border: none; margin: 0;
+  font: inherit; line-height: inherit;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+/* 加了 tabindex 就必须给可见焦点环，否则键盘玩家不知道停在哪个按钮上 */
+.moment-action:focus-visible {
+  outline: 2px solid #ffb8c8; outline-offset: 2px;
+  background: rgba(255,255,255,0.08); color: #ffd8e4;
+}
 .moment-comments { margin-top: 10px; padding-left: 8px; border-left: 2px solid rgba(255,200,220,0.2); }
 .moment-comment { font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.7); margin-bottom: 4px; }
 .moment-comment b { color: #c8a8e0; }

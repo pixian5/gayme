@@ -1,0 +1,56 @@
+{
+  "390x844": {
+    "btn": {
+      "w": 74,
+      "h": 40,
+      "font": "13px",
+      "lh": "normal",
+      "pad": "4px 10px"
+    },
+    "span": {
+      "w": 74,
+      "h": 40,
+      "font": "",
+      "lh": "",
+      "pad": ""
+    },
+    "actionsH": 51,
+    "horizontalOverflow": false
+  },
+  "320x480": {
+    "btn": {
+      "w": 83,
+      "h": 40,
+      "font": "16.9px",
+      "lh": "normal",
+      "pad": "2px 8px"
+    },
+    "span": {
+      "w": 72,
+      "h": 52,
+      "font": "",
+      "lh": "",
+      "pad": ""
+    },
+    "actionsH": 45,
+    "horizontalOverflow": false
+  },
+  "768x1024": {
+    "btn": {
+      "w": 74,
+      "h": 27,
+      "font": "13px",
+      "lh": "normal",
+      "pad": "4px 10px"
+    },
+    "span": {
+      "w": 74,
+      "h": 27,
+      "font": "",
+      "lh": "",
+      "pad": ""
+    },
+    "actionsH": 38,
+    "horizontalOverflow": false
+  }
+}

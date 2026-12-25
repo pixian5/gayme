@@ -31,7 +31,7 @@ test("打字中误按 ESC 不丢卡片（输入框里的按键仍被守卫拦住
 test("关卡片走的是 showInboxReply 包装过的 remove（倒计时 timer 要一起清）", () => {
   const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
   const start = panels.indexOf("function showInboxReply(msg) {");
-  const body = panels.slice(start, panels.indexOf("function renderMoments() {"));
+  const body = panels.slice(start, panels.indexOf("function renderMoments("));
   assert.match(body, /layer\.remove\s*=\s*function/, "showInboxReply 必须包装 remove");
   assert.match(body, /if \(timer\) clearInterval\(timer\)/, "包装里必须清倒计时，否则关卡片后 timer 还在跑");
   assert.match(body, /layer\.id = "inbox-reply-layer"/, "卡片 id 要与全局快捷键里的判断一致");

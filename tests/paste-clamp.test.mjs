@@ -30,7 +30,7 @@ test("自由写信：字数计数到顶要变色（长信写满一眼可见）",
 
 test("收件箱自由回复（160 上限）：同样要给超限提示（这块连字数计数都没有，更不能静默）", () => {
   const start = panels.indexOf("function showInboxReply(msg) {");
-  const body = panels.slice(start, panels.indexOf("function renderMoments() {"));
+  const body = panels.slice(start, panels.indexOf("function renderMoments("));
   const block = body.slice(body.indexOf('ta.addEventListener("paste", (ev) => {'));
   assert.ok(block.length > 100, "收件箱也要有 paste 处理");
   assert.match(block.slice(0, 800), /willBe > ta\.maxLength/, "同样只在超限时提示");

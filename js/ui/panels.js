@@ -1397,7 +1397,8 @@ window.SakuraPanels = function (C) {
     }
   }
 
-  function renderMoments() {
+  // focusMomentId：重渲染后把焦点送回哪条动态（键盘连续评论时不能丢焦点）
+  function renderMoments(focusMomentId) {
     const moments = (window.MOMENTS || []);
     const published = Saves.getMoments().slice().reverse();
     if (!published.length) {
@@ -1420,7 +1421,7 @@ window.SakuraPanels = function (C) {
         : "";
       const commentOpts = (m.comments || []).filter(o => !myComments.includes(o.value));
       const commentBtns = commentOpts.length > 0
-        ? `<div class="moment-comments" data-id="${m.id}">${commentOpts.map(o => `<span class="moment-action comment-opt" data-id="${m.id}" data-value="${escapeHtml(o.value)}" style="display:inline-block;margin-right:8px;margin-bottom:4px;font-size:calc(12px * var(--ui-scale, 1));">${escapeHtml(o.text)}</span>`).join("")}</div>`
+        ? `<div class="moment-comments" data-id="${m.id}">${commentOpts.map(o => `<button type="button" class="moment-action comment-opt" data-id="${m.id}" data-value="${escapeHtml(o.value)}" aria-label="评论：${escapeHtml(o.text)}" style="margin-right:8px;margin-bottom:4px;font-size:calc(12px * var(--ui-scale, 1));">${escapeHtml(o.text)}</button>`).join("")}</div>`
         : "";
       return `<div class="moment-card" data-id="${m.id}">
         <div class="moment-head">
@@ -1431,8 +1432,8 @@ window.SakuraPanels = function (C) {
         <div class="moment-text">${escapeHtml(m.text)}</div>
         ${m.image ? `<img class="moment-image" src="${m.image}" alt="">` : ""}
         <div class="moment-actions">
-          <span class="moment-action like-btn ${isLiked ? 'liked' : ''}" data-id="${m.id}">${isLiked ? '❤️' : '🤍'} ${isLiked ? '已赞' : '点赞'}</span>
-          <span class="moment-action" style="color:rgba(255,200,220,0.66);">${(m.likes || 0) + (isLiked ? 1 : 0)} 人赞</span>
+          <button type="button" class="moment-action like-btn ${isLiked ? 'liked' : ''}" data-id="${m.id}" aria-pressed="${isLiked ? 'true' : 'false'}" aria-label="${isLiked ? '取消点赞' : '点赞'} ${escapeHtml(ch.name)} 的动态">${isLiked ? '❤️' : '🤍'} ${isLiked ? '已赞' : '点赞'}</button>
+          <span class="moment-action" aria-hidden="true" style="color:rgba(255,200,220,0.66);cursor:default;">${(m.likes || 0) + (isLiked ? 1 : 0)} 人赞</span>
         </div>
         ${commentHtml}
         ${commentBtns}
@@ -1456,6 +1457,9 @@ window.SakuraPanels = function (C) {
         }
         btn.classList.toggle("liked", nowLiked);
         btn.innerHTML = nowLiked ? '❤️ 已赞' : '🤍 点赞';
+        // 文字变了，读屏用的标签与按下态要同步（否则读屏还念「点赞」）
+        btn.setAttribute("aria-pressed", nowLiked ? "true" : "false");
+        btn.setAttribute("aria-label", `${nowLiked ? "取消点赞" : "点赞"} ${m ? (CHARACTERS[m.char] || {}).name || "" : ""} 的动态`);
         flashHint(nowLiked ? "已点赞" : "取消点赞");
       };
     });
@@ -1472,10 +1476,17 @@ window.SakuraPanels = function (C) {
             for (const dim in opt.personality) Saves.addPersonality(dim, opt.personality[dim]);
           }
           flashHint("已评论");
-          renderMoments(); // 刷新
+          renderMoments(id); // 刷新，并把焦点送回这条动态（键盘连续评论不能掉焦点）
         }
       };
     });
+
+    // 重渲染后恢复焦点：优先下一个待评论选项，都评完了就停在点赞上
+    if (focusMomentId) {
+      const card = el.overlayBody.querySelector(`.moment-card[data-id="${focusMomentId}"]`);
+      const next = card && (card.querySelector(".comment-opt") || card.querySelector(".like-btn"));
+      if (next) next.focus();
+    }
   }
 
   function showClueTip(clue, anchor) {

@@ -1,0 +1,220 @@
+{
+  "390x844": {
+    "base": {
+      "card": {
+        "w": 317,
+        "h": 249
+      },
+      "actions": {
+        "w": 283,
+        "h": 38
+      },
+      "like": {
+        "w": 74,
+        "h": 27
+      },
+      "comment": {
+        "w": 62,
+        "h": 25
+      },
+      "list": {
+        "w": 317,
+        "h": 485
+      },
+      "scrollH": 525,
+      "overflowX": false
+    },
+    "now": {
+      "card": {
+        "w": 317,
+        "h": 292
+      },
+      "actions": {
+        "w": 283,
+        "h": 51
+      },
+      "like": {
+        "w": 74,
+        "h": 40
+      },
+      "comment": {
+        "w": 62,
+        "h": 40
+      },
+      "list": {
+        "w": 317,
+        "h": 556
+      },
+      "scrollH": 596,
+      "overflowX": false
+    },
+    "diffs": [
+      "card.h: 249 -> 292",
+      "actions.h: 38 -> 51",
+      "like.h: 27 -> 40",
+      "comment.h: 25 -> 40",
+      "list.h: 485 -> 556",
+      "scrollH: 525 -> 596"
+    ]
+  },
+  "320x480": {
+    "base": {
+      "card": {
+        "w": 251,
+        "h": 199
+      },
+      "actions": {
+        "w": 229,
+        "h": 28
+      },
+      "like": {
+        "w": 70,
+        "h": 23
+      },
+      "comment": {
+        "w": 58,
+        "h": 21
+      },
+      "list": {
+        "w": 251,
+        "h": 381
+      },
+      "scrollH": 421,
+      "overflowX": false
+    },
+    "now": {
+      "card": {
+        "w": 251,
+        "h": 250
+      },
+      "actions": {
+        "w": 229,
+        "h": 45
+      },
+      "like": {
+        "w": 70,
+        "h": 40
+      },
+      "comment": {
+        "w": 58,
+        "h": 40
+      },
+      "list": {
+        "w": 251,
+        "h": 466
+      },
+      "scrollH": 506,
+      "overflowX": false
+    },
+    "diffs": [
+      "card.h: 199 -> 250",
+      "actions.h: 28 -> 45",
+      "like.h: 23 -> 40",
+      "comment.h: 21 -> 40",
+      "list.h: 381 -> 466",
+      "scrollH: 421 -> 506"
+    ]
+  },
+  "768x1024": {
+    "base": {
+      "card": {
+        "w": 672,
+        "h": 220
+      },
+      "actions": {
+        "w": 638,
+        "h": 38
+      },
+      "like": {
+        "w": 74,
+        "h": 27
+      },
+      "comment": {
+        "w": 62,
+        "h": 25
+      },
+      "list": {
+        "w": 672,
+        "h": 456
+      },
+      "scrollH": 496,
+      "overflowX": false
+    },
+    "now": {
+      "card": {
+        "w": 672,
+        "h": 220
+      },
+      "actions": {
+        "w": 638,
+        "h": 38
+      },
+      "like": {
+        "w": 74,
+        "h": 27
+      },
+      "comment": {
+        "w": 62,
+        "h": 25
+      },
+      "list": {
+        "w": 672,
+        "h": 456
+      },
+      "scrollH": 496,
+      "overflowX": false
+    },
+    "diffs": []
+  },
+  "1280x800": {
+    "base": {
+      "card": {
+        "w": 670,
+        "h": 220
+      },
+      "actions": {
+        "w": 636,
+        "h": 38
+      },
+      "like": {
+        "w": 74,
+        "h": 27
+      },
+      "comment": {
+        "w": 62,
+        "h": 25
+      },
+      "list": {
+        "w": 670,
+        "h": 456
+      },
+      "scrollH": 496,
+      "overflowX": false
+    },
+    "now": {
+      "card": {
+        "w": 670,
+        "h": 220
+      },
+      "actions": {
+        "w": 636,
+        "h": 38
+      },
+      "like": {
+        "w": 74,
+        "h": 27
+      },
+      "comment": {
+        "w": 62,
+        "h": 25
+      },
+      "list": {
+        "w": 670,
+        "h": 456
+      },
+      "scrollH": 496,
+      "overflowX": false
+    },
+    "diffs": []
+  }
+}

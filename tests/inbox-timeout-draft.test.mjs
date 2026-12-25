@@ -8,7 +8,7 @@ import fs from "node:fs";
 
 const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
 const start = panels.indexOf("function showInboxReply(msg) {");
-const end = panels.indexOf("function renderMoments() {");
+const end = panels.indexOf("function renderMoments(", start); // v3.5.347：签名改成带参数，别再写死空括号
 const body = panels.slice(start, end);
 
 test("过期不再清草稿：只有已回复才清（超时的内容要留给玩家看）", () => {

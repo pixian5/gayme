@@ -11,7 +11,7 @@ const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "
 
 // 只截「收件箱回信卡」这一个函数，避免命到别处的同名字符串
 const start = panels.indexOf("function showInboxReply(msg) {");
-const end = panels.indexOf("function renderMoments() {");
+const end = panels.indexOf("function renderMoments(", start); // v3.5.347：签名改成带参数，别再写死空括号
 const body = panels.slice(start, end);
 
 test("收件箱自由回复：草稿键带 inbox: 前缀，与信件草稿分开存", () => {

@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "steps": [],
+  "before": {
+    "like": {
+      "tag": "SPAN",
+      "role": null,
+      "tabIndex": -1,
+      "ariaLabel": null,
+      "text": "🤍 点赞",
+      "cursor": "pointer"
+    },
+    "comment": {
+      "tag": "SPAN",
+      "role": null,
+      "tabIndex": -1,
+      "ariaLabel": null,
+      "text": "别太拼。",
+      "cursor": "pointer"
+    },
+    "count": {
+      "tag": "SPAN",
+      "role": null,
+      "tabIndex": -1,
+      "ariaLabel": null,
+      "text": "7 人赞",
+      "cursor": "pointer"
+    },
+    "overlayBtns": 0
+  },
+  "tabTrace": [
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]",
+    "BUTTON.overlay-close[关闭浮层]"
+  ],
+  "landedOnActionable": 0,
+  "landedOnClose": 30,
+  "focusTest": {
+    "focused": false,
+    "likedBefore": [],
+    "likedAfter": []
+  },
+  "likeAfterClick": {
+    "liked": [],
+    "label": "🤍 点赞"
+  },
+  "mouseCtl": {
+    "dataId": "m_d2_xiazhi",
+    "dataValue": "c1"
+  },
+  "commentAfterClick": {
+    "comments": {
+      "m_d2_xiazhi": [
+        "c1"
+      ]
+    },
+    "active": "overlay-body at-bottom"
+  },
+  "errors": []
+}
