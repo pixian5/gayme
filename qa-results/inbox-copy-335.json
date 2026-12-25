@@ -1,0 +1,22 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T00:32:48.548Z",
+  "steps": {
+    "expiredByTimeout": {
+      "expired": true,
+      "replied": "x",
+      "cardAlive": false
+    },
+    "expiredCard": {
+      "showsMyText": true,
+      "hasCopyBtn": true,
+      "copyLabel": "复制这段"
+    },
+    "afterCopy": {
+      "clipboard": "这段字我要留下：写给诗雨的那句「你先别急着推门」，还差半句没写完。",
+      "hint": "已复制",
+      "matches": true
+    }
+  },
+  "errors": []
+}

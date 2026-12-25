@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.335：过期草稿能看却难复制 —— v3.5.334 把超时前写的内容只读还给玩家，
+            并且显式放开了 user-select，但在手机上长按选中 160 字再复制仍然难操作
+            （选区手柄乱跑、`user-select:none` 的容器里更容易选飞）。现在给这块内容配一个
+            「复制这段」按钮：优先 navigator.clipboard.writeText（安全上下文才可用），
+            失败或不可用时退回临时 textarea + document.execCommand("copy")
+            （与 account.js 找回码复制同一套兜底思路），两条路都失败才提示手动选中。
+
    v3.5.334：限时消息超时，玩家写过的内容一个痕迹都不留 —— 倒计时到点直接 layer.remove()，
             消息被标「未在限时内回复」，而 v3.5.333 加的草稿又在 isExpired 分支被清掉，
             所以最后几秒写的东西（实测 22 字）重开后完全看不到，也没法复制。限时失败是设计，
@@ -1879,10 +1886,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.334";
+  const GAME_VERSION = "3.5.335";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.335", note: "过期草稿能看却难复制：3.5.334 已把超时前写的内容只读还给玩家并放开 user-select，但手机上长按选 160 字仍难操作 → 加「复制这段」按钮，优先 navigator.clipboard.writeText，失败退回 textarea + execCommand，成功/失败都给一句反馈。新增 tests/inbox-draft-copy.test.mjs 2 条，反向验证有效。" },
     { ver: "3.5.334", note: "限时消息超时后玩家写的内容无痕：倒计时到点 layer.remove() + 标「未在限时内回复」，而 3.5.333 的草稿又在 isExpired 分支被清，最后几秒写的字（实测 22 字）重开完全看不到也无从复制。现在只有「已回复」才清草稿，过期保留并在过期卡片只读展示「你写了一半（没能寄出）：…」（可选中复制）；倒计时最后 5 秒提示「写不完可先点下方『稍后回复』」。新增 tests/inbox-timeout-draft.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.333", note: "收件箱自由回复写一半也丢：v3.5.332 只修了自由写信，收件箱 type:free 的消息（160 字、带倒计时）仍只有「寄出」才落盘，而「稍后回复」正是想不出怎么写时的常见操作，点它或关浮层回来是空框。现在复用同一张草稿表、键用 inbox:<msg.id> 与信件草稿前缀分开：防抖 350ms 落盘、再打开带出并提示「已带出上次没写完的回复」、寄出先停防抖再清、已回复/已过期顺手清残留。新增 tests/inbox-draft.test.mjs 2 条，反向验证有效。" },
     { ver: "3.5.332", note: "写信写一半退出，草稿全丢：自由信内容只在寄出时落盘，回标题/刷新回来就是空输入框（实测 34 字全丢），而信最长 200 字。现在按 letter.id 存草稿（LETTER_DRAFT_KEY + get/save/clearLetterDraft，已进 GAME_STORAGE_KEYS，清空与导出都覆盖）：打字防抖 350ms 落盘、空内容即删、再进那封信自动带出并提示「已带出上次没寄出的草稿」且光标到末尾；寄出即清并停掉防抖。「改回这一版」优先于草稿。实测回标题/刷新都带出、寄出后草稿 null、改回时回填那一版、clearAll 后键为 null、提示 1.6s 淡出、超长截断 200。新增 tests/letter-draft.test.mjs 2 条。" },

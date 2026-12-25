@@ -22,6 +22,30 @@ window.SakuraPanels = function (C) {
      这里每次渲染都重新取，优先 window.SCRIPT（注入后最新），再退回 C.SCRIPT。 */
   const getScript = () => (typeof window !== "undefined" && window.SCRIPT) || C.SCRIPT || {};
 
+  /* v3.5.335：手机上长按选中 160 字再复制非常难操作（选区手柄会乱跑、`user-select:none` 的
+     容器里更容易选飞）。这里给「过期草稿」一块内容配一个「复制这段」按钮：
+     优先 navigator.clipboard（安全上下文才有），失败或不可用时退回 textarea + execCommand
+     （与 account.js 的找回码复制同一套兜底思路），两条路都失败才提示手动选中。 */
+  function copyPlainText(text, done) {
+    const fallback = () => {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.setAttribute("readonly", "");
+      area.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+      document.body.appendChild(area);
+      let ok = false;
+      try { area.select(); area.setSelectionRange(0, text.length); ok = !!document.execCommand("copy"); }
+      catch (e) { ok = false; }
+      finally { area.remove(); }
+      return ok;
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true)).catch(() => done(fallback()));
+      return;
+    }
+    done(fallback());
+  }
+
   /* v3.5.313：存档「命名」原来用原生 window.prompt —— 它会弹出浏览器对话框，盖住整个游戏、
      样式与面板完全不一致、移动端容易被拦（部分 WebView 直接返回 null），而且 prompt 是同步阻塞，
      对话框开着时游戏主循环与音频都被卡住。改为**槽内就地编辑**：
@@ -1151,6 +1175,15 @@ window.SakuraPanels = function (C) {
         mine.style.cssText = "margin-top:8px;padding:12px;background:rgba(90,80,110,0.18);border-left:3px solid rgba(180,160,200,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:rgba(240,232,248,0.86);line-height:1.8;letter-spacing:1px;white-space:pre-wrap;user-select:text;-webkit-user-select:text;";
         mine.innerHTML = `<b style="color:#d8c8e8;">你写了一半（没能寄出）：</b><br>${escapeHtml(lostDraft.text)}`;
         card.appendChild(mine);
+        // v3.5.335：猜你想把它留下 —— 一键复制，省得在手机上跟选区手柄搏斗
+        const copyMine = document.createElement("button");
+        copyMine.textContent = "复制这段";
+        copyMine.className = "inbox-copy-draft";
+        copyMine.style.cssText = "margin-top:8px;padding:6px 16px;background:rgba(60,40,80,0.6);border:1px solid rgba(255,200,220,0.35);border-radius:8px;color:#ffd8e4;font-family:inherit;font-size:calc(12px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;";
+        copyMine.onclick = () => copyPlainText(lostDraft.text, (ok) => {
+          flashHint(ok ? "已复制" : "复制失败，可长按选中这段文字");
+        });
+        card.appendChild(copyMine);
       }
       const close = document.createElement("button");
       close.textContent = "关闭";
