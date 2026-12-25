@@ -1,0 +1,17 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T06:29:33.133Z",
+  "opened": true,
+  "countdownBefore": "⏳ 倒计时 4s · 写不完可先点下方「稍后回复」",
+  "afterJump": {
+    "expired": true,
+    "cardOpen": false,
+    "hint": "消息超时未回复"
+  },
+  "control": {
+    "expired": false,
+    "cardOpen": true,
+    "countdown": "⏳ 倒计时 59s"
+  },
+  "errors": []
+}

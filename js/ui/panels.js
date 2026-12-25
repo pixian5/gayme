@@ -1214,15 +1214,32 @@ window.SakuraPanels = function (C) {
           countdown.classList.toggle("warn", s <= 10);
         }
         updateCountdown();
+        /* v3.5.341：倒计时此前按「每次 tick 减 1000」推进，而浏览器会节流后台标签的 setInterval
+           （常见 1 次/分钟）—— 玩家开着限时消息切去别的标签或接个电话回来，倒计时只走了几秒，
+           等于白捡了大量时间，「限时回复」形同虚设。改成按墙钟算：记下绝对截止时刻，
+           每次 tick 用 Date.now() 反推剩余；切回前台时立刻追平一次，别让玩家看着不动的数字。 */
+        const deadlineAt = Date.now() + remaining;
         timer = setInterval(() => {
-          remaining -= 1000;
+          remaining = deadlineAt - Date.now();
           if (remaining <= 0) {
             clearInterval(timer);
             Saves.markInboxExpired(msg.id);
             layer.remove();
             flashHint("消息超时未回复");
           } else updateCountdown();
-        }, 1000);
+        }, 500);
+        /* 切回前台立刻对一次表：后台期间 tick 被节流，不补这一次会先显示一个过时的秒数。 */
+        const onVisible = () => {
+          if (document.hidden) return;
+          remaining = deadlineAt - Date.now();
+          if (remaining > 0) updateCountdown();
+        };
+        document.addEventListener("visibilitychange", onVisible);
+        const _removeForVisibility = layer.remove;
+        layer.remove = function () {
+          document.removeEventListener("visibilitychange", onVisible);
+          _removeForVisibility.apply(layer, arguments);
+        };
         card._countdownTimer = timer;
       }
       // 卸载时清理

@@ -1,0 +1,40 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T06:26:59.339Z",
+  "before": {
+    "nodeId": "letter_1",
+    "name": "往返测试存档",
+    "scene": "沈屿的房间",
+    "ts": 1798180027556,
+    "vars": "{\"affection\":{\"shiyu\":0,\"xiazhi\":0,\"sunian\":0}}",
+    "histLen": 2,
+    "preview": "（旁白）「第二封信。问题：当一个人明明在跑，却越跑越累，是该"
+  },
+  "exported": {
+    "name": "sakura-save-slot3.json",
+    "bytes": 1077
+  },
+  "after": {
+    "nodeId": "letter_1",
+    "name": "往返测试存档",
+    "scene": "沈屿的房间",
+    "ts": 1798180027556,
+    "vars": "{\"affection\":{\"shiyu\":0,\"xiazhi\":0,\"sunian\":0}}",
+    "histLen": 2,
+    "preview": "（旁白）「第二封信。问题：当一个人明明在跑，却越跑越累，是该"
+  },
+  "same": {
+    "nodeId": true,
+    "name": true,
+    "ts": true,
+    "vars": true,
+    "histLen": true,
+    "preview": true
+  },
+  "hint": "已导入到槽位 3",
+  "loaded": {
+    "inGame": true,
+    "node": "letter_1"
+  },
+  "errors": []
+}
