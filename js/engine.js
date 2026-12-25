@@ -12,6 +12,15 @@
             实测：合成一次，「合成成功」先显示完整 1.2 秒，随后「合成回忆」接着显示，
             两条都读得到；单触发场景（新动态、存到槽位）文案与时长不变。
 
+   v3.5.359：#overlay 之外的模态层统一困焦。引擎的 Tab 陷阱只装在 el.overlay 上，回信卡、
+            回响、气味闪回、时光胶囊投递四层都是直接挂到 #game 的独立层 —— 实测（390×844）打开
+            回信卡后焦点仍在 <body>，按一次 Tab 就穿到背后顶栏按钮上，键盘玩家以为卡里没按钮。
+            抽出 trapFocusIn(layer, opts)：打开即把焦点送进层内第一颗可聚焦元素（可聚焦判据用
+            getClientRects，不用 isConnected —— 后者判不出 display:none 祖先），层内 Tab/Shift+Tab
+            循环，层被移除后监听自摘。同版：回信卡关闭后按可见性归还焦点 —— 窄屏顶栏把「消息」
+            按钮折叠成 display:none，v3.5.342「送回 #btn-inbox」在那块屏上静默失败（activeElement
+            仍是 body），改为一路上退到「更多」/第一颗可见顶栏按钮。
+
    v3.5.358：CG 大图查看器两条键盘尾巴。① 关闭后焦点落到 <body>（layer.remove() 之后没人接），
             键盘玩家每关一张就要从页面开头重新 Tab —— 关层统一走 close()，把焦点还给打开它的那张卡
             （目标已被重渲染掉时不硬塞）。② 查看器不在 #overlay 里，engine 的浮层 Tab 陷阱管不到，
@@ -2097,10 +2106,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.358";
+  const GAME_VERSION = "3.5.359";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.359", note: "① #overlay 之外的四个模态层（回信卡 / 回响 / 气味闪回 / 时光胶囊投递）没有困焦：实测打开回信卡焦点仍在 body，按一次 Tab 就穿到背后顶栏 → 抽 trapFocusIn() 统一处理（初始焦点进层、层内 Tab 循环、移除自摘）。② 回信卡关闭后焦点落到 body：窄屏顶栏的「消息」是 display:none，v3.5.342 的「送回 #btn-inbox」静默失败 → 按可见性回退到「更多」/第一颗可见顶栏按钮。新增 tests/modal-focus-trap.test.mjs 4 条。" },
         { ver: "3.5.358", note: "① CG 大图查看器关闭后焦点丢到 <body>：键盘玩家每关一张都要从头 Tab → 关层统一 close()，焦点还给打开它的卡。② 查看器不在 #overlay 内，浮层 Tab 陷阱覆盖不到，Tab 会穿到背后顶栏 → 层内 Tab/Shift+Tab 循环。③ 教程层被 #overlay 盖住时仍吞 Enter/空格（document capture + stopPropagation）→ 被盖住就让路。" },
         { ver: "3.5.357", note: "CG 图鉴里解锁的卡是纯 div + JS onclick，键盘 Tab 停不到、读屏念不出可打开 → 补 role=button/tabindex/aria-label，Enter 与空格等效点击；未解锁卡保持不可聚焦。" },
         { ver: "3.5.356", note: "排队没区分两类提示：环境通知可等，动作回执（已保存到槽位/已删除/已复制/已回复/已点赞/已命名/导入结果/开关切换）等 1.5 秒就是点了没反应，玩家会重点一次。新增 flashAction() 抢占通道，33 处回执改走它；通知与关键词合成那两连继续排队。" },
@@ -4716,6 +4726,37 @@
      朋友圈/关于这七类面板渲染后焦点实际落在 body 上，于是第一次 Tab 被浏览器原生送去背后的
      工具栏（💾 ⚙️ 🏠 ▶▶ ⏩），之后 keydown 不再经过 #overlay，陷阱整段失效 ——
      键盘玩家会发现焦点跑到被面板盖住的按钮上，甚至误触。 */
+  /* v3.5.359：不在 #overlay 里的模态层困焦工具。
+     背景：引擎只给 el.overlay 挂了 Tab 陷阱（见 overlay 的 keydown 分支），回信卡 / 回响 /
+     气味回忆 / 时光胶囊投递这四个层是直接 appendChild 到 #game 的，没有困焦——实测（390×844）
+     打开回信卡后焦点仍在 <body>，按一次 Tab 就跑到顶栏按钮上，读者看不见焦点环，键鼠混用的
+     玩家以为「卡里没按钮」。这里统一抽一个工具：打开时把焦点送进层内第一个可聚焦元素，
+     层内 Tab / Shift+Tab 循环，层被移除后监听自动摘掉（isConnected 判据）。 */
+  function trapFocusIn(layer, opts) {
+    if (!layer) return () => {};
+    const focusables = () => Array.prototype.slice
+      .call(layer.querySelectorAll('button, [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+      .filter((n) => !n.disabled && n.getClientRects().length);   // getClientRects 才能排除 display:none 祖先
+    const onKey = (e) => {
+      if (!layer.isConnected) { document.removeEventListener("keydown", onKey, true); return; }
+      if (e.key !== "Tab") return;
+      const f = focusables();
+      const act = document.activeElement;
+      if (!f.length) { e.preventDefault(); layer.focus(); return; }
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey) {
+        if (act === first || !layer.contains(act)) { e.preventDefault(); last.focus(); }
+      } else if (act === last || !layer.contains(act)) {
+        e.preventDefault(); first.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey, true);
+    // 层本身可聚焦，作为「层内没有任何按钮」时的兜底焦点容器
+    if (layer.tabIndex < 0) layer.tabIndex = -1;
+    const want = (opts && opts.initialFocus) || focusables()[0] || layer;
+    try { want.focus({ preventScroll: true }); } catch (err) { /* 焦点失败不影响层可用 */ }
+    return () => document.removeEventListener("keydown", onKey, true);
+  }
   function ensureOverlayFocus() {
     if (!el.overlay || el.overlay.classList.contains("hidden")) return;
     const active = document.activeElement;
@@ -5176,6 +5217,7 @@
       close.onclick = () => { layer.remove(); };
       layer.appendChild(close);
       document.getElementById("game").appendChild(layer);
+      trapFocusIn(layer, { initialFocus: close });   // v3.5.359：已确认态只有一个「继续」按钮
       return;
     }
 
@@ -5203,6 +5245,7 @@
     layer.appendChild(btns);
 
     document.getElementById("game").appendChild(layer);
+    trapFocusIn(layer);   // v3.5.359：回响选项按钮成了层内 Tab 循环区
   }
 
   function triggerScentRecall(recall, currentNodeId) {
@@ -5262,6 +5305,7 @@
     });
 
     document.getElementById("game").appendChild(layer);
+    trapFocusIn(layer);   // v3.5.359：闪回选项成了层内 Tab 循环区
   }
 
   // 在指定节点触发时光胶囊投递（读取未投递的胶囊）
@@ -5287,6 +5331,7 @@
       layer.remove();
     };
     document.getElementById("game").appendChild(layer);
+    trapFocusIn(layer, { initialFocus: layer.querySelector(".tc-deliver-close") });   // v3.5.359
   }
 
   /* ============ 性格画像浮层（在关于页展示） ============ */
@@ -6309,6 +6354,7 @@
     loadFromSlot,
     removeActiveInteractionLayers,
     ensureOverlayFocus,
+    trapFocusIn,
     startAfterword,
     hasAllGoodEndings,
     isTrueEndUnlocked,

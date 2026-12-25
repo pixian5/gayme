@@ -12,7 +12,7 @@ window.SakuraPanels = function (C) {
   // 关闭浮层/替换 innerHTML 后 observer 仍持有 sentinel 与 grid 闭包，导致整块 CG DOM 无法回收。
   let activeCgObserver = null;
   const { el, state, Saves, SCRIPT, applyUiSettings, GAME_CHANGELOG, CGS, ENDINGS, KEYWORDS,
-    applyAdd, applySet, updateHeartBar, cgArt, openCgViewer, showChoices, showLetter,
+    applyAdd, applySet, updateHeartBar, cgArt, openCgViewer, trapFocusIn, showChoices, showLetter,
     triggerEcho, importSlotFromFile, fadeBgm, createDefaultVariables, COMPOSE_RECIPES, MOMENTS, escapeHtml, flashHint, flashAction, playSfx, gotoNode, backToTitle, newGame, closeOverlay, openOverlay, snapshot, quickSave, saveToSlot, loadFromSlot, confirmLoadOverCurrent, removeActiveInteractionLayers, startAfterword, hasAllGoodEndings, isTrueEndUnlocked, GAME_VERSION, updateInboxBadge, updateMomentsBadge, playBgmForScene, stopBgm, setSfxVolume, setBgmVolume, sfxGain, stopParticles, bgmAudioEl, bgmGain, bgmVolume, particles, playTickAt, updateParticles } = C;
   const get = (k) => C[k];
   /* v3.5.237：剧本 SCRIPT 是懒加载注入的——engine 建依赖对象 C 时用的是 main bundle 里的
@@ -1152,6 +1152,23 @@ window.SakuraPanels = function (C) {
     });
   }
 
+  /* v3.5.359：窄屏（390×844）顶栏把「消息 / 朋友圈 / 存档…」折叠掉，只留存档、设置、标题、自动、
+     跳过、更多 —— #btn-inbox 实测 display:none（getClientRects 为 0）。此前 v3.5.342 的
+     「超时关卡片后把焦点送回收件箱」在这块屏上直接静默失败（focus() 对 display:none 元素无效，
+     activeElement 仍是 body），玩家按 Tab 从被隐藏的按钮位置开始乱跳。统一改成「按可见性找入口」：
+     优先收件箱本体，其次折叠菜单「更多」，再次顶栏里第一颗可见按钮。 */
+  function focusInboxOpener() {
+    const cands = [document.getElementById("btn-inbox"), document.getElementById("btn-more")]
+      .concat(Array.prototype.slice.call(document.querySelectorAll("#top-bar button")));
+    for (let i = 0; i < cands.length; i++) {
+      const node = cands[i];
+      if (node && node.getClientRects().length) {
+        try { node.focus({ preventScroll: true }); return node; } catch (e) {}
+      }
+    }
+    return null;
+  }
+
   function showInboxReply(msg) {
     let layer = document.getElementById("inbox-reply-layer");
     /* v3.5.345：切换到另一条消息时，此前只是 layer.innerHTML = "" 复用同一张卡 ——
@@ -1294,11 +1311,7 @@ window.SakuraPanels = function (C) {
                （showInboxReply 里先 closeOverlay）。所以正确的落点是打开收件箱的那颗按钮：
                玩家按 Enter 就能重新打开列表，看到这条已过期的消息和保留的草稿。
                不处理时焦点落在 body，Tab 会从背后工具栏重新开始 —— 键盘/读屏玩家丢失位置。 */
-            const opener = document.getElementById("btn-inbox")
-              || ((get("el") || {}).topBar || document).querySelector?.("button");
-            if (opener && typeof opener.focus === "function" && (!document.activeElement || document.activeElement === document.body)) {
-              opener.focus();
-            }
+            if (!document.activeElement || document.activeElement === document.body) focusInboxOpener();
             flashAction("消息超时未回复 · 写过的内容还在这条里，点开可复制");
           } else updateCountdown();
         }, 500);
@@ -1439,6 +1452,23 @@ window.SakuraPanels = function (C) {
       later.onclick = () => { clearInterval(timer); layer.remove(); };
       card.appendChild(later);
     }
+    /* v3.5.359：回信卡是挂在 #game 上的独立模态层（打开时先把 #overlay 关了），引擎那套
+       Tab 陷阱只装在 el.overlay 上，这里此前没有任何困焦 —— 实测 390×844 打开回信卡后焦点仍在
+       <body>，按一次 Tab 就跳到背后顶栏按钮（焦点环跑到卡片外，键盘玩家以为卡里没按钮）。
+       初始焦点落在第一颗「选项 / 寄出」按钮上，不主动聚焦 textarea（手机上会立刻弹软键盘，
+       玩家可能只是想先读完这封信）。 */
+    trapFocusIn(layer, { initialFocus: layer.querySelector(".choice-btn, .inbox-later") });
+    /* 卡关掉之后焦点不能丢给 <body>：这条消息是从顶栏「收件箱」里点进来的，回退目标就是那颗按钮，
+       玩家按 Enter 能重新打开列表。只在「焦点本来就在卡内（或已经掉到 body）」时才抢，
+       避免覆盖寄出后 gotoNode 之类自己安排的焦点。 */
+    const _removeBeforeFocusReturn = layer.remove;
+    layer.remove = function () {
+      const active = document.activeElement;
+      const hadFocusInside = !active || active === document.body || layer.contains(active);
+      _removeBeforeFocusReturn.apply(layer, arguments);
+      if (!hadFocusInside) return;
+      focusInboxOpener();
+    };
   }
 
   // focusMomentId：重渲染后把焦点送回哪条动态（键盘连续评论时不能丢焦点）

@@ -1,0 +1,35 @@
+{
+  "version": "3.5.359",
+  "what": "不在 #overlay 里的模态层困焦（回信卡 / 回响 / 气味闪回 / 时光胶囊投递）",
+  "env": { "viewport": "390x844", "chromium": "1243", "base": "http://127.0.0.1:41799/" },
+  "before": {
+    "note": "v3.5.358 基线（未加 trapFocusIn）",
+    "inboxReplyOpen": { "layer": true, "focus": "no-blur(BODY)" },
+    "tabSequence": ["inbox-later[in]", "no-blur[OUT]", "BUTTON[OUT]", "BUTTON[OUT]", "BUTTON[OUT]", "BUTTON[OUT]"],
+    "verdict": "打开回信卡后焦点仍在 body，第 1 次 Tab 之后就跑出卡片（穿到背后顶栏）"
+  },
+  "after": {
+    "inboxReplyOpen": { "layer": true, "focusInside": true, "focus": "choice-btn" },
+    "tabSequence": ["inbox-later[in]", "TEXTAREA[in]", "choice-btn[in]", "inbox-later[in]", "TEXTAREA[in]", "choice-btn[in]"],
+    "shiftTabSequence": ["TEXTAREA[in]", "inbox-later[in]", "choice-btn[in]"],
+    "afterClose": { "layer": false, "focus": "btn-more" },
+    "pageErrors": 0
+  },
+  "narrowTopBar": [
+    { "id": "btn-inbox", "rects": 0, "display": "none" },
+    { "id": "btn-moments", "rects": 0, "display": "none" },
+    { "id": "history", "rects": 0, "display": "none" },
+    { "id": "save", "rects": 1, "display": "block" },
+    { "id": "load", "rects": 0, "display": "none" },
+    { "id": "config", "rects": 1, "display": "block" },
+    { "id": "keywords", "rects": 0, "display": "none" },
+    { "id": "cg", "rects": 0, "display": "none" },
+    { "id": "flowchart", "rects": 0, "display": "none" },
+    { "id": "stats", "rects": 0, "display": "none" },
+    { "id": "title", "rects": 1, "display": "block" },
+    { "id": "btn-auto", "rects": 1, "display": "block" },
+    { "id": "btn-skip", "rects": 1, "display": "block" },
+    { "id": "btn-more", "rects": 1, "display": "flex" }
+  ],
+  "qualityGate": { "npmTest": "266/266 pass" }
+}
