@@ -1,0 +1,253 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T01:26:44.657Z",
+  "runs": [
+    {
+      "size": "320x480@130",
+      "overlay": "save",
+      "mounted": true,
+      "controls": 18,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1290,
+      "clientH": 300
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "load",
+      "mounted": true,
+      "controls": 9,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1290,
+      "clientH": 300
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "config",
+      "mounted": true,
+      "controls": 4,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1169,
+      "clientH": 300
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "gallery",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1516,
+      "clientH": 300
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "keywords",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1408,
+      "clientH": 300
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "cg",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1642,
+      "clientH": 300
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "flowchart",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 4369,
+      "clientH": 300
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "stats",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 652,
+      "clientH": 300
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "history",
+      "mounted": true,
+      "controls": 2,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 329,
+      "clientH": 300
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "inbox",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 190,
+      "clientH": 190
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "moments",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 190,
+      "clientH": 190
+    },
+    {
+      "size": "320x480@130",
+      "overlay": "about",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1828,
+      "clientH": 300
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "save",
+      "mounted": true,
+      "controls": 18,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1290,
+      "clientH": 613
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "load",
+      "mounted": true,
+      "controls": 9,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1290,
+      "clientH": 613
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "config",
+      "mounted": true,
+      "controls": 4,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1133,
+      "clientH": 613
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "gallery",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1128,
+      "clientH": 613
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "keywords",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 976,
+      "clientH": 613
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "cg",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 793,
+      "clientH": 613
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "flowchart",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 4369,
+      "clientH": 613
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "stats",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 652,
+      "clientH": 613
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "history",
+      "mounted": true,
+      "controls": 2,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 275,
+      "clientH": 275
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "inbox",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 190,
+      "clientH": 190
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "moments",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 190,
+      "clientH": 190
+    },
+    {
+      "size": "390x844@130",
+      "overlay": "about",
+      "mounted": true,
+      "controls": 0,
+      "bad": [],
+      "hOverflow": false,
+      "scrollH": 1608,
+      "clientH": 613
+    }
+  ],
+  "errors": [],
+  "summary": {
+    "total": 24,
+    "notMounted": [],
+    "withBad": [],
+    "hOverflow": []
+  }
+}

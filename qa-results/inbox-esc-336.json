@@ -1,0 +1,36 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T01:28:17.150Z",
+  "cases": {
+    "cardOpened": true,
+    "beforeEsc": {
+      "inGame": true,
+      "titleVisible": false,
+      "cardAlive": true,
+      "overlayShown": false,
+      "node": "prologue_1"
+    },
+    "A_focusInTextarea": {
+      "inGame": true,
+      "titleVisible": false,
+      "cardAlive": true,
+      "overlayShown": false,
+      "node": "prologue_1"
+    },
+    "beforeB": {
+      "inGame": true,
+      "titleVisible": false,
+      "cardAlive": true,
+      "overlayShown": false,
+      "node": "prologue_1"
+    },
+    "B_focusOutside": {
+      "inGame": true,
+      "titleVisible": false,
+      "cardAlive": false,
+      "overlayShown": false,
+      "node": "prologue_1"
+    }
+  },
+  "errors": []
+}

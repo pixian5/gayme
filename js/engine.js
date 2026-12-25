@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.336：桌面按 ESC 写回信被踢回标题 —— 全局快捷键的规则是「有 overlay 就关 overlay，
+            没有就回标题」，而收件箱回信卡（#inbox-reply-layer）挂在 #game、打开时还会主动
+            closeOverlay()，因此被这条规则当成了空气：玩家正在写回信，焦点稍微离开输入框
+            （点了卡片标题/头像）再按 ESC，桌面最常见的「关掉这个框」动作，被直接当成「回标题」，
+            实测 inGame→false、titleVisible→true，回标题还不自动存档。现在：卡片存在时 ESC 只关卡片
+            （走 showInboxReply 包装过的 remove，顺带清倒计时 timer），打字中（焦点在输入框）
+            仍被输入框守卫拦住、不丢卡片。新增 tests/inbox-esc.test.mjs 3 条，反向验证有效。
+
    v3.5.335：过期草稿能看却难复制 —— v3.5.334 把超时前写的内容只读还给玩家，
             并且显式放开了 user-select，但在手机上长按选中 160 字再复制仍然难操作
             （选区手柄乱跑、`user-select:none` 的容器里更容易选飞）。现在给这块内容配一个
@@ -1886,10 +1894,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.335";
+  const GAME_VERSION = "3.5.336";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.336", note: "桌面按 ESC 写回信被踢回标题：回信卡挂在 #game 不在 #overlay，打开时又主动 closeOverlay()，于是被「没有浮层就回标题」的规则当空气，焦点离开输入框后按 ESC 直接回标题（实测 inGame→false、titleVisible→true，且回标题不自动存档）→ 卡片存在时 ESC 只关卡片（走包装过的 remove 顺带清倒计时），输入框内的 ESC 仍被守卫拦住。新增 tests/inbox-esc.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.335", note: "过期草稿能看却难复制：3.5.334 已把超时前写的内容只读还给玩家并放开 user-select，但手机上长按选 160 字仍难操作 → 加「复制这段」按钮，优先 navigator.clipboard.writeText，失败退回 textarea + execCommand，成功/失败都给一句反馈。新增 tests/inbox-draft-copy.test.mjs 2 条，反向验证有效。" },
     { ver: "3.5.334", note: "限时消息超时后玩家写的内容无痕：倒计时到点 layer.remove() + 标「未在限时内回复」，而 3.5.333 的草稿又在 isExpired 分支被清，最后几秒写的字（实测 22 字）重开完全看不到也无从复制。现在只有「已回复」才清草稿，过期保留并在过期卡片只读展示「你写了一半（没能寄出）：…」（可选中复制）；倒计时最后 5 秒提示「写不完可先点下方『稍后回复』」。新增 tests/inbox-timeout-draft.test.mjs 3 条，反向验证有效。" },
     { ver: "3.5.333", note: "收件箱自由回复写一半也丢：v3.5.332 只修了自由写信，收件箱 type:free 的消息（160 字、带倒计时）仍只有「寄出」才落盘，而「稍后回复」正是想不出怎么写时的常见操作，点它或关浮层回来是空框。现在复用同一张草稿表、键用 inbox:<msg.id> 与信件草稿前缀分开：防抖 350ms 落盘、再打开带出并提示「已带出上次没写完的回复」、寄出先停防抖再清、已回复/已过期顺手清残留。新增 tests/inbox-draft.test.mjs 2 条，反向验证有效。" },
@@ -5747,6 +5756,18 @@
     //   这里只对「焦点在 #choices 内」放行；菜单按钮等其它按钮仍保持原生激活，不抢 Space/Enter。
     const focusInChoices = !!(el.choices && e.target instanceof Element && el.choices.contains(e.target));
     if (!state.inGame || e.repeat || (!focusInChoices && isEditableTarget(e.target))) return;
+    /* v3.5.336：收件箱回信卡挂在 #game（不在 #overlay），打开时还会主动 closeOverlay()，
+       所以「有 overlay 就关 overlay，否则回标题」这条规则把它当成了空气：
+       玩家正在写回信、焦点稍微离开输入框（点了卡片标题/头像）再按 ESC —— 桌面最常见的
+       「关掉这个框」操作 —— 就被直接踢回标题页，且回标题不自动存档（实测 inGame→false、
+       titleVisible→true、卡片一并被清）。卡片有明确的关闭语义，ESC 应当只关它。
+       焦点在输入框里时仍被上面那条守卫拦住：打字中误按 ESC 不丢卡片（草稿另有兜底）。 */
+    if (e.key === "Escape" && document.getElementById("inbox-reply-layer")) {
+      e.preventDefault();
+      // 走 showInboxReply 包装过的 remove，顺带清掉倒计时 timer
+      document.getElementById("inbox-reply-layer").remove();
+      return;
+    }
     if (e.key === "Escape") {
       backToTitle();
       return;
