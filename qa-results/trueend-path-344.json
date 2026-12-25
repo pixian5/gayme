@@ -1,0 +1,19 @@
+{
+  "steps": 23,
+  "endingReached": true,
+  "stuckAt": null,
+  "fin": {
+    "endingVisible": true,
+    "endingTitle": "未 破 环",
+    "trueEndUnlocked": false
+  },
+  "lastNodes": [
+    "true_9",
+    "true_9",
+    "true_ending",
+    "true_ending",
+    "true_ending",
+    "true_ending"
+  ],
+  "errors": []
+}

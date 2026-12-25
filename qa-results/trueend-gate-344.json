@@ -1,0 +1,89 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T10:20:18.871Z",
+  "none": {
+    "trueend": {
+      "found": true,
+      "display": "none",
+      "visibility": "visible",
+      "hiddenClass": true,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    "afterword": {
+      "found": true,
+      "display": "none",
+      "visibility": "visible",
+      "hiddenClass": true,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    }
+  },
+  "twoGood": {
+    "trueend": {
+      "found": true,
+      "display": "none",
+      "visibility": "visible",
+      "hiddenClass": true,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    },
+    "afterword": {
+      "found": true,
+      "display": "none",
+      "visibility": "visible",
+      "hiddenClass": true,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    }
+  },
+  "threeGood": {
+    "trueend": {
+      "found": true,
+      "display": "block",
+      "visibility": "visible",
+      "hiddenClass": false,
+      "w": 280,
+      "h": 43,
+      "visible": true
+    },
+    "afterword": {
+      "found": true,
+      "display": "none",
+      "visibility": "visible",
+      "hiddenClass": true,
+      "w": 0,
+      "h": 0,
+      "visible": false
+    }
+  },
+  "enterTrueEnd": {
+    "inGame": true,
+    "node": "true_end_entry"
+  },
+  "afterTrue": {
+    "trueend": {
+      "found": true,
+      "display": "block",
+      "visibility": "visible",
+      "hiddenClass": false,
+      "w": 280,
+      "h": 43,
+      "visible": true
+    },
+    "afterword": {
+      "found": true,
+      "display": "block",
+      "visibility": "visible",
+      "hiddenClass": false,
+      "w": 280,
+      "h": 43,
+      "visible": true
+    }
+  },
+  "errors": []
+}

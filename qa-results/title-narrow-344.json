@@ -1,0 +1,142 @@
+{
+  "vw": 320,
+  "vh": 480,
+  "scale": "1",
+  "buttons": [
+    {
+      "action": "new",
+      "l": 35,
+      "r": 285,
+      "t": 185,
+      "b": 229,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": false
+    },
+    {
+      "action": "continue",
+      "l": 35,
+      "r": 285,
+      "t": 237,
+      "b": 281,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": false
+    },
+    {
+      "action": "load",
+      "l": 35,
+      "r": 285,
+      "t": 289,
+      "b": 333,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": false
+    },
+    {
+      "action": "gallery",
+      "l": 35,
+      "r": 285,
+      "t": 341,
+      "b": 385,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": false
+    },
+    {
+      "action": "cg",
+      "l": 35,
+      "r": 285,
+      "t": 393,
+      "b": 437,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": false
+    },
+    {
+      "action": "keywords",
+      "l": 35,
+      "r": 285,
+      "t": 445,
+      "b": 489,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": true
+    },
+    {
+      "action": "flowchart",
+      "l": 35,
+      "r": 285,
+      "t": 497,
+      "b": 541,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": true
+    },
+    {
+      "action": "stats",
+      "l": 35,
+      "r": 285,
+      "t": 549,
+      "b": 593,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": true
+    },
+    {
+      "action": "trueend",
+      "l": 35,
+      "r": 285,
+      "t": 601,
+      "b": 645,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": true
+    },
+    {
+      "action": "afterword",
+      "l": 35,
+      "r": 285,
+      "t": 653,
+      "b": 697,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": true
+    },
+    {
+      "action": "about",
+      "l": 35,
+      "r": 285,
+      "t": 705,
+      "b": 749,
+      "w": 250,
+      "h": 44,
+      "outX": false,
+      "outY": true
+    }
+  ],
+  "scrollW": 320,
+  "clientW": 320,
+  "scrollH": 823,
+  "clientH": 480,
+  "overlaps": [],
+  "outOfViewport": [
+    "keywords",
+    "flowchart",
+    "stats",
+    "trueend",
+    "afterword",
+    "about"
+  ],
+  "errors": []
+}

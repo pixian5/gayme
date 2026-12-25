@@ -1,0 +1,21 @@
+{
+  "before": {
+    "screenOverflowY": "auto",
+    "screenH": 480,
+    "screenScrollH": 771,
+    "bodyOverflow": "hidden",
+    "docScrollH": 480,
+    "innerH": 480
+  },
+  "afterScroll": {
+    "screenScrollTop": 291,
+    "winScrollY": 0,
+    "aboutTop": 362,
+    "aboutBottom": 406,
+    "inView": true
+  },
+  "clickAbout": {
+    "overlay": true,
+    "titleHidden": false
+  }
+}
