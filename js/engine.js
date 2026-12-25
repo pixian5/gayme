@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.354：提示条会把同一条 tick 里的多条提示互相吃掉 —— `flashHint` 直接改 textContent，
+            第一条连一帧都看不到就被覆盖。玩家真会踩的两处：① 关键词合成时先「✦ 合成成功：X」
+            再「✦ 合成回忆：Y」，永远只看到后者，不知道自己合成了什么（合成是真结局门票）；
+            ② 一个节点同时带 keyword / cg / memory / inbox / moment 时，只剩最后一条。
+            改成排队：正在显示就把新提示压队列（上限 4 条，防止一次涌进十几条时刷不完），
+            当前这条到点淡出 320ms 后再显示下一条。单次提示行为完全不变（直接显示）。
+            实测：合成一次，「合成成功」先显示完整 1.2 秒，随后「合成回忆」接着显示，
+            两条都读得到；单触发场景（新动态、存到槽位）文案与时长不变。
+
    v3.5.353：发版自检里的「全新 profile 首样本」门一直是假红 —— tools/first_sample_budget.mjs
             默认「本机 8098 上已经有静态服务」，而 verify_release.sh 调用它时不带服务，
             浏览器一 goto 就 ERR_CONNECTION_REFUSED，于是核心 20 项全绿、自检却永远判「未通过」。
@@ -2062,10 +2071,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.353";
+  const GAME_VERSION = "3.5.354";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.354", note: "提示条把同一 tick 的多条提示互相吃掉：flashHint 直接改 textContent，第一条连一帧都看不到。必踩两处：关键词合成先「✦ 合成成功：X」再「✦ 合成回忆：Y」，玩家永远只看到后者、不知道合成了什么；一个节点同时带 keyword/cg/memory/inbox/moment 时只剩最后一条。改为排队（当前显示中则压队列，上限 4 条，淡出 320ms 后显示下一条），单次提示行为不变。" },
         { ver: "3.5.353", note: "发版自检的首样本门一直假红：工具默认本机 8098 已有静态服务，而 verify_release.sh 调用时没有服务，goto 直接 ERR_CONNECTION_REFUSED。① 工具自举本地静态服务（端口没人监听才起），且无论自起与否都先核对 /VERSION 等于本地版本；② 180ms 绝对门是另一台机器的标定值（本机实测 3.5.352 与 3.5.345 都是 263~273ms，非回归），判据改为「绝对门 OR 同机基线×1.25 相对门」，基线按 hostname+核数+节流倍率匹配；③ 分段打点顺序不成立时置 null 并标 segmentsValid，不再输出 -1033ms 这类噪声。实测核心 20 项全绿、首样本按相对门通过、退出码 0。" },
         { ver: "3.5.352", note: "上一版加的朋友圈红点对读屏用户等于不存在：两个角标都是「带 aria-label 的 button」的子节点，button 的 aria-label 覆盖整棵子树，子节点被当作 purely presentational，角标里的数字不会被念出来。改：未读数写进按钮自身的 aria-label（「收件箱，3 条未读消息」/「朋友圈，1 条未读动态」），清零回落「收件箱」/「朋友圈」，角标 span 标 aria-hidden 防重复播报。实测 aria snapshot：清零时按钮名「朋友圈」，1 条未读时「朋友圈，1 条未读动态」，角标 span 不再单独出现在可访问树。" },
         { ver: "3.5.351", note: "朋友圈「新动态」玩家根本不知道：① 提示条直接念内部 id（实测「🌸 新动态：m_d1_shiyu」）；② 顶栏 🌸 没有未读红点（收件箱有），提示 1.2 秒后消失后再无任何标记，只能反复翻面板。修：提示改「🌸 夏织 发了新动态」（查不到人物退「朋友圈有新动态」，不再出现英文 id）；新增 MOMENT_SEEN_KEY 记已看动态，顶栏 🌸 挂与收件箱同款红点（9+ 封顶 / pulse / aria-label「N 条未读动态」），进朋友圈面板即清零，红点与收件箱共用一套 CSS。实测新动态后红点=1 且 aria-label 正确，打开面板后隐藏、seen 落盘、刷新仍为 0；存量玩家（有动态未看过）启动即显示未读数。" },
@@ -4423,9 +4433,26 @@
 
   /* ============ 顶部提示 ============ */
   let hintTimer = null;
+  /* v3.5.354：提示条是单例的元素，`flashHint` 直接改 textContent —— 同一个 tick 里连叫两次，
+     第一条**连一帧都看不到**就被盖掉。实测两处必踩：
+     ① 关键词合成成功时先 `✦ 合成成功：X`、再 `✦ 合成回忆：Y`，玩家永远只看到后者，
+        不知道自己这次合成了什么（合成是门票机制，最需要即时反馈）；
+     ② 一个节点同时带 keyword / cg / memory / inbox / moment 时，几条提示依次被覆盖，只剩最后一条。
+     改成排队：正在显示就把新提示压进队列（上限 4 条，防止一次涌进十几条时刷个没完），
+     当前这条到点淡出后再显示下一条。单次提示的行为完全不变。 */
+  const hintQueue = [];
+  let hintBusy = false;
   // v3.4.54：提示条从屏幕正中移到上方，避免遮住梦境/对话正文
   // 第二个参数用于需要阅读时间的较长提示（如梦境碎片文本）
   function flashHint(text, duration = 1200) {
+    if (hintBusy) {
+      if (hintQueue.length < 4) hintQueue.push({ text, duration });
+      return;
+    }
+    showHintNow(text, duration);
+  }
+
+  function showHintNow(text, duration) {
     let hint = document.getElementById("flash-hint");
     if (!hint) {
       hint = document.createElement("div");
@@ -4455,8 +4482,18 @@
       const limit = Math.round(dbR.top - 8 - hint.offsetHeight);
       if (top > limit && limit >= 60) hint.style.top = `${limit}px`;
     }
+    hintBusy = true;
     clearTimeout(hintTimer);
-    hintTimer = setTimeout(() => { hint.style.opacity = "0"; }, duration);
+    hintTimer = setTimeout(() => {
+      hint.style.opacity = "0";
+      const next = hintQueue.shift();
+      if (next) {
+        // 等淡出过渡走完再换下一条，否则两条文案在同一个透明度里对切，看起来像闪烁
+        hintTimer = setTimeout(() => showHintNow(next.text, next.duration), 320);
+      } else {
+        hintBusy = false;
+      }
+    }, duration);
   }
 
   /* ============ 浮层 ============ */

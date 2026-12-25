@@ -1,0 +1,19 @@
+{
+ "version": "3.5.354",
+ "viewport": "390x844",
+ "scenario": "关键词图鉴点「祭信」合成按钮（樱花祭+回信），每 60ms 采样 #flash-hint",
+ "timeline": [
+  {
+   "ms": 89,
+   "text": "✦ 合成成功：祭信",
+   "opacity": "1"
+  },
+  {
+   "ms": 1528,
+   "text": "✦ 合成回忆：樱花祭的回信",
+   "opacity": "0"
+  }
+ ],
+ "memoryUnlocked": true,
+ "conclusion": "两条提示先后可见；修复前第一条在同一个 tick 内被 textContent 覆盖，实测不可见"
+}

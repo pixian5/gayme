@@ -34,6 +34,22 @@ test("提示条既有行为未被破坏（top 动态下移 / 自动隐藏 / 无�
   const body = engine.slice(i, i + 1800);
   assert.ok(/hint\.style\.top/.test(body), "top 仍由 JS 计算");
   assert.ok(/dialog-box/.test(body), "仍要参考对话框位置");
-  // 自动淡出（hintTimer 到点把 opacity 置 0）
-  assert.ok(/hintTimer = setTimeout\(\(\) => \{ hint\.style\.opacity = "0"; \}, duration\)/.test(engine), "提示要能自动淡出");
+  // 自动淡出（hintTimer 到点把 opacity 置 0）—— v3.5.354 起定时器回调里多了「换下一条」的分支，
+  // 断言不再钉死单行写法，改成「flashHint 函数体内确实存在到点置 0」+「回调仍用 duration 计时」。
+  // v3.5.354 起真正的渲染在 showHintNow 里（flashHint 只做排队判断）
+  const hintBody = engine.slice(engine.indexOf("function showHintNow("), engine.indexOf("function showHintNow(") + 2200);
+  assert.ok(/hint\.style\.opacity = "0";/.test(hintBody), "提示要能自动淡出");
+  assert.ok(/\}, duration\);/.test(engine.slice(engine.indexOf("function showHintNow(")), 0), "淡出仍按 duration 计时");
+});
+
+// v3.5.354：提示条单例 + textContent 直接赋值，同一 tick 的两条提示后者会瞬间吃掉前者
+// （关键词合成时「✦ 合成成功：X」永远看不到）。改成排队，且队列要有上限。
+test("同一 tick 的多条提示改为排队显示（v3.5.354）", () => {
+  assert.ok(/const hintQueue = \[\];/.test(engine), "要有提示队列");
+  assert.ok(/if \(hintBusy\) \{/.test(engine), "正在显示时新提示要入队而不是覆盖");
+  assert.ok(/hintQueue\.length < 4/.test(engine), "队列要有上限，避免一次涌进十几条刷个没完");
+  assert.ok(/const next = hintQueue\.shift\(\);/.test(engine), "淡出后要取下一条继续显示");
+  // 单次提示不能被延迟：队列空时第一步必须直接显示
+  const fn = engine.slice(engine.indexOf("function flashHint("), engine.indexOf("function showHintNow("));
+  assert.ok(/showHintNow\(text, duration\);/.test(fn), "队列空时直接显示，单次提示行为不变");
 });
