@@ -1,0 +1,28 @@
+{
+ "version": "3.5.355",
+ "preempt": {
+  "viewport": "844x390@130%",
+  "scenario": "保存到槽 2（提示「已保存到槽位 2」仍在显示）→ 立即点被截断的存档名",
+  "before": "已保存到槽位 2",
+  "after": "樱海学园旧校舍三楼钟楼计时室",
+  "pass": true
+ },
+ "likes": {
+  "viewport": "390x844",
+  "before": [
+   "7 人赞",
+   "3 人赞"
+  ],
+  "afterLike": [
+   "8 人赞",
+   "3 人赞"
+  ],
+  "afterUnlike": [
+   "7 人赞",
+   "3 人赞"
+  ],
+  "aria_hidden": null,
+  "aria_snapshot": "- button \"点赞 夏织 的动态\": 🤍 点赞 / - text: 7 人赞"
+ },
+ "conclusion": "点按抢占生效（不再等上一条提示淡出）；赞数随点赞/取消即时更新，且读屏可读到「7 人赞」"
+}

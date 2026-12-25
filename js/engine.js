@@ -12,6 +12,13 @@
             实测：合成一次，「合成成功」先显示完整 1.2 秒，随后「合成回忆」接着显示，
             两条都读得到；单触发场景（新动态、存到槽位）文案与时长不变。
 
+   v3.5.355：① 点被截断的存档名 / 副信息「看全文」是直接回应用户这一次点按 —— 排队后要等上一条提示
+            淡出才出现，玩家体感就是「点了没反应」。`flashHint` 加 `preempt`：清空队列、立刻显示，
+            两处看全文的调用点传入。② 朋友圈点赞后「N 人赞」不跟着变（计数只在渲染时算
+            `m.likes + (isLiked?1:0)`，onclick 只改按钮文字），这一行还挂着 `aria-hidden="true"`，
+            读屏从头到尾听不到赞数。现在 span 加 `moment-likes`、去掉 aria-hidden、点赞/取消时同步数字。
+            实测：12 → 点赞 13 → 取消回到 12；读屏念得出「13 人赞」。
+
    v3.5.353：发版自检里的「全新 profile 首样本」门一直是假红 —— tools/first_sample_budget.mjs
             默认「本机 8098 上已经有静态服务」，而 verify_release.sh 调用它时不带服务，
             浏览器一 goto 就 ERR_CONNECTION_REFUSED，于是核心 20 项全绿、自检却永远判「未通过」。
@@ -2071,10 +2078,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.354";
+  const GAME_VERSION = "3.5.355";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.355", note: "① 点被截断的存档名/副信息看全文属直接回应用户这一次点按，排队后变成「点了没反应」→ flashHint 加 preempt 抢占（清队列立即显示）。② 朋友圈点赞后「N 人赞」不更新（计数只在渲染时算），且该行 aria-hidden 让读屏听不到赞数 → 加 moment-likes、去 aria-hidden、点赞/取消时同步数字。" },
         { ver: "3.5.354", note: "提示条把同一 tick 的多条提示互相吃掉：flashHint 直接改 textContent，第一条连一帧都看不到。必踩两处：关键词合成先「✦ 合成成功：X」再「✦ 合成回忆：Y」，玩家永远只看到后者、不知道合成了什么；一个节点同时带 keyword/cg/memory/inbox/moment 时只剩最后一条。改为排队（当前显示中则压队列，上限 4 条，淡出 320ms 后显示下一条），单次提示行为不变。" },
         { ver: "3.5.353", note: "发版自检的首样本门一直假红：工具默认本机 8098 已有静态服务，而 verify_release.sh 调用时没有服务，goto 直接 ERR_CONNECTION_REFUSED。① 工具自举本地静态服务（端口没人监听才起），且无论自起与否都先核对 /VERSION 等于本地版本；② 180ms 绝对门是另一台机器的标定值（本机实测 3.5.352 与 3.5.345 都是 263~273ms，非回归），判据改为「绝对门 OR 同机基线×1.25 相对门」，基线按 hostname+核数+节流倍率匹配；③ 分段打点顺序不成立时置 null 并标 segmentsValid，不再输出 -1033ms 这类噪声。实测核心 20 项全绿、首样本按相对门通过、退出码 0。" },
         { ver: "3.5.352", note: "上一版加的朋友圈红点对读屏用户等于不存在：两个角标都是「带 aria-label 的 button」的子节点，button 的 aria-label 覆盖整棵子树，子节点被当作 purely presentational，角标里的数字不会被念出来。改：未读数写进按钮自身的 aria-label（「收件箱，3 条未读消息」/「朋友圈，1 条未读动态」），清零回落「收件箱」/「朋友圈」，角标 span 标 aria-hidden 防重复播报。实测 aria snapshot：清零时按钮名「朋友圈」，1 条未读时「朋友圈，1 条未读动态」，角标 span 不再单独出现在可访问树。" },
@@ -4444,8 +4452,12 @@
   let hintBusy = false;
   // v3.4.54：提示条从屏幕正中移到上方，避免遮住梦境/对话正文
   // 第二个参数用于需要阅读时间的较长提示（如梦境碎片文本）
-  function flashHint(text, duration = 1200) {
-    if (hintBusy) {
+  function flashHint(text, duration = 1200, preempt = false) {
+    /* v3.5.355：`preempt` 给「直接回应用户这一次点按」的提示用（点被截断的存档名 / 副信息看全文）。
+       这类提示排队就等于「点了没反应」——玩家点完盯着屏幕，全文要等上一条提示淡出才出来。
+       所以它们抢占：清空队列、立刻显示当前这条。 */
+    if (preempt) hintQueue.length = 0;
+    if (hintBusy && !preempt) {
       if (hintQueue.length < 4) hintQueue.push({ text, duration });
       return;
     }

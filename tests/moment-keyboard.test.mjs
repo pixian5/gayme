@@ -26,9 +26,14 @@ test("朋友圈点赞/评论是键盘可达的按钮（v3.5.347）", () => {
   assert.ok(/aria-label="\$\{isLiked \? '取消点赞' : '点赞'\} \$\{escapeHtml\(ch\.name\)\} 的动态"/.test(body),
     "点赞要有 aria-label（谁 + 什么动态）");
   assert.ok(/aria-label="评论：\$\{escapeHtml\(o\.text\)\}"/.test(body), "评论选项要有 aria-label");
-  // 「N 人赞」只是计数，不该伪装成可点
-  assert.ok(/<span class="moment-action" aria-hidden="true"[^>]*cursor:default;/.test(body),
+  /* 「N 人赞」只是计数，不该伪装成可点 —— 但也不该被 aria-hidden 关掉（v3.5.355：那样读屏
+     彻底听不到赞数，等于把可见信息删了）。判据改成「cursor:default 不伪装可点 + 有稳定类名
+     供点赞时同步数字」。 */
+  assert.ok(/<span class="moment-action moment-likes"[^>]*cursor:default;/.test(body),
     "纯计数不该是 pointer 光标，也不该被读屏当成操作");
+  assert.ok(!/moment-likes" aria-hidden/.test(body), "赞数不能 aria-hidden，否则读屏听不到");
+  assert.ok(/querySelector\("\.moment-likes"\)/.test(body),
+    "点赞/取消后要同步赞数（此前只在渲染时算，点完数字不动）");
 });
 
 test("键盘修复不破坏点赞/评论的既有行为（v3.5.347）", () => {

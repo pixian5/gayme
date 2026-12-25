@@ -178,13 +178,13 @@ window.SakuraPanels = function (C) {
         const name = el.dataset.fullName;
         if (name) {
           if (el.scrollWidth <= el.clientWidth + 1) return false;
-          flashHint(name);
+          flashHint(name, 1200, true);   // v3.5.355：点按立刻回显，不排队
           return true;
         }
         const meta = el.dataset.fullMeta;
         if (meta) {
           if (el.scrollHeight <= el.clientHeight + 1) return false;
-          flashHint(meta);
+          flashHint(meta, 1200, true);   // v3.5.355：点按立刻回显，不排队
           return true;
         }
         return false;
@@ -1463,7 +1463,7 @@ window.SakuraPanels = function (C) {
         ${m.image ? `<img class="moment-image" src="${m.image}" alt="">` : ""}
         <div class="moment-actions">
           <button type="button" class="moment-action like-btn ${isLiked ? 'liked' : ''}" data-id="${m.id}" aria-pressed="${isLiked ? 'true' : 'false'}" aria-label="${isLiked ? '取消点赞' : '点赞'} ${escapeHtml(ch.name)} 的动态">${isLiked ? '❤️' : '🤍'} ${isLiked ? '已赞' : '点赞'}</button>
-          <span class="moment-action" aria-hidden="true" style="color:rgba(255,200,220,0.66);cursor:default;">${(m.likes || 0) + (isLiked ? 1 : 0)} 人赞</span>
+          <span class="moment-action moment-likes" style="color:rgba(255,200,220,0.66);cursor:default;">${(m.likes || 0) + (isLiked ? 1 : 0)} 人赞</span>
         </div>
         ${commentHtml}
         ${commentBtns}
@@ -1490,6 +1490,11 @@ window.SakuraPanels = function (C) {
         // 文字变了，读屏用的标签与按下态要同步（否则读屏还念「点赞」）
         btn.setAttribute("aria-pressed", nowLiked ? "true" : "false");
         btn.setAttribute("aria-label", `${nowLiked ? "取消点赞" : "点赞"} ${m ? (CHARACTERS[m.char] || {}).name || "" : ""} 的动态`);
+        /* v3.5.355：可见的「N 人赞」一直不跟着点赞变 —— 渲染时才 `m.likes + (isLiked?1:0)`，
+           onclick 只改了按钮文字，玩家点完看到「已赞」但旁边还是 12 人赞（自己那一票没进数）。
+           同一行原本还挂着 aria-hidden="true"，读屏用户更是从头到尾听不到赞数。 */
+        const likesEl = btn.parentElement && btn.parentElement.querySelector(".moment-likes");
+        if (likesEl && m) likesEl.textContent = `${(m.likes || 0) + (nowLiked ? 1 : 0)} 人赞`;
         flashHint(nowLiked ? "已点赞" : "取消点赞");
       };
     });

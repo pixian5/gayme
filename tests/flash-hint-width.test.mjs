@@ -46,10 +46,13 @@ test("提示条既有行为未被破坏（top 动态下移 / 自动隐藏 / 无�
 // （关键词合成时「✦ 合成成功：X」永远看不到）。改成排队，且队列要有上限。
 test("同一 tick 的多条提示改为排队显示（v3.5.354）", () => {
   assert.ok(/const hintQueue = \[\];/.test(engine), "要有提示队列");
-  assert.ok(/if \(hintBusy\) \{/.test(engine), "正在显示时新提示要入队而不是覆盖");
+  assert.ok(/if \(hintBusy && !preempt\) \{/.test(engine), "正在显示时新提示要入队而不是覆盖（preempt 除外）");
   assert.ok(/hintQueue\.length < 4/.test(engine), "队列要有上限，避免一次涌进十几条刷个没完");
   assert.ok(/const next = hintQueue\.shift\(\);/.test(engine), "淡出后要取下一条继续显示");
   // 单次提示不能被延迟：队列空时第一步必须直接显示
   const fn = engine.slice(engine.indexOf("function flashHint("), engine.indexOf("function showHintNow("));
   assert.ok(/showHintNow\(text, duration\);/.test(fn), "队列空时直接显示，单次提示行为不变");
+  // v3.5.355：直接回应用户点按的提示要能抢占（否则「点了没反应」）
+  assert.ok(/function flashHint\(text, duration = 1200, preempt = false\)/.test(engine), "flashHint 要有 preempt 参数");
+  assert.ok(/if \(preempt\) hintQueue\.length = 0;/.test(engine), "抢占时要清空队列");
 });
