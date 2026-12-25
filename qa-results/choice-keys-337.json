@@ -1,0 +1,27 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T02:29:48.645Z",
+  "candidates": [
+    "d3_evening",
+    "d4_scent_recall"
+  ],
+  "opened": {
+    "id": "d3_evening",
+    "count": 3
+  },
+  "focusedFirst": {
+    "tag": "BUTTON",
+    "text": "✉ 让她继续。停下会更疼。"
+  },
+  "afterArrowDown": {
+    "tag": "BUTTON",
+    "text": "✉ 让她停一停。喘口气再跑。"
+  },
+  "moved": true,
+  "enter": {
+    "before": "letter_1",
+    "after": "letter_1_after",
+    "advanced": true
+  },
+  "errors": []
+}

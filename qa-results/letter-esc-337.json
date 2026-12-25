@@ -1,0 +1,60 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T02:28:00.818Z",
+  "cases": {
+    "opened": {
+      "inGame": true,
+      "titleVisible": false,
+      "node": "true_break_4",
+      "hasFreeTextarea": true,
+      "textareaValue": "",
+      "hint": "",
+      "draftKeys": []
+    },
+    "afterTyping": {
+      "inGame": true,
+      "titleVisible": false,
+      "node": "true_break_4",
+      "hasFreeTextarea": true,
+      "textareaValue": "这是我第一次替你回信，字写得有点抖，但每个字都是真的。",
+      "hint": "",
+      "draftKeys": [
+        "true_letter_free"
+      ]
+    },
+    "A_focusInTextarea": {
+      "inGame": true,
+      "titleVisible": false,
+      "node": "true_break_4",
+      "hasFreeTextarea": true,
+      "textareaValue": "这是我第一次替你回信，字写得有点抖，但每个字都是真的。",
+      "hint": "",
+      "draftKeys": [
+        "true_letter_free"
+      ]
+    },
+    "beforeB": {
+      "inGame": true,
+      "titleVisible": false,
+      "node": "true_break_4",
+      "hasFreeTextarea": true,
+      "textareaValue": "这是我第一次替你回信，字写得有点抖，但每个字都是真的。",
+      "hint": "",
+      "draftKeys": [
+        "true_letter_free"
+      ]
+    },
+    "B_focusOutside": {
+      "inGame": true,
+      "titleVisible": false,
+      "node": "true_break_4",
+      "hasFreeTextarea": true,
+      "textareaValue": "这是我第一次替你回信，字写得有点抖，但每个字都是真的。",
+      "hint": "正在写信：草稿已自动保存，寄出请点「寄出」",
+      "draftKeys": [
+        "true_letter_free"
+      ]
+    }
+  },
+  "errors": []
+}
