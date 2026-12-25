@@ -12,6 +12,14 @@
             实测：合成一次，「合成成功」先显示完整 1.2 秒，随后「合成回忆」接着显示，
             两条都读得到；单触发场景（新动态、存到槽位）文案与时长不变。
 
+   v3.5.360：教程层 / 梦境层 / 迷你玩法层也补上困焦。教程层是**所有新玩家看到的第一屏**，实测
+            （390×844）打开时 activeElement 仍是 <body>，连按 5 次 Tab 全跑到背后顶栏按钮上 ——
+            键盘用户第一屏摸不到「开始故事」。梦境层 4 个场景卡虽是 role=button，焦点出层后只剩
+            「✕ 醒来」，场景卡与已打开的「合上」按钮再也找不到。迷你玩法层声明了 role=dialog +
+            aria-modal=true，Tab 却能走出模态。三处都接 v3.5.359 的 trapFocusIn（初始焦点分别给
+            「开始故事」/ 第一个场景卡 / 「跳过这个玩法」），并把工具挂到 window.__sakuraTrapFocus，
+            因为 minigames.js 是独立脚本、拿不到引擎的依赖对象 C。
+
    v3.5.359：#overlay 之外的模态层统一困焦。引擎的 Tab 陷阱只装在 el.overlay 上，回信卡、
             回响、气味闪回、时光胶囊投递四层都是直接挂到 #game 的独立层 —— 实测（390×844）打开
             回信卡后焦点仍在 <body>，按一次 Tab 就穿到背后顶栏按钮上，键盘玩家以为卡里没按钮。
@@ -2106,10 +2114,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.359";
+  const GAME_VERSION = "3.5.360";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.360", note: "① 教程层（新玩家第一屏）没有困焦：实测打开时焦点仍在 body，Tab 5/5 跑到背后顶栏，摸不到「开始故事」→ 初始焦点给按钮 + 层内循环。② 梦境层 4 个场景卡可 Tab 但焦点会出层，出层后只剩「醒来」→ 初始焦点给第一个场景卡 + 层内循环。③ 迷你玩法层声明 aria-modal=true 却允许 Tab 走出模态 → 同一个工具（window.__sakuraTrapFocus 暴露给独立脚本 minigames.js）。契约 tests/modal-focus-trap.test.mjs 扩到 7 条。" },
         { ver: "3.5.359", note: "① #overlay 之外的四个模态层（回信卡 / 回响 / 气味闪回 / 时光胶囊投递）没有困焦：实测打开回信卡焦点仍在 body，按一次 Tab 就穿到背后顶栏 → 抽 trapFocusIn() 统一处理（初始焦点进层、层内 Tab 循环、移除自摘）。② 回信卡关闭后焦点落到 body：窄屏顶栏的「消息」是 display:none，v3.5.342 的「送回 #btn-inbox」静默失败 → 按可见性回退到「更多」/第一颗可见顶栏按钮。新增 tests/modal-focus-trap.test.mjs 4 条。" },
         { ver: "3.5.358", note: "① CG 大图查看器关闭后焦点丢到 <body>：键盘玩家每关一张都要从头 Tab → 关层统一 close()，焦点还给打开它的卡。② 查看器不在 #overlay 内，浮层 Tab 陷阱覆盖不到，Tab 会穿到背后顶栏 → 层内 Tab/Shift+Tab 循环。③ 教程层被 #overlay 盖住时仍吞 Enter/空格（document capture + stopPropagation）→ 被盖住就让路。" },
         { ver: "3.5.357", note: "CG 图鉴里解锁的卡是纯 div + JS onclick，键盘 Tab 停不到、读屏念不出可打开 → 补 role=button/tabindex/aria-label，Enter 与空格等效点击；未解锁卡保持不可聚焦。" },
@@ -4261,6 +4270,10 @@
     layer.querySelector(".tutorial-ok").onclick = (e) => { e.stopPropagation(); layerClose(); };
     layer.onclick = (e) => { if (e.target === layer) layerClose(); };
     document.addEventListener("keydown", onKey, true);
+    /* v3.5.360：教程层是所有新玩家看到的第一屏，此前只处理 Esc/Enter/空格，**没有困焦**——
+       实测（390×844）打开时 activeElement 仍是 <body>，连按 5 次 Tab 全跑到背后顶栏按钮上，
+       键盘用户第一屏根本摸不到「开始故事」。初始焦点直接给那颗按钮。 */
+    trapFocusIn(layer, { initialFocus: layer.querySelector(".tutorial-ok") });
   }
 
   function startAfterword() {
@@ -4757,6 +4770,10 @@
     try { want.focus({ preventScroll: true }); } catch (err) { /* 焦点失败不影响层可用 */ }
     return () => document.removeEventListener("keydown", onKey, true);
   }
+  /* v3.5.360：minigames.js 是独立脚本、不经过上面的依赖对象 C，所以困焦工具同时挂到 window 上，
+     供它与将来的玩法模块直接取用（拿不到就安静跳过，不影响玩法）。 */
+  window.__sakuraTrapFocus = trapFocusIn;
+
   function ensureOverlayFocus() {
     if (!el.overlay || el.overlay.classList.contains("hidden")) return;
     const active = document.activeElement;
@@ -5182,6 +5199,10 @@
       if (node && node.next) gotoNode(node.next);
     };
     layer.appendChild(exit);
+    /* v3.5.360：梦境层同样不在 #overlay 里，4 个场景卡是 role=button 可 Tab 到达，但没有困焦 ——
+       焦点跑到层外后玩家只会看到「✕ 醒来」，场景卡与已打开的「合上」按钮再也找不到。
+       初始焦点给第一个场景卡（玩家进来第一件事就是挑场景）。 */
+    trapFocusIn(layer, { initialFocus: grid.querySelector(".dream-scene") });
   }
 
   function triggerEcho(echo, currentNodeId) {

@@ -55,3 +55,28 @@ test("回信卡：初始焦点落在按钮而不是 textarea，关闭后按可�
   assert.match(helper, /btn-more/, "窄屏「消息」折叠进「更多」，要退到它");
   assert.match(helper, /getClientRects\(\)\.length/, "只能用可见元素");
 });
+
+/* ---- v3.5.360：教程层 / 梦境层 / 迷你玩法层补困焦 ---- */
+
+test("困焦工具同时挂到 window，供独立脚本（minigames.js）取用", () => {
+  assert.match(engine, /window\.__sakuraTrapFocus = trapFocusIn/);
+});
+
+test("教程层与梦境层接困焦", () => {
+  const tutAt = engine.indexOf("function showTutorial()");
+  assert.ok(tutAt > 0);
+  const tut = engine.slice(tutAt, tutAt + 3400);
+  assert.match(tut, /trapFocusIn\(layer, \{ initialFocus: layer\.querySelector\("\.tutorial-ok"\) \}\)/,
+    "新玩家第一屏：焦点必须落在「开始故事」上，实测此前 Tab 5/5 跑到背后顶栏");
+  const dreamAt = engine.indexOf("function enterDream(");
+  assert.ok(dreamAt > 0);
+  const dream = engine.slice(dreamAt, engine.indexOf("function triggerEcho(", dreamAt));
+  assert.match(dream, /trapFocusIn\(layer, \{ initialFocus: grid\.querySelector\("\.dream-scene"\) \}\)/,
+    "梦境层：初始焦点给第一个场景卡");
+});
+
+test("迷你玩法层（aria-modal=true）也困焦", () => {
+  const mg = read("js/minigames.js");
+  assert.match(mg, /window\.__sakuraTrapFocus\?\.\(overlay, \{ initialFocus: skip \}\)/,
+    "声明了 aria-modal 就要真的困住 Tab");
+});

@@ -298,6 +298,10 @@
     });
     // 打开即把焦点交给可退出控件；writing 会在 50ms 后把焦点移到输入框。
     setTimeout(() => { if (!cleaned && skip.isConnected) skip.focus(); }, 0);
+    /* v3.5.360：这条浮层声明了 role=dialog / aria-modal=true（v3.4.94），但一直没有困焦 ——
+       实测连按 Tab 会把焦点送到背后的顶栏按钮，读屏与键盘玩家等于走出了「模态」。
+       困焦交给引擎的 trapFocusIn（引擎把自己的工具挂在 window 上，这里是独立脚本拿不到 C）。 */
+    try { window.__sakuraTrapFocus?.(overlay, { initialFocus: skip }); } catch (e) { /* 困焦失败不影响玩法 */ }
 
     return { overlay, stage, body, timer, scoreLine, cleanup };
   }

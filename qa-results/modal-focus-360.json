@@ -1,0 +1,18 @@
+{
+  "version": "3.5.360",
+  "what": "教程层 / 梦境层 / 迷你玩法层（aria-modal）困焦",
+  "env": { "viewport": "390x844", "chromium": "1243", "base": "http://127.0.0.1:41799/" },
+  "before": {
+    "tutorial": { "focus": "no-blur(BODY)", "tabSequence": ["BUTTON[OUT]","BUTTON[OUT]","BUTTON[OUT]","BUTTON[OUT]","BUTTON[OUT]"] },
+    "verdict": "新玩家第一屏：Tab 5/5 跑到背后顶栏，「开始故事」摸不到"
+  },
+  "after": {
+    "tutorial": { "focus": "tutorial-ok[in]", "tabSequence": ["tutorial-ok[in]","tutorial-ok[in]","tutorial-ok[in]","tutorial-ok[in]","tutorial-ok[in]"] },
+    "dream": { "focus": "dream-scene[in]", "tabSequence": ["dream-scene[in]","dream-scene[in]","dream-scene[in]","BUTTON[in]","dream-scene[in]","dream-scene[in]"],
+               "afterOpenScene": ["dream-scene[in]","dream-scene[in]","BUTTON[in]","BUTTON[in]","dream-scene visited[in]","dream-scene[in]","dream-scene[in]"] },
+    "minigameNode": "d3_xiazhi_minigame",
+    "mgOverlay": { "focus": "mg-skip[in]", "tabSequence": ["mg-run-btn[in]","mg-run-btn on[in]","mg-skip[in]","mg-run-btn[in]","mg-run-btn on[in]","mg-skip[in]"] },
+    "pageErrors": 0
+  },
+  "qualityGate": { "npmTest": "269/269 pass" }
+}
