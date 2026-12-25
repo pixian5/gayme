@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.344：提示条在窄屏被压成竖柱 —— v3.5.341/342 的提示文案变长到三十来字，而 #flash-hint
+            是 fixed + left:50% + translateX(-50%) 且没有 width，shrink-to-fit 的可用宽度等于
+            「视口宽 - left」，于是 320 宽的屏幕上提示条宽度被锁死在 160px：那句「消息超时未回复 ·
+            写过的内容还在这条里，点开可复制」实测渲染成 160×166 的六行竖柱，字号只有 16px，
+            读起来又窄又长，正好盖在对话框上方那一块。修法：加 width:max-content，宽度按内容
+            伸到 max-width 再换行。实测 320×480@130% 由 160×166（6 行）→ 272×112（4 行）；
+            390×844 由 342 宽压成 4 行 → 342×84；768/1280 单行 491 宽；短提示（154 宽）不变，
+            四视口均不横向溢出、不压住对话框。
    v3.5.343：自动播放/快进会在浮层面板背后偷跑剧情 —— 玩家开自动播放，再打开设置或存档面板
             查点东西，面板背后的定时器照常到点 gotoNode：实测设置面板开着 9 秒，节点从
             prologue_3 跑到 prologue_5，关掉面板又跳一个。读的人还在看面板，剧情已经过去
@@ -1957,10 +1965,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.343";
+  const GAME_VERSION = "3.5.344";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.344", note: "提示条在窄屏被压成竖柱：v3.5.341/342 的提示文案变长到三十来字，而 #flash-hint 用 fixed + left:50% + translateX(-50%) 且未设宽度，shrink-to-fit 的可用宽度只有「视口宽 - left」，320 宽屏幕上被锁死在 160px —— 实测「消息超时未回复 · 写过的内容还在这条里，点开可复制」渲染成 160×166 的六行竖柱，正压在对话框上方 → 加 width:max-content，按内容伸到 max-width 才换行。实测 320×480@130% 160×166（6 行）→ 272×112（4 行），390×844 → 342×84，768/1280 单行 491，短提示与不溢出、不压对话框均保持。新增 tests/flash-hint-width.test.mjs 2 条。" },
     { ver: "3.5.343", note: "自动播放/快进在浮层面板背后偷跑剧情：玩家开自动播放后打开设置或存档面板，背后定时器照常到点 gotoNode（实测面板开 9 秒 prologue_3→prologue_5），关面板再跳一个；若背后撞上选项，玩家回来只见已弹好的选择 → 自动推进与快进连跳的回调都先看 isOverlayOpen() 暂停，closeOverlay 末尾接回排期（onTextComplete）。实测面板开 9 秒节点不变、关掉后 9 秒内继续推进。新增 tests/auto-behind-overlay.test.mjs 2 条。" },
     { ver: "3.5.342", note: "限时消息自动超时关闭后键盘焦点掉在 body：玩家在输入框里写、倒计时到点、卡片被自动 remove（不是玩家点关闭），焦点落回 body，键盘/读屏玩家丢失位置，Tab 从背后工具栏重来 → 关卡片后把焦点送回「收件箱」按钮，提示改为告知草稿仍保留在这条里。实测修复前 activeElement=BODY、Tab 后落到 #btn-inbox；修复后 activeElement 直接是 #btn-inbox，草稿保留。新增 tests/inbox-expire-focus.test.mjs 2 条。" },
     { ver: "3.5.341", note: "限时消息倒计时能被「切走」偷时间：此前按 remaining -= 1000 靠 setInterval 递减，后台标签的定时器被浏览器节流（常见 1 次/分钟），玩家开着限时消息切去别的标签回来发现才走了几秒，限时形同虚设 → 改为记录绝对截止时刻 deadlineAt、每 tick 用 Date.now() 反推剩余，并监听 visibilitychange 切回前台先对表、卡片关闭时摘掉监听。实测把页面 Date.now 快进 6.5 秒（越过 5 秒时限）后立即判超时、卡片关闭、提示「消息超时未回复」，60 秒对照组不误判；旧逻辑同条件不超时。新增 tests/inbox-countdown.test.mjs 2 条。" },
@@ -4306,7 +4315,11 @@
       hint.id = "flash-hint";
       hint.setAttribute("role", "status");
       hint.setAttribute("aria-live", "polite");
-      hint.style.cssText = "position:fixed;top:88px;left:50%;transform:translateX(-50%);max-width:min(760px,calc(100vw - 48px));padding:14px 28px;background:rgba(20,18,32,0.9);border:1px solid rgba(255,200,220,0.4);border-radius:12px;color:#ffd8e4;font-size:16px;line-height:1.7;letter-spacing:2px;text-align:center;z-index:9999;pointer-events:none;transition:opacity 0.3s;";
+      /* v3.5.344：此前只有 left:50% 而没有 width —— fixed 元素的 shrink-to-fit 可用宽度等于
+         「视口宽 - left」，于是提示条最多只有半屏宽：320 宽屏上就锁死在 160px，
+         v3.5.341/342 那两句三十来字的提示被压成 160×166 的竖柱（6 行）。加 width:max-content
+         让宽度按内容伸到 max-width 才换行。 */
+      hint.style.cssText = "position:fixed;top:88px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100vw - 48px));padding:14px 28px;background:rgba(20,18,32,0.9);border:1px solid rgba(255,200,220,0.4);border-radius:12px;color:#ffd8e4;font-size:16px;line-height:1.7;letter-spacing:2px;text-align:center;z-index:9999;pointer-events:none;transition:opacity 0.3s;";
       document.body.appendChild(hint);
     }
     hint.textContent = text;

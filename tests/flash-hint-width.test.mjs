@@ -1,0 +1,39 @@
+import { test } from "node:test";
+import assert from "node:assert";
+import fs from "node:fs";
+
+const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
+
+// v3.5.344：提示条宽度契约。
+// 事故背景：#flash-hint 是 fixed + left:50% + translateX(-50%)，若不设 width，shrink-to-fit 的
+// 可用宽度只剩「视口宽 - left」，320 宽屏上被锁死在 160px，三十来字的提示渲染成六行竖柱。
+function hintCss() {
+  // 注意：engine 里另有几处 hint.style.cssText（写信框字数计数等），必须锚在 flashHint 函数内
+  const i = engine.indexOf("function flashHint(");
+  assert.ok(i > 0, "应能找到 flashHint");
+  return engine.slice(i, i + 1400);
+}
+
+test("提示条按内容宽度伸展，窄屏不再被锁成半屏（v3.5.344）", () => {
+  // 必须只看 cssText 赋值串：同函数上方的手写注释里也写着 width:max-content，
+  // 用全文关键字匹配会被注释骗过（反向验证已证实），锁定不了回归。
+  const m = hintCss().match(/hint\.style\.cssText = "([^"]+)"/);
+  assert.ok(m, "应能找到 flashHint 的 cssText 赋值");
+  const decl = m[1];
+  assert.ok(/;width:max-content;/.test(decl), "必须给 width:max-content，否则左 50% 的 shrink-to-fit 只有半屏");
+  assert.ok(/max-width:min\(760px,calc\(100vw - 48px\)\)/.test(decl), "max-width 上限要保留（宽屏不拉成整行）");
+  assert.ok(/left:50%/.test(decl) && /translateX\(-50%\)/.test(decl), "水平居中方式不变");
+});
+
+test("提示条既有行为未被破坏（top 动态下移 / 自动隐藏 / 无障碍语义）", () => {
+  assert.ok(/setAttribute\("role", "status"\)/.test(engine), "role=status 要在");
+  assert.ok(/setAttribute\("aria-live", "polite"\)/.test(engine), "aria-live 要在");
+  // v3.5.282 的动态 top（躲心条、夹在对话框上沿之上）不能因为改宽度被删掉
+  const i = engine.indexOf("const hb = document.getElementById(\"heart-bar\");");
+  assert.ok(i > 0, "v3.5.282 的心条避让还在");
+  const body = engine.slice(i, i + 1800);
+  assert.ok(/hint\.style\.top/.test(body), "top 仍由 JS 计算");
+  assert.ok(/dialog-box/.test(body), "仍要参考对话框位置");
+  // 自动淡出（hintTimer 到点把 opacity 置 0）
+  assert.ok(/hintTimer = setTimeout\(\(\) => \{ hint\.style\.opacity = "0"; \}, duration\)/.test(engine), "提示要能自动淡出");
+});
