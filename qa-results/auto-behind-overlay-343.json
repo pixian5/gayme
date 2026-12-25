@@ -1,0 +1,15 @@
+{
+  "base": "http://127.0.0.1:41799/",
+  "at": "2026-12-25T08:29:25.107Z",
+  "startNode": "prologue_3",
+  "autoOn": true,
+  "overlayOpen": true,
+  "nodeAtOpen": "prologue_3",
+  "nodeAfterWait": "prologue_3",
+  "overlayStillOpen": true,
+  "movedWhileOverlayOpen": false,
+  "nodeAfterClose": "prologue_5",
+  "resumedAfterClose": true,
+  "autoStillOn": true,
+  "errors": []
+}

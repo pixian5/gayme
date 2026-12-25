@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.343：自动播放/快进会在浮层面板背后偷跑剧情 —— 玩家开自动播放，再打开设置或存档面板
+            查点东西，面板背后的定时器照常到点 gotoNode：实测设置面板开着 9 秒，节点从
+            prologue_3 跑到 prologue_5，关掉面板又跳一个。读的人还在看面板，剧情已经过去
+            好几屏；若背后撞上选项，玩家回来只见一个已经弹好的选择，不知道它从哪来。
+            修法：自动推进与快进连跳的回调都先看 isOverlayOpen()，面板开着就暂停；
+            closeOverlay 末尾把排期接回来（否则按钮还亮着、剧情永远不动）。
+            实测修复后：面板开 9 秒节点不变；关掉面板 9 秒内 prologue_3 → prologue_5，自动模式仍开。
+            新增 tests/auto-behind-overlay.test.mjs 2 条。
+
    v3.5.342：限时消息自动超时关闭后，键盘焦点掉在 body 上 —— 玩家正在输入框里写，倒计时到点，
             卡片被自动 remove（不是玩家点的关闭），焦点随之落回 body：面板关着、屏幕上只剩一句
             一闪而过的提示，键盘/读屏玩家既不知道发生了什么，按 Tab 还得从背后工具栏重新找位置。
@@ -1948,10 +1957,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.342";
+  const GAME_VERSION = "3.5.343";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.343", note: "自动播放/快进在浮层面板背后偷跑剧情：玩家开自动播放后打开设置或存档面板，背后定时器照常到点 gotoNode（实测面板开 9 秒 prologue_3→prologue_5），关面板再跳一个；若背后撞上选项，玩家回来只见已弹好的选择 → 自动推进与快进连跳的回调都先看 isOverlayOpen() 暂停，closeOverlay 末尾接回排期（onTextComplete）。实测面板开 9 秒节点不变、关掉后 9 秒内继续推进。新增 tests/auto-behind-overlay.test.mjs 2 条。" },
     { ver: "3.5.342", note: "限时消息自动超时关闭后键盘焦点掉在 body：玩家在输入框里写、倒计时到点、卡片被自动 remove（不是玩家点关闭），焦点落回 body，键盘/读屏玩家丢失位置，Tab 从背后工具栏重来 → 关卡片后把焦点送回「收件箱」按钮，提示改为告知草稿仍保留在这条里。实测修复前 activeElement=BODY、Tab 后落到 #btn-inbox；修复后 activeElement 直接是 #btn-inbox，草稿保留。新增 tests/inbox-expire-focus.test.mjs 2 条。" },
     { ver: "3.5.341", note: "限时消息倒计时能被「切走」偷时间：此前按 remaining -= 1000 靠 setInterval 递减，后台标签的定时器被浏览器节流（常见 1 次/分钟），玩家开着限时消息切去别的标签回来发现才走了几秒，限时形同虚设 → 改为记录绝对截止时刻 deadlineAt、每 tick 用 Date.now() 反推剩余，并监听 visibilitychange 切回前台先对表、卡片关闭时摘掉监听。实测把页面 Date.now 快进 6.5 秒（越过 5 秒时限）后立即判超时、卡片关闭、提示「消息超时未回复」，60 秒对照组不误判；旧逻辑同条件不超时。新增 tests/inbox-countdown.test.mjs 2 条。" },
     { ver: "3.5.340", note: "软键盘「发送」是假承诺：写信框标了 enterkeyhint=send 却没有任何 Enter 处理，手机玩家按「发送」只换来换行（收件箱连标注都没有）→ 两处都补 Enter 寄出，并防住拼音选词中的 Enter（isComposing + keyCode 229）与 Shift/Alt/Ctrl/Meta+Enter（让给换行），复用各自寄出按钮流程。实测写信框 Enter 推进到 true_break_5c 且提示已寄出、Shift+Enter 换行不寄出、组合态不寄出；收件箱 Enter 后 replied 内容正确。新增 tests/enter-send.test.mjs 2 条。" },
@@ -3000,7 +3010,8 @@
         clearTimeout(state.autoTimer);
         state.autoTimer = setTimeout(() => {
           if (!state.skipMode) return;
-          if (state.pendingInteraction || hasActiveInteractionLayer()) return;
+          // v3.5.343：面板打开时同样暂停，别在面板背后连跳
+          if (state.pendingInteraction || hasActiveInteractionLayer() || isOverlayOpen()) return;
           if (state.currentNode === nodeId && SCRIPT[nodeId] === node) advance();
         }, 80);
         return;
@@ -3011,6 +3022,12 @@
 
   /* v3.5.210：自动播放也按「页」走——正文溢出时先翻页，翻到底才跳下一句；
      每一页分到的停留时间是整句阅读时长 ÷ 页数（417 字 4 页时约 6s/页，不再 24s 干等一屏不动）。 */
+  /* v3.5.343：浮层面板（存档/设置/图鉴/收件箱…）算不算「玩家在看别处」——
+     算。自动播放在面板打开期间必须暂停：玩家打开面板是为了查东西，几秒内剧情在面板背后
+     连跑好几个节点，关掉时已经不知道读到哪了（实测设置面板开着 9 秒，prologue_3 → prologue_5）。 */
+  function isOverlayOpen() {
+    return !!(el.overlay && !el.overlay.classList.contains("hidden"));
+  }
   function scheduleAutoAdvance(node) {
     clearTimeout(state.autoTimer);
     const t = el.dialogText;
@@ -3019,7 +3036,8 @@
       autoAdvanceDelay((node.text || "").length, Saves.settings.autoDelay) / pages
     ));
     state.autoTimer = setTimeout(() => {
-      if (state.pendingInteraction || hasActiveInteractionLayer()) return;
+      // v3.5.343：面板打开时暂停（关闭时由 closeOverlay 接回排期）
+      if (state.pendingInteraction || hasActiveInteractionLayer() || isOverlayOpen()) return;
       if (dialogScrollPage()) { scheduleAutoAdvance(node); return; }
       if (node.next) gotoNode(node.next);
     }, wait);
@@ -4506,6 +4524,14 @@
         : (state.inGame ? el.topBar.querySelector("button") : document.querySelector('#title-screen [data-action="new"]'));
       overlayReturnFocus = null;
       target?.focus?.();
+    }
+    /* v3.5.343：面板关掉，把自动播放/快进接回来 —— 它们在面板打开期间是暂停的
+       （scheduleAutoAdvance / 快进连跳都会看 isOverlayOpen）。不接回来的话，
+       按钮还亮着「自动模式 开」、剧情却一动不动，玩家会以为卡死了。
+       onTextComplete 内部按当前节点类型决定排哪种（快进连跳 / 自动推进 / 什么都不排）。 */
+    if ((state.autoMode || state.skipMode) && state.inGame) {
+      const node = SCRIPT[state.currentNode];
+      if (node && !state.isTyping) onTextComplete(node);
     }
   }
 
