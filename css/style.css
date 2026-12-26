@@ -1413,23 +1413,33 @@ body.reduce-motion .overlay-footer::before { animation: none; }
    ①整行按钮（+26px）→ 844×390@130% 首屏完整 CG 卡 4 → 0（缺陷用例 1bk 判 ≥3 直接打红）；
    ②塞进「收集进度」标题行（仍 +2~26px）→ 同一档仍然 fully = 0（该档本来就卡在临界）。
    最终形态：浮在**面板底部中央**的胶囊，挂在 .overlay-panel 上（不在 .overlay-body 里），
-   position:absolute 脱流，正文一个像素都不动（.overlay-panel 自带 transform，是包含块）。 */
+   position:absolute 脱流，正文一个像素都不动（.overlay-panel 自带 transform，是包含块）。
+
+   v3.5.372：「浮在正文之上」本身有新代价 —— 重叠普查实测 12 处压住卡片标题
+   （关键词页 6 / 结局图鉴 6，320@130%、844@130%、390×844 三档全中，最大 239px²），
+   与 v3.5.280 修掉的「圆形 ↓ 浮标压字」同因。
+   现改为标题行内的 flex 项（关闭键左侧）：header 高度由关闭键决定，banner 25px < 32px 不撑高，
+   对正文仍是零占用，但永不压卡片。 */
 .gal-banner {
-  position: absolute;
-  left: 50%;
-  bottom: calc(12px * var(--ui-scale, 1));
-  transform: translateX(-50%);
-  z-index: 6;
+  position: static;                    /* v3.5.372：不再脱流浮在面板底部 */
+  margin: 0 calc(8px * var(--ui-scale, 1)) 0 auto;   /* 贴关闭键左侧，故 header 仍两端对齐 */
+  flex: 0 1 auto;
+  min-width: 0;                        /* 窄屏允许收缩，配合下面省略号 */
+  min-height: 0;                       /* 压过 #overlay button 的 40px 触控底线，别撑高标题行 */
   display: inline-flex;
   align-items: center;
   gap: calc(5px * var(--ui-scale, 1));
   max-width: calc(100% - 32px);
-  padding: calc(4px * var(--ui-scale, 1)) calc(13px * var(--ui-scale, 1));
+  /* v3.5.372：纵向内边距 4→2 —— 4*1.3*2+字高21.5+边2 ≈ 34px 比关闭键 32px 高，会把 header 撐高 1.8px
+     （真浏览器三档实测 844×390@130% header 69 → 70.8）；收到 2 后 ≈ 28.7px，header 高度不变。 */
+  padding: calc(2px * var(--ui-scale, 1)) calc(13px * var(--ui-scale, 1));
   font-family: inherit;
   font-size: calc(11px * var(--ui-scale, 1));
   line-height: 1.5;
   letter-spacing: 0;
   white-space: nowrap;
+  overflow: hidden;                    /* v3.5.372：极窄屏文字省略，不许把标题挤成两行 */
+  text-overflow: ellipsis;
   color: #ffe0ea;
   background: rgba(60, 20, 34, 0.94);
   border: 1px solid rgba(255, 120, 120, 0.55);

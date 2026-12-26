@@ -733,21 +733,33 @@ window.SakuraPanels = function (C) {
   /* v3.5.365 定稿二：定位条必须**零占用**正文布局高度。
      第一版做成整行按钮（+26px）→ 844×390@130% 首屏完整 CG 卡 4 → 0（1bk 判 ≥3 打红）；
      第二版塞进进度标题行（仍 +2~26px）→ 同一个用例仍然 fully = 0（该档本来就卡在临界）。
-     所以改成浮在**面板底部中央**的胶囊：挂在 `.overlay-panel` 上（不在 `.overlay-body` 里），
-     `position:absolute` 脱流，正文一个像素都不动。 */
+     所以最初做成浮在**面板底部中央**的胶囊：挂在 `.overlay-panel` 上、`position:absolute` 脱流。
+
+     v3.5.372：这个「浮在正文之上」的选择本身有新代价 —— 浮层重叠普查（tools/qa-overlap.mjs，
+     320×480@130% / 844×390@130% / 390×844 三档）实测 12 处 `.gal-banner` 压在卡片文字上：
+     关键词页 6 处、结局图鉴 6 处，被压的是 `.g-title`（「？？？？」「真结局 · 林诗雨」这类卡名），
+     最大一块 239px²。与 v3.5.280 修掉的「圆形 ↓ 浮标压字」是同一个错：**浮在内容之上的东西一定会压东西**。
+     现在改挂到 `.overlay-header` 的标题行里（关闭键左侧）——标题行本来就占着高度，
+     banner 高 4+17+4≈25px < 关闭键 32px，header 一个像素都不会变高，
+     对正文布局仍然是零占用（1bk 首屏卡数不变），但**永远不会压到任何卡片**。
+     窄屏文字收成「N 项新」（header 在 320 宽下留给它的只有约 118px），
+     完整语义走 aria-label。 */
   function showGalBanner(count, kind) {
     const body = el.overlayBody;
     const panel = body && body.closest(".overlay-panel");
     if (!panel) return null;
     panel.querySelectorAll(".gal-banner").forEach((n) => n.remove());
     if (!count) return null;
+    const head = panel.querySelector(".overlay-header");
+    const closeBtn = head && head.querySelector(".overlay-close");
+    if (!head || !closeBtn) return null;
     const narrow = (window.innerWidth || 1280) <= 480;
-    const label = narrow ? `${count} 项新 · 定位` : `本页 ${count} 项新解锁，点此定位`;
-    panel.insertAdjacentHTML("beforeend",
-      `<button type="button" class="gal-banner" data-gal-locate="${kind}">
+    const label = narrow ? `${count} 项新` : `本页 ${count} 项新解锁，点此定位`;
+    closeBtn.insertAdjacentHTML("beforebegin",
+      `<button type="button" class="gal-banner" data-gal-locate="${kind}" aria-label="本页 ${count} 项新解锁，点此定位">
         <span class="gal-banner-dot" aria-hidden="true"></span>${label}
       </button>`);
-    return panel.querySelector(".gal-banner");
+    return head.querySelector(".gal-banner");
   }
   // 滚动到第一个「新」并短暂描边高亮（三类面板共用）
   function locateFirstNew(root) {

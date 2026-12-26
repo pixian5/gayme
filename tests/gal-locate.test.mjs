@@ -15,11 +15,13 @@ test("三类图鉴都渲染「本页 N 项新解锁」定位条，且 N 取真�
   assert.match(panels, /showGalBanner\(newEndings\.size, "endings"\)/, "结局图鉴");
   assert.match(panels, /showGalBanner\(newCgs\.size, "cgs"\)/, "CG 图鉴");
   assert.match(panels, /showGalBanner\(newKeywords\.size, "keywords"\)/, "关键词页");
-  // v3.5.365 定稿三：定位条必须挂在 .overlay-panel 上、绝对定位脱流 ——
+  // v3.5.365 定稿三：定位条必须**零占用正文布局高度** ——
   // 只要它占正文布局高度（整行 +26px，或塞进进度行 +2~26px），844x390@130% 首屏完整 CG 卡
   // 就会从 4 张掉到 0 张（缺陷用例 1bk 打红，实测两轮都撞）。
+  // v3.5.372：改成挂标题行后，这个前提由「header 高度只由关闭键决定」守住。
   assert.match(panels, /closest\("\.overlay-panel"\)/, "要挂到面板上，而不是正文里");
-  assert.match(panels, /panel\.insertAdjacentHTML\("beforeend"/, "追加到面板（不在 .overlay-body 内）");
+  assert.match(panels, /querySelector\("\.overlay-header"\)/, "v3.5.372：挂到标题行");
+  assert.match(panels, /closeBtn\.insertAdjacentHTML\("beforebegin"/, "v3.5.372：插在关闭键左侧（标题行内）");
   assert.match(panels, /function showGalBanner\(count, kind\) \{[\s\S]{0,200}if \(!count\) return null;/, "没有新条目不能出现");
 });
 
@@ -31,8 +33,11 @@ test("定位到第一条「新」：滚动 + 短暂描边高亮", () => {
   assert.match(block, /scrollIntoView\(\{ block: "center"/, "滚到视口中间");
   assert.match(block, /classList\.add\("gal-flash"\)/, "高亮");
   assert.match(css, /\.gal-flash \{ animation: galFlash/, "要有高亮动画");
-  assert.match(css, /\.gal-banner \{[\s\S]{0,120}position: absolute/, "定位条必须绝对定位（零占用正文高度）");
-  assert.match(css, /\.gal-banner \{[\s\S]{0,200}bottom: calc\(12px/, "浮在面板底部");
+  // v3.5.372：定位条不许再脱流浮在正文之上 —— 重叠普查实测它压住卡片标题 12 处
+  // （关键词页 6 / 结局图鉴 6，三档视口全中，最大 239px²）。标题行内的 flex 项才是正解。
+  assert.match(css, /\.gal-banner \{[\s\S]{0,120}position: static/, "v3.5.372：改标题行内 flex 项，不许脱流");
+  assert.doesNotMatch(css, /\.gal-banner \{[^}]*position: absolute/, "不许再浮在内容之上压卡片");
+  assert.match(css, /\.gal-banner \{[^}]*min-height: 0/, "压过 #overlay button 的 40px 触控底线，别撑高标题行");
 });
 
 test("CG 图鉴点击定位时先把批次补渲染到出现「新」（否则角标在未渲染部分）", () => {
