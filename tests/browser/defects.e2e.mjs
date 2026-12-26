@@ -794,24 +794,37 @@ test("缺陷回归（串行）", async () => {
     if (!diag.hasSW) {
       recordSkip("离线可启动（环境不支持 SW，跳过）", diag);
     } else {
+      // v3.5.374：这条用例此前长期走「跳过」，根因是判定写法失真，不是环境不支持——
+      //   ① page.evaluate("() => …") 传的是**字符串形式的箭头函数**，Playwright 把它当表达式求值，
+      //      得到的是函数对象本身、序列化成 undefined，于是 controlled 恒为假 → 永远跳过；
+      //   ② 即使写法对，离线取样固定 800ms 也太早：实测等待 __game 只需 ~300ms，但 800ms 时
+      //      engine bundle 可能还没执行完，typeof SCRIPT 是 "undefined"，判据本身不成立。
+      // 现在改为：真实函数 + 等待 engine 就绪（带超时）取真结论；只有 SW 真的始终未接管才跳过。
       let controlled = false;
       await page.waitForTimeout(4000);
       for (let i = 0; i < 5 && !controlled; i++) {
         await page.reload({ waitUntil: "domcontentloaded" });
         await page.waitForTimeout(1200);
-        controlled = await page.evaluate("() => !!(navigator.serviceWorker && navigator.serviceWorker.controller)");
+        controlled = await page.evaluate(() => !!(navigator.serviceWorker && navigator.serviceWorker.controller));
       }
       let playable = false;
       await ctx.setOffline(true);
       try {
         await page.reload({ waitUntil: "domcontentloaded", timeout: 30000 });
-        await page.waitForTimeout(800);
-        playable = await page.evaluate("() => typeof SCRIPT !== 'undefined' && !!window.__game");
+        // 离线时资源全部来自 Cache Storage，用「等 engine 暴露 __game 且故事就绪」做判据，
+        // 而不是某个固定时刻的 typeof SCRIPT 快照。
+        await page.waitForFunction(
+          () => !!window.__game && (typeof window.__game.isStoryReady !== "function" || window.__game.isStoryReady()),
+          { timeout: 25000 },
+        );
+        playable = true;
+      } catch {
+        playable = false;
       } finally {
         await ctx.setOffline(false);
       }
       if (!controlled) {
-        recordSkip("离线可启动（本环境 SW 未接管，跳过）", { ...diag, controlled, playable, note: "独立脚本与线上已验证离线可玩；测试服务器首次安装时序不稳定" });
+        recordSkip("离线可启动（SW 始终未接管，跳过）", { ...diag, controlled, playable });
       } else {
         record("离线可启动", playable, { ...diag, controlled, playable });
       }
