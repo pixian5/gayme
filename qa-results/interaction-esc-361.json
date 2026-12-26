@@ -1,0 +1,35 @@
+{
+  "version": "3.5.361",
+  "title": "剧情互动浮层 Esc 兜底实测（390×844）",
+  "chromium": "chromium-1243",
+  "method": "Playwright 探针 qa-results/tmp-361esc.mjs / tmp-361sc.mjs / tmp-361echo.mjs",
+  "beforeFix": {
+    "dream": "按 Esc 直接 backToTitle()（inGame→false、titleVisible→true），整局进度丢失",
+    "scent": "同上",
+    "timecapsule": "同上",
+    "echo": "同上",
+    "note": "首次修复写在 isEditableTarget 守卫之后 → 场景卡 role=button 命中守卫，按 Esc 完全无反应（afterCardEsc.card 仍 true），因此兜底必须前置"
+  },
+  "afterFix": {
+    "dream": {
+      "before": { "inGame": true, "node": "dream_night_1", "titleVisible": false },
+      "afterCardEsc": { "dreamLayer": true, "card": false, "node": "dream_night_1", "inGame": true },
+      "afterWakeEsc": { "dreamLayer": false, "node": "d3_rubbing", "inGame": true }
+    },
+    "scent": {
+      "before": { "inGame": true, "node": "d4_scent_recall", "scent": true, "title": false },
+      "after": { "inGame": true, "node": "d4_scent_recall", "scent": true, "title": false }
+    },
+    "timecapsule": {
+      "seed": "tc-submit 从 confirm-locked → tc-submit（fill 后才解锁）",
+      "before": { "inGame": true, "node": "d5_foggy", "tc": true, "title": false },
+      "after": { "inGame": true, "node": "d5_sugar", "tc": false, "title": false }
+    },
+    "echo": {
+      "before": { "echo": true, "node": "d3_evening", "focus": "echo-choice" },
+      "after": { "echo": true, "node": "d3_evening", "inGame": true, "title": false }
+    },
+    "pageerror": 0
+  },
+  "npmTest": { "pass": 274, "fail": 0, "新增": "tests/interaction-layer-esc.test.mjs 5 条" }
+}

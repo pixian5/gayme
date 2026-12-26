@@ -8,7 +8,8 @@ import fs from "node:fs";
 
 const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
 const at = engine.indexOf('// 快捷键\n  document.addEventListener("keydown", (e) => {');
-const handler = engine.slice(at, at + 3200);
+/* v3.5.361：同 inbox-esc，改成结构性切片（到「回标题」分支之后 600 字符），不再吃字符预算。 */
+const handler = engine.slice(at, engine.indexOf("backToTitle();", at) + 600);
 
 test("文本输入控件无论在不在 #choices 内都先拦住（写信框里的 ESC 不再触发游戏快捷键）", () => {
   assert.ok(at > 0, "必须能定位全局快捷键处理");

@@ -11,7 +11,11 @@ const engine = fs.readFileSync(new URL("../js/engine.js", import.meta.url), "utf
 const handlerAt = engine.indexOf('// 快捷键\n  document.addEventListener("keydown", (e) => {');
 /* v3.5.358：窗口 2400 → 3000。这条断言只关心「卡片判断排在回标题之前」的相对顺序，
    而 handler 开头新增了「CG 大图打开时让路」的一行守卫（+266 字符），把 backToTitle() 挤出了原窗口。 */
-const handler = engine.slice(handlerAt, handlerAt + 3000);
+/* v3.5.361：改成结构性切片（到「回标题」分支之后 600 字符）。这条断言只关心相对顺序，
+   而固定 3000 字符窗口已经因为「剧情互动层 Esc 兜底」这一块的插入被挤出 —— 每加一块就要改数字，
+   不如直接定位到后标题分支。 */
+const backAt = engine.indexOf("backToTitle();", handlerAt);
+const handler = engine.slice(handlerAt, backAt + 600);
 
 test("全局 keydown 里，收件箱回信卡先于「回标题」被处理", () => {
   assert.ok(handlerAt > 0, "必须能定位全局快捷键处理");

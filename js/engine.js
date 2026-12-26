@@ -3,6 +3,9 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.361：剧情互动浮层按 Esc 会掉回标题（梦境层实测最典型：明明有「✕ 醒来」，一按 Esc 整局回标题、进度丢失）。
+   四层按语义兜住：梦境关卡/醒来、胶囊「读完」、回响与气味只提示不关闭；且兜底要放在 isEditableTarget 守卫之前
+   （场景卡是 role=button，写在守卫之后实测毫无反应）。
    v3.5.354：提示条会把同一条 tick 里的多条提示互相吃掉 —— `flashHint` 直接改 textContent，
             第一条连一帧都看不到就被覆盖。玩家真会踩的两处：① 关键词合成时先「✦ 合成成功：X」
             再「✦ 合成回忆：Y」，永远只看到后者，不知道自己合成了什么（合成是真结局门票）；
@@ -2114,10 +2117,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.360";
+  const GAME_VERSION = "3.5.361";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.361", note: "剧情互动浮层（梦境 / 时光胶囊投递 / 回响 / 气味闪回）按 Esc 会整局掉回标题，当前进度丢失。这四层挂在 #game 不在 #overlay，全局那条「Esc = 回标题」把它们当空气；实测梦境层有「✕ 醒来」却按 Esc 直接 backToTitle()（回标题不自动存档）。改为按层语义兜住、一律不回标题：梦境有打开的场景卡先关卡、否则等同「醒来」；胶囊等同「读完」（要标记已投递，否则下次还弹）；回响 / 气味闪回是必选互动，只提示不关闭（关掉会让玩家卡在节点无路可走）。坑：兜底必须写在 isEditableTarget 守卫之前——场景卡是 role=button，第一版写在守卫之后实测按 Esc 毫无反应。四层各实测通过：梦境 打开卡→Esc 关卡/再 Esc 醒来且 node 前进、胶囊 Esc 后层消失且 node 前进、回响与气味层仍在且不回标题、pageerror 0。" },
         { ver: "3.5.360", note: "① 教程层（新玩家第一屏）没有困焦：实测打开时焦点仍在 body，Tab 5/5 跑到背后顶栏，摸不到「开始故事」→ 初始焦点给按钮 + 层内循环。② 梦境层 4 个场景卡可 Tab 但焦点会出层，出层后只剩「醒来」→ 初始焦点给第一个场景卡 + 层内循环。③ 迷你玩法层声明 aria-modal=true 却允许 Tab 走出模态 → 同一个工具（window.__sakuraTrapFocus 暴露给独立脚本 minigames.js）。契约 tests/modal-focus-trap.test.mjs 扩到 7 条。" },
         { ver: "3.5.359", note: "① #overlay 之外的四个模态层（回信卡 / 回响 / 气味闪回 / 时光胶囊投递）没有困焦：实测打开回信卡焦点仍在 body，按一次 Tab 就穿到背后顶栏 → 抽 trapFocusIn() 统一处理（初始焦点进层、层内 Tab 循环、移除自摘）。② 回信卡关闭后焦点落到 body：窄屏顶栏的「消息」是 display:none，v3.5.342 的「送回 #btn-inbox」静默失败 → 按可见性回退到「更多」/第一颗可见顶栏按钮。新增 tests/modal-focus-trap.test.mjs 4 条。" },
         { ver: "3.5.358", note: "① CG 大图查看器关闭后焦点丢到 <body>：键盘玩家每关一张都要从头 Tab → 关层统一 close()，焦点还给打开它的卡。② 查看器不在 #overlay 内，浮层 Tab 陷阱覆盖不到，Tab 会穿到背后顶栏 → 层内 Tab/Shift+Tab 循环。③ 教程层被 #overlay 盖住时仍吞 Enter/空格（document capture + stopPropagation）→ 被盖住就让路。" },
@@ -5163,6 +5167,7 @@
         if (activeSceneCard) activeSceneCard.remove();
         // 显示场景对话
         const txt = document.createElement("div");
+        txt.className = "dream-scene-card";   // v3.5.361：Esc 要先关场景卡再谈「醒来」
         activeSceneCard = txt;
         // v3.5.203：场景卡原来没有高度上限，320×480 下长文案会把「合上」按钮顶出屏外；
         // 改成最多 86vh 并在内部滚动，按钮永远留在卡里。
@@ -6242,6 +6247,36 @@
         ensureOverlayFocus();
       }
       return;
+    }
+    /* v3.5.361：剧情互动浮层（梦境 / 时光胶囊投递 / 回响 / 气味闪回）都不在 #overlay 里，
+       全局这条「Esc = 回标题」会把它们当空气 —— 而这些层是**剧情中间**的模态：
+       实测在梦境层按 Esc 直接 backToTitle()，当前这一局的进度随之丢失（回标题不自动存档），
+       而梦境层明明有「✕ 醒来」、胶囊有「读完」。这里按各自语义兜住，一律不回标题：
+         · 梦境：有打开的幕景卡先关卡，否则等同「✕ 醒来」（走它的 onclick，正常推进剧情）；
+         · 时光胶囊投递：等同「读完」（标记已投递再移除，否则下次还会弹）；
+         · 回响 / 气味闪回：必选互动，关掉会让玩家卡在节点上无路可走 → 只提示，不关闭。 */
+    /* 位置很关键：必须放在下面那条 `isEditableTarget` 守卫**之前** —— 梦境场景卡是
+       role=button，会命中那条守卫直接 return；第一版写在守卫之后，实测按 Esc 毫无反应。 */
+    if (e.key === "Escape") {
+      const dreamLayer = document.getElementById("game")?.querySelector(".dream-layer");
+      if (dreamLayer) {
+        e.preventDefault();
+        const card = dreamLayer.querySelector(".dream-scene-card");
+        if (card) card.querySelector("button")?.click();
+        else dreamLayer.querySelector("button")?.click();
+        return;
+      }
+      const tcLayer = document.getElementById("timecapsule-deliver-layer");
+      if (tcLayer) {
+        e.preventDefault();
+        tcLayer.querySelector(".tc-deliver-close")?.click();
+        return;
+      }
+      if (document.getElementById("echo-layer") || document.querySelector(".scent-recall-layer")) {
+        e.preventDefault();
+        flashAction("请选择一项继续");
+        return;
+      }
     }
     // v3.4.75：焦点落在选项按钮上时不再被 isEditableTarget 拦掉——
     //   选项按钮本身是 <button>，此前的守卫把方向键/数字键快选全部吞掉（真实键盘无法移焦）。
