@@ -28,14 +28,35 @@ test("五个入口都挂了红点（标题页 3 + 顶栏 2），且带 data-badg
   assert.match(html, /id="btn-cg"/, "顶栏 🖼️ 要有 id");
 });
 
-test("进对应面板即整类标记已看并刷新红点", () => {
-  const at = engine.indexOf('if (type === "gallery") {');
+test("打开图鉴只记 pending，关闭面板才整类标记已看（v3.5.364 改口径）", () => {
+  const at = engine.indexOf('if (type === "gallery" || type === "cg" || type === "keywords") {');
   assert.ok(at > 0, "openOverlay 里要有图鉴分支");
-  const block = engine.slice(at, at + 900);
-  assert.match(block, /markGallerySeen\("endings"/, "结局图鉴");
-  assert.match(block, /markGallerySeen\("cgs"/, "CG 图鉴");
-  assert.match(block, /markGallerySeen\("keywords", Saves\.getKeywords\(\)\.concat\(Saves\.getComposed\(\)\)\)/, "关键词页含合成产物");
-  assert.equal((block.match(/updateGalleryBadges\(\)/g) || []).length, 3, "三类都要刷新");
+  const block = engine.slice(at, at + 300);
+  assert.match(block, /galleryPendingKind = type;/, "打开时只记待标记的类");
+  assert.doesNotMatch(block, /markGallerySeen/, "打开时不能直接清零 —— 否则玩家永远看不到哪几张是新的");
+  const cat = engine.indexOf("if (galleryPendingKind) {");
+  assert.ok(cat > 0, "closeOverlay 里要处理 pending");
+  const cblock = engine.slice(cat, cat + 400);
+  assert.match(cblock, /Saves\.markGallerySeen\(kind, galleryAllIds\(kind\)\)/, "关闭时才标记已看");
+  assert.match(cblock, /galleryPendingKind = null;/, "标记后要复位，不能每关一次面板都刷");
+  assert.match(cblock, /updateGalleryBadges\(\)/, "关闭后刷新红点");
+  const g = engine.indexOf("function galleryAllIds(kind)");
+  assert.ok(g > 0, "要有统一的「全部条目」口径");
+  const gb = engine.slice(g, g + 420);
+  assert.match(gb, /Saves\.getKeywords\(\)\.concat\(Saves\.getComposed\(\)\)/, "关键词一类含合成产物");
+  assert.match(engine, /window\.__gaymeGalleryNewSet = function \(kind\)/, "面板要能拿「还没看过」的集合");
+});
+
+test("panels 三类卡片（结局 / CG / 关键词含合成）都挂「新」角标", () => {
+  const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "utf8");
+  assert.match(panels, /const newEndings = galleryNewSet\("endings"\)/, "结局卡");
+  assert.match(panels, /const newCgs = galleryNewSet\("cgs"\)/, "CG 卡（分批渲染，每批都要判）");
+  assert.match(panels, /const newKeywords = galleryNewSet\("keywords"\)/, "关键词卡");
+  assert.match(panels, /unlocked && newEndings\.has\(e\.id\) \? galNewTag/, "结局：已解锁且未看过才挂");
+  assert.match(panels, /const isNewCg = unlocked && newCgs\.has\(cg\.id\)/, "CG：同上");
+  assert.match(panels, /isUnlocked && newKeywords\.has\(kw\) \? galNewTag/, "关键词：解锁且未看过");
+  assert.match(panels, /newKeywords\.has\(c\) \? galNewTag/, "合成概念卡也要挂");
+  assert.match(panels, /aria-label="查看 CG：[^"]*\$\{isNewCg \? "（新）" : ""\}/, "读屏也要念得出「新」");
 });
 
 test("解锁与合成路径都要即时刷新红点（否则要等重启才亮）", () => {

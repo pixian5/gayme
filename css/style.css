@@ -1381,6 +1381,21 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   box-shadow: 0 0 6px rgba(255,80,80,0.7);
 }
 .gal-badge.hidden { display: none; }
+/* v3.5.364：图鉴卡片内的「新」角标（进入面板才看得到具体哪几条是新的，退出面板红点才清零） */
+.gal-new {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 calc(5px * var(--ui-scale, 1));
+  height: calc(15px * var(--ui-scale, 1));
+  line-height: calc(15px * var(--ui-scale, 1));
+  font-size: calc(10px * var(--ui-scale, 1));
+  color: #fff;
+  background: #ff5050;
+  border-radius: calc(4px * var(--ui-scale, 1));
+  letter-spacing: 0;
+  vertical-align: middle;
+  box-shadow: 0 0 5px rgba(255,80,80,0.6);
+}
 .gal-badge.pulse { animation: badgePulse 1.5s ease-in-out infinite; }
 /* 宿主按钮要成为定位上下文：标题菜单的三个图鉴入口与顶栏 🔑 / 🖼️ */
 .title-menu button[data-action="gallery"],

@@ -712,6 +712,13 @@ window.SakuraPanels = function (C) {
       </div>`).join("")}</div>`;
   }
 
+  /* v3.5.364：图鉴「新」角标。面板打开时由引擎记下待标记的类，渲染时把「还没看过」的条目挂上「新」，
+     关闭面板才真正标记已读 —— 否则「一进图鉴就清零」，玩家永远看不到哪几张是新的（13 张结局 / 数十张 CG 看不完）。 */
+  function galleryNewSet(kind) {
+    try { return window.__gaymeGalleryNewSet?.(kind) || new Set(); } catch (_) { return new Set(); }
+  }
+  const galNewTag = `<span class="gal-new">新</span>`;
+
   function renderGallery() {
     // 收集进度（v3.3.1）：已解锁结局 / 总结局，让玩家看到收集缺口
     const unlockedCount = ENDINGS.filter((e) => Saves.isEndingUnlocked(e.id)).length;
@@ -725,10 +732,11 @@ window.SakuraPanels = function (C) {
         <div style="height:100%;width:${Math.round((unlockedCount / ENDINGS.length) * 100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>
       </div>
     </div>`;
+    const newEndings = galleryNewSet("endings");
     el.overlayBody.innerHTML = progressBar + `<div class="gallery-grid">` + ENDINGS.map((e) => {
       const unlocked = Saves.isEndingUnlocked(e.id);
       return `<div class="gallery-card ${unlocked ? "unlocked" : "locked"}">
-        <div class="g-type g-type-ending">${e.type} · ${e.heroine}</div>
+        <div class="g-type g-type-ending">${e.type} · ${e.heroine}${unlocked && newEndings.has(e.id) ? galNewTag : ""}</div>
         <div class="g-title">${unlocked ? e.title : "？？？？"}</div>
         <div class="g-desc">${unlocked ? e.desc : "尚未解锁"}</div>
         ${unlocked && e.note ? `<div style="margin-top:6px;font-size:calc(11px * var(--ui-scale, 1));line-height:1.6;color:rgba(255,216,228,0.55);">${escapeHtml(e.note)}</div>` : ""}
@@ -767,6 +775,7 @@ window.SakuraPanels = function (C) {
     const composed = Saves.getComposed();
     const memoryList = Saves.getMemories().slice()
       .sort((a, b) => (b.ts || 0) - (a.ts || 0));   // v3.3.28：按获得时间倒序
+    const newKeywords = galleryNewSet("keywords");   // v3.5.364：「新」集合要在最前面取，后面「已合成概念」段更早用到
     const allAvailable = unlocked.concat(composed); // 合成产物也可作为新合成原料
     const recipes = (window.COMPOSE_RECIPES || []).filter(r => allAvailable.includes(r.a) && allAvailable.includes(r.b));
 
@@ -819,7 +828,7 @@ window.SakuraPanels = function (C) {
         const name = recipe ? recipe.resultName : c;
         const desc = recipe ? recipe.desc : "未知的概念。";
         html += `<div class="gallery-card unlocked" style="background:linear-gradient(135deg, rgba(255,216,138,0.18), rgba(216,144,90,0.18));border-color:rgba(255,220,150,0.5);">
-          <div class="g-type" style="color:#ffd88a;">合成概念</div>
+          <div class="g-type" style="color:#ffd88a;">合成概念${newKeywords.has(c) ? galNewTag : ""}</div>
           <div class="g-title" style="color:#ffe8c0;">${escapeHtml(name)}</div>
           <div class="g-desc">${escapeHtml(desc)}</div>
         </div>`;
@@ -853,7 +862,7 @@ window.SakuraPanels = function (C) {
       const isUnlocked = unlocked.includes(kw);
       const tag = RARITY_LABEL[rarity] ? `<span style="font-size:calc(10px * var(--ui-scale, 1));color:${RARITY_COLOR[rarity]};border:1px solid ${RARITY_COLOR[rarity]};border-radius:4px;padding:1px 5px;margin-left:6px;">${RARITY_LABEL[rarity]}</span>` : "";
       return `<div class="gallery-card ${isUnlocked ? "unlocked" : "locked"}">
-        <div class="g-type">关键词${tag}</div>
+        <div class="g-type">关键词${tag}${isUnlocked && newKeywords.has(kw) ? galNewTag : ""}</div>
         <div class="g-title">${isUnlocked ? kw : "？？？？"}</div>
         <div class="g-desc">${isUnlocked ? escapeHtml(desc) : "尚未发现"}</div>
       </div>`;
@@ -898,6 +907,7 @@ window.SakuraPanels = function (C) {
     disposeCgGallery();
     // 收集进度（v3.3.1）：已解锁 CG / 总 CG
     const unlockedCount = CGS.filter((cg) => Saves.isCGUnlocked(cg.id)).length;
+    const newCgs = galleryNewSet("cgs");
     // v3.5.308：外框样式整体挪到 CSS 的 .cg-progress，矮屏（max-height:560px）才能覆盖 padding/margin
     const progressBar = `<div class="cg-progress">
       <div class="cg-progress-row">
@@ -958,10 +968,11 @@ window.SakuraPanels = function (C) {
            读屏也念不出它可以打开，纯键盘玩家等于看不到任何 CG（右键「CG 收集」是收集玩法的一半）。
            补 role/tabindex/aria-label，Enter 与空格都能打开查看器（与 v3.5.324 线索点、v3.5.346 收件箱一致）。
            未解锁卡保持不可聚焦：它没有 data-cg、点了也没反应。 */
-        return `<div class="cg-card ${unlocked ? "unlocked" : "locked"}"${unlocked ? ` data-cg="${cg.id}" role="button" tabindex="0" aria-label="查看 CG：${escapeHtml(cg.title)}（${escapeHtml(cg.heroine)}）"` : ""}>
+        const isNewCg = unlocked && newCgs.has(cg.id);
+        return `<div class="cg-card ${unlocked ? "unlocked" : "locked"}"${unlocked ? ` data-cg="${cg.id}" role="button" tabindex="0" aria-label="查看 CG：${escapeHtml(cg.title)}（${escapeHtml(cg.heroine)}）${isNewCg ? "（新）" : ""}"` : ""}>
           ${unlocked ? cgArt(cg, "card") : `<div class="cg-locked-placeholder"><div>？？？</div></div>`}
           <div class="cg-info">
-            <div class="cg-title">${unlocked ? cg.title : "未解锁"}</div>
+            <div class="cg-title">${unlocked ? cg.title : "未解锁"}${isNewCg ? galNewTag : ""}</div>
             <div class="cg-heroine">${cg.heroine}</div>
           </div>
         </div>`;

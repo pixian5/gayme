@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.364：图鉴「新」角标 —— v3.5.363 的红点是「一进面板就整类清零」，13 张结局 / 数十张 CG 看不完，
+              玩家滚两屏退出，剩下没看的也被算成看过，红点再也亮不起来。改成两段式：打开面板只记
+              galleryPendingKind（panels 渲染时给「新」条目挂 .gal-new 角标、读屏 aria 带「（新）」），
+              closeOverlay 才 markGallerySeen + updateGalleryBadges；清零时连角标数字一起抹掉。
+
    v3.5.363：图鉴「新解锁未查看」没有任何提示 —— 解锁结局 / CG / 关键词（含合成产物）后入口纹丝不动，
    玩家只能反复翻面板才发现。加 GALLERY_SEEN_KEY + 五入口红点（含 aria-label），进面板即清零，解锁/合成时即时刷新。
    v3.5.362：玩法层（涂鸦/拼贴/拍照/节奏，z-index 36）从没困焦 —— Tab 会落到 body 与顶栏按钮，而顶栏此时是 opacity:0，
@@ -2121,11 +2126,12 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.363";
+  const GAME_VERSION = "3.5.364";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
-        { ver: "3.5.363", note: "图鉴「新解锁未查看」完全没有提示：解锁了结局 / CG / 关键词（含合成产物）之后，标题页与顶栏的入口一直是原样，玩家只能靠自己反复翻面板才能发现新内容 —— 与 v3.5.351 修的朋友圈同构。修：新增 GALLERY_SEEN_KEY 记三类已看清单，Saves 增 getGallerySeen / markGallerySeen / galleryUnread（关键词一类把 compose 产物也算进去，合成是真结局门票、最容易被漏）；五个入口挂红点（标题页「结局图鉴/CG 图鉴/关键词收集」+ 顶栏 🔑/🖼️），9+ 封顶、pulse、aria-label 写「N 项新解锁未查看」；进对应面板即整类标记已看并清零；结局解锁 / CG 解锁 / 关键词解锁（节点与线索两处）/ 关键词合成成功后都即时刷新；启动时刷一次，存量玩家一进游戏就看到红点。实测：预置 3 关键词 + 1 合成 + 2 CG + 1 结局 → 红点 4 / 2 / 1，进关键词面板后 🔑 清零、进 CG 面板后 🖼️ 清零、刷新仍是 0（落盘），5 个入口 aria 全部正确，pageerror 0。" },
+    { ver: "3.5.364", note: "图鉴改成「看得见的新」：v3.5.363 的红点是「一进面板就整类标记已看」，可结局图鉴 13 张卡、CG 图鉴数十张（且分批渲染），玩家滚两屏就退出，剩下没看的条目也被算成看过，入口红点再也亮不起来 —— 等于给了提示又立刻收回。改成两段式：打开面板只记 galleryPendingKind，panels 渲染时把「没看过」的条目挂红色「新」角标（结局卡类型行、CG 卡标题、关键词卡与合成概念卡），CG 卡的可访问名同时带「（新）」；真正 markGallerySeen 放到 closeOverlay，退出面板红点才清零。另修：红点清零时把角标里的旧数字一起抹掉（原来只加 hidden，DOM 里还留着「2」，无障碍树与自动化抓 textContent 会读到过期值）。实测：预置 2 结局 + 2 CG + 2 关键词 + 1 合成 → 红点 2/2/3；打开结局图鉴看到 2 个「新」且红点仍在，关闭后清零、数字被抹掉、aria 回「结局图鉴」，再开无「新」；关键词页 3 个「新」（含合成概念）、CG 页 2 个「新」且 aria 带「（新）」，关闭即清，pageerror 0。契约 tests/gallery-badge.test.mjs 由 6 条扩到 7 条。" },
+    { ver: "3.5.363", note: "图鉴「新解锁未查看」完全没有提示：解锁了结局 / CG / 关键词（含合成产物）之后，标题页与顶栏的入口一直是原样，玩家只能靠自己反复翻面板才能发现新内容 —— 与 v3.5.351 修的朋友圈同构。修：新增 GALLERY_SEEN_KEY 记三类已看清单，Saves 增 getGallerySeen / markGallerySeen / galleryUnread（关键词一类把 compose 产物也算进去，合成是真结局门票、最容易被漏）；五个入口挂红点（标题页「结局图鉴/CG 图鉴/关键词收集」+ 顶栏 🔑/🖼️），9+ 封顶、pulse、aria-label 写「N 项新解锁未查看」；进对应面板即整类标记已看并清零；结局解锁 / CG 解锁 / 关键词解锁（节点与线索两处）/ 关键词合成成功后都即时刷新；启动时刷一次，存量玩家一进游戏就看到红点。实测：预置 3 关键词 + 1 合成 + 2 CG + 1 结局 → 红点 4 / 2 / 1，进关键词面板后 🔑 清零、进 CG 面板后 🖼️ 清零、刷新仍是 0（落盘），5 个入口 aria 全部正确，pageerror 0。" },
         { ver: "3.5.362", note: "玩法层（涂鸦/拼贴/拍照/节奏等所有 gamekit 玩法，z-index 36）从来没有困焦：实测 d2_library_doodle 打开后连按 8 次 Tab，焦点序列 body→body→顶栏 BUTTON×5→btn-auto，全在层外；而顶栏此刻被 body.game-layer-open 设成 opacity:0 + pointer-events:none，玩家看到的是「焦点消失」，读屏用户则在 5 个不可见按钮间跳。修法：trapFocusIn 升级为「困焦组」——新增 opts.extra 把层外兄弟节点并进来（玩法说明栏 .game-help-bar 就在 #game 下与层同级，内含「知道了/展开/跳过这个玩法」，只困层会让键盘用户按不到跳过），判据从 !layer.contains(act) 改为 !inGroup(act)；gamekit 的 createShell 接入，窄屏首次进入（.gh-modal 显式模态）初始焦点给「知道了」，并让迟到的 rAF 容器聚焦不再抢焦点。实测：首次进入 focus=gh-toggle、Tab×6 全在组内循环（gh-skip→doodle-submit→gh-toggle）、点「知道了」正常收起、pageerror 0。契约 tests/modal-focus-trap.test.mjs 增 1 条、改 2 条。" },
         { ver: "3.5.361", note: "剧情互动浮层（梦境 / 时光胶囊投递 / 回响 / 气味闪回）按 Esc 会整局掉回标题，当前进度丢失。这四层挂在 #game 不在 #overlay，全局那条「Esc = 回标题」把它们当空气；实测梦境层有「✕ 醒来」却按 Esc 直接 backToTitle()（回标题不自动存档）。改为按层语义兜住、一律不回标题：梦境有打开的场景卡先关卡、否则等同「醒来」；胶囊等同「读完」（要标记已投递，否则下次还弹）；回响 / 气味闪回是必选互动，只提示不关闭（关掉会让玩家卡在节点无路可走）。坑：兜底必须写在 isEditableTarget 守卫之前——场景卡是 role=button，第一版写在守卫之后实测按 Esc 毫无反应。四层各实测通过：梦境 打开卡→Esc 关卡/再 Esc 醒来且 node 前进、胶囊 Esc 后层消失且 node 前进、回响与气味层仍在且不回标题、pageerror 0。" },
         { ver: "3.5.360", note: "① 教程层（新玩家第一屏）没有困焦：实测打开时焦点仍在 body，Tab 5/5 跑到背后顶栏，摸不到「开始故事」→ 初始焦点给按钮 + 层内循环。② 梦境层 4 个场景卡可 Tab 但焦点会出层，出层后只剩「醒来」→ 初始焦点给第一个场景卡 + 层内循环。③ 迷你玩法层声明 aria-modal=true 却允许 Tab 走出模态 → 同一个工具（window.__sakuraTrapFocus 暴露给独立脚本 minigames.js）。契约 tests/modal-focus-trap.test.mjs 扩到 7 条。" },
@@ -4724,16 +4730,12 @@
       Saves.markMomentsSeen(Saves.getMoments().map((m) => m && m.id).filter(Boolean));
       updateMomentsBadge();
     }
-    /* v3.5.363：进图鉴即视为看过该类全部条目（面板本来就会把全部列出来），红点清零。 */
-    if (type === "gallery") {
-      Saves.markGallerySeen("endings", Array.isArray(Saves.endings?.unlocked) ? Saves.endings.unlocked : []);
-      updateGalleryBadges();
-    } else if (type === "cg") {
-      Saves.markGallerySeen("cgs", Saves.getCGs());
-      updateGalleryBadges();
-    } else if (type === "keywords") {
-      Saves.markGallerySeen("keywords", Saves.getKeywords().concat(Saves.getComposed()));   // 合成产物也列在关键词页
-      updateGalleryBadges();
+    /* v3.5.364：原来这里是「进面板即整类已读」——实测就是错的：结局图鉴 13 张卡、CG 图鉴数十张（分批渲染），
+       玩家滚两屏就退出，剩下的新条目也被算成看过，入口红点再也亮不起来。
+       改成两段式：进面板时只记下「这一类待标记」（panels 渲染时据此给具体卡片挂「新」角标），
+       真正标记已读放在 closeOverlay —— 玩家在面板里看得到哪几张是新的，退出去红点才清零。 */
+    if (type === "gallery" || type === "cg" || type === "keywords") {
+      galleryPendingKind = type;
     }
     if (type === "save" || type === "load") panels.renderSaveSlots(type);
     else if (type === "config") panels.renderConfig();
@@ -4824,6 +4826,14 @@
     // v3.5.9：关于页的 toggle 委托挂在 #overlay-body 上，关闭时显式 removeEventListener。
     if (overlayMode === "about") window.SakuraAbout?.dispose?.();
     el.overlay.classList.add("hidden");
+    /* v3.5.364：关闭图鉴时才把这一类标记为已看（打开时已经渲染过「新」角标，玩家看得到）。
+       放在这里而不是打开时，是因为「一进面板就清零」会让玩家永远看不到哪几张是新的。 */
+    if (galleryPendingKind) {
+      const kind = GALLERY_KIND[galleryPendingKind];
+      if (kind) Saves.markGallerySeen(kind, galleryAllIds(kind));
+      galleryPendingKind = null;
+      updateGalleryBadges();
+    }
     document.body.classList.remove("overlay-open");
     resumeParticlesForOverlay();
     overlayMode = null;
@@ -5138,6 +5148,9 @@
         badge.classList.add("pulse");
         badge.setAttribute("aria-hidden", "false");
       } else {
+        /* v3.5.364：清零时把数字也抹掉 —— 只加 hidden 会在 DOM 里留着旧数字（"2"），
+           截图/无障碍树/自动化抓 textContent 都会读到已清零的假值。 */
+        badge.textContent = "";
         badge.classList.add("hidden");
         badge.classList.remove("pulse");
         badge.setAttribute("aria-hidden", "true");
@@ -5159,6 +5172,20 @@
     }
   }
   window.__gaymeUpdateGalleryBadges = updateGalleryBadges;
+  /* v3.5.364：某一类「全部条目」的 id 列表（与 updateGalleryBadges / markGallerySeen 用同一口径）。
+     关键词一类把合成产物也算进来 —— 关键词页本来就把「已合成概念」列在一起。 */
+  let galleryPendingKind = null;   // "gallery" | "cg" | "keywords"，关闭面板时据此标记已读
+  function galleryAllIds(kind) {
+    if (kind === "endings") return Array.isArray(Saves.endings?.unlocked) ? Saves.endings.unlocked : [];
+    if (kind === "cgs") return Saves.getCGs();
+    return Saves.getKeywords().concat(Saves.getComposed());
+  }
+  const GALLERY_KIND = { gallery: "endings", cg: "cgs", keywords: "keywords" };
+  /* 面板渲染时用：本次打开时「还没看过」的 id 集合（panels 给这些卡片挂「新」角标）。 */
+  window.__gaymeGalleryNewSet = function (kind) {
+    const seen = new Set(Saves.getGallerySeen()[kind] || []);
+    return new Set(galleryAllIds(kind).filter((id) => id && !seen.has(id)));
+  };
 
   function updateInboxBadge() {
     if (!el.inboxBadge) return;
