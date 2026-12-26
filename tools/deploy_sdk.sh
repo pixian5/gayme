@@ -110,3 +110,19 @@ if [ "${REMOTE_V:-}" != "$LOCAL_V" ]; then
   exit 1
 fi
 echo "==> 部署成功 ✓  $URL"
+
+# v3.5.367 轮：部署完直接跑功能冒烟（tools/smoke_features.mjs）。
+# 为什么要接在这里：verify_release.sh 的四道门全是性能/缓存口径，证明不了「这次改的行为在线上成立」；
+# 以前靠人肉点，漏点就等玩家报。冒烟失败**不阻断**（代码已经上去了，回滚是另一件事），
+# 但必须把失败清单和回滚命令打出来，让人一眼看到该做什么。
+if [ "${SKIP_SMOKE:-0}" != "1" ] && command -v node >/dev/null 2>&1; then
+  echo "==> 功能冒烟（tools/smoke_features.mjs，SKIP_SMOKE=1 可跳过）"
+  if SAKURA_URL="$URL" node tools/smoke_features.mjs; then
+    echo "==> 功能冒烟通过 ✓"
+  else
+    echo "!! 功能冒烟有失败项；站点已更新，请按需回滚或修复后重发" >&2
+    echo "   回滚到上一版：git checkout <上一版 sha> && REF=<上一版 sha> bash tools/deploy_sdk.sh" >&2
+    echo "   仅回滚代码不动数据；数据库备份在盒子 /data/home/gayme-deploy/backups（box_backup.sh 每日）" >&2
+    exit 2
+  fi
+fi
