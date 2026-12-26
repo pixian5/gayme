@@ -308,6 +308,8 @@ npm run test:play                   # 十画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+> 🔑 **发版链路纠正（2026-12-26 18:10）**：盒子（Instabox）上装有 **root cron 每 3 分钟**执行 `/root/sakura-deploy.sh`（仓库留档 `tools/box_cron_deploy.sh`），走 **GitCode** 拉 main 自动部署，内置 `cooldown_preflight`：探到 409 冷却就 `cooldown_skip` **exit 0**（不告警、不回滚、不写 failed.sha）。**所以解锁（北京 12-27 08:07:45）后 3 分钟内盒子会自己把 v3.5.367 部署上线**，带部署前备份、公网 selfcheck 5 项、失败自动回滚 —— **不需要、也不应该再手动跑 `tools/deploy_sdk.sh`**（它走 GitHub 通道 rsync 同一个 `/data/home/sakura`，会和盒内 cron 互相覆盖）。新增 `tools/release_watch_loop.sh`（只观察不部署、单实例锁）：每 15 分钟探活，线上追上本地版本后自动跑 `verify_release.sh` + `smoke_features.mjs` 并写 `RESULT PASS/FAIL`；已解锁 30 分钟仍未上线则 ALERT（说明盒内 cron 没跑，需人工）。下一步只看 `logs/release-watch.*.log` 最新一份的 RESULT 行。详见 [docs/20261226-1810-解锁守候与盒子自动发版真相-Doubao.md](docs/20261226-1810-解锁守候与盒子自动发版真相-Doubao.md)。
+
 > ⚠️ **运维事件（2026-12-26 08:47）**：Instabox 盒子进入 `machine_cooldown`（免费箱长时间无活动），冷却至 **UTC 2026-12-27T00:07:45Z（北京 12-27 08:07）**，剩余约 16 小时；期间线上 `/`、`/VERSION`、`/api/health` 全 409，`deploy_sdk.sh` 无法 clone/rsync。**v3.5.360（269/269）、v3.5.361（274/274）、v3.5.362（275/275）、v3.5.363（281/281）、v3.5.364（283/283、defects ok1/fail0，2439242.8ms）、v3.5.365（287/287、defects ok1/fail0，2523489.2ms）、v3.5.366（291/291、ok1/fail0，2526636.3ms）与 v3.5.367（295/295）**的 defects 全部 ok1/fail0、`test:play` 11 画像全绿、发版前置预检 6 项就绪（本地/GitHub/GitCode 同为 `25309a1`、工作区 0 改动），均已推双远端，只差上线**；线上当前仍为 v3.5.359（15:06 探活仍 `409 machine_cooldown`，冷却至北京 12-27 08:07:45）。详见 [docs/20261226-0850-Instabox机器冷却阻断发版-Doubao.md](docs/20261226-0850-Instabox机器冷却阻断发版-Doubao.md)。
 
 > ⚠️ **运维事件（2026-12-25 02:10）**：Instabox 盒子被平台自动滥用检查判定「出站扫互联网（端口 3000 打 7592 个目标）」并整机暂停，lock 到 UTC `2026-12-25T17:18:09Z`（北京 12-26 01:18），线上 `/`、`/VERSION`、`/api/health` 全 409，数据保留；v3.5.328 已推双远端但因盒子被锁**尚未上线**。详见 [docs/20261225-0210-Instabox盒子被自动滥用检查锁定-Doubao.md](docs/20261225-0210-Instabox盒子被自动滥用检查锁定-Doubao.md)。 已加 `tools/box_lock_watch.sh` 盒锁守卫（轻量 curl 三态判定，本机 crontab 每 10 分钟一次，日志 `logs/box-lock-watch.log`），解锁后它会给 `READY_FOR_DEPLOY` 再发版核验。
@@ -1086,7 +1088,16 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.191，2026-12-20 23:55）**：版本 3.5.191 / 指纹 `3.5.191-a143f966`，`npm test` **160/160**，637 节点 0 孤儿 0 断链；离线回归 12 条断言 / 56s；三个等待变量 `GAYME_RETRY_SLEEP`/`GAYME_VERIFY_SLEEP`/`GAYME_HEADERS_SLEEP` 默认与实测一致。
+**当前状态（v3.5.367，2026-12-26 18:10）**：本地 **v3.5.367**，`npm test` **295/295**（36227.9ms）、`npm run test:defects` **ok1/fail0**（2559581.3ms ≈ 42.66 分钟）、`test:play` 11 画像全绿、剧本图 **637 节点全可达 / 断链 0**、功能冒烟 **8/8**；GitHub 与 GitCode main 同为 `e9743de`，工作区干净。线上仍 **v3.5.359**，盒子冷却至北京 **12-27 08:07:45**，**v3.5.360～367 八版待一次上线**。
+
+1. **P0（唯一阻断，等时间）**：解锁后**什么都不发**，让盒内 cron 自己部署；看 `logs/release-watch.*.log` 的 `RESULT` 行。PASS → 八版发版完成；`ALERT`/`GIVEUP` → 盒内 cron 没跑，需人工看 `/root/sakura-deploy.sh` 与 `deploy-history.tsv`；`RESULT FAIL` → 按 verify/smoke 具体失败项修。
+2. **P1 发版后**：按 [docs/20261226-1840-质量基线快照与已验证线清单-v3.5.367-Doubao.md](docs/20261226-1840-质量基线快照与已验证线清单-v3.5.367-Doubao.md) 第四节做 8 项人工冒烟，再转真实可见缺陷（**该文档 12 条线已全部实测无缺陷，别重复挖**）。
+3. **P2**：本项目可测缺陷已挖尽（12 条候选全部实证否决），建议把巡检频率降到每天 1～2 次，额度让给还在出真 bug 的项目；等真实玩家反馈再定是否加频。
+4. **保持现状（勿改）**：`affection` 进结局、支线好感封顶 `AFFECTION_MAX=10`；入口 `000` 为外部已知项；快存槽 0 覆盖不弹确认（语义即覆盖）。
+
+详见 [docs/20261226-1810-当前开发进度-Doubao.md](docs/20261226-1810-当前开发进度-Doubao.md) 与 [docs/20261226-1810-下一步待实现-Doubao.md](docs/20261226-1810-下一步待实现-Doubao.md)。上一状态（v3.5.191，2026-12-20 23:55）保留如下。
+
+**上一状态（v3.5.191，2026-12-20 23:55）**：版本 3.5.191 / 指纹 `3.5.191-a143f966`，`npm test` **160/160**，637 节点 0 孤儿 0 断链；离线回归 12 条断言 / 56s；三个等待变量 `GAYME_RETRY_SLEEP`/`GAYME_VERIFY_SLEEP`/`GAYME_HEADERS_SLEEP` 默认与实测一致。
 
 1. **P0 待拍板**：是否对外发版；`affection` 是否参与结局判定；支线好感是否在 `applyAdd` 按 10 封顶。
 2. **P1 下一轮首选**：部署 3.5.191 后跑线上自检，确认 known 明细并记录两条；随后 `fast` 冒烟；发版前全量 11 画像。
