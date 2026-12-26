@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.371：朋友圈有一半内容写了却进不了游戏 —— MOMENTS 里 6 条动态（每条都配好点赞、
+              2~3 条评论、好感 / 性格加成），真正被节点 `moment` 字段推出去的只有 3 条
+              （d2_noon / xz_6 推夏织，d4_noon_5 推诗雨与三人），另外 3 条
+              （m_d1_shiyu / m_d2_sunian / m_d5_sunian）在 637 个节点里一次都没出现：
+              玩家打开朋友圈永远只有 3 条，第 1、2、5 日的内容等于白写。
+              修法：按文案语义挂到必经的主线节点 —— 第 1 日樱花瓣匿名信到达（prologue_32）、
+              第 2 日食堂三人同桌（d2_noon_2）、第 5 日离开美术室（common_day5_afternoon）。
+              原有 3 条的触发点与时序一字未动（不动 d2_noon / xz_6 / d4_noon_5）。
    v3.5.370：v3.5.369 的两处遗漏补齐 —— ① 设置里「清空所有数据」只清了 state.visitedNodes，
               没清 state.exploredNodes：Saves.clearAll() 清的是存储，内存这份不重置，玩家清空后
               随便走一个节点就 flush，把清空前的累计原样写回，「清空」被撤销；② 流程图节点的 🔒
@@ -2170,10 +2178,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.370";
+  const GAME_VERSION = "3.5.371";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.371", note: "朋友圈 6 条动态里有 3 条从来进不了游戏：MOMENTS 每条都写好了点赞、2~3 条评论、好感 / 性格加成，但真正被节点 moment 字段推出去的只有 3 条（d2_noon 与 xz_6 推夏织「今天又被训了」，d4_noon_5 推诗雨「今天他来帮我排剧本」与三人「林诗雨和苏念跑到场边来接我」）；m_d1_shiyu / m_d2_sunian / m_d5_sunian 翻遍 637 个节点一次都没出现 —— 玩家打开朋友圈永远只有 3 条，第 1、2、5 日的内容等于白写，而朋友圈这块从矮屏排版、键盘可达、未读红点到「新」徽标都做完了。修法：按文案语义挂到玩家必经的主线节点，不动任何正文 —— 第 1 日傍晚樱花瓣匿名信落进书包（prologue_32，诗雨「今天的樱花，从教室看出去像一片云」）、第 2 日中午食堂三人同桌（d2_noon_2，苏念「紫色。又是紫色。我什么都没画出来」）、第 5 日离开美术室（common_day5_afternoon，苏念「画坏了。但好像，画坏的那一刻我才知道我想画什么」）。原有 3 条的触发点与时序一字未动（不提前到第 3 日）。契约 tests/moments-wired.test.mjs 5 条（双向对齐 + 同节点不许重复推 + 补接落点 + 原时序不变）。" },
     { ver: "3.5.370", note: "v3.5.369 的两处遗漏：① 设置里「清空所有数据」只重置了 state.visitedNodes，没重置 state.exploredNodes —— Saves.clearAll() 清的是存储，内存这份还在，玩家清空后随便走一个节点就触发 flush，把清空前的累计原样写回，「清空」等于被撤销；现在清空时一并置空。② 流程图节点的 🔒 判据与底部「已访问节点 N」仍只读内存里的 state.visitedNodes，玩家玩过、刷新页面再打开流程图，走过的节点全变回锁 —— 而流程图正是给玩家认路用的；改为读跨局累计 exploredNodes（保留旧字段回退），与统计面板同一口径。" },
     { ver: "3.5.369", note: "数据面板「剧情进度」每开新局就归零：面板取的是 state.visitedNodes（本周目已读），可同一屏的结局 / CG / 关键词 / 合成回忆 / 记忆片段全是跨局累计，玩家新开一局看到「剧情进度 1 / 637」而 CG 还是 5 / 11，会以为进度丢了。根因在初始化处：旧版写 Saves.getFlag(\"visitedNodes\", {})，但全仓库从来没有对应的 setFlag 回写点（git log -S 查无痕迹），等于永远读到空对象。修法：新增独立键 exploredNodes 做跨局累计，gotoNode 里同一节点只记一次；Saves.setFlag 是全量序列化写 localStorage，逐节点写会拖慢翻页，所以攒够 25 个新节点、每次存档快照、回标题时各落一次盘；老存档读入时用本周目已读节点做一次性迁移，避免老玩家看到 0。本周目 visitedNodes 的语义（快进跳过已读）完全不动。" },
     { ver: "3.5.368", note: "学姐线永久不可达：true_5 明确写「去合成台看看吧——把祭信和未寄信放在一起，合成那封只有你合得成的信」，而 true_choice 的隐藏项一选就进 true_break_loop 拿 true_end，true_unbroken 从头到尾没解锁过；可学姐线门槛是 minLoop 1 + requires_ending true_unbroken，真结局又把 loopCount 清零，两个条件同时不满足 —— 越是照着提示玩，越会永久丢掉 SIDE ENDING「看 见」。实测两组建模（解锁 true_unbroken + loop 1 出现选项；只解锁 true_end 时 loop 1 与 loop 0 都拿不到）确认。修法：新增 requires_ending_any（任一结局已解锁即可放行）与 loopChoice 的 orEnding（已解锁该结局时等同 loopCount 达标）；学姐线改 minLoop 0 + requires_ending_any [true_unbroken, true_end]，d2 两条循环记忆选项加 orEnding true_end（同因 loopCount 清零而消失）。节点 choice 与 letter 两条渲染通道口径同步。契约 tests/senior-route-unlock.test.mjs。" },
