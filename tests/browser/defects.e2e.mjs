@@ -4434,6 +4434,59 @@ test("缺陷回归（串行）", async () => {
       { n320, n390, land, desk });
   }
 
+  /* v3.5.367：浮层打开时背景必须从无障碍树摘掉（读屏虚拟光标不受 trapFocusIn 的 keydown 约束）。
+     判据：浮层打开期间 #btn-moments 的祖先链上出现 aria-hidden="true"，且可访问按钮名只剩面板内的；
+     关闭后全部还原（顶栏按钮重新可访问），pageerror 为 0。 */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const p = await ctx.newPage();
+    const err = [];
+    p.on("pageerror", (e) => err.push(String(e).split("\n")[0]));
+    await p.goto(BASE, { waitUntil: "domcontentloaded" });
+    await p.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 20000 });
+    await p.evaluate(() => window.__game.newGame());
+    await p.waitForTimeout(1200);
+    await p.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await p.waitForTimeout(200);
+    await p.click('.gh-modal button').catch(() => {});
+    const a11y = () => p.evaluate(() => {
+      const names = [];
+      const walk = (n) => {
+        if (!n) return;
+        if (n.getAttribute && n.getAttribute('aria-hidden') === 'true') return;
+        const role = n.getAttribute && n.getAttribute('role');
+        const label = n.getAttribute && (n.getAttribute('aria-label') || n.getAttribute('title'));
+        if (label && (role === 'button' || n.tagName === 'BUTTON')) names.push(label);
+        [...(n.children || [])].forEach(walk);
+      };
+      walk(document.body);
+      return names;
+    });
+    const before = await a11y();
+    await p.evaluate(() => window.__game.openOverlay('config'));
+    await p.waitForTimeout(400);
+    const during = await a11y();
+    const hiddenWhileOpen = await p.evaluate(() => {
+      let n = document.querySelector('#btn-moments');
+      while (n && n !== document.body) {
+        if (n.getAttribute('aria-hidden') === 'true') return true;
+        n = n.parentElement;
+      }
+      return false;
+    });
+    await p.evaluate(() => document.querySelector('#overlay .overlay-close')?.click());
+    await p.waitForTimeout(350);
+    const after = await a11y();
+    await ctx.close();
+    const bgNames = ['朋友圈', '存档', '收件箱'];
+    const leaked = bgNames.filter((x) => during.includes(x));
+    const restored = bgNames.filter((x) => after.includes(x));
+    record('浮层打开时背景从无障碍树摘掉、关闭后还原', err.length === 0 && hiddenWhileOpen
+      && leaked.length === 0 && restored.length === bgNames.length
+      && before.length > during.length && during.length > 0,
+      { beforeCount: before.length, duringCount: during.length, afterCount: after.length, leaked, restored, hiddenWhileOpen, err });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

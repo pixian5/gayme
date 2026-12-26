@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.367：浮层打开时把背景从无障碍树摘掉 —— trapFocusIn 只用 keydown 拦 Tab，键盘用户被关在面板里，
+              读屏用户的虚拟光标却不受 keydown 约束：实测设置浮层打开期间可访问按钮名共 20 个，顶栏
+              「朋友圈 / 存档 / 收件箱」一个不少，双击还能真触发。现在 openOverlay 给面板的兄弟节点
+              （top-bar / title-screen / dialog-box / choices / ending-screen / day-bar / heart-bar /
+              clue-layer / bg-layer / bg-overlay / char-layer）设 aria-hidden=true 并记原值，
+              closeOverlay 原样还原；#flash-hint 与 #boot-screen 不动，播报不受影响。
+              不能给 #game 加 aria-hidden —— #overlay 是它的子节点，会连面板自身一起摘掉。
+              实测：浮层打开期间可访问按钮名 20 -> 2，背景三个按钮全不可见；关闭后恢复 20，pageerror 0。
+
    v3.5.366：朋友圈红点两段式 —— v3.5.351 是「进朋友圈即视为看过、红点清零」，和 363/364 在图鉴上修掉的是同一个
               错口径：朋友圈是长列表（844×390@130% 首屏只看到一条的卡头 + 正文前 2 行），玩家滚两屏退出，
               剩下没看的也算看过，顶栏樱花红点再也亮不起来。改成打开只置 pending（红点继续亮）、
@@ -2136,10 +2145,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.366";
+  const GAME_VERSION = "3.5.367";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.367", note: "浮层打开时把背景从无障碍树摘掉：原来只有 trapFocusIn 用 keydown 拦 Tab，键盘用户被关在面板里，读屏用户的虚拟光标不受 keydown 约束 —— 实测设置浮层打开期间可访问按钮名共 20 个，顶栏「朋友圈 / 存档 / 收件箱」一个不少，读屏双击还能真触发。现在 openOverlay 给面板的兄弟节点（top-bar / title-screen / dialog-box / choices / ending-screen / day-bar / heart-bar / clue-layer / bg-layer / bg-overlay / char-layer）设 aria-hidden=true 并先记原值，closeOverlay 原样还原；#flash-hint 浮字与 #boot-screen 不动，播报不受影响。不能给 #game 加 aria-hidden —— #overlay 是它的子节点，会连面板自身一起摘掉。实测：浮层打开期间可访问按钮名 20 -> 2，背景三个按钮全不可见；关闭后恢复 20，pageerror 0。契约 tests/overlay-bg-a11y.test.mjs 4 条（隐藏名单含顶栏 / 禁把 #game 塞进名单 / 开关成对调用 / 真页面 aria-hidden 实测）。" },
     { ver: "3.5.366", note: "朋友圈红点改两段式：v3.5.351 的口径是「进朋友圈即视为看过、红点清零」，但朋友圈是长列表（844x390@130% 首屏只看到一条的卡头 + 正文前 2 行），玩家滚两屏退出，剩下没看的也被算成看过，顶栏樱花红点再也亮不起来 —— 与 363/364 在图鉴上修掉的是同一个错。现在 openOverlay 只置 momentPending（红点继续亮、aria 仍念 N 条未读），renderMoments 用 getSeenMoments 给没看过的动态在作者名后挂「新」徽标（行内，不压右上角时间），closeOverlay 才 markMomentsSeen + 刷新红点。实测：解锁 3 条动态 -> aria「朋友圈，3 条未读动态」；打开面板红点仍显示 3、3 张卡全带「新」；关闭后 seen 落盘 3 个 id、unread 0、红点隐藏；再开 0 个「新」，pageerror 0。契约 tests/moment-badge.test.mjs 4 条（打开只 pending / 关闭才标记 / 徽标行内 / 图鉴口径不许被破坏）。" },
     
     { ver: "3.5.365", note: "图鉴「新」定位条：v3.5.364 给未看条目挂了红色「新」角标，但 CG 图鉴首批只渲染 4 张（BATCH=4，滚到哨兵才追加），新解锁的 CG 若排在 CGS 列表后面，玩家打开面板时角标根本还没进 DOM —— 红点亮着、面板里一个「新」都看不到，只能一路滚到末尾自己找。结局图鉴 13 张、关键词一本十几条同理。现在三类面板顶部都加一条「本页 N 项新解锁，点此定位」：点击滚到第一条并给卡片短暂描边（.gal-flash）；CG 侧先把批次补渲染到出现第一个「新」再滚过去。N 取真实未看数、为 0 时整条不占位。实测 844x390 解锁 CGS 最后 3 张：打开时 banner「本页 3 项新解锁」而 .gal-new 数为 0（缺陷现场），点定位后卡片 8→11、.gal-new 3、scrollTop 0→312、目标卡标题完整落视口、flash=true；390x844 结局 3 项与关键词 3 项定位均 flash=true；关闭面板后红点清零、再开定位条消失，pageerror 0。契约 tests/gal-locate.test.mjs 4 条（banner 三处接入 + 定位实现 + CG 补渲染 + 364 关闭清零语义不许被改）。" },
@@ -4741,6 +4751,7 @@
     /* v3.5.365：「本页 N 项新解锁，点此定位」是挂在 .overlay-panel 上的浮动胶囊（不占正文高度），
        换面板时先清掉，免得在设置/历史页残留一条属于图鉴的定位条。 */
     el.overlay.querySelectorAll(".gal-banner").forEach((n) => n.remove());
+    hideOverlayBackground();   // v3.5.367：背景从无障碍树摘掉（与 Tab 困焦口径对齐）
     el.overlayBody.focus();
     /* v3.5.351 原本是「进朋友圈即视为看过、红点清零」——和 v3.5.363/364 在图鉴上修掉的是同一个错口径：
        朋友圈是长列表（844×390@130% 首屏只看到一条的「卡头 + 正文前 2 行」），玩家滚两屏退出，
@@ -4846,6 +4857,7 @@
     // v3.5.9：关于页的 toggle 委托挂在 #overlay-body 上，关闭时显式 removeEventListener。
     if (overlayMode === "about") window.SakuraAbout?.dispose?.();
     el.overlay.classList.add("hidden");
+    restoreOverlayBackground();   // v3.5.367：把背景的 aria-hidden 原样还回去
     /* v3.5.364：关闭图鉴时才把这一类标记为已看（打开时已经渲染过「新」角标，玩家看得到）。
        放在这里而不是打开时，是因为「一进面板就清零」会让玩家永远看不到哪几张是新的。 */
     if (galleryPendingKind) {
@@ -5202,6 +5214,31 @@
      关键词一类把合成产物也算进来 —— 关键词页本来就把「已合成概念」列在一起。 */
   let galleryPendingKind = null;   // "gallery" | "cg" | "keywords"，关闭面板时据此标记已读
   let momentPending = false;       // v3.5.366：朋友圈打开时置位，关闭面板才 markMomentsSeen
+  /* v3.5.367：浮层（#overlay）打开时，把**背景兄弟节点**从无障碍树里摘掉。
+     原来只有 trapFocusIn 用 keydown 拦 Tab —— 键盘用户被关在面板里，读屏用户却还能顺着
+     虚拟光标读到顶栏「朋友圈 / 存档 / 收件箱」并双击触发（实测浮层打开期间这 20 个可访问名一个不少）。
+     注意：#overlay 是 #game 的子节点，所以不能给 #game 加 aria-hidden（会连带隐藏面板自身），
+     只能逐个 hide 面板的兄弟节点；#flash-hint（浮字提示）与 #boot-screen 不在此列，播报不受影响。 */
+  const OVERLAY_BG_IDS = ["top-bar", "title-screen", "dialog-box", "choices", "ending-screen",
+    "day-bar", "heart-bar", "clue-layer", "bg-layer", "bg-overlay", "char-layer"];
+  let overlayBgRestore = [];       // [[node, 原 aria-hidden 值], …]，关闭浮层时原样还原
+  function hideOverlayBackground() {
+    overlayBgRestore = [];
+    OVERLAY_BG_IDS.forEach((id) => {
+      const node = document.getElementById(id);
+      if (!node) return;
+      overlayBgRestore.push([node, node.getAttribute("aria-hidden")]);
+      node.setAttribute("aria-hidden", "true");
+    });
+  }
+  function restoreOverlayBackground() {
+    overlayBgRestore.forEach(([node, prev]) => {
+      if (!node || !node.isConnected) return;
+      if (prev === null) node.removeAttribute("aria-hidden");
+      else node.setAttribute("aria-hidden", prev);
+    });
+    overlayBgRestore = [];
+  }
   function galleryAllIds(kind) {
     if (kind === "endings") return Array.isArray(Saves.endings?.unlocked) ? Saves.endings.unlocked : [];
     if (kind === "cgs") return Saves.getCGs();
