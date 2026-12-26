@@ -308,6 +308,8 @@ npm run test:play                   # 十画像真人试玩 ~863s（本机 2026-
 
 ## 【当前开发进度】
 
+> ⚠️ **运维事件（2026-12-26 08:47）**：Instabox 盒子进入 `machine_cooldown`（免费箱长时间无活动），冷却至 **UTC 2026-12-27T00:07:45Z（北京 12-27 08:07）**，剩余约 23.3 小时；期间线上 `/`、`/VERSION`、`/api/health` 全 409，`deploy_sdk.sh` 无法 clone/rsync。**v3.5.360 代码、契约 269/269、defects ok1/fail0 均已完成并推双远端，只差上线**；线上当前仍为 v3.5.359。详见 [docs/20261226-0850-Instabox机器冷却阻断发版-Doubao.md](docs/20261226-0850-Instabox机器冷却阻断发版-Doubao.md)。
+
 > ⚠️ **运维事件（2026-12-25 02:10）**：Instabox 盒子被平台自动滥用检查判定「出站扫互联网（端口 3000 打 7592 个目标）」并整机暂停，lock 到 UTC `2026-12-25T17:18:09Z`（北京 12-26 01:18），线上 `/`、`/VERSION`、`/api/health` 全 409，数据保留；v3.5.328 已推双远端但因盒子被锁**尚未上线**。详见 [docs/20261225-0210-Instabox盒子被自动滥用检查锁定-Doubao.md](docs/20261225-0210-Instabox盒子被自动滥用检查锁定-Doubao.md)。 已加 `tools/box_lock_watch.sh` 盒锁守卫（轻量 curl 三态判定，本机 crontab 每 10 分钟一次，日志 `logs/box-lock-watch.log`），解锁后它会给 `READY_FOR_DEPLOY` 再发版核验。
 
 - **v3.5.360**：教程层 / 梦境层 / 迷你玩法层补困焦（v3.5.359 同族收尾）。三处都实测过：① 教程层是**所有新玩家第一屏**，打开时 `activeElement` 仍是 `<body>`，连按 5 次 Tab **5/5** 跑到背后顶栏按钮上，「开始故事」永远摸不到；② 梦境层 4 个 `role=button` 场景卡焦点会出层，出层后只剩「✕ 醒来」；③ 迷你玩法层早就写了 `role=dialog` + `aria-modal=true`，Tab 却能走出模态（对读屏是错误承诺）。改法沿用 `trapFocusIn`，初始焦点分别给「开始故事」/ 第一个场景卡 / 「跳过这个玩法」；`minigames.js` 是独立脚本拿不到引擎依赖对象，故工具同时暴露为 `window.__sakuraTrapFocus` 并用可选链调用。实测（390×844）：教程 Tab ×5 全在层内、梦境 Tab ×6（开场景后 ×7）全在层内、迷你玩法在 3 个控件间循环、`pageerror` 0。`npm test` **269/269**。详见 [docs/20261226-0800-教程与梦境与玩法层困焦-v3.5.360-Doubao.md](docs/20261226-0800-教程与梦境与玩法层困焦-v3.5.360-Doubao.md)。
