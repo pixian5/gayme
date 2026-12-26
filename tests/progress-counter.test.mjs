@@ -1,0 +1,56 @@
+/* ========================================
+   v3.5.369 契约：数据面板「剧情进度」必须跨局累计
+   —— 背景：renderStats 里取的是 state.visitedNodes（本来只活在内存的一份「已读次数」），
+      而同屏的结局 / CG / 关键词 / 合成回忆 / 记忆片段全是跨局累计。玩家新开一局
+      看到「剧情进度 1 / 637」而 CG 还是 5 / 11，会以为进度丢了。
+      根因：初始化处写的是 Saves.getFlag("visitedNodes", {})，但全仓库从来没有对应的
+      setFlag 回写点（git log -S 查无痕迹），等于永远读到空对象。
+      这组断言锁「做法」，真实行为见 qa-results/progress-369.json。
+   ======================================== */
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
+const engine = read("js/engine.js");
+const panels = read("js/ui/panels.js");
+
+test("引擎有独立的跨局累计键 exploredNodes，且不再用只读不写的 visitedNodes flag", () => {
+  assert.match(engine, /exploredNodes:\s*Saves\.getFlag\("exploredNodes", \{\}\)/, "累计探索度要有独立持久键");
+  assert.doesNotMatch(engine, /visitedNodes:\s*Saves\.getFlag\("visitedNodes"/, "旧的只读死键必须去掉，否则永远读到空对象");
+  assert.match(engine, /visitedNodes:\s*\{\}/, "本周目已读次数保留在内存里（快进跳过已读 / 二周目彩蛋要用）");
+});
+
+test("gotoNode 对同一节点只记一次，并按 25 个新节点节流落盘", () => {
+  assert.match(engine, /if \(!state\.exploredNodes\[nodeId\]\)\s*\{\s*state\.exploredNodes\[nodeId\] = 1;/, "同一节点只能记一次");
+  assert.match(engine, /exploredDirty \+= 1;[\s\S]{0,120}exploredDirty >= 25[\s\S]{0,60}flushExploredNodes\(\)/, "攒够 25 个新节点落一次盘（setFlag 是全量写 localStorage）");
+  /* 记录点必须落在「首次进入节点」分支内；读档恢复时不能重复累加 */
+  const gotoAt = engine.indexOf("function gotoNode(nodeId, options = {})");
+  const block = engine.slice(gotoAt, gotoAt + 9000);
+  const restoringGuard = block.indexOf("if (!restoring) {");
+  const exploredWrite = block.indexOf("state.exploredNodes[nodeId] = 1");
+  assert.ok(restoringGuard > 0 && exploredWrite > restoringGuard, "累计写入要在 !restoring 守卫之内");
+});
+
+test("落盘点齐备：存档快照、回标题、老档迁移", () => {
+  assert.match(engine, /function snapshot\(\)\s*\{\s*\/\/[^\n]*\n\s*flushExploredNodes\(\);/, "存档快照时顺手落盘（自动存档天然节流）");
+  assert.match(engine, /function backToTitle\(\)\s*\{[\s\S]{0,200}flushExploredNodes\(true\)/, "回标题强制落盘，直接关页面也不丢");
+  assert.match(engine, /mergeExploredNodes\(state\.visitedNodes\)/, "老存档读入时用本周目已读节点补一次迁移，避免老玩家看到 0");
+  assert.match(engine, /function mergeExploredNodes\(dict\)[\s\S]{0,400}flushExploredNodes\(true\)/, "迁移后要立即落盘");
+});
+
+test("数据面板用累计探索度，并保留旧版字段的回退", () => {
+  assert.match(panels, /Object\.keys\(state\.exploredNodes \|\| state\.visitedNodes \|\| \{\}\)\.length/, "剧情进度要取累计探索度");
+  const at = panels.indexOf("function renderStats()");
+  const block = panels.slice(at, at + 1200);
+  assert.doesNotMatch(block, /Object\.keys\(state\.visitedNodes\)\.length/, "不许再直接取本周目已读");
+  assert.match(block, /\[\"剧情进度\", `\$\{visited\} \/ \$\{totalNodes\}`/, "分母仍是剧本总节点数（637）");
+});
+
+test("累计口径不许污染本周目语义：快进与二周目彩蛋仍读 visitedNodes", () => {
+  /* 这两处是有意跨局/本周目语义，改成 exploredNodes 会改剧情行为 */
+  assert.match(engine, /state\.visitedNodes\[nodeId\] \|\| 0\) > 1 && node\.next/, "快进跳过已读仍用已读次数");
+  assert.match(engine, /state\.playCount >= 1 && opt\.easter && state\.visitedNodes\[opt\.next\] > 0/, "二周目彩蛋判据不动");
+});

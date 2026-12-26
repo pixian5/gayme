@@ -672,7 +672,10 @@ window.SakuraPanels = function (C) {
 
   function renderStats() {
     const totalNodes = Object.keys(getScript()).length;
-    const visited = Object.keys(state.visitedNodes).length;
+    /* v3.5.369：剧情进度改为跨局累计的探索度（state.exploredNodes）。
+       旧版取 state.visitedNodes（本周目），新开一局就归零，与同面板累计的
+       结局 / CG / 关键词对不上；老版本 state 里没有 exploredNodes 时回退旧口径。 */
+    const visited = Object.keys(state.exploredNodes || state.visitedNodes || {}).length;
     const endingsGot = ENDINGS.filter((e) => Saves.isEndingUnlocked(e.id)).length;
     const cgGot = Saves.getCGs().length;
     const kwGot = Saves.getKeywords().length;

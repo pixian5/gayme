@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.369：数据面板「剧情进度」跨局归零 —— 面板取 state.visitedNodes（本周目已读），
+              而同屏的结局 / CG / 关键词 / 合成 / 记忆片段全是跨局累计，新开一局看到
+              1 / 637 而 CG 还是 5 / 11，玩家会以为进度丢了。根因：初始化处读的是
+              Saves.getFlag("visitedNodes", {})，但全仓库从来没有对应 setFlag 回写点
+              （git log -S 查无痕迹），永远拿到空对象。
+              修法：新增独立键 exploredNodes 做跨局累计，gotoNode 同一节点只记一次；
+              setFlag 是全量写 localStorage，逐节点写会拖慢翻页，改为攒够 25 个新节点 /
+              每次存档快照 / 回标题时各落一次盘；老存档读入用本周目已读节点补一次迁移。
+              本周目 visitedNodes 语义（快进跳过已读）完全不动。
    v3.5.368：学姐线永久不可达 —— true_5 明确提示玩家「去合成台把祭信和未寄信合在一起」，
               照做的玩家直接走 true_break_loop 拿到 true_end，而 true_unbroken 从未解锁；
               可学姐线门槛写的是 minLoop 1 + requires_ending true_unbroken，真结局又把 loopCount 清零，
@@ -2156,10 +2165,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.368";
+  const GAME_VERSION = "3.5.369";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.369", note: "数据面板「剧情进度」每开新局就归零：面板取的是 state.visitedNodes（本周目已读），可同一屏的结局 / CG / 关键词 / 合成回忆 / 记忆片段全是跨局累计，玩家新开一局看到「剧情进度 1 / 637」而 CG 还是 5 / 11，会以为进度丢了。根因在初始化处：旧版写 Saves.getFlag(\"visitedNodes\", {})，但全仓库从来没有对应的 setFlag 回写点（git log -S 查无痕迹），等于永远读到空对象。修法：新增独立键 exploredNodes 做跨局累计，gotoNode 里同一节点只记一次；Saves.setFlag 是全量序列化写 localStorage，逐节点写会拖慢翻页，所以攒够 25 个新节点、每次存档快照、回标题时各落一次盘；老存档读入时用本周目已读节点做一次性迁移，避免老玩家看到 0。本周目 visitedNodes 的语义（快进跳过已读）完全不动。" },
     { ver: "3.5.368", note: "学姐线永久不可达：true_5 明确写「去合成台看看吧——把祭信和未寄信放在一起，合成那封只有你合得成的信」，而 true_choice 的隐藏项一选就进 true_break_loop 拿 true_end，true_unbroken 从头到尾没解锁过；可学姐线门槛是 minLoop 1 + requires_ending true_unbroken，真结局又把 loopCount 清零，两个条件同时不满足 —— 越是照着提示玩，越会永久丢掉 SIDE ENDING「看 见」。实测两组建模（解锁 true_unbroken + loop 1 出现选项；只解锁 true_end 时 loop 1 与 loop 0 都拿不到）确认。修法：新增 requires_ending_any（任一结局已解锁即可放行）与 loopChoice 的 orEnding（已解锁该结局时等同 loopCount 达标）；学姐线改 minLoop 0 + requires_ending_any [true_unbroken, true_end]，d2 两条循环记忆选项加 orEnding true_end（同因 loopCount 清零而消失）。节点 choice 与 letter 两条渲染通道口径同步。契约 tests/senior-route-unlock.test.mjs。" },
     { ver: "3.5.367", note: "浮层打开时把背景从无障碍树摘掉：原来只有 trapFocusIn 用 keydown 拦 Tab，键盘用户被关在面板里，读屏用户的虚拟光标不受 keydown 约束 —— 实测设置浮层打开期间可访问按钮名共 20 个，顶栏「朋友圈 / 存档 / 收件箱」一个不少，读屏双击还能真触发。现在 openOverlay 给面板的兄弟节点（top-bar / title-screen / dialog-box / choices / ending-screen / day-bar / heart-bar / clue-layer / bg-layer / bg-overlay / char-layer）设 aria-hidden=true 并先记原值，closeOverlay 原样还原；#flash-hint 浮字与 #boot-screen 不动，播报不受影响。不能给 #game 加 aria-hidden —— #overlay 是它的子节点，会连面板自身一起摘掉。实测：浮层打开期间可访问按钮名 20 -> 2，背景三个按钮全不可见；关闭后恢复 20，pageerror 0。契约 tests/overlay-bg-a11y.test.mjs 4 条（隐藏名单含顶栏 / 禁把 #game 塞进名单 / 开关成对调用 / 真页面 aria-hidden 实测）。" },
     { ver: "3.5.366", note: "朋友圈红点改两段式：v3.5.351 的口径是「进朋友圈即视为看过、红点清零」，但朋友圈是长列表（844x390@130% 首屏只看到一条的卡头 + 正文前 2 行），玩家滚两屏退出，剩下没看的也被算成看过，顶栏樱花红点再也亮不起来 —— 与 363/364 在图鉴上修掉的是同一个错。现在 openOverlay 只置 momentPending（红点继续亮、aria 仍念 N 条未读），renderMoments 用 getSeenMoments 给没看过的动态在作者名后挂「新」徽标（行内，不压右上角时间），closeOverlay 才 markMomentsSeen + 刷新红点。实测：解锁 3 条动态 -> aria「朋友圈，3 条未读动态」；打开面板红点仍显示 3、3 张卡全带「新」；关闭后 seen 落盘 3 个 id、unread 0、红点隐藏；再开 0 个「新」，pageerror 0。契约 tests/moment-badge.test.mjs 4 条（打开只 pending / 关闭才标记 / 徽标行内 / 图鉴口径不许被破坏）。" },
@@ -2636,7 +2646,12 @@
     pendingInteraction: false,
     inGame: false,
     playCount: Saves.getFlag("playCount", 0),
-    visitedNodes: Saves.getFlag("visitedNodes", {}),
+    visitedNodes: {}, // v3.5.369：本周目内各节点的已读次数（快进/跳过已读要用），刻意不落盘
+    /* v3.5.369：跨局累计探索度，数据面板「剧情进度」的分母就是这个。
+       旧版这里读的是 Saves.getFlag("visitedNodes", {})，但全仓库从来没有对应的 setFlag
+       回写点，等于永远拿到空对象 —— 玩家一开新局进度就归零，和同一面板里累计的
+       结局 / CG / 关键词口径不一致。现改用独立键 exploredNodes，并在这里初值化。 */
+    exploredNodes: Saves.getFlag("exploredNodes", {}),
     loopCount: Saves.getFlag("loopCount", 0), // 剧情内循环次数（每次非真结局+1）
     perspectiveActive: false, // 视角切换：当前是否在对方视角
     sessionId: 0,
@@ -2645,6 +2660,26 @@
     // 上一次的占位据此知道自己已过期，不再开第二个浮层。
     nodeEnterSeq: 0,
   };
+
+  /* v3.5.369：累计探索度（state.exploredNodes）的落盘节流。
+     Saves.setFlag 每次都会把整个 flags 对象全量序列化写 localStorage，
+     逐节点写会拖慢翻页；所以攒够 25 个新节点、存档快照、回标题时各落一次盘。 */
+  let exploredDirty = 0;
+  function flushExploredNodes(force = false) {
+    if (!force && exploredDirty <= 0) return true;
+    const ok = Saves.setFlag("exploredNodes", state.exploredNodes);
+    if (ok) exploredDirty = 0;
+    return ok;
+  }
+
+  /* 旧存档没有累计探索度：用本周目已读节点做一次性迁移，避免老玩家看到「剧情进度 0」。 */
+  function mergeExploredNodes(dict) {
+    let added = 0;
+    for (const id of Object.keys(dict || {})) {
+      if (!state.exploredNodes[id]) { state.exploredNodes[id] = 1; added += 1; }
+    }
+    if (added) flushExploredNodes(true);
+  }
 
   // v3.4.98：newGame 首帧延后执行；外部若立刻 gotoNode（调试/e2e），
   // 在 gotoNode 入口先落地新档状态并取消这次自动开始，避免旧流程覆盖目标节点。
@@ -3347,6 +3382,12 @@
     if (!restoring) {
       // 只有首次进入节点才应用状态变更；读档只负责恢复画面。
       state.visitedNodes[nodeId] = (state.visitedNodes[nodeId] || 0) + 1;
+      // v3.5.369：跨局累计探索度，同一节点只记一次；攒够 25 个新节点落一次盘
+      if (!state.exploredNodes[nodeId]) {
+        state.exploredNodes[nodeId] = 1;
+        exploredDirty += 1;
+        if (exploredDirty >= 25) flushExploredNodes();
+      }
       applyAdd(node.add);
       applySet(node.set);
 
@@ -4375,6 +4416,8 @@
 
   /* ============ 存档快照 ============ */
   function snapshot() {
+    // v3.5.369：存档时顺手把累计探索度落盘（自动存档也会走到这里，天然起到节流效果）
+    flushExploredNodes();
     const node = SCRIPT[state.currentNode];
     const speakerMeta = getCharacterMeta(node?.speaker);
     const speakerName = node?.speaker ? (speakerMeta?.name || node.speaker) : "";
@@ -4475,6 +4518,8 @@
     state.history = Array.isArray(data.history) ? data.history.slice(-MAX_HISTORY) : [];
     state.visitedNodes = data.visitedNodes && typeof data.visitedNodes === "object"
       ? JSON.parse(JSON.stringify(data.visitedNodes)) : {};
+    // v3.5.369：老存档没有累计探索度时，用读进来的本周目已读节点补一次，避免进度显示 0
+    mergeExploredNodes(state.visitedNodes);
     state.loopCount = Number.isFinite(data.loopCount) ? data.loopCount : Saves.getFlag("loopCount", 0);
     state.playCount = Number.isFinite(data.playCount) ? data.playCount : Saves.getFlag("playCount", 0);
     state.inGame = true;
@@ -5546,6 +5591,8 @@
 
   /* ============ 返回标题 ============ */
   function backToTitle() {
+    // v3.5.369：回标题时强制落盘累计探索度，玩家直接关页面也不丢
+    flushExploredNodes(true);
     state.sessionId += 1;
     window.GameLifecycle?.cancelAll();
     if (window.Minigames?.cancelAll) window.Minigames.cancelAll();
