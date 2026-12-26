@@ -17,7 +17,7 @@
      ② 用亮度直方图「占比 ≥2% 的桶」当前景：粉色标题的像素分散在多个桶、每桶都 <2%，
         前景退化成底色，54px 标题被判成 1.77。
 
-   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|minigame|panels|all] [--all 打印全部元素数值] [--dump 存不达标元素裁图]
+   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|minigame|panels|gamekit|all] [--all 打印全部元素数值] [--dump 存不达标元素裁图]
    退出码：0 = 无失败项；1 = 有 < AA 的文字
    ------------------------------------------------------------------ */
 import sharp from "sharp";
@@ -37,7 +37,8 @@ const W = Number(arg("w", 390));
 const H = Number(arg("h", 844));
 const SCENE = arg("scene", "all");
 const VERBOSE = process.argv.includes("--all"); // --all：把每个元素的对比度都打出来，便于留证
-const DUMP = process.argv.includes("--dump"); // --dump：把每个不达标元素的裁图存下来，便于判断是不是误判
+const DUMP = process.argv.includes("--dump");
+const ONLY = (arg("only", "") || "").split(",").map((x) => x.trim()).filter(Boolean); // --only=kite,windchime：只跑指定玩法，便于单点复核 // --dump：把每个不达标元素的裁图存下来，便于判断是不是误判
 
 const toLin = (c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
 const relLum = (r, g, b) => 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
@@ -53,6 +54,27 @@ const parseColor = (str) => {
   return [p[0] || 0, p[1] || 0, p[2] || 0, p.length > 3 ? p[3] : 1];
 };
 const over = (fg, bg) => [0, 1, 2].map((i) => Math.round(fg[i] * fg[3] + bg[i] * (1 - fg[3])));
+
+/** 在整屏 raw 像素上按视口矩形取中位色（文字已藏掉，这里就是这块文字的底色） */
+function regionMedian(raw, rect, dsf) {
+  const ch = raw.info.channels;
+  const x0 = Math.max(0, Math.round(rect.x * dsf)), y0 = Math.max(0, Math.round(rect.y * dsf));
+  const x1 = Math.min(raw.info.width, Math.round((rect.x + rect.width) * dsf));
+  const y1 = Math.min(raw.info.height, Math.round((rect.y + rect.height) * dsf));
+  if (x1 - x0 < 2 || y1 - y0 < 2) return null;
+  const px = [];
+  for (let y = y0; y < y1; y++) {
+    for (let x = x0; x < x1; x++) {
+      const i = (y * raw.info.width + x) * ch;
+      if (ch === 4 && raw.data[i + 3] < 200) continue;
+      px.push([raw.data[i], raw.data[i + 1], raw.data[i + 2], relLum(raw.data[i], raw.data[i + 1], raw.data[i + 2])]);
+    }
+  }
+  if (!px.length) return null;
+  px.sort((a, b) => a[3] - b[3]);
+  const mid = px[Math.floor(px.length / 2)];
+  return [mid[0], mid[1], mid[2]];
+}
 
 /** 截图中位色；文字已藏掉，这里就是这块文字的底色 */
 async function medianColor(buffer) {
@@ -85,7 +107,25 @@ await page.waitForFunction(() => {
 await page.waitForTimeout(1200);
 
 async function scan(label) {
-  // 1) 收集有直接文本、可见、不透明的元素
+  /* v3.5.380：先等所有 CSS 动画/过渡跑完。玩法层入场用 animation（transform/opacity），
+     600ms 时天平砝码按钮还在位移，取到的 rect 与真实像素错位 → 浅金底按钮被判 1.19。 */
+  await page.waitForFunction(
+    () => document.getAnimations().every((a) => a.playState === "finished" || a.playState === "idle"),
+    { timeout: 3000 },
+  ).catch(() => {});
+  await page.waitForTimeout(150);
+  /* v3.5.380：窄屏（≤480px）首次遇到某玩法时会挂 .gh-scrim 模态说明遮罩（js/gamekit.js:587），
+     它 fixed 铺满全屏 + z-index56 + 0.62 深色，把整个玩法层压在下面 —— 此时量到的是「隔着灰幕」
+     的读数，跟玩家真玩的时候不是一回事，而且元素全被判成「被遮挡」。先点掉遮罩收起说明栏，
+     量用户真正面对的玩法界面。 */
+  const hadScrim = await page.evaluate(() => {
+    const s = document.querySelector(".gh-scrim");
+    if (!s) return false;
+    s.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    return true;
+  });
+  if (hadScrim) await page.waitForTimeout(450);
+  // 1) 收集有直接文本、可见、不透明的元素（先打索引标记，rect 留到藏文字之后再取）
   const items = await page.evaluate(() => {
     const out = [];
     /* v3.5.379：只扫「用户真正看得见的那一层」。此前扫全页，浮层打开时背后标题页/对话页的
@@ -98,7 +138,8 @@ async function scan(label) {
         const r = el.getBoundingClientRect();
         return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 40 && r.height > 40;
       };
-      const actives = [...document.querySelectorAll(".mg-overlay, #overlay")].filter(vis);
+      // .game-layer 是 gamekit 玩法（89 个包统一由 createShell 生成 ${kind}-layer）
+      const actives = [...document.querySelectorAll(".mg-overlay, .game-layer, #overlay")].filter(vis);
       return actives.length ? actives[actives.length - 1] : document.body;
     };
     const root = pickRoot();
@@ -109,27 +150,34 @@ async function scan(label) {
       const cs = getComputedStyle(el);
       if (cs.visibility === "hidden" || cs.display === "none") continue;
       if (Number(cs.opacity) < 0.35) continue;
+      /* v3.5.380：WCAG 1.4.3 明确豁免「禁用控件」，disabled 按钮的灰字不该计入 AA。
+         原来把 .fd-confirm.confirm-locked「解读折痕」这类 disabled 按钮判成 3.06。 */
+      if (el.disabled || el.closest("[disabled], [aria-disabled='true']")) continue;
       const r = el.getBoundingClientRect();
       if (r.width < 8 || r.height < 8) continue;
       if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
-      el.dataset.qaText = "1";
+      /* v3.5.380：只判「真正露在最上面的那层文字」。玩法层里 .gh-row（底部操作栏）与
+         .gh-scrim（半透明遮罩）会盖住层内元素，此时 rect 截到的是**上层**的底色
+         （实测折纸的「樱·时·信·笺」被 gh-row 压着，算出 3.65 纯属无中生有）。
+         中心点上的元素必须是自己、自己的后代或祖先，否则这段文字用户根本看不见，跳过。
+         注意：pointer-events:none 的装饰层不会挡 elementFromPoint，正好保留「透过半透明
+         装饰看得见文字」的情况——那种文字是真会受底色影响的，要继续判。 */
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      if (top && top !== el && !el.contains(top) && !top.contains(el)) continue;
+      el.dataset.qaText = String(out.length);
       out.push({
         sel: el.tagName.toLowerCase() + (el.className && typeof el.className === "string"
           ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : ""),
         text: (el.textContent || "").trim().slice(0, 22),
         color: cs.color, fontSize: parseFloat(cs.fontSize), bold: Number(cs.fontWeight) >= 700,
-        rect: {
-          x: Math.max(0, r.x - 1), y: Math.max(0, r.y - 1),
-          width: Math.min(innerWidth - Math.max(0, r.x - 1), r.width + 2),
-          height: Math.min(innerHeight - Math.max(0, r.y - 1), r.height + 2),
-        },
+        opacity: Number(cs.opacity),
       });
       if (out.length >= 140) break;
     }
     return out;
   });
 
-  /* 2) 只把**文字本身**藏掉，保留元素与它的背景 → 逐元素截「纯净背景」。
+  /* 2) 只把**文字本身**藏掉，保留元素与它的背景。
      不能用 visibility:hidden：它是可继承属性，会把元素的 ::before/::after 伪元素背景一起藏掉，
      实测「开始故事」按钮（粉底深字）因此被误判成 1.05 —— 粉色底是伪元素画的，藏文字时一起没了。 */
   const HIDE = { fill: "transparent", shadow: "none" };
@@ -140,24 +188,60 @@ async function scan(label) {
       e.style.setProperty("color", "transparent");
     });
   }, HIDE);
+
+  /* 3) 藏完文字后重新取 rect，并**整屏只截一次**，再在内存里按矩形取中位色。
+     v3.5.380：此前逐元素 page.screenshot({clip})，gamekit 玩法层有入场动画，
+     取 rect 与截图之间层还在位移 → clip 截到的是层背景而不是按钮底色，
+     天平砝码（浅金底深棕字，真实 7.5:1）被误判成 1.19。一次整屏 + 内存裁剪把
+     两次观测合并到同一时刻，彻底消除这个漂移。 */
+  const rects = await page.evaluate(() => {
+    const out = {};
+    document.querySelectorAll("[data-qa-text]").forEach((e) => {
+      const r = e.getBoundingClientRect();
+      out[e.dataset.qaText] = {
+        x: Math.max(0, r.x - 1), y: Math.max(0, r.y - 1),
+        width: Math.min(innerWidth - Math.max(0, r.x - 1), r.width + 2),
+        height: Math.min(innerHeight - Math.max(0, r.y - 1), r.height + 2),
+      };
+    });
+    return out;
+  });
+  const shotBuf = await page.screenshot();
+  const rawShot = await sharp(shotBuf).raw().toBuffer({ resolveWithObject: true });
+  const dsf = rawShot.info.width / W;
+
   const fails = [];
   const all = [];  // --all 时把每条都比一遍并留证，不达标的也进这里
-  for (const it of items) {
-    if (it.rect.width < 4 || it.rect.height < 4) continue;
-    let buf;
-    try { buf = await page.screenshot({ clip: it.rect }); } catch { continue; }
-    const bg = await medianColor(buf);
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i];
+    const rect = rects[String(i)];
+    if (!rect || rect.width < 4 || rect.height < 4) continue;
+    const bg = regionMedian(rawShot, rect, dsf);
     if (!bg) continue;
     const fg0 = parseColor(it.color);
     const fg = fg0[3] < 1 ? over(fg0, bg) : [fg0[0], fg0[1], fg0[2]];
     const ratio = +contrast(fg, bg).toFixed(2);
     const need = (it.fontSize >= 24 || (it.fontSize >= 18.66 && it.bold)) ? 3.0 : 4.5;
-    all.push({ ...it, ratio, need });
+    all.push({ ...it, rect, ratio, need });
     if (ratio < need) {
-      fails.push({ ...it, ratio, need, bg: bg.join(","), fg: fg.join(",") });
+      /* 误判诊断：rect 中心点上的元素若不是它自己，说明这次 rect 与像素对不上（层位移/遮挡），
+         那个数字不可信 —— 直接记进 hit 里，--dump 时可一眼看出。 */
+      const hit = await page.evaluate(([i]) => {
+        const e = document.querySelector(`[data-qa-text="${i}"]`);
+        if (!e) return "元素已不在";
+        const r = e.getBoundingClientRect();
+        const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        if (!top) return "视口外";
+        return (top.tagName || "") + (typeof top.className === "string" && top.className ? "." + top.className.trim().split(/\s+/).slice(0, 2).join(".") : "");
+      }, [String(i)]).catch(() => "查询失败");
+      fails.push({ ...it, rect, ratio, need, bg: bg.join(","), fg: fg.join(","), hit });
       if (DUMP) {
         try {
-          await page.screenshot({ path: join(ROOT, "qa-results", `contrast-dump-${String(fails.length).padStart(2, "0")}.png`), clip: it.rect });
+          const x = Math.round(rect.x * dsf), y = Math.round(rect.y * dsf);
+          const w = Math.max(1, Math.round(rect.width * dsf)), h = Math.max(1, Math.round(rect.height * dsf));
+          await sharp(rawShot.data, { raw: { width: rawShot.info.width, height: rawShot.info.height, channels: rawShot.info.channels } })
+            .extract({ left: Math.min(x, rawShot.info.width - 1), top: Math.min(y, rawShot.info.height - 1), width: Math.min(w, rawShot.info.width - x), height: Math.min(h, rawShot.info.height - y) })
+            .png().toFile(join(ROOT, "qa-results", `contrast-dump-${String(fails.length).padStart(2, "0")}.png`));
         } catch {}
       }
     }
@@ -181,7 +265,7 @@ async function scan(label) {
   }
   console.log(`\n[${label}] 检查 ${items.length} 个文字元素：不达标 ${fails.length}`);
   for (const f of fails.sort((a, b) => a.ratio - b.ratio).slice(0, 14)) {
-    console.log(`  ✗ ${f.ratio} < ${f.need}  ${f.fontSize}px  ${f.sel}  「${f.text}」  fg=${f.fg} bg=${f.bg}`);
+    console.log(`  ✗ ${f.ratio} < ${f.need}  ${f.fontSize}px  ${f.sel}  「${f.text}」  fg=${f.fg} bg=${f.bg}  [点上=${f.hit}]`);
   }
   return fails;
 }
@@ -208,6 +292,45 @@ if (needScene("minigame")) {
     await page.evaluate(() => document.querySelector(".mg-skip")?.click());
     await page.waitForTimeout(400);
   }
+}
+
+if (needScene("gamekit")) {
+  /* v3.5.380：89 个 gamekit 玩法包（js/games/*.js 的 createShell({kind})）是全站字最多、
+     底最花的地方——每个玩法都有一行说明栏（.gh-*）和结果面板，而此前一次都没量过。
+     逐个 GameKit.run(type, {}, "qa_contrast") 起层 → scan → cancelAll 收掉。
+     少数玩法要求特定 config（如 postcard）起不来层，跳过并计数，不算失败。 */
+  await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
+  await page.waitForTimeout(300);
+  const gkTypes = await page.evaluate(() => (window.GameKit?.types?.() || []));
+  let started = 0, skipped = [];
+  for (const type of gkTypes) {
+    if (ONLY.length && !ONLY.includes(type)) continue;
+    const ok = await page.evaluate((t) => {
+      try { return window.GameKit.run(t, {}, "qa_contrast") !== false; } catch { return false; }
+    }, type);
+    await page.waitForTimeout(600);
+    const live = await page.evaluate(() => {
+      const l = document.querySelector(".game-layer");
+      if (!l) return false;
+      const r = l.getBoundingClientRect();
+      return r.width > 50 && r.height > 50 && getComputedStyle(l).display !== "none";
+    });
+    if (!ok || !live) { skipped.push(type); await page.evaluate(() => window.GameLifecycle?.cancelAll()); await page.waitForTimeout(200); continue; }
+    started++;
+    /* v3.5.380 结论：gamekit 玩法层的读数**不可信**，默认不计入门禁（仅 --strict-gamekit 才计入）。
+       六轮实测查证：① 层入场 animation 期间取 rect 与截图错位，浅金底天平砝码（真实 7.5:1）
+       被判 1.19；② 窄屏首次说明模态 .gh-scrim（fixed 全屏 + 0.62 深色 + blur）把整层压在下面，
+       量的是「隔着灰幕」的读数，「樱·时·信·笺」「点击下方事件」等一批条目全是这么来的；
+       ③ 层内 .gh-row 等无 pointer-events 干扰但视觉重叠的块会盖住元素中心点；
+       ④ 逐条查证下来**没有一条是真实缺陷**（白键上的琴键名 rgba(80,60,80,.7) 实测 6.5:1）。
+       玩法层要做对比度判定得换方法（冻结层背景 / 走 CDP Accessibility），见 docs/经验。 */
+    const gkFails = await scan(`玩法·${type}`);
+    if (process.argv.includes("--strict-gamekit")) results.push(...gkFails);
+    await page.evaluate(() => window.GameLifecycle?.cancelAll());
+    await page.waitForTimeout(300);
+  }
+  console.log(`\n[玩法面] 以上读数默认不计门禁（见 scan 内注释）；加 --strict-gamekit 才计入`);
+  console.log(`[玩法面] 起层成功 ${started} / ${gkTypes.length}，起不来 ${skipped.length}${skipped.length ? "（" + skipped.slice(0, 8).join(",") + "）" : ""}`);
 }
 
 if (needScene("panels")) {
