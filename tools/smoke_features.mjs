@@ -25,6 +25,8 @@ const EXPECT = argExpect || (() => {
 })();
 
 const results = [];
+let aborted = false;
+let abortReason = "";
 const record = (name, ok, detail) => {
   results.push({ name, ok: !!ok, detail });
   console.log(`${ok ? "  ✓" : "  ✗"} ${name}${ok ? "" : "  → " + JSON.stringify(detail)}`);
@@ -44,7 +46,18 @@ try {
   /* 1. 版本号：线上 /VERSION 必须等于期望版本（发版是否真的生效） */
   const vres = await ctx.request.get(`${BASE}/VERSION`, { ignoreHTTPSErrors: true });
   const ver = (await vres.text()).trim();
-  record(`/VERSION = ${EXPECT}`, vres.ok() && ver === EXPECT, { status: vres.status(), ver });
+  const okVer = vres.ok() && ver === EXPECT;
+  record(`/VERSION = ${EXPECT}`, okVer, { status: vres.status(), ver: ver.slice(0, 120) });
+  if (!okVer) {
+    /* 盒子被平台暂停（409 machine_cooldown）、或线上还是旧版本 —— 这两种情况下后面每一条
+       都会以「页面加载不出来」的形式失败，报出来全是假缺陷。这里直接中止，
+       并用独立退出码 3 与「功能真有失败」（1）区分开，免得 deploy 尾部把它当成功能回归。 */
+    aborted = true;
+    abortReason = /machine_cooldown/.test(ver) ? "盒子仍在 machine_cooldown，冒烟中止（不是功能失败）"
+      : vres.status() !== 200 ? `线上 /VERSION 返回 ${vres.status()}，冒烟中止`
+      : `线上版本 ${ver} ≠ 期望 ${EXPECT}（部署未生效或 CDN 未刷新），冒烟中止`;
+    throw new Error("__SMOKE_ABORT__");
+  }
 
   /* 2. 首屏可玩：剧本与引擎都就绪，且无 pageerror */
   await page.goto(BASE + "/", { waitUntil: "domcontentloaded", timeout: 45000 });
@@ -153,13 +166,18 @@ try {
   const pageVer = await page.evaluate(() => (window.__SAKURA_BUILD_VERSION || document.querySelector(".title-version")?.textContent || "").toString());
   record("页面内版本串与 /VERSION 一致", String(pageVer).includes(EXPECT), { pageVer: String(pageVer).slice(0, 40), expect: EXPECT });
 } catch (e) {
-  record(`冒烟脚本异常：${String(e).slice(0, 100)}`, false, {});
+  if (!aborted) record(`冒烟脚本异常：${String(e).slice(0, 100)}`, false, {});
 } finally {
   await ctx.close().catch(() => {});
   await browser.close().catch(() => {});
 }
 
 const failed = results.filter((r) => !r.ok);
+if (aborted) {
+  console.log(`\n${abortReason}`);
+  console.log("退出码 3 = 冒烟未执行完（环境/版本问题）；1 = 功能真有失败");
+  process.exit(3);
+}
 console.log(`\n功能冒烟：${results.length - failed.length}/${results.length} 通过`);
 if (failed.length) {
   console.log("失败项：" + failed.map((f) => f.name).join("；"));

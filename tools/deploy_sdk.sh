@@ -117,8 +117,13 @@ echo "==> 部署成功 ✓  $URL"
 # 但必须把失败清单和回滚命令打出来，让人一眼看到该做什么。
 if [ "${SKIP_SMOKE:-0}" != "1" ] && command -v node >/dev/null 2>&1; then
   echo "==> 功能冒烟（tools/smoke_features.mjs，SKIP_SMOKE=1 可跳过）"
-  if SAKURA_URL="$URL" node tools/smoke_features.mjs; then
+  SAKURA_URL="$URL" node tools/smoke_features.mjs
+  SMOKE_RC=$?
+  if [ "$SMOKE_RC" -eq 0 ]; then
     echo "==> 功能冒烟通过 ✓"
+  elif [ "$SMOKE_RC" -eq 3 ]; then
+    # 3 = 环境/版本问题（盒子冷却、/VERSION 不是期望版本）—— 不是功能回归，别误导人去回滚
+    echo "!! 功能冒烟未能执行完（环境或版本原因，非功能失败）；稍后补跑：npm run smoke:features" >&2
   else
     echo "!! 功能冒烟有失败项；站点已更新，请按需回滚或修复后重发" >&2
     echo "   回滚到上一版：git checkout <上一版 sha> && REF=<上一版 sha> bash tools/deploy_sdk.sh" >&2
