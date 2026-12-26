@@ -72,6 +72,9 @@ while :; do
   fi
 
   if [ "$rc" -eq 0 ]; then
+    # v3.5.368：LOCAL_VER 是启动时快照，守候跨版本运行时会过期（本轮 18:07 起于 3.5.367，
+    # 之后 bump 到 368，解锁时日志会写成「线上已 = 本地 3.5.367」误导人）。这里重读一次。
+    LOCAL_VER=$(tr -d '[:space:]' < "$ROOT_DIR/VERSION" 2>/dev/null)
     log "ONLINE 线上已 = 本地 $LOCAL_VER，开始核验"
     if bash "$ROOT_DIR/tools/verify_release.sh" >> "$LOG" 2>&1; then
       log "VERIFY OK（四道门全绿）"
