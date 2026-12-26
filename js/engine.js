@@ -3,6 +3,17 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.368：学姐线永久不可达 —— true_5 明确提示玩家「去合成台把祭信和未寄信合在一起」，
+              照做的玩家直接走 true_break_loop 拿到 true_end，而 true_unbroken 从未解锁；
+              可学姐线门槛写的是 minLoop 1 + requires_ending true_unbroken，真结局又把 loopCount 清零，
+              于是 minLoop 与 requires_ending 同时不满足，走的是最标准路径的玩家反而永久丢掉
+              SIDE ENDING「看 见」（实测 qa-results/tmp-senior-lock2.mjs：解锁 true_unbroken + loop 1 时
+              选项出现，只解锁 true_end 时 1/1、0/1 两组建模都拿不到选项）。
+              修法：新增 requires_ending_any（任一结局已解锁即可）与 loopChoice 的 orEnding
+              （已解锁该结局时等同于 loopCount 达标）；学姐线改 minLoop 0 + requires_ending_any
+              [true_unbroken, true_end]；d2 两条循环记忆（樱花树下 / 找学姐问个明白）加 orEnding true_end，
+              同因 loopCount 清零而消失。节点 choice 与 letter 两条渲染通道口径同步。
+
    v3.5.367：浮层打开时把背景从无障碍树摘掉 —— trapFocusIn 只用 keydown 拦 Tab，键盘用户被关在面板里，
               读屏用户的虚拟光标却不受 keydown 约束：实测设置浮层打开期间可访问按钮名共 20 个，顶栏
               「朋友圈 / 存档 / 收件箱」一个不少，双击还能真触发。现在 openOverlay 给面板的兄弟节点
@@ -2145,10 +2156,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.367";
+  const GAME_VERSION = "3.5.368";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.368", note: "学姐线永久不可达：true_5 明确写「去合成台看看吧——把祭信和未寄信放在一起，合成那封只有你合得成的信」，而 true_choice 的隐藏项一选就进 true_break_loop 拿 true_end，true_unbroken 从头到尾没解锁过；可学姐线门槛是 minLoop 1 + requires_ending true_unbroken，真结局又把 loopCount 清零，两个条件同时不满足 —— 越是照着提示玩，越会永久丢掉 SIDE ENDING「看 见」。实测两组建模（解锁 true_unbroken + loop 1 出现选项；只解锁 true_end 时 loop 1 与 loop 0 都拿不到）确认。修法：新增 requires_ending_any（任一结局已解锁即可放行）与 loopChoice 的 orEnding（已解锁该结局时等同 loopCount 达标）；学姐线改 minLoop 0 + requires_ending_any [true_unbroken, true_end]，d2 两条循环记忆选项加 orEnding true_end（同因 loopCount 清零而消失）。节点 choice 与 letter 两条渲染通道口径同步。契约 tests/senior-route-unlock.test.mjs。" },
     { ver: "3.5.367", note: "浮层打开时把背景从无障碍树摘掉：原来只有 trapFocusIn 用 keydown 拦 Tab，键盘用户被关在面板里，读屏用户的虚拟光标不受 keydown 约束 —— 实测设置浮层打开期间可访问按钮名共 20 个，顶栏「朋友圈 / 存档 / 收件箱」一个不少，读屏双击还能真触发。现在 openOverlay 给面板的兄弟节点（top-bar / title-screen / dialog-box / choices / ending-screen / day-bar / heart-bar / clue-layer / bg-layer / bg-overlay / char-layer）设 aria-hidden=true 并先记原值，closeOverlay 原样还原；#flash-hint 浮字与 #boot-screen 不动，播报不受影响。不能给 #game 加 aria-hidden —— #overlay 是它的子节点，会连面板自身一起摘掉。实测：浮层打开期间可访问按钮名 20 -> 2，背景三个按钮全不可见；关闭后恢复 20，pageerror 0。契约 tests/overlay-bg-a11y.test.mjs 4 条（隐藏名单含顶栏 / 禁把 #game 塞进名单 / 开关成对调用 / 真页面 aria-hidden 实测）。" },
     { ver: "3.5.366", note: "朋友圈红点改两段式：v3.5.351 的口径是「进朋友圈即视为看过、红点清零」，但朋友圈是长列表（844x390@130% 首屏只看到一条的卡头 + 正文前 2 行），玩家滚两屏退出，剩下没看的也被算成看过，顶栏樱花红点再也亮不起来 —— 与 363/364 在图鉴上修掉的是同一个错。现在 openOverlay 只置 momentPending（红点继续亮、aria 仍念 N 条未读），renderMoments 用 getSeenMoments 给没看过的动态在作者名后挂「新」徽标（行内，不压右上角时间），closeOverlay 才 markMomentsSeen + 刷新红点。实测：解锁 3 条动态 -> aria「朋友圈，3 条未读动态」；打开面板红点仍显示 3、3 张卡全带「新」；关闭后 seen 落盘 3 个 id、unread 0、红点隐藏；再开 0 个「新」，pageerror 0。契约 tests/moment-badge.test.mjs 4 条（打开只 pending / 关闭才标记 / 徽标行内 / 图鉴口径不许被破坏）。" },
     
@@ -3751,7 +3763,12 @@
     let options = choice.options.slice();
     if (choice.loopChoice && Array.isArray(choice.loopChoice)) {
       choice.loopChoice.forEach((extra) => {
-        if (state.loopCount >= (extra.minLoop ?? 1)) options.push(extra);
+        // v3.5.368：`orEnding` —— 真结局会把 loopCount 清零，于是「打过真结局」的玩家
+        // loopCount 反而比新人还低，循环解锁项（d2 樱花树记忆 / 学姐问个明白）全部消失。
+        // 已解锁该结局时视为与「loopCount 达标」等价：走过那些路，就该还能再走。
+        const byLoop = state.loopCount >= (extra.minLoop ?? 1);
+        const byEnding = extra.orEnding ? Saves.isEndingUnlocked(extra.orEnding) : false;
+        if (byLoop || byEnding) options.push(extra);
       });
     }
 
@@ -3764,6 +3781,9 @@
       if (opt.requires_memory && !Saves.isMemoryUnlocked(opt.requires_memory)) return;
       // 结局解锁的隐藏选项
       if (opt.requires_ending && !Saves.isEndingUnlocked(opt.requires_ending)) return;
+      // v3.5.368：任一结局已解锁即可（`requires_ending` 只认一个或多个中任意一个）
+      if (opt.requires_ending_any
+          && !opt.requires_ending_any.some((id) => Saves.isEndingUnlocked(id))) return;
       const btn = document.createElement("button");
       btn.className = "choice-btn";
       if (opt.composed) btn.classList.add("composed-choice");
@@ -4008,7 +4028,10 @@
     let options = letter.options.slice();
     if (letter.loopChoice && Array.isArray(letter.loopChoice)) {
       letter.loopChoice.forEach((extra) => {
-        if (state.loopCount >= (extra.minLoop ?? 1)) options.push(extra);
+        // 口径与节点 choice 一致（v3.5.368 加 orEnding）
+        const byLoop = state.loopCount >= (extra.minLoop ?? 1);
+        const byEnding = extra.orEnding ? Saves.isEndingUnlocked(extra.orEnding) : false;
+        if (byLoop || byEnding) options.push(extra);
       });
     }
     options.forEach((opt) => {
@@ -4016,6 +4039,8 @@
       if (opt.requires_compose && !Saves.isComposed(opt.requires_compose)) return;
       if (opt.requires_memory && !Saves.isMemoryUnlocked(opt.requires_memory)) return;
       if (opt.requires_ending && !Saves.isEndingUnlocked(opt.requires_ending)) return;
+      if (opt.requires_ending_any
+          && !opt.requires_ending_any.some((id) => Saves.isEndingUnlocked(id))) return;
       const btn = document.createElement("button");
       btn.className = "choice-btn";
       btn.style.background = "linear-gradient(135deg, rgba(60,40,80,0.85), rgba(80,60,100,0.85))";

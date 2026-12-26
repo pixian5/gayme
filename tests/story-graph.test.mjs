@@ -324,10 +324,16 @@ test("day2 学姐线入口门槛：真结局一次或普通结局两次即可进
 test("学姐线入口、结局与回信分支元数据正确", () => {
   const loopChoice = SCRIPT.d5_route_check.choice.loopChoice;
   assert.equal(loopChoice.length, 1);
-  assert.equal(loopChoice[0].minLoop, 1);
-  assert.equal(loopChoice[0].requires_ending, "true_unbroken");
+  // v3.5.368 口径更新（不是放宽）：原来 `minLoop: 1` + `requires_ending: "true_unbroken"` 会让
+  // 「照 true_5 提示去合成樱花信、一轮直接打通真结局」的玩家永远拿不到学姐线 —— true_unbroken
+  // 从未解锁，真结局又把 loopCount 清零，两个条件同时不满足。改成 minLoop 0 + requires_ending_any，
+  // 认「进过真结局路径」即解锁（true_unbroken 或 true_end 任一）。实测八组建模见
+  // qa-results/tmp-senior-fix-verify2.mjs 与 tests/senior-route-unlock.test.mjs。
+  assert.equal(loopChoice[0].minLoop, 0);
+  assert.equal(loopChoice[0].requires_ending_any.join(","), "true_unbroken,true_end");
   assert.equal(loopChoice[0].next, "route_senior_1");
   assert.match(engineSource, /opt\.requires_ending && !Saves\.isEndingUnlocked\(opt\.requires_ending\)/);
+  assert.match(engineSource, /opt\.requires_ending_any\s*\n?\s*&& !opt\.requires_ending_any\.some\(/);
 
   assert.equal(SCRIPT.senior_ending.ending.id, "senior_shadow");
   assert.equal(SCRIPT.senior_ending.ending.type, "SIDE ENDING");

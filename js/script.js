@@ -885,15 +885,18 @@ const SCRIPT = {
         },
       ],
       // 循环解锁的额外选项
+      // v3.5.368：加 orEnding —— 真结局把 loopCount 清零后，打过真结局的人反而看不到这两项
       loopChoice: [
         {
           minLoop: 1,
+          orEnding: "true_end",
           text: "⟲ 直接去樱花树下（循环记忆）",
           next: "d2_loop_memory",
           requires_memory: "序章·诗雨"
         },
         {
           minLoop: 2,
+          orEnding: "true_end",
           text: "⟲⟲ 找学姐问个明白（深度循环）",
           next: "d2_loop_senior",
           requires_memory: "诗雨·走廊"
@@ -4253,12 +4256,18 @@ const SCRIPT = {
         { text: "美术室找苏念",   next: "route_sunian_1" },
       ],
       // 学姐线（v3.3.0 形态 A）：听完真相且仍在循环中，才会看见旧校舍的灯
+      // v3.5.368：原来写 `minLoop: 1` + `requires_ending: "true_unbroken"`，
+      // 而 true_5 明确提示玩家「去合成台把祭信和未寄信合在一起，合成那封只有你合得成的信」——
+      // 照做的玩家直接走 true_break_loop 拿到 true_end，**true_unbroken 从未解锁**，
+      // 学姐线永久不可达，SIDE ENDING「看 见」整条丢失；真结局又把 loopCount 清零，
+      // minLoop 也同时不满足（双重锁死，实测 tmp-senior-lock2 的 B/C 两组建模都拿不到选项）。
+      // 改为「进过真结局路径」即解锁：true_unbroken 或 true_end 任一，且不再依赖 loopCount。
       loopChoice: [
         {
-          minLoop: 1,
+          minLoop: 0,
           text: "⟲ 去旧校舍找学姐",
           next: "route_senior_1",
-          requires_ending: "true_unbroken",
+          requires_ending_any: ["true_unbroken", "true_end"],
         }
       ]
     }
