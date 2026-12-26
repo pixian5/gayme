@@ -54,6 +54,37 @@ test("涂色目标框的文字垫在深色胶囊上，不能直接压随机亮�
   assert.ok(!/el\.textContent = "目标 /.test(render), "不要再直接把「目标 N」写进 mg-target（会压到亮色底上）");
 });
 
+/* v3.5.379：图鉴卡右上角「新」角标（9~10px 白字）原来压 #ff5050 只有 3.22:1，
+   同族四个白字角标（#inbox-badge / #moments-badge / .gal-new / .gal-badge / .moment-new）
+   统一改深玫红 #d81e3c → 5.06:1。这里钉住底色，防止谁再「调亮一点」。 */
+test("白字角标底色必须足够深（#ff5050 只有 3.22:1，9~10px 白字需 4.5）", () => {
+  const css = read("css/style.css");
+  // 逐个取规则体（不跨 } ），断言这些白字角标的 background 不是 #ff5050
+  const body = (sel) => {
+    const re = new RegExp(sel.replace(/\./g, "\\.") + "\\s*\\{([^}]*)\\}");
+    const m = css.match(re);
+    assert.ok(m, `css 里找不到 ${sel} 规则`);
+    return m[1];
+  };
+  // 只看 background 的取值，别把注释里的历史色号算进去
+  const bgOf = (sel) => {
+    const m = body(sel).match(/background:\s*([^;]+);/);
+    assert.ok(m, `${sel} 找不到 background 声明`);
+    return m[1].trim();
+  };
+  for (const sel of [".gal-new", ".gal-badge", ".moment-new"]) {
+    const bg = bgOf(sel);
+    assert.ok(!/^#ff5050$/i.test(bg), `${sel} 的 background 不许回到 #ff5050（白字只有 3.22:1），现在是 ${bg}`);
+    assert.ok(/^#d81e3c$/i.test(bg), `${sel} 的 background 应为深玫红 #d81e3c（5.06:1），现在是 ${bg}`);
+    assert.ok(/#fff/i.test(body(sel)), `${sel} 的文字色应当仍是白色（这次只加深底，不动字）`);
+  }
+  // top-bar 的两个数字角标是同一条共享规则
+  const shared = css.match(/#inbox-badge[^{]*\{([^}]*)\}/);
+  assert.ok(shared, "找不到 #inbox-badge 规则");
+  const sharedBg = (shared[1].match(/background:\s*([^;]+);/) || [])[1] || "";
+  assert.ok(!/^#ff5050$/i.test(sharedBg.trim()), `#inbox-badge / #moments-badge 的 background 不许回到 #ff5050，现在是 ${sharedBg.trim()}`);
+});
+
 test("对比度普查工具在位且覆盖六个场景", () => {
   const p = join(ROOT, "tools/qa-contrast.mjs");
   assert.ok(existsSync(p), "tools/qa-contrast.mjs 必须存在（这是唯一的对比度判据）");
@@ -65,6 +96,16 @@ test("对比度普查工具在位且覆盖六个场景", () => {
   for (const node of ["d3_xiazhi_minigame", "d4_shiyu_minigame", "d4_sunian_minigame"]) {
     assert.ok(tool.includes(node), `工具应扫到 ${node}`);
   }
+  // v3.5.379：必须限定「活动层」——扫全页会把被遮罩盖住的标题页/对话页元素也收进来，
+  // 而 clip 截到的是上层内容，凭空算出 2.42 这种假失败（实测「关于」按钮的裁图是一张 CG 缩略图）
+  assert.ok(/pickRoot/.test(tool), "工具应当按活动层（.mg-overlay / #overlay）限定扫描范围");
+  // 9 个面板都要扫（只扫设置等于没测：存档/图鉴/关键词/流程图/统计/记忆/朋友圈/收件箱字更多）
+  for (const panel of ["load", "cg", "keywords", "flowchart", "stats", "memory", "moments", "inbox"]) {
+    assert.ok(tool.includes(`"${panel}"`), `面板场景应包含 ${panel}`);
+  }
+  // 必须有「有内容态」夹具：空面板只测到「？？？」，测不到真实卡片上的名称 + 描述
+  assert.ok(/unlockCG/.test(tool) && /unlockKeyword/.test(tool), "面板场景应先用剧本里的解锁点造出有内容态");
+
   // 藏文字的方式必须是 text-fill-color：visibility:hidden 会连 ::before/::after 的背景一起藏，
   // 把「粉底深字」按钮误判成 1.05（本轮踩过）
   assert.ok(/webkit-text-fill-color/.test(tool), "藏文字应用 -webkit-text-fill-color，不能用 visibility:hidden");

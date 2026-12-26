@@ -1355,7 +1355,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   min-width: calc(16px * var(--ui-scale, 1));
   height: calc(16px * var(--ui-scale, 1));
   padding: 0 calc(4px * var(--ui-scale, 1));
-  background: #ff5050;
+  background: #d81e3c;
   border-radius: calc(8px * var(--ui-scale, 1));
   color: #fff;
   font-size: calc(10px * var(--ui-scale, 1));
@@ -1373,7 +1373,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   min-width: calc(16px * var(--ui-scale, 1));
   height: calc(16px * var(--ui-scale, 1));
   padding: 0 calc(4px * var(--ui-scale, 1));
-  background: #ff5050;
+  background: #d81e3c;
   border-radius: calc(8px * var(--ui-scale, 1));
   color: #fff;
   font-size: calc(10px * var(--ui-scale, 1));
@@ -1399,7 +1399,8 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   line-height: calc(15px * var(--ui-scale, 1));
   font-size: calc(10px * var(--ui-scale, 1));
   color: #fff;
-  background: #ff5050;
+  background: #d81e3c;
+  /* v3.5.379：白字角标原底 #ff5050 只有 3.22:1（9~10px 小字需 4.5），改深玫红 #d81e3c → 5.06:1 */
   border-radius: calc(4px * var(--ui-scale, 1));
   letter-spacing: 0;
   box-shadow: 0 0 5px rgba(255,80,80,0.6);
@@ -1608,7 +1609,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   line-height: 1.6;
   letter-spacing: 0;
   color: #fff;
-  background: #ff5050;
+  background: #d81e3c;
   border-radius: 999px;
   box-shadow: 0 0 5px rgba(255, 80, 80, 0.6);
   vertical-align: middle;
