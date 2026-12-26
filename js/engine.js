@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.370：v3.5.369 的两处遗漏补齐 —— ① 设置里「清空所有数据」只清了 state.visitedNodes，
+              没清 state.exploredNodes：Saves.clearAll() 清的是存储，内存这份不重置，玩家清空后
+              随便走一个节点就 flush，把清空前的累计原样写回，「清空」被撤销；② 流程图节点的 🔒
+              判据与底部「已访问节点 N」仍只读内存表，玩家玩过、刷新页面再打开流程图，
+              所有走过的节点又变回锁 —— 流程图正是用来认路的，必须用跨局累计。
    v3.5.369：数据面板「剧情进度」跨局归零 —— 面板取 state.visitedNodes（本周目已读），
               而同屏的结局 / CG / 关键词 / 合成 / 记忆片段全是跨局累计，新开一局看到
               1 / 637 而 CG 还是 5 / 11，玩家会以为进度丢了。根因：初始化处读的是
@@ -2165,10 +2170,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.369";
+  const GAME_VERSION = "3.5.370";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.370", note: "v3.5.369 的两处遗漏：① 设置里「清空所有数据」只重置了 state.visitedNodes，没重置 state.exploredNodes —— Saves.clearAll() 清的是存储，内存这份还在，玩家清空后随便走一个节点就触发 flush，把清空前的累计原样写回，「清空」等于被撤销；现在清空时一并置空。② 流程图节点的 🔒 判据与底部「已访问节点 N」仍只读内存里的 state.visitedNodes，玩家玩过、刷新页面再打开流程图，走过的节点全变回锁 —— 而流程图正是给玩家认路用的；改为读跨局累计 exploredNodes（保留旧字段回退），与统计面板同一口径。" },
     { ver: "3.5.369", note: "数据面板「剧情进度」每开新局就归零：面板取的是 state.visitedNodes（本周目已读），可同一屏的结局 / CG / 关键词 / 合成回忆 / 记忆片段全是跨局累计，玩家新开一局看到「剧情进度 1 / 637」而 CG 还是 5 / 11，会以为进度丢了。根因在初始化处：旧版写 Saves.getFlag(\"visitedNodes\", {})，但全仓库从来没有对应的 setFlag 回写点（git log -S 查无痕迹），等于永远读到空对象。修法：新增独立键 exploredNodes 做跨局累计，gotoNode 里同一节点只记一次；Saves.setFlag 是全量序列化写 localStorage，逐节点写会拖慢翻页，所以攒够 25 个新节点、每次存档快照、回标题时各落一次盘；老存档读入时用本周目已读节点做一次性迁移，避免老玩家看到 0。本周目 visitedNodes 的语义（快进跳过已读）完全不动。" },
     { ver: "3.5.368", note: "学姐线永久不可达：true_5 明确写「去合成台看看吧——把祭信和未寄信放在一起，合成那封只有你合得成的信」，而 true_choice 的隐藏项一选就进 true_break_loop 拿 true_end，true_unbroken 从头到尾没解锁过；可学姐线门槛是 minLoop 1 + requires_ending true_unbroken，真结局又把 loopCount 清零，两个条件同时不满足 —— 越是照着提示玩，越会永久丢掉 SIDE ENDING「看 见」。实测两组建模（解锁 true_unbroken + loop 1 出现选项；只解锁 true_end 时 loop 1 与 loop 0 都拿不到）确认。修法：新增 requires_ending_any（任一结局已解锁即可放行）与 loopChoice 的 orEnding（已解锁该结局时等同 loopCount 达标）；学姐线改 minLoop 0 + requires_ending_any [true_unbroken, true_end]，d2 两条循环记忆选项加 orEnding true_end（同因 loopCount 清零而消失）。节点 choice 与 letter 两条渲染通道口径同步。契约 tests/senior-route-unlock.test.mjs。" },
     { ver: "3.5.367", note: "浮层打开时把背景从无障碍树摘掉：原来只有 trapFocusIn 用 keydown 拦 Tab，键盘用户被关在面板里，读屏用户的虚拟光标不受 keydown 约束 —— 实测设置浮层打开期间可访问按钮名共 20 个，顶栏「朋友圈 / 存档 / 收件箱」一个不少，读屏双击还能真触发。现在 openOverlay 给面板的兄弟节点（top-bar / title-screen / dialog-box / choices / ending-screen / day-bar / heart-bar / clue-layer / bg-layer / bg-overlay / char-layer）设 aria-hidden=true 并先记原值，closeOverlay 原样还原；#flash-hint 浮字与 #boot-screen 不动，播报不受影响。不能给 #game 加 aria-hidden —— #overlay 是它的子节点，会连面板自身一起摘掉。实测：浮层打开期间可访问按钮名 20 -> 2，背景三个按钮全不可见；关闭后恢复 20，pageerror 0。契约 tests/overlay-bg-a11y.test.mjs 4 条（隐藏名单含顶栏 / 禁把 #game 塞进名单 / 开关成对调用 / 真页面 aria-hidden 实测）。" },

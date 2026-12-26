@@ -127,6 +127,54 @@ check(
   { slotVisited, ...d },
 );
 
+// ---------- E：清空所有数据后，累计不许被 flush 复活 ----------
+await page.evaluate(() => window.__game.newGame());
+await page.waitForTimeout(700);
+await play(["prologue_1", "prologue_2", "prologue_3"]);
+const beforeClear = await page.evaluate(() => {
+  window.__game.snapshot();
+  return Object.keys(window.Saves.getFlag("exploredNodes", {})).length;
+});
+const cleared = await page.evaluate(() => {
+  window.Saves.clearAll();
+  window.__game.state.visitedNodes = {};
+  window.__game.state.exploredNodes = {};
+  window.__game.state.playCount = 0;
+  window.__game.gotoNode("prologue_1");   // 清空后再走一个节点会触发 flush
+  window.__game.snapshot();
+  return Object.keys(window.Saves.getFlag("exploredNodes", {})).length;
+});
+check(`E 清空前 ${beforeClear} 个 → 清空后走 1 个节点只有 1 个（旧累计不许复活）`, beforeClear >= 3 && cleared === 1, { beforeClear, cleared });
+
+// ---------- F：流程图的锁标与底部计数跨刷新仍认得过走的路 ----------
+const flowBefore = await page.evaluate(async () => {
+  window.__game.gotoNode("prologue_8");
+  window.__game.snapshot();
+  window.__game.openOverlay("flowchart");
+  await new Promise((r) => setTimeout(r, 250));
+  const total = [...document.querySelectorAll(".flow-node")].length;
+  const locked = [...document.querySelectorAll(".flow-node")].filter((n) => n.textContent.includes("🔒")).length;
+  const foot = (document.querySelector(".overlay-body, #overlay-body")?.textContent || "").match(/已访问节点：(\d+)/);
+  window.__game.closeOverlay();
+  return { total, locked, foot: foot ? Number(foot[1]) : -1 };
+});
+await page.reload({ waitUntil: "domcontentloaded" });
+await ready();
+const flowAfter = await page.evaluate(async () => {
+  window.__game.openOverlay("flowchart");
+  await new Promise((r) => setTimeout(r, 250));
+  const total = [...document.querySelectorAll(".flow-node")].length;
+  const locked = [...document.querySelectorAll(".flow-node")].filter((n) => n.textContent.includes("🔒")).length;
+  const foot = (document.querySelector(".overlay-body, #overlay-body")?.textContent || "").match(/已访问节点：(\d+)/);
+  window.__game.closeOverlay();
+  return { total, locked, foot: foot ? Number(foot[1]) : -1 };
+});
+check(
+  "F 流程图刷新前后已解锁节点数一致（锁标与底部计数不再被刷新清掉）",
+  flowBefore.total > 0 && flowAfter.locked === flowBefore.locked && flowAfter.foot === flowBefore.foot && flowBefore.foot >= 2,
+  { before: flowBefore, after: flowAfter },
+);
+
 // ---------- 收尾 ----------
 check("全程无 pageerror", errors.length === 0, errors);
 

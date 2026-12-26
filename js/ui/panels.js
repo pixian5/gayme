@@ -469,6 +469,9 @@ window.SakuraPanels = function (C) {
         }
         state.playCount = 0;
         state.visitedNodes = {};
+        /* v3.5.370：累计探索度也要一起清。Saves.clearAll() 只清存储，内存里这份如果不重置，
+           玩家清空后再走一个节点就会触发 flush，把清空前的累计原样写回 —— 等于「清空」被撤销。 */
+        state.exploredNodes = {};
         state.loopCount = 0;
         state.variables = createDefaultVariables();
         // v3.4.55：通知账号模块暂停自动同步——此前清空后自动同步照常工作，
@@ -1081,7 +1084,9 @@ window.SakuraPanels = function (C) {
         <div class="flow-nodes">${g.nodes.map(nid => {
           const node = getScript()[nid];
           if (!node) return "";
-          const visited = state.visitedNodes[nid] > 0;
+          /* v3.5.370：流程图是给玩家认路用的，判据必须是跨局累计（刷新页面后仍记得走过）。
+             原来只读内存里的 state.visitedNodes，页面一刷新所有走过的节点又全变回 🔒。 */
+          const visited = (state.exploredNodes?.[nid] || state.visitedNodes[nid]) > 0;
           const isEnding = node.ending;
           const text = node.ending ? node.ending.title : (node.choice ? "选择" : (node.text || "").slice(0, 16) + "…");
           /* v3.5.318：节点只显示前 16 字，完整正文原来只放在 title 属性里 —— 触屏设备没有 hover，
@@ -1092,7 +1097,7 @@ window.SakuraPanels = function (C) {
           </div>`;
         }).join("")}</div>
       </div>`;
-    }).join("") + `<div style="text-align:center;color:rgba(255,255,255,0.62);padding:20px;font-size:calc(12px * var(--ui-scale, 1));">已访问节点：${Object.keys(state.visitedNodes).length}</div>`;
+    }).join("") + `<div style="text-align:center;color:rgba(255,255,255,0.62);padding:20px;font-size:calc(12px * var(--ui-scale, 1));">已访问节点：${Object.keys(state.exploredNodes || state.visitedNodes || {}).length}</div>`;
 
     /* v3.5.318：点节点展开该节点完整正文（触屏没有 title 悬停）。
        规则：①同一时间只展开一个节点，点已展开的节点收起；②详情插在该节点之后、独占整行；

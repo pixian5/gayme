@@ -54,3 +54,17 @@ test("累计口径不许污染本周目语义：快进与二周目彩蛋仍读 v
   assert.match(engine, /state\.visitedNodes\[nodeId\] \|\| 0\) > 1 && node\.next/, "快进跳过已读仍用已读次数");
   assert.match(engine, /state\.playCount >= 1 && opt\.easter && state\.visitedNodes\[opt\.next\] > 0/, "二周目彩蛋判据不动");
 });
+
+test("清空所有数据要把内存里的累计探索度一并重置（否则清空会被 flush 写回）", () => {
+  const at = panels.indexOf("if (!Saves.clearAll())");
+  const block = panels.slice(at, at + 900);
+  assert.match(block, /state\.visitedNodes = \{\}/, "旧的已读次数要清");
+  assert.match(block, /state\.exploredNodes = \{\}/, "v3.5.370：累计探索度不清就会被下一次 flush 原样写回存储");
+});
+
+test("流程图是认路用的：节点锁标与底部计数都读跨局累计", () => {
+  const at = panels.indexOf("function renderFlowchart()");
+  const block = panels.slice(at, at + 4000);
+  assert.match(block, /state\.exploredNodes\?\.\[nid\] \|\| state\.visitedNodes\[nid\]/, "节点 visited 判据要用累计（刷新后仍记得走过）");
+  assert.match(block, /已访问节点：\$\{Object\.keys\(state\.exploredNodes \|\| state\.visitedNodes \|\| \{\}\)\.length\}/, "底部计数同口径");
+});
