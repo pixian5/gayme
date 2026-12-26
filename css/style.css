@@ -1589,6 +1589,20 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 .inbox-countdown.warn { color: #ff5050; animation: countdownPulse 0.5s ease-in-out infinite; }
 @keyframes countdownPulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
 
+/* v3.5.366：朋友圈「没看过」徽标，紧跟在作者名后面（右上角是时间，压上去会叠字） */
+.moment-new {
+  display: inline-block;
+  margin-left: calc(6px * var(--ui-scale, 1));
+  padding: 0 calc(5px * var(--ui-scale, 1));
+  font-size: calc(10px * var(--ui-scale, 1));
+  line-height: 1.6;
+  letter-spacing: 0;
+  color: #fff;
+  background: #ff5050;
+  border-radius: 999px;
+  box-shadow: 0 0 5px rgba(255, 80, 80, 0.6);
+  vertical-align: middle;
+}
 /* —— 朋友圈 —— */
 .moments-list { display: flex; flex-direction: column; gap: 16px; }
 .moment-card {

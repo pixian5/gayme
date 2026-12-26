@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.366：朋友圈红点两段式 —— v3.5.351 是「进朋友圈即视为看过、红点清零」，和 363/364 在图鉴上修掉的是同一个
+              错口径：朋友圈是长列表（844×390@130% 首屏只看到一条的卡头 + 正文前 2 行），玩家滚两屏退出，
+              剩下没看的也算看过，顶栏樱花红点再也亮不起来。改成打开只置 pending（红点继续亮）、
+              面板里给没看过的动态挂「新」、关闭面板才标记已看。
+
    v3.5.365：图鉴「新」定位条 —— 364 的角标有个致命前提没成立：CG 图鉴首批只渲染 4 张（滚动到哨兵才追加），
               新解锁的 CG 若排在列表后面，玩家打开面板时角标根本不在 DOM：红点亮着、面板里一个「新」都看不到
               （实测 844×390 解锁最后 3 张 → 打开后 banner「本页 3 项新解锁」而 .gal-new 数为 0）。
@@ -2131,10 +2136,12 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.365";
+  const GAME_VERSION = "3.5.366";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.366", note: "朋友圈红点改两段式：v3.5.351 的口径是「进朋友圈即视为看过、红点清零」，但朋友圈是长列表（844x390@130% 首屏只看到一条的卡头 + 正文前 2 行），玩家滚两屏退出，剩下没看的也被算成看过，顶栏樱花红点再也亮不起来 —— 与 363/364 在图鉴上修掉的是同一个错。现在 openOverlay 只置 momentPending（红点继续亮、aria 仍念 N 条未读），renderMoments 用 getSeenMoments 给没看过的动态在作者名后挂「新」徽标（行内，不压右上角时间），closeOverlay 才 markMomentsSeen + 刷新红点。实测：解锁 3 条动态 -> aria「朋友圈，3 条未读动态」；打开面板红点仍显示 3、3 张卡全带「新」；关闭后 seen 落盘 3 个 id、unread 0、红点隐藏；再开 0 个「新」，pageerror 0。契约 tests/moment-badge.test.mjs 4 条（打开只 pending / 关闭才标记 / 徽标行内 / 图鉴口径不许被破坏）。" },
+    
     { ver: "3.5.365", note: "图鉴「新」定位条：v3.5.364 给未看条目挂了红色「新」角标，但 CG 图鉴首批只渲染 4 张（BATCH=4，滚到哨兵才追加），新解锁的 CG 若排在 CGS 列表后面，玩家打开面板时角标根本还没进 DOM —— 红点亮着、面板里一个「新」都看不到，只能一路滚到末尾自己找。结局图鉴 13 张、关键词一本十几条同理。现在三类面板顶部都加一条「本页 N 项新解锁，点此定位」：点击滚到第一条并给卡片短暂描边（.gal-flash）；CG 侧先把批次补渲染到出现第一个「新」再滚过去。N 取真实未看数、为 0 时整条不占位。实测 844x390 解锁 CGS 最后 3 张：打开时 banner「本页 3 项新解锁」而 .gal-new 数为 0（缺陷现场），点定位后卡片 8→11、.gal-new 3、scrollTop 0→312、目标卡标题完整落视口、flash=true；390x844 结局 3 项与关键词 3 项定位均 flash=true；关闭面板后红点清零、再开定位条消失，pageerror 0。契约 tests/gal-locate.test.mjs 4 条（banner 三处接入 + 定位实现 + CG 补渲染 + 364 关闭清零语义不许被改）。" },
     
     { ver: "3.5.364", note: "图鉴改成「看得见的新」：v3.5.363 的红点是「一进面板就整类标记已看」，可结局图鉴 13 张卡、CG 图鉴数十张（且分批渲染），玩家滚两屏就退出，剩下没看的条目也被算成看过，入口红点再也亮不起来 —— 等于给了提示又立刻收回。改成两段式：打开面板只记 galleryPendingKind，panels 渲染时把「没看过」的条目挂红色「新」角标（结局卡类型行、CG 卡标题、关键词卡与合成概念卡），CG 卡的可访问名同时带「（新）」；真正 markGallerySeen 放到 closeOverlay，退出面板红点才清零。另修：红点清零时把角标里的旧数字一起抹掉（原来只加 hidden，DOM 里还留着「2」，无障碍树与自动化抓 textContent 会读到过期值）。实测：预置 2 结局 + 2 CG + 2 关键词 + 1 合成 → 红点 2/2/3；打开结局图鉴看到 2 个「新」且红点仍在，关闭后清零、数字被抹掉、aria 回「结局图鉴」，再开无「新」；关键词页 3 个「新」（含合成概念）、CG 页 2 个「新」且 aria 带「（新）」，关闭即清，pageerror 0。契约 tests/gallery-badge.test.mjs 由 6 条扩到 7 条。" },
@@ -4735,10 +4742,13 @@
        换面板时先清掉，免得在设置/历史页残留一条属于图鉴的定位条。 */
     el.overlay.querySelectorAll(".gal-banner").forEach((n) => n.remove());
     el.overlayBody.focus();
-    /* v3.5.351：进「朋友圈」即视为看过（面板会把动态全部列出来），红点清零。 */
+    /* v3.5.351 原本是「进朋友圈即视为看过、红点清零」——和 v3.5.363/364 在图鉴上修掉的是同一个错口径：
+       朋友圈是长列表（844×390@130% 首屏只看到一条的「卡头 + 正文前 2 行」），玩家滚两屏退出，
+       剩下没看的也被算成看过，顶栏 🌸 红点再也亮不起来。
+       v3.5.366 改成两段式：打开只记 momentPending（红点继续亮），panels 渲染时给没看过的动态挂「新」，
+       真正标记已看放到 closeOverlay。 */
     if (type === "moments") {
-      Saves.markMomentsSeen(Saves.getMoments().map((m) => m && m.id).filter(Boolean));
-      updateMomentsBadge();
+      momentPending = true;
     }
     /* v3.5.364：原来这里是「进面板即整类已读」——实测就是错的：结局图鉴 13 张卡、CG 图鉴数十张（分批渲染），
        玩家滚两屏就退出，剩下的新条目也被算成看过，入口红点再也亮不起来。
@@ -4843,6 +4853,12 @@
       if (kind) Saves.markGallerySeen(kind, galleryAllIds(kind));
       galleryPendingKind = null;
       updateGalleryBadges();
+    }
+    /* v3.5.366：朋友圈同口径 —— 关闭面板时才把「面板里已经列出来的那些动态」标记为已看。 */
+    if (momentPending) {
+      Saves.markMomentsSeen(Saves.getMoments().map((m) => m && m.id).filter(Boolean));
+      momentPending = false;
+      updateMomentsBadge();
     }
     document.body.classList.remove("overlay-open");
     resumeParticlesForOverlay();
@@ -5185,6 +5201,7 @@
   /* v3.5.364：某一类「全部条目」的 id 列表（与 updateGalleryBadges / markGallerySeen 用同一口径）。
      关键词一类把合成产物也算进来 —— 关键词页本来就把「已合成概念」列在一起。 */
   let galleryPendingKind = null;   // "gallery" | "cg" | "keywords"，关闭面板时据此标记已读
+  let momentPending = false;       // v3.5.366：朋友圈打开时置位，关闭面板才 markMomentsSeen
   function galleryAllIds(kind) {
     if (kind === "endings") return Array.isArray(Saves.endings?.unlocked) ? Saves.endings.unlocked : [];
     if (kind === "cgs") return Saves.getCGs();

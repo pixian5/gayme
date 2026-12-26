@@ -50,10 +50,17 @@ test("未读口径有持久标记、看过即清零、且登记进存储清单",
   /* 键必须进 GAME_STORAGE_KEYS，否则「清空所有数据」后会残留、或整包导出漏掉 */
   const list = SAVES.slice(SAVES.indexOf("const GAME_STORAGE_KEYS = ["), SAVES.indexOf("];", SAVES.indexOf("const GAME_STORAGE_KEYS = [")));
   assert.ok(list.includes("MOMENT_SEEN_KEY"), "MOMENT_SEEN_KEY 未登记进 GAME_STORAGE_KEYS");
-  /* 打开朋友圈面板即清零 */
+  /* v3.5.366：口径从「打开即清零」改成两段式 —— 打开只置 momentPending（红点继续亮、
+     面板里给没看过的动态挂「新」），关闭面板才 markMomentsSeen。理由见 tests/moment-badge.test.mjs：
+     朋友圈是长列表，一进面板就整类清零会让红点再也亮不起来。 */
   const i = ENGINE.indexOf('if (type === "moments")');
-  assert.notEqual(i, -1, "openOverlay 里没有「进朋友圈即已看」的分支");
-  assert.ok(ENGINE.slice(i, i + 260).includes("markMomentsSeen"), "进面板没有标记已看");
+  assert.notEqual(i, -1, "openOverlay 里没有「进朋友圈」的分支");
+  const openBlock = ENGINE.slice(i, i + 400);
+  assert.ok(openBlock.includes("momentPending = true"), "打开应只置 pending");
+  assert.ok(!openBlock.includes("markMomentsSeen"), "打开面板不许直接标记已看（v3.5.366）");
+  const j = ENGINE.indexOf("if (momentPending) {");
+  assert.notEqual(j, -1, "closeOverlay 里没有「关闭才标记已看」的分支");
+  assert.ok(ENGINE.slice(j, j + 300).includes("markMomentsSeen"), "关闭面板时要标记已看");
 });
 
 test("清空 / 导入数据后两个角标都要同步（不能残留旧数字）", () => {

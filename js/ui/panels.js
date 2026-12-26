@@ -1542,6 +1542,9 @@ window.SakuraPanels = function (C) {
     }
     const liked = Saves.getLikedMoments();
     const allComments = Saves.getMomentComments();
+    /* v3.5.366：没看过的动态挂「新」徽标（口径与图鉴一致：打开面板不清零，关闭才标记已看）。
+       徽标放行内、跟名字并排 —— 卡片右上角是时间，「新」压上去会和时间叠字。 */
+    const seenMomentIds = new Set(Saves.getSeenMoments());
     const html = '<div class="moments-list">' + published.map(pm => {
       const m = moments.find(x => x.id === pm.id);
       if (!m) return "";
@@ -1561,7 +1564,7 @@ window.SakuraPanels = function (C) {
       return `<div class="moment-card" data-id="${m.id}">
         <div class="moment-head">
           <div class="moment-avatar" style="background:${ch.color};color:#1a1020;">${escapeHtml(ch.name.slice(0,1))}</div>
-          <div class="moment-name" style="color:${ch.color};">${escapeHtml(ch.name)}</div>
+          <div class="moment-name" style="color:${ch.color};">${escapeHtml(ch.name)}${seenMomentIds.has(m.id) ? "" : '<span class="moment-new">新</span>'}</div>
           <div class="moment-time">${Saves.formatTime(pm.ts).slice(5, 16)}</div>
         </div>
         <div class="moment-text">${escapeHtml(m.text)}</div>

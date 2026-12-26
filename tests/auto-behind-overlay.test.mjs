@@ -24,7 +24,9 @@ test("自动播放与快进在浮层面板打开期间暂停（v3.5.343）", () 
 test("关面板后把排期接回来，别让按钮亮着剧情不动（v3.5.343）", () => {
   const i = src.indexOf("function closeOverlay()");
   assert.ok(i > 0);
-  const body = src.slice(i, i + 1800);
+  /* v3.5.366：closeOverlay 里多了「图鉴关闭清零 + 朋友圈关闭清零」两段，窗口从 1800 放宽到 4000
+     —— 固定窗口是按字符数截的，加几行就会把 onTextComplete 挤出窗外（本轮就撞了一次）。 */
+  const body = src.slice(i, i + 4000);
   assert.ok(/state\.autoMode \|\| state\.skipMode/.test(body), "两种模式都要接");
   assert.ok(/onTextComplete\(node\)/.test(body), "接回排期走 onTextComplete");
   assert.ok(/!state\.isTyping/.test(body), "打字机没走完时不抢");
