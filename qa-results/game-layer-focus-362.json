@@ -1,0 +1,18 @@
+{
+  "version": "3.5.362",
+  "title": "gamekit 玩法层困焦（含说明栏并组）实测 390×844",
+  "node": "d2_library_doodle",
+  "beforeFix": {
+    "tab8": ["DIV(doodle-layer)", "BODY", "BODY", "BUTTON", "BUTTON", "BUTTON", "BUTTON", "btn-auto"],
+    "note": "顶栏此时为 body.game-layer-open 下 opacity:0 + pointer-events:none —— 焦点落在看不见的按钮上"
+  },
+  "afterFix": {
+    "firstEntry": { "focus": "gh-toggle", "modal": true, "scrim": true },
+    "tab6": ["gh-skip", "doodle-submit", "gh-toggle", "gh-skip", "doodle-submit", "gh-toggle"],
+    "allInGroup": true,
+    "afterCollapse": { "modal": false, "collapsed": true },
+    "seenEntry": { "focus": "doodle-layer(容器兜底)", "tab": ["doodle-submit", "gh-toggle", "gh-skip"] }
+  },
+  "pageerror": 0,
+  "npmTest": { "pass": 275, "fail": 0 }
+}

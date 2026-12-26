@@ -127,7 +127,9 @@
     document.body.classList.add("game-layer-open");
     // 焦点进入浮层；这里只把容器作为起点，Tab 会落到内部第一个可操作控件。
     // v3.5.172：若这一帧内已经结算（结果面板已出现、焦点已给「继续」），迟到的 rAF 不许再把焦点抢回壳上。
-    requestAnimationFrame(() => { if (!cleaned && !resultSettled) { try { layer.focus({ preventScroll: true }); } catch (_) {} } });
+    /* v3.5.362：说明栏是显式模态（.gh-modal）时，初始焦点已经交给「知道了」，
+       这一帧迟到的容器聚焦不许把它抢回来（实测会被抢，读屏先读到空容器）。 */
+    requestAnimationFrame(() => { if (!cleaned && !resultSettled && !layer.__gkFocusGiven) { try { layer.focus({ preventScroll: true }); } catch (_) {} } });
 
     let cleaned = false;
     let lifecycle = null;
@@ -165,6 +167,22 @@
       if (cleaned) return;
       exitNode();
     });
+
+    /* v3.5.362：玩法层（涂鸦/拼贴/拍照/节奏等所有 gamekit 玩法，z-index 36）此前完全没有困焦。
+       实测（390×844，d2_library_doodle）打开后连按 8 次 Tab，焦点序列是
+       body → body → 顶栏 BUTTON ×5 → btn-auto —— 全部在层外；而顶栏此刻被
+       body.game-layer-open 设成 opacity:0 + pointer-events:none，看得见的结果就是「焦点消失了」，
+       读屏用户则在 5 个不可见按钮之间来回跳。说明栏是 layer 的兄弟节点（内含「知道了 / 展开 / 跳过这个玩法」），
+       所以困焦组要把它一起并进来（opts.extra），否则锁死在层内反而按不到「跳过」。
+       窄屏首次进入是显式模态（.gh-modal 遮罩 + 居中卡片），初始焦点给「知道了」，先读完再动手。 */
+    try {
+      const ghOpen = helpBar && helpBar.classList.contains("gh-modal");
+      layer.__gkFocusGiven = !!ghOpen;
+      window.__sakuraTrapFocus?.(layer, {
+        extra: helpBar ? [helpBar] : [],
+        initialFocus: ghOpen ? helpBar.querySelector(".gh-toggle") : undefined,
+      });
+    } catch (_) { /* 困焦失败不影响玩法本身 */ }
 
     /* v3.4.42 手势玩法首次演示：涂抹/拖动类玩法文字说明不够直观，首次进入时
        在画布上放一个 2.6 秒的「手指划过」动画示意；玩家一动手立即消失。

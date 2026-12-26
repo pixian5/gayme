@@ -3,6 +3,8 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.362：玩法层（涂鸦/拼贴/拍照/节奏，z-index 36）从没困焦 —— Tab 会落到 body 与顶栏按钮，而顶栏此时是 opacity:0，
+   等于「焦点消失」。trapFocusIn 升级为困焦组（opts.extra 并入玩法说明栏，否则按不到「跳过这个玩法」），createShell 接入。
    v3.5.361：剧情互动浮层按 Esc 会掉回标题（梦境层实测最典型：明明有「✕ 醒来」，一按 Esc 整局回标题、进度丢失）。
    四层按语义兜住：梦境关卡/醒来、胶囊「读完」、回响与气味只提示不关闭；且兜底要放在 isEditableTarget 守卫之前
    （场景卡是 role=button，写在守卫之后实测毫无反应）。
@@ -2117,10 +2119,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.361";
+  const GAME_VERSION = "3.5.362";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.362", note: "玩法层（涂鸦/拼贴/拍照/节奏等所有 gamekit 玩法，z-index 36）从来没有困焦：实测 d2_library_doodle 打开后连按 8 次 Tab，焦点序列 body→body→顶栏 BUTTON×5→btn-auto，全在层外；而顶栏此刻被 body.game-layer-open 设成 opacity:0 + pointer-events:none，玩家看到的是「焦点消失」，读屏用户则在 5 个不可见按钮间跳。修法：trapFocusIn 升级为「困焦组」——新增 opts.extra 把层外兄弟节点并进来（玩法说明栏 .game-help-bar 就在 #game 下与层同级，内含「知道了/展开/跳过这个玩法」，只困层会让键盘用户按不到跳过），判据从 !layer.contains(act) 改为 !inGroup(act)；gamekit 的 createShell 接入，窄屏首次进入（.gh-modal 显式模态）初始焦点给「知道了」，并让迟到的 rAF 容器聚焦不再抢焦点。实测：首次进入 focus=gh-toggle、Tab×6 全在组内循环（gh-skip→doodle-submit→gh-toggle）、点「知道了」正常收起、pageerror 0。契约 tests/modal-focus-trap.test.mjs 增 1 条、改 2 条。" },
         { ver: "3.5.361", note: "剧情互动浮层（梦境 / 时光胶囊投递 / 回响 / 气味闪回）按 Esc 会整局掉回标题，当前进度丢失。这四层挂在 #game 不在 #overlay，全局那条「Esc = 回标题」把它们当空气；实测梦境层有「✕ 醒来」却按 Esc 直接 backToTitle()（回标题不自动存档）。改为按层语义兜住、一律不回标题：梦境有打开的场景卡先关卡、否则等同「醒来」；胶囊等同「读完」（要标记已投递，否则下次还弹）；回响 / 气味闪回是必选互动，只提示不关闭（关掉会让玩家卡在节点无路可走）。坑：兜底必须写在 isEditableTarget 守卫之前——场景卡是 role=button，第一版写在守卫之后实测按 Esc 毫无反应。四层各实测通过：梦境 打开卡→Esc 关卡/再 Esc 醒来且 node 前进、胶囊 Esc 后层消失且 node 前进、回响与气味层仍在且不回标题、pageerror 0。" },
         { ver: "3.5.360", note: "① 教程层（新玩家第一屏）没有困焦：实测打开时焦点仍在 body，Tab 5/5 跑到背后顶栏，摸不到「开始故事」→ 初始焦点给按钮 + 层内循环。② 梦境层 4 个场景卡可 Tab 但焦点会出层，出层后只剩「醒来」→ 初始焦点给第一个场景卡 + 层内循环。③ 迷你玩法层声明 aria-modal=true 却允许 Tab 走出模态 → 同一个工具（window.__sakuraTrapFocus 暴露给独立脚本 minigames.js）。契约 tests/modal-focus-trap.test.mjs 扩到 7 条。" },
         { ver: "3.5.359", note: "① #overlay 之外的四个模态层（回信卡 / 回响 / 气味闪回 / 时光胶囊投递）没有困焦：实测打开回信卡焦点仍在 body，按一次 Tab 就穿到背后顶栏 → 抽 trapFocusIn() 统一处理（初始焦点进层、层内 Tab 循环、移除自摘）。② 回信卡关闭后焦点落到 body：窄屏顶栏的「消息」是 display:none，v3.5.342 的「送回 #btn-inbox」静默失败 → 按可见性回退到「更多」/第一颗可见顶栏按钮。新增 tests/modal-focus-trap.test.mjs 4 条。" },
@@ -4751,8 +4754,15 @@
      层内 Tab / Shift+Tab 循环，层被移除后监听自动摘掉（isConnected 判据）。 */
   function trapFocusIn(layer, opts) {
     if (!layer) return () => {};
-    const focusables = () => Array.prototype.slice
-      .call(layer.querySelectorAll('button, [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+    /* v3.5.362：允许把「层外的兄弟节点」并进同一个困焦组。玩法说明栏（.game-help-bar）挂在 #game 下、
+       与玩法层同级，里面是「知道了 / 展开 / 跳过这个玩法」——只困玩法层会把这三个按钮锁在圈外，
+       键盘用户反而没法跳过。传入 opts.extra 后，Tab 顺序 = 层内控件在前、extra 依次在后。 */
+    const extra = (opts && Array.isArray(opts.extra) ? opts.extra : []).filter(Boolean);
+    const roots = [layer].concat(extra);
+    const inGroup = (n) => !!n && roots.some((r) => r === n || r.contains(n));
+    const focusables = () => roots
+      .flatMap((root) => Array.prototype.slice
+        .call(root.querySelectorAll('button, [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')))
       .filter((n) => !n.disabled && n.getClientRects().length);   // getClientRects 才能排除 display:none 祖先
     const onKey = (e) => {
       if (!layer.isConnected) { document.removeEventListener("keydown", onKey, true); return; }
@@ -4762,8 +4772,8 @@
       if (!f.length) { e.preventDefault(); layer.focus(); return; }
       const first = f[0], last = f[f.length - 1];
       if (e.shiftKey) {
-        if (act === first || !layer.contains(act)) { e.preventDefault(); last.focus(); }
-      } else if (act === last || !layer.contains(act)) {
+        if (act === first || !inGroup(act)) { e.preventDefault(); last.focus(); }
+      } else if (act === last || !inGroup(act)) {
         e.preventDefault(); first.focus();
       }
     };

@@ -22,7 +22,10 @@ test("引擎抽出 trapFocusIn：可见性判据 + Tab/Shift+Tab 循环 + 层移
   const block = engine.slice(at, at + 2200);
   assert.match(block, /getClientRects\(\)\.length/, "可聚焦判据必须排除 display:none 祖先（isConnected 判不出）");
   assert.match(block, /e\.shiftKey/, "Shift+Tab 要反向循环");
-  assert.ok(block.includes("!layer.contains(act)"), "焦点被送到层外时要拉回来");
+  /* v3.5.362：判据从「是否在 layer 内」升级为「是否在困焦组内」——组 = 层 + opts.extra
+     （玩法说明栏挂在 #game 下、与玩法层同级，只困 layer 会让键盘用户按不到「跳过这个玩法」）。 */
+  assert.match(block, /!inGroup\(act\)/, "焦点被送到组外时要拉回来");
+  assert.match(block, /Array\.isArray\(opts\.extra\)/, "要支持把层外兄弟节点并进困焦组");
   assert.match(block, /!layer\.isConnected[\s\S]{0,80}removeEventListener\("keydown", onKey, true\)/, "层被移除后监听要自摘");
   assert.match(block, /document\.addEventListener\("keydown", onKey, true\)/, "捕获阶段挂监听，body 有焦点时也能拦住");
 });
@@ -79,4 +82,13 @@ test("迷你玩法层（aria-modal=true）也困焦", () => {
   const mg = read("js/minigames.js");
   assert.match(mg, /window\.__sakuraTrapFocus\?\.\(overlay, \{ initialFocus: skip \}\)/,
     "声明了 aria-modal 就要真的困住 Tab");
+});
+
+test("v3.5.362：所有 gamekit 玩法层接困焦，并把说明栏并进困焦组", () => {
+  const kit = fs.readFileSync(new URL("../js/gamekit.js", import.meta.url), "utf8");
+  assert.match(kit, /window\.__sakuraTrapFocus\?\.\(layer, \{/, "createShell 要接困焦（涂鸦/拼贴/拍照等全部玩法走它）");
+  assert.match(kit, /extra: helpBar \? \[helpBar\] : \[\]/, "说明栏是层外兄弟节点，必须并进困焦组，否则按不到「跳过这个玩法」");
+  assert.match(kit, /initialFocus: ghOpen \? helpBar\.querySelector\("\.gh-toggle"\) : undefined/,
+    "窄屏首次进入是显式模态，初始焦点给「知道了」");
+  assert.match(kit, /!layer\.__gkFocusGiven/, "说明栏模态时 rAF 的容器聚焦不许抢焦点");
 });
