@@ -304,6 +304,8 @@ npm run test:play                   # 十画像真人试玩 ~863s（本机 2026-
   `author-name.hf.space` 会 404）
 - 详细记录 → [docs/20261029-1644-抱脸部署-Doubao.md](docs/20261029-1644-抱脸部署-Doubao.md)
 
+> **浮层层级速查**：改任何浮层（`*-layer` / `#overlay` / `.mg-overlay`）之前先看 [docs/20261226-0815-浮层层级表-Doubao.md](docs/20261226-0815-浮层层级表-Doubao.md) —— 谁盖谁、Tab 与 Esc 归谁管、关闭后焦点去哪。
+
 ## 【当前开发进度】
 
 > ⚠️ **运维事件（2026-12-25 02:10）**：Instabox 盒子被平台自动滥用检查判定「出站扫互联网（端口 3000 打 7592 个目标）」并整机暂停，lock 到 UTC `2026-12-25T17:18:09Z`（北京 12-26 01:18），线上 `/`、`/VERSION`、`/api/health` 全 409，数据保留；v3.5.328 已推双远端但因盒子被锁**尚未上线**。详见 [docs/20261225-0210-Instabox盒子被自动滥用检查锁定-Doubao.md](docs/20261225-0210-Instabox盒子被自动滥用检查锁定-Doubao.md)。 已加 `tools/box_lock_watch.sh` 盒锁守卫（轻量 curl 三态判定，本机 crontab 每 10 分钟一次，日志 `logs/box-lock-watch.log`），解锁后它会给 `READY_FOR_DEPLOY` 再发版核验。
