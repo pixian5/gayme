@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.375：结局淡入那 1 秒里切走，会把结局节点写成「继续游戏」的目标。gotoNode 遇到带 ending
+              的节点先 return，1 秒后才由 setTimeout 调 showEnding，这 1 秒里 state.inGame 仍是 true；
+              玩家正好在结局淡入时切后台/锁屏/关标签，pagehide 与 visibilitychange 的 autoSave(true)
+              就把结局节点落进了自动存档。下次打开点「继续游戏」直接落回结局屏、再播一遍结局。
+              实测修复前 afterNode = sy_ending_good，修复后仍是 prologue_1。修法：autoSave 里对
+              带 ending 的节点直接 return（结局没有「继续」语义），普通节点存档不受影响（已复测）。
+
    v3.5.374：「离线可启动」这条缺陷回归十几轮一直在「跳过」，跳过理由写的是「本环境 SW 未接管」，
               实测却是 SW 早已 activated 并接管。根因在用例自身：page.evaluate("() => …") 把箭头函数
               写成**字符串**，Playwright 按表达式求值拿到的是函数对象、序列化成 undefined，于是
@@ -2211,10 +2218,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.374";
+  const GAME_VERSION = "3.5.375";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.375", note: "结局淡入的那一秒里切走，结局节点会被写成「继续游戏」的存档位：下次打开点继续，直接又落回结局屏、再播一遍结局。原因是走到结局节点时先返回、一秒后才显示结局屏，这一秒里游戏仍算「进行中」，切后台就会触发一次强制存档。现在结局节点不再进自动存档，玩家之后再点继续，回到的是结局之前那个正常存档点。" },
     { ver: "3.5.374", note: "「离线可启动」这条回归一直显示跳过，理由写「SW 未接管」，其实是用例自己测不准：把箭头函数写成字符串传给 page.evaluate，Playwright 当表达式求值只拿到函数对象、返回 undefined，判定恒假；另一处又用固定 800ms 后的快照当可玩证据。改成真实函数 + 等引擎就绪后，实测离线启动正常（标题页可读、预缓存 29 项齐全），从此这条给出真结论而不是跳过。新增一条静态守卫，防止同类写法再混进测试。" },
     { ver: "3.5.373", note: "导入备份后「已探节点」这类跨局累计会回退：importData 只把 localStorage 整份换成备份，引擎内存里的 exploredNodes / playCount / loopCount 还是本机旧值 —— ① 实测导入一份含 30 个已探节点的备份后，统计面板仍写「剧情进度 1 / 637」、流程图按本机旧值亮锁；② 更糟的是写回：再走 25 个新节点触发 flushExploredNodes 时，内存旧镜像 + 新节点被整份写回存储，备份里那 30 个节点全部消失（实测一个不剩），跨设备迁移等于白导、还没有任何提示。与 v3.5.370「清空所有数据被内存镜像写回」同一类错：落盘前内存必须与存储对齐。修法：导入回调里先重载 exploredNodes / playCount / loopCount、清 exploredDirty、清空 visitedNodes（本周目交给 currentSession 恢复），**再**调 backToTitle（它开头就会 flushExploredNodes(true)，顺序反了等于白改）。实测导入后面板「剧情进度 30 / 637」「结局 2 / 13」「关键词 3 / 11」，再走 26 个节点后备份的 30 个仍在（共 55）。契约 tests/import-reload.test.mjs 2 条（镜像重载 + 顺序）。" },
     { ver: "3.5.372", note: "图鉴「本页 N 项新解锁，点此定位」这条定位条自己成了新的遮挡物：它被做成浮在面板底部中央的胶囊（v3.5.365 为守住「零占正文高度」而脱流），重叠普查（tools/qa-overlap.mjs，320×480@130% / 844×390@130% / 390×844 三档）实测 12 处压在卡片文字上 —— 关键词页 6 处、结局图鉴 6 处，被压的是「？？？？」「真结局 · 林诗雨」这类卡名，最大一块 239px²；与 v3.5.280 修掉的「圆形 ↓ 浮标压字」是同一个错。改挂到 .overlay-header 的标题行（关闭键左侧）：header 高度本来就由关闭键决定，纵向内边距收到 2px 后胶囊 29px < 关闭键 32px，三档实测 header 高度与无 banner 时完全一致（77 / 69 / 77），首屏完整 CG 卡数不变（1 / 4 / 6，1bk 口径），压卡 0 处，点击定位 + 描边高亮 + aria-label 全部保留；窄屏文字收成「N 项新」（标题行在 320 宽只留约 118px），完整语义走 aria-label。契约 tests/gal-locate.test.mjs 改为「position: static、不许脱流、min-height:0 不撑高标题行」，并新增「不许 position: absolute」的反向断言。" },
@@ -4487,8 +4495,21 @@
     };
   }
 
+  /* v3.5.375：结局节点不能被写进任何存档位。
+     gotoNode 遇到带 ending 的节点时先 `return` 出去，1 秒后才由 setTimeout 调 showEnding；
+     这 1 秒里 state.inGame 仍是 true、currentNode 已经是结局节点 —— 三个入口都会读到这个中间态：
+       ① pagehide / visibilitychange 的 autoSave(true)：自动存档被改成结局节点，下次「继续游戏」直接落回结局屏；
+       ② 按快存（S 键 / 快存），写槽 0：槽 0 存成结局节点；
+       ③ 存档面板存任意槽：该槽存成结局节点，之后读档就是重播结局，看起来像存档损坏。
+     结局没有「继续」语义，统一拦掉；玩家在这之后再存，存到的是当前可玩进度。 */
+  function atEndingNode() {
+    const node = SCRIPT[state.currentNode];
+    return !!(node && node.ending);
+  }
+
   function quickSave() {
     if (!state.inGame) return;
+    if (atEndingNode()) { flashAction("结局画面无法存档"); return; }   // v3.5.375
     flashAction(Saves.quickSave(snapshot()) ? "已快存" : "快存失败：浏览器存储不可用");
   }
 
@@ -4503,6 +4524,7 @@
   let playTickAt = Date.now();
   function autoSave(force = false) {
     if (!state.inGame) return;
+    if (atEndingNode()) return;   // v3.5.375：结局节点不进自动存档（见 atEndingNode 注释）
     const now = Date.now();
     if (!force && now - lastAutoSaveAt < 3000) return;
     lastAutoSaveAt = now;
@@ -4519,6 +4541,8 @@
 
   function saveToSlot(slot) {
     if (!state.inGame) { flashAction("当前无法存档"); return; }
+    // v3.5.375：结局淡入窗口内存槽会把结局节点写进槽位（与 autoSave 同一中间态）
+    if (atEndingNode()) { flashAction("结局画面无法存档"); return; }
     if (Saves.save(slot, snapshot())) {
       // v3.5.71：只在存档浮层实际打开时刷新槽位列表。
       // window.__game.saveToSlot() / 快捷键等直写入口没有 overlayBody，旧代码会在这里空引用崩溃。
