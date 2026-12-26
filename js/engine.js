@@ -4731,6 +4731,9 @@
     document.body.classList.add("overlay-open");
     pauseParticlesForOverlay();
     el.overlay.classList.remove("hidden");
+    /* v3.5.365：「本页 N 项新解锁，点此定位」是挂在 .overlay-panel 上的浮动胶囊（不占正文高度），
+       换面板时先清掉，免得在设置/历史页残留一条属于图鉴的定位条。 */
+    el.overlay.querySelectorAll(".gal-banner").forEach((n) => n.remove());
     el.overlayBody.focus();
     /* v3.5.351：进「朋友圈」即视为看过（面板会把动态全部列出来），红点清零。 */
     if (type === "moments") {

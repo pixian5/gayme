@@ -49,8 +49,8 @@
           "js/ui/panels.js",
           "js/gamekit.js"
         ],
-        "bytes": 219519,
-        "brBytes": 53894
+        "bytes": 219551,
+        "brBytes": 53906
       }
     ],
     "title": [
@@ -97,8 +97,8 @@
           "js/games/lazy-loader.js",
           "js/engine.js"
         ],
-        "bytes": 290629,
-        "brBytes": 96881
+        "bytes": 290694,
+        "brBytes": 96824
       }
     ],
     "story": [

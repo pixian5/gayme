@@ -10,15 +10,17 @@ const panels = fs.readFileSync(new URL("../js/ui/panels.js", import.meta.url), "
 const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
 
 test("三类图鉴都渲染「本页 N 项新解锁」定位条，且 N 取真实未看数", () => {
-  assert.match(panels, /function galNewBanner\(count, kind\) \{[\s\S]{0,400}data-gal-locate="\$\{kind\}"/,
+  assert.match(panels, /function showGalBanner\(count, kind\) \{[\s\S]{0,900}data-gal-locate="\$\{kind\}"/,
     "要有统一的 banner helper");
-  assert.match(panels, /galNewBanner\(newEndings\.size, "endings"\)\}/, "结局图鉴");
-  assert.match(panels, /galNewBanner\(newCgs\.size, "cgs"\)\}/, "CG 图鉴");
-  assert.match(panels, /galNewBanner\(newKeywords\.size, "keywords"\)\}/, "关键词页");
-  // v3.5.365 定稿：定位条必须塞进「收集进度」那一行（插值），不许再独占一行 ——
-  // 整行按钮会把 844x390@130% 首屏完整 CG 卡从 4 张压到 0 张（缺陷用例 1bk 打红）。
-  assert.ok(!/progressBar \+ galNewBanner\(/.test(panels), "定位条不许独占一行");
-  assert.match(panels, /function galNewBanner\(count, kind\) \{\s*if \(!count\) return "";/, "没有新条目不能占位");
+  assert.match(panels, /showGalBanner\(newEndings\.size, "endings"\)/, "结局图鉴");
+  assert.match(panels, /showGalBanner\(newCgs\.size, "cgs"\)/, "CG 图鉴");
+  assert.match(panels, /showGalBanner\(newKeywords\.size, "keywords"\)/, "关键词页");
+  // v3.5.365 定稿三：定位条必须挂在 .overlay-panel 上、绝对定位脱流 ——
+  // 只要它占正文布局高度（整行 +26px，或塞进进度行 +2~26px），844x390@130% 首屏完整 CG 卡
+  // 就会从 4 张掉到 0 张（缺陷用例 1bk 打红，实测两轮都撞）。
+  assert.match(panels, /closest\("\.overlay-panel"\)/, "要挂到面板上，而不是正文里");
+  assert.match(panels, /panel\.insertAdjacentHTML\("beforeend"/, "追加到面板（不在 .overlay-body 内）");
+  assert.match(panels, /function showGalBanner\(count, kind\) \{[\s\S]{0,200}if \(!count\) return null;/, "没有新条目不能出现");
 });
 
 test("定位到第一条「新」：滚动 + 短暂描边高亮", () => {
@@ -29,12 +31,12 @@ test("定位到第一条「新」：滚动 + 短暂描边高亮", () => {
   assert.match(block, /scrollIntoView\(\{ block: "center"/, "滚到视口中间");
   assert.match(block, /classList\.add\("gal-flash"\)/, "高亮");
   assert.match(css, /\.gal-flash \{ animation: galFlash/, "要有高亮动画");
-  assert.match(css, /\.gal-banner \{[\s\S]{0,400}display: inline-flex/, "定位条是进度行内的紧凑胶囊（不占首屏高度）");
-  assert.match(css, /\.gal-banner \{[\s\S]{0,400}margin: 0 0 0 auto/, "靠右，待在进度行里");
+  assert.match(css, /\.gal-banner \{[\s\S]{0,120}position: absolute/, "定位条必须绝对定位（零占用正文高度）");
+  assert.match(css, /\.gal-banner \{[\s\S]{0,200}bottom: calc\(12px/, "浮在面板底部");
 });
 
 test("CG 图鉴点击定位时先把批次补渲染到出现「新」（否则角标在未渲染部分）", () => {
-  const at = panels.indexOf('el.overlayBody.querySelector("[data-gal-locate]")?.addEventListener("click", () => {\n      if (locateFirstNew(grid)) return;');
+  const at = panels.indexOf("galBtn?.addEventListener(\"click\", () => {\n      if (locateFirstNew(grid)) return;");
   assert.ok(at > 0, "CG 面板要有专属定位分支（先判已渲染）");
   const block = panels.slice(at, at + 520);
   assert.match(block, /while \(!grid\.querySelector\("\.gal-new"\) && rendered < CGS\.length && guard\+\+ < 60\) appendBatch\(\);/,

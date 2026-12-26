@@ -1409,26 +1409,32 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 .gal-badge.pulse { animation: badgePulse 1.5s ease-in-out infinite; }
 /* v3.5.365：图鉴顶部「本页 N 项新解锁，点此定位」。
    CG 图鉴首批只渲染 4 张，新解锁的 CG 常在未渲染的那部分 —— 光有角标玩家看不到，得给一条可点的定位入口。 */
-/* v3.5.365 定稿：不再独占一行 —— 第一版是整行按钮，直接把 844×390@130% 的首屏完整 CG 卡
-   从 4 张压到 0 张（既有门槛 1bk「首屏 ≥3」当场打红，defects 365 实测 fully=0）。
-   改成塞进收集进度那一行、靠右的紧凑胶囊：零新增高度，首屏预算一分不动。 */
+/* v3.5.365 定稿三：定位条必须**零占用正文布局高度**。
+   ①整行按钮（+26px）→ 844×390@130% 首屏完整 CG 卡 4 → 0（缺陷用例 1bk 判 ≥3 直接打红）；
+   ②塞进「收集进度」标题行（仍 +2~26px）→ 同一档仍然 fully = 0（该档本来就卡在临界）。
+   最终形态：浮在**面板底部中央**的胶囊，挂在 .overlay-panel 上（不在 .overlay-body 里），
+   position:absolute 脱流，正文一个像素都不动（.overlay-panel 自带 transform，是包含块）。 */
 .gal-banner {
+  position: absolute;
+  left: 50%;
+  bottom: calc(12px * var(--ui-scale, 1));
+  transform: translateX(-50%);
+  z-index: 6;
   display: inline-flex;
   align-items: center;
-  gap: calc(4px * var(--ui-scale, 1));
-  flex: 0 0 auto;
-  margin: 0 0 0 auto;
-  padding: calc(1px * var(--ui-scale, 1)) calc(8px * var(--ui-scale, 1));
+  gap: calc(5px * var(--ui-scale, 1));
+  max-width: calc(100% - 32px);
+  padding: calc(4px * var(--ui-scale, 1)) calc(13px * var(--ui-scale, 1));
   font-family: inherit;
   font-size: calc(11px * var(--ui-scale, 1));
   line-height: 1.5;
   letter-spacing: 0;
   white-space: nowrap;
-  max-width: 100%;
   color: #ffe0ea;
-  background: rgba(255, 80, 80, 0.16);
+  background: rgba(60, 20, 34, 0.94);
   border: 1px solid rgba(255, 120, 120, 0.55);
   border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
   cursor: pointer;
 }
 .gal-banner:hover, .gal-banner:focus-visible { background: rgba(255, 80, 80, 0.26); }

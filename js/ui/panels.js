@@ -724,15 +724,24 @@ window.SakuraPanels = function (C) {
      红点亮着、面板里一个「新」都看不到，只能一路滚到列表末尾自己找。
      结局图鉴 13 张、关键词一本十几条同理（角标在下面，玩家只看得到第一屏）。
      所以面板顶部补一条「本页 N 项新解锁」，点一下定位到第一条，「新」才真的看得见。 */
-  function galNewBanner(count, kind) {
-    if (!count) return "";
-    /* v3.5.365 定稿：窄屏（<=480px）文案必须短 —— 长文案在 390×844@130% 的「收集进度」行里
-       会把整行撑成 3 行（rowH 26 → 82），首屏完整卡被吃掉 2 张（1bl 判 ≥5 打红）。 */
+  /* v3.5.365 定稿二：定位条必须**零占用**正文布局高度。
+     第一版做成整行按钮（+26px）→ 844×390@130% 首屏完整 CG 卡 4 → 0（1bk 判 ≥3 打红）；
+     第二版塞进进度标题行（仍 +2~26px）→ 同一个用例仍然 fully = 0（该档本来就卡在临界）。
+     所以改成浮在**面板底部中央**的胶囊：挂在 `.overlay-panel` 上（不在 `.overlay-body` 里），
+     `position:absolute` 脱流，正文一个像素都不动。 */
+  function showGalBanner(count, kind) {
+    const body = el.overlayBody;
+    const panel = body && body.closest(".overlay-panel");
+    if (!panel) return null;
+    panel.querySelectorAll(".gal-banner").forEach((n) => n.remove());
+    if (!count) return null;
     const narrow = (window.innerWidth || 1280) <= 480;
     const label = narrow ? `${count} 项新 · 定位` : `本页 ${count} 项新解锁，点此定位`;
-    return `<button type="button" class="gal-banner" data-gal-locate="${kind}">
-      <span class="gal-banner-dot" aria-hidden="true"></span>${label}
-    </button>`;
+    panel.insertAdjacentHTML("beforeend",
+      `<button type="button" class="gal-banner" data-gal-locate="${kind}">
+        <span class="gal-banner-dot" aria-hidden="true"></span>${label}
+      </button>`);
+    return panel.querySelector(".gal-banner");
   }
   // 滚动到第一个「新」并短暂描边高亮（三类面板共用）
   function locateFirstNew(root) {
@@ -753,13 +762,13 @@ window.SakuraPanels = function (C) {
     const progressBar = `<div class="cg-progress">
       <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;">
         <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">✦ 结局收集</span>
-        ${galNewBanner(newEndings.size, "endings")}
         <span style="font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;">${unlockedCount} / ${ENDINGS.length}</span>
       </div>
       <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
         <div style="height:100%;width:${Math.round((unlockedCount / ENDINGS.length) * 100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>
       </div>
     </div>`;
+    const galBtn = showGalBanner(newEndings.size, "endings");
     el.overlayBody.innerHTML = progressBar + `<div class="gallery-grid">` + ENDINGS.map((e) => {
       const unlocked = Saves.isEndingUnlocked(e.id);
       return `<div class="gallery-card ${unlocked ? "unlocked" : "locked"}">
@@ -769,9 +778,7 @@ window.SakuraPanels = function (C) {
         ${unlocked && e.note ? `<div style="margin-top:6px;font-size:calc(11px * var(--ui-scale, 1));line-height:1.6;color:rgba(255,216,228,0.55);">${escapeHtml(e.note)}</div>` : ""}
       </div>`;
     }).join("") + "</div>";
-    el.overlayBody.querySelector("[data-gal-locate]")?.addEventListener("click", () => {
-      locateFirstNew(el.overlayBody);
-    });
+    galBtn?.addEventListener("click", () => locateFirstNew(el.overlayBody));
   }
 
   function renderAbout() {
@@ -819,7 +826,6 @@ window.SakuraPanels = function (C) {
            右侧计数允许整体换到下一行并右对齐。 -->
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:8px;">
         <span style="flex:0 0 auto;white-space:nowrap;font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">✦ 收集进度</span>
-        ${galNewBanner(newKeywords.size, "keywords")}
         <span style="flex:1 1 auto;min-width:0;text-align:right;word-break:keep-all;font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;">关键词 ${unlocked.length}/${kwTotal} · 合成 ${composed.length}/${recipeTotal} · 记忆 ${memoryList.length} 段</span>
       </div>
       <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
@@ -827,6 +833,7 @@ window.SakuraPanels = function (C) {
       </div>
     </div>`;
 
+    const galBtn = showGalBanner(newKeywords.size, "keywords");
     let html = progressBar;
 
     // 合成台
@@ -901,9 +908,7 @@ window.SakuraPanels = function (C) {
     html += "</div>";
 
     el.overlayBody.innerHTML = html;
-    el.overlayBody.querySelector("[data-gal-locate]")?.addEventListener("click", () => {
-      locateFirstNew(el.overlayBody);
-    });
+    galBtn?.addEventListener("click", () => locateFirstNew(el.overlayBody));
 
     // 绑定合成按钮
     el.overlayBody.querySelectorAll(".compose-btn").forEach(btn => {
@@ -946,7 +951,6 @@ window.SakuraPanels = function (C) {
     const progressBar = `<div class="cg-progress">
       <div class="cg-progress-row">
         <span class="cg-progress-label">✦ CG 收集</span>
-        ${galNewBanner(newCgs.size, "cgs")}
         <span class="cg-progress-count">${unlockedCount} / ${CGS.length}</span>
       </div>
       <div class="cg-progress-track">
@@ -954,6 +958,7 @@ window.SakuraPanels = function (C) {
       </div>
     </div>`;
     // v3.4.97：首批 6 张，滚动到哨兵再追加；避免一次插入 11 张 <picture> 造成 400ms+ 长任务。
+    const galBtn = showGalBanner(newCgs.size, "cgs");
     el.overlayBody.innerHTML = progressBar
       + `<div class="cg-grid" data-cg-grid></div>`
       + `<div data-cg-sentinel style="height:1px"></div>`
@@ -1048,7 +1053,7 @@ window.SakuraPanels = function (C) {
     }
     /* v3.5.365：CG 图鉴首批只渲染 4 张，新解锁的 CG 若排在第 5 张之后，打开面板时角标根本还没进 DOM。
        点「定位」时先把批次补到出现第一个「新」（上限 guard 防止死循环：CGS 只有几十张、BATCH=4），再滚过去。 */
-    el.overlayBody.querySelector("[data-gal-locate]")?.addEventListener("click", () => {
+    galBtn?.addEventListener("click", () => {
       if (locateFirstNew(grid)) return;
       let guard = 0;
       while (!grid.querySelector(".gal-new") && rendered < CGS.length && guard++ < 60) appendBatch();
