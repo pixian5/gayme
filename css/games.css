@@ -376,7 +376,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .scent-status { font-size: 14px; color: rgba(220,255,200,0.7); }
 .scent-actions button {
   padding: 10px 32px;
-  background: linear-gradient(135deg, rgba(180,220,150,0.6), rgba(120,180,100,0.6));
+  /* v3.5.381 对比度：白字压合成后的浅绿底(约106,140,92)只有 3.58，把渐变整体压深 → 约 6.4 */
+  background: linear-gradient(135deg, rgba(76,126,64,0.82), rgba(58,104,48,0.8));
   border: 1px solid rgba(220,255,200,0.5);
   border-radius: 24px;
   color: #fff8e0; font-size: 16px; letter-spacing: 4px;
@@ -452,7 +453,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .silence-hint {
   font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 4px;
-  color: rgba(255,200,220,0.5);
+  /* v3.5.381 对比度：0.5 实测 3.45，提到 0.8 → 约 6 */
+  color: rgba(255,200,220,0.8);
   transition: opacity 0.6s ease;
 }
 /* v3.5.230：这一层从来没有自己的层规则——.silenceChoice-layer 是 static/无 z-index，
@@ -519,7 +521,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .touch-portrait svg { width: 100%; height: 100%; }
 .touch-portrait-empty {
   display: flex; align-items: center; justify-content: center;
-  width: 100%; height: 100%; color: rgba(255,255,255,0.3);
+  width: 100%; height: 100%; color: rgba(255,255,255,0.8);
   border: 1px dashed rgba(255,255,255,0.2); border-radius: 12px;
 }
 .touch-hotspot {
@@ -3641,8 +3643,10 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .fg-info {
   position: absolute; right: 12px; top: 12px;
-  font-size: calc(13px * var(--ui-scale, 1)); color: #d8e8ff;
-  background: rgba(0,0,0,0.4);
+  /* v3.5.381 对比度：#d8e8ff 压雾层(约117,120,126)只有 3.56，改纯白 → 约 5 */
+  font-size: calc(13px * var(--ui-scale, 1)); color: #fff;
+  /* v3.5.381：白字配 0.4 黑底实测 4.48（差 0.02），底加到 0.55 → 约 5.4 */
+  background: rgba(0,0,0,0.55);
   padding: 4px 10px; border-radius: 8px;
   letter-spacing: 2px;
 }
@@ -3909,7 +3913,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   padding: 10px 24px;
   background: linear-gradient(135deg, rgba(255,140,170,0.7), rgba(200,100,140,0.6));
   border: 1px solid rgba(255,200,220,0.6);
-  border-radius: 20px; color: #fff;
+  /* v3.5.381 对比度：白字压浅粉底(约233,159,187)只有 2.07，改深玫棕 → 约 6.6 */
+  border-radius: 20px; color: #4a1a2a;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
@@ -4207,7 +4212,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .ff-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .ff-actions button, .ff-reading-close {
   padding: 10px 24px;
-  background: linear-gradient(135deg, rgba(255,220,120,0.6), rgba(220,180,80,0.5));
+  /* v3.5.381 对比度：白字压合成后的暗金底只有 4.41（差 0.09），把渐变整体压深 → 约 5.4 */
+  background: linear-gradient(135deg, rgba(170,130,50,0.75), rgba(150,110,40,0.72));
   border: 1px solid rgba(255,240,150,0.5);
   border-radius: 20px; color: #fff;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
@@ -4299,7 +4305,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   padding: 10px 24px;
   background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
   border: 1px solid rgba(180,140,120,0.5);
-  border-radius: 20px; color: #fff;
+  /* v3.5.381 对比度：白字压米黄底只有 2.26，改深棕 → 约 6.4 */
+  border-radius: 20px; color: #3a2a1a;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
@@ -4365,14 +4372,16 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .bt-power-val {
   width: 50px; text-align: right;
   font-family: "Courier New", monospace;
-  color: #b86050;
+  /* v3.5.381 对比度：#b86050 压浅蓝刻度尺只有 2.29，改深红 → 约 5.3 */
+  color: #78231a;
 }
 .bt-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .bt-actions button, .bt-reading-close {
   padding: 10px 24px;
   background: linear-gradient(135deg, rgba(216,168,120,0.7), rgba(180,140,90,0.6));
   border: 1px solid rgba(180,140,120,0.5);
-  border-radius: 20px; color: #fff;
+  /* v3.5.381 对比度：白字压米黄底只有 2.22，改深棕 → 约 6.1 */
+  border-radius: 20px; color: #3a2a1a;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
@@ -4698,7 +4707,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .tg-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .tg-actions button, .tg-reading-close {
   padding: 10px 24px;
-  background: linear-gradient(135deg, rgba(255,220,120,0.6), rgba(200,180,80,0.5));
+  /* v3.5.381 对比度：白字压合成后的暗金底只有 4.18，把渐变整体压深 → 约 5.2 */
+  background: linear-gradient(135deg, rgba(170,130,50,0.75), rgba(150,115,40,0.72));
   border: 1px solid rgba(255,240,150,0.5);
   border-radius: 20px; color: #fff;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
@@ -4798,7 +4808,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   padding: 10px 24px;
   background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
   border: 1px solid rgba(180,140,120,0.5);
-  border-radius: 20px; color: #fff;
+  /* v3.5.381 对比度：白字压在合成后的米黄底(约195,167,134)只有 2.28，改深棕 → 约 6.3 */
+  border-radius: 20px; color: #3a2a1a;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
@@ -6788,7 +6799,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .ji-frag-0 { background: linear-gradient(135deg, #d0482a, #8c2410); }
 .ji-frag-1 { background: linear-gradient(135deg, #3c72d8, #1a2e94); }
 .ji-frag-2 { background: linear-gradient(135deg, #3f8c28, #266016); }
-.ji-frag-3 { background: linear-gradient(135deg, #c08a20, #8a5c10); }
+/* v3.5.381：这一块原来最亮，白字实测 4.16，再压深一档 → 约 5.7 */
+.ji-frag-3 { background: linear-gradient(135deg, #a87518, #6e4408); }
 .ji-correct .ji-fragment { box-shadow: 0 0 12px rgba(180,240,150,0.6); }
 .ji-info {
   font-size: calc(13px * var(--ui-scale, 1)); color: #d8b0ff;

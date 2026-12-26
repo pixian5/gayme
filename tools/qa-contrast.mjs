@@ -271,7 +271,8 @@ async function scan(label) {
 }
 
 const results = [];
-const needScene = (s) => SCENE === "all" || SCENE === s;
+const SCENES = SCENE.split(",").map((x) => x.trim()).filter(Boolean); // 支持 --scene=title,panels 多选
+const needScene = (s) => SCENES.includes("all") || SCENES.includes(s);
 
 if (needScene("title")) results.push(...await scan("标题页"));
 
@@ -299,8 +300,14 @@ if (needScene("gamekit")) {
      底最花的地方——每个玩法都有一行说明栏（.gh-*）和结果面板，而此前一次都没量过。
      逐个 GameKit.run(type, {}, "qa_contrast") 起层 → scan → cancelAll 收掉。
      少数玩法要求特定 config（如 postcard）起不来层，跳过并计数，不算失败。 */
+  /* v3.5.381：必须先真正进入对话页再起玩法层。此前只点 .tutorial-ok，页面仍停在标题页，
+     玩法层挂在 #game 里被标题页盖住 —— pickRoot 认它「可见」，但 elementFromPoint 全部命中
+     标题页元素，于是每个玩法都收集到 0 个文字元素（单跑 --scene=gamekit 时全线 0 元素的真因；
+     跑 --scene=all 时因为前一场景已经 newGame 进对话页，才侥幸正常）。 */
+  await page.evaluate(async () => { window.Saves.clearAll(); await window.__game.newGame(); });
+  await page.waitForTimeout(1500);
   await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(400);
   const gkTypes = await page.evaluate(() => (window.GameKit?.types?.() || []));
   let started = 0, skipped = [];
   for (const type of gkTypes) {
