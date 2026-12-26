@@ -1407,6 +1407,40 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   z-index: 1;
 }
 .gal-badge.pulse { animation: badgePulse 1.5s ease-in-out infinite; }
+/* v3.5.365：图鉴顶部「本页 N 项新解锁，点此定位」。
+   CG 图鉴首批只渲染 4 张，新解锁的 CG 常在未渲染的那部分 —— 光有角标玩家看不到，得给一条可点的定位入口。 */
+.gal-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6px * var(--ui-scale, 1));
+  width: 100%;
+  margin: 0 0 calc(10px * var(--ui-scale, 1));
+  padding: calc(7px * var(--ui-scale, 1)) calc(10px * var(--ui-scale, 1));
+  font-family: inherit;
+  font-size: calc(12px * var(--ui-scale, 1));
+  letter-spacing: 1px;
+  color: #ffe0ea;
+  background: rgba(255, 80, 80, 0.16);
+  border: 1px solid rgba(255, 120, 120, 0.55);
+  border-radius: calc(8px * var(--ui-scale, 1));
+  cursor: pointer;
+}
+.gal-banner:hover, .gal-banner:focus-visible { background: rgba(255, 80, 80, 0.26); }
+.gal-banner-dot {
+  width: calc(7px * var(--ui-scale, 1));
+  height: calc(7px * var(--ui-scale, 1));
+  border-radius: 50%;
+  background: #ff5050;
+  box-shadow: 0 0 6px rgba(255, 80, 80, 0.8);
+  flex: 0 0 auto;
+}
+/* 定位后的短暂描边：从一堆卡里指出「就是这张」 */
+.gal-flash { animation: galFlash 1.6s ease-out 1; }
+@keyframes galFlash {
+  0%, 100% { box-shadow: 0 0 0 rgba(255, 120, 120, 0); }
+  20% { box-shadow: 0 0 0 calc(3px * var(--ui-scale, 1)) rgba(255, 120, 120, 0.75); }
+}
 /* 宿主按钮要成为定位上下文：标题菜单的三个图鉴入口与顶栏 🔑 / 🖼️ */
 .title-menu button[data-action="gallery"],
 .title-menu button[data-action="cg"],

@@ -719,6 +719,28 @@ window.SakuraPanels = function (C) {
   }
   const galNewTag = `<span class="gal-new">新</span>`;
 
+  /* v3.5.365：图鉴「新」角标有个致命前提被漏掉了 —— CG 图鉴首批只渲染 4 张（滚动到哨兵才追加），
+     新解锁的 CG 若排在 CGS 列表第 5 张之后，玩家打开面板时**角标在还没渲染出来的卡上**：
+     红点亮着、面板里一个「新」都看不到，只能一路滚到列表末尾自己找。
+     结局图鉴 13 张、关键词一本十几条同理（角标在下面，玩家只看得到第一屏）。
+     所以面板顶部补一条「本页 N 项新解锁」，点一下定位到第一条，「新」才真的看得见。 */
+  function galNewBanner(count, kind) {
+    if (!count) return "";
+    return `<button type="button" class="gal-banner" data-gal-locate="${kind}">
+      <span class="gal-banner-dot"></span>本页 ${count} 项新解锁，点此定位
+    </button>`;
+  }
+  // 滚动到第一个「新」并短暂描边高亮（三类面板共用）
+  function locateFirstNew(root) {
+    const tag = root.querySelector(".gal-new");
+    const card = tag && tag.closest(".gallery-card, .cg-card");
+    if (!card) return false;
+    card.scrollIntoView({ block: "center", behavior: "smooth" });
+    card.classList.add("gal-flash");
+    setTimeout(() => card.classList.remove("gal-flash"), 1600);
+    return true;
+  }
+
   function renderGallery() {
     // 收集进度（v3.3.1）：已解锁结局 / 总结局，让玩家看到收集缺口
     const unlockedCount = ENDINGS.filter((e) => Saves.isEndingUnlocked(e.id)).length;
@@ -733,7 +755,7 @@ window.SakuraPanels = function (C) {
       </div>
     </div>`;
     const newEndings = galleryNewSet("endings");
-    el.overlayBody.innerHTML = progressBar + `<div class="gallery-grid">` + ENDINGS.map((e) => {
+    el.overlayBody.innerHTML = progressBar + galNewBanner(newEndings.size, "endings") + `<div class="gallery-grid">` + ENDINGS.map((e) => {
       const unlocked = Saves.isEndingUnlocked(e.id);
       return `<div class="gallery-card ${unlocked ? "unlocked" : "locked"}">
         <div class="g-type g-type-ending">${e.type} · ${e.heroine}${unlocked && newEndings.has(e.id) ? galNewTag : ""}</div>
@@ -742,6 +764,9 @@ window.SakuraPanels = function (C) {
         ${unlocked && e.note ? `<div style="margin-top:6px;font-size:calc(11px * var(--ui-scale, 1));line-height:1.6;color:rgba(255,216,228,0.55);">${escapeHtml(e.note)}</div>` : ""}
       </div>`;
     }).join("") + "</div>";
+    el.overlayBody.querySelector("[data-gal-locate]")?.addEventListener("click", () => {
+      locateFirstNew(el.overlayBody);
+    });
   }
 
   function renderAbout() {
@@ -796,7 +821,7 @@ window.SakuraPanels = function (C) {
       </div>
     </div>`;
 
-    let html = progressBar;
+    let html = progressBar + galNewBanner(newKeywords.size, "keywords");
 
     // 合成台
     if (recipes.length > 0) {
@@ -870,6 +895,9 @@ window.SakuraPanels = function (C) {
     html += "</div>";
 
     el.overlayBody.innerHTML = html;
+    el.overlayBody.querySelector("[data-gal-locate]")?.addEventListener("click", () => {
+      locateFirstNew(el.overlayBody);
+    });
 
     // 绑定合成按钮
     el.overlayBody.querySelectorAll(".compose-btn").forEach(btn => {
@@ -919,7 +947,7 @@ window.SakuraPanels = function (C) {
       </div>
     </div>`;
     // v3.4.97：首批 6 张，滚动到哨兵再追加；避免一次插入 11 张 <picture> 造成 400ms+ 长任务。
-    el.overlayBody.innerHTML = progressBar
+    el.overlayBody.innerHTML = progressBar + galNewBanner(newCgs.size, "cgs")
       + `<div class="cg-grid" data-cg-grid></div>`
       + `<div data-cg-sentinel style="height:1px"></div>`
       + `<div data-cg-more style="text-align:center;color:rgba(255,255,255,0.55);padding:14px;font-size:calc(12px * var(--ui-scale, 1));">向下滚动加载更多</div>`;
@@ -1011,6 +1039,14 @@ window.SakuraPanels = function (C) {
         }, { passive: true });
       }
     }
+    /* v3.5.365：CG 图鉴首批只渲染 4 张，新解锁的 CG 若排在第 5 张之后，打开面板时角标根本还没进 DOM。
+       点「定位」时先把批次补到出现第一个「新」（上限 guard 防止死循环：CGS 只有几十张、BATCH=4），再滚过去。 */
+    el.overlayBody.querySelector("[data-gal-locate]")?.addEventListener("click", () => {
+      if (locateFirstNew(grid)) return;
+      let guard = 0;
+      while (!grid.querySelector(".gal-new") && rendered < CGS.length && guard++ < 60) appendBatch();
+      locateFirstNew(grid);
+    });
   }
 
   function renderFlowchart() {
