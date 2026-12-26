@@ -81,3 +81,16 @@ test("读屏：红点数字写进宿主按钮的 aria-label，清零时回退为
 test("启动时刷一次（存量玩家解锁过但没看过图鉴也要亮）", () => {
   assert.match(engine, /存量玩家（解锁过但没看过图鉴）一启动就看到红点[\s\S]{0,200}updateGalleryBadges\(\);/, "init 里要刷新");
 });
+
+test("「新」角标不参与文字流（绝对定位到卡片右上角）", () => {
+  const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  const m = css.match(/\.gal-new \{([\s\S]{0,900}?)\}/);
+  assert.ok(m, "要有 .gal-new 样式");
+  assert.match(m[1], /position:\s*absolute/, "必须是绝对定位 —— 行内标签在 390×844@130% 两列卡（153 宽）会把「NORMAL · 林诗雨」顶成 2 行、与同排 GOOD 卡高低不齐（v3.5.328 刚收好的类型行）");
+  assert.match(m[1], /pointer-events:\s*none/, "角标不能吃点击（CG 卡整卡可点开大图）");
+  // 定位上下文
+  assert.match(css, /\.gallery-card \{\s*position: relative;/, "结局/关键词卡要成为定位上下文");
+  assert.match(css, /\.cg-card \{\s*position: relative;/, "CG 卡要成为定位上下文");
+  // 窄屏再收一档
+  assert.match(css, /@media \(max-width: 480px\)[\s\S]{0,900}\.gal-new \{/, "两列窄屏下角标要再小一档");
+});
