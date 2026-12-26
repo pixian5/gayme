@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-  <meta name="gayme-version" content="3.5.362">
+  <meta name="gayme-version" content="3.5.363">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>樱时信笺 · Sakura Letters</title>
 <!-- v3.4.48 CSP：内联脚本已全部外置（sw-register.js）；v3.4.85 静态 JS 切 jsDelivr，script/connect 放行该源。
@@ -74,8 +74,8 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <link rel="preconnect" href="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech" crossorigin>
 <link rel="dns-prefetch" href="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech">
 <!-- build:preload:start -->
-<link rel="preload" href="js/main.bundle.js?v=3.5.362-3a3b1cc2" as="script" crossorigin="anonymous" fetchpriority="high">
-<link rel="preload" href="js/title.bundle.js?v=3.5.362-3a3b1cc2" as="script" crossorigin="anonymous" fetchpriority="low">
+<link rel="preload" href="js/main.bundle.js?v=3.5.363-1d2a19fa" as="script" crossorigin="anonymous" fetchpriority="high">
+<link rel="preload" href="js/title.bundle.js?v=3.5.363-1d2a19fa" as="script" crossorigin="anonymous" fetchpriority="low">
 <!-- build:preload:end -->
 <meta name="gayme-max-parallel" content="4">
 <meta name="theme-color" content="#241e38">
@@ -128,9 +128,9 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech/assets/og-cover.jpg">
 <!-- build:css:start -->
-<link rel="preload" href="css/style.min.css?v=3.5.362-3a3b1cc2" as="style">
-<link rel="stylesheet" href="css/style.min.css?v=3.5.362-3a3b1cc2" media="print" data-async-css>
-<noscript><link rel="stylesheet" href="css/style.min.css?v=3.5.362-3a3b1cc2"></noscript>
+<link rel="preload" href="css/style.min.css?v=3.5.363-1d2a19fa" as="style">
+<link rel="stylesheet" href="css/style.min.css?v=3.5.363-1d2a19fa" media="print" data-async-css>
+<noscript><link rel="stylesheet" href="css/style.min.css?v=3.5.363-1d2a19fa"></noscript>
 <!-- build:css:end -->
 </head>
 <body class="title-mode booting">
@@ -159,8 +159,8 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
     <button data-menu="save" title="存档" aria-label="存档">💾</button>
     <button data-menu="load" title="读档" aria-label="读档">📂</button>
     <button data-menu="config" title="设置" aria-label="设置">⚙️</button>
-    <button data-menu="keywords" title="关键词" aria-label="关键词">🔑</button>
-    <button data-menu="cg" title="CG图鉴" aria-label="CG图鉴">🖼️</button>
+    <button data-menu="keywords" id="btn-keywords" title="关键词" aria-label="关键词">🔑<span class="gal-badge hidden" data-badge="keywords"></span></button>
+    <button data-menu="cg" id="btn-cg" title="CG图鉴" aria-label="CG图鉴">🖼️<span class="gal-badge hidden" data-badge="cgs"></span></button>
     <button data-menu="flowchart" title="流程图" aria-label="流程图">🗺️</button>
     <button data-menu="stats" title="数据统计" aria-label="数据统计">📊</button>
     <button data-menu="title" title="返回标题" aria-label="返回标题">🏠</button>
@@ -199,16 +199,16 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
       <button data-action="new">开始新游戏</button>
       <button data-action="continue">继续游戏</button>
       <button data-action="load">读取存档</button>
-      <button data-action="gallery">结局图鉴</button>
-      <button data-action="cg">CG 图鉴</button>
-      <button data-action="keywords">关键词收集</button>
+      <button data-action="gallery">结局图鉴<span class="gal-badge hidden" data-badge="endings"></span></button>
+      <button data-action="cg">CG 图鉴<span class="gal-badge hidden" data-badge="cgs"></span></button>
+      <button data-action="keywords">关键词收集<span class="gal-badge hidden" data-badge="keywords"></span></button>
       <button data-action="flowchart">流程图</button>
       <button data-action="stats">数据统计</button>
       <button data-action="trueend" class="hidden">★ 真结局 ★</button>
       <button data-action="afterword" class="hidden">樱海后日谈</button>
       <button data-action="about">关于</button>
     </div>
-    <div class="title-version">v3.5.362 · Demo</div>
+    <div class="title-version">v3.5.363 · Demo</div>
   </div>
 
   <!-- v3.5.11：通用菜单浮层不参与首帧 DOM/布局；首次打开时再从数据块克隆。 -->
@@ -244,7 +244,7 @@ body{margin:0;font-family:"Songti SC","STSong","Noto Serif SC","PingFang SC",ser
 </div>
 
 <!-- build:scripts:start -->
-<script defer src="js/main.bundle.js?v=3.5.362-3a3b1cc2" crossorigin="anonymous"></script>
+<script defer src="js/main.bundle.js?v=3.5.363-1d2a19fa" crossorigin="anonymous"></script>
 <!-- build:scripts:end -->
 </body>
 </html>

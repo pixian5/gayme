@@ -1,0 +1,18 @@
+{
+  "version": "3.5.363",
+  "title": "图鉴「新解锁未查看」红点实测（390×844）",
+  "seed": { "keywords": ["樱", "雨", "信"], "composed": ["樱+雨=樱花雨"], "cgs": ["cg_1", "cg_2"], "endings": ["e1"] },
+  "before": { "keywords": { "text": "4", "note": "3 关键词 + 1 合成产物" }, "cgs": { "text": "2" }, "endings": { "text": "1" } },
+  "openKeywordsPanel": { "keywordsBadge": "hidden（清零）", "cgsBadge": "仍 2", "endingsBadge": "仍 1" },
+  "openCgPanel": { "cgsBadge": "hidden（清零）", "keywordsBadge": "仍清零", "endingsBadge": "仍 1" },
+  "afterReload": { "keywordsBadge": "hidden", "cgsBadge": "hidden", "note": "落盘生效，刷新不复活" },
+  "aria": {
+    "topBarKeywords": "关键词，2 项新解锁未查看",
+    "topBarCg": "CG图鉴",
+    "titleGallery": "结局图鉴",
+    "titleCg": "CG 图鉴",
+    "titleKeywords": "关键词收集，2 项新解锁未查看"
+  },
+  "pageerror": 0,
+  "npmTest": { "pass": 281, "fail": 0 }
+}

@@ -3,6 +3,8 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.363：图鉴「新解锁未查看」没有任何提示 —— 解锁结局 / CG / 关键词（含合成产物）后入口纹丝不动，
+   玩家只能反复翻面板才发现。加 GALLERY_SEEN_KEY + 五入口红点（含 aria-label），进面板即清零，解锁/合成时即时刷新。
    v3.5.362：玩法层（涂鸦/拼贴/拍照/节奏，z-index 36）从没困焦 —— Tab 会落到 body 与顶栏按钮，而顶栏此时是 opacity:0，
    等于「焦点消失」。trapFocusIn 升级为困焦组（opts.extra 并入玩法说明栏，否则按不到「跳过这个玩法」），createShell 接入。
    v3.5.361：剧情互动浮层按 Esc 会掉回标题（梦境层实测最典型：明明有「✕ 醒来」，一按 Esc 整局回标题、进度丢失）。
@@ -2119,10 +2121,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.362";
+  const GAME_VERSION = "3.5.363";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+        { ver: "3.5.363", note: "图鉴「新解锁未查看」完全没有提示：解锁了结局 / CG / 关键词（含合成产物）之后，标题页与顶栏的入口一直是原样，玩家只能靠自己反复翻面板才能发现新内容 —— 与 v3.5.351 修的朋友圈同构。修：新增 GALLERY_SEEN_KEY 记三类已看清单，Saves 增 getGallerySeen / markGallerySeen / galleryUnread（关键词一类把 compose 产物也算进去，合成是真结局门票、最容易被漏）；五个入口挂红点（标题页「结局图鉴/CG 图鉴/关键词收集」+ 顶栏 🔑/🖼️），9+ 封顶、pulse、aria-label 写「N 项新解锁未查看」；进对应面板即整类标记已看并清零；结局解锁 / CG 解锁 / 关键词解锁（节点与线索两处）/ 关键词合成成功后都即时刷新；启动时刷一次，存量玩家一进游戏就看到红点。实测：预置 3 关键词 + 1 合成 + 2 CG + 1 结局 → 红点 4 / 2 / 1，进关键词面板后 🔑 清零、进 CG 面板后 🖼️ 清零、刷新仍是 0（落盘），5 个入口 aria 全部正确，pageerror 0。" },
         { ver: "3.5.362", note: "玩法层（涂鸦/拼贴/拍照/节奏等所有 gamekit 玩法，z-index 36）从来没有困焦：实测 d2_library_doodle 打开后连按 8 次 Tab，焦点序列 body→body→顶栏 BUTTON×5→btn-auto，全在层外；而顶栏此刻被 body.game-layer-open 设成 opacity:0 + pointer-events:none，玩家看到的是「焦点消失」，读屏用户则在 5 个不可见按钮间跳。修法：trapFocusIn 升级为「困焦组」——新增 opts.extra 把层外兄弟节点并进来（玩法说明栏 .game-help-bar 就在 #game 下与层同级，内含「知道了/展开/跳过这个玩法」，只困层会让键盘用户按不到跳过），判据从 !layer.contains(act) 改为 !inGroup(act)；gamekit 的 createShell 接入，窄屏首次进入（.gh-modal 显式模态）初始焦点给「知道了」，并让迟到的 rAF 容器聚焦不再抢焦点。实测：首次进入 focus=gh-toggle、Tab×6 全在组内循环（gh-skip→doodle-submit→gh-toggle）、点「知道了」正常收起、pageerror 0。契约 tests/modal-focus-trap.test.mjs 增 1 条、改 2 条。" },
         { ver: "3.5.361", note: "剧情互动浮层（梦境 / 时光胶囊投递 / 回响 / 气味闪回）按 Esc 会整局掉回标题，当前进度丢失。这四层挂在 #game 不在 #overlay，全局那条「Esc = 回标题」把它们当空气；实测梦境层有「✕ 醒来」却按 Esc 直接 backToTitle()（回标题不自动存档）。改为按层语义兜住、一律不回标题：梦境有打开的场景卡先关卡、否则等同「醒来」；胶囊等同「读完」（要标记已投递，否则下次还弹）；回响 / 气味闪回是必选互动，只提示不关闭（关掉会让玩家卡在节点无路可走）。坑：兜底必须写在 isEditableTarget 守卫之前——场景卡是 role=button，第一版写在守卫之后实测按 Esc 毫无反应。四层各实测通过：梦境 打开卡→Esc 关卡/再 Esc 醒来且 node 前进、胶囊 Esc 后层消失且 node 前进、回响与气味层仍在且不回标题、pageerror 0。" },
         { ver: "3.5.360", note: "① 教程层（新玩家第一屏）没有困焦：实测打开时焦点仍在 body，Tab 5/5 跑到背后顶栏，摸不到「开始故事」→ 初始焦点给按钮 + 层内循环。② 梦境层 4 个场景卡可 Tab 但焦点会出层，出层后只剩「醒来」→ 初始焦点给第一个场景卡 + 层内循环。③ 迷你玩法层声明 aria-modal=true 却允许 Tab 走出模态 → 同一个工具（window.__sakuraTrapFocus 暴露给独立脚本 minigames.js）。契约 tests/modal-focus-trap.test.mjs 扩到 7 条。" },
@@ -3308,10 +3311,13 @@
       if (node.keyword) {
         const keywords = Array.isArray(node.keyword) ? node.keyword : [node.keyword];
         const unlocked = keywords.filter(keyword => Saves.unlockKeyword(keyword));
-        if (unlocked.length) { flashHint(`新关键词：${unlocked.join("、")}`); playSfx("keyword"); }
+        if (unlocked.length) { flashHint(`新关键词：${unlocked.join("、")}`); playSfx("keyword"); updateGalleryBadges(); }   // v3.5.363：🔑 红点
       }
       if (node.cg_unlock) {
-        if (Saves.unlockCG(node.cg_unlock)) flashHint(`新 CG：${(window.CGS || []).find(c => c.id === node.cg_unlock)?.title || ""}`);
+        if (Saves.unlockCG(node.cg_unlock)) {
+          flashHint(`新 CG：${(window.CGS || []).find(c => c.id === node.cg_unlock)?.title || ""}`);
+          updateGalleryBadges();   // v3.5.363：🖼️ 红点
+        }
       }
       if (node.memory && !Saves.isMemoryUnlocked(node.memory.id)) {
         if (Saves.saveMemory(node.memory.id, node.memory.text, node.memory.title)) {
@@ -4060,6 +4066,7 @@
   /* ============ 结局 ============ */
   function showEnding(ending) {
     const isNew = Saves.unlockEnding(ending.id);
+    if (isNew) updateGalleryBadges();   // v3.5.363：结局图鉴红点（结局屏本身不动）
     state.inGame = false;
     // 循环系统：真结局打破循环，其他结局触发循环重置
     if (ending.id === "true_end") {
@@ -4717,6 +4724,17 @@
       Saves.markMomentsSeen(Saves.getMoments().map((m) => m && m.id).filter(Boolean));
       updateMomentsBadge();
     }
+    /* v3.5.363：进图鉴即视为看过该类全部条目（面板本来就会把全部列出来），红点清零。 */
+    if (type === "gallery") {
+      Saves.markGallerySeen("endings", Array.isArray(Saves.endings?.unlocked) ? Saves.endings.unlocked : []);
+      updateGalleryBadges();
+    } else if (type === "cg") {
+      Saves.markGallerySeen("cgs", Saves.getCGs());
+      updateGalleryBadges();
+    } else if (type === "keywords") {
+      Saves.markGallerySeen("keywords", Saves.getKeywords().concat(Saves.getComposed()));   // 合成产物也列在关键词页
+      updateGalleryBadges();
+    }
     if (type === "save" || type === "load") panels.renderSaveSlots(type);
     else if (type === "config") panels.renderConfig();
     else if (type === "history") panels.renderHistory();
@@ -5065,7 +5083,10 @@
         Saves.markClueFound(clue.id);
         spot.classList.add("found");
         spot.setAttribute("aria-label", "线索（已发现）");
-        if (clue.keyword && Saves.unlockKeyword(clue.keyword)) flashHint(`✦ 线索解锁关键词：${clue.keyword}`);
+        if (clue.keyword && Saves.unlockKeyword(clue.keyword)) {
+          flashHint(`✦ 线索解锁关键词：${clue.keyword}`);
+          updateGalleryBadges();   // v3.5.363：线索也能解锁关键词，红点同样要亮
+        }
         if (clue.memory && !Saves.isMemoryUnlocked(clue.memory.id)) {
           Saves.saveMemory(clue.memory.id, clue.memory.text || clue.text, clue.memory.title);
           // v3.5.325：与图鉴一致，念标题（涂改的地图）；title 缺省时才退回 id
@@ -5103,6 +5124,41 @@
       el.momentsBtn.setAttribute("aria-label", n > 0 ? `朋友圈，${n} 条未读动态` : "朋友圈");
     }
   }
+
+  /* v3.5.363：图鉴「新解锁未查看」红点。结局 / CG / 关键词（含合成产物）各记一份已看清单，
+     与朋友圈红点同构：解锁了但没进图鉴看过就挂红点，进对应面板即整类标记为已看。
+     入口共五个：标题页「结局图鉴 / CG 图鉴 / 关键词收集」+ 顶栏 🔑 / 🖼️。 */
+  function updateGalleryBadges() {
+    const unread = Saves.galleryUnread();
+    document.querySelectorAll(".gal-badge").forEach((badge) => {
+      const n = unread[badge.dataset.badge] || 0;
+      if (n > 0) {
+        badge.textContent = n > 9 ? "9+" : String(n);
+        badge.classList.remove("hidden");
+        badge.classList.add("pulse");
+        badge.setAttribute("aria-hidden", "false");
+      } else {
+        badge.classList.add("hidden");
+        badge.classList.remove("pulse");
+        badge.setAttribute("aria-hidden", "true");
+      }
+    });
+    // 读屏：把「n 项新解锁未查看」写进宿主按钮的可访问名（与朋友圈 aria-label 一致）
+    const label = (btn, base, n) => {
+      if (!btn) return;
+      btn.setAttribute("aria-label", n > 0 ? `${base}，${n} 项新解锁未查看` : base);
+    };
+    label(document.getElementById("btn-keywords"), "关键词", unread.keywords);
+    label(document.getElementById("btn-cg"), "CG图鉴", unread.cgs);
+    const t = document.querySelector(".title-menu");
+    if (t) {
+      // 标题页三个入口（按钮里还嵌着红点 span，所以状态只写进 aria-label，不动按钮文字）
+      label(t.querySelector('[data-action="gallery"]'), "结局图鉴", unread.endings);
+      label(t.querySelector('[data-action="cg"]'), "CG 图鉴", unread.cgs);
+      label(t.querySelector('[data-action="keywords"]'), "关键词收集", unread.keywords);
+    }
+  }
+  window.__gaymeUpdateGalleryBadges = updateGalleryBadges;
 
   function updateInboxBadge() {
     if (!el.inboxBadge) return;
@@ -6709,6 +6765,8 @@
       backToTitle();
       flashAction("备份已导入，请点「继续游戏」恢复");
     });
+    /* v3.5.363：存量玩家（解锁过但没看过图鉴）一启动就看到红点。 */
+    updateGalleryBadges();
     window.__gaymeMark?.("init-hooks");
     window.__gaymeMark?.("init-end");
   }

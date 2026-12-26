@@ -34,6 +34,9 @@ const MOMENT_COMMENTS_KEY = "sakura_letters_moment_comments_v2";
    朋友圈一个都没有，新动态到达时只有 1.2 秒的提示条（prompt 里还直接写着内部 id），
    错过提示就再也不知道有更新。这里记已看过的动态 id，未读数 = 已发布 − 已看。 */
 const MOMENT_SEEN_KEY = "sakura_letters_moment_seen_v1";
+/* v3.5.363：图鉴「新解锁未查看」——结局 / CG / 关键词三处各记一份已看过清单，
+   与朋友圈的 MOMENT_SEEN_KEY 同构（顶栏红点、进面板即标记为已看）。 */
+const GALLERY_SEEN_KEY = "sakura_letters_gallery_seen_v1";
 const DREAM_KEY        = "sakura_letters_dream_v2";       // 梦境碎片
 const PERSONALITY_KEY  = "sakura_letters_personality_v2"; // 性格画像
 // v3.3.3：性格画像完整维度集合（剧情/玩法实际会写入的 8 个维度；
@@ -189,6 +192,7 @@ const STORAGE_SCHEMA_VERSION = 3;
 const GAME_STORAGE_KEYS = [STORAGE_KEY, AUTOSAVE_KEY, ENDINGS_KEY, KEYWORDS_KEY, CG_KEY, LETTERS_KEY,
   FLAGS_KEY, STATS_KEY, SETTINGS_KEY, COMPOSED_KEY, MEMORIES_KEY,
   CLUES_KEY, INBOX_KEY, MOMENTS_KEY, MOMENT_LIKES_KEY, MOMENT_COMMENTS_KEY, MOMENT_SEEN_KEY,
+  GALLERY_SEEN_KEY,
   DREAM_KEY, PERSONALITY_KEY, DOODLE_KEY, COLLAGE_KEY, ECHO_KEY, PHOTO_KEY, RHYTHM_KEY,
   SCENT_KEY, SILENCE_KEY, TOUCH_KEY, TEMPERATURE_KEY, TAROT_KEY, DREAMWEAVE_KEY,
   HANDWRITING_KEY, SPECTRUM_KEY, CONSTELLATION_KEY, STETHOSCOPE_KEY, PUZZLE_KEY,
@@ -953,6 +957,39 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   momentUnreadCount() {
     const seen = new Set(this.getSeenMoments());
     return this.getMoments().filter((m) => m && !seen.has(m.id)).length;
+  },
+
+  /* ============ v3.5.363 图鉴「新解锁未查看」 ============ */
+  /* 与朋友圈红点同构：解锁了结局 / CG / 关键词，玩家不看图鉴就永远不知道。
+     结构 { endings: [id], cgs: [id], keywords: [名字] }，进对应面板即整类标记为已看。 */
+  getGallerySeen() {
+    const d = { endings: [], cgs: [], keywords: [] };
+    return this._read(GALLERY_SEEN_KEY, d, (v) => !!v && typeof v === "object" && !Array.isArray(v));
+  },
+  markGallerySeen(kind, ids) {
+    if (!["endings", "cgs", "keywords"].includes(kind)) return false;
+    const seen = this.getGallerySeen();
+    const list = Array.isArray(seen[kind]) ? seen[kind] : [];
+    const set = new Set(list);
+    let changed = false;
+    (ids || []).forEach((id) => { if (id && !set.has(id)) { set.add(id); changed = true; } });
+    if (!changed) return false;
+    seen[kind] = [...set];
+    return this._write(GALLERY_SEEN_KEY, JSON.stringify(seen));
+  },
+  galleryUnread() {
+    const seen = this.getGallerySeen();
+    const count = (all, seenList) => {
+      const s = new Set(Array.isArray(seenList) ? seenList : []);
+      return (all || []).filter((id) => id && !s.has(id)).length;
+    };
+    /* 关键词页同时列出「已解锁关键词」与「已合成概念」，所以合成产物也要算进「没看过」的份数，
+       否则合成了新回忆但关键词页没有红点 —— 这正是玩家最容易漏掉的一类（合成是真结局门票）。 */
+    return {
+      endings: count(Array.isArray(this.endings?.unlocked) ? this.endings.unlocked : [], seen.endings),
+      cgs: count(this.getCGs(), seen.cgs),
+      keywords: count(this.getKeywords().concat(this.getComposed()), seen.keywords),
+    };
   },
   getLikedMoments() {
     return this._read(MOMENT_LIKES_KEY, [], Array.isArray);
