@@ -1409,21 +1409,26 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 .gal-badge.pulse { animation: badgePulse 1.5s ease-in-out infinite; }
 /* v3.5.365：图鉴顶部「本页 N 项新解锁，点此定位」。
    CG 图鉴首批只渲染 4 张，新解锁的 CG 常在未渲染的那部分 —— 光有角标玩家看不到，得给一条可点的定位入口。 */
+/* v3.5.365 定稿：不再独占一行 —— 第一版是整行按钮，直接把 844×390@130% 的首屏完整 CG 卡
+   从 4 张压到 0 张（既有门槛 1bk「首屏 ≥3」当场打红，defects 365 实测 fully=0）。
+   改成塞进收集进度那一行、靠右的紧凑胶囊：零新增高度，首屏预算一分不动。 */
 .gal-banner {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: calc(6px * var(--ui-scale, 1));
-  width: 100%;
-  margin: 0 0 calc(10px * var(--ui-scale, 1));
-  padding: calc(7px * var(--ui-scale, 1)) calc(10px * var(--ui-scale, 1));
+  gap: calc(4px * var(--ui-scale, 1));
+  flex: 0 0 auto;
+  margin: 0 0 0 auto;
+  padding: calc(1px * var(--ui-scale, 1)) calc(8px * var(--ui-scale, 1));
   font-family: inherit;
-  font-size: calc(12px * var(--ui-scale, 1));
-  letter-spacing: 1px;
+  font-size: calc(11px * var(--ui-scale, 1));
+  line-height: 1.5;
+  letter-spacing: 0;
+  white-space: nowrap;
+  max-width: 100%;
   color: #ffe0ea;
   background: rgba(255, 80, 80, 0.16);
   border: 1px solid rgba(255, 120, 120, 0.55);
-  border-radius: calc(8px * var(--ui-scale, 1));
+  border-radius: 999px;
   cursor: pointer;
 }
 .gal-banner:hover, .gal-banner:focus-visible { background: rgba(255, 80, 80, 0.26); }

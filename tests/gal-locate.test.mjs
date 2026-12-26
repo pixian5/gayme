@@ -12,9 +12,12 @@ const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8"
 test("三类图鉴都渲染「本页 N 项新解锁」定位条，且 N 取真实未看数", () => {
   assert.match(panels, /function galNewBanner\(count, kind\) \{[\s\S]{0,400}data-gal-locate="\$\{kind\}"/,
     "要有统一的 banner helper");
-  assert.match(panels, /progressBar \+ galNewBanner\(newEndings\.size, "endings"\)/, "结局图鉴");
-  assert.match(panels, /progressBar \+ galNewBanner\(newCgs\.size, "cgs"\)/, "CG 图鉴");
-  assert.match(panels, /progressBar \+ galNewBanner\(newKeywords\.size, "keywords"\)/, "关键词页");
+  assert.match(panels, /galNewBanner\(newEndings\.size, "endings"\)\}/, "结局图鉴");
+  assert.match(panels, /galNewBanner\(newCgs\.size, "cgs"\)\}/, "CG 图鉴");
+  assert.match(panels, /galNewBanner\(newKeywords\.size, "keywords"\)\}/, "关键词页");
+  // v3.5.365 定稿：定位条必须塞进「收集进度」那一行（插值），不许再独占一行 ——
+  // 整行按钮会把 844x390@130% 首屏完整 CG 卡从 4 张压到 0 张（缺陷用例 1bk 打红）。
+  assert.ok(!/progressBar \+ galNewBanner\(/.test(panels), "定位条不许独占一行");
   assert.match(panels, /function galNewBanner\(count, kind\) \{\s*if \(!count\) return "";/, "没有新条目不能占位");
 });
 
@@ -26,7 +29,8 @@ test("定位到第一条「新」：滚动 + 短暂描边高亮", () => {
   assert.match(block, /scrollIntoView\(\{ block: "center"/, "滚到视口中间");
   assert.match(block, /classList\.add\("gal-flash"\)/, "高亮");
   assert.match(css, /\.gal-flash \{ animation: galFlash/, "要有高亮动画");
-  assert.match(css, /\.gal-banner \{[\s\S]{0,300}display: flex/, "定位条要是可点的整行按钮");
+  assert.match(css, /\.gal-banner \{[\s\S]{0,400}display: inline-flex/, "定位条是进度行内的紧凑胶囊（不占首屏高度）");
+  assert.match(css, /\.gal-banner \{[\s\S]{0,400}margin: 0 0 0 auto/, "靠右，待在进度行里");
 });
 
 test("CG 图鉴点击定位时先把批次补渲染到出现「新」（否则角标在未渲染部分）", () => {
