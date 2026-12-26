@@ -1378,29 +1378,41 @@ window.SakuraPanels = function (C) {
            等于白捡了大量时间，「限时回复」形同虚设。改成按墙钟算：记下绝对截止时刻，
            每次 tick 用 Date.now() 反推剩余；切回前台时立刻追平一次，别让玩家看着不动的数字。 */
         const deadlineAt = Date.now() + remaining;
+        /* v3.5.376：超时结算抽成幂等函数 —— interval tick 与「切回前台对表」两条路径都要能结算。
+           此前只有 tick 会结算，而 onVisible 里写了 `if (remaining > 0)`：切回前台时如果墙钟
+           早已越过 deadline，这一支**什么都不做**，只能干等 setInterval 恢复（移动端切后台
+           定时器可能被冻结/延后，卡片就停在切走时的秒数上，玩家还能回复一条早已过期的消息）。 */
+        let expiredDone = false;
+        function expireNow() {
+          if (expiredDone) return;
+          expiredDone = true;
+          clearInterval(timer);
+          Saves.markInboxExpired(msg.id);
+          /* v3.5.342：这张卡片是**自动**移除的（玩家没点关闭），而焦点此刻多半在输入框里、
+             甚至正在打字 —— 移除后焦点落回 body：面板还开着但焦点在面板外，键盘/读屏玩家
+             既不知道发生了什么，按 Tab 还被送到背后被盖住的工具栏按钮（实测落到 #btn-inbox，
+             v3.5.338 的 Tab 陷阱在面板外收不到）。这里把焦点先送回面板，人还留在收件箱里。 */
+          layer.remove();
+          /* 「送回面板」在这里不成立 —— 回信卡是挂在 #game 上的独立层，打开它时浮层已经关了
+             （showInboxReply 里先 closeOverlay）。所以正确的落点是打开收件箱的那颗按钮：
+             玩家按 Enter 就能重新打开列表，看到这条已过期的消息和保留的草稿。
+             不处理时焦点落在 body，Tab 会从背后工具栏重新开始 —— 键盘/读屏玩家丢失位置。 */
+          if (!document.activeElement || document.activeElement === document.body) focusInboxOpener();
+          flashAction("消息超时未回复 · 写过的内容还在这条里，点开可复制");
+        }
         timer = setInterval(() => {
           remaining = deadlineAt - Date.now();
-          if (remaining <= 0) {
-            clearInterval(timer);
-            Saves.markInboxExpired(msg.id);
-            /* v3.5.342：这张卡片是**自动**移除的（玩家没点关闭），而焦点此刻多半在输入框里、
-               甚至正在打字 —— 移除后焦点落回 body：面板还开着但焦点在面板外，键盘/读屏玩家
-               既不知道发生了什么，按 Tab 还被送到背后被盖住的工具栏按钮（实测落到 #btn-inbox，
-               v3.5.338 的 Tab 陷阱在面板外收不到）。这里把焦点先送回面板，人还留在收件箱里。 */
-            layer.remove();
-            /* 「送回面板」在这里不成立 —— 回信卡是挂在 #game 上的独立层，打开它时浮层已经关了
-               （showInboxReply 里先 closeOverlay）。所以正确的落点是打开收件箱的那颗按钮：
-               玩家按 Enter 就能重新打开列表，看到这条已过期的消息和保留的草稿。
-               不处理时焦点落在 body，Tab 会从背后工具栏重新开始 —— 键盘/读屏玩家丢失位置。 */
-            if (!document.activeElement || document.activeElement === document.body) focusInboxOpener();
-            flashAction("消息超时未回复 · 写过的内容还在这条里，点开可复制");
-          } else updateCountdown();
+          if (remaining <= 0) expireNow();
+          else updateCountdown();
         }, 500);
-        /* 切回前台立刻对一次表：后台期间 tick 被节流，不补这一次会先显示一个过时的秒数。 */
+        /* 切回前台立刻对一次表：后台期间 tick 被节流，不补这一次会先显示一个过时的秒数。
+           v3.5.376：墙钟已越过 deadline 时也要当场结算（原先只处理 remaining > 0，过期那一支
+           什么也不做 —— 等于把「已经超时」这件事交给可能被冻结的定时器）。 */
         const onVisible = () => {
           if (document.hidden) return;
           remaining = deadlineAt - Date.now();
-          if (remaining > 0) updateCountdown();
+          if (remaining <= 0) expireNow();
+          else updateCountdown();
         };
         document.addEventListener("visibilitychange", onVisible);
         const _removeForVisibility = layer.remove;

@@ -832,6 +832,44 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 12 限时消息：切回前台时墙钟已过 deadline，必须当场结算（v3.5.376）
+  {
+    /* 原缺陷：onVisible 里只写 `if (remaining > 0) updateCountdown()` —— 墙钟早已越过 deadline
+       时这一支什么都不做，只能干等 setInterval。移动端切后台定时器被冻结/延后时，卡片就停在
+       切走时的秒数上，玩家还能回复一条早已过期的消息。
+       这里把 interval 清掉模拟「冻结」，再前移墙钟、派发 visibilitychange，只留这一条路径。 */
+    const { ctx, page } = await openPage();
+    const r = await page.evaluate(async () => {
+      const g = window.__game, S = window.Saves;
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      g.newGame(); await wait(600);
+      S.saveInbox({
+        id: "qa_timed", from: "苏念", subject: "现在能回我一句吗",
+        body: "在美术室门口等你，三十分钟内。", deadline: 30000,   // deadline 单位是毫秒
+      });
+      g.openOverlay("inbox"); await wait(500);
+      const pick = () => document.querySelector('.inbox-msg[data-id="qa_timed"]');
+      if (!pick()) return { err: "no item" };
+      pick().click(); await wait(900);
+      const card = document.querySelector(".inbox-reply-card");
+      if (!card) return { err: "no card" };
+      const countdown = card.querySelector(".inbox-countdown")?.textContent || "";
+      if (card._countdownTimer) clearInterval(card._countdownTimer);   // 模拟定时器被冻结
+      const realNow = Date.now;
+      Date.now = () => realNow.call(Date) + 35000;                     // 墙钟越过 30s deadline
+      document.dispatchEvent(new Event("visibilitychange"));           // 玩家切回前台
+      await wait(400);
+      Date.now = realNow;
+      const stillThere = !!document.querySelector(".inbox-reply-card");
+      const msg = (S.getInbox() || []).find((m) => m.id === "qa_timed") || {};
+      const hint = (document.querySelector("#flash-hint")?.textContent || "").trim();
+      return { countdown, stillThere, expired: !!msg.expired, hint };
+    });
+    record("限时消息切回前台当场结算",
+      !r.err && r.stillThere === false && r.expired === true && /超时未回复/.test(r.hint || ""), r);
+    await ctx.close();
+  }
+
   // 11 收件箱结构校验
   {
     const { ctx, page } = await openPage();

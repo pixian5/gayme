@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.376：限时消息「切回前台」只补了秒数，没有补结算。收件箱倒计时早已改成按墙钟算，
+              切回前台时 onVisible 也算了 remaining，但只写 `if (remaining > 0) updateCountdown()` ——
+              墙钟早已越过 deadline 的那一支什么都不做，只能干等 setInterval。桌面后台节流会恢复，
+              移动端切后台定时器被冻结/延后时，卡片就停在切走时的秒数上，玩家还能回复一条早已
+              过期的消息。红绿对照实测：清掉 interval（模拟冻结）+ 墙钟前移 35s + 派发
+              visibilitychange，修复前 cardAfterRemove=false / expired=false / 无提示；
+              修复后当场移除卡片、标记过期、提示「消息超时未回复」。修法：超时结算抽成幂等的
+              expireNow()，interval tick 与 onVisible 两条路径共用。
+
    v3.5.375：结局淡入那 1 秒里切走，会把结局节点写成「继续游戏」的目标。gotoNode 遇到带 ending
               的节点先 return，1 秒后才由 setTimeout 调 showEnding，这 1 秒里 state.inGame 仍是 true；
               玩家正好在结局淡入时切后台/锁屏/关标签，pagehide 与 visibilitychange 的 autoSave(true)
@@ -2218,10 +2227,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.375";
+  const GAME_VERSION = "3.5.376";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.376", note: "限时消息切回前台只补了秒数、没补结算：倒计时虽然按真实时间算，但切回来时只有「还来得及」那一支会刷新，墙钟早就越过截止时间的那一支什么都不做，只能干等后台定时器恢复。手机上切后台定时器会被冻结，卡片就卡在切走时的秒数上，玩家还能回复一条早已过期的消息。现在两条路径共用同一段结算逻辑，切回来当场关闭卡片、标记过期，并提示写过的内容还在。" },
     { ver: "3.5.375", note: "结局淡入的那一秒里切走，结局节点会被写成「继续游戏」的存档位：下次打开点继续，直接又落回结局屏、再播一遍结局。原因是走到结局节点时先返回、一秒后才显示结局屏，这一秒里游戏仍算「进行中」，切后台就会触发一次强制存档。现在结局节点不再进自动存档，玩家之后再点继续，回到的是结局之前那个正常存档点。" },
     { ver: "3.5.374", note: "「离线可启动」这条回归一直显示跳过，理由写「SW 未接管」，其实是用例自己测不准：把箭头函数写成字符串传给 page.evaluate，Playwright 当表达式求值只拿到函数对象、返回 undefined，判定恒假；另一处又用固定 800ms 后的快照当可玩证据。改成真实函数 + 等引擎就绪后，实测离线启动正常（标题页可读、预缓存 29 项齐全），从此这条给出真结论而不是跳过。新增一条静态守卫，防止同类写法再混进测试。" },
     { ver: "3.5.373", note: "导入备份后「已探节点」这类跨局累计会回退：importData 只把 localStorage 整份换成备份，引擎内存里的 exploredNodes / playCount / loopCount 还是本机旧值 —— ① 实测导入一份含 30 个已探节点的备份后，统计面板仍写「剧情进度 1 / 637」、流程图按本机旧值亮锁；② 更糟的是写回：再走 25 个新节点触发 flushExploredNodes 时，内存旧镜像 + 新节点被整份写回存储，备份里那 30 个节点全部消失（实测一个不剩），跨设备迁移等于白导、还没有任何提示。与 v3.5.370「清空所有数据被内存镜像写回」同一类错：落盘前内存必须与存储对齐。修法：导入回调里先重载 exploredNodes / playCount / loopCount、清 exploredDirty、清空 visitedNodes（本周目交给 currentSession 恢复），**再**调 backToTitle（它开头就会 flushExploredNodes(true)，顺序反了等于白改）。实测导入后面板「剧情进度 30 / 637」「结局 2 / 13」「关键词 3 / 11」，再走 26 个节点后备份的 30 个仍在（共 55）。契约 tests/import-reload.test.mjs 2 条（镜像重载 + 顺序）。" },
