@@ -15,7 +15,9 @@
     bg:      "rgba(20,18,32,0.86)",
     primary: "#ffb8c8",
     accent:  "#ffd8e4",
-    dim:     "rgba(255,216,228,0.55)",
+    /* v3.5.378：0.55 时玩法说明压在玩法层底（rgba(20,18,32,0.86) 叠立绘，实测中位色 #2b2e3a）
+       上只有 4.31:1，12px 小字未过 AA 4.5。提到 0.68 后实测 5.4:1（tools/qa-contrast.mjs）。 */
+    dim:     "rgba(255,216,228,0.68)",
   };
 
   let styleInjected = false;
@@ -85,7 +87,10 @@
   margin: 18px 0 26px; min-height: 1.6em;
 }
 .mg-poem .done { color: ${THEME.primary}; text-shadow: 0 0 10px rgba(255,184,200,0.5); }
-.mg-poem .todo { color: rgba(255,216,228,0.35); }
+/* v3.5.378：0.35 时「待打出」整句压在玩法层底上只有 2.71:1（34px 大字需 3.0），
+   淡是想要「未完成」的层次，但不能淡到看不清要打什么。0.5 实测 3.99:1，与已打出
+   （THEME.accent 实色）仍一眼分得开。 */
+.mg-poem .todo { color: rgba(255,216,228,0.5); }
 .mg-poem .err { color: #ff5c73; font-weight: 700; animation: mg-shake .3s; }
 @keyframes mg-shake {
   0%,100% { transform: translateX(0); }
@@ -182,9 +187,19 @@
   display: flex; align-items: center; justify-content: center;
   /* v3.5.214：矮屏缩到 62px 后「隐藏目标 2」会撑出框外——允许换行并收一行高 */
   padding: 0 2px; line-height: 1.15; word-break: break-all; text-align: center;
-  font-size: 12px; color: ${THEME.dim}; cursor: pointer;
+  font-size: 12px; cursor: pointer;
+  /* v3.5.378：目标框底色是内联随机亮色（HSL l 60%~75%），说明文字直接压上实测 1.04:1
+     （浅粉字压浅绿框），12px 远不够 4.5。改为给文字垫一层深色胶囊，恒压深底后 6+:1，
+     且不遮目标色本身（胶囊只占文字那一条）。 */
+  color: ${THEME.accent};
   transition: border-color .2s, transform .2s;
 }
+.mg-target .mg-tag {
+  background: rgba(20,18,32,0.78); color: ${THEME.accent};
+  padding: 2px 6px; border-radius: 7px; line-height: 1.3;
+  font-size: 12px; white-space: nowrap;
+}
+@media (max-height: 600px) { .mg-target .mg-tag { font-size: 10px; padding: 1px 4px; } }
 .mg-target.sel { border-color: ${THEME.primary}; transform: scale(1.05); }
 .mg-target.matched { border-style: solid; border-color: ${THEME.primary}; }
 .mg-target.matched::after { content: "✓"; color: #fff; font-size: 28px; }
@@ -634,7 +649,11 @@
           el.className = "mg-target";
           // 目标色必须可见，否则玩家无法建立色块与目标的对应关系。
           el.style.background = t.color;
-          el.textContent = "目标 " + (index + 1);
+          // v3.5.378：文字包进深底胶囊（.mg-tag），否则浅色字压在随机亮色框上读不清
+          const tag = document.createElement("span");
+          tag.className = "mg-tag";
+          tag.textContent = "目标 " + (index + 1);
+          el.appendChild(tag);
           el.setAttribute("aria-label", `目标色块 ${index + 1}`);
           el.addEventListener("click", () => onTargetClick(t));
           t.el = el;

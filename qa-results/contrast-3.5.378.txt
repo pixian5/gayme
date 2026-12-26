@@ -1,0 +1,74 @@
+
+[标题页] 全量 13 条，最低 8 条：
+  · 5 (需 4.5)  13px  p.title-en  「Sakura · Letters · in 」
+  · 5.28 (需 4.5)  16px  p.title-sub  「在樱花开落的季节，写下属于你的回信」
+  · 5.49 (需 4.5)  17px  button  「读取存档」
+  · 5.69 (需 4.5)  17px  button  「结局图鉴」
+  · 5.99 (需 4.5)  17px  button  「开始新游戏」
+  · 6 (需 4.5)  17px  button.is-empty  「继续游戏」
+  · 6.5 (需 4.5)  17px  button  「CG 图鉴」
+  · 6.51 (需 4.5)  11px  div.title-version  「v3.5.378 · Demo」
+
+[标题页] 检查 13 个文字元素：不达标 0
+
+[对话页] 全量 30 条，最低 8 条：
+  · 7.4 (需 4.5)  13px  kbd  「回车」
+  · 7.7 (需 4.5)  13px  kbd  「1-9」
+  · 7.82 (需 4.5)  13px  kbd  「S」
+  · 7.86 (需 4.5)  13px  kbd  「空格」
+  · 7.98 (需 4.5)  13px  kbd  「回车」
+  · 8.03 (需 4.5)  13px  kbd  「A」
+  · 8.93 (需 4.5)  10px  span.heart-name  「苏念」
+  · 10.41 (需 4.5)  10px  span.heart-name  「诗雨」
+
+[对话页] 检查 30 个文字元素：不达标 0
+
+[限时玩法·跑步（压立绘）] 全量 22 条，最低 8 条：
+  · 4.6 (需 3)  40px  button.mg-run-btn.on  「→」
+  · 5.72 (需 4.5)  12px  div.mg-hint  「操作：点亮起来的那一边 ← 或 →（电脑上也」
+  · 6.71 (需 4.5)  10px  span.heart-name  「苏念」
+  · 7.38 (需 3)  40px  button.mg-run-btn  「←」
+  · 7.83 (需 4.5)  10px  span.heart-name  「诗雨」
+  · 7.84 (需 4.5)  10px  span.heart-name  「夏织」
+  · 7.96 (需 4.5)  12px  button.mg-skip  「跳过这个玩法 ⏎」
+  · 8.29 (需 3)  26px  div.mg-title  「跑步 · 节奏」
+
+[限时玩法·跑步（压立绘）] 检查 22 个文字元素：不达标 0
+
+[限时玩法·写作（压立绘）] 全量 24 条，最低 8 条：
+  · 4.05 (需 3)  34px  span.todo  「春」
+  · 4.05 (需 3)  34px  span.todo  「风」
+  · 4.05 (需 3)  34px  span.todo  「又」
+  · 4.05 (需 3)  34px  span.todo  「岸」
+  · 4.09 (需 3)  34px  span.todo  「南」
+  · 4.25 (需 3)  34px  span.todo  「绿」
+  · 4.31 (需 3)  34px  span.todo  「江」
+  · 6.18 (需 4.5)  12px  div.mg-hint  「操作：在下方输入框打出屏幕显示的诗句 · 目」
+
+[限时玩法·写作（压立绘）] 检查 24 个文字元素：不达标 0
+
+[限时玩法·涂色（压立绘）] 全量 20 条，最低 8 条：
+  · 5.93 (需 4.5)  12px  div.mg-hint  「操作：先点下方色块选中，再点上方目标框填入 」
+  · 5.94 (需 4.5)  13px  div.mg-paint-tip  「↓ 点击色块，再点击对应目标 ↓」
+  · 6.91 (需 4.5)  10px  span.heart-name  「苏念」
+  · 7.94 (需 4.5)  10px  span.heart-name  「诗雨」
+  · 7.97 (需 4.5)  10px  span.heart-name  「夏织」
+  · 8.28 (需 4.5)  12px  button.mg-skip  「跳过这个玩法 ⏎」
+  · 8.59 (需 4.5)  12px  span.mg-tag  「目标 3」
+  · 8.82 (需 3)  26px  div.mg-title  「涂色 · 匹配」
+
+[限时玩法·涂色（压立绘）] 检查 20 个文字元素：不达标 0
+
+[设置面板] 全量 27 条，最低 8 条：
+  · 6.64 (需 4.5)  12px  button.gh-toggle  「知道了」
+  · 7.61 (需 4.5)  11px  span.gh-icon  「?」
+  · 7.71 (需 4.5)  12.5px  div.gh-row.gh-tip  「提示取景框中心对准目标⁠，构图分更高⁠。」
+  · 8.64 (需 4.5)  12.5px  button.gh-skip  「跳过这个玩法」
+  · 9.87 (需 4.5)  10px  span.heart-name  「苏念」
+  · 11.46 (需 4.5)  10px  span.heart-name  「诗雨」
+  · 11.47 (需 4.5)  10px  span.heart-name  「夏织」
+  · 12.47 (需 4.5)  12.5px  span.gh-title  「怎么玩」
+
+[设置面板] 检查 27 个文字元素：不达标 0
+
+=== 合计不达标 0 处 | pageerror 0 ===
