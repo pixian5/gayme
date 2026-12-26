@@ -870,6 +870,39 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  // 13 限时迷你玩法：切回前台时墙钟已过时限，倒计时按真实时间推进并当场结算（v3.5.377）
+  {
+    /* 原缺陷：minigames.startTimer 按 `remain--` 数拍子，浏览器对后台标签的 setInterval 会节流，
+       手机切走一分钟回来，15 秒限时还剩十几秒。这里把墙钟前拨 8 秒并派发 visibilitychange，
+       倒计时要立刻跳到 7s 左右；再拨到越过 15 秒，玩法要当场收尾（浮层消失、Promise 结算）。 */
+    const { ctx, page } = await openPage();
+    const r = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+      const realNow = Date.now;
+      let skew = 0;
+      Date.now = () => realNow.call(Date) + skew;
+      window.__mgP = window.Minigames.writing();
+      for (let i = 0; i < 50 && !document.querySelector(".mg-overlay .mg-timer"); i++) await wait(100);
+      const read = () => (document.querySelector(".mg-overlay .mg-timer")?.textContent || "").trim();
+      const t0 = read();
+      skew = 8000;                                                    // 相当于切后台 8 秒
+      document.dispatchEvent(new Event("visibilitychange"));
+      await wait(300);
+      const t1 = read();
+      skew = 17000;                                                   // 越过 15 秒时限
+      document.dispatchEvent(new Event("visibilitychange"));
+      await wait(600);
+      const ended = !document.querySelector(".mg-overlay");
+      Date.now = realNow;
+      const score = await window.__mgP;
+      return { t0, t1, ended, score };
+    });
+    const sec = (s) => { const m = /(\d+)/.exec(s || ""); return m ? Number(m[1]) : -1; };
+    record("限时玩法切回前台当场结算",
+      sec(r.t0) === 15 && sec(r.t0) - sec(r.t1) >= 6 && r.ended === true, r);
+    await ctx.close();
+  }
+
   // 11 收件箱结构校验
   {
     const { ctx, page } = await openPage();

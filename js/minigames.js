@@ -320,21 +320,44 @@
   }
 
   /* ---------- 工具：倒计时 ---------- */
+  /* v3.5.377：此前按「每次 tick 减 1」递减。浏览器对后台标签的 setInterval 会节流
+     （常见 1 次/分钟），玩家切去别的 App 十几分钟再回来，15 秒限时还剩十几秒 ——
+     三个限时迷你玩法（写作 15s / 跑步 10s / 配对 5s）的时限形同虚设。实测把墙钟
+     前拨 17 秒后倒计时仍显示 15s、玩法不结束。
+     改为记录绝对截止时刻，每 tick 用 Date.now() 反推剩余；切回前台先对一次表，
+     两条路径共用同一个 render()，超时结算只发生一次。 */
   function startTimer(timerEl, totalSec, onTick, onEnd) {
-    let remain = totalSec;
+    const endsAt = Date.now() + totalSec * 1000;
     const fmt = (s) => (s < 10 ? "0" + s : "" + s);
-    timerEl.textContent = "⏱ " + fmt(remain) + "s";
-    const iv = setInterval(() => {
-      remain--;
-      if (remain < 0) remain = 0;
-      timerEl.textContent = "⏱ " + fmt(remain) + "s";
-      if (onTick) onTick(remain);
+    let shown = -1;
+    let stopped = false;
+    function stop() {
+      if (stopped) return;
+      stopped = true;
+      clearInterval(iv);
+      document.removeEventListener("visibilitychange", onVisible);
+    }
+    function render() {
+      if (stopped) return;
+      // 用 ceil：剩 0.4 秒仍显示 1s，与玩家直觉一致；归零才结束
+      const remain = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      if (remain !== shown) {
+        shown = remain;
+        timerEl.textContent = "⏱ " + fmt(remain) + "s";
+        if (onTick) onTick(remain);
+      }
       if (remain <= 0) {
-        clearInterval(iv);
+        stop();
         if (onEnd) onEnd();
       }
-    }, 1000);
-    return () => clearInterval(iv);
+    }
+    function onVisible() {
+      if (!document.hidden) render();
+    }
+    const iv = setInterval(render, 500);
+    document.addEventListener("visibilitychange", onVisible);
+    render();
+    return stop;
   }
 
   /* ========================================================

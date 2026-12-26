@@ -1257,7 +1257,8 @@
       onCancel: () => {
       aborted = true;
       if (spawnTimer) clearInterval(spawnTimer);
-      if (endTimer) clearTimeout(endTimer);
+      if (endTimer) { clearInterval(endTimer); endTimer = null; }
+      document.removeEventListener("visibilitychange", onVisible);
       } });
     const layer = shell.layer;
     const target = c.target || "雨";
@@ -1284,6 +1285,9 @@
     let aborted = false;
     let spawnTimer = null;
     let endTimer = null;
+    /* v3.5.377：限时此前用 setTimeout(finishGame, duration)，后台被节流会延后结束 ——
+       切走十几秒回来限时白送。改为绝对截止时刻 + 500ms 对表 + 切回前台当场结算。 */
+    let endsAt = 0;
     let chars = [];
 
     function spawnChar() {
@@ -1326,12 +1330,31 @@
       if (started || aborted) return;
       started = true;
       startBtn.disabled = true;
-      info.textContent = `收集中—— ${duration/1000}秒`;
+      endsAt = Date.now() + duration;
+      info.textContent = `收集中—— ${Math.ceil(duration/1000)}秒`;
       spawnTimer = setInterval(() => {
         if (aborted || !document.body.contains(layer)) { clearInterval(spawnTimer); return; }
         spawnChar();
       }, 600);
-      endTimer = setTimeout(() => finishGame(), duration);
+      endTimer = setInterval(tickClock, 500);
+      document.addEventListener("visibilitychange", onVisible);
+      tickClock();
+    }
+
+    /* 每 tick 用墙钟反推剩余；剩 0 即结束。与 onVisible 共用，结算只发生一次（finishGame 幂等于 aborted）。 */
+    function tickClock() {
+      if (aborted) return;
+      if (!document.body.contains(layer)) { stopClock(); return; }
+      const left = Math.max(0, endsAt - Date.now());
+      info.textContent = `收集中—— ${Math.ceil(left / 1000)}秒`;
+      if (left <= 0) finishGame();
+    }
+    function onVisible() {
+      if (!document.hidden) tickClock();   // 切回前台先对一次表，不让后台偷走时限
+    }
+    function stopClock() {
+      if (endTimer) { clearInterval(endTimer); endTimer = null; }
+      document.removeEventListener("visibilitychange", onVisible);
     }
     startBtn.onclick = startGame;
 
@@ -1339,7 +1362,7 @@
       if (aborted) return;
       aborted = true;
       if (spawnTimer) clearInterval(spawnTimer);
-      if (endTimer) clearTimeout(endTimer);
+      stopClock();
       // 清理所有字符
       stage.querySelectorAll(".cl-char").forEach(c => c.remove());
       const accuracy = total ? Math.min(1, collected / total) : 0;

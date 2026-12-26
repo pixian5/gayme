@@ -681,6 +681,14 @@
     const duration = Math.max(2, silence.duration || 8);
     let timeLeft = duration;
     let settled = false;
+    /* v3.5.377：沉默倒计时此前按「每次 tick 减 1」递减，后台节流会白送时间（切走十几秒
+       回来还剩 8 秒，沉默分支等于白拿）。改为绝对截止时刻 + 切回前台对表。 */
+    let endsAt = Date.now() + duration * 1000;
+    let timer = null;
+    function stopClock() {
+      if (timer) { clearInterval(timer); timer = null; }
+      document.removeEventListener("visibilitychange", onVisible);
+    }
 
     layer.innerHTML = `
       <div class="silence-prompt">${silence.prompt || ""}</div>
@@ -706,7 +714,7 @@
     function settle(choice, silent) {
       if (settled) return;
       settled = true;
-      clearInterval(timer);
+      stopClock();
       Saves.saveSilenceRecord(nodeId, choice.value || "silent", silent);
       if (choice.add) { host.applyAdd(choice.add); host.updateHeartBar(); }
       if (choice.personality) {
@@ -747,19 +755,28 @@
       optionsEl.appendChild(btn);
     });
 
-    const timer = setInterval(() => {
-      timeLeft--;
-      if (timeEl) timeEl.textContent = Math.max(0, timeLeft);
+    /* v3.5.377：每 tick 用墙钟反推剩余（原实现 remain-- 会被后台节流偷时间）；
+       层被外部清掉时自行收摊，不再留一个空转的 interval。 */
+    function tickClock() {
+      if (settled) return;
+      if (!document.body.contains(layer)) { stopClock(); return; }
+      timeLeft = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      if (timeEl) timeEl.textContent = timeLeft;
       const offset = CIRC * (1 - timeLeft / duration);
       if (ringFg) ringFg.style.strokeDashoffset = offset;
       if (timeLeft <= 3) {
         ringFg && ringFg.classList.add("silence-ring-warning");
       }
       if (timeLeft <= 0) {
-        clearInterval(timer);
         settle(silence.silent || { value: "silent", next: silence.silent && silence.silent.next }, true);
       }
-    }, 1000);
+    }
+    function onVisible() {
+      if (!document.hidden) tickClock();
+    }
+    timer = setInterval(tickClock, 500);
+    document.addEventListener("visibilitychange", onVisible);
+    tickClock();
 
   });
 
