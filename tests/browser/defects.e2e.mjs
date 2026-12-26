@@ -4438,12 +4438,10 @@ test("缺陷回归（串行）", async () => {
      判据：浮层打开期间 #btn-moments 的祖先链上出现 aria-hidden="true"，且可访问按钮名只剩面板内的；
      关闭后全部还原（顶栏按钮重新可访问），pageerror 为 0。 */
   {
-    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-    const p = await ctx.newPage();
+    /* v3.5.367：走本文件统一的 openPage（负责 blockSW 并等 story ready），不要自建 context 硬 goto。 */
+    const { ctx, page: p } = await openPage({ viewport: { width: 1280, height: 800 } });
     const err = [];
     p.on("pageerror", (e) => err.push(String(e).split("\n")[0]));
-    await p.goto(BASE, { waitUntil: "domcontentloaded" });
-    await p.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 20000 });
     await p.evaluate(() => window.__game.newGame());
     await p.waitForTimeout(1200);
     await p.click('#tutorial-layer .tutorial-ok').catch(() => {});
