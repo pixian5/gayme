@@ -344,3 +344,9 @@ tools/tmp-focus394b.mjs
 tools/tmp-meta394.mjs
 tools/tmp-api394.mjs
 tools/tmp-data394.mjs
+qa-results/slots394b-*.png
+qa-results/slots394c-*.png
+tools/tmp-slots394b.mjs
+tools/tmp-slots394c.mjs
+tools/tmp-slotapi394.mjs
+tools/tmp-slotapi394b.mjs
