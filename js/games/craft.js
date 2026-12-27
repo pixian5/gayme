@@ -169,7 +169,7 @@
         slotsEl.appendChild(slot);
       }
       progressEl.textContent = `${correctCount} / ${count}`;
-      info.textContent = `已对 ${correctCount}/${count} · ${selected === -1 ? "点击碎片选择" : "点击另一碎片交换"}`;
+      info.textContent = selected === -1 ? "点击碎片选择" : "点击另一碎片交换";
     }
     render();
 
@@ -284,7 +284,7 @@
       let filled = 0;
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (grid[r][c]) filled++;
       progressEl.textContent = `${filled} / ${rows * cols}`;
-      info.textContent = `已填 ${filled}/${rows * cols} 格`;
+      info.textContent = "点击格子切换填/空";
     }
     renderTarget();
     renderCurrent();
@@ -390,7 +390,7 @@
         }
       }
       progressEl.textContent = `${filled} / ${rows * cols}`;
-      info.textContent = `已填 ${filled}/${rows * cols} 格`;
+      info.textContent = "点击格子切换经纬";
     }
     render();
 
@@ -605,7 +605,7 @@
         slotsEl.appendChild(slot);
       }
       progressEl.textContent = `${correctCount} / ${count}`;
-      info.textContent = `已对 ${correctCount}/${count} · ${selected === -1 ? "点击碎片选择" : "点击另一碎片交换"}`;
+      info.textContent = selected === -1 ? "点击碎片选择" : "点击另一碎片交换";
     }
     render();
 
@@ -796,7 +796,7 @@
         lantern.classList.add("la-lit");
         order.push(i);
         progressEl.textContent = `${order.length} / ${count}`;
-        info.textContent = `已点 ${order.length}/${count}`;
+        info.textContent = "点击灯笼按顺序点亮";
       });
       lanternsEl.appendChild(lantern);
     }
@@ -893,7 +893,7 @@
       let filled = 0;
       for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) if (grid[r][c]) filled++;
       progressEl.textContent = `${filled} / ${rows * cols}`;
-      info.textContent = `已亮 ${filled}/${rows * cols} 格`;
+      info.textContent = "点击格子切换亮/灭，让图案左右对称";
     }
     render();
 

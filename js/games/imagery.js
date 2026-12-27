@@ -932,7 +932,7 @@
       }
       const filled = grid.flat().filter(v => v === 1).length;
       progressEl.textContent = `${filled} / ${targetCount}`;
-      info.textContent = `点选格子放沙（已放 ${filled}）`;
+      info.textContent = "点选格子放沙";
     }
 
     canvas.addEventListener("click", (e) => {
@@ -1213,7 +1213,7 @@
         }
       });
       progressEl.textContent = `${selected.size} / ${expectedPoints.length}`;
-      info.textContent = `已选 ${selected.size}/${expectedPoints.length} 个目标点`;
+      info.textContent = `点击海拔接近 ${targetH.toFixed(2)} 的点`;
     }
 
     canvas.addEventListener("click", (e) => {
@@ -1535,7 +1535,7 @@
       });
       const coveredCount = covered.filter(c => c).length;
       progressEl.textContent = `${coveredCount} / ${targets.length}`;
-      info.textContent = `已覆盖 ${coveredCount}/${targets.length} · 时间 ${Math.max(0, (duration - elapsed) / 1000).toFixed(1)}s`;
+      info.textContent = `时间 ${Math.max(0, (duration - elapsed) / 1000).toFixed(1)}s`;
       if (elapsed > duration) {
         confirmBtn.click();
         return;

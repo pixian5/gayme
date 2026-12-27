@@ -2228,7 +2228,7 @@
         }
       });
       progressEl.textContent = `${correctCount} / ${planets.length}`;
-      info.textContent = `已对 ${correctCount}/${planets.length} · ${draggingIdx >= 0 ? "拖动中" : "拖动行星调整角度"}`;
+      info.textContent = draggingIdx >= 0 ? "拖动中" : "拖动行星调整角度";
       requestAnimationFrame(draw);
     }
 
