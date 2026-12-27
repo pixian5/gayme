@@ -1086,7 +1086,10 @@
       optionsEl.innerHTML = "";
       options.forEach((opt, i) => {
         const flag = document.createElement("div");
-        flag.className = "fl-flag fl-pattern-" + (opt.pattern || i % 4);
+        // 外层不带 pattern 类：`fl-pattern-N` 的 ::after（○/✦）是给旗面画图案的，
+        // 内外两层都带同一类名时会画两遍，而外层没有定位上下文，星标会跑到整个
+        // 四旗网格的中心去。图案只由内层 .fl-pattern 负责。
+        flag.className = "fl-flag";
         if (selected === i) flag.classList.add("fl-selected");
         flag.innerHTML = `
           <div class="fl-flag-canvas">

@@ -2332,9 +2332,16 @@ button.confirm-locked::after {
      （1an 用例用 scrollWidth>clientWidth 判「文字被裁」，越界角标会被误判成裁切）。 */
   content: "未完成";
   position: absolute;
+  /* v3.5.390：从「贴在按钮内底边」改为「挂在按钮下沿外」。
+     原来那条 12px 全宽条从 28px 起，而 13px 的按钮文字占到 27.5px —— 间隙半个像素，
+     实机上是两行字糊成一团（旗子、击鼓两屏最明显）；先试过给按钮加底部内边距，
+     但盒子被撑高后同排两个按钮一高一矮、顶部错位，更难看。
+     现在用 transform 下移：transform 不参与布局，盒子尺寸、同排高度、层高全都不变，
+     条落在按钮外面，读起来是「这个按钮还没完成」。 */
   left: 0;
   right: 0;
   bottom: 0;
+  transform: translateY(calc(100% + 3px));
   height: 12px;
   line-height: 12px;
   text-align: center;
@@ -2342,7 +2349,7 @@ button.confirm-locked::after {
   color: #fff2f7;
   font-size: calc(9px * var(--ui-scale, 1));
   letter-spacing: 2px;
-  border-radius: 0 0 9px 9px;
+  border-radius: 8px;
   pointer-events: none;
 }
 

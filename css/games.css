@@ -6912,12 +6912,20 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: repeating-linear-gradient(45deg, rgba(80,40,20,0.8), rgba(80,40,20,0.8) 4px, rgba(120,60,30,0.8) 4px, rgba(120,60,30,0.8) 8px);
   cursor: not-allowed;
 }
+/* v3.5.390：目标格原来只有一个 24px 的细线圈「◎」，橙色压在棕色棋盘上（对比约 1.9），
+   而这一格的用途就是「走到这里」—— 玩家在四色棋格里要找的就是它。改成整格底色提亮
+   + 内描边 + 主色更亮，四格之外一眼能认出终点；障碍格（斜纹）保持原样以免抢视线。 */
+.chs-cell.chs-target {
+  background: rgba(255,188,96,0.22);
+  box-shadow: inset 0 0 0 2px rgba(255,196,110,0.92);
+}
 .chs-cell.chs-target::after {
   content: "◎";
   position: absolute; top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  color: rgba(255,180,80,0.9);
+  color: #ffe0a8;
   font-size: 24px;
+  text-shadow: 0 0 6px rgba(255,180,80,0.75);
 }
 .chs-cell.chs-piece::before {
   content: "●";
