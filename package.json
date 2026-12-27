@@ -47,7 +47,9 @@
     "qa:contrast": "node tools/qa-contrast.mjs --scene=all",
     "qa:contrast:gamekit": "node tools/qa-contrast.mjs --scene=gamekit --strict-gamekit",
     "qa:tap": "node tools/qa-tap-target.mjs",
-    "qa:play": "node tools/qa-playthrough.mjs"
+    "qa:play": "node tools/qa-playthrough.mjs",
+    "qa:corrupt": "node tools/qa-corrupt-saves.mjs",
+    "qa:play:matrix": "node tools/qa-play-matrix.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
