@@ -45,7 +45,8 @@
     "test:render-sweep": "node tests/browser/render-sweep.e2e.mjs",
     "test:tail": "node --test tests/browser/text-tail-gate.e2e.mjs",
     "qa:contrast": "node tools/qa-contrast.mjs --scene=all",
-    "qa:contrast:gamekit": "node tools/qa-contrast.mjs --scene=gamekit --strict-gamekit"
+    "qa:contrast:gamekit": "node tools/qa-contrast.mjs --scene=gamekit --strict-gamekit",
+    "qa:tap": "node tools/qa-tap-target.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
