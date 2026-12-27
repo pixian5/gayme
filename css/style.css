@@ -918,6 +918,15 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   color: rgba(255,225,238,0.75);
   margin-bottom: 16px;
 }
+/* v3.5.386：整串 443px，320~430 的手机宽度放不下，浏览器会在任意空格处断，第二行只剩「Time」。
+   两段各自 nowrap 后，断点只剩「Letters / in」之间这一处，任何宽度都是两段完整的词。 */
+.title-en .title-en-seg {
+  display: inline-block;
+  white-space: nowrap;
+}
+/* v3.5.386：折成两行时这两行原本只隔 3px，挤在一起读着像一行被砍断；给一点行距让它站得住。
+   一行显示时（≥768）line-height 不改变可见效果，行盒高度由字号决定。 */
+.title-en { line-height: 1.6; }
 .title-sub {
   font-size: 16px;
   letter-spacing: 4px;

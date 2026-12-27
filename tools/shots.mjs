@@ -11,6 +11,7 @@ const arg = (k, d) => {
 const W = Number(arg("w", 390));
 const H = Number(arg("h", 844));
 const TAG = arg("tag", "run1");
+const SCENE = arg("scene", "ui");   // ui | ending | all
 const URL = arg("url", "http://127.0.0.1:41799/index.html");
 const OUT = `qa-results/shots/${TAG}`;
 mkdirSync(OUT, { recursive: true });
@@ -130,6 +131,77 @@ for (const [menu, label] of MENUS) {
     if (l) l.click();
   });
   await page.waitForTimeout(260);
+}
+
+/* v3.5.386：结局屏此前不在截图巡检里 —— 22 张全是标题/面板/对话，13 个结局屏一张没看过。
+   这块恰恰是玩家最在意的「通关那一屏」。按剧本里带 ending 键的节点逐个真实进入再截。
+   注意：结局屏出现后 state.inGame 变 false，必须先 newGame() 再 gotoNode，否则不重渲染。 */
+if (SCENE === "ending" || SCENE === "all") {
+  console.log(`[结局屏]`);
+  await page.evaluate(() => { try { window.Saves.clearAll(); } catch {} });
+  await page.evaluate(() => { try { window.__game.newGame(); } catch {} });
+  await page.waitForTimeout(600);
+  await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
+  await page.waitForTimeout(300);
+
+  const endings = await page.evaluate(() =>
+    Object.keys(window.SCRIPT || {})
+      .filter((k) => window.SCRIPT[k] && window.SCRIPT[k].ending)
+      .map((k) => ({
+        node: k,
+        id: window.SCRIPT[k].ending.id,
+        type: window.SCRIPT[k].ending.type || "",
+        title: window.SCRIPT[k].ending.title || "",
+      })),
+  );
+  console.log(`  剧本里带 ending 的节点 ${endings.length} 个`);
+
+  for (const e of endings) {
+    await page.evaluate(() => { try { window.Saves.clearAll(); } catch {} });
+    await page.evaluate(() => { try { window.__game.newGame(); } catch {} });
+    await page.waitForTimeout(420);
+    const entered = await page.evaluate((n) => {
+      try { window.__game.gotoNode(n); return true; } catch { return false; }
+    }, e.node);
+    if (!entered) { issues.push(`结局 ${e.id} 进不去`); continue; }
+    // 先点一下正文让打字机瞬间播完（VN 惯例），再等结局屏
+    await page.evaluate(() => { try { document.getElementById("dialog-box")?.click(); } catch {} });
+    const shown = await page
+      .waitForFunction(() => {
+        const el = document.getElementById("ending-screen");
+        return !!(el && !el.classList.contains("hidden"));
+      }, null, { timeout: 12000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!shown) { issues.push(`结局 ${e.id} 屏未显示`); continue; }
+    await page.waitForTimeout(420);
+    const safe = `${e.id}-${(e.title || "").replace(/\s+/g, "")}`;
+    await shot(page, `ending-${safe}`, e.type);
+    // 结局屏自己要能滚（320×480 下正文可能超出视口）
+    const meta = await page.evaluate(() => {
+      const ec = document.querySelector(".ending-content");
+      const screen = document.getElementById("ending-screen");
+      if (!ec || !screen) return null;
+      const r = ec.getBoundingClientRect();
+      const buttons = [...ec.querySelectorAll("button")].map((b) => {
+        const br = b.getBoundingClientRect();
+        return { text: b.textContent.trim().slice(0, 8), bottom: Math.round(br.bottom), top: Math.round(br.top), h: Math.round(br.height) };
+      });
+      return {
+        contentH: Math.round(r.height),
+        vh: innerHeight,
+        screenScroll: `${screen.clientHeight}/${screen.scrollHeight}`,
+        buttons,
+      };
+    });
+    if (meta) {
+      const clipped = meta.buttons.filter((b) => b.bottom > meta.vh + 1 || b.h < 32);
+      if (clipped.length) {
+        issues.push(`结局 ${e.id} 按钮被挤出视口或过小：${clipped.map((b) => `${b.text}(${b.h}px,bottom=${b.bottom})`).join(", ")}`);
+      }
+      console.log(`    ${e.id} 内容高 ${meta.contentH} / 视口 ${meta.vh}｜ended 屏滚 ${meta.screenScroll}｜按钮 ${meta.buttons.map((b) => b.text + ":" + b.h).join(" ")}`);
+    }
+  }
 }
 
 await browser.close();
