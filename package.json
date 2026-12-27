@@ -46,7 +46,8 @@
     "test:tail": "node --test tests/browser/text-tail-gate.e2e.mjs",
     "qa:contrast": "node tools/qa-contrast.mjs --scene=all",
     "qa:contrast:gamekit": "node tools/qa-contrast.mjs --scene=gamekit --strict-gamekit",
-    "qa:tap": "node tools/qa-tap-target.mjs"
+    "qa:tap": "node tools/qa-tap-target.mjs",
+    "qa:play": "node tools/qa-playthrough.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

@@ -1,0 +1,239 @@
+/* 整局连贯试玩探针（v3.5.384 起，仍属"半自动"）
+   ==================================================================
+   和 test:defects 的分工：
+     - test:defects 是「按节点点名 + 断言」，覆盖广但不连贯；
+     - 这个探针是「真的从标题点开始、一路点对话框」，只在真实连续流程里才会暴露的问题
+       （点了没反应、正文空白、状态不同步、层没关干净）上补位。
+
+   当前能做到：从标题 → 第 1~3 日（约 80 个节点）连续推进，自动处理 4 类自定义层：
+     ① 新手引导层 #tutorial-layer（点「开始故事」）
+     ② gamekit / minigame 层（点「跳过这个玩法」.gh-skip / .mg-skip）
+     ③ 梦境层 #dream-layer（「✕ 醒来」/「合上」）
+     ④ 自由写信层（选项按钮；空信会被拒并提示，不影响推进）
+
+   已知边界（别再当缺陷查）：
+     - constellation（星图连线）层的跳过键在 gamekit 说明栏里，若说明栏处于折叠态就要先展开；
+     - 「万能兜底点最短文本按钮」可能点到读档/返回标题，导致 nodeEnterSeq 回退 —— 看到
+       seq 变小说明是探针自己作了，不是游戏状态错乱；
+     - 选项节点会隐藏 #dialog-box，所以「对话框被隐藏」不能一律当层挡住（否则永远点不到选项）。
+
+   用法：node tools/qa-playthrough.mjs --label=路线A --picks=0 [--max=2500] [--w=390 --h=844]
+   退出码：0 = 无 issue 且到达结局；1 = 有问题或没走到结局。
+   ==================================================================
+   目的：不跳节点、不直调 gotoNode，从标题点「开始新游戏」一路点到底，
+   每条路线走到结局，记录任何「玩家会觉得卡住」的信号：
+     - pageerror / console error
+     - 正文空白（非打字中却没有文字）
+     - 点了没反应（连续 K 次点击 nodeId / 场景都没变）
+     - 选项出现但一个都点不动
+     - 小游戏跳过失败 / 限时消息卡住
+*/
+import { chromium } from "playwright-core";
+import { chromiumLaunchOptions, findChromiumPath } from "../tests/browser/browser-paths.mjs";
+
+const URL_BASE = (process.argv.find((a) => a.startsWith("--url="))?.slice(6) || "http://127.0.0.1:41799").replace(/\/$/, "");
+const W = Number(process.argv.find((a) => a.startsWith("--w="))?.slice(4) || 390);
+const H = Number(process.argv.find((a) => a.startsWith("--h="))?.slice(4) || 844);
+/* 路线：每次遇到选项时按 picks 里的序列循环取 */
+const picks = (process.argv.find((a) => a.startsWith("--picks="))?.slice(8) || "0").split("").map(Number);
+const label = process.argv.find((a) => a.startsWith("--label="))?.slice(8) || "route";
+const MAX_STEPS = Number(process.argv.find((a) => a.startsWith("--max="))?.slice(6) || 1200);
+
+const errors = [];
+const issues = [];
+let steps = 0;
+let pickIdx = 0;
+let emptyText = 0;
+let stuckStreak = 0;
+let clickFails = 0;
+let dhStreak = 0;
+let lastSig = "";
+
+const browser = await chromium.launch(chromiumLaunchOptions({ headless: true }));
+const page = await browser.newPage({ viewport: { width: W, height: H } });
+page.on("pageerror", (e) => errors.push(`[pageerror] ${e.message}`.slice(0, 160)));
+page.on("console", (m) => { if (m.type() === "error") errors.push(`[console] ${m.text()}`.slice(0, 160)); });
+
+await page.goto(`${URL_BASE}/index.html`, { waitUntil: "domcontentloaded" });
+await page.evaluate(() => window.Saves?.clearAll?.());
+await page.reload({ waitUntil: "domcontentloaded" });
+await page.waitForFunction(() => !!window.__game, null, { timeout: 15000 });
+
+/* 点「开始新游戏」——原生 confirm 一律接受 */
+page.on("dialog", (d) => d.accept());
+await page.click('#title-screen [data-action="new"]');
+await page.waitForTimeout(600);
+
+const visible = (sel) => page.evaluate((s) => {
+  const el = document.querySelector(s);
+  if (!el) return false;
+  const cs = getComputedStyle(el);
+  const r = el.getBoundingClientRect();
+  return !el.classList.contains("hidden") && cs.display !== "none" && cs.visibility !== "hidden" && r.height > 0;
+}, sel);
+
+const snap = () => page.evaluate(() => ({
+  /* 字段名是 cur（不是 nodeId）；nodeEnterSeq 每次进节点自增，是最可靠的进度判据 */
+  node: window.__game?.state?.currentNode || "",
+  seq: window.__game?.state?.nodeEnterSeq ?? -1,
+  inGame: !!window.__game?.state?.inGame,
+  typing: !!window.__game?.state?.isTyping,
+  text: (document.querySelector("#dialog-text")?.textContent || "").trim(),
+  ending: document.querySelector("#ending-screen")?.classList.contains("hidden") === false,
+  endingId: (document.querySelector("#ending-title")?.textContent || "").trim(),
+  choices: Array.from(document.querySelectorAll("#choices:not(.hidden) .choice-btn")).map((b) => (b.textContent || "").trim().slice(0, 10)),
+  /* 通用玩法层检测：不枚举 class，直接看对话框中心点被谁挡住 ——
+     枚举法已经漏过 constellation（#constellation-layer）和 dream（#dream-layer）两次 */
+  blocker: (() => {
+    const box = document.querySelector("#dialog-box");
+    if (!box) return "";
+    /* 玩法层是通过给 #dialog-box 加 hidden 来盖住对话的（createShell 的 keepDialog 例外），
+       所以「对话框被隐藏」本身就是有层的最强信号 —— 光看 elementFromPoint 会漏 */
+    /* 注意：选项节点也会隐藏对话框（选项自己有容器），这时不算「被层盖住」，
+       否则选项分支永远轮不到 —— 第一版探针就因此卡在 day2_choice 空转 400 步 */
+    if (box.classList.contains("hidden")) {
+      const hasChoice = document.querySelectorAll("#choices:not(.hidden) .choice-btn").length > 0;
+      return hasChoice ? "" : "dialog-hidden";
+    }
+    const r = box.getBoundingClientRect();
+    if (r.height < 10) return "";
+    const top = document.elementFromPoint(r.x + r.width / 2, Math.min(r.y + r.height / 2, window.innerHeight - 6));
+    if (!top || top === box || box.contains(top)) return "";
+    /* #choices 容器本身会覆盖在对话框上方（空容器也会），它不是玩法层，必须先排除 */
+    if (top.closest("#choices, .choices")) return "";
+    const layer = top.closest("[class$='-layer'], .mg-overlay, .game-help-bar");
+    return (layer ? (layer.id || layer.className) : (top.id || top.className || top.tagName) || "").toString().slice(0, 40);
+  })(),
+}));
+
+for (let i = 0; i < MAX_STEPS; i++) {
+  const s = await snap();
+  steps = i + 1;
+  if (i % 60 === 0) console.log(`  …step${i} node=${s.node} seq=${s.seq} 结局=${s.ending}`);
+  if (s.ending) break;
+
+  /* 新手引导层：首次进入必弹，挡住对话框，点「开始故事」关掉 */
+  if (await visible("#tutorial-layer")) {
+    await page.click("#tutorial-layer .tutorial-ok", { timeout: 3000 }).catch(() => issues.push(`step${i} 教程层关不掉`));
+    await page.waitForTimeout(200);
+    continue;
+  }
+
+  /* 转场间隙：#dialog-box 会短暂 hidden（淡入淡出），这不是「被层盖住」。
+     连续很多次仍然如此才说明真的有层没出口 */
+  if (s.blocker === "dialog-hidden") {
+    /* 有两种情况都会让对话框隐藏：① 转场淡入淡出的瞬间 ② 玩法层（层自己会隐藏对话）。
+       区分办法只有一个 —— 场上有没可点的层按钮。有就走脱身，没有才当转场继续等。 */
+    const hasLayerBtn = await page.evaluate(() => {
+      if (document.querySelector(".gh-skip, .mg-skip")) return true;
+      return Array.from(document.querySelectorAll("[class$='-layer'] button, #game > .game-layer button"))
+        .some((b) => !b.disabled && b.offsetParent !== null);
+    });
+    if (!hasLayerBtn) {
+      dhStreak++;
+      await page.waitForTimeout(180);
+      if (dhStreak === 9) issues.push(`step${i} 对话框连续 9 次隐藏、无选项、无可点层`);
+      if (dhStreak > 40) { issues.push(`step${i} 对话框一直恢复不了，中止`); break; }
+      continue;
+    }
+  }
+  dhStreak = 0;
+
+  /* 玩法层（minigame / gamekit / constellation / dream / echo …）：通用脱身 */
+  if (s.blocker) {
+    const r = await page.evaluate(() => {
+      const bar = document.querySelector(".game-help-bar.gh-modal");
+      if (bar) { const t = bar.querySelector(".gh-toggle"); if (t) { t.click(); return "toggle"; } }
+      for (const sel of [".gh-skip", ".mg-skip", ".mg-overlay button.skip"]) {
+        const b = document.querySelector(sel);
+        if (b) { b.click(); return "skip" + sel; }
+      }
+      const btns = Array.from(document.querySelectorAll("[class$='-layer'] button, .mg-overlay button, #game > .game-layer button"))
+        .filter((b) => !b.disabled && b.offsetParent !== null);
+      /* 1) 明确的逃逸词 */
+      const words = ["跳过这个玩法", "醒来", "合上", "关闭", "退出", "稍后", "以后再说", "先不写"];
+      for (const w of words) {
+        const b = btns.find((x) => (x.textContent || "").trim().includes(w));
+        if (b) { b.click(); return "text:" + w; }
+      }
+      /* 2) 万能兜底：点文本最短的那个（通常是关闭/确定/继续这类一次就能走的键） */
+      if (btns.length) {
+        const pick = btns.slice().sort((a, b) => (a.textContent || "").trim().length - (b.textContent || "").trim().length)[0];
+        pick.click();
+        return "btn:" + (pick.textContent || "").trim().slice(0, 10);
+      }
+      return "none";
+    });
+    if (r === "none") issues.push(`step${i} 层 ${s.blocker} 挡住了对话框，找不到出口`);
+    await page.waitForTimeout(r.startsWith("skip") ? 300 : 220);
+    continue;
+  }
+
+  /* 正文空白（不在打字中却读不到任何字） */
+  if (s.inGame && !s.typing && s.text.length === 0) {
+    emptyText++;
+    if (emptyText <= 3) issues.push(`step${i} 正文空白 node=${s.node}`);
+  }
+
+  /* 有选项：按路线选 */
+  if (s.choices.length > 0) {
+    const k = picks[pickIdx % picks.length] % s.choices.length;
+    pickIdx++;
+    const ok = await page.evaluate((idx) => {
+      const b = document.querySelectorAll("#choices:not(.hidden) .choice-btn")[idx];
+      if (!b) return false;
+      b.click();
+      return true;
+    }, k);
+    if (!ok) issues.push(`step${i} 选项点不动 node=${s.node}`);
+    await page.waitForTimeout(220);
+    lastSig = "";
+    continue;
+  }
+
+  /* 普通推进：打字中点一下跳过，否则点一下推进 */
+  const before = `${s.node}|${s.seq}|${s.text.length}`;
+  await page.click("#dialog-box", { timeout: 1500 }).catch((e) => {
+    if (clickFails++ < 3) issues.push(`step${i} 对话框点不到: ${String(e.message).split("\n")[0].slice(0, 90)}`);
+  });
+  await page.waitForTimeout(90);
+  const s2 = await snap();
+  const after = `${s2.node}|${s2.seq}|${s2.text.length}`;
+  /* 结局节点：showEnding 挂在 onTextComplete 的 setTimeout(…,1000) 里，
+     点完最后一次要等约 1 秒结局屏才出来 —— 这段不能算「点了没反应」 */
+  if (after === before && !s2.typing && !s2.ending) {
+    await page.waitForTimeout(1300);
+    const se = await snap();
+    if (se.ending) break;
+  }
+  if (after === before && !s2.typing) {
+    /* 再给一次机会（有些节点有转场动画） */
+    await page.click("#dialog-box", { timeout: 1500 }).catch((e) => {
+    if (clickFails++ < 3) issues.push(`step${i} 对话框点不到: ${String(e.message).split("\n")[0].slice(0, 90)}`);
+  });
+    await page.waitForTimeout(160);
+    const s3 = await snap();
+    if (`${s3.node}|${s3.seq}|${s3.text.length}` === before && !s3.ending && !s3.blocker && s3.choices.length === 0) {
+      stuckStreak++;
+      if (stuckStreak <= 3) issues.push(`step${i} 点了没反应 node=${s3.node} textLen=${s3.text.length}`);
+      if (stuckStreak >= 6) { issues.push(`step${i} 连续 6 次卡死，中止`); break; }
+    } else stuckStreak = 0;
+  } else stuckStreak = 0;
+  lastSig = after;
+}
+
+const fin = await snap();
+const stat = await page.evaluate(() => ({
+  affection: window.__game?.state?.affection,
+  visited: window.__game?.state?.history?.length ?? -1,
+}));
+
+console.log(`\n=== ${label} ${W}×${H} picks=${picks.join("")} ===`);
+console.log(`步数 ${steps} | 结局 ${fin.ending ? (fin.endingId || "已显示") : "未到达"} | 节点 ${fin.node}`);
+console.log(`正文空白 ${emptyText} 次 | 卡死 ${stuckStreak} | pageerror/console ${errors.length}`);
+if (stat.visited >= 0) console.log(`历史条数 ${stat.visited} | affection ${JSON.stringify(stat.affection)}`);
+if (issues.length) { console.log("问题："); issues.slice(0, 12).forEach((x) => console.log("  ✗ " + x)); } else console.log("问题：0");
+if (errors.length) { console.log("错误："); [...new Set(errors)].slice(0, 8).forEach((x) => console.log("  ! " + x)); }
+
+await browser.close();
+process.exit(issues.length === 0 && errors.length === 0 && fin.ending ? 0 : 1);
