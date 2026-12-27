@@ -309,9 +309,41 @@ if (needScene("gamekit")) {
   await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
   await page.waitForTimeout(400);
   const gkTypes = await page.evaluate(() => (window.GameKit?.types?.() || []));
-  let started = 0, skipped = [];
+  /* v3.5.382：改走**真实路径**。89 个玩法里有一批（doodle / timecapsule / postcard / shadow /
+     dial / origami / astronomy / tarot）必须由剧本节点带 config 触发，直调 GameKit.run(kind, {})
+     时 run 返回 true 但层根本建不出来（实测 8 个）。所以先从全局 SCRIPT 里为每个 kind 找到
+     第一个使用它的节点 id，用 gotoNode 真实进入 —— 这既是玩家的走法，也顺带覆盖了那 8 个。
+     找不到节点的 kind 才退回直调。 */
+  const gkNodes = await page.evaluate(() => {
+    const kinds = window.GameKit?.types?.() || [];
+    const S = window.SCRIPT || {};
+    const map = {};
+    for (const nid of Object.keys(S)) {
+      const node = S[nid];
+      if (!node || typeof node !== "object") continue;
+      for (const k of kinds) if (node[k] && !map[k]) map[k] = nid;
+    }
+    return map;
+  });
+  let started = 0, skipped = [], viaNode = 0;
   for (const type of gkTypes) {
     if (ONLY.length && !ONLY.includes(type)) continue;
+    const nid = gkNodes[type];
+    if (nid) {
+      await page.evaluate((n) => { try { window.__game.gotoNode(n); } catch {} }, nid);
+      await page.waitForTimeout(900);
+      const live = await page.evaluate((k) => !!document.querySelector(`.${k}-layer.game-layer, .game-layer`), type);
+      if (live) {
+        started++; viaNode++;
+        const gkFails = await scan(`玩法·${type}（节点 ${nid}）`);
+        if (process.argv.includes("--strict-gamekit")) results.push(...gkFails);
+        await page.evaluate(() => window.GameLifecycle?.cancelAll());
+        await page.waitForTimeout(250);
+        continue;
+      }
+      await page.evaluate(() => window.GameLifecycle?.cancelAll());
+      await page.waitForTimeout(150);
+    }
     const ok = await page.evaluate((t) => {
       try { return window.GameKit.run(t, {}, "qa_contrast") !== false; } catch { return false; }
     }, type);
@@ -324,19 +356,13 @@ if (needScene("gamekit")) {
     });
     if (!ok || !live) { skipped.push(type); await page.evaluate(() => window.GameLifecycle?.cancelAll()); await page.waitForTimeout(200); continue; }
     started++;
-    /* v3.5.380 结论：gamekit 玩法层的读数**不可信**，默认不计入门禁（仅 --strict-gamekit 才计入）。
-       六轮实测查证：① 层入场 animation 期间取 rect 与截图错位，浅金底天平砝码（真实 7.5:1）
-       被判 1.19；② 窄屏首次说明模态 .gh-scrim（fixed 全屏 + 0.62 深色 + blur）把整层压在下面，
-       量的是「隔着灰幕」的读数，「樱·时·信·笺」「点击下方事件」等一批条目全是这么来的；
-       ③ 层内 .gh-row 等无 pointer-events 干扰但视觉重叠的块会盖住元素中心点；
-       ④ 逐条查证下来**没有一条是真实缺陷**（白键上的琴键名 rgba(80,60,80,.7) 实测 6.5:1）。
-       玩法层要做对比度判定得换方法（冻结层背景 / 走 CDP Accessibility），见 docs/经验。 */
     const gkFails = await scan(`玩法·${type}`);
     if (process.argv.includes("--strict-gamekit")) results.push(...gkFails);
     await page.evaluate(() => window.GameLifecycle?.cancelAll());
     await page.waitForTimeout(300);
   }
   console.log(`\n[玩法面] 以上读数默认不计门禁（见 scan 内注释）；加 --strict-gamekit 才计入`);
+  console.log(`[玩法面] 其中经剧本节点触发 ${viaNode} 个`);
   console.log(`[玩法面] 起层成功 ${started} / ${gkTypes.length}，起不来 ${skipped.length}${skipped.length ? "（" + skipped.slice(0, 8).join(",") + "）" : ""}`);
 }
 

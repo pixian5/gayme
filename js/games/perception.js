@@ -1907,7 +1907,9 @@
       const hPx = ch * cellPx - 6;
       elDom.style.width = wPx + "px";
       elDom.style.height = hPx + "px";
-      elDom.style.background = p.color || "#ff8a8a";
+      /* v3.5.382：用 backgroundColor 而不是 background 简写 —— 简写会把 .sg-piece 上
+         那层压深用的 background-image 一起清掉，白字又变回压浅彩块（1.4:1）。 */
+      elDom.style.backgroundColor = p.color || "#ff8a8a";
       elDom.style.left = (clampRatio(p.x, wPx, stageW) * 100) + "%";
       elDom.style.top = (clampRatio(p.y, hPx, stageH) * 100) + "%";
       elDom.textContent = p.label || "";
