@@ -171,6 +171,11 @@ async function scan(label) {
         text: (el.textContent || "").trim().slice(0, 22),
         color: cs.color, fontSize: parseFloat(cs.fontSize), bold: Number(cs.fontWeight) >= 700,
         opacity: Number(cs.opacity),
+        // v3.5.384：定位辅助 —— 元素自身 + 父级两层的 outerHTML 缩略（只截取起始标签与 class）
+        html: [el, el.parentElement, el.parentElement && el.parentElement.parentElement]
+          .filter(Boolean)
+          .map((x) => (x.outerHTML || "").replace(/\s+/g, " ").slice(0, 110))
+          .join("  <  "),
       });
       if (out.length >= 140) break;
     }
@@ -266,6 +271,8 @@ async function scan(label) {
   console.log(`\n[${label}] 检查 ${items.length} 个文字元素：不达标 ${fails.length}`);
   for (const f of fails.sort((a, b) => a.ratio - b.ratio).slice(0, 14)) {
     console.log(`  ✗ ${f.ratio} < ${f.need}  ${f.fontSize}px  ${f.sel}  「${f.text}」  fg=${f.fg} bg=${f.bg}  [点上=${f.hit}]`);
+    // v3.5.384：定位用 —— 只选择器猜不到是哪个元素时，把最近两层祖先的 outerHTML 缩略打出来
+    if (process.env.QA_DUMP_HTML) console.log(`      ↳ ${f.html || ""}`);
   }
   return fails;
 }
@@ -395,6 +402,52 @@ if (needScene("panels")) {
     results.push(...await scan(`${NAMES[key]}面板`));
     await page.evaluate(() => document.querySelector("#overlay .overlay-close")?.click());
     await page.waitForTimeout(400);
+  }
+}
+
+/* v3.5.384：收件箱「回复层」也是盲区 —— panels 场景只开了收件箱列表，一次都没点进消息里。
+   而回复层才是玩家真要读长正文、要打字的地方（倒计时 + 正文 + 输入框 + 两个按钮都在这一层）。
+   这里把三条带 deadline 的消息逐条点开，扫完关掉；每轮先 clearAll，避免把消息标成已读/超时。 */
+if (needScene("reply")) {
+  await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
+  await page.waitForTimeout(300);
+  // 收件箱消息不挂在全局，是从剧本节点的 node.inbox 里来的；
+  // 而且消息要「到达」才出现在列表里 —— 所以先 gotoNode 进入投递它的那个节点
+  const msgs = await page.evaluate(() => Object.keys(window.SCRIPT || {})
+    .filter((k) => window.SCRIPT[k] && window.SCRIPT[k].inbox && window.SCRIPT[k].inbox.id)
+    .map((k) => ({ node: k, id: window.SCRIPT[k].inbox.id })));
+  console.log(`[回复层] 收件箱消息 ${msgs.length} 条`);
+  for (const m of msgs) {
+    await page.evaluate(() => { try { window.Saves.clearAll(); } catch {} });
+    await page.evaluate(() => { try { window.__game.newGame(); } catch {} });
+    await page.waitForTimeout(600);
+    await page.evaluate((n) => { try { window.__game.gotoNode(n); } catch {} }, m.node);
+    await page.waitForTimeout(900);
+    // 节点可能带打字机，点一下让正文走完，消息投递通常在节点进入时就发生
+    await page.evaluate(() => { try { document.getElementById("dialog-box")?.click(); } catch {} });
+    await page.waitForTimeout(500);
+    const ok = await page.evaluate((mid) => {
+      try {
+        window.__game.openOverlay("inbox");
+        const list = [...document.querySelectorAll(".inbox-msg")];
+        const hit = list.find((el) => (el.dataset.id === mid) || (el.dataset.msgId === mid) || (el.textContent || "").includes(mid));
+        const target = hit || list[0];
+        if (!target) return false;
+        target.click();
+        return true;
+      } catch { return false; }
+    }, m.id);
+    if (!ok) { console.log(`  ! 消息 ${m.id} 点不开（列表里还没有），跳过`); continue; }
+    const shown = await page.waitForFunction(() => !!document.querySelector(".inbox-reply-card"), null, { timeout: 8000 })
+      .then(() => true).catch(() => false);
+    if (!shown) { console.log(`  ! 消息 ${m.id} 回复层未出现，跳过`); continue; }
+    await page.waitForTimeout(500);
+    results.push(...await scan(`收件箱回复层·${m.id}`));
+    await page.evaluate(() => {
+      document.querySelector("#inbox-reply-layer .inbox-later")?.click();
+      document.querySelector("#overlay .overlay-close")?.click();
+    });
+    await page.waitForTimeout(500);
   }
 }
 
