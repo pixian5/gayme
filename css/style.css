@@ -649,6 +649,13 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 }
 .save-slot .slot-info .slot-meta {
   font-size: calc(12px * var(--ui-scale, 1));
+  /* v3.5.394：副信息区露出「第三行上半截」—— 实测 320×480 槽里 .slot-meta clientHeight=40、
+     scrollHeight=72，行高是 line-height:normal（约 18px），40 除以 18 得 2.2 行：line-clamp
+     本该裁在第 2 行末尾，实际把第 3 行露了 4px，紧贴按钮行看起来像一行被切掉的字。
+     修法两条一起上：① 行高写死 1.5，裁切点才落在行边界；② 再给一个 2 行的定高兜底
+     （3em = 2 × 1.5），即便某档视口下 clamp 又失效，也不会露出半行。 */
+  line-height: 1.5;
+  max-height: calc(36px * var(--ui-scale, 1)); /* 2 行 × 18px（随界面字号缩放） */
   color: rgba(255,255,255,0.5);
   /* v3.5.307：时间戳 + 对话框预览在 248px 信息区里能折到 3 行（槽高 182），
      限两行后 844×390 首屏由 1 行 2 槽变 2 行 4 槽，预览仍留约 30 字 */
@@ -665,8 +672,15 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 .save-slot .slot-meta[data-full-meta] { cursor: pointer; border-radius: 4px; }
 .save-slot .slot-title:focus-visible,
 .save-slot .slot-meta:focus-visible {
-  outline: 2px solid #ffb8c8; outline-offset: 2px;
-  background: rgba(255,255,255,0.08); color: #ffd8e4;
+  /* v3.5.394：原来的焦点环是「2px 粉描边 + 8% 白底填满整行」—— 与下面命名态输入框
+     （深底 + 1px 亮边 + 8px 圆角）几乎同一副长相。键盘用户 Tab 到第一槽标题时，
+     那一行看上去就是个「可以打字的输入框」，实际上它只是「点一下看全名」的只读行。
+     改成行首一道 3px 竖条（外阴影，不占布局、不压字、不触发换行）+ 文字提亮，
+     与输入框的「整行描边框」彻底区分开。 */
+  outline: none;
+  background: none;
+  color: #ffd8e4;
+  box-shadow: -3px 0 0 0 #ffb8c8;
 }
 /* v3.5.313：存档命名改为槽内就地编辑（替代原生 prompt）。
    输入框要占满标题那一行的宽度、字号跟标题一致（16px × 界面字号），并用深底 + 亮边

@@ -46,6 +46,12 @@ test("不破坏既有存档槽交互与视觉约定（v3.5.349）", () => {
   // 只有真的有完整内容可看的那两行才是手型 + 焦点环
   assert.ok(/\.save-slot \.slot-title\[data-full-name\],\s*\n\.save-slot \.slot-meta\[data-full-meta\] \{ cursor: pointer;/.test(css),
     "只有带 data-full-* 的行才是可点手型");
-  assert.ok(/\.save-slot \.slot-title:focus-visible,\s*\n\.save-slot \.slot-meta:focus-visible \{\s*\n\s*outline: 2px solid/.test(css),
-    "要有可见焦点环");
+  // v3.5.394：焦点环从「粉色框 + 半透白底」改成行首 3px 竖条（外阴影）——
+  // 原样式和下面的 .slot-rename 命名输入框几乎同款，Tab 走过去像激活了编辑态。
+  const focusBlock = (css.match(/\.save-slot \.slot-title:focus-visible,\s*\n\.save-slot \.slot-meta:focus-visible \{([\s\S]*?)\n\}/) || [])[1] || "";
+  assert.ok(/box-shadow:\s*-3px 0 0 0 #ffb8c8/.test(focusBlock),
+    "要有可见焦点指示（行首 3px 竖条）");
+  assert.ok(/outline:\s*none/.test(focusBlock), "竖条替代 outline，避免和输入框的方框混淆");
+  assert.ok(/background:\s*none/.test(focusBlock),
+    "不能带底色：带半透白底 + 方框会被误认成可编辑的命名输入框");
 });

@@ -332,3 +332,15 @@ qa-results/l316-*
 /qa-results/shots/
 /qa-results/first-sample-*.json
 /qa-results/first-sample-*.log
+
+# v3.5.394 极端状态探针截图（本地证据，不入库）
+qa-results/slots394-*.png
+qa-results/focus394*.png
+qa-results/crop394-*.png
+qa-results/defects-3.5.394.log
+tools/tmp-slots394.mjs
+tools/tmp-focus394.mjs
+tools/tmp-focus394b.mjs
+tools/tmp-meta394.mjs
+tools/tmp-api394.mjs
+tools/tmp-data394.mjs
