@@ -11,7 +11,7 @@ const arg = (k, d) => {
 const W = Number(arg("w", 390));
 const H = Number(arg("h", 844));
 const TAG = arg("tag", "run1");
-const SCENE = arg("scene", "ui");   // ui | ending | afterword | all
+const SCENE = arg("scene", "ui");   // ui | ending | afterword | gamekit | all
 const URL = arg("url", "http://127.0.0.1:41799/index.html");
 const OUT = `qa-results/shots/${TAG}`;
 mkdirSync(OUT, { recursive: true });
@@ -271,6 +271,79 @@ if (SCENE === "afterword" || SCENE === "all") {
     });
     if (bad.out.length) issues.push(`后日谈 ${node}：${bad.out.join("；")}`);
     console.log(`    ${node} [${kind}] 可点元素 ${bad.count}`);
+  }
+}
+
+/* v3.5.388：88 个 gamekit 玩法层（craft/direct/imagery/mechanism/nature/perception/senses 六个文件）
+   跟后日谈一样，从来没进过截图巡检。这是最后一个覆盖盲区 —— 玩法层是玩家真正要动手的地方，
+   排版翻车的代价比对话屏更高（按钮点不到 = 玩法做不完）。
+   判据与后日谈分支一致：先把层内所有可滚祖先滚到底，再判越界。 */
+if (SCENE === "gamekit" || SCENE === "all") {
+  console.log(`[gamekit 玩法层]`);
+  const gkNodes = await page.evaluate(() =>
+    Object.keys(window.SCRIPT || {})
+      .filter((k) => window.SCRIPT[k] && window.SCRIPT[k].gamekit)
+      .map((k) => ({ node: k, kind: window.SCRIPT[k].gamekit.kind || "" })),
+  );
+  const kinds = [...new Set(gkNodes.map((g) => g.kind))];
+  console.log(`  带 gamekit 的节点 ${gkNodes.length} 个，覆盖 ${kinds.length} 个 kind`);
+
+  for (const g of gkNodes) {
+    await page.evaluate(() => { try { window.Saves.clearAll(); } catch {} });
+    await page.evaluate(() => { try { window.__game.newGame(); } catch {} });
+    await page.waitForTimeout(320);
+    await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
+    await page.waitForTimeout(140);
+    const entered = await page.evaluate((n) => {
+      try { window.__game.gotoNode(n); return true; } catch { return false; }
+    }, g.node);
+    if (!entered) { issues.push(`玩法 ${g.kind}（${g.node}）进不去`); continue; }
+    // 打字机播完才挂层
+    for (let i = 0; i < 3; i++) {
+      await page.evaluate(() => { try { document.getElementById("dialog-box")?.click(); } catch {} });
+      await page.waitForTimeout(160);
+    }
+    const mounted = await page
+      .waitForSelector("#game > .game-layer, #game > .mg-overlay", { timeout: 6000 })
+      .then(() => true)
+      .catch(() => false);
+    if (!mounted) { issues.push(`玩法 ${g.kind}（${g.node}）层未挂载`); continue; }
+    await page.waitForTimeout(360);
+    // 首次进入会弹玩法说明，点掉「知道了」再截图（截图要拍玩法本体）
+    await page.evaluate(() => {
+      const t = document.querySelector(".game-help-bar.gh-modal .gh-toggle");
+      if (t) t.click();
+    });
+    await page.waitForTimeout(300);
+    await shot(page, `gk-${g.kind}`);
+
+    // 先把层内所有可滚祖先滚到底，再判越界
+    await page.evaluate(() => {
+      const layer = document.querySelector("#game > .game-layer, #game > .mg-overlay");
+      if (!layer) return;
+      layer.querySelectorAll("*").forEach((el) => {
+        if (el.scrollHeight > el.clientHeight + 2) el.scrollTop = el.scrollHeight;
+      });
+      if (layer.scrollHeight > layer.clientHeight + 2) layer.scrollTop = layer.scrollHeight;
+    });
+    await page.waitForTimeout(200);
+    const gkBad = await page.evaluate(() => {
+      const layer = document.querySelector("#game > .game-layer, #game > .mg-overlay");
+      if (!layer) return { count: 0, out: [] };
+      const els = [...layer.querySelectorAll("button, [role='button'], [class*='-card'], [class*='-tile']")]
+        .filter((e) => e.offsetParent);
+      const out = [];
+      for (const e of els) {
+        const r = e.getBoundingClientRect();
+        const label = (e.textContent || e.className || "?").trim().slice(0, 8);
+        if (r.width > 0 && (r.right > innerWidth + 1 || r.left < -1)) out.push(`${label} 横向越界`);
+        if (r.height > 0 && r.height < 32) out.push(`${label} 点击区过小(${Math.round(r.height)}px)`);
+        if (r.height > 0 && (r.top > innerHeight + 1 || r.bottom < -1)) out.push(`${label} 滚到底仍在视口外`);
+      }
+      return { count: els.length, out: [...new Set(out)] };
+    });
+    if (gkBad.out.length) issues.push(`玩法 ${g.kind}：${gkBad.out.slice(0, 4).join("；")}`);
+    console.log(`    ${g.kind}（${g.node}）可点元素 ${gkBad.count}`);
   }
 }
 
