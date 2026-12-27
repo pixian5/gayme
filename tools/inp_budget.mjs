@@ -47,7 +47,14 @@ const INIT = () => {
 };
 
 async function runOne(browser, index) {
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  /* v3.5.393：线上站点是自签证书，Playwright 默认拒绝（net::ERR_CERT_AUTHORITY_INVALID），
+     这一门从加上起就一直打印「测量命令未跑通」、从来没有真正拦下过东西 —— 是一道没接线的门。
+     这里显式接受自签证书，让 INP 真的量得出来（只影响本测量工具，不改产品）。 */
+  const ctx = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    ignoreHTTPSErrors: true, // 自签证书站点：只读测量，跳过证书校验
+  });
   const page = await ctx.newPage();
   await page.addInitScript(INIT);
   const client = await ctx.newCDPSession(page);
