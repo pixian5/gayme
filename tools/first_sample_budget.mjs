@@ -84,7 +84,15 @@ const GATE_MS = Number(process.env.GAYME_FIRST_SAMPLE_GATE_MS || 180);
    但本机若有「同指纹基线」，则按 基线 × 容差 判相对回归（passFirstSampleGate）。
    基线只认 hostname + 核数 + 节流倍率完全一致，换机器不会误用别人的数字。 */
 const BASELINE_FILE = process.env.GAYME_FIRST_BASELINE || join(ROOT, "tools", "first-sample-baseline.json");
-const ENV_FINGERPRINT = `${os.hostname()}|${os.cpus().length}cpu|${CPU}x`;
+/* v3.5.396 修复：指纹原来用 os.hostname()，但云电脑沙箱的 hostname 每次开容器都会漂移
+   （vefaas-jgljqffk-… → vefaas-ofcr5kws-…），于是同一台机器上的基线永远匹配不上，
+   相对门永远不生效、每次发版自检都按绝对 180ms 判成假红。
+   改成 /etc/machine-id（Linux 上每台机器稳定，跨容器存活），拿不到才退回 hostname。 */
+const MACHINE_ID = (() => {
+  try { return readFileSync("/etc/machine-id", "utf8").trim().slice(0, 12); }
+  catch { return os.hostname(); }   // 非 Linux 或权限不足
+})();
+const ENV_FINGERPRINT = `${MACHINE_ID}|${os.cpus().length}cpu|${CPU}x`;
 
 // 本机只装了旧版 Playwright 浏览器时直接复用，CI 仍用 npx playwright install 的版本。
 const CHROMIUM = process.env.GAYME_CHROMIUM || [
