@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.398：梦境层里提示条压住场景卡 —— 梦境层不挂 body.game-layer-open，顶栏一直可见可点，
+              玩家点存档时提示条仍旧落在 88px；320×480@130% 实测正好压住「📚图书馆」「🏃操场」
+              两张场景卡各 5148px²（连图标一起盖掉）。把 .dream-layer 并入全屏层名单，
+              走同一档贴顶细条。
+
    v3.5.397：玩法层里提示条换个地方继续压 —— 320×480@130% 下，提示条（127~184）在调音玩法上
               盖住 tn-canvas 中段（交集 10388px²）、在旧跑步迷你玩法上盖住 .mg-stage 的
               「跳过这个玩法」与「跑步 ·」标题行（同 10388px²），玩法说明卡开着时还压掉右上
@@ -2394,10 +2399,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.397";
+  const GAME_VERSION = "3.5.398";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.398", note: "梦境层里提示条压住场景卡 —— 梦境层不挂 body.game-layer-open（顶栏在层内一直可见、可点），所以玩家在梦境里点「存到槽位」时提示条照旧落在 top:88；320×480@130% 实测提示条 127~184 正好压住 .dream-grid 里的「📚图书馆」「🏃操场」两张场景卡各 5148px²，圆环里的图标（📚/🏃）几乎被整块盖掉，玩家会以为这两个场景不能点。这一版把 .dream-layer 并入全屏层名单，走 v3.5.396 起的贴顶细条（2px 起、约 20px 高）—— 实测提示条落在 2~22，与 .dream-title「❉ 樱花倒着飘的夜晚 ❉」、右上「✕ 醒来」、四张场景卡全部零相交，320×480@130% 与 390×844 两档都确认。" },
     { ver: "3.5.397", note: "玩法层里同一个提示条换了个地方压 —— 320×480@130% 下，提示条（127~184）在调音玩法上正好盖住 tn-canvas 的中段（交集 10388px²）、在旧跑步迷你玩法上盖住 .mg-stage 的「跳过这个玩法」与「跑步 ·」标题行（同 10388px²），玩法说明卡开着时还压掉右上「知道了」的按钮边。上一版（3.5.396）只把收件箱回复层认成「全屏层」，玩法层没进名单就仍按 88px 的默认位摆；现在把 gamekit 的 .game-layer 与旧迷你玩法的 .mg-overlay 一起纳入，走同一档贴顶细条（2px 起、高约 20px，落在层顶标题条之上）。" },
     { ver: "3.5.396", note: "收件箱回复层里，顶部那句提示会压在私信正文上 —— 320×480@130% 实测提示条 127~184 正好盖住「如果她推开门后什么都没有呢」那三行的中间，而这一层是限时 30 秒回信，玩家连信都读不完整。上一版（3.5.395）只处理了有「面板下方空白」可用的顶栏浮层族，而回复层整块占满视口、无处可放；这一版把这类全屏层改成贴视口顶部的细条（11px 字号 / 1.3 行高 / 2px 内边距，高约 20px），完整落在卡片上沿之外 —— 实测落在 2~22，卡片从 26 起，与卡片、输入框、寄出按钮、倒计时行全部零相交，正文六行完整可读；卡片自己的内边距（≥18px）保证即便窄档差几像素也只压到卡片空白区。" },
     { ver: "3.5.395", note: "浮层打开时，顶部那句浮字提示（「已保存到槽位 N」等）会整条压在面板内容上 —— 提示条固定在 top:88、z-index 9999，390×844 下读档面板的第一槽正好被盖在 127~184 这段高度里，320×480 也一样；玩家如果在提示还在的 1.2 秒里点了「命名」，输入框上半截被盖住，看不清自己在改什么。现在浮层可见时提示条收成紧凑单行（12px 字号 / 1.4 行高 / 4px 内边距，高度约 27px），并重新定位到「面板底边到视口底边」那条空白里：320×480 面板占到 446 时提示条落在 449~476、390×844 落在 791~818、横屏 844×390 落在 357~384，三档都与面板矩形零重叠（几何上就不可能再盖住面板里的任何元素，含输入框与「↓ 往下还有」提示）；空间不足时贴视口底部并夹在 4px 以内，浮层关闭后下一次提示自动回到 16px 默认字号。" },
@@ -4967,19 +4973,28 @@
        「跳过这个玩法」与「跑步 ·」标题行）压了 10388px²，玩法说明卡开着时还盖住右上「知道了」。
        玩法层（gamekit 的 .game-layer / 旧迷你玩法的 .mg-overlay）都是全屏层，面板外没有空白，
        和回复层一个处境，所以统一走 slim 贴顶档。 */
-    const fullLayer = document.querySelector(".inbox-reply-layer, .game-layer, .mg-overlay");
+    /* v3.5.398：梦境层也要进名单 —— 它不挂 body.game-layer-open，顶栏一直可见可点，
+       玩家点「存到槽位」时提示条照旧落在 88px，320×480@130% 实测正好压住 .dream-grid 里
+       「📚图书馆」「🏃操场」两张场景卡各 5148px²，连图标都被盖掉。 */
+    const fullLayer = document.querySelector(".inbox-reply-layer, .game-layer, .mg-overlay, .dream-layer");
     const slim = !!(fullLayer && !openPanel);
+    /* v3.5.398：梦境层比其它层更“满顶” —— 标题行盒与右上「✕ 醒来」都从 20px 起，
+       20px 高的贴顶条放在 2px 会和它们咬住 2px（截图里看起来紧贴）。
+       所以梦境层再收一档：贴 0、内边距 1px、行高 1.25，整条高约 18px，与 20px 起的内容留 2px 缝。 */
+    const tightSlim = !!(slim && document.querySelector(".dream-layer"));
     const compact = !!openPanel;
     /* 高度也要压下来：320×480 面板占到 446，底部只剩 34px；6px 内边距的两行块会顶到面板内
        的「↓ 往下还有」滚动提示上。4px + 12px 字号 + 1.4 行高 ≈ 25px，才刚好塞进这条空白。 */
-    hint.style.padding = slim ? "2px 10px" : (compact ? "4px 12px" : "14px 28px");
-    hint.style.fontSize = slim ? "calc(11px * var(--ui-scale, 1))" : (compact ? "calc(12px * var(--ui-scale, 1))" : "16px");
-    hint.style.lineHeight = slim ? "1.3" : (compact ? "1.4" : "1.7");
-    hint.style.letterSpacing = slim ? "0.5px" : (compact ? "1px" : "2px");
-    hint.style.borderRadius = slim ? "6px" : (compact ? "8px" : "12px");
-    hint.style.maxWidth = slim ? "min(520px, calc(100vw - 24px))" : (compact ? "min(560px, calc(100vw - 32px))" : "min(760px, calc(100vw - 48px))");
+    hint.style.padding = tightSlim ? "1px 8px" : (slim ? "2px 10px" : (compact ? "4px 12px" : "14px 28px"));
+    hint.style.fontSize = tightSlim ? "calc(10px * var(--ui-scale, 1))" : (slim ? "calc(11px * var(--ui-scale, 1))" : (compact ? "calc(12px * var(--ui-scale, 1))" : "16px"));
+    hint.style.lineHeight = tightSlim ? "1.25" : (slim ? "1.3" : (compact ? "1.4" : "1.7"));
+    hint.style.letterSpacing = tightSlim ? "0.3px" : (slim ? "0.5px" : (compact ? "1px" : "2px"));
+    hint.style.borderRadius = tightSlim ? "5px" : (slim ? "6px" : (compact ? "8px" : "12px"));
+    hint.style.maxWidth = tightSlim ? "min(420px, calc(100vw - 20px))" : (slim ? "min(520px, calc(100vw - 24px))" : (compact ? "min(560px, calc(100vw - 32px))" : "min(760px, calc(100vw - 48px))"));
     let top = 88;
-    if (slim) {
+    if (tightSlim) {
+      hint.style.top = "0px";
+    } else if (slim) {
       hint.style.top = "2px";
     } else if (compact) {
       const pr = openPanel.getBoundingClientRect();

@@ -14,6 +14,16 @@ function hintCss() {
   return engine.slice(i, i + 1400);
 }
 
+// v3.5.398：所有关于 showHintNow 的断言都改成「按结构取整段函数」——
+// 之前用固定字符窗口（2200 / 3400 / 4200 / 5200），函数每加一档尺寸就把后半段挤出窗口，
+// 于是断言明明没变却打红（v3.5.395 那条本次就这么红的）。
+function showHintNowBody() {
+  const i = engine.indexOf("function showHintNow(");
+  assert.ok(i >= 0, "要找得到 showHintNow");
+  const j = engine.indexOf("\n  function ", i + 20);
+  return engine.slice(i, j > i ? j : i + 20000);
+}
+
 test("提示条按内容宽度伸展，窄屏不再被锁成半屏（v3.5.344）", () => {
   // 必须只看 cssText 赋值串：同函数上方的手写注释里也写着 width:max-content，
   // 用全文关键字匹配会被注释骗过（反向验证已证实），锁定不了回归。
@@ -65,8 +75,7 @@ test("同一 tick 的多条提示改为排队显示（v3.5.354）", () => {
 // v3.5.395：浮层打开时提示条压在面板内容上（320×480 压住第一槽、命名输入框上半截）。
 // 契约：必须检测可见浮层、必须把提示条定位到面板下沿之外并夹在视口内、必须能回到默认尺寸。
 test("浮层打开时提示条让位到面板之外（v3.5.395）", () => {
-  const i = engine.indexOf("function showHintNow(");
-  const body = engine.slice(i, i + 3400);
+  const body = showHintNowBody();
   assert.ok(/#overlay:not\(\.hidden\) \.overlay-panel/.test(body), "要能识别打开的浮层面板");
   assert.ok(/const compact = !!openPanel;/.test(body), "浮层可见时进入紧凑模式");
   // 定位公式：面板下沿 + 6，再用视口高度 - 提示高度 - 4 兜底夹住
@@ -77,8 +86,9 @@ test("浮层打开时提示条让位到面板之外（v3.5.395）", () => {
   // v3.5.396 起多了 slim 一档（全屏层贴顶细条），所以判据改成「同一行里 slim 与 compact 都出现」，
   // 这样三档成对才过，只写紧凑分支仍会打红。
   for (const prop of ["padding", "fontSize", "lineHeight", "letterSpacing", "borderRadius", "maxWidth"]) {
-    assert.ok(new RegExp(`hint\\.style\\.${prop} = slim \\?[^;]*compact \\?`).test(body),
-      `${prop} 要随浮层 / 全屏层状态三档成对切换`);
+    // v3.5.398 起 slim 前面可能还有一档 tightSlim（梦境层），所以从 `=` 之后整行找，不要求 slim 紧跟等号
+    assert.ok(new RegExp(`hint\\.style\\.${prop} = [^;\\n]*slim \\?[^;\\n]*compact \\?`).test(body),
+      `${prop} 要随浮层 / 全屏层状态成对切换`);
   }
 });
 
@@ -87,24 +97,36 @@ test("浮层打开时提示条让位到面板之外（v3.5.395）", () => {
 // v3.5.397：玩法层也是全屏层（gamekit 的 .game-layer、旧迷你玩法的 .mg-overlay），
 // 320×480@130% 实测提示条把 tn-canvas 与 .mg-stage 各压 10388px²。名单里少一类就会复发，
 // 所以这里把三类层都钉进契约 —— 以后加新的全屏层也必须进这个名单。
+// v3.5.398：梦境层不挂 body.game-layer-open（顶栏在层内可见可点），玩家存档时提示条仍会出现；
+// 它的标题行盒与「✕ 醒来」都从 20px 起，20px 高的贴顶条放在 2px 会咬住 2px，
+// 所以梦境层多一档 tightSlim：贴 0、1px 内边距、1.25 行高，整条约 17px。
+test("梦境层提示条再收一档贴 0（v3.5.398）", () => {
+  const body = showHintNowBody();
+  assert.ok(/\.dream-layer/.test(body), "要能识别梦境层");
+  assert.ok(/const tightSlim = !!\(slim && document\.querySelector\("\.dream-layer"\)\)/.test(body),
+    "tightSlim 必须是 slim 且当前有梦境层");
+  assert.ok(/if \(tightSlim\) \{\s*\n\s*hint\.style\.top = "0px";/.test(body), "tightSlim 贴视口顶部 0px");
+  for (const prop of ["padding", "fontSize", "lineHeight", "letterSpacing", "borderRadius", "maxWidth"]) {
+    assert.ok(new RegExp(`hint\\.style\\.${prop} = tightSlim \\?`).test(body), `${prop} 必须有 tightSlim 分支`);
+  }
+});
+
 test("玩法层同样走贴顶细条（v3.5.397）", () => {
-  const i = engine.indexOf("function showHintNow(");
-  const body = engine.slice(i, i + 4200);
+  const body = showHintNowBody();
   const sel = body.match(/querySelector\("([^"]*layer[^"]*)"\)/);
   assert.ok(sel, "要有一处按 class 找全屏层的选择器");
-  for (const cls of [".inbox-reply-layer", ".game-layer", ".mg-overlay"]) {
+  for (const cls of [".inbox-reply-layer", ".game-layer", ".mg-overlay", ".dream-layer"]) {
     assert.ok(sel[1].includes(cls), `全屏层名单要包含 ${cls}（漏一类就会有层被提示条压住）`);
   }
 });
 
 test("全屏层里提示条收成贴顶细条（v3.5.396）", () => {
-  const i = engine.indexOf("function showHintNow(");
-  const body = engine.slice(i, i + 4200);
+  const body = showHintNowBody();
   assert.ok(/\.inbox-reply-layer/.test(body), "要能识别收件箱回复层");
   assert.ok(/const slim = !!/.test(body), "要有 slim 模式");
   assert.ok(/if \(slim\) \{\s*\n\s*hint\.style\.top = "2px";/.test(body), "slim 模式贴视口顶部 2px");
   // 三套尺寸都要成对，否则切回普通提示时残留 11px 小字
   for (const prop of ["padding", "fontSize", "lineHeight", "letterSpacing", "borderRadius", "maxWidth"]) {
-    assert.ok(new RegExp(`hint\\.style\\.${prop} = slim \\?`).test(body), `${prop} 必须有 slim 分支`);
+    assert.ok(new RegExp(`hint\\.style\\.${prop} = [^;\\n]*slim \\?`).test(body), `${prop} 必须有 slim 分支`);
   }
 });
