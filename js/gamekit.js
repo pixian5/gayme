@@ -441,9 +441,27 @@
       const label = (btn.textContent || "").trim().slice(0, 8) || "确认";
       flashAction(btn.dataset.lockHint || `「${label}」还不能点：先把这一步做完`);
     }, true);
+    /* v3.5.391 去掉标题与提示结尾的破折号。
+       来历：玩法标题大量沿用剧本台词的写法（「调出她裙摆的颜色——」「点击气味卡片辨认——」
+       「按顺序点击琴键演奏——」），单独作标题时那个破折号后面什么都没有，看着像话没说完。
+       源头在剧本（14 处 prompt）和各玩法代码的默认值与动态 info 里，逐处改必然漏，
+       所以在挂载后统一收口：只认「以 —— 结尾」这一个形态，句中破折号不动。
+       改完就不再以 —— 结尾，回调不会自触发循环（下面 observe 的是 childList，
+       而 textContent 赋值替换子节点、正好走 childList）。 */
+    const DASH_SEL = '[class$="-prompt"], [class$="-info"], [class$="-hint"], [class$="-title"]';
+    function trimTrailingDash() {
+      layer.querySelectorAll(DASH_SEL).forEach((el) => {
+        const t = el.textContent || "";
+        if (t.endsWith("——") || t.endsWith("--")) {
+          el.textContent = t.replace(/[-—]+\s*$/, "").replace(/\s+$/, "");
+        }
+      });
+    }
+
     if (typeof MutationObserver === "function") {
-      const mo = new MutationObserver(() => syncConfirmHints());
+      const mo = new MutationObserver(() => { trimTrailingDash(); syncConfirmHints(); });
       mo.observe(layer, { subtree: true, childList: true, attributes: true, attributeFilter: ["disabled"] });
+      trimTrailingDash();
       syncConfirmHints();
       // 随 cleanup 断开，避免泄漏
       const prevCancel = options.onCancel;
