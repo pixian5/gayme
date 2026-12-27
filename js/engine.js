@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.395：浮层打开时提示条压在面板内容上 —— 提示条固定在 top:88 且 z-index:9999，
+              390×844 读档面板第一槽 127~184 被整条盖住，320×480 同理；玩家 1.2 秒内点
+              「命名」时输入框上半截也被盖。改为：浮层可见时提示条收成紧凑单行（12px / 1.4 / 4px 内边距），
+              定位到「面板底边 ↔ 视口底边」那条空白里，空间不足就贴视口底部，并在浮层关闭后回到默认尺寸。
+
    v3.5.394：存档槽副信息（.slot-meta）露出「第三行上半截」—— 320×480 实测九槽全满时长句被
               裁在第 2 行中间，紧贴按钮行上方像一行被切掉的字。行高是 line-height:normal（18px），
               硬裁高度 40px 正好 2.22 行。行高写死 1.5 让裁切落在行边界，再补 2 行定高兜底。
@@ -2378,10 +2383,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.394";
+  const GAME_VERSION = "3.5.395";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.395", note: "浮层打开时，顶部那句浮字提示（「已保存到槽位 N」等）会整条压在面板内容上 —— 提示条固定在 top:88、z-index 9999，390×844 下读档面板的第一槽正好被盖在 127~184 这段高度里，320×480 也一样；玩家如果在提示还在的 1.2 秒里点了「命名」，输入框上半截被盖住，看不清自己在改什么。现在浮层可见时提示条收成紧凑单行（12px 字号 / 1.4 行高 / 4px 内边距，高度约 27px），并重新定位到「面板底边到视口底边」那条空白里：320×480 面板占到 446 时提示条落在 449~476、390×844 落在 791~818、横屏 844×390 落在 357~384，三档都与面板矩形零重叠（几何上就不可能再盖住面板里的任何元素，含输入框与「↓ 往下还有」提示）；空间不足时贴视口底部并夹在 4px 以内，浮层关闭后下一次提示自动回到 16px 默认字号。" },
     { ver: "3.5.394", note: "存档槽的副信息（时间 · 说话人 · 对白摘要）会露出「第三行上半截」—— 320×480 下九槽写满、名字与摘要都长的时候，硬裁高度是 40px 而行高 18px，等于 2.2 行，第 3 行的 4px 压在按钮行上面，看起来像一行字被刀切了。这轮把行高写死 1.5（裁切点落在行边界）并给副信息区补 2 行定高兜底，即使某档视口下 -webkit-line-clamp 又失效也不会露半行。顺带修掉同一排的视觉语义冲突：标题 / 副信息行的 :focus-visible 原来是「粉色框 + 半透白底」，与下面的命名输入框几乎同款，Keyboard Tab 走过去像激活了编辑态 —— 改成行首 3px 竖条（外阴影实现，不占布局、不压字、不触发换行），焦点目标仍清晰，与输入框明确区分。" },
     { ver: "3.5.393", note: "宽屏（1440×900）上后日谈五层里只有校刊校对那张卡会真滚 —— 931 / 826，要滚 105px 才看得到「确认稿件」，而 macOS 的滚动条默认隐藏、卡片本身又没有任何提示，能不能滚全靠玩家猜。这轮把 v3.5.392 的判据（bindScrollFade 打 fade-start / fade-end）也绑到整张卡片上：窄屏的卡是 overflow:hidden、内容交给内层滚，max ≤ 2 判不出可滚，所以自动不打类，两档共用一份代码；宽屏给四张卡各补三条规则（只淡、顶部淡、两端淡）。顺带把纸条墙 / 时间线 / 分拣三张卡也绑上 —— 宽屏目前不滚，绑上是为了内容变多时自动生效。验证：1440×900 逐层读 computed maskImage，校对卡首屏底淡顶不淡、滚到底反转，其余三张全程不淡（不可滚不该白切边缘）；320×480 四层复验仍为滚到底只剩顶部淡。" },
     { ver: "3.5.392", note: "后日谈四个可滚层（纸条墙 / 时间线 / 回信分拣 / 校刊校对）底部那道 14px 渐隐原来是静态挂着的，滚到底也不撤 —— 320×480@130% 下滚到最后一张卡片时，它的底边与下沿文字仍被渐隐压淡，「下面还有内容」变成假承诺；内容不足一屏时还会白切掉最后一行下沿。这轮改成跟着滚动位置走：能滚、且那个方向确实还有内容，才挂对应的类（fade-start / fade-end），滚到边就撤，两端都有内容则上下各淡 14px，不可滚一律不淡；滚动用 rAF 节流，摆放后卡片增减会刷新一次判据。同时补上「滚离顶部后顶部淡出」——原来上滚之后第一项被硬切。验证：320×480 逐层滚到底读 computed mask，四个层底部均不再透明（改前四个全中），首屏也无顶部渐隐；截图 320×480 纸条墙滚到底「暂不张贴」底边完整。" },
@@ -4931,16 +4937,41 @@
     // v3.5.282：固定 top:88px 时，320×480 @130% 下提示条正好压住心条（诗雨/夏织/苏念 的 ♡，
     // 心条 92~117、提示条 88~200，重叠 4000px²）；390 同理。改成按心条底边动态下移，
     // 并夹在对话框上沿之上——关键词 / 回忆这类提示一弹就把好感度或对白盖住，读起来很脏。
-    const hb = document.getElementById("heart-bar");
-    const db = document.getElementById("dialog-box");
-    const hbR = hb && hb.getBoundingClientRect();
+    /* v3.5.395：浮层（存档 / 读档 / 设置 / 图鉴…）打开时，提示条原来固定在 top:88 且 z-index:9999，
+       一定压在面板内容上 —— 实测 390×844 提示条 127~184 正压在读档面板的第一槽，
+       320×480 同理；玩家若点了「命名」，输入框上半截也会被盖住（提示 1.2 秒内看不清自己改的名字）。
+       浮层打开时改成紧凑单行、挪到面板下沿之外，只占「面板底边 ↔ 视口底边」那条空白；
+       空间不够就贴视口底部，最多与面板底部圆角重叠几像素（那里是面板内边距，没有内容）。
+       关掉浮层后下一次提示自动回到默认尺寸。 */
+    const openPanel = document.querySelector("#overlay:not(.hidden) .overlay-panel")
+      || document.querySelector(".screen:not(.hidden) .overlay-panel");
+    const compact = !!openPanel;
+    /* 高度也要压下来：320×480 面板占到 446，底部只剩 34px；6px 内边距的两行块会顶到面板内
+
+       的「↓ 往下还有」滚动提示上。4px + 12px 字号 + 1.4 行高 ≈ 25px，才刚好塞进这条空白。 */
+    hint.style.padding = compact ? "4px 12px" : "14px 28px";
+    hint.style.fontSize = compact ? "calc(12px * var(--ui-scale, 1))" : "16px";
+    hint.style.lineHeight = compact ? "1.4" : "1.7";
+    hint.style.letterSpacing = compact ? "1px" : "2px";
+    hint.style.borderRadius = compact ? "8px" : "12px";
+    hint.style.maxWidth = compact ? "min(560px, calc(100vw - 32px))" : "min(760px, calc(100vw - 48px))";
     let top = 88;
-    if (hbR && hbR.height > 0 && hbR.bottom > top - 4) top = Math.round(hbR.bottom + 10);
-    hint.style.top = `${top}px`;
-    const dbR = db && !db.classList.contains("hidden") ? db.getBoundingClientRect() : null;
-    if (dbR && dbR.height > 0) {
-      const limit = Math.round(dbR.top - 8 - hint.offsetHeight);
-      if (top > limit && limit >= 60) hint.style.top = `${limit}px`;
+    if (compact) {
+      const pr = openPanel.getBoundingClientRect();
+      const limit = Math.round(window.innerHeight - hint.offsetHeight - 4);
+      top = Math.max(4, Math.min(Math.round(pr.bottom + 6), limit));
+      hint.style.top = `${top}px`;
+    } else {
+      const hb = document.getElementById("heart-bar");
+      const db = document.getElementById("dialog-box");
+      const hbR = hb && hb.getBoundingClientRect();
+      if (hbR && hbR.height > 0 && hbR.bottom > top - 4) top = Math.round(hbR.bottom + 10);
+      hint.style.top = `${top}px`;
+      const dbR = db && !db.classList.contains("hidden") ? db.getBoundingClientRect() : null;
+      if (dbR && dbR.height > 0) {
+        const limit = Math.round(dbR.top - 8 - hint.offsetHeight);
+        if (top > limit && limit >= 60) hint.style.top = `${limit}px`;
+      }
     }
     hintBusy = true;
     clearTimeout(hintTimer);

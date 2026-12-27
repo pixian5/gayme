@@ -37,7 +37,12 @@ test("提示条既有行为未被破坏（top 动态下移 / 自动隐藏 / 无�
   // 自动淡出（hintTimer 到点把 opacity 置 0）—— v3.5.354 起定时器回调里多了「换下一条」的分支，
   // 断言不再钉死单行写法，改成「flashHint 函数体内确实存在到点置 0」+「回调仍用 duration 计时」。
   // v3.5.354 起真正的渲染在 showHintNow 里（flashHint 只做排队判断）
-  const hintBody = engine.slice(engine.indexOf("function showHintNow("), engine.indexOf("function showHintNow(") + 2200);
+  // v3.5.395：showHintNow 里多了浮层分支（紧凑尺寸 + 面板下沿定位），固定 2200 字符窗口会把
+  // 后面的淡出代码切掉 —— 改成按「下一个函数定义」为界取整段，避免以后再加分支又踩同一个坑。
+  const hintStart = engine.indexOf("function showHintNow(");
+  const afterHint = engine.slice(hintStart + 1);
+  const hintEnd = afterHint.indexOf("\n  function ");
+  const hintBody = hintEnd > 0 ? afterHint.slice(0, hintEnd) : afterHint;
   assert.ok(/hint\.style\.opacity = "0";/.test(hintBody), "提示要能自动淡出");
   assert.ok(/\}, duration\);/.test(engine.slice(engine.indexOf("function showHintNow(")), 0), "淡出仍按 duration 计时");
 });
@@ -55,4 +60,22 @@ test("同一 tick 的多条提示改为排队显示（v3.5.354）", () => {
   // v3.5.355：直接回应用户点按的提示要能抢占（否则「点了没反应」）
   assert.ok(/function flashHint\(text, duration = 1200, preempt = false\)/.test(engine), "flashHint 要有 preempt 参数");
   assert.ok(/if \(preempt\) hintQueue\.length = 0;/.test(engine), "抢占时要清空队列");
+});
+
+// v3.5.395：浮层打开时提示条压在面板内容上（320×480 压住第一槽、命名输入框上半截）。
+// 契约：必须检测可见浮层、必须把提示条定位到面板下沿之外并夹在视口内、必须能回到默认尺寸。
+test("浮层打开时提示条让位到面板之外（v3.5.395）", () => {
+  const i = engine.indexOf("function showHintNow(");
+  const body = engine.slice(i, i + 3400);
+  assert.ok(/#overlay:not\(\.hidden\) \.overlay-panel/.test(body), "要能识别打开的浮层面板");
+  assert.ok(/const compact = !!openPanel;/.test(body), "浮层可见时进入紧凑模式");
+  // 定位公式：面板下沿 + 6，再用视口高度 - 提示高度 - 4 兜底夹住
+  assert.ok(/Math\.min\(Math\.round\(pr\.bottom \+ 6\), limit\)/.test(body),
+    "提示条要放在面板下沿之外，并被视口下限夹住");
+  assert.ok(/window\.innerHeight - hint\.offsetHeight - 4/.test(body), "下限取视口高度减提示自身高度");
+  // 紧凑 / 默认两套尺寸必须成对，否则关掉浮层后提示条会一直是 12px
+  assert.ok(/hint\.style\.padding = compact \?/.test(body), "内边距要随浮层状态切换");
+  assert.ok(/hint\.style\.fontSize = compact \?/.test(body), "字号要随浮层状态切换");
+  assert.ok(/hint\.style\.lineHeight = compact \?/.test(body), "行高要随浮层状态切换");
+  assert.ok(/hint\.style\.maxWidth = compact \?/.test(body), "最大宽度要随浮层状态切换");
 });

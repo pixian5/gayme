@@ -350,3 +350,9 @@ tools/tmp-slots394b.mjs
 tools/tmp-slots394c.mjs
 tools/tmp-slotapi394.mjs
 tools/tmp-slotapi394b.mjs
+
+# v3.5.395 探针截图与日志（本地证据）
+qa-results/hint395-*.png
+qa-results/defects-3.5.395.log
+tools/tmp-hint395.mjs
+tools/tmp-hint395b.mjs
