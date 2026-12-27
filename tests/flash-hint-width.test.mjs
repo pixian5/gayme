@@ -84,6 +84,19 @@ test("浮层打开时提示条让位到面板之外（v3.5.395）", () => {
 
 // v3.5.396：全屏层（收件箱回复层）整块占满视口，面板下沿之外无处可放；
 // 实测原来的 127~184 正压私信正文。契约：必须有 slim 模式、贴视口顶部、尺寸成对。
+// v3.5.397：玩法层也是全屏层（gamekit 的 .game-layer、旧迷你玩法的 .mg-overlay），
+// 320×480@130% 实测提示条把 tn-canvas 与 .mg-stage 各压 10388px²。名单里少一类就会复发，
+// 所以这里把三类层都钉进契约 —— 以后加新的全屏层也必须进这个名单。
+test("玩法层同样走贴顶细条（v3.5.397）", () => {
+  const i = engine.indexOf("function showHintNow(");
+  const body = engine.slice(i, i + 4200);
+  const sel = body.match(/querySelector\("([^"]*layer[^"]*)"\)/);
+  assert.ok(sel, "要有一处按 class 找全屏层的选择器");
+  for (const cls of [".inbox-reply-layer", ".game-layer", ".mg-overlay"]) {
+    assert.ok(sel[1].includes(cls), `全屏层名单要包含 ${cls}（漏一类就会有层被提示条压住）`);
+  }
+});
+
 test("全屏层里提示条收成贴顶细条（v3.5.396）", () => {
   const i = engine.indexOf("function showHintNow(");
   const body = engine.slice(i, i + 4200);
