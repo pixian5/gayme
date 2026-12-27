@@ -372,3 +372,7 @@ qa-results/layer398b-*.png
 qa-results/defects-3.5.398.log
 qa-results/layer399-*.png
 qa-results/defects-3.5.399.log
+# v3.5.400 普查截图（本地证据，不入库）
+qa-results/overflow400-*.png
+qa-results/persp400-*.png
+qa-results/tc400-*.png

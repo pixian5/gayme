@@ -2554,7 +2554,10 @@ button.confirm-locked::after {
   background: rgba(0,0,0,0.85);
   backdrop-filter: blur(10px);
   display: flex; align-items: center; justify-content: center;
-  padding: 30px;
+  /* v3.5.400：顶部让开玩法说明条。胶囊投递节点同时开着玩法说明卡，收起态是
+     `top:10px` 高约 44px、z-index 55 的常驻条目（压在 z-index 42 的投递层上面），
+     会把「——过去的自己寄来了」标题整行咬掉。顶部留 60px 让出这条。 */
+  padding: 60px 30px 30px;
   animation: scentFadeIn 0.5s ease;
 }
 .tc-deliver-wrap {
@@ -2592,6 +2595,75 @@ button.confirm-locked::after {
   border-radius: 20px; color: #fff;
   font-family: inherit; font-size: 15px; letter-spacing: 3px; cursor: pointer;
   align-self: center;
+}
+/* v3.5.400：视角浮层（perspective-layer）的样式从内联转移到此处。
+   原因：内联 cssText 是 flex center + padding:40px + overflow:visible，长独白在 320×480@130%
+   会把卡片顶挤出屏顶（-39）、按钮挤出屏底（482 > 480），且层内不可滚 → 玩家点不到「合上」。
+   收编进 CSS 后统一给 overflow-y:auto 兜底，并按矮屏（max-height:560px）改顶端对齐 + 收紧字号。 */
+.perspective-layer {
+  display: flex; align-items: center; justify-content: center;
+  padding: 40px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.perspective-card {
+  max-width: 580px; width: 100%;
+  padding: 36px 40px;
+  background: linear-gradient(135deg, rgba(40,20,55,0.95), rgba(60,30,75,0.95));
+  border: 1px solid rgba(255,200,220,0.3);
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+.perspective-tag {
+  font-size: calc(12px * var(--ui-scale, 1)); letter-spacing: 6px;
+  color: rgba(255,200,220,0.5); margin-bottom: 14px; text-align: center;
+}
+.perspective-who {
+  font-size: calc(16px * var(--ui-scale, 1)); color: #ffd8e4;
+  letter-spacing: 4px; text-align: center; margin-bottom: 24px;
+}
+.perspective-text {
+  font-size: calc(16px * var(--ui-scale, 1));
+  line-height: 2.1; color: rgba(255,240,248,0.9);
+  letter-spacing: 1px; text-indent: 2em;
+}
+.perspective-close {
+  margin: 28px auto 0; display: block; padding: 10px 28px;
+  background: rgba(180,80,120,0.4); border: 1px solid rgba(255,200,220,0.5);
+  border-radius: 8px; color: #ffd8e4; font-family: inherit;
+  font-size: calc(14px * var(--ui-scale, 1)); letter-spacing: 3px; cursor: pointer;
+}
+@media (max-height: 560px) {
+  .perspective-layer { align-items: flex-start; padding: 16px 12px; }
+  .perspective-card { padding: 16px 14px; }
+  .perspective-tag { font-size: calc(11px * var(--ui-scale, 1)); letter-spacing: 3px; margin-bottom: 6px; }
+  .perspective-who { font-size: calc(14px * var(--ui-scale, 1)); letter-spacing: 2px; margin-bottom: 10px; }
+  .perspective-text { font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.7; }
+  .perspective-close { min-height: 40px; margin-top: 12px; padding: 8px 24px; }
+}
+
+/* v3.5.400：时光胶囊投递层的矮屏溢出。
+   该层是 flex + align/justify center 且 overflow:visible —— 收到多颗胶囊时内容高于视口，
+   居中把标题挤出屏顶、把「读完」按钮挤出屏底且层内完全不可滚（320×480@130% 实测
+   wrap 顶 -190 / 底 670，标题「——过去的自己寄来了」整块在屏外、按钮 596–639 点不到；
+   横屏 844×390@130% wrap 顶 -85 / 底 475，按钮 401–444 出底）。
+   与气味闪回层同型，按同一套矮屏三件套处理：顶端对齐 + 层内可滚 + 收紧内边距/间距/字号。 */
+@media (max-height: 560px) {
+  .timecapsule-deliver-layer {
+    align-items: flex-start; justify-content: flex-start;
+    overflow-y: auto;
+    padding: 50px 12px 16px;
+  }
+  .tc-deliver-wrap {
+    width: min(96%, 560px);
+    padding: 14px;
+    gap: 8px;
+  }
+  .tc-deliver-title { font-size: 15px; letter-spacing: 2px; margin-bottom: 2px; }
+  .tc-deliver-item { padding: 8px 10px; }
+  .tc-deliver-label { font-size: 11px; letter-spacing: 2px; margin-bottom: 3px; }
+  .tc-deliver-msg { font-size: 14px; line-height: 1.5; }
+  .tc-deliver-close { min-height: 40px; margin-top: 2px; padding: 8px 24px; font-size: 14px; }
 }
 
 

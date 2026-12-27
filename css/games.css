@@ -7774,7 +7774,14 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
      844×390 实测茶道总高 459→390 内、钢琴 449→377，两者与吸底按钮的重叠同时归零。
      只动纵向（padding-block / row-gap），不碰横向排布；.touch-layer 有自己的底部 62px
      给绝对定位按钮留位，排除掉。 */
-  [class$="-layer"]:not(.touch-layer) { padding-block: 10px; row-gap: 8px; }
+  /* v3.5.400：这条原本是通配 `[class$="-layer"]`，把**非玩法层**也一并扫了 ——
+     凡是矮屏（≤560 高）下 class 以 -layer 结尾的层，padding-block 都被压成 10px、
+     row-gap 压成 8px，特异性 (0,2,0) 高过 style.css 里各层自己的 (0,1,0) 规则。
+     后果：v3.5.400 给时光胶囊投递层写的「顶部让开玩法说明条 60px」被静默压回 10px
+     （CDP getMatchedStylesForNode 实测命中 `padding-block:10px`），标题照旧被说明条咬住；
+     气味闪回层 / 视角浮层的矮屏内边距同样被压。现在显式排除这些非玩法层，
+     只保留玩法层（.tuning-layer / .tea-layer 等 37 个）。 */
+  [class$="-layer"]:not(.touch-layer):not(.timecapsule-deliver-layer):not(.scent-recall-layer):not(.echo-layer):not(.dream-layer):not(.perspective-layer):not(.cg-viewer-layer):not(.tutorial-layer):not(.inbox-reply-layer) { padding-block: 10px; row-gap: 8px; }
   /* 收完内边距后 844×390 仍差 37px：茶道的茶碗 120 高、钢琴的白键 140 高是大头。
      二者都是「可视/可点但不必那么高」的元素，矮屏按 96 收，茶道再收两级 gap。 */
   .tea-cup { height: 96px; }

@@ -3,6 +3,19 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.400：全屏层溢出普查（本轮换了判据：不再只看提示条相交，而是逐层量「层内最上/最下元素
+              是否跑出视口」）。查出两处真溢出：
+              ① 时光胶囊投递层（.timecapsule-deliver-layer）—— 收 3 颗胶囊时 320×480@130% 实测
+              内容顶 -190（标题「——过去的自己寄来了」整块在屏外）、底 670、「读完」按钮 596~639
+              超出 480 完全点不到；横屏 844×390@130% 顶 -85 / 底 475、按钮 401~444 出底。
+              根因与气味闪回层同型：flex + center + overflow:visible，内容一高就上下一起挤出去
+              且层内不可滚。矮屏档（≤560 高）改为顶端对齐 + 层内可滚 + 收紧内边距/间距/字号。
+              ② 视角浮层（.perspective-layer）—— 内联 cssText 也是 center + padding:40 + 不可滚，
+              320×480@130% 实测卡片顶 -39（「❝ 内心独白 ❞」整行在屏外）、底 519、「合上」按钮
+              440~482 被裁。本轮把该层内联样式整体收编进 css/style.css（.perspective-layer /
+              .perspective-card / -tag / -who / -text / -close），基础档补 overflow-y:auto，
+              矮屏档改顶端对齐 + 字号 14/11 + 按钮保底 40px。
+
    v3.5.399：回声层与气味闪回层同样是「顶栏可点」的层 —— 320×480@130% 实测提示条压回声大字
               「敢」4033px²、压气味正文 5745px²；横屏 844×390@130% 更重（回声标题 1178 + 大字 3029、
               气味正文 7740）。两层并入全屏层名单；气味层顶部就是「✦ 气味闪回」标签，与梦境层一样
@@ -2405,10 +2418,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.399";
+  const GAME_VERSION = "3.5.400";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.400", note: "全屏层溢出普查换了个判据：不再只看「提示条压在谁身上」，而是逐层量「层内最上 / 最下元素是否跑出视口」，这次抓到两处玩家真的点不到的溢出。① 时光胶囊投递层（.timecapsule-deliver-layer）：收 3 颗胶囊时 320×480@130% 内容顶 -190（标题「——过去的自己寄来了」整块在屏外）、底 670、「读完」按钮 596~639 超出 480 完全点不到；横屏 844×390@130% 顶 -85 / 底 475、按钮 401~444 出底。根因与 v3.5.399 的气味闪回层同型 —— flex + center + overflow:visible，内容一高就上下一起挤出去且层内不可滚。矮屏档（≤560 高）改为顶端对齐 + 层内可滚 + 内边距 16/12 + 字号 15/14/11 + 按钮保底 40px；修后 320@130 顶 10、滚动 22px 即可看到按钮（413~453），横屏 844×390@130 顶 10 / 底 336 全部在屏内、不需要滚。② 视角浮层（.perspective-layer）：内联 cssText 也是 center + padding:40px + 不可滚，320×480@130% 卡片顶 -39（「❝ 内心独白 ❞」整行在屏外）、底 519、「合上」按钮 440~482 被裁 2px。本轮把该层内联样式整体收编进 css/style.css（.perspective-layer / .perspective-card / -tag / -who / -text / -close），基础档补 overflow-y:auto 兜底，矮屏档改顶端对齐 + 字号 14/11 + 按钮保底 40px。" },
     { ver: "3.5.399", note: "回声层与气味闪回层也没让位 —— 这两层同样不挂 body.game-layer-open，顶栏在层内一直可点，玩家一存档提示条就落在 88px。320×480@130% 实测：回声层压住那个大字「敢」4033px²，气味闪回层压住正文 5745px² 与「她那时候在图书馆里这么说」1338px²；横屏 844×390@130% 更重（回声标题 1178 + 大字 3029、气味正文 7740）。两层并入全屏层名单走贴顶细条；气味层顶部就是「✦ 气味闪回」标签、与梦境层一样从 20px 起，一并走 tightSlim（贴 0、约 17px 高）。同一轮还修掉一个更硬的缺陷：气味闪回层在矮屏整块溢出 —— 320×480@130% 实测正文顶 -33（第一行被切在屏幕外）、第二个选项 462~513 超出 480 完全点不到，横屏 844×390@130% 正文顶 -8、选项 343~398 超 8px；根因是 flex column + justify-content:center + padding:40px + gap:28px，内容比视口高时居中会把上下一起挤出去且层内不可滚。矮屏档（≤560 高）改成顶部对齐 + 层内可滚 + 内边距 20/16 + 字号 15/13 + 按钮保底 40px，实测 320@130 正文 20~221、两选项 245~333 全部在屏内，横屏 844×390@130 正文 20~118、选项 142~230。" },
     { ver: "3.5.398", note: "梦境层里提示条压住场景卡 —— 梦境层不挂 body.game-layer-open（顶栏在层内一直可见、可点），所以玩家在梦境里点「存到槽位」时提示条照旧落在 top:88；320×480@130% 实测提示条 127~184 正好压住 .dream-grid 里的「📚图书馆」「🏃操场」两张场景卡各 5148px²，圆环里的图标（📚/🏃）几乎被整块盖掉，玩家会以为这两个场景不能点。这一版把 .dream-layer 并入全屏层名单，走 v3.5.396 起的贴顶细条（2px 起、约 20px 高）—— 实测提示条落在 2~22，与 .dream-title「❉ 樱花倒着飘的夜晚 ❉」、右上「✕ 醒来」、四张场景卡全部零相交，320×480@130% 与 390×844 两档都确认。" },
     { ver: "3.5.397", note: "玩法层里同一个提示条换了个地方压 —— 320×480@130% 下，提示条（127~184）在调音玩法上正好盖住 tn-canvas 的中段（交集 10388px²）、在旧跑步迷你玩法上盖住 .mg-stage 的「跳过这个玩法」与「跑步 ·」标题行（同 10388px²），玩法说明卡开着时还压掉右上「知道了」的按钮边。上一版（3.5.396）只把收件箱回复层认成「全屏层」，玩法层没进名单就仍按 88px 的默认位摆；现在把 gamekit 的 .game-layer 与旧迷你玩法的 .mg-overlay 一起纳入，走同一档贴顶细条（2px 起、高约 20px，落在层顶标题条之上）。" },
@@ -4031,25 +4045,29 @@
       // v3.3.5：补 class（以 -layer 结尾），使 hasActiveInteractionLayer 能识别——此前
       // 视角浮层开着时按空格/回车会误推进剧情、返回标题的通用清理也覆盖不到它
       layer.className = "perspective-layer";
-      layer.style.cssText = "position:absolute;inset:0;background:rgba(10,5,20,0.85);backdrop-filter:blur(8px);z-index:30;display:flex;align-items:center;justify-content:center;padding:40px;";
+      // v3.5.400：内联样式收编进 CSS（.perspective-layer / .perspective-card 等）。
+      // 原来 padding:40px + align/justify center + overflow:visible，长独白在 320×480@130%
+      // 实测卡片顶 -39（「❝ 内心独白 ❞」整行在屏外）、底 519（超底 39）、「合上」按钮 440–482
+      // 被裁掉 2px，层内完全不可滚。现在由 CSS 负责布局与矮屏档（顶端对齐 + 层内可滚）。
+      layer.style.cssText = "position:absolute;inset:0;background:rgba(10,5,20,0.85);backdrop-filter:blur(8px);z-index:30;";
       layer.onclick = (e) => { if (e.target === layer) layer.remove(); };
       document.getElementById("game").appendChild(layer);
     }
     layer.innerHTML = "";
     const card = document.createElement("div");
-    card.style.cssText = "max-width:580px;width:100%;padding:36px 40px;background:linear-gradient(135deg, rgba(40,20,55,0.95), rgba(60,30,75,0.95));border:1px solid rgba(255,200,220,0.3);border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,0.6);";
+    card.className = "perspective-card";
     const tag = document.createElement("div");
-    tag.style.cssText = "font-size:12px;letter-spacing:6px;color:rgba(255,200,220,0.5);margin-bottom:14px;text-align:center;";
+    tag.className = "perspective-tag";
     tag.textContent = "❝ 内心独白 ❞";
     const who = document.createElement("div");
-    who.style.cssText = "font-size:16px;color:#ffd8e4;letter-spacing:4px;text-align:center;margin-bottom:24px;";
+    who.className = "perspective-who";
     who.textContent = p.who || "——";
     const text = document.createElement("div");
-    text.style.cssText = "font-size:16px;line-height:2.1;color:rgba(255,240,248,0.9);letter-spacing:1px;text-indent:2em;";
+    text.className = "perspective-text";
     text.textContent = p.text;
     const close = document.createElement("button");
+    close.className = "perspective-close";
     close.textContent = "合上";
-    close.style.cssText = "margin:28px auto 0;display:block;padding:10px 28px;background:rgba(180,80,120,0.4);border:1px solid rgba(255,200,220,0.5);border-radius:8px;color:#ffd8e4;font-family:inherit;font-size:14px;letter-spacing:3px;cursor:pointer;";
     close.onclick = () => layer.remove();
     card.appendChild(tag); card.appendChild(who); card.appendChild(text); card.appendChild(close);
     layer.appendChild(card);
