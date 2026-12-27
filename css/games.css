@@ -7897,10 +7897,32 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
     font-size: calc(12px * var(--ui-scale, 1)); line-height: 1.5;
     margin: 4px 0 6px;
   }
-  /* 滚动区底部一道渐隐，提示「下面还有内容」——否则首屏看着像被切断 */
-  .timeline-stage, .triage-columns, .wall-columns, .proofread-columns {
+  /* 滚动区两端渐隐，提示「这个方向还有内容」——否则首屏看着像被切断。
+     v3.5.392：这道渐隐原来是静态挂着的，滚到底它也不撤，结果「下面还有内容」变成假承诺，
+     最后一张卡片的底边与下沿字还被渐隐压淡（320×480 纸条墙滚到底，「暂不张贴」整块底边糊掉）；
+     内容不足一屏时更是白切掉最后一行下沿。改成跟着滚动位置走 —— JS 打两个类
+     （afterword.js 的 bindScrollFade）：还剩内容才淡，滚到哪边就撤哪边，不可滚则一律不淡。 */
+  .timeline-stage.fade-end,
+  .triage-columns.fade-end,
+  .wall-columns.fade-end,
+  .proofread-columns.fade-end {
     mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
     -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+  }
+  .timeline-stage.fade-start,
+  .triage-columns.fade-start,
+  .wall-columns.fade-start,
+  .proofread-columns.fade-start {
+    mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 100%);
+  }
+  /* 两头都还有内容：上下各淡 14px */
+  .timeline-stage.fade-start.fade-end,
+  .triage-columns.fade-start.fade-end,
+  .wall-columns.fade-start.fade-end,
+  .proofread-columns.fade-start.fade-end {
+    mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
   }
   /* v3.5.297：明信片层卡片 662px（提示两行 60 + 说明两行 48 + 印章 3 行 364 + 信息 24 + 按钮 46 + 内边距），
      320×480 上超出 246px，卷轴以下整块看不见。矮屏把卡片收成可滚的定高卡，并把印章/说明/提示压紧。 */

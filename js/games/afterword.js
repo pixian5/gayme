@@ -112,6 +112,9 @@
         </div>
       </div>
     `;
+    /* v3.5.392：时间线舞台（窄屏下的滚动容器）两端渐隐跟随滚动位置 */
+    const stageEl = layer.querySelector(".timeline-stage");
+    const refreshFade = bindScrollFade(stageEl);
     const orderEl = layer.querySelector("#timeline-order");
     const poolEl = layer.querySelector("#timeline-pool");
     const info = layer.querySelector("#timeline-info");
@@ -157,6 +160,7 @@
       });
       info.textContent = `已排 ${order.length} / ${events.length}`;
       confirmBtn.disabled = events.length === 0 || order.length !== events.length;
+      refreshFade(); // 事件在「已排/待排」之间移动，舞台高度变化 → 重新判一次渐隐
     }
 
     resetBtn.onclick = () => {
@@ -191,6 +195,31 @@
        defaultResult                // 无 success/retry 时的兜底结果
      }
      ============================================================ */
+  /* v3.5.392：滚动区的两端渐隐跟着滚动位置走。
+     背景：css 里那道 14px 渐隐原来是静态的，滚到底也不撤 —— 320×480 下纸条墙/校对/分拣/时间线
+     四个层滚到底时，最后一张卡片的底边与下沿字仍被压淡，「下面还有内容」成了假承诺；
+     内容不足一屏时还会白切掉最后一行下沿。
+     做法：只在「真能滚」且「那个方向确实还有内容」时挂对应的类，滚动用 rAF 节流。
+     返回 refresh —— 每次重排内容后调一次（元素高度会变，scrollHeight 也跟着变）。 */
+  function bindScrollFade(el) {
+    if (!el) return () => {};
+    let raf = 0;
+    const apply = () => {
+      raf = 0;
+      const max = el.scrollHeight - el.clientHeight;
+      const canScroll = max > 2;
+      el.classList.toggle("fade-start", canScroll && el.scrollTop > 2);
+      el.classList.toggle("fade-end", canScroll && el.scrollTop < max - 2);
+    };
+    const refresh = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(apply);
+    };
+    el.addEventListener("scroll", refresh, { passive: true });
+    apply(); // 首次立即生效，别等一帧
+    return refresh;
+  }
+
   function runMatchGame(spec) {
     const { kind, nodeId, config, texts } = spec;
     const shell = createShell({ kind, nodeId });
@@ -220,6 +249,9 @@
         </div>
       </div>
     `;
+    /* v3.5.392：柱子区（窄屏下的滚动容器）两端渐隐跟随滚动位置 */
+    const columnsEl = layer.querySelector(`.${kind}-columns`);
+    const refreshFade = bindScrollFade(columnsEl);
     const leftEl = layer.querySelector(`#${kind}-${spec.leftList}`);
     const rightEl = layer.querySelector(`#${kind}-${spec.rightList}`);
     const progressEl = layer.querySelector(`#${kind}-progress`);
@@ -290,6 +322,7 @@
       const count = leftItems.filter((item) => assignment[item.id]).length;
       progressEl.textContent = formatProgress(count, leftItems.length, texts.progressVerb);
       confirmBtn.disabled = leftItems.length === 0 || count !== leftItems.length;
+      refreshFade(); // 摆放后卡片增减，滚动高度变化 → 重新判一次渐隐
     }
 
     resetBtn.onclick = () => {
