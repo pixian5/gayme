@@ -19,6 +19,18 @@
 /* v3.4.21 未满足条件的确认按钮：虚线边框提示「还不能点」 */
 button.confirm-locked { border-style: dashed !important; cursor: not-allowed; opacity: 0.55; }
 
+/* v3.5.388：88 个玩法层的标题禁孤字。
+   来历：把玩法层纳入截图巡检后（shots --scene=gamekit），茶道（d4_tea）的标题
+   「泡一壶茶 —— 调整水温、茶量、浸泡时间」在 390 宽下断成「…茶量、浸泡」/「时间」，
+   第二行只剩两个字。这批标题都是天花板式的长句，逐条改文案治不了根，
+   统一用 text-wrap: balance 让浏览器自己把两行拉匀（≤6 行内有效，标题都符合）。
+   限定在玩法层内，不影响对话与面板标题。 */
+#game > .game-layer [class$="-prompt"],
+#game > .game-layer [class$="-title"] { text-wrap: pretty; }
+/* 为什么不是 balance：balance 会把两行强行拉成等宽，实测 390 下茶道标题被断成
+   「泡一壶茶 —— 调整水」/「温、茶量、浸泡时间」—— 把「水温」这个词拆开了，比原来的
+   「时间」孤字更糟。pretty 只做一件事：禁止最后一行只剩孤字，断点仍交给正常的断行规则。 */
+
 /* v3.4.16 统一玩法说明栏：左上角可折叠（操作/目标/提示）+ 跳过按钮 */
 .game-help-bar {
   position: absolute; top: 10px; left: 10px; z-index: 55;
@@ -2286,8 +2298,12 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   animation: scentFadeIn 0.5s ease;
 }
 .tea-prompt {
-  font-size: 18px; color: #ffb8c8;
-  letter-spacing: 3px; text-align: center;
+  /* v3.5.388：18px/3px 共 21px 字宽 × 18 字 = 378px，而 390 宽可用只有 342（左右各 24 内边距），
+     必然断成两行 —— 实测断在「…茶量、浸泡」/「时间」，第二行只剩两个字。
+     text-wrap: balance 会把「水温」拆开（更糟），pretty 对两个字的尾行不触发。
+     收成 17px/1px = 18px 字宽 × 18 字 = 324px，一行放得下，还留 18px 余量。 */
+  font-size: 17px; color: #ffb8c8;
+  letter-spacing: 1px; text-align: center;
 }
 .tea-stage {
   display: flex; flex-direction: column;

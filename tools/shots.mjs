@@ -280,11 +280,20 @@ if (SCENE === "afterword" || SCENE === "all") {
    判据与后日谈分支一致：先把层内所有可滚祖先滚到底，再判越界。 */
 if (SCENE === "gamekit" || SCENE === "all") {
   console.log(`[gamekit 玩法层]`);
-  const gkNodes = await page.evaluate(() =>
-    Object.keys(window.SCRIPT || {})
-      .filter((k) => window.SCRIPT[k] && window.SCRIPT[k].gamekit)
-      .map((k) => ({ node: k, kind: window.SCRIPT[k].gamekit.kind || "" })),
-  );
+  /* 玩法节点没有统一的 gamekit 字段 —— 剧本里写的是「节点的一个键就等于 kind 名」，
+     例如 d4_tea 里是 `tea: { prompt, ... }`。所以这里按 js/games/*.js 里 register 过的
+     88 个 kind 名去匹配节点键。名单由 register 调用自动收集，新增玩法记得同步。 */
+  const KINDS = ["abacus", "astrolabe", "astronomy", "balance", "bottle", "breath", "candle", "celestial", "chess", "chime", "clepsydra", "collage", "collect", "compass", "constellation", "decode", "dial", "dice", "doodle", "dreamweave", "drum", "dye", "echoloc", "eclipse", "firefly", "flag", "focus", "foggy", "fold", "gear", "handwriting", "hourglass", "jigsaw", "kaleido", "kite", "lantern", "lens", "lightdraw", "lock", "metronome", "mimic", "mirror", "mosaic", "orbit", "origami", "palette", "pendulum", "perfume", "photo", "piano", "postcard", "proofread", "pulse", "puzzle", "rain", "reflection", "rhythm", "ripple", "rubbing", "sandpaint", "scent", "scentmem", "season", "shadow", "spectrum", "stamp", "starchart", "stele", "stethoscope", "sugar", "sundial", "tarot", "tea", "tealeaf", "telegraph", "temperature", "timecapsule", "timeline", "topo", "touch", "triage", "tuning", "vane", "wall", "weave", "wind", "windchime", "windmill"];
+  const gkNodes = await page.evaluate((ks) => {
+    const set = new Set(ks);
+    const S = window.SCRIPT || {};
+    const out = [];
+    for (const node of Object.keys(S)) {
+      const hit = Object.keys(S[node] || {}).find((k) => set.has(k));
+      if (hit) out.push({ node, kind: hit });
+    }
+    return out;
+  }, KINDS);
   const kinds = [...new Set(gkNodes.map((g) => g.kind))];
   console.log(`  带 gamekit 的节点 ${gkNodes.length} 个，覆盖 ${kinds.length} 个 kind`);
 
@@ -337,8 +346,14 @@ if (SCENE === "gamekit" || SCENE === "all") {
         const r = e.getBoundingClientRect();
         const label = (e.textContent || e.className || "?").trim().slice(0, 8);
         if (r.width > 0 && (r.right > innerWidth + 1 || r.left < -1)) out.push(`${label} 横向越界`);
-        if (r.height > 0 && r.height < 32) out.push(`${label} 点击区过小(${Math.round(r.height)}px)`);
-        if (r.height > 0 && (r.top > innerHeight + 1 || r.bottom < -1)) out.push(`${label} 滚到底仍在视口外`);
+        /* v3.5.388：点击区判据只对真正的按钮生效。首版把卡片里的标题行也算了进去，
+           scentmem 的「旧书的味道」（20px 的 strong）被报成点击区过小 —— 它不是控件。 */
+        const clickable = e.tagName === "BUTTON" || e.getAttribute("role") === "button";
+        if (clickable && r.height > 0 && r.height < 32) out.push(`${label} 点击区过小(${Math.round(r.height)}px)`);
+        /* v3.5.388：这里已经是「滚到底」的状态，所以只可能漏掉底部的内容；
+           顶部元素被滚出视口上方是正常现象。首版同时判 top，把每条长列表的第一项都报了假阳性
+           （wall 的第一张纸条、proofread 的第一句稿件）。 */
+        if (r.height > 0 && r.top > innerHeight + 1) out.push(`${label} 滚到底仍在视口外`);
       }
       return { count: els.length, out: [...new Set(out)] };
     });
