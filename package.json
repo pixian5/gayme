@@ -49,7 +49,8 @@
     "qa:tap": "node tools/qa-tap-target.mjs",
     "qa:play": "node tools/qa-playthrough.mjs",
     "qa:corrupt": "node tools/qa-corrupt-saves.mjs",
-    "qa:play:matrix": "node tools/qa-play-matrix.mjs"
+    "qa:play:matrix": "node tools/qa-play-matrix.mjs",
+    "qa:storage": "node tools/qa-storage.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
