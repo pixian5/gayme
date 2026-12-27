@@ -356,3 +356,5 @@ qa-results/hint395-*.png
 qa-results/defects-3.5.395.log
 tools/tmp-hint395.mjs
 tools/tmp-hint395b.mjs
+qa-results/hint395c-*.png
+tools/tmp-hint395c.mjs
