@@ -7469,6 +7469,35 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: rgba(30, 35, 52, 0.96);
   box-shadow: 0 14px 45px rgba(0, 0, 0, 0.45);
 }
+/* v3.5.393：宽屏（1440×900）下只有校刊校对这张卡会真滚 —— 931 / 826，要滚 105px 才看得到
+   「确认稿件」。macOS 的滚动条默认隐藏，卡片又没有任何提示，滚不滚全靠玩家猜。
+   接上和窄屏那套同一份判据（afterword.js 的 bindScrollFade 打 fade-start / fade-end），
+   宽屏这两条规则就够了；其余三层宽屏都不滚，会自动不打类。
+   注意：窄屏这些卡是 overflow:hidden（内容交给内层滚），max ≤ 2 判不出可滚 → 不会误打类。 */
+.proofread-card.fade-end {
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+}
+.proofread-card.fade-start {
+  mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 100%);
+}
+.wall-card.fade-end, .timeline-card.fade-end, .triage-card.fade-end {
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 18px), transparent 100%);
+}
+.wall-card.fade-start, .timeline-card.fade-start, .triage-card.fade-start {
+  mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 100%);
+}
+.wall-card.fade-start.fade-end, .timeline-card.fade-start.fade-end, .triage-card.fade-start.fade-end {
+  mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+.proofread-card.fade-start.fade-end {
+  mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
 .proofread-prompt {
   color: #dce4ff;
   font-size: 21px;

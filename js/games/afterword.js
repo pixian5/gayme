@@ -112,9 +112,14 @@
         </div>
       </div>
     `;
-    /* v3.5.392：时间线舞台（窄屏下的滚动容器）两端渐隐跟随滚动位置 */
+    /* v3.5.392：时间线舞台（窄屏下的滚动容器）两端渐隐跟随滚动位置
+       v3.5.393：卡片本身也绑一份（宽屏滚动容器是整张卡；时间线宽屏实测不滚，绑上是为了
+       内容变多时自动生效，不靠人记得回来改）。 */
     const stageEl = layer.querySelector(".timeline-stage");
-    const refreshFade = bindScrollFade(stageEl);
+    const stageCardEl = layer.querySelector(".timeline-card");
+    const refreshFadeStage = bindScrollFade(stageEl);
+    const refreshFadeCard = bindScrollFade(stageCardEl);
+    const refreshFade = () => { refreshFadeStage(); refreshFadeCard(); };
     const orderEl = layer.querySelector("#timeline-order");
     const poolEl = layer.querySelector("#timeline-pool");
     const info = layer.querySelector("#timeline-info");
@@ -249,9 +254,15 @@
         </div>
       </div>
     `;
-    /* v3.5.392：柱子区（窄屏下的滚动容器）两端渐隐跟随滚动位置 */
+    /* v3.5.392：柱子区（窄屏下的滚动容器）两端渐隐跟随滚动位置
+       v3.5.393：同一份判据也绑到整张卡片上 —— 宽屏没有内层滚动，滚动容器就是卡片本身
+       （实测 1440×900 只有校刊校对会滚，931/826）；窄屏卡片是 overflow:hidden、不滚，
+       自动不打类，两档共用一套代码。 */
     const columnsEl = layer.querySelector(`.${kind}-columns`);
-    const refreshFade = bindScrollFade(columnsEl);
+    const cardEl = layer.querySelector(`.${kind}-card`);
+    const refreshFadeColumns = bindScrollFade(columnsEl);
+    const refreshFadeCard = bindScrollFade(cardEl);
+    const refreshFade = () => { refreshFadeColumns(); refreshFadeCard(); };
     const leftEl = layer.querySelector(`#${kind}-${spec.leftList}`);
     const rightEl = layer.querySelector(`#${kind}-${spec.rightList}`);
     const progressEl = layer.querySelector(`#${kind}-progress`);
