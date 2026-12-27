@@ -522,7 +522,12 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: radial-gradient(ellipse at center, rgba(30,22,30,0.7), rgba(10,8,12,0.85));
   backdrop-filter: blur(8px);
   display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
+  align-items: center;
+  /* v3.5.401：原来是 justify-content:center。竖屏手机（390×844）立绘按 38% 宽撑到 664px，
+     加提示/对白/按钮整层约 907px > 视口，flex center 把溢出的部分均分到上下两端 ——
+     上端那 75px 不在可滚范围内（scrollTop 不能为负），人物头部被永久切掉，滚也滚不回来。
+     safe center：内容装得下时仍居中，装不下时退化成 flex-start，顶端内容全部可滚到。 */
+  justify-content: safe center;
   padding: 24px; gap: 18px;
   animation: scentFadeIn 0.5s ease;
 }
@@ -533,6 +538,10 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .touch-stage {
   position: relative; width: min(38%, 320px);
+  /* v3.5.401：层是 flex 列容器，shrink 默认 1 —— 立绘（664px）会被压到 422px，
+     图片再从框顶向上溢出 75px（align-items:flex-end + overflow visible），头部因此跑到屏外。
+     这里禁止收缩，让 stage 按图原比例占高，超出视口的部分交给层自身的 overflow-y:auto。 */
+  flex: 0 0 auto;
   /* v3.5.230：原来写死 height:60vh。里面 <img width:100%> 按原图比例撑高，比 60vh 高时图片直接
      溢出框外往下盖住对白与「（你收回手。）」——320×480 实测按钮中心命中 IMG，真实点击无反应。
      改为框随图走（高度 auto），图片永远完整落在框内，热区百分比也才对得上图。 */
@@ -541,6 +550,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .touch-portrait {
   position: relative; width: 100%; height: auto;
+  flex: 0 0 auto; /* v3.5.401：同 touch-stage，禁止在 stage 内被压扁，热区百分比才对得上图 */
   filter: drop-shadow(0 8px 24px rgba(0,0,0,0.5));
 }
 .touch-portrait svg { width: 100%; height: 100%; }
@@ -4504,7 +4514,10 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .photo-scene { height: 50vh; }
   .rhythm-beat { width: 18px; height: 18px; }
   .scent-card { width: 110px; height: 130px; }
-  .touch-stage { width: 60%; height: 50vh; }
+  /* v3.5.401：原来写死 height:50vh（390×844 → 422px）。立绘按 60% 宽撑到 664px，
+     align-items:flex-end 让图从框顶向上溢出，头部被切走 75px 且滚不回来。
+     stage 语义是「框随图走」（v3.5.230），这里只留宽度，高度交还给 auto。 */
+  .touch-stage { width: 60%; height: auto; }
   .touch-dialogue-text { font-size: 15px; }
   .temp-value { font-size: 40px; }
   .temp-slider-wrap { width: 90%; }

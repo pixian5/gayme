@@ -849,6 +849,20 @@
         touched.add(part.id);
         // 全部触碰过或至少碰过 1 个就解锁退出
         exitBtn.disabled = touched.size < Math.min(touch.min || 1, parts.length);
+        /* v3.5.401：点完部位要把对白真正读得到。桌面（1280×800）立绘 1035px 高，
+           浏览器默认滚动只保证对话区「顶部」进视口，正文底部仍被视口底与吸底按钮裁掉 105px。
+           这里做一次底部对齐的补齐滚动：可读底线取「吸底按钮实际顶沿 - 12px」，
+           这样对白正文不会压在按钮底下（先前只减按钮高度，实测仍重叠 8~14px）。 */
+        requestAnimationFrame(() => {
+          if (!dialogEl.isConnected || !layer.isConnected) return;
+          const lb = layer.getBoundingClientRect();
+          const db = dialogEl.getBoundingClientRect();
+          const act = layer.querySelector(".touch-actions");
+          const ab = act ? act.getBoundingClientRect() : null;
+          let visibleBottom = Math.min(lb.bottom, window.innerHeight);
+          if (ab && ab.height > 0) visibleBottom = Math.min(visibleBottom, ab.top - 12);
+          if (db.bottom > visibleBottom) layer.scrollTop += Math.ceil(db.bottom - visibleBottom);
+        });
       };
       portraitBox.appendChild(hot);
     });

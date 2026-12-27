@@ -376,3 +376,13 @@ qa-results/defects-3.5.399.log
 qa-results/overflow400-*.png
 qa-results/persp400-*.png
 qa-results/tc400-*.png
+# v3.5.401：88 个玩法层 + CG 大图普查的截图（模式后不能跟行尾注释，git 会把注释也算进模式）
+/qa-results/game401-*.png
+/qa-results/game401b-*.png
+/qa-results/scroll401-*.png
+/qa-results/tl401-*.png
+/qa-results/touch401-*.png
+/qa-results/touch401b-*.png
+/qa-results/aft401*.png
+/qa-results/cg401-*.png
+/qa-results/defects-3.5.401.log

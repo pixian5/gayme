@@ -88,3 +88,28 @@ test("视角浮层样式必须留在 CSS（不得退回内联 cssText）", () =>
   assert.ok(cssTextLine, "找不到 showPerspective 里给 layer 赋 cssText 的那一行");
   assert.ok(!/padding|display\s*:\s*flex|align-items/.test(cssTextLine), "layer 的 cssText 里又写回布局了 —— 布局与媒体查询必须留在 CSS");
 });
+
+// v3.5.401：触觉关怀层的「立绘被切头」防线
+// 背景：.touch-layer 是 flex column + place-center，.touch-stage 又写死 height:50vh（@media max-width:768px），
+// 390×844 下立绘 664px 被压进 422px 的框，图片从框顶向上溢出 75px，人物头部滚也滚不回来。
+// 锁四件事：①层用 safe center（内容超高时退化顶对齐）；②stage / portrait 禁止 flex 收缩；
+// ③窄屏档 stage 不再写死 height；④点完部位有一次「按吸底按钮顶沿」的补齐滚动。
+test("触觉关怀层：立绘不得被 flex 压扁切头", () => {
+  const layer = ruleBody(gamesCss, ".touch-layer");
+  assert.match(layer, /justify-content:\s*safe\s+center/, ".touch-layer 必须 justify-content: safe center（center 会把溢出部分分到滚动区之外）");
+  const stage = ruleBody(gamesCss, ".touch-stage");
+  assert.match(stage, /flex:\s*0\s+0\s+auto/, ".touch-stage 必须禁收缩");
+  const portrait = ruleBody(gamesCss, ".touch-portrait");
+  assert.match(portrait, /flex:\s*0\s+0\s+auto/, ".touch-portrait 必须禁收缩");
+  // 窄屏档（max-width:768px）里不允许再出现写死高度的 touch-stage
+  const mqStart = gamesCss.indexOf("@media (max-width: 768px)");
+  assert.ok(mqStart >= 0);
+  const mqBody = gamesCss.slice(mqStart, gamesCss.indexOf("\n}", mqStart));
+  assert.ok(!/\.touch-stage\s*\{[^}]*height:\s*\d/.test(mqBody), "窄屏档 .touch-stage 不得写死 height（会让立绘溢出框顶）");
+});
+
+test("触觉关怀层：点完部位要把对白滚进可读区（避开吸底按钮）", () => {
+  const direct = fs.readFileSync(path.join(ROOT, "js/games/direct.js"), "utf8");
+  assert.match(direct, /requestAnimationFrame\(\(\)\s*=>\s*\{[\s\S]{0,600}?visibleBottom/, "缺少点后补齐滚动");
+  assert.match(direct, /ab\.top\s*-\s*12/, "可读底线必须取吸底按钮实际顶沿（只减按钮高度会重叠 8~14px）");
+});
