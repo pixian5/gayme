@@ -358,3 +358,8 @@ tools/tmp-hint395.mjs
 tools/tmp-hint395b.mjs
 qa-results/hint395c-*.png
 tools/tmp-hint395c.mjs
+qa-results/config396-*.png
+qa-results/hint396-*.png
+qa-results/hint396b-*.png
+qa-results/layer396-*.png
+qa-results/defects-3.5.396.log

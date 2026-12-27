@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.396：全屏层（收件箱回复层）里提示条压在私信正文上 —— 320×480@130% 实测提示条
+              127~184 盖住三行正文，而这一层是 30 秒倒计时回信，玩家连信都读不完整。
+              该层占满视口、没有「面板下方」空白可放，改成贴视口顶部的细条（11px / 1.3 / 2px 内边距，
+              高约 20px），落在卡片上沿之外；实测 2~22，与卡片/输入框/按钮零相交。
+
    v3.5.395：浮层打开时提示条压在面板内容上 —— 提示条固定在 top:88 且 z-index:9999，
               390×844 读档面板第一槽 127~184 被整条盖住，320×480 同理；玩家 1.2 秒内点
               「命名」时输入框上半截也被盖。改为：浮层可见时提示条收成紧凑单行（12px / 1.4 / 4px 内边距），
@@ -2383,10 +2388,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.395";
+  const GAME_VERSION = "3.5.396";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.396", note: "收件箱回复层里，顶部那句提示会压在私信正文上 —— 320×480@130% 实测提示条 127~184 正好盖住「如果她推开门后什么都没有呢」那三行的中间，而这一层是限时 30 秒回信，玩家连信都读不完整。上一版（3.5.395）只处理了有「面板下方空白」可用的顶栏浮层族，而回复层整块占满视口、无处可放；这一版把这类全屏层改成贴视口顶部的细条（11px 字号 / 1.3 行高 / 2px 内边距，高约 20px），完整落在卡片上沿之外 —— 实测落在 2~22，卡片从 26 起，与卡片、输入框、寄出按钮、倒计时行全部零相交，正文六行完整可读；卡片自己的内边距（≥18px）保证即便窄档差几像素也只压到卡片空白区。" },
     { ver: "3.5.395", note: "浮层打开时，顶部那句浮字提示（「已保存到槽位 N」等）会整条压在面板内容上 —— 提示条固定在 top:88、z-index 9999，390×844 下读档面板的第一槽正好被盖在 127~184 这段高度里，320×480 也一样；玩家如果在提示还在的 1.2 秒里点了「命名」，输入框上半截被盖住，看不清自己在改什么。现在浮层可见时提示条收成紧凑单行（12px 字号 / 1.4 行高 / 4px 内边距，高度约 27px），并重新定位到「面板底边到视口底边」那条空白里：320×480 面板占到 446 时提示条落在 449~476、390×844 落在 791~818、横屏 844×390 落在 357~384，三档都与面板矩形零重叠（几何上就不可能再盖住面板里的任何元素，含输入框与「↓ 往下还有」提示）；空间不足时贴视口底部并夹在 4px 以内，浮层关闭后下一次提示自动回到 16px 默认字号。" },
     { ver: "3.5.394", note: "存档槽的副信息（时间 · 说话人 · 对白摘要）会露出「第三行上半截」—— 320×480 下九槽写满、名字与摘要都长的时候，硬裁高度是 40px 而行高 18px，等于 2.2 行，第 3 行的 4px 压在按钮行上面，看起来像一行字被刀切了。这轮把行高写死 1.5（裁切点落在行边界）并给副信息区补 2 行定高兜底，即使某档视口下 -webkit-line-clamp 又失效也不会露半行。顺带修掉同一排的视觉语义冲突：标题 / 副信息行的 :focus-visible 原来是「粉色框 + 半透白底」，与下面的命名输入框几乎同款，Keyboard Tab 走过去像激活了编辑态 —— 改成行首 3px 竖条（外阴影实现，不占布局、不压字、不触发换行），焦点目标仍清晰，与输入框明确区分。" },
     { ver: "3.5.393", note: "宽屏（1440×900）上后日谈五层里只有校刊校对那张卡会真滚 —— 931 / 826，要滚 105px 才看得到「确认稿件」，而 macOS 的滚动条默认隐藏、卡片本身又没有任何提示，能不能滚全靠玩家猜。这轮把 v3.5.392 的判据（bindScrollFade 打 fade-start / fade-end）也绑到整张卡片上：窄屏的卡是 overflow:hidden、内容交给内层滚，max ≤ 2 判不出可滚，所以自动不打类，两档共用一份代码；宽屏给四张卡各补三条规则（只淡、顶部淡、两端淡）。顺带把纸条墙 / 时间线 / 分拣三张卡也绑上 —— 宽屏目前不滚，绑上是为了内容变多时自动生效。验证：1440×900 逐层读 computed maskImage，校对卡首屏底淡顶不淡、滚到底反转，其余三张全程不淡（不可滚不该白切边缘）；320×480 四层复验仍为滚到底只剩顶部淡。" },
@@ -4945,18 +4951,25 @@
        关掉浮层后下一次提示自动回到默认尺寸。 */
     const openPanel = document.querySelector("#overlay:not(.hidden) .overlay-panel")
       || document.querySelector(".screen:not(.hidden) .overlay-panel");
+    /* v3.5.396：全屏层（收件箱回复层等）整块占满视口，没有「面板下方」那条空白可放 ——
+       实测 320×480@130% 下提示条 127~184 正压在私信正文中间，玩家在 30 秒倒计时的窗口里
+       连信都读不完整。这类层改成贴视口顶部的细条（约 22px 高），落在卡片上沿之外；
+       卡片自己的内边距（≥18px）足够把正文压下去，即使窄档差几像素也只压到卡片空白区。 */
+    const fullLayer = document.querySelector(".inbox-reply-layer");
+    const slim = !!(fullLayer && !openPanel);
     const compact = !!openPanel;
     /* 高度也要压下来：320×480 面板占到 446，底部只剩 34px；6px 内边距的两行块会顶到面板内
-
        的「↓ 往下还有」滚动提示上。4px + 12px 字号 + 1.4 行高 ≈ 25px，才刚好塞进这条空白。 */
-    hint.style.padding = compact ? "4px 12px" : "14px 28px";
-    hint.style.fontSize = compact ? "calc(12px * var(--ui-scale, 1))" : "16px";
-    hint.style.lineHeight = compact ? "1.4" : "1.7";
-    hint.style.letterSpacing = compact ? "1px" : "2px";
-    hint.style.borderRadius = compact ? "8px" : "12px";
-    hint.style.maxWidth = compact ? "min(560px, calc(100vw - 32px))" : "min(760px, calc(100vw - 48px))";
+    hint.style.padding = slim ? "2px 10px" : (compact ? "4px 12px" : "14px 28px");
+    hint.style.fontSize = slim ? "calc(11px * var(--ui-scale, 1))" : (compact ? "calc(12px * var(--ui-scale, 1))" : "16px");
+    hint.style.lineHeight = slim ? "1.3" : (compact ? "1.4" : "1.7");
+    hint.style.letterSpacing = slim ? "0.5px" : (compact ? "1px" : "2px");
+    hint.style.borderRadius = slim ? "6px" : (compact ? "8px" : "12px");
+    hint.style.maxWidth = slim ? "min(520px, calc(100vw - 24px))" : (compact ? "min(560px, calc(100vw - 32px))" : "min(760px, calc(100vw - 48px))");
     let top = 88;
-    if (compact) {
+    if (slim) {
+      hint.style.top = "2px";
+    } else if (compact) {
       const pr = openPanel.getBoundingClientRect();
       const limit = Math.round(window.innerHeight - hint.offsetHeight - 4);
       top = Math.max(4, Math.min(Math.round(pr.bottom + 6), limit));

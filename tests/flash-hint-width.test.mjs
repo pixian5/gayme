@@ -73,9 +73,25 @@ test("浮层打开时提示条让位到面板之外（v3.5.395）", () => {
   assert.ok(/Math\.min\(Math\.round\(pr\.bottom \+ 6\), limit\)/.test(body),
     "提示条要放在面板下沿之外，并被视口下限夹住");
   assert.ok(/window\.innerHeight - hint\.offsetHeight - 4/.test(body), "下限取视口高度减提示自身高度");
-  // 紧凑 / 默认两套尺寸必须成对，否则关掉浮层后提示条会一直是 12px
-  assert.ok(/hint\.style\.padding = compact \?/.test(body), "内边距要随浮层状态切换");
-  assert.ok(/hint\.style\.fontSize = compact \?/.test(body), "字号要随浮层状态切换");
-  assert.ok(/hint\.style\.lineHeight = compact \?/.test(body), "行高要随浮层状态切换");
-  assert.ok(/hint\.style\.maxWidth = compact \?/.test(body), "最大宽度要随浮层状态切换");
+  // 紧凑 / 默认两套尺寸必须成对，否则关掉浮层后提示条会一直是 12px。
+  // v3.5.396 起多了 slim 一档（全屏层贴顶细条），所以判据改成「同一行里 slim 与 compact 都出现」，
+  // 这样三档成对才过，只写紧凑分支仍会打红。
+  for (const prop of ["padding", "fontSize", "lineHeight", "letterSpacing", "borderRadius", "maxWidth"]) {
+    assert.ok(new RegExp(`hint\\.style\\.${prop} = slim \\?[^;]*compact \\?`).test(body),
+      `${prop} 要随浮层 / 全屏层状态三档成对切换`);
+  }
+});
+
+// v3.5.396：全屏层（收件箱回复层）整块占满视口，面板下沿之外无处可放；
+// 实测原来的 127~184 正压私信正文。契约：必须有 slim 模式、贴视口顶部、尺寸成对。
+test("全屏层里提示条收成贴顶细条（v3.5.396）", () => {
+  const i = engine.indexOf("function showHintNow(");
+  const body = engine.slice(i, i + 4200);
+  assert.ok(/\.inbox-reply-layer/.test(body), "要能识别收件箱回复层");
+  assert.ok(/const slim = !!/.test(body), "要有 slim 模式");
+  assert.ok(/if \(slim\) \{\s*\n\s*hint\.style\.top = "2px";/.test(body), "slim 模式贴视口顶部 2px");
+  // 三套尺寸都要成对，否则切回普通提示时残留 11px 小字
+  for (const prop of ["padding", "fontSize", "lineHeight", "letterSpacing", "borderRadius", "maxWidth"]) {
+    assert.ok(new RegExp(`hint\\.style\\.${prop} = slim \\?`).test(body), `${prop} 必须有 slim 分支`);
+  }
 });
