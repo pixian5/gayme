@@ -103,8 +103,8 @@ test("浮层打开时提示条让位到面板之外（v3.5.395）", () => {
 test("梦境层提示条再收一档贴 0（v3.5.398）", () => {
   const body = showHintNowBody();
   assert.ok(/\.dream-layer/.test(body), "要能识别梦境层");
-  assert.ok(/const tightSlim = !!\(slim && document\.querySelector\("\.dream-layer"\)\)/.test(body),
-    "tightSlim 必须是 slim 且当前有梦境层");
+  assert.ok(/const tightSlim = !!\(slim && document\.querySelector\("\.dream-layer, \.scent-recall-layer"\)\)/.test(body),
+    "tightSlim 必须是 slim 且当前是层顶带标题的层（梦境 / 气味闪回）");
   assert.ok(/if \(tightSlim\) \{\s*\n\s*hint\.style\.top = "0px";/.test(body), "tightSlim 贴视口顶部 0px");
   for (const prop of ["padding", "fontSize", "lineHeight", "letterSpacing", "borderRadius", "maxWidth"]) {
     assert.ok(new RegExp(`hint\\.style\\.${prop} = tightSlim \\?`).test(body), `${prop} 必须有 tightSlim 分支`);
@@ -115,7 +115,7 @@ test("玩法层同样走贴顶细条（v3.5.397）", () => {
   const body = showHintNowBody();
   const sel = body.match(/querySelector\("([^"]*layer[^"]*)"\)/);
   assert.ok(sel, "要有一处按 class 找全屏层的选择器");
-  for (const cls of [".inbox-reply-layer", ".game-layer", ".mg-overlay", ".dream-layer"]) {
+  for (const cls of [".inbox-reply-layer", ".game-layer", ".mg-overlay", ".dream-layer", ".echo-layer", ".scent-recall-layer"]) {
     assert.ok(sel[1].includes(cls), `全屏层名单要包含 ${cls}（漏一类就会有层被提示条压住）`);
   }
 });
@@ -129,4 +129,24 @@ test("全屏层里提示条收成贴顶细条（v3.5.396）", () => {
   for (const prop of ["padding", "fontSize", "lineHeight", "letterSpacing", "borderRadius", "maxWidth"]) {
     assert.ok(new RegExp(`hint\\.style\\.${prop} = [^;\\n]*slim \\?`).test(body), `${prop} 必须有 slim 分支`);
   }
+});
+
+// v3.5.399：回声层与气味闪回层同样不挂 game-layer-open（顶栏在层内可点），
+// 320×480@130% 实测提示条压回声大字 4033px²、气味正文 5745px²；横屏 844×390@130% 更重。
+// 另一处更硬的缺陷：气味闪回层在矮屏整块溢出（正文顶 -33、第二个选项 462~513 超出 480 点不到），
+// 所以同时钉住矮屏档的 flex-start + 可滚 + 收紧字号。
+test("回声层与气味闪回层进全屏层名单，且气味层矮屏不溢出（v3.5.399）", () => {
+  const body = showHintNowBody();
+  for (const cls of [".echo-layer", ".scent-recall-layer"]) {
+    assert.ok(body.includes(cls), `${cls} 要在全屏层名单里`);
+  }
+  const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  const i = css.indexOf(".scent-recall-layer {");
+  assert.ok(i >= 0, "要有 .scent-recall-layer 规则");
+  // 矮屏档：从 max-height:560 的媒体查询里取到 .scent-recall-layer 那一段
+  const mq = css.slice(css.indexOf("@media (max-height: 560px)", i));
+  const block = mq.slice(mq.indexOf(".scent-recall-layer {"), mq.indexOf(".scent-recall-layer {") + 400);
+  assert.ok(/justify-content:\s*flex-start/.test(block), "矮屏档要顶部对齐（居中会把上下一起挤出视口）");
+  assert.ok(/overflow-y:\s*auto/.test(block), "矮屏档要允许层内滚动");
+  assert.ok(/padding:\s*20px/.test(block), "矮屏档顶部留 20px，给贴顶提示条让位");
 });

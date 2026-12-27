@@ -2503,6 +2503,51 @@ button.confirm-locked::after {
   transform: scale(1.02);
 }
 
+/* v3.5.399 矮屏档：气味闪回层在 320×480@130% 与 844×390@130% 整块溢出视口 ——
+   实测 320@130 正文顶 -33（第一行被切在屏幕外）、第二个选项 462~513 超出 480（点不到）；
+   横屏 844×390@130 正文顶 -8、选项 343~398 超出 390。
+   根因是 flex column + justify-content:center + padding:40px + gap:28px，
+   内容比视口高时居中会把上下一起挤到外面，而且层内不可滚动。
+   矮屏档改成：顶部对齐 + 层内可滚 + 收紧内边距与字号，选项按钮保底 40px 可点。 */
+@media (max-height: 560px) {
+  .scent-recall-layer {
+    justify-content: flex-start;
+    overflow-y: auto;
+    /* v3.5.399：顶部留 20px —— 提示条（贴顶 0~17）会在层内存档时出现，
+       留出这条缝后连 .scent-recall-quote 的边框都不与它相交。 */
+    padding: 20px 16px 16px;
+    gap: 12px;
+  }
+  .scent-recall-quote {
+    padding: 12px 16px;
+    gap: 8px;
+    max-width: 100%;
+  }
+  .scent-recall-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+  }
+  .scent-recall-text {
+    font-size: 15px;
+    line-height: 1.7;
+    letter-spacing: 0.5px;
+  }
+  .scent-recall-flashback {
+    font-size: 13px;
+    line-height: 1.6;
+    padding-top: 8px;
+  }
+  .scent-recall-choices { gap: 8px; }
+  .scent-recall-btn {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+}
+
 /* 时光胶囊投递浮层 */
 .timecapsule-deliver-layer {
   position: absolute; inset: 0; z-index: 42;
