@@ -393,7 +393,11 @@ body.title-mode #heart-bar { display: none; }
   gap: 18px;
   padding: 16px 0;
   overflow-y: auto;
-  background: rgba(0,0,0,0.4);
+  /* v3.5.387：选项层压不住立绘。原来 0.4 黑 + blur(4px)，后日谈 afterword_signature（三个人各有
+     整身立绘）实测整身立绘从头到鞋清清楚楚穿在三个选项按钮后面 —— 标题压在人脸上，裙摆和鞋直接
+     从按钮底下透出来（qa-results/shots/aw390b/27-aw-signature.png）。立绘亮度远高于背景图，
+     0.4 只够压暗风景。压到 0.66 并微微偏紫，立绘退成暗影，选项文字对比度反而更高。 */
+  background: rgba(10,8,18,0.66);
   backdrop-filter: blur(4px);
 }
 .choice-btn {
@@ -2233,7 +2237,8 @@ body.no-blur .mg-overlay {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-body.no-blur #choices { background: rgba(0,0,0,0.58); }
+/* v3.5.387：低配模式没有 blur 兜底，底色要比默认更实才能压住立绘 */
+body.no-blur #choices { background: rgba(8,6,14,0.78); }
 /* v3.5.275：低配模式摘掉 blur 后没有模糊兜底，CG 查看器底色再压一档，防止背后正文透字 */
 body.no-blur .cg-viewer-layer { background: rgba(8,4,16,0.99); }
 body.no-blur #dialog-box {

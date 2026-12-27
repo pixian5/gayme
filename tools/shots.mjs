@@ -11,7 +11,7 @@ const arg = (k, d) => {
 const W = Number(arg("w", 390));
 const H = Number(arg("h", 844));
 const TAG = arg("tag", "run1");
-const SCENE = arg("scene", "ui");   // ui | ending | all
+const SCENE = arg("scene", "ui");   // ui | ending | afterword | all
 const URL = arg("url", "http://127.0.0.1:41799/index.html");
 const OUT = `qa-results/shots/${TAG}`;
 mkdirSync(OUT, { recursive: true });
@@ -201,6 +201,76 @@ if (SCENE === "ending" || SCENE === "all") {
       }
       console.log(`    ${e.id} 内容高 ${meta.contentH} / 视口 ${meta.vh}｜ended 屏滚 ${meta.screenScroll}｜按钮 ${meta.buttons.map((b) => b.text + ":" + b.h).join(" ")}`);
     }
+  }
+}
+
+/* v3.5.387：后日谈 37 个节点 + 5 类自绘玩法层（明信片盖章 / 时间线 / 纸条墙 / 校刊校对 / 分流）
+   一直没进过截图巡检。这几层是脚本里手写的特殊结构，排版最容易翻车，而且玩家只在真结局后才看得到。 */
+if (SCENE === "afterword" || SCENE === "all") {
+  console.log(`[后日谈]`);
+  const nodes = await page.evaluate(() =>
+    Object.keys(window.SCRIPT || {})
+      .filter((k) => k.startsWith("afterword") && !(window.SCRIPT[k] && window.SCRIPT[k].ending)),
+  );
+  console.log(`  后日谈节点 ${nodes.length} 个（ending 节点归结局屏那批）`);
+
+  for (const node of nodes) {
+    // 结局屏会让 state.inGame 变 false，每个节点都重新开局最稳
+    await page.evaluate(() => { try { window.Saves.clearAll(); } catch {} });
+    await page.evaluate(() => { try { window.__game.newGame(); } catch {} });
+    await page.waitForTimeout(360);
+    await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
+    await page.waitForTimeout(160);
+    const entered = await page.evaluate((n) => {
+      try { window.__game.gotoNode(n); return true; } catch { return false; }
+    }, node);
+    if (!entered) { issues.push(`后日谈 ${node} 进不去`); continue; }
+    // 打字机播完后才会挂玩法层，多点几下推它到底
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(() => { try { document.getElementById("dialog-box")?.click(); } catch {} });
+      await page.waitForTimeout(180);
+    }
+    await page.waitForTimeout(520);
+    const kind = await page.evaluate((n) => {
+      const s = window.SCRIPT[n] || {};
+      const marks = ["postcard", "timeline", "triage", "wall", "proofread", "letter", "choice", "personality"];
+      return marks.filter((m) => s[m]).join("+") || "plain";
+    }, node);
+    await shot(page, `aw-${node.replace(/^afterword_/, "")}`, kind);
+
+    /* v3.5.387：判「元素在视口外」之前必须先把层内所有可滚祖先滚到底。
+       来历：纸条墙 320×480 下滚动容器是内层 .wall-columns（160/930），卡片本身 overflow:hidden、
+       scrollHeight 恒等于 clientHeight；第一版判据没滚它，把 4 张纸条与 3 个处理位置全报成
+       「整块在视口下方」——实际滚到底全都能点，是假阳性。
+       口径与 v3.5.284 给 qa-overlap 定的一致：吸底栏盖住「滚动中的」内容属设计，
+       真缺陷只有一种 —— 滚到底也看不到。 */
+    await page.evaluate(() => {
+      let el = document.querySelector(".wall-note, .proofread-quote, .timeline-event, .postcard-stamp, .triage-card");
+      while (el && el !== document.body) {
+        if (el.scrollHeight > el.clientHeight + 2) el.scrollTop = el.scrollHeight;
+        el = el.parentElement;
+      }
+    });
+    await page.waitForTimeout(220);
+
+    // 玩法层内的可点元素不能越出视口（这是自绘层最常见的翻车点）
+    const bad = await page.evaluate(() => {
+      const layer = [...document.querySelectorAll(".postcard-layer, .timeline-layer, .wall-layer, .proofread-layer")]
+        .find((e) => e.offsetParent);
+      const scope = layer || document;
+      const els = [...scope.querySelectorAll("button, .postcard-stamp, .timeline-event, .wall-note, .proofread-quote")]
+        .filter((e) => e.offsetParent);
+      const out = [];
+      for (const e of els) {
+        const r = e.getBoundingClientRect();
+        if (r.right > innerWidth + 1 || r.left < -1) out.push(`${e.textContent.trim().slice(0, 8)} 横向越界(${Math.round(r.left)}~${Math.round(r.right)}/${innerWidth})`);
+        if (r.height > 0 && r.height < 32) out.push(`${e.textContent.trim().slice(0, 8)} 点击区过小(${Math.round(r.height)}px)`);
+        if (r.top > innerHeight && r.height > 0) out.push(`${e.textContent.trim().slice(0, 8)} 整块在视口下方(${Math.round(r.top)})`);
+      }
+      return { count: els.length, out };
+    });
+    if (bad.out.length) issues.push(`后日谈 ${node}：${bad.out.join("；")}`);
+    console.log(`    ${node} [${kind}] 可点元素 ${bad.count}`);
   }
 }
 

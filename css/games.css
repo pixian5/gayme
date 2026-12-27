@@ -42,7 +42,20 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: none; border: none; color: rgba(255,216,228,0.65);
   font-size: calc(11px * var(--ui-scale, 1)); cursor: pointer; font-family: inherit; padding: 0 2px;
 }
-.gh-row { margin-top: 5px; color: rgba(240,236,248,0.9); }
+/* v3.5.387：模态说明卡里的「知道了」不能沿用收起胶囊那套负 margin 撑热区。
+   来历：胶囊态容器 padding 只有 1px 8px，必须靠 margin:-12px -10px 把视觉框外的热区补回来；
+   而模态卡自身 padding 12px 14px、空间充足，负 margin 只会把按钮顶到卡片右边缘外——
+   390 宽实测按钮右沿 377 / 卡片右沿 382，再叠 focus-visible 的 3px outline + 3px offset 直接出界，
+   截图看像「知道了」浮在卡片外面（qa-results/shots/aw390b/24-aw-postcard.png 等 5 张后日谈层）。
+   这里对模态态还原成正常盒模型，并给一点圆角让它像卡内的按钮而不是一块白框。 */
+.game-help-bar.gh-modal .gh-toggle {
+  margin: 0; padding: 6px 10px; min-width: 44px; min-height: 36px;
+  border-radius: 8px; background: rgba(255,255,255,0.06);
+}
+.game-help-bar.gh-modal .gh-toggle:hover { background: rgba(255,216,228,0.18); }
+/* v3.5.387：说明正文禁孤字。实测 afterword_timeline 的「操作 点击左侧事件，再点右侧时间槽，
+   把它放进去。」在 390 宽下把「去。」单独甩到第二行，一行只有一个字加句号。 */
+.gh-row { margin-top: 5px; color: rgba(240,236,248,0.9); text-wrap: pretty; }
 .gh-row b { color: #ffd88a; font-weight: normal; margin-right: 6px; }
 .gh-tip { color: rgba(200,216,240,0.75); }
 .gh-last b { color: #a8e0b8 !important; }   /* 收尾行绿色，引导最终动作 */
