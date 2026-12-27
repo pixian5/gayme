@@ -398,6 +398,37 @@ if (needScene("panels")) {
   }
 }
 
+/* v3.5.383：结局屏此前是普查盲区 —— panels 场景只开 9 个面板，ending 屏根本没进去过。
+   而结局屏是玩家必看、且元素最密的一屏（类型标签 / 大标题 / 正文 / 心动小结 / 循环提示 / 按钮），
+   其中「⟲ 第 N 次循环」那行还是 rgba(255,200,220,0.5) 这种低 alpha 写法。这里按剧本里带
+   ending 键的节点逐个真实进入（gotoNode 会走 showEnding），渲染完再扫。 */
+if (needScene("ending")) {
+  await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
+  await page.waitForTimeout(300);
+  const endings = await page.evaluate(() => Object.keys(window.SCRIPT || {})
+    .filter((k) => window.SCRIPT[k] && window.SCRIPT[k].ending)
+    .map((k) => ({ node: k, id: window.SCRIPT[k].ending.id, type: window.SCRIPT[k].ending.type })));
+  console.log(`[结局屏] 剧本里带 ending 的节点 ${endings.length} 个`);
+  for (const e of endings) {
+    // 结局屏出现后 state.inGame 变 false，必须先重新开局再 gotoNode，否则不会重渲染
+    await page.evaluate(() => { try { window.Saves.clearAll(); } catch {} });
+    await page.evaluate(() => { try { window.__game.newGame(); } catch {} });
+    await page.waitForTimeout(500);
+    const ok = await page.evaluate((n) => { try { window.__game.gotoNode(n); return true; } catch { return false; } }, e.node);
+    if (!ok) { console.log(`  ! 结局 ${e.id} 进不去，跳过`); continue; }
+    /* showEnding 挂在 onTextComplete 上 —— 要等打字机把结局正文播完再 +1s 才出现。
+       这里先点一下正文让打字机瞬间完成（VN 惯例：点击跳过逐字），再轮询等屏。 */
+    await page.evaluate(() => { try { document.getElementById("dialog-box")?.click(); } catch {} });
+    const shown = await page.waitForFunction(() => {
+      const el = document.getElementById("ending-screen");
+      return !!(el && !el.classList.contains("hidden"));
+    }, null, { timeout: 12000 }).then(() => true).catch(() => false);
+    await page.waitForTimeout(400);
+    if (!shown) { console.log(`  ! 结局 ${e.id} 屏未显示，跳过`); continue; }
+    results.push(...await scan(`结局·${e.id}（${e.type}）`));
+  }
+}
+
 console.log(`\n=== 合计不达标 ${results.length} 处 | pageerror ${errs.length} ===`);
 await browser.close();
 process.exit(results.length ? 1 : 0);
