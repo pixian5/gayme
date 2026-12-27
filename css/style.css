@@ -41,10 +41,14 @@ body {
   background: #000;
 }
 .hidden { display: none !important; }
+/* v3.5.385：焦点环统一到粉白系。
+   这一条原来是暖黄 #ffd88a，而文件后段给按钮的焦点环是粉 #ffb8c8 —— 同一屏里两种焦点色：
+   设置面板里 range/select 拿到的是黄框（黄框套粉滑条，是全站最刺眼的组合），旁边的按钮却是粉框。
+   改成 #ffd8e4 后与按钮同色系、比滑条自身的 #ffb8c8 更亮，深紫底上仍够醒目。 */
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #ffd88a;
-  outline-offset: 3px;
+  outline: 2px solid #ffd8e4;
+  outline-offset: 2px;
 }
 
 /* ============ 背景层 ============ */

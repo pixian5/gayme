@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.5.384",
+  "version": "3.5.385",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -50,7 +50,9 @@
     "qa:play": "node tools/qa-playthrough.mjs",
     "qa:corrupt": "node tools/qa-corrupt-saves.mjs",
     "qa:play:matrix": "node tools/qa-play-matrix.mjs",
-    "qa:storage": "node tools/qa-storage.mjs"
+    "qa:storage": "node tools/qa-storage.mjs",
+    "qa:esc": "node tools/qa-esc-title.mjs",
+    "qa:shots": "node tools/shots.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",

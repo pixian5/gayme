@@ -327,3 +327,8 @@ qa-results/l316-*
 /qa-results/scan-*-games*.json
 /qa-results/scan-321games*.json
 /qa-results/cgviewer-*.png
+
+# v3.5.385：界面截图巡检产物（22 张 PNG，每轮重截，不入库）
+/qa-results/shots/
+/qa-results/first-sample-*.json
+/qa-results/first-sample-*.log
