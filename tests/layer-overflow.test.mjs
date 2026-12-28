@@ -312,3 +312,43 @@ test("时光胶囊投递层：字号跟随「界面字号」（v3.5.407）", () 
     assert.ok(css.includes(line), `矮屏档必须同步跟随：${line}`);
   }
 });
+
+test("梦境 / 回响 / 气味闪回三层：字号跟随界面字号 + 溢出可滚兜底（v3.5.408）", () => {
+  const css = fs.readFileSync(path.join(ROOT, "css/style.css"), "utf8");
+  // 1) 三层 21 处字号必须 calc + var(--ui-scale)（图标 .ds-icon 26px / .echo-icon 22px 属刻意固定的装饰，白名单）
+  for (const [sel, px] of [
+    [".dream-scene", 14], [".dream-title", 20], [".dream-hint", 13],
+    [".echo-head", 16], [".echo-quote", 22], [".echo-ctx", 13], [".echo-acknowledged", 14], [".echo-choice", 16], [".echo-close", 13],
+    [".scent-recall-label", 12], [".scent-recall-text", 20], [".scent-recall-flashback", 16], [".scent-recall-btn", 17],
+  ]) {
+    const body = ruleBody(css, sel);
+    assert.ok(
+      new RegExp(`font-size:\\s*calc\\(${px}px\\s*\\*\\s*var\\(--ui-scale,\\s*1\\)\\)`).test(body),
+      `${sel} 字号必须跟随 --ui-scale（写死 ${px}px 时 130% 下不动）`,
+    );
+  }
+  // 2) 窄屏 / 矮屏档的同名规则（第二次出现，ruleBody 取不到）逐行比对
+  // 档位规则（窄屏 / 矮屏档，同名选择器第二次或第三次出现，ruleBody 取不到）：
+  // 按「calc(Npx * var(--ui-scale, 1))」这一唯一组合断言存在性
+  for (const px of [12, 16, 18, 10, 15, 13, 14, 17]) {
+    assert.ok(
+      css.includes(`calc(${px}px * var(--ui-scale, 1))`),
+      `档位规则必须同步跟随界面字号：calc(${px}px * var(--ui-scale, 1)) 缺失`,
+    );
+  }
+  assert.ok(css.includes(".dream-scene { width: 130px; height: 130px; font-size: calc(12px * var(--ui-scale, 1)); }"), "窄屏场景圆字号必须跟随");
+  // 3) 回响 / 气味闪回层：溢出可滚兜底 + 安全对齐（原来 flex center 无 overflow，放大后会把溢出量上下均分到屏外）
+  for (const sel of [".echo-layer", ".scent-recall-layer"]) {
+    const body = ruleBody(css, sel);
+    assert.match(body, /align-items:\s*safe\s+center/, `${sel} 必须 align-items: safe center`);
+    assert.match(body, /overflow-y:\s*auto/, `${sel} 必须 overflow-y: auto 兜底`);
+  }
+  // 4) 梦境网格顶部留白跟随缩放（标题绝对定位不占流，放大后变高压住首排场景圆）
+  const grid = ruleBody(css, ".dream-grid");
+  assert.match(grid, /padding:\s*calc\(calc\(56px\s*\*\s*var\(--ui-scale,\s*1\)\)/, ".dream-grid 顶部留白必须跟随界面缩放");
+  // 5) 窄屏标题必须左对齐让开右上「醒来」（居中时 130% 下与按钮重叠 30px）
+  assert.ok(
+    /\.dream-title \{[^}]*left: 12px; transform: none; text-align: left; max-width: calc\(100% - 128px\);/.test(css),
+    "窄屏 .dream-title 必须左对齐并让开「✕ 醒来」",
+  );
+});

@@ -1772,7 +1772,8 @@ button.moment-action {
   gap: clamp(10px, 3vw, 24px);
   place-content: center;
   justify-items: center; align-items: center;
-  padding: calc(56px + env(safe-area-inset-top)) clamp(8px, 3vw, 24px) calc(48px + env(safe-area-inset-bottom));
+  /* v3.5.408：顶部留白跟随界面缩放 —— 标题是绝对定位、不占流，字号放大后标题变高会压住网格首排 */
+  padding: calc(calc(56px * var(--ui-scale, 1)) + env(safe-area-inset-top)) clamp(8px, 3vw, 24px) calc(48px + env(safe-area-inset-bottom));
   overflow-y: auto;
 }
 .dream-scene {
@@ -1788,7 +1789,7 @@ button.moment-action {
   padding: 14px;
   transition: all 0.3s ease;
   color: #fff;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 2px;
 }
 .dream-scene:hover {
@@ -1803,11 +1804,11 @@ button.moment-action {
 .dream-scene .ds-icon { font-size: 26px; margin-bottom: 6px; }
 .dream-title {
   position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
-  color: #ffd8e4; font-size: 20px; letter-spacing: 6px; z-index: 36;
+  color: #ffd8e4; font-size: calc(20px * var(--ui-scale, 1)); letter-spacing: 6px; z-index: 36;
 }
 .dream-hint {
   position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
-  color: rgba(255,200,220,0.66); font-size: 13px; letter-spacing: 3px; z-index: 36;
+  color: rgba(255,200,220,0.66); font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 3px; z-index: 36;
 }
 
 /* —— 涂鸦画布 —— */
@@ -1987,7 +1988,13 @@ button.moment-action {
   /* 选项按钮：小屏占宽 86% + 最小高度 48px，拇指可点 */
   .choice-btn { width: 86%; padding: 14px 18px; font-size: calc(17px * var(--ui-scale, 1)); min-height: 48px; }   /* v3.5.228：跟随界面字号 */
   .overlay-panel { width: 94%; max-height: 86vh; }
-  .dream-scene { width: 130px; height: 130px; font-size: 12px; }
+  /* v3.5.408：窄屏标题收小字号与字距（原 20px + 6px 字距，320 宽 130% 下折成三行、高 111，
+     压住网格首排场景圆 22px）；与 .dream-scene 14→12 的窄屏惯例一致 */
+  /* v3.5.408：窄屏标题改为左对齐并让开右上「✕ 醒来」（居中对齐时 130% 下右边缘 240 与按钮 210
+     重叠 30px，按钮被标题文字压住一半）；128px 右侧留白 = 按钮宽 ~90 + 间距 */
+  .dream-title { font-size: calc(16px * var(--ui-scale, 1)); letter-spacing: 2px;
+    left: 12px; transform: none; text-align: left; max-width: calc(100% - 128px); }
+  .dream-scene { width: 130px; height: 130px; font-size: calc(12px * var(--ui-scale, 1)); }
   #doodle-canvas { max-width: 90vw; }
 }
 
@@ -2437,6 +2444,9 @@ button.confirm-locked::after {
 */
 /* ============ v0.6.0 回声 ============ */
 .echo-layer {
+  /* v3.5.408：与投递层同一套兜底 —— 字号跟随界面字号放大后，内容可能高于视口；原来 flex center
+     且无 overflow，会像 v3.5.406 那样把溢出量上下均分到屏幕外。safe center 装不下退顶对齐。 */
+  align-items: safe center; overflow-y: auto;
   position: absolute; inset: 0; z-index: 42;
   background: rgba(0,0,0,0.75); backdrop-filter: blur(10px);
   display: flex; flex-direction: column;
@@ -2449,12 +2459,12 @@ button.confirm-locked::after {
   to { opacity: 1; }
 }
 .echo-head {
-  font-size: 16px; color: #ffd88a; letter-spacing: 8px;
+  font-size: calc(16px * var(--ui-scale, 1)); color: #ffd88a; letter-spacing: 8px;
   text-shadow: 0 0 12px rgba(255,216,138,0.5);
 }
 .echo-icon { font-size: 22px; color: #ffb8c8; }
 .echo-quote {
-  max-width: 640px; font-size: 22px; line-height: 2;
+  max-width: 640px; font-size: calc(22px * var(--ui-scale, 1)); line-height: 2;
   color: #fff8ee; font-style: italic; text-align: center;
   letter-spacing: 2px; padding: 24px 36px;
   border-left: 3px solid rgba(255,200,220,0.4);
@@ -2463,11 +2473,11 @@ button.confirm-locked::after {
   text-shadow: 0 2px 8px rgba(0,0,0,0.6);
 }
 .echo-ctx {
-  font-size: 13px; color: rgba(255,255,255,0.5);
+  font-size: calc(13px * var(--ui-scale, 1)); color: rgba(255,255,255,0.5);
   letter-spacing: 3px; font-style: italic;
 }
 .echo-acknowledged {
-  font-size: 14px; color: #ffb8c8; letter-spacing: 2px;
+  font-size: calc(14px * var(--ui-scale, 1)); color: #ffb8c8; letter-spacing: 2px;
   padding: 8px 18px; background: rgba(255,180,200,0.1);
   border-radius: 16px;
 }
@@ -2476,7 +2486,7 @@ button.confirm-locked::after {
   padding: 12px 28px; border-radius: 22px;
   background: linear-gradient(135deg, rgba(30,25,45,0.9), rgba(50,35,70,0.9));
   border: 1px solid rgba(255,200,220,0.4);
-  color: #f5f0e8; font-family: inherit; font-size: 16px;
+  color: #f5f0e8; font-family: inherit; font-size: calc(16px * var(--ui-scale, 1));
   letter-spacing: 2px; cursor: pointer;
   transition: all 0.25s ease;
 }
@@ -2490,12 +2500,14 @@ button.confirm-locked::after {
   margin-top: 8px; padding: 8px 22px;
   background: transparent; border: 1px solid rgba(255,255,255,0.3);
   color: rgba(255,255,255,0.6); border-radius: 16px;
-  cursor: pointer; font-family: inherit; font-size: 13px;
+  cursor: pointer; font-family: inherit; font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 2px;
 }
 
 /* ============ v0.7.0 气味闪回 ============ */
 .scent-recall-layer {
+  /* v3.5.408：同 .echo-layer（矮屏档本就有 overflow-y:auto，这里补基础档与安全对齐） */
+  align-items: safe center; overflow-y: auto;
   position: absolute; inset: 0; z-index: 40;
   background: radial-gradient(ellipse at center, rgba(20,30,20,0.88), rgba(0,0,0,0.96));
   backdrop-filter: blur(16px);
@@ -2511,15 +2523,15 @@ button.confirm-locked::after {
   display: flex; flex-direction: column; gap: 14px;
 }
 .scent-recall-label {
-  font-size: 12px; letter-spacing: 6px;
+  font-size: calc(12px * var(--ui-scale, 1)); letter-spacing: 6px;
   color: rgba(220,255,200,0.6); text-align: center;
 }
 .scent-recall-text {
-  font-size: 20px; line-height: 2; color: #f0f8e0;
+  font-size: calc(20px * var(--ui-scale, 1)); line-height: 2; color: #f0f8e0;
   font-style: italic; text-align: center; letter-spacing: 1px;
 }
 .scent-recall-flashback {
-  font-size: 16px; line-height: 1.9;
+  font-size: calc(16px * var(--ui-scale, 1)); line-height: 1.9;
   color: rgba(220,255,200,0.7);
   text-align: center; padding-top: 14px;
   border-top: 1px dashed rgba(220,255,200,0.2);
@@ -2534,7 +2546,7 @@ button.confirm-locked::after {
   background: rgba(180,220,150,0.15);
   border: 1px solid rgba(220,255,200,0.3);
   border-radius: 12px;
-  color: #f0f8e0; font-size: 17px; font-family: inherit;
+  color: #f0f8e0; font-size: calc(17px * var(--ui-scale, 1)); font-family: inherit;
   letter-spacing: 2px; cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -2565,16 +2577,16 @@ button.confirm-locked::after {
     max-width: 100%;
   }
   .scent-recall-label {
-    font-size: 10px;
+    font-size: calc(10px * var(--ui-scale, 1));
     letter-spacing: 3px;
   }
   .scent-recall-text {
-    font-size: 15px;
+    font-size: calc(15px * var(--ui-scale, 1));
     line-height: 1.7;
     letter-spacing: 0.5px;
   }
   .scent-recall-flashback {
-    font-size: 13px;
+    font-size: calc(13px * var(--ui-scale, 1));
     line-height: 1.6;
     padding-top: 8px;
   }
@@ -2584,7 +2596,7 @@ button.confirm-locked::after {
     max-width: 100%;
     min-height: 40px;
     padding: 8px 16px;
-    font-size: 14px;
+    font-size: calc(14px * var(--ui-scale, 1));
     letter-spacing: 1px;
   }
 }
@@ -2743,10 +2755,10 @@ button.confirm-locked::after {
 
 
 @media (max-width: 768px) {
-  .echo-quote { font-size: 18px; padding: 16px 24px; }
+  .echo-quote { font-size: calc(18px * var(--ui-scale, 1)); padding: 16px 24px; }
   .echo-choices { flex-direction: column; gap: 10px; }
-  .scent-recall-text { font-size: 17px; }
-  .scent-recall-btn { min-width: 280px; font-size: 15px; }
+  .scent-recall-text { font-size: calc(17px * var(--ui-scale, 1)); }
+  .scent-recall-btn { min-width: 280px; font-size: calc(15px * var(--ui-scale, 1)); }
   .silence-btn { min-width: 280px; font-size: 15px; }
 }
 @media (pointer: coarse) {
