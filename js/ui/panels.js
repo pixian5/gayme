@@ -832,7 +832,15 @@ window.SakuraPanels = function (C) {
       .sort((a, b) => (b.ts || 0) - (a.ts || 0));   // v3.3.28：按获得时间倒序
     const newKeywords = galleryNewSet("keywords");   // v3.5.364：「新」集合要在最前面取，后面「已合成概念」段更早用到
     const allAvailable = unlocked.concat(composed); // 合成产物也可作为新合成原料
-    const recipes = (window.COMPOSE_RECIPES || []).filter(r => allAvailable.includes(r.a) && allAvailable.includes(r.b));
+    /* v3.5.415：缺料的配方也要列出来。原来这里只筛「两个原料都已拥有」的配方，
+       于是玩家拿到 LOOP ENDING 后看到结局屏写着「还差合成『樱花信』」、打开这里，
+       却连「樱花信」这一行都不存在（它要「祭信」+「未寄信」，而这两个本身还得先合成）——
+       面板像是在说「没有这个东西」，玩家彻底断线索。现在分两组：可合成的在上，
+       尚缺材料的在下并标出还差几个关键词（原料名照示，学姐台词本来就讲过要哪两个）。 */
+    const availSet = new Set(allAvailable);
+    const allRecipes = (window.COMPOSE_RECIPES || []);
+    const recipes = allRecipes.filter(r => availSet.has(r.a) && availSet.has(r.b));
+    const lockedRecipes = allRecipes.filter(r => availSet.has(r.a) ? !availSet.has(r.b) : true);
 
     // 收集进度（v3.3.1）：关键词 / 合成配方 / 记忆片段
     const kwTotal = Object.keys(KEYWORDS).length;
@@ -854,15 +862,15 @@ window.SakuraPanels = function (C) {
     const galBtn = showGalBanner(newKeywords.size, "keywords");
     let html = progressBar;
 
-    // 合成台
-    if (recipes.length > 0) {
+    // 合成台（v3.5.415：配方一条都没有可合成时也要显示，否则新玩家不知道「合成」存在）
+    if (allRecipes.length > 0) {
       html += `<div style="margin-bottom:24px;padding:18px;background:linear-gradient(135deg, rgba(80,40,100,0.25), rgba(40,30,60,0.4));border:1px solid rgba(255,200,220,0.3);border-radius:14px;">
         <div style="font-size:calc(16px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:4px;margin-bottom:14px;">✦ 关键词合成台</div>
         <div style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.6);margin-bottom:16px;letter-spacing:1px;">将两个关键词融合，得到新的概念。合成产物可作为隐藏对话选项。</div>
         <div class="compose-list" style="display:flex;flex-direction:column;gap:10px;">`;
       recipes.forEach(r => {
         const isComposed = composed.includes(r.result);
-        html += `<div class="compose-item" style="display:flex;align-items:center;gap:14px;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,200,220,0.15);border-radius:10px;">
+        html += `<div class="compose-item" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,200,220,0.15);border-radius:10px;">
           <span style="padding:4px 12px;background:rgba(168,197,232,0.2);border-radius:6px;color:#a8c5e8;font-size:calc(13px * var(--ui-scale, 1));">${r.a}</span>
           <span style="color:rgba(255,200,220,0.66);">＋</span>
           <span style="padding:4px 12px;background:rgba(240,184,120,0.2);border-radius:6px;color:#f0b878;font-size:calc(13px * var(--ui-scale, 1));">${r.b}</span>
@@ -871,6 +879,24 @@ window.SakuraPanels = function (C) {
           ${isComposed ? '<span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;">已合成</span>' : `<button class="compose-btn" data-a="${r.a}" data-b="${r.b}" data-result="${r.result}" data-result-name="${r.resultName}" style="padding:6px 14px;background:rgba(180,80,120,0.4);border:1px solid rgba(255,200,220,0.5);border-radius:6px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(12px * var(--ui-scale, 1));letter-spacing:2px;">合成</button>`}
         </div>`;
       });
+      /* v3.5.415：尚缺材料的配方 —— 不隐藏，标出缺口数量，让玩家知道下一步该去集哪个词 */
+      if (lockedRecipes.length > 0) {
+        html += `<div class="compose-locked-title" style="display:flex;align-items:baseline;gap:8px;margin:16px 0 12px;font-size:calc(13px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;flex-wrap:wrap;">
+          <span>🔒 尚缺材料</span>
+          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.45);">（${lockedRecipes.length} 条 · ✕ 是还没集到的词，集齐两个才会出现「合成」）</span>
+        </div>`;
+        lockedRecipes.forEach(r => {
+          const miss = (availSet.has(r.a) ? 0 : 1) + (availSet.has(r.b) ? 0 : 1);
+          html += `<div class="compose-item is-locked" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;margin-bottom:10px;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,200,220,0.14);border-radius:10px;opacity:0.86;">
+          <span class="kw-chip${availSet.has(r.a) ? "" : " is-missing"}" style="padding:4px 12px;background:rgba(168,197,232,0.12);border-radius:6px;color:${availSet.has(r.a) ? "#a8c5e8" : "#a8c5e8"};${availSet.has(r.a) ? "" : "border:1px dashed rgba(168,197,232,0.5);"}font-size:calc(13px * var(--ui-scale, 1));">${availSet.has(r.a) ? "" : "✕ "}${r.a}</span>
+          <span style="color:rgba(255,200,220,0.5);">＋</span>
+          <span class="kw-chip${availSet.has(r.b) ? "" : " is-missing"}" style="padding:4px 12px;background:rgba(240,184,120,0.12);border-radius:6px;color:${availSet.has(r.b) ? "#f0b878" : "#f0b878"};${availSet.has(r.b) ? "" : "border:1px dashed rgba(240,184,120,0.5);"}font-size:calc(13px * var(--ui-scale, 1));">${availSet.has(r.b) ? "" : "✕ "}${r.b}</span>
+          <span style="color:rgba(255,200,220,0.5);">→</span>
+          <span style="padding:4px 12px;background:rgba(255,255,255,0.04);border-radius:6px;color:rgba(255,255,255,0.34);font-size:calc(13px * var(--ui-scale, 1));font-weight:600;">？？？？</span>
+          <span class="compose-miss" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.5);letter-spacing:1px;">还差 ${miss} 个关键词</span>
+        </div>`;
+        });
+      }
       html += `</div></div>`;
     }
 
