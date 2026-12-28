@@ -398,3 +398,7 @@ qa-results/tc400-*.png
 /qa-results/live403-*.png
 /qa-results/npmtest-3.5.403.log
 /qa-results/defects-3.5.403.log
+
+# v3.5.407：投递层探针截图（本地证据，不入库）
+/qa-results/tc406-*.png
+/qa-results/tc407-*.png
