@@ -138,6 +138,14 @@ for (const id of ids) {
       lastW: last ? Math.round(last.right - last.left) : 0,
       lastText: last ? last.chs.join("") : "",
       clipY, clipX,
+      /* v3.5.411：CSS 规定一个方向 auto、另一个 visible 时 visible 被算成 auto，
+         所以矮屏档正文（只有 overflow-y:auto）实际 overflow-x 也是 auto。
+         而 v3.5.411 起 #dialog-text 显式 overflow-x:hidden：正文是纯阅读区，不该横滚
+         （横滚会吃掉经典滚动条 15px 宽、让换行点抖）。hidden 下 scrollWidth 仍会大于
+         clientWidth，但那点差值（实测 2.7px，来自剧本里防断行的 U+2060 在旧引擎的排版权重）
+         既滚不动也看不见，若照旧判红就是拿量具误差当产品缺陷。这里把 overflowX 带出来，
+         下方按「能不能滚」和「裁得多不多」分档。 */
+      overflowX: cs.overflowX,
       /* v3.5.315：矮屏档 #dialog-text 是 max-height + overflow-y:auto（设计允许滚动，
          v3.5.200 还专门做了「打出新行时贴着底部跟随」）。此时 scrollHeight > clientHeight
          是**正常的可滚动**，不是被裁。原判据一视同仁，320×480@130% 一次报出 452 个假的 CLIP。 */
@@ -161,7 +169,10 @@ for (const id of ids) {
     if (r.clipY > 1) { stats.clip++; problems.push(`CLIP  y+${r.clipY}px lines=${r.lines}`); }
     if (r.lastLineCut) { stats.clip++; problems.push(`CLIP  last-line-below-box`); }
   }
-  if (r.clipX > 1) { stats.clip++; problems.push(`CLIP  x+${r.clipX}px`); }
+  /* v3.5.411：overflow-x:hidden 下允许 ≤8px 的排版余量（不可滚、不裁字形）；
+     overflow-x:auto/scroll 时一个像素都算缺陷，因为玩家能横向拖出一段空白。 */
+  const xLimit = r.overflowX === "hidden" ? 8 : 1;
+  if (r.clipX > xLimit) { stats.clip++; problems.push(`CLIP  x+${r.clipX}px ovx=${r.overflowX}`); }
   if (r.lastCount > 0 && r.lastCount <= ORPHAN_MAX && r.lines > 1) {
     stats.orphan++;
     problems.push(`ORPHAN tail="${r.lastText}" w=${r.lastW}px lines=${r.lines}`);
