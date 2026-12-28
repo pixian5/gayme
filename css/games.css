@@ -8328,7 +8328,12 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
    实测：注入后 weave / drum / dye 的 over 全部 0；笔迹三张卡底边 342（视口 480）、首行两张；
    存档槽首屏完整 6 个（槽宽 330、两列）。 */
 @media (max-width: 360px), (max-height: 460px) {
-  .game-layer,
+  /* 只回落「固定画布 / 固定数量卡片」这几层：整层通配会把本来已跟随且装得下的状态行、按钮一起压回去，
+     撞上 v3.5.2xx 的「玩法层状态信息行 320×480 下必须 16.9px」等契约。 */
+  .weave-layer,
+  .dye-layer,
+  .drum-layer,
+  .hw-styles,
   #overlay {
     --ui-scale: 1 !important;
   }
