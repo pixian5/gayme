@@ -160,3 +160,48 @@ test("后日谈四层：滚动区两端渐隐在非矮屏档也要有（不能�
     assert.ok(gamesCss.indexOf(sel) > 0 && gamesCss.indexOf(sel) < shortMedia, `${sel} 也必须写在全局，且不能只在矮屏档`);
   }
 });
+
+test("收件箱回信卡：横屏把「寄出」留在视口内（卡片竖排 + 正文滚动 + 回复区常驻）", () => {
+  // v3.5.403：844×390（iPhone 横屏）实测卡片 472px / 130% 档 522px，视口只有 390，
+  // 「✉ 寄出」落在 366–422（130% 档完全在视口外），「稍后回复」430–464 —— 限时消息只能等过期。
+  const card = ruleBody(styleCss, ".inbox-reply-card");
+  assert.match(card, /display:\s*flex/, "回信卡必须是 flex 容器（否则正文区收缩不了）");
+  assert.match(card, /flex-direction:\s*column/, "回信卡必须竖排");
+  assert.match(card, /max-height:\s*calc\(100vh/, "回信卡必须夹到视口高度内，否则按钮会被顶出屏幕");
+  assert.match(card, /overflow:\s*hidden/, "回信卡自身不能整卡滚（会连带把回复区滚出视野）");
+  // 除正文滚动区以外的直接子项都不许收缩 —— 否则矮档下 flex 先压按钮
+  const noShrink = ruleBody(styleCss, ".inbox-reply-card > *");
+  assert.match(noShrink, /flex:\s*0\s+0\s+auto/, "卡片里的按钮/回复区必须 flex:0 0 auto，不能被压没");
+  // 正文滚动区三件套缺一不可（min-height:0 是关键）
+  const scroll = ruleBody(styleCss, ".inbox-reply-card > .inbox-reply-scroll");
+  assert.match(scroll, /flex:\s*1\s+1\s+auto/, "正文滚动区必须 flex:1 1 auto");
+  assert.match(scroll, /min-height:\s*0/, "漏了 min-height:0 会顶住不缩，等于没滚");
+  assert.match(scroll, /overflow-y:\s*auto/, "正文滚动区必须可纵向滚动");
+  const form = ruleBody(styleCss, ".inbox-reply-form");
+  assert.match(form, /flex:\s*0\s+0\s+auto/, "回复区（输入框 + 寄出 + 稍后回复）必须常驻，不许收缩");
+  // 矮档把输入框压矮，把高度让给来信正文
+  const narrow = styleCss.slice(styleCss.indexOf("@media (max-height: 480px)"));
+  assert.match(narrow, /\.inbox-reply-card textarea \{ height: 56px !important; \}/, "矮档（≤480 高）输入框必须压到 56px");
+});
+
+test("收件箱回信卡：结构上「稍后回复」必须挂在回复区、正文包在滚动区里", () => {
+  const panels = fs.readFileSync(path.join(ROOT, "js/ui/panels.js"), "utf8");
+  // 稍后回复原来 append 到 card，卡片内滚时它会滚出视野，玩家只剩寄出这一条路
+  assert.ok(
+    /replyArea\.appendChild\(later\)/.test(panels),
+    "「稍后回复」必须挂进 .inbox-reply-form（replyArea），挂回 card 会在矮横屏里滚出视野",
+  );
+  assert.ok(
+    !/card\.appendChild\(later\)/.test(panels),
+    "「稍后回复」不能再挂回 card",
+  );
+  // 来信正文必须在 .inbox-reply-scroll 里，否则卡片 flex 分区没有可滚的那一段
+  assert.ok(
+    /card\.innerHTML = `\s*\n\s*<div class="inbox-reply-scroll">/.test(panels),
+    "来信正文必须包在 .inbox-reply-scroll 里（卡片内唯一滚动区）",
+  );
+  // 已回复 / 已过期的说明块也要进滚动区，否则 130% 矮横屏下会被卡片裁掉
+  assert.ok(/scrollArea\.appendChild\(replyShow\)/.test(panels), "「你的回复」块必须进滚动区");
+  assert.ok(/scrollArea\.appendChild\(note\)/.test(panels), "「已过期」说明块必须进滚动区");
+  assert.ok(/scrollArea\.appendChild\(countdown\)/.test(panels), "倒计时必须进滚动区（常驻区只留输入框与按钮）");
+});

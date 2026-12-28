@@ -1620,6 +1620,32 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   border: 1px solid rgba(255,200,220,0.3);
   border-radius: 16px;
   box-shadow: 0 16px 40px rgba(0,0,0,0.7);
+  /* v3.5.403：矮横屏（844×390，iPhone 横屏）回信卡实测 472px 高、130% 字号 522px，
+     视口只有 390 ——「✉ 寄出」被顶到 366–422 之外（130% 档完全不可见），「稍后回复」更是
+     430–464，两个按钮都要盲滚才点得到。卡片改成 flex 竖排并夹到视口高度内，
+     滚动只发生在正文区（.inbox-reply-scroll），输入框与按钮常驻卡底。 */
+  display: flex; flex-direction: column;
+  max-height: calc(100vh - 2 * clamp(12px, 3vw, 40px));
+  overflow: hidden;
+}
+/* v3.5.403：卡片里除正文滚动区以外的东西（回复区、关闭/复制这类收尾按钮）都不许收缩 ——
+   否则矮档下 flex 会先压它们，正好把要点的按钮压没。 */
+.inbox-reply-card > * { flex: 0 0 auto; }
+/* v3.5.403：头像行 + 来信正文（含倒计时、已回复/已过期说明）的唯一滚动区。
+   min-height:0 是关键：漏了 flex item 默认 min-height:auto 会顶住不缩，卡片又会被撑爆。 */
+.inbox-reply-card > .inbox-reply-scroll {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+/* v3.5.403：回复区（textarea + ✉ 寄出 + 稍后回复）常驻卡底、永不滚出视野。 */
+.inbox-reply-form { flex: 0 0 auto; }
+/* v3.5.403：矮档（845×390 横屏、667×375）只有 390/375 高，三行输入框吃掉 100px 后正文只剩
+   44px（@130% 实测），玩家读不到信就写回复。矮档把输入框压到 56px（约 2 行半，仍够写一句），
+   把高度让给来信正文；内联写死了 height:100px，这里只能 !important 覆盖。 */
+@media (max-height: 480px) {
+  .inbox-reply-card textarea { height: 56px !important; }
 }
 .inbox-countdown {
   text-align: center;

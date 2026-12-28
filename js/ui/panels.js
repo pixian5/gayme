@@ -1275,17 +1275,25 @@ window.SakuraPanels = function (C) {
     const ch = CHARACTERS[msg.char] || { name: msg.from || "未知", color: "#d8d8d8" };
     const card = document.createElement("div");
     card.className = "inbox-reply-card";
+    /* v3.5.403：头像行与来信正文包进 .inbox-reply-scroll（卡内唯一的滚动区）。
+       矮横屏（844×390，iPhone 横屏）原来整张卡 472px / 130% 档 522px 超出 390 视口，
+       「✉ 寄出」落在 366–422（130% 档完全在视口外）、「稍后回复」430–464，两个按钮都要盲滚。
+       现在滚动只发生在正文区，回复区（textarea + 寄出 + 稍后回复）常驻卡底、不遮挡正文。 */
     card.innerHTML = `
-      <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
-        <div class="inbox-avatar" style="background:${ch.color};color:#1a1020;width:42px;height:42px;">${escapeHtml(ch.name.slice(0,1))}</div>
-        <div>
-          <div style="font-size:calc(15px * var(--ui-scale, 1));letter-spacing:3px;color:#ffd8e4;">${escapeHtml(ch.name)}</div>
-          ${msg.title ? `<div style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;">${escapeHtml(msg.title)}</div>` : ""}
+      <div class="inbox-reply-scroll">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+          <div class="inbox-avatar" style="background:${ch.color};color:#1a1020;width:42px;height:42px;">${escapeHtml(ch.name.slice(0,1))}</div>
+          <div>
+            <div style="font-size:calc(15px * var(--ui-scale, 1));letter-spacing:3px;color:#ffd8e4;">${escapeHtml(ch.name)}</div>
+            ${msg.title ? `<div style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;">${escapeHtml(msg.title)}</div>` : ""}
+          </div>
         </div>
+        <div style="font-size:calc(14px * var(--ui-scale, 1));line-height:2;color:rgba(255,240,248,0.9);letter-spacing:1px;margin-bottom:18px;white-space:pre-wrap;">${escapeHtml(msg.body || "")}</div>
       </div>
-      <div style="font-size:calc(14px * var(--ui-scale, 1));line-height:2;color:rgba(255,240,248,0.9);letter-spacing:1px;margin-bottom:18px;white-space:pre-wrap;">${escapeHtml(msg.body || "")}</div>
     `;
     layer.appendChild(card);
+    // 已回复 / 已过期两种收尾内容也进同一个滚动区，避免 130% 矮横屏下被卡片裁掉
+    const scrollArea = card.querySelector(".inbox-reply-scroll");
 
     // v3.3.6：限时消息倒计时持久化——首次打开记录时间戳；若离线期间已超时，
     // 打开即判定过期（此前每次打开都从满值倒计时，反复开关可无限续命）
@@ -1314,7 +1322,8 @@ window.SakuraPanels = function (C) {
       const replyShow = document.createElement("div");
       replyShow.style.cssText = "margin-top:8px;padding:12px;background:rgba(120,200,140,0.12);border-left:3px solid rgba(150,220,170,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:#c8f0d0;line-height:1.8;letter-spacing:1px;";
       replyShow.innerHTML = `<b style="color:#a8d8b8;">你的回复：</b><br>${escapeHtml(typeof msg.replied === "string" ? msg.replied : "（已选择）")}`;
-      card.appendChild(replyShow);
+      // v3.5.403：真回复内容进卡内滚动区，关闭按钮留在常驻区
+      scrollArea.appendChild(replyShow);
       const close = document.createElement("button");
       close.textContent = "关闭";
       close.className = "choice-btn";
@@ -1325,7 +1334,8 @@ window.SakuraPanels = function (C) {
       const note = document.createElement("div");
       note.style.cssText = "margin-top:8px;padding:12px;background:rgba(120,120,140,0.12);border-left:3px solid rgba(150,150,170,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:#c0c0c0;line-height:1.8;";
       note.textContent = "未在限时内回复。消息已过期。";
-      card.appendChild(note);
+      // v3.5.403：过期说明与残留草稿都进滚动区，按钮常驻
+      scrollArea.appendChild(note);
       // v3.5.334：把你当时写的内容还给你 —— 只读，不可再寄出（超时的消息不会再被回复）
       const lostDraft = (() => { try { return Saves.getLetterDraft(INBOX_DRAFT_KEY); } catch (e) { return null; } })();
       if (lostDraft && lostDraft.text) {
@@ -1333,7 +1343,7 @@ window.SakuraPanels = function (C) {
         mine.className = "inbox-lost-draft";
         mine.style.cssText = "margin-top:8px;padding:12px;background:rgba(90,80,110,0.18);border-left:3px solid rgba(180,160,200,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:rgba(240,232,248,0.86);line-height:1.8;letter-spacing:1px;white-space:pre-wrap;user-select:text;-webkit-user-select:text;";
         mine.innerHTML = `<b style="color:#d8c8e8;">你写了一半（没能寄出）：</b><br>${escapeHtml(lostDraft.text)}`;
-        card.appendChild(mine);
+        scrollArea.appendChild(mine);
         // v3.5.335：猜你想把它留下 —— 一键复制，省得在手机上跟选区手柄搏斗
         const copyMine = document.createElement("button");
         copyMine.textContent = "复制这段";
@@ -1363,7 +1373,9 @@ window.SakuraPanels = function (C) {
         let remaining = Math.max(0, msg.deadline - (Date.now() - (msg.openedAt || Date.now())));
         const countdown = document.createElement("div");
         countdown.className = "inbox-countdown";
-        card.appendChild(countdown);
+        /* v3.5.403：倒计时挨着来信正文放在滚动区末尾（常驻区只留输入框与按钮），
+           130% 矮横屏下才挤得出「寄出」的位置。 */
+        scrollArea.appendChild(countdown);
         function updateCountdown() {
           const s = Math.max(0, Math.floor(remaining / 1000));
           // v3.5.334：最后 5 秒告诉玩家还有「稍后回复」这条路 —— 草稿会留住，不必硬赶
@@ -1428,6 +1440,11 @@ window.SakuraPanels = function (C) {
 
       // 回复区
       const replyArea = document.createElement("div");
+      /* v3.5.403：给回复区一个 class —— 矮横屏（844×390，iPhone 横屏就是这一档）下回信卡高 472px
+         （130% 字号更是 522px），「✉ 寄出」被顶到 390 视口之外，两个按钮都点不到，只能盲滚。
+         现在整张卡改成 flex 竖排并夹到视口高度内自己滚，回复区（textarea + 寄出 + 稍后回复）
+         用 CSS 的 position:sticky 常驻卡底，任何档位都首屏可见可点。 */
+      replyArea.className = "inbox-reply-form";
       replyArea.style.cssText = "margin-top:14px;display:flex;flex-direction:column;gap:10px;";
       card.appendChild(replyArea);
 
@@ -1541,9 +1558,13 @@ window.SakuraPanels = function (C) {
          而它上面紧跟着「选项一/选项二」按钮，间距只有 4px —— 实测扩张后会盖住最后一个选项的
          底下 1~3px，点选项二的最底边反而触发「稍后回复」（卡片关掉、以为回复失败）。
          拉开到 8px 后扩张区（6px）落在空隙里，实测最后一个选项的下沿与下沿 +2px 都命中选项本身。 */
-      later.style.cssText = "margin-top:8px;padding:6px 14px;background:transparent;border:none;color:rgba(255,200,220,0.66);font-size:calc(12px * var(--ui-scale, 1));cursor:pointer;letter-spacing:2px;";
+      later.style.cssText = "margin-top:6px;padding:6px 14px;background:transparent;border:none;color:rgba(255,200,220,0.66);font-size:calc(12px * var(--ui-scale, 1));cursor:pointer;letter-spacing:2px;align-self:flex-start;";
       later.onclick = () => { clearInterval(timer); layer.remove(); };
-      card.appendChild(later);
+      /* v3.5.403：原来 append 到 card 上，是卡片的最后一个兄弟节点 —— 卡片内滚时它会滚出视野，
+         玩家只剩「寄出」一条路。改挂进 replyArea（同一个 flex 列、gap 10px），和寄出按钮一起常驻；
+         margin-top 6px + gap 10px = 16px 空隙，仍大于 ::after 向上扩张的 6px（否则会抢走上方
+         「选项」按钮底边的点击，测试 tap-target-coarse 锁着这一条）；align-self 保持原来的左对齐小字。 */
+      replyArea.appendChild(later);
     }
     /* v3.5.359：回信卡是挂在 #game 上的独立模态层（打开时先把 #overlay 关了），引擎那套
        Tab 陷阱只装在 el.overlay 上，这里此前没有任何困焦 —— 实测 390×844 打开回信卡后焦点仍在
