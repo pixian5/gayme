@@ -882,10 +882,33 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
   },
   saveInbox(msg) {
     const list = this.getInbox();
-    if (!list.find(m => m.id === msg.id)) {
+    /* v3.5.412：记录消息所属周目，供「新一轮循环重新可回复」判定（见下方注释） */
+    const loop = Number(this.getFlag("loopCount", 0)) || 0;
+    const found = list.find(m => m.id === msg.id);
+    if (!found) {
       // v3.3.6：新增 openedAt（限时消息首次打开时间戳，用于倒计时持久化防重置）
-      list.push(Object.assign({ ts: Date.now(), read: false, replied: null, expired: false, openedAt: null }, msg));
+      list.push(Object.assign({ ts: Date.now(), read: false, replied: null, expired: false, openedAt: null, loop }, msg));
       return this._write(INBOX_KEY, JSON.stringify(list));
+    }
+    /* v3.5.412（真缺陷修复）：限时消息在**新一轮循环**里要重新可回复。
+       此前这里按 id 去重后直接 return false —— 玩家只要在 30/45 秒限时里没写完（或关键词没匹配上），
+       这条消息就永久停在「已超时」，之后再玩多少轮都不再给机会。而 js/script.js 里有两个「视角」
+       节点只认这些限时消息产出的记忆（`诗雨·敢` ← msg_shiyu_d2、`诗雨·凌晨·写下去` ← msg_shiyu_night），
+       等于一次限时失败就让两段内心独白永久不可见，且玩家完全无从得知。
+       这里只在「已过期且未回复」且「记录的周目 ≠ 当前周目」时重置：
+       - 同一周目内重访同一节点不重置，避免用回退/回放无限续命刷时限；
+       - 已回复的消息永不重置（回复是不可撤销的事实）；
+       - 旧存档没有 loop 字段 → 按第 0 轮处理，跨周目同样能救回。 */
+    if (found.expired && found.replied === null && (found.loop ?? 0) !== loop) {
+      found.expired = false;
+      found.openedAt = null;
+      found.read = false;
+      found.loop = loop;
+      found.ts = Date.now();
+      if (this._write(INBOX_KEY, JSON.stringify(list))) return true;
+      // 写失败回滚内存态，退回「不重置」的旧行为
+      found.expired = true;
+      return false;
     }
     return false;
   },
