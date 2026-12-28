@@ -53,7 +53,8 @@
     "qa:storage": "node tools/qa-storage.mjs",
     "qa:esc": "node tools/qa-esc-title.mjs",
     "qa:title-en": "node tools/qa-title-en.mjs",
-    "qa:shots": "node tools/shots.mjs"
+    "qa:shots": "node tools/shots.mjs",
+    "qa:panel-open": "node tools/qa-panel-open-scroll.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
