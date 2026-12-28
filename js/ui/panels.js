@@ -825,6 +825,12 @@ window.SakuraPanels = function (C) {
     });
   }
 
+  /* v3.5.419：缺料清单默认折叠。零关键词的新玩家打开 🔑 时，「尚缺材料」11 条在 320×480@130%
+     下铺成 2242px（每条 ≈204px，五个 chip 换三行），把「已发现关键词」推到 7 屏之后 ——
+     面板首屏全是「你还差这个、还差那个」，玩家自己有什么反而看不到。
+     折叠不是隐藏信息：标题行写明条数与「✕ 是还没集到的词」，点开就是完整清单，状态在本次会话内保留。 */
+  let composeLackOpen = false;
+
   function renderKeywords() {
     const unlocked = Saves.getKeywords();
     const composed = Saves.getComposed();
@@ -884,10 +890,16 @@ window.SakuraPanels = function (C) {
       });
       /* v3.5.415：尚缺材料的配方 —— 不隐藏，标出缺口数量，让玩家知道下一步该去集哪个词 */
       if (lockedRecipes.length > 0) {
-        html += `<div class="compose-locked-title" style="display:flex;align-items:baseline;gap:8px;margin:16px 0 12px;font-size:calc(13px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;flex-wrap:wrap;">
-          <span>🔒 尚缺材料</span>
-          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.45);">（${lockedRecipes.length} 条 · ✕ 是还没集到的词，集齐两个才会出现「合成」）</span>
-        </div>`;
+        const lackHasSakura = lockedRecipes.some((r) => r.result === "樱花信");
+        html += `<div class="compose-locked-title" style="margin:16px 0 12px;">
+          <button class="compose-lack-toggle" type="button" aria-expanded="${composeLackOpen ? "true" : "false"}" aria-controls="compose-lack-body" style="display:block;width:100%;min-height:40px;padding:8px 12px;text-align:left;background:rgba(255,255,255,0.03);border:1px solid rgba(255,200,220,0.16);border-radius:10px;color:rgba(255,200,220,0.78);font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;flex-wrap:wrap;box-sizing:border-box;">
+            <span class="compose-lack-arrow" aria-hidden="true">${composeLackOpen ? "▾" : "▸"}</span>
+            <span>🔒 尚缺材料 ${lockedRecipes.length} 条${lackHasSakura ? " · 含「樱花信」" : ""}</span>
+            <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.45);">${composeLackOpen ? " · 收起" : " · 点开"}</span>
+          </button>
+        </div>
+        <div class="compose-lack-body" id="compose-lack-body"${composeLackOpen ? "" : " hidden"}>
+        <div class="compose-lack-rule" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.45);margin:0 2px 10px;letter-spacing:1px;">✕ 是还没集到的词；两个都集齐才会出现「合成」</div>`;
         lockedRecipes.forEach(r => {
           const miss = (availSet.has(r.a) ? 0 : 1) + (availSet.has(r.b) ? 0 : 1);
           html += `<div class="compose-item is-locked" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;margin-bottom:10px;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,200,220,0.14);border-radius:10px;opacity:0.86;">
@@ -899,6 +911,7 @@ window.SakuraPanels = function (C) {
           <span class="compose-miss" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.5);letter-spacing:1px;">还差 ${miss} 个关键词${(availSet.has(r.a) ? [] : [r.a]).concat(availSet.has(r.b) ? [] : [r.b]).some((n) => resultSet.has(n)) ? " · 部分需先合成" : ""}</span>
         </div>`;
         });
+        html += `</div>`;
       }
       html += `</div></div>`;
     }
@@ -957,6 +970,20 @@ window.SakuraPanels = function (C) {
     el.overlayBody.innerHTML = html;
     galBtn?.addEventListener("click", () => locateFirstNew(el.overlayBody));
 
+    // v3.5.419：缺料清单折叠/展开（状态存模块级 composeLackOpen，同一会话内重渲染也保留）
+    const lackToggle = el.overlayBody.querySelector(".compose-lack-toggle");
+    const lackBody = el.overlayBody.querySelector(".compose-lack-body");
+    if (lackToggle && lackBody) {
+      const sync = () => {
+        lackBody.hidden = !composeLackOpen;
+        lackToggle.setAttribute("aria-expanded", composeLackOpen ? "true" : "false");
+        const arrow = lackToggle.querySelector(".compose-lack-arrow");
+        if (arrow) arrow.textContent = composeLackOpen ? "▾" : "▸";
+      };
+      sync();
+      lackToggle.onclick = () => { composeLackOpen = !composeLackOpen; sync(); };
+    }
+
     // 绑定合成按钮
     el.overlayBody.querySelectorAll(".compose-btn").forEach(btn => {
       btn.onclick = () => {
@@ -997,6 +1024,7 @@ window.SakuraPanels = function (C) {
     activeCgObserver.disconnect();
     activeCgObserver = null;
   }
+
 
   function renderCGGallery() {
     // v3.5.7：重开前先断开上一轮 observer，避免旧 grid/sentinel 被闭包继续持有。
