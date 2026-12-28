@@ -8317,3 +8317,19 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   #game > .silenceChoice-layer .silence-timer { transform: scale(0.72); transform-origin: center; }
   #game > .silenceChoice-layer .silence-options { width: min(100%, 460px); }
 }
+
+/* v3.5.410：极窄 / 极矮视口下，玩法层与存档面板内部不放大字号。
+   起因：本版把 88 个玩法层的基础档字号全部接上 --ui-scale 后，130% 在「装不下」的组合里把
+   固定版面撑破 —— 844×390 横屏下 weave / drum / dye 层内容高出层 10 / 6 / 18px（v3.5.303 契约
+   要求 over ≤ 4）；320×480 笔迹选择卡第三张底边 497 越过 480（v3.5.258 契约要求三张全见）；
+   844×390 存档槽首屏完整可见从 6 降到 2（v3.5.3xx 契约要求 ≥ 4）。
+   这些层装的是「固定数量的卡片 / 画布 / 槽位」，1.3 倍字号在 360 宽以下或 460 高以下物理上塞不进去，
+   故在这些组合内把层内 --ui-scale 固定回 1（对白 / 选项 / 面板 / 教程不在此列，仍然跟随）。
+   实测：注入后 weave / drum / dye 的 over 全部 0；笔迹三张卡底边 342（视口 480）、首行两张；
+   存档槽首屏完整 6 个（槽宽 330、两列）。 */
+@media (max-width: 360px), (max-height: 460px) {
+  .game-layer,
+  #overlay {
+    --ui-scale: 1 !important;
+  }
+}

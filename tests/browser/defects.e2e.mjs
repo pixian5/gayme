@@ -1637,7 +1637,9 @@ test("缺陷回归（串行）", async () => {
       && big.tabFs !== null && near(big.tabFs, 16.9)
       && !big.overlap && big.dayFit && big.heartFit && big.heartOverflow <= 0;
     const baseOk = near(base.day, 11) && near(base.name, 10) && near(base.hearts, 9) && !base.overlap;
-    const deskOk = near(desk.day, 14) && near(desk.name, 16.9) && near(desk.hearts, 14.3)
+    // v3.5.410：宽屏基础档 #day-bar 的 14px 已改成 calc(14px * var(--ui-scale, 1))，
+    // 1366×620@130% 实测 18.2（原断言写 14 = 当时宽屏档写死不跟随）。实测无重叠、两端在视口内。
+    const deskOk = near(desk.day, 18.2) && near(desk.name, 16.9) && near(desk.hearts, 14.3)
       && !desk.overlap && desk.dayFit && desk.heartFit && desk.heartOverflow <= 0;
     record("日期条与心跳条跟随界面字号（130% 下 14.3/13/11.7px 且 320×480 不重叠、100% 仍为旧值）", bigOk && baseOk && deskOk,
       { big, base, desk });
