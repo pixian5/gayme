@@ -2595,6 +2595,12 @@ button.confirm-locked::after {
   background: rgba(0,0,0,0.85);
   backdrop-filter: blur(10px);
   display: flex; align-items: center; justify-content: center;
+  /* v3.5.406：交叉轴改 safe center —— 装得下仍居中，装不下退化成顶对齐。
+     原来 align-items:center 在内容高于视口时把溢出量上下均分：390×844 收 3 颗满字胶囊
+     实测卡片顶 -315（标题整块在屏外）、「读完」1115–1158 在视口外，而层自身
+     overflow:visible 不可滚 → 玩家卡死在投递层出不去。层内可滚是兜底（卡片内已有分区）。 */
+  align-items: safe center;
+  overflow-y: auto;
   /* v3.5.400：顶部让开玩法说明条。胶囊投递节点同时开着玩法说明卡，收起态是
      `top:10px` 高约 44px、z-index 55 的常驻条目（压在 z-index 42 的投递层上面），
      会把「——过去的自己寄来了」标题整行咬掉。顶部留 60px 让出这条。 */
@@ -2609,6 +2615,10 @@ button.confirm-locked::after {
   border-radius: 18px;
   box-shadow: 0 0 40px rgba(216,112,144,0.3);
   display: flex; flex-direction: column; gap: 16px;
+  /* v3.5.406：卡片竖排分区 —— 内容区滚动、「读完」常驻卡底（同回信卡 / 后日谈四层同一套结构）。
+     max-height 的 90px = 层内边距 60（顶）+ 30（底）；矮屏档另有 66px 覆盖。 */
+  max-height: calc(100vh - 90px);
+  overflow: hidden;
 }
 .tc-deliver-title {
   font-size: 18px; color: #ffd8e4;
@@ -2629,6 +2639,26 @@ button.confirm-locked::after {
   font-size: 17px; color: #fff8ee;
   line-height: 1.8; letter-spacing: 1px;
 }
+/* v3.5.406：卡内滚动区（标题 + 胶囊）与常驻「读完」—— 结构分区规则见 .tc-deliver-wrap 本体。 */
+.tc-deliver-scroll {
+  display: flex; flex-direction: column; gap: 16px;
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* 两端渐隐：判据来自 js/ui/scroll-fade.js（与收件箱回信卡、后日谈四层共用） */
+.tc-deliver-scroll.fade-end {
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+}
+.tc-deliver-scroll.fade-start {
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 100%);
+}
+.tc-deliver-scroll.fade-start.fade-end {
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+.tc-deliver-wrap > .tc-deliver-close { flex: 0 0 auto; }
 .tc-deliver-close {
   margin-top: 8px; padding: 10px 32px;
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(140,60,160,0.5));
@@ -2699,7 +2729,9 @@ button.confirm-locked::after {
     width: min(96%, 560px);
     padding: 14px;
     gap: 8px;
+    max-height: calc(100vh - 66px);
   }
+  .tc-deliver-scroll { gap: 8px; }
   .tc-deliver-title { font-size: 15px; letter-spacing: 2px; margin-bottom: 2px; }
   .tc-deliver-item { padding: 8px 10px; }
   .tc-deliver-label { font-size: 11px; letter-spacing: 2px; margin-bottom: 3px; }

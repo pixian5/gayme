@@ -3,6 +3,19 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.406：时光胶囊投递层在普通手机竖屏（390×844）上直接把玩家卡死。这一层是 flex + center +
+              overflow:visible，只有矮屏档（≤560 高）修过「顶端对齐 + 层内可滚」；390×844 高 844
+              不落在矮屏档，收 3 颗满字（200 字）胶囊时 wrap 高 1503、卡片顶 -315（「——过去的自己
+              寄来了一封信——」整块在屏外）、「读完」1115–1158 在视口外，而层自身不可滚 —— 读完信
+              也没有出口。375×667 同样（顶 -403、按钮 1026–1069）。改法照 v3.5.403 回信卡同一套结构：
+              `.tc-deliver-wrap` 加 `max-height: calc(100vh - 90px)` + `overflow: hidden`，标题与胶囊
+              收进 `.tc-deliver-scroll`（flex:1 1 auto + min-height:0 + overflow-y:auto）并接公共渐隐，
+              「读完」留 wrap 内常驻卡底（flex:0 0 auto）；层基础档补 `align-items: safe center` +
+              `overflow-y: auto` 兜底（内容仍高于视口时顶对齐，不再上下均分溢出）。七档实测
+              （320×480@130 / 320×480 / 375×667 / 390×844 / 390×844@130 / 844×390@130 / 1280×800）
+              卡片顶不再为负、「读完」全部首屏可见。踩坑：渐隐第一版绑在 appendChild 之前 —— 元素
+              不在文档里时 scrollHeight/clientHeight 都是 0，首帧判「不可滚」就再也不挂类（静默失效），
+              已改为挂载后绑定。契约 +1（layer-overflow 12/12）。
    v3.5.405：回信卡的卡内滚动区键盘到不了。v3.5.403 之后它是卡片里唯一的滚动容器，但一直是
               不可聚焦的普通 div（tabIndex -1）：844×390@130% 下正文 195px 只露 86px，键盘玩家
               按 Tab 只能落在「稍后回复 / 输入框 / ✉ 寄出」，焦点在输入框里按 PageDown 与方向键
@@ -2475,10 +2488,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.405";
+  const GAME_VERSION = "3.5.406";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.406", note: "时光胶囊投递层在普通手机竖屏上会把玩家硬卡死在那一层。这一层是 flex + center + overflow:visible，此前只有矮屏档（高度 ≤560）修过「顶端对齐 + 层内可滚」；390×844（最常见的手机竖屏）高 844 不落在矮屏档，收 3 颗满字（200 字）胶囊时整张卡 1503 高 —— 卡片顶 -315（标题「——过去的自己寄来了一封信——」整块在屏幕上方之外）、「读完」1115–1158 在视口外，而层自身不可滚：玩家把信读完也点不到唯一的出口，只能刷新页面。375×667 同样（顶 -403 / 按钮 1026–1069），1280×800 也差 1px（-2 / 801）。改法照 v3.5.403 回信卡同一套结构：卡片改竖排分区 —— 标题与全部胶囊收进 .tc-deliver-scroll（flex:1 1 auto + min-height:0 + overflow-y:auto，卡内唯一滚动区）并接上公共两端渐隐，「读完」留在卡片里 flex:0 0 auto 常驻卡底、任何档位都不用滚就点得到；卡片加 max-height:calc(100vh - 90px) + overflow:hidden（90 = 层内边距 60 顶 + 30 底），矮屏档另有 calc(100vh - 66px) 覆盖。层本体基础档补 align-items:safe center（装得下仍居中、装不下退化成顶对齐，不再把溢出量上下均分）与 overflow-y:auto 兜底。实测七档（320×480@130% / 320×480 / 375×667 / 390×844 / 390×844@130% / 844×390@130% / 1280×800）：卡片顶全部 ≥50、卡片底全部 ≤视口、「读完」全部首屏可见（390×844 下 740–783），滚动区 ch/sh 分别为 334/719、448/1374、625/1374、244/404，首屏渐隐只剩底部。踩到一个静默坑：第一版把渐隐绑在 appendChild 之前，元素不在文档里时 scrollHeight 与 clientHeight 都是 0，首帧判「不可滚」之后再没人 refresh —— 永远不挂类且没有任何报错；改到挂载之后绑定即正常。新增契约 1 条（结构分区 + appendChild 顺序 + 层安全对齐 + 卡片高度上限 + 滚动区三件套 + 渐隐三组合，layer-overflow 12/12 通过）。" },
     { ver: "3.5.405", note: "回信卡的卡内滚动区，键盘根本到不了。v3.5.403 把卡片改成「正文滚、按钮常驻」之后，.inbox-reply-scroll 是卡里唯一的滚动容器，但它一直是个不可聚焦的普通 div（tabIndex -1、没有 role）：844×390@130% 下正文 195px 只露 86px，纯键盘玩家按 Tab 只能落在「稍后回复（保留倒计时）/ 输入框 / ✉ 寄出」三处来回，焦点一旦进了输入框，PageDown 与方向键都被 textarea 吃掉、滚不动外面那层 —— 正文下半段永远读不到。而这一层是限时 30 秒回信，读不全信就写不好回信，等于把一部分玩家关在门外。这一版给滚动区补 tabindex=\"0\" + role=\"region\" + aria-label=\"来信正文\"：能进 Tab 序列、方向键与 PageDown 原生可滚，读屏也会念出这是「来信正文」区域（否则只念内容、听不出可滚）；焦点环直接吃全局 [tabindex]:focus-visible（粉白 2px），视觉零改动。同时按真实可滚性兜住：320×480 与 390×844 实测 ch = sh = 193，tabIndex 退回 -1 —— 不可滚的档位不该白占一个 Tab 站：键盘玩家 Tab 到那儿什么也滚不动，只会以为游戏卡了。实测 844×390@130% Tab 序列为「稍后回复 → 来信正文 → 输入框 → ✉ 寄出」循环，焦点在滚动区按 PageDown 得 scrollTop 0 → 75，按空格 + Enter 不推进剧情也不关层；已回复 / 已过期两态（ch 202 / sh 244 与 213）tabIndex 同样为 0、底部渐隐正确挂上。新增契约 1 条（滚动区必须 tabindex=0 + role=region + aria-label，且不许退回 -1，layer-overflow 11/11 通过）。" },
     { ver: "3.5.404", note: "上一版把收件箱回信卡改成「来信正文滚动、按钮常驻」之后，卡内那块滚动区在 130% 矮横屏只有 86px 高（内容 195px），滚到中段时上下都被硬切 —— 玩家看不出上面还有来信、下面还有倒计时，滚到最下面也看不出可以往回翻。后日谈四层（时间线 / 回信分拣 / 纸条墙 / 校刊校对）从 v3.5.392 起就有跟着滚动位置走的两端渐隐，但判据写在 js/games/afterword.js 里、只服务那四块；这一版把判据抽成公共工具 js/ui/scroll-fade.js（window.SakuraScrollFade.bind），收件箱回信卡与后日谈四层共用一份：只有真能滚（scrollHeight - clientHeight > 2）、那个方向确实还有内容才挂 fade-start / fade-end，滚到边就撤，内容不足一屏时一律不淡 —— 不做假承诺。同时给倒计时文案变化（最后 10 秒会变长、能改 scrollHeight）和「切到已回复 / 已过期」两种收尾内容各补一次重算。实测 844×390@130%（滚动区 86 / 195）：初始只有底部渐隐，中段两端都淡，滚到底只剩顶部渐隐，computed mask-image 三组合都对；320×480 与 390×844 下滚动区 ch = sh = 193，不挂类、mask 为 none，不会白切边缘。另修一处顺手债：afterword.js 的本地 bindScrollFade 改为薄封装调公共实现，公共模块没加载（老缓存）时退回本地实现，后日谈四层不会失去渐隐。新增契约 1 条（公共实现判据 4 条 + 构建顺序 scroll-fade 必须在 panels 之前 + 面板接线 + CSS 三组合 14px，layer-overflow 10/10 通过）。" },
     { ver: "3.5.403", note: "矮横屏收件箱回信卡点了没反应、只能等消息过期：844×390（iPhone 横屏就是这一档）实测回信卡 472px 高、130% 字号 522px，而视口只有 390 ——「✉ 寄出」落在 366–422（130% 档整块在视口外）、「稍后回复」430–464，两个按钮都要盲滚才点得到，卡上没有任何「下面还有按钮」的提示；限时消息倒计时照跳，玩家找不到出口，只能看着它过期。改法照 v3.5.402 后日谈四层同一套结构：卡片 display:flex + flex-direction:column + max-height:calc(100vh - 2*padding) + overflow:hidden，来信正文与倒计时收进 .inbox-reply-scroll（flex:1 1 auto + min-height:0 + overflow-y:auto，min-height:0 是关键），回复区 .inbox-reply-form（textarea + 寄出 + 稍后回复）flex:0 0 auto 常驻卡底；「稍后回复」原来 append 到 card 末尾，改挂进回复区（margin-top 8 → 4px 抵消 gap），并 align-self:flex-start 保持原来的左对齐小字；已回复 / 已过期两种收尾内容也进滚动区，关闭、复制按钮留在常驻区。矮档（≤480 高）输入框 100 → 56px，把高度让给正文（@130 实测滚动区 44 → 88px，否则只有两行信可读）。实测三态（可回复 / 已回复 / 已过期）× 320×480 / 375×667 / 390×844 / 390×844@130 / 844×390 / 844×390@130 / 1280×800 七档：按钮全部首屏可见且 elementFromPoint 命中自身，最紧的 844×390@130 下「寄出」226–285、「稍后回复」298–332，卡片 25–365 全在视口内。顺带交一条全量普查结论：88 个玩法 kind × 89 个节点 × 4 档（320×480 / 390×844 / 844×390 / 1280×800），294 个可点元素逐个 scrollIntoView 后做 3×3/5×5 网格 elementFromPoint 采样 —— 零遮挡、零越界、零「命中区 < 28px」，往后不必重复扫；另做一次全剧本文本体检（783 条文本，占位符残留 / 标点混用 / 叠字 / 空括号 / 连续空行 / 单句 > 90 字）仅 1 条「改不了了」属正常口语。" },
@@ -6009,10 +6023,18 @@
       <div class="tc-deliver-label">来自过去的胶囊 #${i + 1}</div>
       <div class="tc-deliver-msg">${(c.message || "").replace(/</g, "&lt;")}</div>
     </div>`).join("");
+    /* v3.5.406：卡片内分区。原来标题 + 全部胶囊 + 「读完」都在一张会整卡溢出的卡里，
+       非矮屏档（高度 > 560）这一层是 flex + center + overflow:visible：390×844 收 3 颗
+       满字胶囊时 wrap 高 1503、卡片顶 -315（标题整块在屏外）、「读完」1115–1158 在视口外，
+       而层本身不可滚 —— 玩家读完信也没有出口，直接卡死在这一层。
+       现在内容（标题 + 胶囊）进 .tc-deliver-scroll，是卡内唯一滚动区；
+       「读完」留在 wrap 里 flex:0 0 auto 常驻卡底，任何档位都不用滚才点得到。 */
     layer.innerHTML = `
       <div class="tc-deliver-wrap">
-        <div class="tc-deliver-title">——过去的自己寄来了一封信——</div>
-        ${capsHtml}
+        <div class="tc-deliver-scroll">
+          <div class="tc-deliver-title">——过去的自己寄来了一封信——</div>
+          ${capsHtml}
+        </div>
         <button class="tc-deliver-close">读完</button>
       </div>
     `;
@@ -6021,6 +6043,14 @@
       layer.remove();
     };
     document.getElementById("game").appendChild(layer);
+    /* v3.5.406：卡内滚动区两端渐隐（与回信卡、后日谈四层同一份判据）。
+       必须在 appendChild 之后再绑 —— 没挂进文档时元素不可布局，
+       scrollHeight 与 clientHeight 都是 0，首帧就判「不可滚」，之后再没人 refresh，
+       于是永远不挂类（第一版就是这么静默失效的）。 */
+    const tcScroll = layer.querySelector(".tc-deliver-scroll");
+    if (tcScroll && window.SakuraScrollFade && typeof window.SakuraScrollFade.bind === "function") {
+      window.SakuraScrollFade.bind(tcScroll);
+    }
     trapFocusIn(layer, { initialFocus: layer.querySelector(".tc-deliver-close") });   // v3.5.359
   }
 

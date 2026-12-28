@@ -250,3 +250,39 @@ test("收件箱回信卡滚动区可键盘聚焦（v3.5.405）", () => {
   // 若有人把它改成不可聚焦的写法要立刻打红
   assert.ok(!/class="inbox-reply-scroll"[^>]*tabindex="-1"/.test(panels), "滚动区不能是 tabindex=-1");
 });
+
+test("时光胶囊投递层：卡片内分区 + 层内可滚兜底 + 渐隐（v3.5.406）", () => {
+  const engine = fs.readFileSync(path.join(ROOT, "js/engine.js"), "utf8");
+  // 结构：标题 + 胶囊进 .tc-deliver-scroll，「读完」留在 wrap 里（常驻卡底）
+  assert.ok(/<div class="tc-deliver-scroll">/.test(engine), "投递层必须有 .tc-deliver-scroll（卡内唯一滚动区）");
+  assert.ok(
+    /<div class="tc-deliver-scroll">[\s\S]{0,200}tc-deliver-title[\s\S]{0,400}<\/div>\s*\n\s*<button class="tc-deliver-close">/.test(engine),
+    "标题与胶囊必须在滚动区内，「读完」必须在滚动区外的 wrap 里（常驻卡底）",
+  );
+  // 渐隐必须绑在 appendChild 之后：没挂进文档时 scrollHeight/clientHeight 都是 0，首帧判不可滚就再也不挂
+  const iAppend = engine.indexOf('document.getElementById("game").appendChild(layer);\n    /* v3.5.406：卡内滚动区两端渐隐');
+  assert.ok(iAppend > 0, "渐隐绑定必须紧跟在 appendChild(layer) 之后（先挂载再量高度）");
+  assert.ok(/window\.SakuraScrollFade\.bind\(tcScroll\)/.test(engine), "投递层滚动区必须绑公共渐隐");
+
+  const styleCss = fs.readFileSync(path.join(ROOT, "css/style.css"), "utf8");
+  // 层：交叉轴安全对齐 + 可滚兜底（原来 center + overflow:visible，390×844 收 3 颗满字时卡片顶 -315）
+  const layer = ruleBody(styleCss, ".timecapsule-deliver-layer");
+  assert.match(layer, /align-items:\s*safe\s+center/, "投递层必须 align-items:safe center（装不下退顶对齐，不再上下均分溢出）");
+  assert.match(layer, /overflow-y:\s*auto/, "投递层必须层内可滚兜底");
+  // 卡片：竖排分区 + 高度上限 + 不整卡溢出
+  const wrap = ruleBody(styleCss, ".tc-deliver-wrap");
+  assert.match(wrap, /max-height:\s*calc\(100vh\s*-\s*90px\)/, "卡片必须有高度上限（对应层内边距 60+30）");
+  assert.match(wrap, /overflow:\s*hidden/, "卡片必须 overflow:hidden（滚动交给内层）");
+  const scroll = ruleBody(styleCss, ".tc-deliver-scroll");
+  assert.match(scroll, /flex:\s*1\s+1\s+auto/, "内容区必须 flex:1 1 auto");
+  assert.match(scroll, /min-height:\s*0/, "内容区必须 min-height:0（否则顶住不缩，等于没滚）");
+  assert.match(scroll, /overflow-y:\s*auto/, "内容区必须可纵向滚动");
+  const closeRule = ruleBody(styleCss, ".tc-deliver-wrap > .tc-deliver-close");
+  assert.match(closeRule, /flex:\s*0\s+0\s+auto/, "「读完」必须常驻，不许被压缩");
+  // 渐隐三组合
+  for (const sel of [".tc-deliver-scroll.fade-end", ".tc-deliver-scroll.fade-start", ".tc-deliver-scroll.fade-start.fade-end"]) {
+    const body = ruleBody(styleCss, sel);
+    assert.match(body, /mask-image:\s*linear-gradient\(180deg/, `${sel} 必须给 mask-image`);
+    assert.match(body, /14px/, `${sel} 的渐隐带必须与其它层一致（14px）`);
+  }
+});
