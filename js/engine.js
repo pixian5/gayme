@@ -3,6 +3,18 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.409：回响（.echo-layer）与气味闪回（.scent-recall-layer）自上版补了 overflow-y:auto 之后
+             能滚了，但滚起来没有任何「下面还有」提示 —— 内容在层边缘被硬切。全项目其它四个可滚区
+             （收件箱回信卡、时光胶囊投递层、后日谈 postcard/timeline/triage/wall/proofread）都接了
+             14px 两端渐隐，唯独这两层没有。本版新增内部工具 bindLayerScrollFade(el)，在回响的
+             已确认态、回响的正常态、气味闪回三处 appendChild(layer) 之后各绑一次（必须在挂载之后：
+             未进文档时 scrollHeight/clientHeight 都是 0，首帧判「不可滚」就再也不挂类，v3.5.406 踩过），
+             CSS 给两层各补 fade-end / fade-start / fade-start.fade-end 三组合 14px mask。
+             实测 320×480@130%：回响初态 fade-end（sh 516 / ch 480），滚到底只剩 fade-start；
+             闪回常态内容不溢出（320×480@130% sh=ch=480）故不挂类、边缘不被白切，
+             造溢出档 320×360@150% 与 320×400@130% 均正确挂 fade-end→fade-start。
+             新增契约 1 条（三处绑定必须在函数体内 + 六组合规则），layer-overflow 15/15。
+
    v3.5.408：梦境 / 回响（echo）/ 气味闪回（scent-recall）三层同样不跟随「界面字号」，且 130% 下
              梦境层标题会压住场景圆、「✕ 醒来」按钮被标题压掉一半。只读普查确认：这三层共 21 处
              字号全写死（dream-scene 14/12、dream-title 20、dream-hint 13、echo-head 16、echo-quote
@@ -2516,10 +2528,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.408";
+  const GAME_VERSION = "3.5.409";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.409", note: "回响与气味闪回层能滚了却没有「下面还有」的提示，内容在层的上下边缘被硬切。这两层自上版补 overflow-y: auto 后已可滚动，但全项目另外四个可滚区（收件箱回信卡、时光胶囊投递层、后日谈四层）都接了 14px 两端渐隐，唯独这两层漏了。本版新增内部工具 bindLayerScrollFade(el)，在回响的已确认态、回响的正常态、气味闪回三处 appendChild(layer) 之后各绑一次公共判据（必须挂载后再绑：未进文档时 scrollHeight 与 clientHeight 都是 0，首帧就会判「不可滚」而永不挂类）；CSS 给两层补 fade-end / fade-start / fade-start.fade-end 三组合 14px mask。实测 320×480@130%：回响初态挂 fade-end（层 sh 516 / ch 480），滚到底只剩 fade-start；气味闪回在 320×480@130% 内容本来不溢出（sh=ch=480）故不挂类、边缘不被白切，另造两个溢出档（320×360@150%、320×400@130%）验证 fade-end → fade-start 切换正常。新增契约 1 条（三处绑定必须落在两个触发器函数体内 + 六条渐隐规则），layer-overflow 15/15。" },
     { ver: "3.5.408", note: "梦境 / 回响 / 气味闪回三层也没跟随「界面字号」，130% 下梦境层还会把「✕ 醒来」压掉一半。只读普查确认这三层共 21 处字号全写死（梦境：场景圆 14/12px、标题 20px、提示 13px；回响：抬头 16px、引文 22/18px、来源 13px、已确认 14px、选项 16px、关闭 13px；闪回：标签 12/10px、正文 20/15/17px、闪回 16/13px、按钮 17/14/15px），跟随数 0 —— 与上一版投递层是同一批漏网（都是 v3.5.227 字号线普查之后新增的剧情互动浮层）。本版 21 处全改 calc(Npx * var(--ui-scale, 1))，图标（场景圆里的 emoji 26px、回响引号 22px）属刻意固定的装饰，白名单不动；100% 档数值不变。溢出兜底两层：回响与闪回原来都是 flex center 且没有 overflow，一旦内容因放大高于视口，就会像 v3.5.406 的投递层那样把溢出量上下均分到屏幕外（读完信没有出口），本版给两层基础档补 align-items: safe center + overflow-y: auto。另修梦境层两处连带缺陷：① .dream-grid 顶部留白 56px 写死不跟随缩放，而标题是绝对定位、不占流 —— 130% 下标题折成三行高 111、压住首排场景圆 22px，本版留白改跟随缩放；② 窄屏（≤768px）标题居中时 130% 右边缘 240 与右上「✕ 醒来」左边缘 210 重叠 30px，按钮被文字压掉一半，本版窄屏标题收字号到 16px、字距 6→2、改左对齐并留 128px 右侧空位。实测 320×480@130%：标题 20–80、首排卡 117、醒来按钮 210–300，三处零相交；130% 下三层字号 12→15.6、13→16.9、16→20.8、17→22.1、20→26、22→28.6；三层内容均未溢出（闪回 390×844 内容 102–558、按钮 586–672），回响 320×480 层 sh 516 / ch 480 可滚且选项按钮 228–314 首屏可见。新增契约 1 条（21 处字号 + 两层可滚兜底 + 网格留白 + 窄屏标题让位），layer-overflow 14/14。" },
     { ver: "3.5.407", note: "时光胶囊投递层不跟随「界面字号」，130% 下整层文字一动不动。这一层的四类文字全是写死 px：标题 18px、来源标签「XX 写于 …」12px、信正文 17px、「读完」15px（矮屏档另降到 15/11/14/14）。设置里把界面字号调到 130% 时，对白到 22.1px、玩法说明栏到 16.9px，而投递层的 200 字长信正文仍是 17px —— 这一层偏偏是玩家要逐字读完再写回信的地方（320×480 下 @100% 与 @130% 实测数值完全相同，连层高都是 676，说明缩放一点没进来）。从 v3.5.227 起「字号跟随界面字号」这条线一路补到对白、选项、面板、教程、97 个玩法按钮与状态行，投递层是一路漏下的一个。本版把 8 处（基础档 4 + 矮屏档 4）全改成 calc(Npx * var(--ui-scale, 1))，100% 档数值一字不动。实测七档：320×480@100% 正文 14px（矮屏档基线）、@130% 18.2px；390×844@100% 17px、@130% 22.1px；标题与来源标签、读完按钮同步放大（矮屏 19.5 / 14.3 / 18.2，常规档 23.4 / 15.6 / 19.5）。放大后卡片顶仍 ≥50、卡片底仍 ≤视口、「读完」仍首屏可见（390×844@130% 733–783），滚动区 scrollHeight 从 1374 长到 2093、底部渐隐照常挂上，标题 / 标签 / 正文三处 scrollWidth > clientWidth 全为 false（无文字被裁）。顺手把 .tc-deliver-close 上一条重复的 `flex: 0 0 auto` 小规则合并进主规则块，避免同选择器分块写、后续契约与维护都只看到第一块。新增契约 1 条（基础档 4 处 + 矮屏档 4 处必须 calc + var(--ui-scale)），layer-overflow 13/13；npm test 346/346。" },
     { ver: "3.5.406", note: "时光胶囊投递层在普通手机竖屏上会把玩家硬卡死在那一层。这一层是 flex + center + overflow:visible，此前只有矮屏档（高度 ≤560）修过「顶端对齐 + 层内可滚」；390×844（最常见的手机竖屏）高 844 不落在矮屏档，收 3 颗满字（200 字）胶囊时整张卡 1503 高 —— 卡片顶 -315（标题「——过去的自己寄来了一封信——」整块在屏幕上方之外）、「读完」1115–1158 在视口外，而层自身不可滚：玩家把信读完也点不到唯一的出口，只能刷新页面。375×667 同样（顶 -403 / 按钮 1026–1069），1280×800 也差 1px（-2 / 801）。改法照 v3.5.403 回信卡同一套结构：卡片改竖排分区 —— 标题与全部胶囊收进 .tc-deliver-scroll（flex:1 1 auto + min-height:0 + overflow-y:auto，卡内唯一滚动区）并接上公共两端渐隐，「读完」留在卡片里 flex:0 0 auto 常驻卡底、任何档位都不用滚就点得到；卡片加 max-height:calc(100vh - 90px) + overflow:hidden（90 = 层内边距 60 顶 + 30 底），矮屏档另有 calc(100vh - 66px) 覆盖。层本体基础档补 align-items:safe center（装得下仍居中、装不下退化成顶对齐，不再把溢出量上下均分）与 overflow-y:auto 兜底。实测七档（320×480@130% / 320×480 / 375×667 / 390×844 / 390×844@130% / 844×390@130% / 1280×800）：卡片顶全部 ≥50、卡片底全部 ≤视口、「读完」全部首屏可见（390×844 下 740–783），滚动区 ch/sh 分别为 334/719、448/1374、625/1374、244/404，首屏渐隐只剩底部。踩到一个静默坑：第一版把渐隐绑在 appendChild 之前，元素不在文档里时 scrollHeight 与 clientHeight 都是 0，首帧判「不可滚」之后再没人 refresh —— 永远不挂类且没有任何报错；改到挂载之后绑定即正常。新增契约 1 条（结构分区 + appendChild 顺序 + 层安全对齐 + 卡片高度上限 + 滚动区三件套 + 渐隐三组合，layer-overflow 12/12 通过）。" },
@@ -5918,6 +5931,15 @@
     trapFocusIn(layer, { initialFocus: grid.querySelector(".dream-scene") });
   }
 
+  // v3.5.409：浮层内容区两端渐隐 —— 回响（.echo-layer）与气味闪回（.scent-recall-layer）自身
+  // 就是滚动容器（overflow-y:auto），所以直接把公共判据绑在层上。必须在该层 appendChild 之后调用：
+  // 未挂进文档时 scrollHeight/clientHeight 都是 0，首帧判「不可滚」就再也不挂类（v3.5.406 踩过）。
+  function bindLayerScrollFade(el) {
+    if (el && window.SakuraScrollFade && typeof window.SakuraScrollFade.bind === "function") {
+      window.SakuraScrollFade.bind(el);
+    }
+  }
+
   function triggerEcho(echo, currentNodeId) {
     const layer = document.createElement("div");
     layer.className = "echo-layer";
@@ -5951,6 +5973,7 @@
       close.onclick = () => { layer.remove(); };
       layer.appendChild(close);
       document.getElementById("game").appendChild(layer);
+      bindLayerScrollFade(layer);   // v3.5.409：内容高于视口时两端渐隐
       trapFocusIn(layer, { initialFocus: close });   // v3.5.359：已确认态只有一个「继续」按钮
       return;
     }
@@ -5979,6 +6002,7 @@
     layer.appendChild(btns);
 
     document.getElementById("game").appendChild(layer);
+    bindLayerScrollFade(layer);   // v3.5.409：同上（130% 下 320×480 实测 sh 516 / ch 480 已可滚）
     trapFocusIn(layer);   // v3.5.359：回响选项按钮成了层内 Tab 循环区
   }
 
@@ -6039,6 +6063,7 @@
     });
 
     document.getElementById("game").appendChild(layer);
+    bindLayerScrollFade(layer);   // v3.5.409：同回响层
     trapFocusIn(layer);   // v3.5.359：闪回选项成了层内 Tab 循环区
   }
 

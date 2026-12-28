@@ -1754,6 +1754,23 @@ button.moment-action {
 .moment-comment b { color: #c8a8e0; }
 
 /* —— 梦境 —— */
+/* v3.5.409：回响 / 气味闪回层自身是滚动容器，直接给层挂两端渐隐（14px，与全项目其它可滚区一致）。
+   内容不足一屏时公共判据不挂类，边缘不会被白切。 */
+.echo-layer.fade-end,
+.scent-recall-layer.fade-end {
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+}
+.echo-layer.fade-start,
+.scent-recall-layer.fade-start {
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 100%);
+}
+.echo-layer.fade-start.fade-end,
+.scent-recall-layer.fade-start.fade-end {
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
 .dream-layer {
   position: absolute; inset: 0;
   background: radial-gradient(ellipse at center, rgba(50,30,80,0.95), rgba(10,5,25,0.98));

@@ -352,3 +352,31 @@ test("梦境 / 回响 / 气味闪回三层：字号跟随界面字号 + 溢出�
     "窄屏 .dream-title 必须左对齐并让开「✕ 醒来」",
   );
 });
+
+test("回响 / 气味闪回层：两端渐隐直接绑在滚动层上（v3.5.409）", () => {
+  const engine = fs.readFileSync(path.join(ROOT, "js/engine.js"), "utf8");
+  const styleCss2 = fs.readFileSync(path.join(ROOT, "css/style.css"), "utf8");
+  // 两层自身就是滚动容器（overflow-y:auto），渐隐必须绑在层上而不是内部某个 div
+  assert.ok(/function bindLayerScrollFade\(el\)/.test(engine), "必须有统一的层渐隐绑定入口");
+  const re = /appendChild\(layer\);\s*\n\s*bindLayerScrollFade\(layer\);/g;
+  const hits = [...engine.matchAll(re)].map((m) => m.index);
+  assert.equal(hits.length, 3, "回响（已确认态 / 正常态）与气味闪回三处都必须挂载后绑定渐隐");
+  // 三处都必须落在两个触发器函数体内（不能在函数外空绑）
+  const iEcho = engine.indexOf("function triggerEcho(");
+  const iScent = engine.indexOf("function triggerScentRecall(");
+  const iNext = engine.indexOf("function deliverTimecapsules(");
+  assert.ok(hits.every((i) => i > iEcho && i < iNext), "三处绑定必须都在回响 / 闪回函数体内");
+  assert.ok(hits.some((i) => i > iScent && i < iNext), "气味闪回的绑定不能被漏掉");
+  // 三组合 × 两层
+  for (const sel of [
+    ".echo-layer.fade-end,\n.scent-recall-layer.fade-end {",
+    ".echo-layer.fade-start,\n.scent-recall-layer.fade-start {",
+    ".echo-layer.fade-start.fade-end,\n.scent-recall-layer.fade-start.fade-end {",
+  ]) {
+    const i = styleCss2.indexOf(sel);
+    assert.ok(i > 0, `css 里缺规则：${sel.split("\n")[0]} …`);
+    const body2 = styleCss2.slice(i, styleCss2.indexOf("}", i));
+    assert.match(body2, /mask-image:\s*linear-gradient\(180deg/, `${sel.split("\n")[0]} 必须给 mask-image`);
+    assert.match(body2, /14px/, `${sel.split("\n")[0]} 的渐隐带必须与全项目一致（14px）`);
+  }
+});
