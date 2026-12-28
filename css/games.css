@@ -8329,13 +8329,18 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
    否则测存档槽时本文件根本还没加载，规则等于不存在（v3.5.410 第一版就这么白写了）。
    实测：注入后 weave / drum / dye 的 over 全部 0；笔迹三张卡底边 342（视口 480）、首行两张；
    存档槽首屏完整 6 个（槽宽 330、两列）。 */
-@media (max-width: 360px), (max-height: 460px) {
-  /* 只回落「固定画布 / 固定数量卡片」这几层：整层通配会把本来已跟随且装得下的状态行、按钮一起压回去，
-     撞上 v3.5.2xx 的「玩法层状态信息行 320×480 下必须 16.9px」等契约。 */
+/* 竖屏窄档（≤360 宽）：笔迹选择卡三张卡片 + 预览框是固定版面，320×480 下必须三张全见（v3.5.258）。 */
+@media (max-width: 360px) {
+  .hw-styles {
+    --ui-scale: 1 !important;
+  }
+}
+
+/* 横屏矮档（≤460 高）：固定画布的三层（织机 / 染色 / 鼓）内容必须装进层高（v3.5.303 的 over ≤4）。 */
+@media (max-height: 460px) {
   .weave-layer,
   .dye-layer,
-  .drum-layer,
-  .hw-styles {
+  .drum-layer {
     --ui-scale: 1 !important;
   }
 }
