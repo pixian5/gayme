@@ -839,6 +839,9 @@ window.SakuraPanels = function (C) {
        尚缺材料的在下并标出还差几个关键词（原料名照示，学姐台词本来就讲过要哪两个）。 */
     const availSet = new Set(allAvailable);
     const allRecipes = (window.COMPOSE_RECIPES || []);
+    /* v3.5.416：原料本身也是合成产物时要说明白。玩家看到「✕ 祭信」会去找「祭信」这个词，
+       但祭信不在关键词池里 —— 它得由 樱花祭+回信 合出来。不标这一句，缺料清单只是把谜语换了个位置。 */
+    const resultSet = new Set(allRecipes.map(r => r.result));
     const recipes = allRecipes.filter(r => availSet.has(r.a) && availSet.has(r.b));
     const lockedRecipes = allRecipes.filter(r => availSet.has(r.a) ? !availSet.has(r.b) : true);
 
@@ -893,7 +896,7 @@ window.SakuraPanels = function (C) {
           <span class="kw-chip${availSet.has(r.b) ? "" : " is-missing"}" style="padding:4px 12px;background:rgba(240,184,120,0.12);border-radius:6px;color:${availSet.has(r.b) ? "#f0b878" : "#f0b878"};${availSet.has(r.b) ? "" : "border:1px dashed rgba(240,184,120,0.5);"}font-size:calc(13px * var(--ui-scale, 1));">${availSet.has(r.b) ? "" : "✕ "}${r.b}</span>
           <span style="color:rgba(255,200,220,0.5);">→</span>
           <span style="padding:4px 12px;background:rgba(255,255,255,0.04);border-radius:6px;color:rgba(255,255,255,0.34);font-size:calc(13px * var(--ui-scale, 1));font-weight:600;">？？？？</span>
-          <span class="compose-miss" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.5);letter-spacing:1px;">还差 ${miss} 个关键词</span>
+          <span class="compose-miss" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.5);letter-spacing:1px;">还差 ${miss} 个关键词${(availSet.has(r.a) ? [] : [r.a]).concat(availSet.has(r.b) ? [] : [r.b]).some((n) => resultSet.has(n)) ? " · 部分需先合成" : ""}</span>
         </div>`;
         });
       }
@@ -960,7 +963,17 @@ window.SakuraPanels = function (C) {
         const a = btn.dataset.a, b = btn.dataset.b;
         const result = btn.dataset.result, resultName = btn.dataset.resultName;
         if (Saves.composeKeyword(a, b, result)) {
-          flashAction(`✦ 合成成功：${resultName}`);
+          /* v3.5.416：樱花信是唯一有下游的产物，把「合成了什么」和「所以下一步」写成同一句 ——
+             分两条发会被排队/覆盖掉（实测：后发的非抢占提示等 1.2s+320ms 才出来，玩家已经关面板了）。 */
+          let composeMsg = `✦ 合成成功：${resultName}`;
+          if (result === "樱花信") {
+            const g = window.__game;
+            const node = g?.state?.inGame ? getScript()[g.state.currentNode] : null;
+            /* 文案要短：320×480@130% 下提示条 26 字折两行、底边只余 4px（实测 bottom 476/480），
+               再长一点就会压出视口。 */
+            composeMsg += !!(node && node.choice) ? " · 这一屏已多出一条选择" : " · 走到最后那屏会多出一条选择";
+          }
+          flashAction(composeMsg, result === "樱花信" ? 2400 : 1200);
           // 合成回忆（v2.9.6）：合成产物解锁时写入记忆图鉴，让合成不只是真结局门票
           const memory = window.COMPOSED_MEMORIES?.[result];
           if (memory && !Saves.isMemoryUnlocked(memory.id)) {
