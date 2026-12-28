@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.420：v3.5.419 的折叠按钮成了关键词面板里「第一个可聚焦元素」，打开 🔑 面板时 ensureOverlayFocus
+             送焦点，浏览器 focus() 默认把目标滚进视野 —— 320×480@130% 面板一打开就被滚到 330，
+             顶部「✦ 收集进度」与首次进入引导行被顶出视口（提示行 top -87），玩家看不到面板在说什么。
+             本版把焦点注入统一改成 focus({ preventScroll: true })：焦点照样进面板（键鼠困焦不退化），
+             滚动位置归零。九类面板实测 scrollTop 0、焦点都在面板内；入口 130% 提示行 top 243。
    v3.5.419：关键词面板首屏被「尚缺材料」占满 —— 11 条缺料在 320×480@130% 铺 2242px，「已发现关键词」
              被推到第 7 屏。本版缺料清单默认折叠成一行按钮（68px），点开才是完整清单，aria-expanded 与箭头
              同步、状态存模块级 composeLackOpen；说明「✕ 是还没集到的词」移进展开区。折叠 not 删信息：
@@ -2613,10 +2618,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.419";
+  const GAME_VERSION = "3.5.420";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.420", note: "上一版给关键词面板加的折叠按钮，顺手把面板的打开位置弄坏了：它成了面板里第一个可聚焦元素，ensureOverlayFocus 送焦点时浏览器默认滚动目标进视野 —— 320×480@130% 折叠按钮在内容 330px 处，于是每次点 🔑 面板一打开就停在中部，顶部「✦ 收集进度」与首次进入的引导行被顶出视口（实测提示行 top -87、面板 scrollTop 330），零关键词的新玩家根本看不到面板自己那句「点这两个关键词可以试合成」。本版把焦点注入统一改成 focus({ preventScroll: true })：焦点照样进面板（v3.5.338 的键盘困焦不退化），滚动位置保持 0。九类面板（关键词/图鉴/CG/流程图/统计/收件箱/朋友圈/设置/存档）在 320×480 实测 scrollTop 全 0、焦点全在面板内（或在其上的玩法说明层里），关键词面板入口提示行 top 回到 243 可见。新增契约 tests/overlay-focus-no-scroll.test.mjs，并把 v3.5.338 那条「必须真的 focus」对齐成允许 preventScroll。" },
     { ver: "3.5.419", note: "关键词面板的首屏被「尚缺材料」占满：v3.5.415 为了让玩家知道合成存在，把缺料的配方也列出来（方向对），但零关键词的新玩家打开 🔑 时 11 条缺料在 320×480@130% 下铺成 2242px（每条 ≈204px，五个 chip 换三行），「✦ 已发现关键词」被推到第 7 屏 —— 面板首屏全是「你还差这个、还差那个」，玩家自己有什么反而看不见。本版把缺料清单**默认折叠**成一行按钮（`▸ 🔒 尚缺材料 11 条 · 含「樱花信」 · 点开`，高 68px，min-height 40 触控底线），点开才是完整清单，`aria-expanded` 与箭头同步，状态存在模块级 `composeLackOpen`（同一会话内重渲染也保持）；进入折叠区顶部补一行规则「✕ 是还没集到的词；两个都集齐才会出现「合成」」，把原来挤在标题里的说明挪过去。折叠不是删信息：默认态 panel sh 3840 → **1694**，「已发现关键词」从第 7 屏（top 2451）提到 **467**（滚 1 屏多就到），展开后 sh 3728 与改前同量、条目仍是 11 条、overX 0。踩到的坑：第一版把 toggle 写成 `display:flex` + `width:100%`，实测宽只有 213（父块是 fit-content 的 inline 上下文），标题折三行高 129；改 `display:block` + inline span 后落到 68。新增契约 tests/compose-lack-fold.test.mjs 2 条（默认折叠/信息不丢/状态在函数外/三处同步）。" },
     { ver: "3.5.418", note: "发版自检的盒子名过期了：verify_release.sh / deploy_box.sh 默认 sbjp，而盒子 2026-12-25 已改名 hqlak47 —— --with-box 的三项 2096 检查每次全红（「首页不可用 / 缺 X-Frame-Options / 缺 CSP frame-ancestors」），看起来像线上安全头退回，实则 instabox exec 连的是不存在的盒子、out 为空，三条判据一起 fail。实测：换 GAYME_BOX=hqlak47 后同样的站点与同样的 nginx 配置一次 28/0 全绿，证明线上从未出问题。本版把两个脚本的默认值都改成 hqlak47（仍可被 GAYME_BOX / SAKURA_BOX 覆盖，换盒子不必改脚本）。这类「工具指针漂移」最危险的地方是它长得像产品回归 —— 以后见到一组检查同时全红且彼此不相干，先核工具指到哪，再核产品。" },
     { ver: "3.5.417", note: "未破环结局唯一的出路（合成樱花信）没有入口：结局屏只有「返回标题 / 结局图鉴」，提示行「⟲ 还差合成「樱花信」」是纯文本，要照它去做得先返回标题、再继续/新游戏拿到顶栏，才能点 🔑 开面板 —— 一个指引要走三段路，多数玩家会当成「就这样了」。本版把这一行变成入口：role=button + tabindex=0 + aria-label + 虚线下划线（≤360px 隐藏分隔符，下划线直接写在两段文字上），点击/Enter/空格 → 打开关键词面板（合成台就在里面）。关键在复位：loopHint 是复用的 DOM，上一局加过的 role/tabindex/onclick 会带到真结局屏，所以把 removeAttribute 写在分支链之前，其余结局一律恢复纯文本。另外打开前先 loopHint.focus()，否则关闭面板时「打开前的焦点」记的是 BODY，键盘玩家要从文档开头 Tab 回来（实测修前关闭后 activeElement=BODY，修后回到 ending-loop-hint）。验收：结局屏点提示行 → 面板开、有樱花信按钮 → 合成提示「走到最后那屏会多出一条选择」 → 点真实关闭键 → 结局屏仍在、overlay 关、焦点回提示行、pageErrors 为 null。新增契约 tests/ending-unbroken-entry.test.mjs 2 条（其中一条反向验证过：用 ending.id === \"true_end\" 定位分支会让断言假绿，改按 loopHint.textContent 定位）。" },
@@ -5543,7 +5549,11 @@
       ? el.overlayBody.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
       : null;
     const target = inner || el.overlay.querySelector(".overlay-close") || el.overlayBody;
-    target?.focus?.();
+    /* v3.5.420：focus() 默认会把目标滚进视野。关键词面板里第一个可聚焦元素是 v3.5.419 新加的
+       「尚缺材料」折叠按钮（320×480@130% 在面板内容 330px 处），于是每次打开 🔑 面板都自动滚到 330 ——
+       顶部的「✦ 收集进度」和首次进入的引导行直接被顶出视口（实测 hint top -87），
+       玩家看不到面板自己在说什么。焦点该进面板，但不该替玩家决定滚到哪。 */
+    target?.focus?.({ preventScroll: true });
   }
   function closeOverlay() {
     if (!el.overlay) return;

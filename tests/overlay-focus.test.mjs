@@ -15,7 +15,8 @@ test("渲染完要把焦点送进面板（不能停在 body）", () => {
   assert.match(fn, /el\.overlay\.classList\.contains\("hidden"\)/, "面板没开就不动焦点");
   assert.match(fn, /el\.overlay\.contains\(active\)/, "已经在面板内则不打扰");
   assert.match(fn, /\.overlay-close/, "没有可聚焦内容时退到关闭按钮");
-  assert.match(fn, /\.focus\?\.\(\)/, "必须真的 focus");
+  // v3.5.420：focus 必须真的调，但带 { preventScroll: true }（否则打开面板会被浏览器滚到中部）
+  assert.match(fn, /\.focus\?\.\(\{ preventScroll: true \}\)/, "必须真的 focus 且不替玩家滚动");
 
   // 调用点必须在 openOverlay 函数体内、渲染与滚动测量之后
   const openAt = engine.indexOf("function openOverlay(type) {");

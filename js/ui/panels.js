@@ -870,6 +870,14 @@ window.SakuraPanels = function (C) {
 
     const galBtn = showGalBanner(newKeywords.size, "keywords");
     let html = progressBar;
+    /* v3.5.420：零关键词的新玩家第一眼是「0/12」+ 一排锁定的「？？？」+ 折叠的缺料清单 ——
+       面板没有一个字说关键词从哪来。首次进入（关键词与合成都为 0）给一句来源说明，
+       有词之后自动消失，不长期占空间。 */
+    if (unlocked.length === 0 && composed.length === 0) {
+      html += `<div class="kw-empty-hint" style="margin-bottom:18px;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,200,220,0.22);border-radius:10px;color:rgba(255,200,220,0.72);font-size:calc(12.5px * var(--ui-scale, 1));line-height:1.7;letter-spacing:1px;">
+        关键词来自剧情：点场景里的线索、做出选择时会拿到。集齐两个，在下面的合成台融合成新概念。
+      </div>`;
+    }
 
     // 合成台（v3.5.415：配方一条都没有可合成时也要显示，否则新玩家不知道「合成」存在）
     if (allRecipes.length > 0) {
@@ -925,7 +933,8 @@ window.SakuraPanels = function (C) {
         const recipe = (window.COMPOSE_RECIPES || []).find(r => r.result === c);
         const name = recipe ? recipe.resultName : c;
         const desc = recipe ? recipe.desc : "未知的概念。";
-        html += `<div class="gallery-card unlocked" style="background:linear-gradient(135deg, rgba(255,216,138,0.18), rgba(216,144,90,0.18));border-color:rgba(255,220,150,0.5);">
+        /* v3.5.420：加 data-composed 锚点，合成成功后把这张新卡滚进视野（见下方 compose 回调） */
+        html += `<div class="gallery-card unlocked" data-composed="${escapeHtml(c)}" style="background:linear-gradient(135deg, rgba(255,216,138,0.18), rgba(216,144,90,0.18));border-color:rgba(255,220,150,0.5);">
           <div class="g-type" style="color:#ffd88a;">合成概念${newKeywords.has(c) ? galNewTag : ""}</div>
           <div class="g-title" style="color:#ffe8c0;">${escapeHtml(name)}</div>
           <div class="g-desc">${escapeHtml(desc)}</div>
@@ -1009,6 +1018,13 @@ window.SakuraPanels = function (C) {
             playSfx("memory");
           }
           renderKeywords();
+          /* v3.5.420：合成成功后把新卡片滚进视野。实测（320×480@130%）：玩家滚到合成台（scrollTop≈300）
+             点「合成」，面板重建后 scrollTop 仍是 297，而「已合成概念」第一张卡在 sh 2502 之后 ——
+             浮字说「合成成功」，屏幕上却什么都没变，玩家会怀疑是不是点漏了。
+             scrollIntoView 只滚最近的滚动容器（.overlay-body），不会带动页面。 */
+          const freshCard = Array.from(el.overlayBody.querySelectorAll("[data-composed]"))
+            .find((card) => card.getAttribute("data-composed") === result);
+          if (freshCard) freshCard.scrollIntoView({ block: "center", behavior: "smooth" });
           // v3.5.111：通知引擎——当前若停在选择上，关闭浮层要重绘选项
           window.dispatchEvent(new CustomEvent("gayme:compose", { detail: { result } }));
           // v3.5.363：合成产物也是「关键词收集」页里的新内容，合成完 🔑 红点要跟着亮
