@@ -1278,9 +1278,14 @@ window.SakuraPanels = function (C) {
     /* v3.5.403：头像行与来信正文包进 .inbox-reply-scroll（卡内唯一的滚动区）。
        矮横屏（844×390，iPhone 横屏）原来整张卡 472px / 130% 档 522px 超出 390 视口，
        「✉ 寄出」落在 366–422（130% 档完全在视口外）、「稍后回复」430–464，两个按钮都要盲滚。
-       现在滚动只发生在正文区，回复区（textarea + 寄出 + 稍后回复）常驻卡底、不遮挡正文。 */
+       现在滚动只发生在正文区，回复区（textarea + 寄出 + 稍后回复）常驻卡底、不遮挡正文。
+       v3.5.405：这块可滚区一直是不可聚焦的普通 div（tabIndex -1），键盘 Tab 序列直接跳过它 ——
+       130% 矮横屏下正文 195px 只露 86px，纯键盘玩家按 Tab 只能落在「稍后回复 / 输入框 / 寄出」，
+       焦点在输入框里按 PageDown / 方向键被 textarea 吃掉，正文下半段永远读不到（限时 30 秒回信，
+       读不全就写不好）。加 tabindex="0" 让它能进 Tab 序列、方向键与 PageDown 原生可滚，
+       role="region" + aria-label 让读屏念出这是「来信正文」区域（否则只念内容、听不出可滚）。 */
     card.innerHTML = `
-      <div class="inbox-reply-scroll">
+      <div class="inbox-reply-scroll" tabindex="0" role="region" aria-label="来信正文">
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
           <div class="inbox-avatar" style="background:${ch.color};color:#1a1020;width:42px;height:42px;">${escapeHtml(ch.name.slice(0,1))}</div>
           <div>
@@ -1297,9 +1302,17 @@ window.SakuraPanels = function (C) {
     /* v3.5.404：卡内滚动区两端渐隐（判据来自 js/ui/scroll-fade.js，与后日谈四层共用）。
        130% 矮横屏下这块只有 88px，滚到中段时上下都被切断，没有任何「上面/下面还有」的提示。
        内容变化（切到已回复/已过期、倒计时文案变长）后要调一次 refresh 重算。 */
-    const refreshInboxFade = window.SakuraScrollFade && typeof window.SakuraScrollFade.bind === "function"
+    const fadeRefreshInbox = window.SakuraScrollFade && typeof window.SakuraScrollFade.bind === "function"
       ? window.SakuraScrollFade.bind(scrollArea)
       : () => {};
+    /* v3.5.405：不可滚的档位（320×480 / 390×844 实测 ch = sh = 193）不该占一个 Tab 站 ——
+       键盘玩家会在这儿白停一次、什么也滚不动。可滚才 tabIndex=0，不可滚退回 -1。
+       模板里的 tabindex="0" 只是兜底默认值，这里按真实可滚性兜住。 */
+    const refreshInboxFade = () => {
+      fadeRefreshInbox();
+      scrollArea.tabIndex = scrollArea.scrollHeight - scrollArea.clientHeight > 2 ? 0 : -1;
+    };
+    refreshInboxFade();
 
     // v3.3.6：限时消息倒计时持久化——首次打开记录时间戳；若离线期间已超时，
     // 打开即判定过期（此前每次打开都从满值倒计时，反复开关可无限续命）

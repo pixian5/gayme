@@ -197,7 +197,7 @@ test("收件箱回信卡：结构上「稍后回复」必须挂在回复区、�
   );
   // 来信正文必须在 .inbox-reply-scroll 里，否则卡片 flex 分区没有可滚的那一段
   assert.ok(
-    /card\.innerHTML = `\s*\n\s*<div class="inbox-reply-scroll">/.test(panels),
+    /card\.innerHTML = `\s*\n\s*<div class="inbox-reply-scroll"[^>]*>/.test(panels),
     "来信正文必须包在 .inbox-reply-scroll 里（卡片内唯一滚动区）",
   );
   // 已回复 / 已过期的说明块也要进滚动区，否则 130% 矮横屏下会被卡片裁掉
@@ -236,4 +236,17 @@ test("收件箱回信卡滚动区两端渐隐：公共实现 + 三组合规则�
     assert.match(body, /mask-image:\s*linear-gradient\(180deg/, `${sel} 必须给 mask-image（两端渐隐）`);
     assert.match(body, /14px/, `${sel} 的渐隐带必须与后日谈一致（14px）`);
   }
+});
+
+test("收件箱回信卡滚动区可键盘聚焦（v3.5.405）", () => {
+  const panels = fs.readFileSync(path.join(ROOT, "js/ui/panels.js"), "utf8");
+  // 可滚容器不给 tabindex 就进不了 Tab 序列，键盘玩家只能停在 textarea 里，PageDown 被吃
+  assert.match(
+    panels,
+    /<div class="inbox-reply-scroll" tabindex="0" role="region" aria-label="来信正文">/,
+    "回信卡滚动区必须 tabindex=0 + role=region + aria-label（否则键盘到不了、读屏听不出可滚）",
+  );
+  // 焦点环走全局 [tabindex]:focus-visible（css/style.css 顶部 #ffd8e4），不需要新规则；
+  // 若有人把它改成不可聚焦的写法要立刻打红
+  assert.ok(!/class="inbox-reply-scroll"[^>]*tabindex="-1"/.test(panels), "滚动区不能是 tabindex=-1");
 });
