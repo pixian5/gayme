@@ -205,3 +205,35 @@ test("收件箱回信卡：结构上「稍后回复」必须挂在回复区、�
   assert.ok(/scrollArea\.appendChild\(note\)/.test(panels), "「已过期」说明块必须进滚动区");
   assert.ok(/scrollArea\.appendChild\(countdown\)/.test(panels), "倒计时必须进滚动区（常驻区只留输入框与按钮）");
 });
+
+test("收件箱回信卡滚动区两端渐隐：公共实现 + 三组合规则（v3.5.404）", () => {
+  const fade = fs.readFileSync(path.join(ROOT, "js/ui/scroll-fade.js"), "utf8");
+  // 公共工具必须挂在 window 上，玩法层与面板共用一份判据
+  assert.match(fade, /window\.SakuraScrollFade\s*=\s*\{\s*bind:\s*bindFade\s*\}/, "渐隐公共实现必须挂到 window.SakuraScrollFade");
+  // 判据不能被改成静态渐隐：内容不足一屏（差 ≤ 2px）不许挂类，滚到边要撤
+  assert.match(fade, /scrollHeight\s*-\s*el\.clientHeight\s*\)\s*>\s*2|max\s*>\s*2/, "必须只在真能滚时挂渐隐类");
+  assert.match(fade, /scrollTop\s*>\s*2/, "fade-start 只在往上还有内容时挂");
+  assert.match(fade, /scrollTop\s*<\s*max\s*-\s*2/, "fade-end 只在往下还有内容时挂");
+
+  // 构建顺序：scroll-fade 必须在 panels 之前，否则面板首次绑定拿到 undefined
+  const build = fs.readFileSync(path.join(ROOT, "tools/build_bundles.py"), "utf8");
+  const iFade = build.indexOf('"js/ui/scroll-fade.js"');
+  const iPanels = build.indexOf('"js/ui/panels.js"');
+  assert.ok(iFade > 0 && iPanels > 0, "build_bundles.py 必须同时收录 scroll-fade.js 与 panels.js");
+  assert.ok(iFade < iPanels, "scroll-fade.js 必须排在 panels.js 之前（POST_VENDOR 顺序即执行顺序）");
+
+  // 接线：面板绑到滚动区；后日谈改成薄封装但保留本地兜底
+  const panels = fs.readFileSync(path.join(ROOT, "js/ui/panels.js"), "utf8");
+  assert.match(panels, /window\.SakuraScrollFade\.bind\(scrollArea\)/, "回信卡必须给 .inbox-reply-scroll 绑渐隐");
+  assert.match(panels, /refreshInboxFade\(\)/, "内容变化（已回复/过期/倒计时）后必须重算渐隐");
+  const aft = fs.readFileSync(path.join(ROOT, "js/games/afterword.js"), "utf8");
+  assert.match(aft, /window\.SakuraScrollFade\.bind\(el\)/, "后日谈四层必须改用公共实现");
+
+  // 样式：三组合都要有（上fade、下fade、双fade），14px 与后日谈一致
+  const styleCss = fs.readFileSync(path.join(ROOT, "css/style.css"), "utf8");
+  for (const sel of [".inbox-reply-scroll.fade-end", ".inbox-reply-scroll.fade-start", ".inbox-reply-scroll.fade-start.fade-end"]) {
+    const body = ruleBody(styleCss, sel);
+    assert.match(body, /mask-image:\s*linear-gradient\(180deg/, `${sel} 必须给 mask-image（两端渐隐）`);
+    assert.match(body, /14px/, `${sel} 的渐隐带必须与后日谈一致（14px）`);
+  }
+});

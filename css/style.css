@@ -1641,6 +1641,21 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 }
 /* v3.5.403：回复区（textarea + ✉ 寄出 + 稍后回复）常驻卡底、永不滚出视野。 */
 .inbox-reply-form { flex: 0 0 auto; }
+/* v3.5.404：收件箱回信卡滚动区的两端渐隐 —— 判据同后日谈四层（js/ui/scroll-fade.js 打类）：
+   只有真能滚、那个方向还有内容时才淡，滚到边就撤。130% 矮横屏这块只有 88px，
+   不加提示时玩家看不出上面/下面还有字。 */
+.inbox-reply-scroll.fade-end {
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+}
+.inbox-reply-scroll.fade-start {
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 100%);
+}
+.inbox-reply-scroll.fade-start.fade-end {
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
 /* v3.5.403：矮档（845×390 横屏、667×375）只有 390/375 高，三行输入框吃掉 100px 后正文只剩
    44px（@130% 实测），玩家读不到信就写回复。矮档把输入框压到 56px（约 2 行半，仍够写一句），
    把高度让给来信正文；内联写死了 height:100px，这里只能 !important 覆盖。 */

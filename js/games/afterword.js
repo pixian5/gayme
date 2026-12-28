@@ -206,7 +206,13 @@
      内容不足一屏时还会白切掉最后一行下沿。
      做法：只在「真能滚」且「那个方向确实还有内容」时挂对应的类，滚动用 rAF 节流。
      返回 refresh —— 每次重排内容后调一次（元素高度会变，scrollHeight 也跟着变）。 */
+  /* v3.5.404：实现搬到 js/ui/scroll-fade.js（window.SakuraScrollFade），收件箱回信卡的
+     卡内滚动区也要用同一套判据。这里保留同名薄封装，调用点与行为都不变；
+     万一公共模块没加载（老缓存），退回本地实现，不让后日谈四层失去渐隐。 */
   function bindScrollFade(el) {
+    if (window.SakuraScrollFade && typeof window.SakuraScrollFade.bind === "function") {
+      return window.SakuraScrollFade.bind(el);
+    }
     if (!el) return () => {};
     let raf = 0;
     const apply = () => {

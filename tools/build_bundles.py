@@ -75,6 +75,8 @@ POST_VENDOR = [
     "js/sw-register.js",
     "js/minigames.js",
     "js/game-help.js",
+    # v3.5.404：滚动区两端渐隐的公共实现，必须排在 panels / gamekit 之前
+    "js/ui/scroll-fade.js",
     "js/ui/panels.js",
     "js/gamekit.js",
 ]

@@ -1294,6 +1294,12 @@ window.SakuraPanels = function (C) {
     layer.appendChild(card);
     // 已回复 / 已过期两种收尾内容也进同一个滚动区，避免 130% 矮横屏下被卡片裁掉
     const scrollArea = card.querySelector(".inbox-reply-scroll");
+    /* v3.5.404：卡内滚动区两端渐隐（判据来自 js/ui/scroll-fade.js，与后日谈四层共用）。
+       130% 矮横屏下这块只有 88px，滚到中段时上下都被切断，没有任何「上面/下面还有」的提示。
+       内容变化（切到已回复/已过期、倒计时文案变长）后要调一次 refresh 重算。 */
+    const refreshInboxFade = window.SakuraScrollFade && typeof window.SakuraScrollFade.bind === "function"
+      ? window.SakuraScrollFade.bind(scrollArea)
+      : () => {};
 
     // v3.3.6：限时消息倒计时持久化——首次打开记录时间戳；若离线期间已超时，
     // 打开即判定过期（此前每次打开都从满值倒计时，反复开关可无限续命）
@@ -1330,6 +1336,7 @@ window.SakuraPanels = function (C) {
       close.style.cssText = "margin-top:18px;display:block;margin-left:auto;padding:8px 22px;background:rgba(60,40,80,0.6);border:1px solid rgba(255,200,220,0.4);color:#ffd8e4;border-radius:8px;cursor:pointer;letter-spacing:3px;";
       close.onclick = () => layer.remove();
       card.appendChild(close);
+      refreshInboxFade();
     } else if (isExpired) {
       const note = document.createElement("div");
       note.style.cssText = "margin-top:8px;padding:12px;background:rgba(120,120,140,0.12);border-left:3px solid rgba(150,150,170,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:#c0c0c0;line-height:1.8;";
@@ -1360,6 +1367,7 @@ window.SakuraPanels = function (C) {
       close.style.cssText = "margin-top:18px;display:block;margin-left:auto;padding:8px 22px;background:rgba(60,40,80,0.6);border:1px solid rgba(255,200,220,0.4);color:#ffd8e4;border-radius:8px;cursor:pointer;letter-spacing:3px;";
       close.onclick = () => layer.remove();
       card.appendChild(close);
+      refreshInboxFade();
     } else {
       /* v3.5.333：倒计时只在真有 deadline 时启动。此前 deadline 缺失/为 0 的消息也会建 timer，
          1 秒后 `remaining <= 0` 命中过期分支 —— 卡片自动关闭、消息被标成「未在限时内回复」，
@@ -1383,6 +1391,7 @@ window.SakuraPanels = function (C) {
           ? `⏳ 倒计时 ${s}s · 写不完可先点下方「稍后回复」`
           : `⏳ 倒计时 ${s}s`;
           countdown.classList.toggle("warn", s <= 10);
+          refreshInboxFade();
         }
         updateCountdown();
         /* v3.5.341：倒计时此前按「每次 tick 减 1000」推进，而浏览器会节流后台标签的 setInterval
