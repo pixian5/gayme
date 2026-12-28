@@ -12,7 +12,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-BOX="${SAKURA_BOX:-sbjp}"   # 盒子曾名 box-c6119b、xjp，2026-11-24 起为 sbjp
+BOX="${SAKURA_BOX:-hqlak47}"   # 盒子曾名 box-c6119b、xjp、sbjp；2026-12-25 起为 hqlak47（v3.5.418 同步）
 INCOMING="/data/home/sakura-incoming"
 WEB="${SAKURA_WEB:-/data/home/sakura}"
 URL="${SAKURA_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"

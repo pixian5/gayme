@@ -26,7 +26,11 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT=$(cd "$HERE/.." && pwd)
 SITE="${GAYME_SITE_URL:-https://8090-agqxoy6u363jxgfufg2onqxbm4.instabox.tech}"
 WITH_BOX=0
-BOX="${GAYME_BOX:-sbjp}"
+# v3.5.418：默认盒子名原先硬编码 sbjp —— 盒子 2026-12-25 已改名 hqlak47，
+# 于是 --with-box 的三项 2096 检查每次都报「首页不可用 / 缺两个头」，
+# 看着像线上退回，实则只是连到一个不存在的盒子（out 为空，三条全 fail）。
+# 默认值跟着改，仍可用 GAYME_BOX 覆盖（换盒子时不必改脚本）。
+BOX="${GAYME_BOX:-${SAKURA_BOX:-hqlak47}}"
 
 # ---------- 参数 ----------
 for arg in "$@"; do
