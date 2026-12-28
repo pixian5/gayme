@@ -392,3 +392,9 @@ qa-results/tc400-*.png
 /qa-results/aft402-*.png
 /qa-results/defects-3.5.402.log
 /qa-results/live402-*.png
+# v3.5.403：收件箱回信卡横屏复测截图 + 全量玩法可点普查诊断图 + 单测/回归日志（本地证据，不入库）
+/qa-results/diag403-*.png
+/qa-results/inbox403-*.png
+/qa-results/live403-*.png
+/qa-results/npmtest-3.5.403.log
+/qa-results/defects-3.5.403.log
