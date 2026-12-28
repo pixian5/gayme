@@ -21,8 +21,9 @@ test("限时消息自动超时关闭后焦点回到收件箱入口（v3.5.342）
   assert.ok(body.indexOf("layer.remove();") < body.indexOf("focusInboxOpener()"), "先移除卡片再补焦点");
   // 只在焦点确实悬空时才抢，别覆盖玩家已经放好的焦点
   assert.ok(/document\.activeElement === document\.body/.test(body), "焦点没悬空就不抢");
-  // 提示要告诉玩家草稿还在
-  assert.ok(/写过的内容还在这条里/.test(body), "提示应告知草稿保留");
+  // 提示要告诉玩家草稿还在（v3.5.413 起措辞改为「写过的字还在这条里」，并补上「下一轮循环还会再来」）
+  assert.ok(/写过的[内文字]还在这条里/.test(body), "提示应告知草稿保留");
+  assert.ok(/下一轮循环/.test(body), "v3.5.413：提示还要说明跨周目可再回（否则 v3.5.412 的修复被文案抵消）");
 });
 
 test("超时闭环的既有行为未被破坏（v3.5.342 未动 v3.3.6/v3.5.334/v3.5.341）", () => {

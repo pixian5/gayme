@@ -28,5 +28,7 @@ test("回信卡既有行为未被破坏（v3.5.204 关面板 / v3.5.341 墙钟 /
   assert.ok(/const deadlineAt = Date\.now\(\) \+ remaining;/.test(panels), "v3.5.341 的墙钟倒计时还在");
   assert.ok(/if \(timer\) clearInterval\(timer\);/.test(panels), "关闭时清定时器仍在");
   assert.ok(/document\.addEventListener\("visibilitychange", onVisible\)/.test(panels), "切回前台对表仍在");
-  assert.ok(/消息超时未回复 · 写过的内容还在这条里，点开可复制/.test(panels), "v3.5.342/344 的超时提示仍在");
+  // v3.5.413：措辞改为「写过的字还在这条里，下一轮循环还会再来」（原「写过的内容…点开可复制」）
+  assert.ok(/消息超时未回复 · 写过的[内文字]还在这条里/.test(panels), "v3.5.342/344 的超时提示仍在");
+  assert.ok(/下一轮循环还会再来/.test(panels), "v3.5.413：提示要说明可跨周目重试");
 });

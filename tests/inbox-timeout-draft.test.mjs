@@ -33,3 +33,17 @@ test("倒计时最后 5 秒给出「稍后回复」出路提示", () => {
   // 不能把提示常驻（否则每秒一行长文案，反而干扰速答）
   assert.match(body, /: `⏳ 倒计时 \$\{s\}s`;/, "5 秒之外必须回落到原来的短文案");
 });
+
+/* v3.5.413：超时文案必须与 v3.5.412 的「跨周目可重试」机制一致 ——
+   此前只写「消息已过期」，玩家会以为这封信永久失效，不会再去下一轮碰它。 */
+test("超时文案要说明「下一轮循环还会再来」（v3.5.413）", () => {
+  const i = body.indexOf('note.textContent = "未在限时内回复');
+  assert.ok(i > 0, "应能定位过期说明文案");
+  const line = body.slice(i, body.indexOf(";", i));
+  assert.ok(/下一轮循环/.test(line), "过期说明必须提到下一轮循环还能再回");
+  assert.ok(!/永久/.test(line), "不能写成永久失效（跨周目会重置）");
+  const flashI = body.indexOf('flashAction("消息超时未回复');
+  assert.ok(flashI > 0, "应能定位超时提示条");
+  const flashLine = body.slice(flashI, body.indexOf(");", flashI));
+  assert.ok(/下一轮循环/.test(flashLine), "提示条同样要告知可重试，否则玩家不会点开卡片");
+});

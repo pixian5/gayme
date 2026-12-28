@@ -1353,7 +1353,11 @@ window.SakuraPanels = function (C) {
     } else if (isExpired) {
       const note = document.createElement("div");
       note.style.cssText = "margin-top:8px;padding:12px;background:rgba(120,120,140,0.12);border-left:3px solid rgba(150,150,170,0.5);border-radius:6px;font-size:calc(13px * var(--ui-scale, 1));color:#c0c0c0;line-height:1.8;";
-      note.textContent = "未在限时内回复。消息已过期。";
+      /* v3.5.413：文案要跟 v3.5.412 的机制一致。此前这里只写「消息已过期」，而 v3.5.412 起
+         超时未回复的消息在**下一轮循环**会重新出现可再回（存档层 saveInbox 按周目重置）——
+         文案不说明这件事，玩家就以为这封信永久失效、不会再去下一轮碰它，那次的修复等于白做。
+         措辞必须限在「下一轮循环」：同一周目内不会重置，写成「随时能再回」就是假承诺。 */
+      note.textContent = "未在限时内回复。这条这一轮错过了；下一轮循环里，它还会再来。";
       // v3.5.403：过期说明与残留草稿都进滚动区，按钮常驻
       scrollArea.appendChild(note);
       // v3.5.334：把你当时写的内容还给你 —— 只读，不可再寄出（超时的消息不会再被回复）
@@ -1432,7 +1436,8 @@ window.SakuraPanels = function (C) {
              玩家按 Enter 就能重新打开列表，看到这条已过期的消息和保留的草稿。
              不处理时焦点落在 body，Tab 会从背后工具栏重新开始 —— 键盘/读屏玩家丢失位置。 */
           if (!document.activeElement || document.activeElement === document.body) focusInboxOpener();
-          flashAction("消息超时未回复 · 写过的内容还在这条里，点开可复制");
+          /* v3.5.413：同上——补一句「下一轮还会再来」，字数与原句基本持平（24→26），窄屏提示条不额外增高 */
+          flashAction("消息超时未回复 · 写过的字还在这条里，下一轮循环还会再来");
         }
         timer = setInterval(() => {
           remaining = deadlineAt - Date.now();
