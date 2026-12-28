@@ -3860,8 +3860,11 @@ test("缺陷回归（串行）", async () => {
   //   背景：`.slot-title` 从 v3.5.307 起是单行 `text-overflow:ellipsis`（为控槽高），
   //   而自定义命名最长 20 字、场景名最长 8 字 —— 窄屏信息区只有 169~248px，15 字的名字必被截，
   //   而且原来连 title 属性都没有，截了就彻底看不到。现在带 title + data-full-name，点被截的标题弹全名。
-  //   断言：①844×390@130% 与 320×480@130% 标题 truncated=true 且 title/data-full-name 等于原名；
-  //   ②真实点标题中心 → #flash-hint 文案等于原名；③1280×800 未截断时不弹（不打扰）。
+  //   断言：①标题始终带 title/data-full-name 等于原名；
+  //   ②320×480@130% 必被截（真窄屏保底场景）→ 真实点标题中心弹 #flash-hint 等于原名；
+  //   ③844×390@130% 按不变式判：被截则必弹、未被截则不弹（v3.5.410 起存档槽收窄字号跟随放大，
+  //     248px 已放得下 15 字，旧断言「844 必被截」锁的是旧布局尺寸，改为守恒「被截 ↔ 能看全」）；
+  //   ④1280×800 未截断时不弹（不打扰）。
   {
     const LONG = '樱海学园旧校舍三楼钟楼计时室';
     const probeSlotName = async (viewport, fontScale) => {
@@ -3912,8 +3915,10 @@ test("缺陷回归（串行）", async () => {
     const a844 = await probeSlotName({ width: 844, height: 390 }, 1.3);
     const a320 = await probeSlotName({ width: 320, height: 480 }, 1.3);
     const a1280 = await probeSlotName({ width: 1280, height: 800 }, 1.0);
-    record('存档槽长名字触屏可看全（被截时点标题弹全名，320/844 弹、1280 未截不弹）',
-      !!(a844.info.truncated && a844.info.full === LONG && a844.info.attr === LONG && a844.hint === LONG
+    // 不变式：标题被截 ⇒ 点一下必须能看到全名；未被截 ⇒ 不许弹（不打扰）
+    const看全 = (a) => a.info.truncated ? a.hint === LONG : a.hint !== LONG;
+    record('存档槽长名字触屏可看全（被截时点标题弹全名，320 必截必弹、1280 未截不弹）',
+      !!((a844.info.full === LONG && a844.info.attr === LONG && 看全(a844))
         && a320.info.truncated && a320.info.full === LONG && a320.hint === LONG
         && a1280.info.truncated === false && a1280.hint !== LONG
         && a844.errs.length === 0 && a320.errs.length === 0 && a1280.errs.length === 0),
