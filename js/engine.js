@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.417：未破环结局唯一的出路（合成樱花信）没有入口 —— 结局屏只有「返回标题 / 结局图鉴」，
+             提示行是纯文本，照它去做得先回标题、再继续/新游戏拿到顶栏才能点 🔑，一个指引走三段路。
+             本版把这一行变成 role=button + tabindex=0 + aria-label + 虚线下划线的入口，点击 / Enter /
+             空格直达关键词面板。loopHint 是复用 DOM，所以 removeAttribute 写在分支链之前（否则上一局
+             的 role 会带到真结局屏）；打开前先 focus()，否则关闭面板时「打开前焦点」记成 BODY。实测：
+             点击 → 面板开、有樱花信按钮 → 合成提示「走到最后那屏会多出一条选择」 → 点真实关闭键 →
+             结局屏仍在、overlay 关、焦点回 ending-loop-hint、pageErrors 为 null。新增契约 2 条。
    v3.5.416：合成台把缺料配方列出来了，但没说「缺的那个词本身还得合成」，也没说合成之后能干什么。
              ① `祭信` / `未寄信` 不在关键词池里（它们是配方产物），玩家看到「✕ 祭信」会去找一个不存在
              的词 —— 本版在「还差 N 个关键词」后追加「部分需先合成」（`resultSet` 判定该名字是否为
@@ -2597,10 +2604,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.416";
+  const GAME_VERSION = "3.5.417";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.417", note: "未破环结局唯一的出路（合成樱花信）没有入口：结局屏只有「返回标题 / 结局图鉴」，提示行「⟲ 还差合成「樱花信」」是纯文本，要照它去做得先返回标题、再继续/新游戏拿到顶栏，才能点 🔑 开面板 —— 一个指引要走三段路，多数玩家会当成「就这样了」。本版把这一行变成入口：role=button + tabindex=0 + aria-label + 虚线下划线（≤360px 隐藏分隔符，下划线直接写在两段文字上），点击/Enter/空格 → 打开关键词面板（合成台就在里面）。关键在复位：loopHint 是复用的 DOM，上一局加过的 role/tabindex/onclick 会带到真结局屏，所以把 removeAttribute 写在分支链之前，其余结局一律恢复纯文本。另外打开前先 loopHint.focus()，否则关闭面板时「打开前的焦点」记的是 BODY，键盘玩家要从文档开头 Tab 回来（实测修前关闭后 activeElement=BODY，修后回到 ending-loop-hint）。验收：结局屏点提示行 → 面板开、有樱花信按钮 → 合成提示「走到最后那屏会多出一条选择」 → 点真实关闭键 → 结局屏仍在、overlay 关、焦点回提示行、pageErrors 为 null。新增契约 tests/ending-unbroken-entry.test.mjs 2 条（其中一条反向验证过：用 ending.id === \"true_end\" 定位分支会让断言假绿，改按 loopHint.textContent 定位）。" },
     { ver: "3.5.416", note: "上一版把缺料配方列出来了，但缺的那一环仍没交代：①「祭信」「未寄信」不在关键词池里（它们是配方产物），玩家看到「✕ 祭信」会去游戏里找一个根本不存在的词 —— 本版用 resultSet 判定缺料名字是否本身是某条配方的 result，是的话在「还差 N 个关键词」后补一句「部分需先合成」。②合成「樱花信」成功时原来只有一句「✦ 合成成功：樱花信」，而它是唯一有下游的产物（解锁真结局最后那屏的隐藏选项），玩家不知道这算什么。引擎的 refreshChoicesAfterCompose 只在「当前正停在带 choice 的节点上」时重绘，所以这里必须按真实状态分两句：停在选项屏 →「这一屏已多出一条选择」；其它位置（含结局屏之后）→「走到最后那屏会多出一条选择」。分两句而不是一句「选项已解锁」，是因为结局屏之后合成的玩家根本回不到那一屏，写「已经多了一条」就是假承诺。两句与「合成成功」合并成同一条 flashAction 抢占提示：实测分两条发时，后发的那条被队列挡住，要等 1.2s+320ms 才出现，玩家早已关掉面板。验收：true_choice 上合成后关闭浮层，选项 3 → 4 条、新增「★ 「樱花信」—— 把祭信与未寄信合在一起 ★」；提示在 320×480@130% 实测 288×54、底边 476/480 在视口内（4px 余量，因此文案压到 22 字）；320×480@130% 缺料条目横向溢出 0。新增契约 tests/compose-chain-hint.test.mjs 2 条。" },
     { ver: "3.5.415", note: "结局屏刚补的「还差合成樱花信」在下一步直接断掉：renderKeywords 的合成台只筛「两个原料都已拥有」的配方，而樱花信要「祭信」+「未寄信」，这两个本身还是合成产物（祭信=樱花祭+回信，未寄信=匿名信+学姐）——只要缺其中任何一个，关键词面板里就完全没有樱花信的痕迹，玩家照着提示打开面板，得到的反馈是「没有这东西」。本版把配方分成两组：可合成的照旧在上（带「合成」按钮）；尚缺材料的列在下面，原料名照示（学姐在 d2_loop 台词里本来就讲过要先有哪两个），缺的那个加「✕ 」前缀、行尾写「还差 N 个关键词」，并且明确不给合成按钮（缺料时点了也不该给出口）；合成台的渲染条件从「有可合成配方」改成「有配方」，零关键词的新玩家也能看到合成台存在（原来开局整块不渲染，等于告诉玩家本作没有合成）。实测 320×480@130% 缺料 9 条 / 全新 11 条、844×390@130% 缺料 9 条、390×844@130% 两料齐时缺料 10 条；樱花信那一行三档都在、横向溢出 0（overX 与 scrollWidth-clientWidth 全 0）、面板 body 照常可滚（sh 1410~3390 / ch 207~612）；390 档点「合成」后 composed 增加「樱花信」并出现在「已合成概念」、不再出现在缺料区，pageerror 0。新增契约 tests/compose-locked.test.mjs 1 条（必须有 lockedRecipes 分组 / 缺料条目不得含 compose-btn / 渲染条件必须是配方总数）。" },
     { ver: "3.5.414", note: "LOOP ENDING（未破环）结局屏不给下一步。true_ending 的正文与真结局 true_break_ending 几乎一字不差（只差最后一句「这一次，樱花不会再倒着飘了」），玩家读完很容易以为已经通关；而结局屏底部那行走的是通用 else 分支「⟲ 第 N 次循环 · 关键词与记忆将被保留」，没有任何字告诉玩家还差「合成樱花信」，也没说该回下一轮去做。本版给 showEnding 加 true_unbroken 专属分支，把这句整段替换为「✦ 还差合成「樱花信」 · 才能打破循环」（金色高亮），结构与通用分支完全同构（两段 + .lh-sep 分隔，窄屏隐藏分隔符后仍折两行），因此不新增行高：320×480@130% 实测 contentBottom 461/480、hintBottom 437 与改前逐像素一致；320×480@100% 398/480；844×390@130% 382/390（这一档只有 8px 余量）也一字未变，ending 区 scrollHeight-clientHeight 三档均为 0。新增契约 tests/ending-unbroken-hint.test.mjs 1 条（必须有该分支、点名樱花信、排在通用 else 之前、沿用 lh-sep 结构）。" },
@@ -4702,6 +4710,15 @@
     }
     // v3.5.269：margin-top 从 18px 收到 10px，配合下面心动小结去掉负 margin，给 320×480 @130% 腾出余量。
     loopHint.style.marginTop = "10px";
+    /* v3.5.417：这一行默认只是文字。只有「未破环」那一档会把它变成可点入口（见下面 true_unbroken 分支），
+       所以每次进来先复位 —— loopHint 是复用的 DOM，上一局加过 role/tabindex 的话不清会残留到真结局屏。 */
+    loopHint.removeAttribute("role");
+    loopHint.removeAttribute("aria-label");
+    loopHint.removeAttribute("tabindex");
+    loopHint.onclick = null;
+    loopHint.onkeydown = null;
+    loopHint.style.cursor = "";
+    loopHint.style.textDecoration = "";
     // v3.5.132：结局屏给出一条心动小结（只对三线普通结局显示；真结局/后日谈/学姐线不显示）。
     // 数据是一直在心跳条上显示的好感值，这里只是把它留在结局屏上，不改任何判定。
     let affLine = document.getElementById("ending-affection");
@@ -4744,6 +4761,26 @@
       loopHint.innerHTML = `<span>✦ 还差合成「樱花信」</span>`
         + `<span class="lh-sep"> · </span><span>才能打破循环</span>`;
       loopHint.style.color = "#ffd88a";
+      /* v3.5.417：结局屏只有「返回标题 / 结局图鉴」两个按钮，没有任何面板入口。玩家看到这句提示想去
+         合成，必须先回标题、再「继续/新游戏」拿到顶栏才点得到 🔑 —— 一个「去做 X」的指引要走三段路。
+         这一行本身是零高度成本的现成位置：把整句做成入口，点击/回车直接开关键词面板（合成台就在里面）。
+         不新增元素、不改变高度（实测三档 hintBottom/contentBottom 与 v3.5.416 逐像素相同）。 */
+      loopHint.setAttribute("role", "button");
+      loopHint.setAttribute("tabindex", "0");
+      loopHint.setAttribute("aria-label", "打开关键词面板，去合成樱花信");
+      loopHint.style.cursor = "pointer";
+      loopHint.style.textDecoration = "underline dotted rgba(255,216,138,0.55)";
+      loopHint.style.textUnderlineOffset = "6px";
+      /* 先把自己聚焦：openOverlay 会把「打开前的焦点」记下来，关闭面板时原路返回 ——
+         不先聚焦的话玩家的焦点在 BODY，键盘序列从头开始（实测关闭后 activeElement=BODY）。 */
+      const openCompose = () => { loopHint.focus(); openOverlay("keywords"); };
+      loopHint.onclick = openCompose;
+      loopHint.onkeydown = (ev) => {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          openCompose();
+        }
+      };
     } else {
       // v3.5.283：320×480 @130% 下这行 22 字必然折成两行，第二行只剩「保留」两字（孤字）。
       // text-wrap: pretty 对这种两行的短句不生效（实测仍 2 行 / 末行 2 字），
