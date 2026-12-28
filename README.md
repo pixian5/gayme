@@ -1173,7 +1173,7 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.410，2026-12-28 20:56）**：本地 v3.5.410，`npm test` 351/351、`consistency` 69/69、`layer-overflow` 15/15、`ui-scale` 3/3；缺陷回归第四轮 160/160（仅 1 项契约前提失效已守恒化，第五轮复验中）；线上已追平、发版自检 25/0。
+**当前状态（v3.5.410，2026-12-28 22:04）**：本地 v3.5.410，`npm test` 351/351、`consistency` 69/69、`layer-overflow` 15/15、`ui-scale` 3/3、缺陷回归 **160/160（0 失败）**；线上已追平，发版自检 **25/0**（20:56、22:14 两次）。
 
 1. **P0 发版**：`npm run test:defects`（160/160）通过后推双远端，盒内 cron 约 3–5 分钟自动追平，再跑 `tools/verify_release.sh`（期望 25 通过 / 0 失败）。
 2. **P1 下一步（按性价比）**：`.tc-deliver-msg` / `.tc-deliver-title` 字号接 `var(--ui-scale)`（130% 下投递层文字不变大，实测 320×480 的 130% 与 100% 数值完全相同）；再做**一次 `--ui-scale` 全量普查**把其余写死 `font-size` 的层清单化收口；130% 档「卡片边缘溢出」换 `getBoundingClientRect` + `zoom` 换算复测，确认是否 CSS `zoom` 的 vh 口径假象（别当缺陷改）。
