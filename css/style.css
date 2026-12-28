@@ -2621,7 +2621,8 @@ button.confirm-locked::after {
   overflow: hidden;
 }
 .tc-deliver-title {
-  font-size: 18px; color: #ffd8e4;
+  /* v3.5.407：字号跟随「界面字号」（原来写死 18px，130% 下投递层文字一动不动，而层内已是重要长文本） */
+  font-size: calc(18px * var(--ui-scale, 1)); color: #ffd8e4;
   letter-spacing: 4px; text-align: center;
   margin-bottom: 8px;
 }
@@ -2632,11 +2633,12 @@ button.confirm-locked::after {
   border-radius: 0 10px 10px 0;
 }
 .tc-deliver-label {
-  font-size: 12px; color: #ffb8c8;
+  font-size: calc(12px * var(--ui-scale, 1)); color: #ffb8c8;
   letter-spacing: 3px; margin-bottom: 6px;
 }
 .tc-deliver-msg {
-  font-size: 17px; color: #fff8ee;
+  /* v3.5.407：正文跟随界面字号（17px 写死在 130% 下仍 17px，与对白 22.1px / 说明栏 16.9px 脱节） */
+  font-size: calc(17px * var(--ui-scale, 1)); color: #fff8ee;
   line-height: 1.8; letter-spacing: 1px;
 }
 /* v3.5.406：卡内滚动区（标题 + 胶囊）与常驻「读完」—— 结构分区规则见 .tc-deliver-wrap 本体。 */
@@ -2658,13 +2660,13 @@ button.confirm-locked::after {
   mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
 }
-.tc-deliver-wrap > .tc-deliver-close { flex: 0 0 auto; }
-.tc-deliver-close {
+.tc-deliver-wrap > .tc-deliver-close {
+  flex: 0 0 auto;
   margin-top: 8px; padding: 10px 32px;
   background: linear-gradient(135deg, rgba(216,112,144,0.6), rgba(140,60,160,0.5));
   border: 1px solid rgba(255,200,220,0.4);
   border-radius: 20px; color: #fff;
-  font-family: inherit; font-size: 15px; letter-spacing: 3px; cursor: pointer;
+  font-family: inherit; font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 3px; cursor: pointer;
   align-self: center;
 }
 /* v3.5.400：视角浮层（perspective-layer）的样式从内联转移到此处。
@@ -2732,11 +2734,11 @@ button.confirm-locked::after {
     max-height: calc(100vh - 66px);
   }
   .tc-deliver-scroll { gap: 8px; }
-  .tc-deliver-title { font-size: 15px; letter-spacing: 2px; margin-bottom: 2px; }
+  .tc-deliver-title { font-size: calc(15px * var(--ui-scale, 1)); letter-spacing: 2px; margin-bottom: 2px; }
   .tc-deliver-item { padding: 8px 10px; }
-  .tc-deliver-label { font-size: 11px; letter-spacing: 2px; margin-bottom: 3px; }
-  .tc-deliver-msg { font-size: 14px; line-height: 1.5; }
-  .tc-deliver-close { min-height: 40px; margin-top: 2px; padding: 8px 24px; font-size: 14px; }
+  .tc-deliver-label { font-size: calc(11px * var(--ui-scale, 1)); letter-spacing: 2px; margin-bottom: 3px; }
+  .tc-deliver-msg { font-size: calc(14px * var(--ui-scale, 1)); line-height: 1.5; }
+  .tc-deliver-close { min-height: 40px; margin-top: 2px; padding: 8px 24px; font-size: calc(14px * var(--ui-scale, 1)); }
 }
 
 

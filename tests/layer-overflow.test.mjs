@@ -286,3 +286,29 @@ test("时光胶囊投递层：卡片内分区 + 层内可滚兜底 + 渐隐（v3
     assert.match(body, /14px/, `${sel} 的渐隐带必须与其它层一致（14px）`);
   }
 });
+
+test("时光胶囊投递层：字号跟随「界面字号」（v3.5.407）", () => {
+  const css = fs.readFileSync(path.join(ROOT, "css/style.css"), "utf8");
+  // 基础档 4 处
+  for (const [sel, px] of [
+    [".tc-deliver-title", 18],
+    [".tc-deliver-label", 12],
+    [".tc-deliver-msg", 17],
+    [".tc-deliver-close", 15],
+  ]) {
+    const body = ruleBody(css, sel);
+    assert.ok(
+      new RegExp(`font-size:\\s*calc\\(${px}px\\s*\\*\\s*var\\(--ui-scale,\\s*1\\)\\)`).test(body),
+      `${sel} 的字号必须跟随 --ui-scale（写死 ${px}px 时 130% 下投递层不动，与对白/说明栏脱节）`,
+    );
+  }
+  // 矮屏档 4 处（同一文件里同名选择器第二次出现，逐行匹配）
+  for (const line of [
+    ".tc-deliver-title { font-size: calc(15px * var(--ui-scale, 1));",
+    ".tc-deliver-label { font-size: calc(11px * var(--ui-scale, 1));",
+    ".tc-deliver-msg { font-size: calc(14px * var(--ui-scale, 1));",
+    ".tc-deliver-close { min-height: 40px; margin-top: 2px; padding: 8px 24px; font-size: calc(14px * var(--ui-scale, 1)); }",
+  ]) {
+    assert.ok(css.includes(line), `矮屏档必须同步跟随：${line}`);
+  }
+});
