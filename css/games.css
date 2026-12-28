@@ -7190,7 +7190,12 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .timeline-card {
   width: min(760px, 100%);
   max-height: 92vh;
-  overflow: auto;
+  /* v3.5.402：整卡滚动 → 卡片竖排、中间滚动、底部按钮常驻。
+     背景：390 竖屏实测时间线/分拣/纸条墙/校对四层要滚 200/401/559px 才看到「确认」，
+     中间内容一长，玩家根本不知道自己还得往下拖才能提交。矮屏档（≤560 高）
+     早在 v3.5.297 就是这么做的，这次把同一套结构提到全部档位，宽屏只是少一层滚动。 */
+  display: flex; flex-direction: column;
+  overflow: hidden;
   padding: 28px;
   border: 1px solid rgba(200, 220, 240, 0.3);
   border-radius: 12px;
@@ -7211,6 +7216,44 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   text-align: center;
 }
 .timeline-stage { display: grid; gap: 10px; }
+
+/* v3.5.402：后日谈三层（分拣/纸条墙/校对）与时间线统一——「确认」按钮永远在卡片底部可见，
+   超出部分交给中间这块滚动区。flex:1 1 auto + min-height:0 是让它在卡片定高里能真收缩，
+   否则 flex item 默认 min-height:auto 会顶住不缩，等于没滚。
+   矮屏档（≤560 高）另有一份同样的规则，两处值一致，谁生效都一样。 */
+.triage-columns,
+.wall-columns,
+.proofread-columns,
+.timeline-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* 滚动区两端渐隐跟着滚动位置走（afterword.js 的 bindScrollFade 打类）：
+   只在真能滚、那个方向确实还有内容时才淡，滚到底就撤，不做假承诺。
+   v3.5.392 起矮屏就有这套，v3.5.402 提到全局——非矮屏现在也是这四块在滚。 */
+.timeline-stage.fade-end,
+.triage-columns.fade-end,
+.wall-columns.fade-end,
+.proofread-columns.fade-end {
+  mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, #000 calc(100% - 14px), transparent 100%);
+}
+.timeline-stage.fade-start,
+.triage-columns.fade-start,
+.wall-columns.fade-start,
+.proofread-columns.fade-start {
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 100%);
+}
+.timeline-stage.fade-start.fade-end,
+.triage-columns.fade-start.fade-end,
+.wall-columns.fade-start.fade-end,
+.proofread-columns.fade-start.fade-end {
+  mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
 .timeline-order-label, .timeline-pool-label {
   color: #ffd88a;
   font-size: 13px;
@@ -7295,7 +7338,9 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .triage-card {
   width: min(900px, 100%);
   max-height: 92vh;
-  overflow: auto;
+  /* v3.5.402：同上，卡片竖排 + 中间滚动，"确认分拣"不再需要滚到底才出现 */
+  display: flex; flex-direction: column;
+  overflow: hidden;
   padding: 28px;
   border: 1px solid rgba(202, 235, 210, 0.3);
   border-radius: 12px;
@@ -7385,7 +7430,9 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .wall-card {
   width: min(920px, 100%);
   max-height: 92vh;
-  overflow: auto;
+  /* v3.5.402：同上，卡片竖排 + 中间滚动，"确认张贴"常驻卡底 */
+  display: flex; flex-direction: column;
+  overflow: hidden;
   padding: 28px;
   border: 1px solid rgba(244, 211, 176, 0.3);
   border-radius: 12px;
@@ -7475,7 +7522,9 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .proofread-card {
   width: min(940px, 100%);
   max-height: 92vh;
-  overflow: auto;
+  /* v3.5.402：同上，卡片竖排 + 中间滚动，"确认稿件"常驻卡底 */
+  display: flex; flex-direction: column;
+  overflow: hidden;
   padding: 28px;
   border: 1px solid rgba(205, 215, 244, 0.3);
   border-radius: 12px;

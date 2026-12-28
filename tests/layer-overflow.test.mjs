@@ -113,3 +113,50 @@ test("触觉关怀层：点完部位要把对白滚进可读区（避开吸底�
   assert.match(direct, /requestAnimationFrame\(\(\)\s*=>\s*\{[\s\S]{0,600}?visibleBottom/, "缺少点后补齐滚动");
   assert.match(direct, /ab\.top\s*-\s*12/, "可读底线必须取吸底按钮实际顶沿（只减按钮高度会重叠 8~14px）");
 });
+
+// v3.5.402：后日谈四层（时间线 / 回信分拣 / 纸条墙 / 校刊校对）的「确认」常驻防线
+// 背景：390×844 实测这四层原来整卡滚动，中间内容一长（分拣 708 / 纸条墙 908 / 校对 1043 高），
+// 玩家要把卡片往下拖 200 / 400 / 558px 才看得到「确认」——没有任何提示，多数人会以为没做对。
+// 矮屏档（≤560 高）从 v3.5.297 起就是「卡片竖排、中间滚动、按钮留在卡底」，这次把同一套提到全部档位。
+// 锁三件事：①四张卡片必须是竖排 flex 容器且自身不滚；②四块内容区必须是能收缩的独立滚动区；
+// ③两端渐隐在全局（非矮屏）也要有，否则非矮屏滚动区没有任何「下面还有」的提示。
+test("后日谈四层：确认按钮常驻卡底（卡片竖排 + 中间独立滚动）", () => {
+  // 注意：.proofread-card 前面还有一条只写 max-height 的窄屏规则，必须从「width: min(940px」那条取
+  const cards = [
+    [".timeline-card", ".timeline-card {\n  width: min(760px"],
+    [".triage-card", ".triage-card {\n  width: min(900px"],
+    [".wall-card", ".wall-card {\n  width: min(920px"],
+    [".proofread-card", ".proofread-card {\n  width: min(940px"],
+  ];
+  for (const [sel, anchor] of cards) {
+    const at = gamesCss.indexOf(anchor);
+    assert.ok(at > 0, `找不到 ${sel} 的主规则（${anchor}）`);
+    const open = gamesCss.indexOf("{", at);
+    const body = gamesCss.slice(open + 1, gamesCss.indexOf("}", open));
+    assert.match(body, /display:\s*flex/, `${sel} 必须是 flex 容器（否则中间滚动区收缩不了）`);
+    assert.match(body, /flex-direction:\s*column/, `${sel} 必须竖排`);
+    assert.match(body, /overflow:\s*hidden/, `${sel} 自身不能再整卡滚（会连带把「确认」滚出屏幕）`);
+    assert.ok(!/overflow:\s*auto/.test(body), `${sel} 不能退回 overflow:auto`);
+  }
+  // 四块内容区：同一条合并规则里必须同时出现 flex 收缩三件套
+  const i = gamesCss.indexOf("flex: 1 1 auto;\n  min-height: 0;\n  overflow-y: auto;");
+  assert.ok(i > 0, "找不到后日谈滚动区的 flex 收缩规则");
+  const head = gamesCss.slice(Math.max(0, i - 260), i);
+  for (const sel of [".timeline-stage", ".triage-columns", ".wall-columns", ".proofread-columns"]) {
+    assert.ok(head.includes(sel), `滚动区规则漏了 ${sel} —— 漏掉的那层会顶住不缩，等于还是整卡滚`);
+  }
+});
+
+test("后日谈四层：滚动区两端渐隐在非矮屏档也要有（不能让内容看起来被切断）", () => {
+  const shortMedia = gamesCss.indexOf("@media (max-height: 560px)");
+  assert.ok(shortMedia > 0);
+  const globalFade = gamesCss.indexOf(".triage-columns.fade-end");
+  assert.ok(globalFade > 0, "找不到滚动区的 fade-end 规则");
+  assert.ok(
+    globalFade < shortMedia,
+    "fade-end 只写在矮屏档里 —— 非矮屏（390 竖屏、1280 宽屏）滚动时就没有「下面还有内容」的提示",
+  );
+  for (const sel of [".timeline-stage.fade-start", ".wall-columns.fade-start", ".proofread-columns.fade-start"]) {
+    assert.ok(gamesCss.indexOf(sel) > 0 && gamesCss.indexOf(sel) < shortMedia, `${sel} 也必须写在全局，且不能只在矮屏档`);
+  }
+});
