@@ -3916,9 +3916,9 @@ test("缺陷回归（串行）", async () => {
     const a320 = await probeSlotName({ width: 320, height: 480 }, 1.3);
     const a1280 = await probeSlotName({ width: 1280, height: 800 }, 1.0);
     // 不变式：标题被截 ⇒ 点一下必须能看到全名；未被截 ⇒ 不许弹（不打扰）
-    const看全 = (a) => a.info.truncated ? a.hint === LONG : a.hint !== LONG;
+    const canSeeFull = (a) => a.info.truncated ? a.hint === LONG : a.hint !== LONG;
     record('存档槽长名字触屏可看全（被截时点标题弹全名，320 必截必弹、1280 未截不弹）',
-      !!((a844.info.full === LONG && a844.info.attr === LONG && 看全(a844))
+      !!((a844.info.full === LONG && a844.info.attr === LONG && canSeeFull(a844))
         && a320.info.truncated && a320.info.full === LONG && a320.hint === LONG
         && a1280.info.truncated === false && a1280.hint !== LONG
         && a844.errs.length === 0 && a320.errs.length === 0 && a1280.errs.length === 0),
