@@ -388,3 +388,4 @@ qa-results/tc400-*.png
 /qa-results/defects-3.5.401.log
 /qa-results/inp-*.json
 /qa-results/first-*.json
+/qa-results/live401-*.png
