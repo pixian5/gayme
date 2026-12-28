@@ -364,7 +364,7 @@ body.title-mode #heart-bar { display: none; }
      320×480 更狠：「▼ 下翻」压住末行 18×20px，两个汉字看不见）。压扁下移到 10/13px，
      bounce 最多下移 4px → 底部 28px，仍在各档 padding 区内。 */
   bottom: 10px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   color: rgba(255,255,255,0.5);
   animation: bounce 1.2s ease-in-out infinite;
   white-space: nowrap;
@@ -379,7 +379,7 @@ body.title-mode #heart-bar { display: none; }
    否则 320×480 与 844×390 上输入框和「✉ 寄出」会被键盘盖住 */
 #choices.kb-open { gap: 8px; padding-top: 8px; }
 #choices.kb-open .letter-sub { display: none; }
-#choices.kb-open .letter-prompt { font-size: 17px; letter-spacing: 2px; }
+#choices.kb-open .letter-prompt { font-size: calc(17px * var(--ui-scale, 1)); letter-spacing: 2px; }
 
 #choices {
   position: absolute;
@@ -460,7 +460,7 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
   background: rgba(20,18,32,0.7);
   border: 1px solid rgba(255,200,220,0.2);
   color: #fff;
-  font-size: 16px;
+  font-size: calc(16px * var(--ui-scale, 1));
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -518,7 +518,7 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
   border-bottom: 1px solid rgba(255,200,220,0.15);
 }
 .overlay-header h2 {
-  font-size: 22px;
+  font-size: calc(22px * var(--ui-scale, 1));
   letter-spacing: 4px;
   color: #ffd8e4;
 }
@@ -529,7 +529,7 @@ body.game-layer-open #heart-bar { opacity: 0 !important; pointer-events: none; }
   border: none;
   color: #fff;
   cursor: pointer;
-  font-size: 16px;
+  font-size: calc(16px * var(--ui-scale, 1));
 }
 .overlay-close:hover { background: rgba(255,80,80,0.6); }
 .overlay-body {
@@ -623,7 +623,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   border-color: rgba(255,200,220,0.4);
 }
 .save-slot .slot-no {
-  font-size: 28px;
+  font-size: calc(28px * var(--ui-scale, 1));
   line-height: 1.1;
   color: #ffb8c8;
   width: 40px;
@@ -920,7 +920,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 }
 .title-main { text-align: center; margin-bottom: 50px; }
 .title-cn {
-  font-size: 84px;
+  font-size: calc(84px * var(--ui-scale, 1));
   letter-spacing: 24px;
   font-weight: 300;
   background: linear-gradient(180deg, #ffe8f0, #ffb8c8 50%, #d87090);
@@ -931,7 +931,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   margin-bottom: 10px;
 }
 .title-en {
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 6px;
   color: rgba(255,225,238,0.75);
   margin-bottom: 16px;
@@ -946,7 +946,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
    一行显示时（≥768）line-height 不改变可见效果，行盒高度由字号决定。 */
 .title-en { line-height: 1.6; }
 .title-sub {
-  font-size: 16px;
+  font-size: calc(16px * var(--ui-scale, 1));
   letter-spacing: 4px;
   color: rgba(255,235,245,0.8);
 }
@@ -963,7 +963,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   border: 1px solid rgba(255,200,220,0.3);
   border-radius: 30px;
   color: #fff;
-  font-size: 17px;
+  font-size: calc(17px * var(--ui-scale, 1));
   font-family: inherit;
   letter-spacing: 4px;
   cursor: pointer;
@@ -979,7 +979,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   position: absolute;
   bottom: 16px;
   right: 20px;
-  font-size: 11px;
+  font-size: calc(11px * var(--ui-scale, 1));
   color: rgba(255,255,255,0.62);
   letter-spacing: 2px;
 }
@@ -1129,7 +1129,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   background: linear-gradient(135deg, rgba(20,18,32,0.78), rgba(40,30,55,0.78));
   border: 1px solid rgba(255,200,220,0.25);
   border-radius: 22px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px;
   color: #ffd8e4;
   opacity: 0;
@@ -1548,7 +1548,7 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   border: 1px solid rgba(255, 200, 220, 0.4);
   border-radius: 10px;
   color: #ffe8f0;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale, 1));
   line-height: 1.8;
   letter-spacing: 1px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.6);
@@ -1839,7 +1839,7 @@ button.moment-action {
   padding: 30px;
 }
 .doodle-prompt {
-  color: #ffd8e4; font-size: 16px; letter-spacing: 4px;
+  color: #ffd8e4; font-size: calc(16px * var(--ui-scale, 1)); letter-spacing: 4px;
   margin-bottom: 16px;
 }
 .doodle-canvas-wrap {
@@ -1873,7 +1873,7 @@ button.moment-action {
   border-radius: 10px;
   color: #ffd8e4;
   font-family: inherit;
-  font-size: 14px;
+  font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 4px;
   cursor: pointer;
 }
@@ -1894,13 +1894,13 @@ button.moment-action {
   background: rgba(255,216,138,0.18);
   border: 1px solid rgba(255,220,150,0.4);
   border-radius: 6px;
-  font-size: 13px;
+  font-size: calc(13px * var(--ui-scale, 1));
   color: #ffd88a;
   letter-spacing: 2px;
 }
 .p-bar {
   display: flex; align-items: center; gap: 8px;
-  font-size: 12px; margin-top: 6px;
+  font-size: calc(12px * var(--ui-scale, 1)); margin-top: 6px;
   color: rgba(255,255,255,0.7);
 }
 .p-bar-track {

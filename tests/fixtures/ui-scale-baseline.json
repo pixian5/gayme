@@ -1,0 +1,686 @@
+[
+ {
+  "file": "css/style.css",
+  "selector": ".clue-hotspot::after",
+  "value": "14px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".inbox-avatar",
+  "value": "20px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".moment-avatar",
+  "value": "18px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".dream-scene .ds-icon",
+  "value": "26px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": "#choices > div",
+  "value": "18px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": "#click-hint",
+  "value": "12px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".title-cn",
+  "value": "54px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": "#click-hint",
+  "value": "12px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": "#day-bar",
+  "value": "12px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": "#btn-more",
+  "value": "18px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": "#top-bar button",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".title-cn",
+  "value": "clamp(48px, 12vh, 68px)",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".title-en",
+  "value": "11px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".title-sub",
+  "value": "13px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".title-menu button",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".title-cn",
+  "value": "62px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".title-menu button",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": "#top-bar button",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".acct-avatar",
+  "value": "18px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".echo-icon",
+  "value": "22px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".silence-btn",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".inbox-avatar",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/style.css",
+  "selector": ".moment-avatar",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".photo-target::after",
+  "value": "11px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".scent-icon",
+  "value": "36px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-prompt",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-slot-label",
+  "value": "11px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-deck-card::after",
+  "value": "24px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-prompt",
+  "value": "14px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-slot-label",
+  "value": "11px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-card-name",
+  "value": "14px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-card-orient",
+  "value": "10px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-prompt",
+  "value": "14px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-slot-label",
+  "value": "11px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-card-name",
+  "value": "14px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-card-orient",
+  "value": "10px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tarot-actions button",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".dw-canvas:empty::before",
+  "value": "14px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".pz-board:empty::before",
+  "value": "14px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".scentmem-layer .sm-card-icon",
+  "value": "18px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".scentmem-layer .sm-card-name",
+  "value": "13px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".scentmem-layer .sm-prompt, .scentmem-layer .sm-info",
+  "value": "13px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".sm-card-icon",
+  "value": "28px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".scentmem-layer .sm-card-icon",
+  "value": "18px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".scentmem-layer .sm-card-name",
+  "value": "13px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".scentmem-layer .sm-prompt",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".scentmem-layer .sm-info",
+  "value": "13px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".wc-target-line::after",
+  "value": "10px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".collage-chip",
+  "value": "13px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".touch-dialogue-text",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".temp-value",
+  "value": "40px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".mm-row label",
+  "value": "13px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".ru-prompt, .cl-prompt, .fo-prompt, .sm-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".cl-char",
+  "value": "22px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".fo-scene-content",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".sm-card-icon",
+  "value": "24px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".sm-card-name",
+  "value": "14px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".kt-prompt, .lk-prompt, .og-prompt, .ob-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".lk-val",
+  "value": "28px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".og-action-label",
+  "value": "13px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".ff-prompt, .wc-prompt, .bt-prompt, .ec-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".ff-reading-title, .wc-reading-title, .bt-reading-title, .ec-reading-title",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".cp-prompt, .tg-prompt, .bl-prompt, .pd-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tg-display",
+  "value": "22px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tg-option",
+  "value": "14px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".bl-item",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".cp-reading-title, .tg-reading-title, .bl-reading-title, .pd-reading-title",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".mt-prompt, .sc-prompt, .ln-prompt, .tn-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".mt-reading-title, .sc-reading-title, .ln-reading-title, .tn-reading-title",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".tn-string",
+  "value": "13px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".ec-prompt, .st-prompt, .ab-prompt, .sp-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".ec-reading-title, .st-reading-title, .ab-reading-title, .sp-reading-title",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".ab-slider-label, .ab-slider-value",
+  "value": "11px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".ka-prompt, .ab_ac-prompt, .gr-prompt, .to-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".gr-slider-label, .gr-slider-value",
+  "value": "12px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".su-prompt, .wm-prompt, .wv-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".dy-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".wm-slider-label, .wm-slider-value",
+  "value": "12px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".dy-slider-label, .dy-slider-value",
+  "value": "12px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".la-body",
+  "value": "12px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".mi-prompt, .la-prompt, .ri-prompt, .mo-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".st-fragment",
+  "value": "14px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".dr-drum",
+  "value": "18px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".st-prompt, .ce-prompt, .dr-prompt, .va-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".chs-cell.chs-target::after",
+  "value": "24px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".chs-cell.chs-piece::before",
+  "value": "28px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".fl-pattern-0::after",
+  "value": "36px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".fl-pattern-3::after",
+  "value": "32px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".postcard-stamp strong",
+  "value": "16px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".postcard-stamp span",
+  "value": "12px",
+  "reason": "装饰尺寸（图标/伪元素/印章）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".ji-fragment",
+  "value": "14px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".chs-cell.chs-piece::before",
+  "value": "22px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".chs-cell.chs-target::after",
+  "value": "18px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".cly-prompt, .ji-prompt, .chs-prompt, .fl-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".triage-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".wall-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".proofread-prompt",
+  "value": "16px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".fl-description",
+  "value": "14px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".pi-key-label",
+  "value": "11px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".pi-note",
+  "value": "13px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".rf-upper, .rf-lower",
+  "value": "20px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".sg-piece",
+  "value": "18px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".as-prompt",
+  "value": "17px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".touch-prompt",
+  "value": "14px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".touch-dialogue-text",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": "#dial-layer .dl-prompt",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": "#dial-layer .dl-display",
+  "value": "30px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": "#dial-layer .dl-key",
+  "value": "19px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".timeline-prompt, .triage-prompt, .wall-prompt, .proofread-prompt",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".postcard-prompt",
+  "value": "17px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".postcard-stamp strong",
+  "value": "15px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": ".postcard-stamp span",
+  "value": "11px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": "#game > .scent-layer .scent-icon",
+  "value": "26px",
+  "reason": "档位压缩值（有意写死）"
+ },
+ {
+  "file": "css/games.css",
+  "selector": "#game > .balance-layer .bl-item",
+  "value": "18px",
+  "reason": "档位压缩值（有意写死）"
+ }
+]
