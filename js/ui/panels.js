@@ -830,6 +830,11 @@ window.SakuraPanels = function (C) {
      面板首屏全是「你还差这个、还差那个」，玩家自己有什么反而看不到。
      折叠不是隐藏信息：标题行写明条数与「✕ 是还没集到的词」，点开就是完整清单，状态在本次会话内保留。 */
   let composeLackOpen = false;
+  /* v3.5.426：「已合成概念」区同样默认折叠。11 条配方全合成后，320×480@130% 下这段是
+     一叠「合成概念 / 名字 / 一行说明」的卡（每张 ≈150px），把下面的「记忆片段」推到第 6 屏之后 ——
+     而面板的主要用途是「我现在有什么词、下一步合什么」，已合成是回看性质的内容。
+     折叠头保留条数与最新一件的名字（成就感不被折掉），点开是完整卡；状态与缺料清单一样存会话级。 */
+  let composeDoneOpen = false;
 
   function renderKeywords() {
     const unlocked = Saves.getKeywords();
@@ -933,8 +938,18 @@ window.SakuraPanels = function (C) {
 
     // 已合成产物
     if (composed.length > 0) {
+      /* v3.5.426：改为折叠段（与「尚缺材料」同一套折叠语言）。
+         头部要能独立读明白：条数 + 最新一件的名字，玩家不点开也知道自己合成了几件、最近合成了什么。 */
+      const latestResult = composed[composed.length - 1];
+      const latestRecipe = (window.COMPOSE_RECIPES || []).find(r => r.result === latestResult);
+      const latestName = latestRecipe ? latestRecipe.resultName : latestResult;
       html += `<div style="margin-bottom:24px;">
-        <div style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd88a;letter-spacing:4px;margin-bottom:12px;">✦ 已合成概念</div>
+        <button class="compose-done-toggle" type="button" aria-expanded="${composeDoneOpen ? "true" : "false"}" aria-controls="compose-done-body" style="display:block;width:100%;min-height:40px;padding:8px 12px;text-align:left;background:rgba(255,255,255,0.03);border:1px solid rgba(255,216,138,0.22);border-radius:10px;color:#ffd88a;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;flex-wrap:wrap;box-sizing:border-box;">
+          <span class="compose-done-arrow" aria-hidden="true">${composeDoneOpen ? "▾" : "▸"}</span>
+          <span>✦ 已合成概念 ${composed.length} 条 · 最新「${escapeHtml(latestName)}」</span>
+          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,216,138,0.55);">${composeDoneOpen ? " · 收起" : " · 点开"}</span>
+        </button>
+        <div class="compose-done-body" id="compose-done-body"${composeDoneOpen ? "" : " hidden"} style="margin-top:10px;">
         <div class="gallery-grid">`;
       composed.forEach(c => {
         const recipe = (window.COMPOSE_RECIPES || []).find(r => r.result === c);
@@ -947,7 +962,7 @@ window.SakuraPanels = function (C) {
           <div class="g-desc">${escapeHtml(desc)}</div>
         </div>`;
       });
-      html += `</div></div>`;
+      html += `</div></div></div>`;
     }
 
     // 记忆片段
@@ -1000,6 +1015,20 @@ window.SakuraPanels = function (C) {
       lackToggle.onclick = () => { composeLackOpen = !composeLackOpen; sync(); };
     }
 
+    /* v3.5.426：「已合成概念」折叠/展开（与上段同一套写法，状态存模块级 composeDoneOpen） */
+    const doneToggle = el.overlayBody.querySelector(".compose-done-toggle");
+    const doneBody = el.overlayBody.querySelector(".compose-done-body");
+    if (doneToggle && doneBody) {
+      const sync = () => {
+        doneBody.hidden = !composeDoneOpen;
+        doneToggle.setAttribute("aria-expanded", composeDoneOpen ? "true" : "false");
+        const arrow = doneToggle.querySelector(".compose-done-arrow");
+        if (arrow) arrow.textContent = composeDoneOpen ? "▾" : "▸";
+      };
+      sync();
+      doneToggle.onclick = () => { composeDoneOpen = !composeDoneOpen; sync(); };
+    }
+
     // 绑定合成按钮
     el.overlayBody.querySelectorAll(".compose-btn").forEach(btn => {
       btn.onclick = () => {
@@ -1024,6 +1053,9 @@ window.SakuraPanels = function (C) {
             flashHint(`✦ 合成回忆：${memory.title}`);
             playSfx("memory");
           }
+          /* v3.5.426：合成成功后「已合成概念」段必须先展开再重渲染 —— 折叠态下新卡在 hidden 容器里，
+             v3.5.420 的 scrollIntoView 会滚到一片空白（元素有 rect 但不可见，滚动等于没发生）。 */
+          composeDoneOpen = true;
           renderKeywords();
           /* v3.5.420：合成成功后把新卡片滚进视野。实测（320×480@130%）：玩家滚到合成台（scrollTop≈300）
              点「合成」，面板重建后 scrollTop 仍是 297，而「已合成概念」第一张卡在 sh 2502 之后 ——

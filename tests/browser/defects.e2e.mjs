@@ -4679,6 +4679,20 @@ test("缺陷回归（串行）", async () => {
   }
   }
 
+  /* 1cc 关键词面板「已合成概念」默认折叠（v3.5.426）
+     整段展开时，合得越多越把自己真正的「已发现关键词」压到后面；本用例把
+     「默认收起 / 头部自带条数与最新一件 / 点开点收双向 / 合成成功后自动展开且新卡在视野内」
+     做成两档（320×480@130%、390×844）断言，避免下轮又退回全展开。 */
+  {
+    const { execFile } = await import("node:child_process");
+    const run = await new Promise((resolve) => {
+      execFile(process.execPath, ["tools/qa-compose-done.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
+        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
+      });
+    });
+    record("关键词「已合成概念」折叠（默认收起/头部信息/合成后自动展开）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
