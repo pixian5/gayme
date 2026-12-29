@@ -1,0 +1,69 @@
+[
+  {
+    "layerOpen": true,
+    "hasCard": true,
+    "hasIcon": true,
+    "hasTitle": true,
+    "hasHint": true,
+    "iconHidden": true,
+    "cardRole": "status",
+    "titleText": "还没有解锁的画",
+    "hintText": "走完任意一条结局后，这一路经过的瞬间会收进这里。触发过的画面一共 11 张。",
+    "legacyExists": false,
+    "cardRect": {
+      "top": 121,
+      "left": 13,
+      "w": 294,
+      "h": 202,
+      "bottom": 323,
+      "right": 307
+    },
+    "overX": 0,
+    "outOfView": false,
+    "oobCount": 0,
+    "closeRect": {
+      "w": 47,
+      "h": 44
+    },
+    "closeHitSelf": true,
+    "closedByButton": true,
+    "reopenOk": true,
+    "closedByEsc": true,
+    "viewport": "320x480@1.3",
+    "pageErrors": []
+  },
+  {
+    "layerOpen": true,
+    "hasCard": true,
+    "hasIcon": true,
+    "hasTitle": true,
+    "hasHint": true,
+    "iconHidden": true,
+    "cardRole": "status",
+    "titleText": "还没有解锁的画",
+    "hintText": "走完任意一条结局后，这一路经过的瞬间会收进这里。触发过的画面一共 11 张。",
+    "legacyExists": false,
+    "cardRect": {
+      "top": 335,
+      "left": 24,
+      "w": 342,
+      "h": 145,
+      "bottom": 480,
+      "right": 366
+    },
+    "overX": 0,
+    "outOfView": false,
+    "oobCount": 0,
+    "closeRect": {
+      "w": 44,
+      "h": 40
+    },
+    "closeHitSelf": true,
+    "closedByButton": true,
+    "reopenOk": true,
+    "closedByEsc": true,
+    "viewport": "390x844@1",
+    "pageErrors": []
+  }
+]
+CG 空态统一卡：两档全过（三要素/role/aria-hidden/无溢出/✕可点/Esc可关/无 pageerror）

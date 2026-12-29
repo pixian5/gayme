@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.425：CG 图鉴空态并入统一空态卡（v3.5.423 的「图标 + 主标题 + 指引」三要素）。
+             此前那张是 v3.5.276 手写的独立一套（.cg-viewer-empty，字号与边框都和别处不同），
+             同一款游戏里两套空态语言，玩家会以为是两个系统的页面；顺手删掉三条死样式。
+
    v3.5.424：关键词面板「收集进度」的计数串在 320×480@130% 右端溢出 24px（「0 段」的「段」压在卡片边上）。
              病根不是宽度不够，而是三段各自 nowrap 又彼此紧邻、没有断行机会 —— 浏览器不会在 inline 边界断行，
              上一版「三段 top 相同」的判据把这种「挤成一行 + 右边被切」判成了通过。
@@ -2639,10 +2643,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.424";
+  const GAME_VERSION = "3.5.425";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.425", note: "CG 图鉴在一张 CG 都没解锁时走的是 v3.5.276 手写的一块（.cg-viewer-empty：17px 标题、13px 正文、独立虚框），而同款游戏里收件箱 / 朋友圈的空态是 v3.5.423 的统一卡（图标 + 主标题 + 指引、字号乘 --ui-scale）——玩家在一次会话里会见到两套空态语言，手写那块还没有图标，读起来更像「出错了」而不是「还没解锁」。本版把手写卡并入统一构造器：panels.js 把 emptyStateCard 挂到 window.SakuraEmptyCard，engine.js 新增 cgEmptyCardHtml() 优先取用、取不到时输出同构 HTML 兜底（post.bundle 若尚未加载，空态不许退化成一行字）；保留「还没有解锁的画」与画面总张数，标题栏「结局图鉴 · 0 / N」不动；顺手删掉 .cg-viewer-empty* 三条死样式。实测 320×480@130% 卡片 294×202（top 121 / 底 323，层内元素越界 0、横向溢出 0、✕ 47×44 命中自身、Esc 可关），390×844 卡片 342×145；两档 pageerror 0。另加探针 tools/qa-cg-empty.mjs 把「三要素 / role=status / 图标 aria-hidden / 无横向溢出 / 层内不越界 / ✕ 可点 / Esc 可关」做成两档断言；tests/empty-state-card.test.mjs 由 3 条扩到 4 条（必须优先取统一构造器 / 兜底同构 / engine 与 css 两侧都不许再留手写结构）。" },
     { ver: "3.5.424", note: "关键词面板「收集进度」的计数串在 320×480@130% 右端溢出 24px（整串 253px 塞进 229px，「0 段」的「段」压在卡片边上）。病根不是宽度不够，而是三段各自 white-space:nowrap 又彼此紧邻、中间没有文本节点 —— 浏览器在 inline 边界找不到断行机会，于是硬挤成一行被裁；而 v3.5.421 加的「三段 top 相同」判据恰好把这种状态判成通过（同一行正是溢出时的样子），假绿了一版。本版段间留真实空格并把三段改 .kw-prog-seg（inline-block + nowrap）：放不下时在「·」处折行，320@130% 折两行、每段完整、段右溢出 0、容器 scrollWidth==clientWidth；devtests 1av 同步改成「每段单行完整 + 不溢出容器」的行为层判据，qa:copy-fit 扩到 6 档（320/390@130%、320/390@90%、320@115%、1280@130%）并改查溢出而非同行。顺带纠正认知：字号档真实范围是 0.9–1.3（saves.js 的 min/max，滑杆 step 0.05），1.5/2.0 并不存在，不该按它们设计判据。" },
     { ver: "3.5.423", note: "收件箱与朋友圈的空态只有一行居中字（「收件箱是空的」「还没有动态」），玩家点开空面板不知道该等什么、也不知道内容从哪来 —— 与 CG 图鉴的空态说明卡（图标 + 主标题 + 指引）不是一套语言。本版把两处改成同一个 emptyStateCard：图标（✉ / ✦）+ 主标题 + 一句「什么时候会有内容」（收件箱写清来信人是诗雨、夏织、苏念；朋友圈写清「走完新的一天」），卡片 role=status、图标 aria-hidden，字号全部跟随 --ui-scale，max-width 420px 兜宽屏，max-width:480px 下内边距收到 18/14。新增 tests/empty-state-card.test.mjs 三条（三要素/两处都走同一构造器/CSS 缩放与窄屏收紧）。" },
     { ver: "3.5.422", note: "130% 字号下关键词面板那句「关键词来自剧情…」占 4 行（137px），把「✦ 关键词合成台」标题压到视口底边 391（面板体 113–412），首屏只剩 21px，新玩家看不出面板下半段还有合成台。本版把说明收成 26 字一句「关键词来自剧情线索与选择；集齐两个可在下方合成台合成新概念。」：320×480@130%/150% 稳定 3 行 109px，合成台标题上到 363；390×844@130% 与 320@100% 各 2 行（81/69px），标题 393/310。三要素（来源、门槛、去处）一字未丢。同版把「九类面板打开后 scrollTop 必须为 0、焦点必须留在面板内」接进 test:defects 全量门（160 → 161 项），让 v3.5.420 修的那个坑今后每轮都被守。" },
@@ -5681,7 +5686,24 @@
     return `<picture class="cg-picture"><source type="image/avif" srcset="${avif}" sizes="${sizes}"><source type="image/webp" srcset="${webp}" sizes="${sizes}"><img src="${cg.img}" data-mc="${cg.img}" alt="${escapeHtml(cg.title)}" loading="lazy" decoding="async" sizes="${sizes}"></picture>`;
   }
 
+  // v3.5.425：CG 图鉴空态并入统一空态卡（v3.5.423 的 emptyStateCard 三要素：图标 + 主标题 + 指引）。
+  // 此前这里是 v3.5.276 手写的一块（.cg-viewer-empty 一套独立字号与边框），与收件箱/朋友圈空态
+  // 不是同一套语言 —— 同一款游戏里两套空态观感，玩家会以为是两个不同系统的页面。
+  // 取不到构造器时用同构兜底（post.bundle 若尚未加载，空态不能退化成一行字）。
+  function cgEmptyCardHtml(total) {
+    const icon = "🖼";
+    const title = "还没有解锁的画";
+    const hint = `走完任意一条结局后，这一路经过的瞬间会收进这里。<br>触发过的画面一共 ${total} 张。`;
+    if (typeof window.SakuraEmptyCard === "function") return window.SakuraEmptyCard(icon, title, hint);
+    return `<div class="empty-card" role="status">
+      <div class="empty-card-icon" aria-hidden="true">${icon}</div>
+      <div class="empty-card-title">${title}</div>
+      <div class="empty-card-hint">${hint}</div>
+    </div>`;
+  }
+
   // v3.5.276：空态图鉴面板（没有解锁任何 CG 时打开，替代原来的静默 return）
+  // v3.5.425：卡片改走统一构造器，见 cgEmptyCardHtml()。
   function openCgViewerEmpty() {
     const old = document.getElementById("cg-viewer-layer");
     if (old) old.remove();
@@ -5696,10 +5718,7 @@
     layer.innerHTML = `
       <div class="cg-viewer-inner">
         <div class="cg-viewer-art cg-viewer-art-empty">
-          <div class="cg-viewer-empty">
-            <div class="cg-viewer-empty-title">还没有解锁的画</div>
-            <div class="cg-viewer-empty-text">走完任意一条结局后，这一路经过的瞬间会收进这里。<br>触发过的画面一共 ${total} 张。</div>
-          </div>
+          ${cgEmptyCardHtml(total)}
         </div>
         <div class="cg-viewer-bar">
           <span class="cg-viewer-title" id="cg-viewer-title">结局图鉴 · 0 / ${total}</span>

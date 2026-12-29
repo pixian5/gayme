@@ -1281,6 +1281,10 @@ window.SakuraPanels = function (C) {
       <div class="empty-card-hint">${hint}</div>
     </div>`;
   }
+  /* v3.5.425：把空态卡构造器挂到全局，供 engine.js 的 CG 图鉴空态层复用。
+     本文件在 post.bundle 里（先于 engine.bundle 执行），但引擎侧仍按「取不到就用同构兜底」写，
+     避免将来打包顺序调整后空态在这一层退化成一行字（构造器零依赖，仅拼字符串，挂全局无副作用）。 */
+  window.SakuraEmptyCard = emptyStateCard;
 
   function renderInbox() {
     const list = Saves.getInbox().slice().reverse();
