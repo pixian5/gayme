@@ -72,6 +72,83 @@ const visible = (sel) => page.evaluate((s) => {
   return !el.classList.contains("hidden") && cs.display !== "none" && cs.visibility !== "hidden" && r.height > 0;
 }, sel);
 
+/* v3.5.431：点不到 #dialog-box 时补一份现场诊断 —— 原来只报「Timeout 1500ms」，
+   分不清是「元素在视口外」「被别的元素挡住」还是「pointer-events 被关」。
+   玩家在真机上也会遇到同样三种情况，所以这份诊断是查缺陷的第一手证据。 */
+const diagDialog = () => page.evaluate(() => {
+  const box = document.querySelector("#dialog-box");
+  if (!box) return { err: "no #dialog-box" };
+  const r = box.getBoundingClientRect();
+  const cs = getComputedStyle(box);
+  const cx = r.x + r.width / 2;
+  const cy = Math.min(r.y + r.height / 2, window.innerHeight - 6);
+  const top = document.elementFromPoint(cx, cy);
+  const layers = [];
+  let n = top;
+  while (n && n !== document.documentElement) {
+    if (n.id || (n.className && String(n.className).trim())) layers.push(`${n.tagName}#${n.id}.${String(n.className).slice(0, 40)}`);
+    n = n.parentElement;
+  }
+  return {
+    rect: { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) },
+    vh: window.innerHeight, vw: window.innerWidth,
+    inView: r.top >= 0 && r.bottom <= window.innerHeight,
+    pointerEvents: cs.pointerEvents, visibility: cs.visibility, display: cs.display, opacity: cs.opacity,
+    cls: String(box.className).slice(0, 80),
+    topAtCenter: top ? `${top.tagName}#${top.id}.${String(top.className).slice(0, 40)}` : "null",
+    topChain: layers.slice(0, 5),
+    /* 中心点在视口外时 elementFromPoint 返回 null，正是 Playwright 点不到的常见原因 */
+    centerOffscreen: cx < 0 || cx > window.innerWidth || cy < 0 || cy > window.innerHeight,
+  };
+});
+const clickDialog = async (i) => {
+  try {
+    await page.click("#dialog-box", { timeout: 1500 });
+    return true;
+  } catch (e) {
+    const d = await diagDialog();
+    /* v3.5.431：snap 与点击之间界面可能已经切走（对白打完 400ms 后信纸层自动弹出并收起对话框），
+       这时 Playwright 点不到 #dialog-box 是**正常**的 —— 玩家也一样无处可点，等层里的按钮即可。
+       只有「对话框还在屏上却点不到」才算缺陷。 */
+    if (d.display === "none" || d.rect.h === 0) return true;
+    if (clickFails++ < 3) {
+      issues.push(`step${i} 对话框点不到: ${String(e.message).split("\n")[0].slice(0, 70)} | diag=${JSON.stringify(d)}`);
+      /* 顺手留一张现场截图（qa-results/），人工看图比读 JSON 快 */
+      try {
+        await page.screenshot({ path: `qa-results/click-fail-${label}-${i}.png` });
+      } catch {}
+    }
+    return false;
+  }
+};
+
+/* v3.5.431：选项节点几何采样 —— 量「选项列表」和「对话框」在屏上是否重叠，
+   以及对话框正文中心点最终被谁接走。窄屏 + 130% 字号下选项两行起步，
+   两者重叠时正文尾巴会被按钮盖住（玩家读不全）。只在 --choices-geo=1 时收集。 */
+const GEO = process.argv.includes("--choices-geo=1");
+const geoRows = [];
+const sampleChoicesGeo = (i, node) => page.evaluate(() => {
+  const box = document.querySelector("#dialog-box");
+  const cont = document.querySelector("#choices");
+  const tx = document.querySelector("#dialog-text");
+  if (!box || !cont) return null;
+  const br = box.getBoundingClientRect();
+  const cr = cont.getBoundingClientRect();
+  const tr = tx ? tx.getBoundingClientRect() : null;
+  const overlap = Math.max(0, Math.min(br.bottom, cr.bottom) - Math.max(br.top, cr.top));
+  let topAt = null;
+  if (tr && tr.height > 0) {
+    const el = document.elementFromPoint(tr.x + tr.width / 2, Math.min(tr.y + tr.height / 2, window.innerHeight - 2));
+    topAt = el ? `${el.tagName}#${el.id}` : "null";
+  }
+  return {
+    box: { y: Math.round(br.top), h: Math.round(br.height), hidden: box.classList.contains("hidden") },
+    choices: { y: Math.round(cr.top), h: Math.round(cr.height), n: cont.querySelectorAll(".choice-btn").length },
+    text: { y: tr ? Math.round(tr.top) : null, h: tr ? Math.round(tr.height) : null },
+    overlap: Math.round(overlap), textCenterHit: topAt, vh: window.innerHeight, vw: window.innerWidth,
+  };
+}).then((g) => { if (g) geoRows.push({ i, node, ...g }); }).catch(() => {});
+
 const snap = () => page.evaluate(() => ({
   /* 字段名是 cur（不是 nodeId）；nodeEnterSeq 每次进节点自增，是最可靠的进度判据 */
   node: window.__game?.state?.currentNode || "",
@@ -125,6 +202,10 @@ for (let i = 0; i < MAX_STEPS; i++) {
     /* 有两种情况都会让对话框隐藏：① 转场淡入淡出的瞬间 ② 玩法层（层自己会隐藏对话）。
        区分办法只有一个 —— 场上有没可点的层按钮。有就走脱身，没有才当转场继续等。 */
     const hasLayerBtn = await page.evaluate(() => {
+      /* v3.5.431：信件节点（#choices 全屏层）现在会主动收起 #dialog-box，
+         于是它看起来和「转场淡出」一样是 dialog-hidden。区分点：层里有没有可点的信纸/选项。
+         没有这一条，探针会在每封信上空转 9 次再误报「对话框连续隐藏」。 */
+      if (document.querySelector("#choices:not(.hidden) .choice-btn, #choices:not(.hidden) textarea")) return true;
       if (document.querySelector(".gh-skip, .mg-skip")) return true;
       return Array.from(document.querySelectorAll("[class$='-layer'] button, #game > .game-layer button"))
         .some((b) => !b.disabled && b.offsetParent !== null);
@@ -177,6 +258,7 @@ for (let i = 0; i < MAX_STEPS; i++) {
 
   /* 有选项：按路线选 */
   if (s.choices.length > 0) {
+    if (GEO) await sampleChoicesGeo(i, s.node);
     const k = picks[pickIdx % picks.length] % s.choices.length;
     pickIdx++;
     const ok = await page.evaluate((idx) => {
@@ -193,9 +275,7 @@ for (let i = 0; i < MAX_STEPS; i++) {
 
   /* 普通推进：打字中点一下跳过，否则点一下推进 */
   const before = `${s.node}|${s.seq}|${s.text.length}`;
-  await page.click("#dialog-box", { timeout: 1500 }).catch((e) => {
-    if (clickFails++ < 3) issues.push(`step${i} 对话框点不到: ${String(e.message).split("\n")[0].slice(0, 90)}`);
-  });
+  await clickDialog(i);
   await page.waitForTimeout(90);
   const s2 = await snap();
   const after = `${s2.node}|${s2.seq}|${s2.text.length}`;
@@ -208,9 +288,7 @@ for (let i = 0; i < MAX_STEPS; i++) {
   }
   if (after === before && !s2.typing) {
     /* 再给一次机会（有些节点有转场动画） */
-    await page.click("#dialog-box", { timeout: 1500 }).catch((e) => {
-    if (clickFails++ < 3) issues.push(`step${i} 对话框点不到: ${String(e.message).split("\n")[0].slice(0, 90)}`);
-  });
+    await clickDialog(i);
     await page.waitForTimeout(160);
     const s3 = await snap();
     if (`${s3.node}|${s3.seq}|${s3.text.length}` === before && !s3.ending && !s3.blocker && s3.choices.length === 0) {
@@ -233,6 +311,14 @@ console.log(`步数 ${steps} | 结局 ${fin.ending ? (fin.endingId || "已显示
 console.log(`正文空白 ${emptyText} 次 | 卡死 ${stuckStreak} | pageerror/console ${errors.length}`);
 if (stat.visited >= 0) console.log(`历史条数 ${stat.visited} | affection ${JSON.stringify(stat.affection)}`);
 if (issues.length) { console.log("问题："); issues.slice(0, 12).forEach((x) => console.log("  ✗ " + x)); } else console.log("问题：0");
+if (GEO) {
+  /* 重叠采样汇总：overlap>8 且对话框未隐藏 = 正文与选项按钮在屏上叠住 */
+  const bad = geoRows.filter((g) => g.overlap > 8 && !g.box.hidden);
+  console.log(`选项几何采样 ${geoRows.length} 个节点 | 对话框与选项重叠 >8px 且对话框可见：${bad.length}`);
+  bad.slice(0, 5).forEach((g) => console.log(`  ⚠ node=${g.node} overlap=${g.overlap} boxY=${g.box.y} choicesY=${g.choices.y} textH=${g.text.h} textCenterHit=${g.textCenterHit} vp=${g.vw}x${g.vh}`));
+  const fs = await import("node:fs");
+  fs.writeFileSync(`qa-results/choices-geo-${label}.json`, JSON.stringify(geoRows, null, 1));
+}
 if (errors.length) { console.log("错误："); [...new Set(errors)].slice(0, 8).forEach((x) => console.log("  ! " + x)); }
 
 await browser.close();

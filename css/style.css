@@ -356,6 +356,37 @@ body.title-mode #heart-bar { display: none; }
   user-select: text;
   -webkit-user-select: text;
 }
+/* v3.5.431：信件 UI 顶部的「上一句」引用 —— showLetter 现在会收起 #dialog-box
+   （否则对白整块留在 #choices 的 0.66 暗层底下，按钮压着半透明灰字）。
+   对白改由这一行承载：两行截断，超出就省略，不参与点击（pointer-events:none）。 */
+.letter-lastline {
+  flex: 0 0 auto;
+  max-width: 90vw;
+  padding: 8px 12px;
+  font-size: calc(12px * var(--ui-scale, 1));
+  line-height: 1.7;
+  letter-spacing: 1px;
+  color: rgba(255, 200, 220, 0.62);
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 2px solid rgba(255, 200, 220, 0.32);
+  border-radius: 6px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* v3.5.431：选项 / 信件层打开时把日期条与好感心条淡出。
+   #choices 是 inset:0 的全屏层，内容从 64px 起排（矮屏 padding-top），而顶栏下方还压着
+   日期条（top 14 + 约 44px）与横排心条（top 58 + 约 30px）：320×480@130% 实测「你的回信——」
+   正好被日期条和心条夹在中间，读不出来；这不只是 431 新加的「上一句」被压，原来就在。
+   这两块信息在选项层里玩家既点不到（pointer-events:none）也来不及看，淡出后
+   选项/信纸才是这一屏唯一该读的东西。（:has 是本项目既有用法，见 #game:has(> .game-layer)。） */
+#game:has(#choices:not(.hidden)) #day-bar,
+#game:has(#choices:not(.hidden)) #heart-bar {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
 #dialog-text .caret {
   display: inline-block;
   width: 2px;

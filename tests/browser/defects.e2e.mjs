@@ -4751,6 +4751,21 @@ test("缺陷回归（串行）", async () => {
     record("合成台只列未合成配方（满收集面板 3190→1953）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
   }
 
+  /* 1ch 信件层收起对话框 + 「上一句」引用（v3.5.431）
+     改前 showLetter 打开 #choices（inset:0 全屏层，0.66 暗底 + blur）不收起 #dialog-box，
+     对白整块留在暗层底下、被选项按钮压住（320×480@130% 对话框 316~466 与按钮完全重叠，
+     正文中心 elementFromPoint = BUTTON#.choice-btn）。本项走真实信件节点 letter_1 / letter_2 × 三档：
+     ①#dialog-box 必须 hidden ②.letter-lastline 存在、非空、在屏内 ③不与选项/输入框重叠 ④pageerror 0。 */
+  {
+    const { execFile } = await import("node:child_process");
+    const run = await new Promise((resolve) => {
+      execFile(process.execPath, ["tools/qa-letter-layer.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
+        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
+      });
+    });
+    record("信件层收起对话框 + 「上一句」引用（6/6 档）", run.code === 0, { tail: run.out.trim().split("\n").slice(-4) });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

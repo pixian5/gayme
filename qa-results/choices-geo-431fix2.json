@@ -1,0 +1,112 @@
+[
+ {
+  "i": 76,
+  "node": "day2_choice",
+  "box": {
+   "y": 0,
+   "h": 0,
+   "hidden": true
+  },
+  "choices": {
+   "y": 0,
+   "h": 480,
+   "n": 4
+  },
+  "text": {
+   "y": 0,
+   "h": 0
+  },
+  "overlap": 0,
+  "textCenterHit": null,
+  "vh": 480,
+  "vw": 320
+ },
+ {
+  "i": 127,
+  "node": "d3_choice",
+  "box": {
+   "y": 0,
+   "h": 0,
+   "hidden": true
+  },
+  "choices": {
+   "y": 0,
+   "h": 480,
+   "n": 3
+  },
+  "text": {
+   "y": 0,
+   "h": 0
+  },
+  "overlap": 0,
+  "textCenterHit": null,
+  "vh": 480,
+  "vw": 320
+ },
+ {
+  "i": 156,
+  "node": "letter_1",
+  "box": {
+   "y": 0,
+   "h": 0,
+   "hidden": true
+  },
+  "choices": {
+   "y": 0,
+   "h": 480,
+   "n": 3
+  },
+  "text": {
+   "y": 0,
+   "h": 0
+  },
+  "overlap": 0,
+  "textCenterHit": null,
+  "vh": 480,
+  "vw": 320
+ },
+ {
+  "i": 172,
+  "node": "d4_choice",
+  "box": {
+   "y": 0,
+   "h": 0,
+   "hidden": true
+  },
+  "choices": {
+   "y": 0,
+   "h": 480,
+   "n": 3
+  },
+  "text": {
+   "y": 0,
+   "h": 0
+  },
+  "overlap": 0,
+  "textCenterHit": null,
+  "vh": 480,
+  "vw": 320
+ },
+ {
+  "i": 210,
+  "node": "letter_2",
+  "box": {
+   "y": 0,
+   "h": 0,
+   "hidden": true
+  },
+  "choices": {
+   "y": 0,
+   "h": 480,
+   "n": 3
+  },
+  "text": {
+   "y": 0,
+   "h": 0
+  },
+  "overlap": 0,
+  "textCenterHit": null,
+  "vh": 480,
+  "vw": 320
+ }
+]
