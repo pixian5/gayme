@@ -3,6 +3,17 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.433：浮字提示条（#flash-hint）的位置只在「弹出那一刻」算一次 —— 玩家先看到
+             「🌸 林诗雨 发了新动态」，1.2 秒窗口内点开关键词面板，提示条仍钉在 top:88，
+             320×480@130% 与「收集进度 · 关键词 0/11 · 合成 0/11 · 记忆 0 段」那行重叠 13494px²
+             （截图里两行字叠成一团）；390×844 压正文区 7577px²、844×390 压 8539px²。
+             3.5.395~3.5.399 的「浮层打开时挪到面板下沿之外」只在面板已开、提示后弹时生效。
+             修法：把那段尺寸 + 定位逻辑抽成可重入的 layoutFlashHint()，显示时算一次、
+             openOverlay 渲染后与 closeOverlay 收起后各再算一次（关面板要归位，否则停在下沿之外压对话框）。
+             新增探针 tools/qa-flash-hint.mjs（三档 × before/inside/after 三场景），对线上 3.5.432 跑
+             before 场景三档全红（13494px²）、本地三档全绿。顺带修整局试玩探针的翻页误报
+             （长段落点击是「先翻页、翻到底才推进」，此前把正常翻页当「点了没反应」）。
+
    v3.5.432：431 的「上一句」引用让自由写信界面高了 36px，软键盘弹出后「✉ 寄出」被顶出可见区
              （320×480 键盘吃掉 192px 后可用高度 288，按钮 bottom 从 263 推到 299，defects 1l inView=false）。
              键盘期收起引用行（#choices.kb-open .letter-lastline{display:none}）—— 输入时玩家在看输入框。
@@ -2680,10 +2691,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.432";
+  const GAME_VERSION = "3.5.433";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.433", note: "浮字提示条压面板：玩家先看到「🌸 林诗雨 发了新动态」、1.2 秒窗口内点开关键词面板，提示条还钉在 top:88——320×480@130% 与「收集进度 · 关键词 0/11 · 合成 0/11 · 记忆 0 段」那行重叠 13494px²，两行字叠成一团；390×844 压正文区 7577px²、844×390 压 8539px²。3.5.395~3.5.399 做的「浮层打开时挪到面板下沿之外」只在面板已开、提示后弹时生效，缺的是「提示先弹、面板后开」这一半。现在把那套尺寸与定位逻辑抽成可重入的 layoutFlashHint()：显示时算一次，openOverlay 渲染完与 closeOverlay 收起后各再算一次（关面板要归位，否则停在面板下沿之外、压到刚露出来的对话框）。新增探针 tools/qa-flash-hint.mjs（320×480 / 390×844 / 844×390 × 提示先弹 / 面板先开 / 关面板归位），对线上 3.5.432 跑三道 before 全红 13494px²、本地三档全 0 重叠。另修整局试玩探针的翻页误报：320×480@130% 有 270 个溢出节点，点击是「先翻页、翻到最后一屏才推进」，原来判据只看节点与文本长度，把正常翻页记成「点了没反应」（picks=0 一条路线在 sy4_normal_1/2/3 三个 181/171/207 字节点连报 3 条假红），现在把正文 scrollTop 纳入判据。" },
     { ver: "3.5.432", note: "修 3.5.431 自己引入的回归：信件层新加的「上一句」引用（.letter-lastline）让自由写信界面高了 36px，软键盘弹出后「✉ 寄出」被顶出可见区 —— 320×480 下键盘吃掉 192px、可用高度只剩 288，按钮 bottom 从 263 推到 299（defects 1l 实测 inView=false，844×390 同样 253 > 234）。修法：#choices.kb-open .letter-lastline { display: none } —— 键盘期与 .letter-sub 一样让位，玩家此刻在看输入框。复测 320×480 / 390×844 / 844×390 三档：paddingBottom 192/338/156 与键盘高度一致，寄出键 bottom 251 / 370 / 216 全部落在键盘上方（inView true），键盘处理器正常解除、寄出后进入 senior_13_stay。契约 tests/letter-layer.test.mjs 补一条（kb-open 必须收起引用行）。" },
     { ver: "3.5.431", note: "信件节点（node.letter）弹出信纸层时没有收起对话框：#choices 是 inset:0 的全屏层（rgba(10,8,18,0.66) 暗底 + blur(4px)），而 showLetter 只往里追加内容，于是本节点刚打完的对白整块留在暗层底下。320×480@130% 实测对话框矩形 316~466 与三个选项按钮完全重叠，正文中心的 elementFromPoint 直接是 BUTTON#.choice-btn —— 玩家看到的是「按钮压着半透明灰字」，既读不全又显脏（qa-results/click-fail-431diag2-155.png 是改前截图）；240×480 等更矮的档更糟。同时信纸标题「你的回信——」被日期条（top 14 + 约 44px）与横排心条（top 58 + 约 30px）夹在中间，三者叠在一起。本版三处修改：①showLetter 里把 #dialog-box 收起（el.dialogBox.classList.add hidden）；②对白不丢——在 prompt 下补一行『上一句：…』引用（.letter-lastline，两行 -webkit-line-clamp 截断、pointer-events:none 不挡点击、12px 跟随界面字号）；③选项/信件层打开期间（#game:has(#choices:not(.hidden))）把日期条与好感心条淡出，这一屏只留信纸。实测 letter_1 / letter_2 × 320×480@130% / 390×844@130% / 1280×800 三档共 6 例：对话框与选项重叠 150 → 0、.letter-lastline 36px 在屏内且不与选项/输入框重叠、pageerror 0。顺带修整局试玩探针（tools/qa-playthrough.mjs）三处误报：信件层收起对话框后被当成「对话框连续隐藏」空转、snap 与点击之间界面切走算「点不到」（现在 display:none 直接放行并留现场截图）、点不到时补一份几何诊断（rect / 遮挡链 / pointer-events）。新增契约 tests/letter-layer.test.mjs 4 条与探针 npm run qa:letter-layer（三档 × 信件节点），defects 全量门加第 168 项。" },
     { ver: "3.5.430", note: "关键词面板最肥的一段不是折叠区，是合成台：recipes（原料已齐）把已合成的配方也照列——结果名换成真名、后面标「已合成」，于是满收集（11 条合了 10 条）时 10 条是死行，320×480@130% 每条约 135px、合计 1485px（5.2 屏），把真正的「还没合的 1 条」和下面的「已合成概念 / 记忆片段 / 已发现关键词」全挤到后面；而这批死行提供的信息（合成了什么、叫什么）在「✦ 已合成概念」折叠段里已经完整有一份（含名字与一段说明）。本版合成台只列「还没合成」的配方（pendingRecipes = recipes 去掉 composed），已合成的交给下面那段；若一条不剩（pendingRecipes 与 lockedRecipes 都空）就给一句『✦ N 条配方已全部合成 —— 点下面「已合成概念」回看』，不留一个空列表让玩家以为坏了。实测（tools/qa-compose-list.mjs 三场景 × 两档；tools/qa-panel-density.mjs 前后对比）：10/11 场景合成台段 320 档 1563 → 239px、列表 1 条 1 个合成按钮；11/11 场景列表空 + 提示 + 段 88px；满收集面板 scrollHeight 3190 → 1953、「已发现关键词」1910 → 673（390×844 2271 → 1322 / 1483 → 534）；中后期 2512 → 2129；「已合成概念」段卡数不减（10/11/3 场景分别 10/11/3 张）。3/11 场景（集齐 11 词只合了 3 条）仍有 8 条真实待合配方、段 1384px，属内容不属冗余，已在待实现里记下列表折叠的取舍。新增契约 tests/compose-list.test.mjs 4 条与探针 npm run qa:compose-list，defects 全量门加第 167 项。" },
@@ -5308,49 +5320,17 @@
     flashHint(text, duration, true);
   }
 
-  function showHintNow(text, duration) {
-    let hint = document.getElementById("flash-hint");
-    if (!hint) {
-      hint = document.createElement("div");
-      hint.id = "flash-hint";
-      hint.setAttribute("role", "status");
-      hint.setAttribute("aria-live", "polite");
-      /* v3.5.344：此前只有 left:50% 而没有 width —— fixed 元素的 shrink-to-fit 可用宽度等于
-         「视口宽 - left」，于是提示条最多只有半屏宽：320 宽屏上就锁死在 160px，
-         v3.5.341/342 那两句三十来字的提示被压成 160×166 的竖柱（6 行）。加 width:max-content
-         让宽度按内容伸到 max-width 才换行。 */
-      hint.style.cssText = "position:fixed;top:88px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100vw - 48px));padding:14px 28px;background:rgba(20,18,32,0.9);border:1px solid rgba(255,200,220,0.4);border-radius:12px;color:#ffd8e4;font-size:16px;line-height:1.7;letter-spacing:2px;text-align:center;z-index:9999;pointer-events:none;transition:opacity 0.3s;";
-      document.body.appendChild(hint);
-    }
-    hint.textContent = text;
-    hint.style.opacity = "1";
-    // v3.5.282：固定 top:88px 时，320×480 @130% 下提示条正好压住心条（诗雨/夏织/苏念 的 ♡，
-    // 心条 92~117、提示条 88~200，重叠 4000px²）；390 同理。改成按心条底边动态下移，
-    // 并夹在对话框上沿之上——关键词 / 回忆这类提示一弹就把好感度或对白盖住，读起来很脏。
-    /* v3.5.395：浮层（存档 / 读档 / 设置 / 图鉴…）打开时，提示条原来固定在 top:88 且 z-index:9999，
-       一定压在面板内容上 —— 实测 390×844 提示条 127~184 正压在读档面板的第一槽，
-       320×480 同理；玩家若点了「命名」，输入框上半截也会被盖住（提示 1.2 秒内看不清自己改的名字）。
-       浮层打开时改成紧凑单行、挪到面板下沿之外，只占「面板底边 ↔ 视口底边」那条空白；
-       空间不够就贴视口底部，最多与面板底部圆角重叠几像素（那里是面板内边距，没有内容）。
-       关掉浮层后下一次提示自动回到默认尺寸。 */
+  /* v3.5.433：提示条位置以前只在「弹出那一刻」算一次 —— 玩家看见「🌸 夏织 发了新动态」后
+     立刻点开关键词面板，面板渲染出来时提示条还钉在 top:88，正压在「收集进度」卡片上
+     （320×480@130% 截图实证：toast 与「关键词 N/M · 合成 N/M · 记忆 N 段」那行叠成一团）。
+     3.5.395~3.5.399 做的「浮层打开时把提示条挪到面板下沿之外」只在面板已开时再弹提示才生效。
+     这里把那段定位逻辑抽成可重入的 layoutFlashHint()：显示时算一次，浮层开 / 关时各再算一次。 */
+  function layoutFlashHint() {
+    const hint = document.getElementById("flash-hint");
+    if (!hint) return;
+    /* 面板矩形是定位基准：浮层开着时提示条挪到面板下沿之外，浮层没开时按心条/对话框夹取。 */
     const openPanel = document.querySelector("#overlay:not(.hidden) .overlay-panel")
       || document.querySelector(".screen:not(.hidden) .overlay-panel");
-    /* v3.5.396：全屏层（收件箱回复层等）整块占满视口，没有「面板下方」那条空白可放 ——
-       实测 320×480@130% 下提示条 127~184 正压在私信正文中间，玩家在 30 秒倒计时的窗口里
-       连信都读不完整。这类层改成贴视口顶部的细条（约 22px 高），落在卡片上沿之外；
-       卡片自己的内边距（≥18px）足够把正文压下去，即使窄档差几像素也只压到卡片空白区。 */
-    /* v3.5.397：原来只认收件箱回复层，实测玩法层同样吃这个亏 —— 320×480@130% 下提示条
-       （127~184）把调音画布的 tn-canvas 压了 10388px²、把跑步玩法的 .mg-stage（含
-       「跳过这个玩法」与「跑步 ·」标题行）压了 10388px²，玩法说明卡开着时还盖住右上「知道了」。
-       玩法层（gamekit 的 .game-layer / 旧迷你玩法的 .mg-overlay）都是全屏层，面板外没有空白，
-       和回复层一个处境，所以统一走 slim 贴顶档。 */
-    /* v3.5.398：梦境层也要进名单 —— 它不挂 body.game-layer-open，顶栏一直可见可点，
-       玩家点「存到槽位」时提示条照旧落在 88px，320×480@130% 实测正好压住 .dream-grid 里
-       「📚图书馆」「🏃操场」两张场景卡各 5148px²，连图标都被盖掉。 */
-    /* v3.5.399：回声层与气味闪回层同样不挂 body.game-layer-open，顶栏在层内可点。
-       320×480@130% 实测：回声层提示条压 .echo-quote（那个大字「敢」）4033px²、
-       气味闪回层压正文 .scent-recall-text 5745px² 与「她那时候在图书馆里这么说」1338px²；
-       横屏 844×390@130% 更重（提示条 88~145，压回声标题 1178 + 大字 3029、气味正文 7740）。 */
     const fullLayer = document.querySelector(".inbox-reply-layer, .game-layer, .mg-overlay, .dream-layer, .echo-layer, .scent-recall-layer");
     const slim = !!(fullLayer && !openPanel);
     /* v3.5.398：梦境层比其它层更“满顶” —— 标题行盒与右上「✕ 醒来」都从 20px 起，
@@ -5389,6 +5369,52 @@
         if (top > limit && limit >= 60) hint.style.top = `${limit}px`;
       }
     }
+  }
+
+
+  function showHintNow(text, duration) {
+    let hint = document.getElementById("flash-hint");
+    if (!hint) {
+      hint = document.createElement("div");
+      hint.id = "flash-hint";
+      hint.setAttribute("role", "status");
+      hint.setAttribute("aria-live", "polite");
+      /* v3.5.344：此前只有 left:50% 而没有 width —— fixed 元素的 shrink-to-fit 可用宽度等于
+         「视口宽 - left」，于是提示条最多只有半屏宽：320 宽屏上就锁死在 160px，
+         v3.5.341/342 那两句三十来字的提示被压成 160×166 的竖柱（6 行）。加 width:max-content
+         让宽度按内容伸到 max-width 才换行。 */
+      hint.style.cssText = "position:fixed;top:88px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100vw - 48px));padding:14px 28px;background:rgba(20,18,32,0.9);border:1px solid rgba(255,200,220,0.4);border-radius:12px;color:#ffd8e4;font-size:16px;line-height:1.7;letter-spacing:2px;text-align:center;z-index:9999;pointer-events:none;transition:opacity 0.3s;";
+      document.body.appendChild(hint);
+    }
+    hint.textContent = text;
+    hint.style.opacity = "1";
+    // v3.5.282：固定 top:88px 时，320×480 @130% 下提示条正好压住心条（诗雨/夏织/苏念 的 ♡，
+    // 心条 92~117、提示条 88~200，重叠 4000px²）；390 同理。改成按心条底边动态下移，
+    // 并夹在对话框上沿之上——关键词 / 回忆这类提示一弹就把好感度或对白盖住，读起来很脏。
+    /* v3.5.395：浮层（存档 / 读档 / 设置 / 图鉴…）打开时，提示条原来固定在 top:88 且 z-index:9999，
+       一定压在面板内容上 —— 实测 390×844 提示条 127~184 正压在读档面板的第一槽，
+       320×480 同理；玩家若点了「命名」，输入框上半截也会被盖住（提示 1.2 秒内看不清自己改的名字）。
+       浮层打开时改成紧凑单行、挪到面板下沿之外，只占「面板底边 ↔ 视口底边」那条空白；
+       空间不够就贴视口底部，最多与面板底部圆角重叠几像素（那里是面板内边距，没有内容）。
+       关掉浮层后下一次提示自动回到默认尺寸。 */
+    /* v3.5.396：全屏层（收件箱回复层等）整块占满视口，没有「面板下方」那条空白可放 ——
+       实测 320×480@130% 下提示条 127~184 正压在私信正文中间，玩家在 30 秒倒计时的窗口里
+       连信都读不完整。这类层改成贴视口顶部的细条（约 22px 高），落在卡片上沿之外；
+       卡片自己的内边距（≥18px）足够把正文压下去，即使窄档差几像素也只压到卡片空白区。 */
+    /* v3.5.397：原来只认收件箱回复层，实测玩法层同样吃这个亏 —— 320×480@130% 下提示条
+       （127~184）把调音画布的 tn-canvas 压了 10388px²、把跑步玩法的 .mg-stage（含
+       「跳过这个玩法」与「跑步 ·」标题行）压了 10388px²，玩法说明卡开着时还盖住右上「知道了」。
+       玩法层（gamekit 的 .game-layer / 旧迷你玩法的 .mg-overlay）都是全屏层，面板外没有空白，
+       和回复层一个处境，所以统一走 slim 贴顶档。 */
+    /* v3.5.398：梦境层也要进名单 —— 它不挂 body.game-layer-open，顶栏一直可见可点，
+       玩家点「存到槽位」时提示条照旧落在 88px，320×480@130% 实测正好压住 .dream-grid 里
+       「📚图书馆」「🏃操场」两张场景卡各 5148px²，连图标都被盖掉。 */
+    /* v3.5.399：回声层与气味闪回层同样不挂 body.game-layer-open，顶栏在层内可点。
+       320×480@130% 实测：回声层提示条压 .echo-quote（那个大字「敢」）4033px²、
+       气味闪回层压正文 .scent-recall-text 5745px² 与「她那时候在图书馆里这么说」1338px²；
+       横屏 844×390@130% 更重（提示条 88~145，压回声标题 1178 + 大字 3029、气味正文 7740）。 */
+    layoutFlashHint();
+
     hintBusy = true;
     clearTimeout(hintTimer);
     hintTimer = setTimeout(() => {
@@ -5580,6 +5606,9 @@
       totalMs: Math.round((performance.now() - __overlayT0) * 10) / 10,
     };
     watchOverlayScroll();
+    /* v3.5.433：面板渲染完再定位一次提示条 —— 玩家可能先看到「🌸 夏织 发了新动态」，
+       再点开关键词面板，那 1.2 秒里提示条还钉在 top:88，正压在「收集进度」卡片上。 */
+    layoutFlashHint();
     ensureOverlayFocus();   // v3.5.338：渲染完再送焦点，见 ensureOverlayFocus 注释
   }
   /* v3.5.338：面板渲染完必须把焦点送进面板内。
@@ -5652,6 +5681,9 @@
     // v3.5.9：关于页的 toggle 委托挂在 #overlay-body 上，关闭时显式 removeEventListener。
     if (overlayMode === "about") window.SakuraAbout?.dispose?.();
     el.overlay.classList.add("hidden");
+    /* v3.5.433：面板收起后提示条要回到默认档（心条 / 对话框夹取），否则它会停在
+       「面板下沿之外」那个为面板量身定的位置，压到刚露出来的对话框正文上。 */
+    layoutFlashHint();
     restoreOverlayBackground();   // v3.5.367：把背景的 aria-hidden 原样还回去
     /* v3.5.364：关闭图鉴时才把这一类标记为已看（打开时已经渲染过「新」角标，玩家看得到）。
        放在这里而不是打开时，是因为「一进面板就清零」会让玩家永远看不到哪几张是新的。 */

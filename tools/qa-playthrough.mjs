@@ -156,6 +156,10 @@ const snap = () => page.evaluate(() => ({
   inGame: !!window.__game?.state?.inGame,
   typing: !!window.__game?.state?.isTyping,
   text: (document.querySelector("#dialog-text")?.textContent || "").trim(),
+  /* v3.5.433：正文翻页也算「点了一下有反应」—— 长段落（320×480@130% 有 270 个溢出节点）
+     点击是「先翻页、翻到底才推进」，此前判据只看 node/seq/textLen，把正常翻页当成「点了没反应」
+     （整局试玩 picks=0 在 sy4_normal_1/2/3 三个 181/171/207 字节点连报 3 条假红，EXIT=1）。 */
+  scrollTop: Math.round(document.querySelector("#dialog-text")?.scrollTop || 0),
   ending: document.querySelector("#ending-screen")?.classList.contains("hidden") === false,
   endingId: (document.querySelector("#ending-title")?.textContent || "").trim(),
   choices: Array.from(document.querySelectorAll("#choices:not(.hidden) .choice-btn")).map((b) => (b.textContent || "").trim().slice(0, 10)),
@@ -274,11 +278,11 @@ for (let i = 0; i < MAX_STEPS; i++) {
   }
 
   /* 普通推进：打字中点一下跳过，否则点一下推进 */
-  const before = `${s.node}|${s.seq}|${s.text.length}`;
+  const before = `${s.node}|${s.seq}|${s.text.length}|${s.scrollTop}`;
   await clickDialog(i);
   await page.waitForTimeout(90);
   const s2 = await snap();
-  const after = `${s2.node}|${s2.seq}|${s2.text.length}`;
+  const after = `${s2.node}|${s2.seq}|${s2.text.length}|${s2.scrollTop}`;
   /* 结局节点：showEnding 挂在 onTextComplete 的 setTimeout(…,1000) 里，
      点完最后一次要等约 1 秒结局屏才出来 —— 这段不能算「点了没反应」 */
   if (after === before && !s2.typing && !s2.ending) {
@@ -291,7 +295,7 @@ for (let i = 0; i < MAX_STEPS; i++) {
     await clickDialog(i);
     await page.waitForTimeout(160);
     const s3 = await snap();
-    if (`${s3.node}|${s3.seq}|${s3.text.length}` === before && !s3.ending && !s3.blocker && s3.choices.length === 0) {
+    if (`${s3.node}|${s3.seq}|${s3.text.length}|${s3.scrollTop}` === before && !s3.ending && !s3.blocker && s3.choices.length === 0) {
       stuckStreak++;
       if (stuckStreak <= 3) issues.push(`step${i} 点了没反应 node=${s3.node} textLen=${s3.text.length}`);
       if (stuckStreak >= 6) { issues.push(`step${i} 连续 6 次卡死，中止`); break; }

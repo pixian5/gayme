@@ -18,10 +18,16 @@ function hintCss() {
 // 之前用固定字符窗口（2200 / 3400 / 4200 / 5200），函数每加一档尺寸就把后半段挤出窗口，
 // 于是断言明明没变却打红（v3.5.395 那条本次就这么红的）。
 function showHintNowBody() {
-  const i = engine.indexOf("function showHintNow(");
-  assert.ok(i >= 0, "要找得到 showHintNow");
-  const j = engine.indexOf("\n  function ", i + 20);
-  return engine.slice(i, j > i ? j : i + 20000);
+  /* v3.5.433：定位（尺寸三档 + top 计算）从 showHintNow 抽成了可重入的 layoutFlashHint()——
+     提示条弹出后玩家再开面板，需要重新定位一次，只在 showHintNow 里算一次就会压在面板上。
+     契约把两段拼起来判：断言本身不用改，也避免以后再加分支又踩「固定窗口把后半段切掉」的老坑。 */
+  const grab = (name) => {
+    const i = engine.indexOf(`function ${name}(`);
+    assert.ok(i >= 0, `要找得到 ${name}`);
+    const j = engine.indexOf("\n  function ", i + 20);
+    return engine.slice(i, j > i ? j : i + 20000);
+  };
+  return grab("layoutFlashHint") + "\n" + grab("showHintNow");
 }
 
 test("提示条按内容宽度伸展，窄屏不再被锁成半屏（v3.5.344）", () => {

@@ -4766,6 +4766,22 @@ test("缺陷回归（串行）", async () => {
     record("信件层收起对话框 + 「上一句」引用（6/6 档）", run.code === 0, { tail: run.out.trim().split("\n").slice(-4) });
   }
 
+  /* 1ci 浮字提示条压面板（v3.5.433）
+     改前提示条位置只在弹出那一刻算一次：玩家先看到「🌸 林诗雨 发了新动态」，1.2 秒窗口内
+     点开关键词面板，提示条仍钉在 top:88 —— 320×480@130% 与「收集进度 · 关键词 0/11 · 合成 0/11 ·
+     记忆 0 段」那行重叠 13494px²（线上 3.5.432 实测复现），390×844 压正文区 7577px²、
+     844×390 压 8539px²。本项走 tools/qa-flash-hint.mjs 的三档三场景：
+     ①提示先弹→面板后开 重叠必须 0 ②面板先开→提示后弹 同 ③关面板后提示归位、不压对话框。 */
+  {
+    const { execFile } = await import("node:child_process");
+    const run = await new Promise((resolve) => {
+      execFile(process.execPath, ["tools/qa-flash-hint.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
+        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
+      });
+    });
+    record("浮字提示条不压浮层面板（3 档 × 3 场景）", run.code === 0, { tail: run.out.trim().split("\n").slice(-4) });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
