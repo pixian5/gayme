@@ -25,7 +25,10 @@ test("存档槽的「看全名」键盘可达（v3.5.349）", () => {
     "空槽标题不能带 tabindex，否则键盘要多按两下才过得去");
   // 动作抽成函数，click 与键盘共用
   assert.ok(/const showSlotFull = \(el\) => \{/.test(body), "「看全名」要抽成一个函数");
-  assert.ok(/el\.overlayBody\.addEventListener\("keydown", \(e\) => \{/.test(body), "要有键盘委托");
+  // v3.5.436：委托从「每次渲染都直接 addEventListener」改成 onOverlayDelegated（按 type+key 只绑一次），
+  // 否则打开几次就叠几层 handler，第二次打开流程图连点都点不开。判据改为锁新的唯一入口。
+  assert.ok(/onOverlayDelegated\("keydown", "save-fullname", \(e\) => \{/.test(body), "要有键盘委托（走不叠层的 onOverlayDelegated）");
+  assert.ok(!/overlayBody\.addEventListener/.test(body), "不得再有直接绑定（会叠层）");
   assert.ok(/if \(e\.key !== "Enter" && e\.key !== " " && e\.key !== "Spacebar"\) return;/.test(body),
     "Enter 与空格都要能确认");
   assert.ok(/e\.preventDefault\(\);\s*\n\s*e\.stopPropagation\(\);\s*\n\s*showSlotFull\(cur\);/.test(body),

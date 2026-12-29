@@ -22,6 +22,25 @@ window.SakuraPanels = function (C) {
      这里每次渲染都重新取，优先 window.SCRIPT（注入后最新），再退回 C.SCRIPT。 */
   const getScript = () => (typeof window !== "undefined" && window.SCRIPT) || C.SCRIPT || {};
 
+  /* v3.5.436：overlay-body 元素在整个游戏生命周期里是同一个（每个面板渲染只是 innerHTML 覆盖），
+     而各面板的委托监听原来是「每次渲染都 addEventListener」—— 打开几次就叠几层、永不回收。
+     实测流程图：第 1 次打开点节点正常展开；第 2 次打开「点了没反应」（两层 handler 各跑一次，
+     第一层展开、第二层又把同一节点当成「已展开」收起），第 3 次又能展开（奇偶交替）。
+     存档面的槽位名点击、空态提示的 flashHint 同理会被重复触发。
+     这里改成「按 type+key 只绑一次 + 每次渲染更新最新 handler」：叠层消失，且永远用最新闭包状态。 */
+  const overlayDelegates = new Map();
+  const overlayDelegateBound = new Set();
+  function onOverlayDelegated(type, key, handler) {
+    const id = `${type}:${key}`;
+    overlayDelegates.set(id, handler);
+    if (overlayDelegateBound.has(id)) return;
+    overlayDelegateBound.add(id);
+    el.overlayBody.addEventListener(type, (e) => {
+      const h = overlayDelegates.get(id);
+      if (h) h(e);
+    }, type === "scroll" ? { passive: true } : undefined);
+  }
+
   /* v3.5.335：手机上长按选中 160 字再复制非常难操作（选区手柄会乱跑、`user-select:none` 的
      容器里更容易选飞）。这里给「过期草稿」一块内容配一个「复制这段」按钮：
      优先 navigator.clipboard（安全上下文才有），失败或不可用时退回 textarea + execCommand
@@ -189,7 +208,7 @@ window.SakuraPanels = function (C) {
         }
         return false;
       };
-      el.overlayBody.addEventListener("click", (e) => {
+      onOverlayDelegated("click", "save-fullname", (e) => {
         if (!e.target || !e.target.closest) return;
         const t = e.target.closest(".slot-title");
         if (showSlotFull(t)) return;
@@ -197,7 +216,7 @@ window.SakuraPanels = function (C) {
       });
       /* 键盘同一条路：标题/副信息拿到焦点后按 Enter 或空格看全名。
          空格要 preventDefault，否则面板会跟着滚一屏；stopPropagation 免得被全局快捷键当成别的东西。 */
-      el.overlayBody.addEventListener("keydown", (e) => {
+      onOverlayDelegated("keydown", "save-fullname", (e) => {
         if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
         const cur = e.target && e.target.closest ? e.target.closest(".slot-title, .slot-meta") : null;
         if (!cur) return;
@@ -1285,9 +1304,10 @@ window.SakuraPanels = function (C) {
         activeCgObserver = observer;
         observer.observe(sentinel);
       } else {
-        el.overlayBody.addEventListener("scroll", () => {
+        /* v3.5.436：这条 scroll 兜底也在复用同一个 overlay-body 上，同样按 key 只绑一次 */
+        onOverlayDelegated("scroll", "cg-fallback", () => {
           if (sentinel.getBoundingClientRect().top < el.overlayBody.getBoundingClientRect().bottom + 240) appendBatch();
-        }, { passive: true });
+        });
       }
     }
     /* v3.5.365：CG 图鉴首批只渲染 4 张，新解锁的 CG 若排在第 5 张之后，打开面板时角标根本还没进 DOM。
@@ -1374,12 +1394,12 @@ window.SakuraPanels = function (C) {
       nodeEl.insertAdjacentElement("afterend", box);
       nodeEl.setAttribute("aria-expanded", "true");
     };
-    el.overlayBody.addEventListener("click", (e) => {
+    onOverlayDelegated("click", "flow-node", (e) => {
       const nodeEl = e.target.closest(".flow-node");
       if (!nodeEl) return;
       openDetail(nodeEl);
     });
-    el.overlayBody.addEventListener("keydown", (e) => {
+    onOverlayDelegated("keydown", "flow-node", (e) => {
       if (e.key !== "Enter" && e.key !== " ") return;
       const nodeEl = e.target.closest(".flow-node");
       if (!nodeEl) return;
