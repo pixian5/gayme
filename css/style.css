@@ -914,6 +914,38 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 .gallery-card .g-title { font-size: calc(16px * var(--ui-scale, 1)); color: #fff; margin-bottom: 4px; }
 .gallery-card .g-desc { font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.6); }
 
+/* v3.5.429：未解锁关键词的「一行锁位」。此前三行卡（关键词 / ？？？？ / 尚未发现）在 320×480@130%
+   单列排 11 张 = 1280px，新玩家面板 70% 是「你还没有」。锁位保留（收集感 + 稀有度分布），只压成一行：
+   🔒 + ？？？？ + 稀有度，两列网格（minmax 96px）→ 11 个锁位约 300px。
+   触控底线仍是 40px（这里只是看得见、不可点，取 44px 让文字不挤）。 */
+.kw-locked-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin-top: 12px;
+}
+.kw-locked-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: calc(44px * var(--ui-scale, 1));
+  padding: 6px 6px;
+  background: rgba(255,255,255,0.03);
+  border: 1px dashed rgba(255,200,220,0.18);
+  border-radius: 10px;
+  filter: grayscale(1) brightness(0.62);
+  font-size: calc(12px * var(--ui-scale, 1));
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 1px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.kw-locked-chip .kw-locked-mark { font-size: calc(11px * var(--ui-scale, 1)); line-height: 1; }
+.kw-locked-chip .kw-locked-name { white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* 稀有度 tag 在锁位里只作「有几个稀有位」的提示，不需要跟主字号一样大 */
+.kw-locked-chip span[style*="border"] { font-size: calc(9px * var(--ui-scale, 1)) !important; padding: 0 3px !important; margin-left: 0 !important; }
+
 /* ============ 标题画面 ============ */
 #title-screen {
   background:

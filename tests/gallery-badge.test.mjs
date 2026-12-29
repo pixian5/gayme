@@ -54,7 +54,9 @@ test("panels 三类卡片（结局 / CG / 关键词含合成）都挂「新」�
   assert.match(panels, /const newKeywords = galleryNewSet\("keywords"\)/, "关键词卡");
   assert.match(panels, /unlocked && newEndings\.has\(e\.id\) \? galNewTag/, "结局：已解锁且未看过才挂");
   assert.match(panels, /const isNewCg = unlocked && newCgs\.has\(cg\.id\)/, "CG：同上");
-  assert.match(panels, /isUnlocked && newKeywords\.has\(kw\) \? galNewTag/, "关键词：解锁且未看过");
+  /* v3.5.429：关键词列表拆成「解锁卡（unlockedCards）」与「锁位 chip（lockedChips）」两路，
+     角标写在解锁卡分支里（isUnlocked 已恒真），断言随之收紧到该分支内。 */
+  assert.match(panels, /if \(isUnlocked\) \{[\s\S]{0,200}newKeywords\.has\(kw\) \? galNewTag/, "关键词：解锁且未看过（在解锁卡分支内）");
   assert.match(panels, /newKeywords\.has\(c\) \? galNewTag/, "合成概念卡也要挂");
   assert.match(panels, /aria-label="查看 CG：[^"]*\$\{isNewCg \? "（新）" : ""\}/, "读屏也要念得出「新」");
 });

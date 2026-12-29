@@ -1008,18 +1008,35 @@ window.SakuraPanels = function (C) {
     html += `<div style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:4px;margin-bottom:12px;">✦ 已发现关键词</div><div class="gallery-grid">`;
     const RARITY_LABEL = { normal: "", rare: "稀有", hidden: "隐藏" };
     const RARITY_COLOR = { normal: "rgba(255,255,255,0.35)", rare: "#c8a8e0", hidden: "#ffd88a" };
-    html += Object.entries(KEYWORDS).map(([kw, def]) => {
+    /* v3.5.429：未解锁关键词从「三行卡」改成「一行的锁位 chip」。
+       原来 11 张锁卡在 320×480@130% 是单列（.gallery-grid 的 minmax(180px,1fr) 在 251px 内宽下只排一列），
+       11 × 116px = 1280px，占满新玩家面板的 70%，而卡片正文只有「？？？？」+「尚未发现」两行废话 ——
+       新玩家打开 🔑 看到的是整整两屏「你还没有」。
+       锁位本身有价值（看得见还差几个、稀有度分布），所以不删，只压成一行：🔒 + ？？？？ + 稀有度 tag，
+       另用 minmax(96px,1fr) 的两列网格排，11 个锁位 ≈ 300px。解锁卡仍是原来的三行卡（要在卡片里读描述）。 */
+    const entries = Object.entries(KEYWORDS);
+    const unlockedCards = [];
+    const lockedChips = [];
+    entries.forEach(([kw, def]) => {
       const desc = typeof def === "string" ? def : def.desc;       // 兼容旧字符串格式
       const rarity = typeof def === "string" ? "normal" : (def.rarity || "normal");
       const isUnlocked = unlocked.includes(kw);
       const tag = RARITY_LABEL[rarity] ? `<span style="font-size:calc(10px * var(--ui-scale, 1));color:${RARITY_COLOR[rarity]};border:1px solid ${RARITY_COLOR[rarity]};border-radius:4px;padding:1px 5px;margin-left:6px;">${RARITY_LABEL[rarity]}</span>` : "";
-      return `<div class="gallery-card ${isUnlocked ? "unlocked" : "locked"}">
-        <div class="g-type">关键词${tag}${isUnlocked && newKeywords.has(kw) ? galNewTag : ""}</div>
-        <div class="g-title">${isUnlocked ? kw : "？？？？"}</div>
-        <div class="g-desc">${isUnlocked ? escapeHtml(desc) : "尚未发现"}</div>
-      </div>`;
-    }).join("");
+      if (isUnlocked) {
+        unlockedCards.push(`<div class="gallery-card unlocked">
+        <div class="g-type">关键词${tag}${newKeywords.has(kw) ? galNewTag : ""}</div>
+        <div class="g-title">${kw}</div>
+        <div class="g-desc">${escapeHtml(desc)}</div>
+      </div>`);
+      } else {
+        lockedChips.push(`<div class="kw-locked-chip" aria-label="未发现的关键词" title="尚未发现"><span class="kw-locked-mark" aria-hidden="true">🔒</span><span class="kw-locked-name">？？？？</span>${tag}</div>`);
+      }
+    });
+    html += unlockedCards.join("");
     html += "</div>";
+    if (lockedChips.length) {
+      html += `<div class="kw-locked-grid">${lockedChips.join("")}</div>`;
+    }
 
     el.overlayBody.innerHTML = html;
     galBtn?.addEventListener("click", () => locateFirstNew(el.overlayBody));

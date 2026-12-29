@@ -1680,8 +1680,11 @@ test("缺陷回归（串行）", async () => {
       window.__game.newGame(); await w(800);
       document.querySelector("#tutorial-layer .tutorial-ok")?.click(); await w(250);
       document.querySelector("#top-bar")?.classList.add("expanded"); await w(200);
+      // v3.5.429：未解锁关键词已压成「一行锁位 chip」（没有 .g-desc），
+      // 这张卡的字号三件套必须从**解锁卡**上量，否则 desc 取到 null、用例假红。
+      Object.keys(window.KEYWORDS || {}).slice(0, 1).forEach((k) => window.Saves.unlockKeyword(k));
       document.querySelector('#top-bar button[data-menu="keywords"]')?.click(); await w(900);
-      out.kw = { type: fs(".gallery-card .g-type"), title: fs(".gallery-card .g-title"), desc: fs(".gallery-card .g-desc") };
+      out.kw = { type: fs(".gallery-card.unlocked .g-type"), title: fs(".gallery-card.unlocked .g-title"), desc: fs(".gallery-card.unlocked .g-desc") };
       const kb = document.getElementById("overlay-body");
       out.kw.ovX = kb ? kb.scrollWidth - kb.clientWidth : null;
       window.__game.closeOverlay?.(); await w(200);
@@ -4718,6 +4721,20 @@ test("缺陷回归（串行）", async () => {
       });
     });
     record("关键词「记忆片段」折叠（默认收起/头部信息/点开点收）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+  }
+
+  /* 1cf 未解锁关键词改为一行锁位（v3.5.429）
+     改前：新玩家 11 张锁卡在 320×480@130% 单列排 11 行、锁位区 1280px、面板 1821 —— 两屏「你还没有」。
+     本项两档断言：11 个锁位、每个一行（≤78/60px）、锁位区 <420、面板 <1200、
+     解锁 3 词后锁位剩 8 且解锁卡仍是三行卡（描述可见）、chip 自身零溢出。 */
+  {
+    const { execFile } = await import("node:child_process");
+    const run = await new Promise((resolve) => {
+      execFile(process.execPath, ["tools/qa-locked-kw.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
+        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
+      });
+    });
+    record("未解锁关键词压成一行锁位（新玩家面板 1821→994）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
   }
 
   console.log(JSON.stringify(results, null, 1));
