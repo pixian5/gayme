@@ -56,6 +56,8 @@
     "qa:contrast:gamekit": "node tools/qa-contrast.mjs --scene=gamekit --strict-gamekit",
     "qa:tap": "node tools/qa-tap-target.mjs",
     "qa:play": "node tools/qa-playthrough.mjs",
+    "qa:loop2": "node tools/qa-playthrough.mjs --label=qa-loop2 --max=1600 --w=390 --h=844 --picks=0 --loops=2",
+    "qa:looptext": "node tools/qa-looptext.mjs",
     "qa:corrupt": "node tools/qa-corrupt-saves.mjs",
     "qa:play:matrix": "node tools/qa-play-matrix.mjs",
     "qa:storage": "node tools/qa-storage.mjs",
