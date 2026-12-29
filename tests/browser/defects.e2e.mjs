@@ -2216,16 +2216,31 @@ test("缺陷回归（串行）", async () => {
       const counter = [...head.querySelectorAll("span")].find((x) => x.textContent.includes("关键词"));
       const cs = getComputedStyle(title), cc = counter ? getComputedStyle(counter) : null;
       const lh = parseFloat(cs.lineHeight) || 24;
+      /* v3.5.422：v3.5.421 把计数改成了「三段各自 nowrap」的实现（容器本身不再 keep-all），
+         这条 v3.5.256 的判据只认容器 word-break，于是对着正确实现报红。判据改为行为层：
+         有分段结构时分段必须各自单行且三段 top 相同；无分段结构时才退回 word-break 判定。 */
+      const segs = counter ? [...counter.querySelectorAll("span")] : [];
+      const segInfo = segs.map((el) => {
+        const b = el.getBoundingClientRect();
+        const l2 = parseFloat(getComputedStyle(el).lineHeight) || 24;
+        return { t: Math.round(b.top), h: Math.round(b.height), lines: Math.max(1, Math.round(b.height / l2)) };
+      });
+      const segSingleLine = segInfo.length === 3 && segInfo.every((x) => x.lines <= 1)
+        && new Set(segInfo.map((x) => x.t)).size === 1;
       return {
         titleLines: Math.round(title.getBoundingClientRect().height / lh),
         titleWhiteSpace: cs.whiteSpace,
         titleW: Math.round(title.getBoundingClientRect().width),
         counterWordBreak: cc ? cc.wordBreak : "?",
         counterText: (counter?.textContent || "").trim().slice(0, 40),
+        segCount: segInfo.length,
+        segInfo,
+        segSingleLine,
       };
     })()`);
     await c.ctx.close();
-    const ok = !r.err && r.titleLines <= 1 && r.titleWhiteSpace === "nowrap" && r.counterWordBreak === "keep-all";
+    const ok = !r.err && r.titleLines <= 1 && r.titleWhiteSpace === "nowrap"
+      && (r.segSingleLine || r.counterWordBreak === "keep-all");
     record("关键词面板「✦ 收集进度」单行不被挤断，计数不在词内断行", ok, r);
   }
 
