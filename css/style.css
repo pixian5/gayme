@@ -1569,6 +1569,12 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 /* —— 收件箱 —— */
 .inbox-list { display: flex; flex-direction: column; gap: 10px; }
 
+/* v3.5.424：关键词面板「收集进度」的三段计数。
+   以前三段是紧邻的 inline span（各自 nowrap），段与段之间没有文本节点 —— 浏览器没有断行机会，
+   320×480@130% 整串 253px 硬塞进 229px 可用宽，右端溢出 24px 被卡片边切掉。
+   改成 inline-block + 段间真实空格：放不下时在「·」处折行，每段仍是完整的一段。 */
+.kw-prog-seg { display: inline-block; white-space: nowrap; }
+
 /* v3.5.423：收件箱 / 朋友圈的空态说明卡（与 CG 图鉴空态同一套语言：图标 + 主标题 + 指引）。
    用 --ui-scale 缩放，max-width 兜住宽屏不拉成一条长句，窄屏由面板内边距接管。 */
 .empty-card {

@@ -73,14 +73,26 @@ test("缺陷回归（串行）", async () => {
   const results = [];
   const failures = [];
   const skipped = [];
+  /* v3.5.425：这个门是串行单 test、161 项跑满 42 分钟，中途卡住时 TAP 一个字节都不吐 ——
+     只能干等，等完了才知道哪项红。改成一跑完就打印一行 `[defects] N 名称 (耗时 ms)`：
+     卡住时最后一行就是「刚跑完的那项」，下一项即卡点，定位成本从「等 40 分钟」降到「看最后一行」。 */
+  const T0 = Date.now();
+  let lastAt = T0;
   const record = (name, ok, detail) => {
     results.push({ name, ok, detail });
     if (!ok) failures.push({ name, detail });
+    const now = Date.now();
+    const idx = results.length;
+    const mark = ok ? "ok  " : "FAIL";
+    console.log(`[defects] ${String(idx).padStart(3, " ")} ${mark} ${name} (${now - lastAt}ms / 累计 ${Math.round((now - T0) / 1000)}s)`);
+    if (!ok) console.log(`[defects]       ↳ ${JSON.stringify(detail).slice(0, 300)}`);
+    lastAt = now;
   };
   // v3.4.40：跳过单列计数——跳过≠通过，避免「绿但被跳过」的断言静默失效（复核遗留项 1）
   const recordSkip = (name, detail) => {
     results.push({ name, ok: true, skipped: true, detail });
     skipped.push(name);
+    console.log(`[defects] ${String(results.length).padStart(3, " ")} skip ${name}`);
   };
 
   // 1 线索挂载
@@ -2227,6 +2239,19 @@ test("缺陷回归（串行）", async () => {
       });
       const segSingleLine = segInfo.length === 3 && segInfo.every((x) => x.lines <= 1)
         && new Set(segInfo.map((x) => x.t)).size === 1;
+      /* v3.5.424：segSingleLine（三段同一行）不是可靠判据 —— 三段 nowrap 且彼此紧邻、没有断行机会时，
+         「同一行」恰恰是溢出状态：320×480@130% 实测整串 253px 塞进 229px，右端压到卡片边（溢出 24px）。
+         改成行为层：每段各自单行且完整（含数字），且所有段右端都不超出容器内容框、容器自身无横向滚动。 */
+      const segRectB = segs.map((el) => el.getBoundingClientRect());
+      const ccs = counter ? getComputedStyle(counter) : null;
+      const cr = counter ? counter.getBoundingClientRect() : null;
+      const padR = ccs ? parseFloat(ccs.paddingRight) : 0;
+      const contentRight = cr ? cr.right - padR : 0;
+      const maxRight = segRectB.length ? Math.max(...segRectB.map((b) => b.right)) : 0;
+      const segOverflowRight = Math.round(maxRight - contentRight);
+      /* 注意：这段 evaluate 是**字符串**传进浏览器的，正则里写 \d 会在模板字符串里退化成 d，
+         判据就变成「文本含小写 d」永远为假（v3.5.424 首次跑就撞上了）。用 [0-9] 避开转义坑。 */
+      const segComplete = segs.length > 0 && segs.every((el) => /[0-9]/.test(el.textContent || ""));
       return {
         titleLines: Math.round(title.getBoundingClientRect().height / lh),
         titleWhiteSpace: cs.whiteSpace,
@@ -2236,12 +2261,18 @@ test("缺陷回归（串行）", async () => {
         segCount: segInfo.length,
         segInfo,
         segSingleLine,
+        segComplete,
+        segOverflowRight,
+        counterScrollW: counter ? counter.scrollWidth : -1,
+        counterClientW: counter ? counter.clientWidth : -1,
       };
     })()`);
     await c.ctx.close();
+    const segOk = r.segCount === 3 && r.segInfo.every((x) => x.lines <= 1) && r.segComplete
+      && r.segOverflowRight <= 1 && r.counterScrollW <= r.counterClientW + 1;
     const ok = !r.err && r.titleLines <= 1 && r.titleWhiteSpace === "nowrap"
-      && (r.segSingleLine || r.counterWordBreak === "keep-all");
-    record("关键词面板「✦ 收集进度」单行不被挤断，计数不在词内断行", ok, r);
+      && (segOk || r.counterWordBreak === "keep-all");
+    record("关键词面板「✦ 收集进度」单行不被挤断，计数分段完整且不溢出卡片", ok, r);
   }
 
   // 1au 存档槽窄屏不把标题挤成竖排（v3.5.255）
@@ -4628,6 +4659,24 @@ test("缺陷回归（串行）", async () => {
     }
     await ctx.close();
     record('九类面板打开后不被自动滚动、焦点留在面板内', err.length === 0 && bad.length === 0, { bad, err });
+
+  /* 1cb 面板内「单行文本被裁」普查（v3.5.425）
+     v3.5.424 证明文档级 docOverflowX 看不见卡片内溢出（溢出被父级裁剪吸收），
+     所以把「只量元素自身」的普查也接进门：九面板 × 四档（320/390@130%、320@90、1280@130%），
+     并且先跑量具自检（注入超宽块必须被检出），避免「0 问题」是不可信的绿。 */
+  {
+    /* 必须用**异步** execFile：defects 自带的 HTTP server 就跑在这个进程里，
+       同步调用会把事件循环堵死 → 子进程的浏览器连 127.0.0.1:41791 导航超时（第一次接入踩的就是这个坑）。 */
+    const { execFile } = await import("node:child_process");
+    const run = await new Promise((resolve) => {
+      execFile(process.execPath, ["tools/qa-inner-overflow.mjs", "--self-test", String(PORT)], {
+        cwd: ROOT, encoding: "utf8", timeout: 900000,
+      }, (err, stdout, stderr) => {
+        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
+      });
+    });
+    record("面板内单行文本溢出普查（九面板×四档 + 量具自检）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+  }
   }
 
   console.log(JSON.stringify(results, null, 1));

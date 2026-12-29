@@ -28,15 +28,21 @@ test("v3.5.420：合成成功后把新产物卡片滚进视野（data-composed �
   assert.match(cb, /scrollIntoView\(\{ block: "center"/, "找到新卡却没滚过去 —— 玩家看不到产物");
 });
 
-test("v3.5.421：收集进度计数拆成三个 nowrap 片段，换行只能发生在「·」处", () => {
+test("v3.5.421：收集进度计数拆成三段，段内不拆行、换行只在段与段之间（v3.5.424 改为 .kw-prog-seg）", () => {
   /* 320×480@130% 实测旧写法把这串折成「… · 记忆」+「0 段」，「记忆」与数值分处两行且第二行右对齐顶边，
-     看起来像错位的两个字段。三段各自 nowrap 后，换行只可能发生在段与段之间。 */
+     看起来像错位的两个字段 —— 所以「段内不拆行」这个意图必须守住。
+     但 v3.5.424 实测又发现：三段各自 nowrap 且彼此紧邻、没有文本节点时，浏览器压根没有断行机会，
+     320 宽下整串 253px 挤进 229px、右端溢出 24px 被卡片边切掉。于是段改用 .kw-prog-seg（inline-block + nowrap）、
+     段间留真实空格 —— 段内仍然不拆，只在「·」处整体折行。此处按意图断言，不锁死旧的 inline style 写法。 */
   const at = panels.indexOf("关键词 ${unlocked.length}/${kwTotal}");
   assert.ok(at > 0, "找不到收集进度计数串");
   const ctx = panels.slice(at - 400, at + 500);
-  assert.match(ctx, /<span style="white-space:nowrap;">关键词 \$\{unlocked\.length\}\/\$\{kwTotal\}<\/span>/, "「关键词 N/M」必须整段不换行");
-  assert.match(ctx, /<span style="white-space:nowrap;"> · 合成 \$\{composed\.length\}\/\$\{recipeTotal\}<\/span>/, "「合成 N/M」必须整段不换行");
-  assert.match(ctx, /<span style="white-space:nowrap;"> · 记忆 \$\{memoryList\.length\} 段<\/span>/, "「记忆 N 段」必须整段不换行");
+  const segs = [...ctx.matchAll(/<span class="kw-prog-seg">([^<]*)<\/span>/g)].map((m) => m[1]);
+  assert.equal(segs.length, 3, `计数应有 3 个 .kw-prog-seg 段，实际 ${segs.length}`);
+  assert.match(segs[0], /关键词 \$\{unlocked\.length\}\/\$\{kwTotal\}/, "第一段应是「关键词 N/M」");
+  assert.match(segs[1], /· 合成 \$\{composed\.length\}\/\$\{recipeTotal\}/, "第二段应是「· 合成 N/M」");
+  assert.match(segs[2], /· 记忆 \$\{memoryList\.length\} 段/, "第三段应是「· 记忆 N 段」");
+  assert.match(ctx, /<\/span> <span class="kw-prog-seg">/, "段与段之间必须留真实空白（否则浏览器没有断行机会）");
 });
 
 
