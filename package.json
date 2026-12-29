@@ -54,7 +54,8 @@
     "qa:esc": "node tools/qa-esc-title.mjs",
     "qa:title-en": "node tools/qa-title-en.mjs",
     "qa:shots": "node tools/shots.mjs",
-    "qa:panel-open": "node tools/qa-panel-open-scroll.mjs"
+    "qa:panel-open": "node tools/qa-panel-open-scroll.mjs",
+    "qa:copy-fit": "node tools/qa-copy-fit.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
