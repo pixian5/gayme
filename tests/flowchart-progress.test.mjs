@@ -2,6 +2,8 @@
 // 缺陷：页脚原来只写 `已访问节点：${N}` 这个绝对数 —— 玩家看不出走了多少、还差多少，
 // 而统计面板写的是「剧情进度 N / 637」，同一批数据两处口径不一致；8 个分组标题也只有组名。
 // 修法：页脚补分母（脚本节点总数）与百分比，每组标题右端补「本组已探 / 本组总数」。
+// v3.5.437：页脚改成两个口径并列「主线节点 m / 66（p%）· 全剧本 N / 637（q%）」+ 一句对账说明，
+// 因为上一版把「/ 637」摆出来后暴露了「图上只有 66 个框」的错位 —— 玩家数不出 637 也数不出 100。
 // 本契约只锁「结构不回退」，数字是否真的对得上由 tools/qa-flowchart-progress.mjs 端到端量。
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -14,12 +16,29 @@ const pkg = JSON.parse(fs.readFileSync(new URL("../package.json", import.meta.ur
 const flowStart = panels.indexOf("function renderFlowchart()");
 const flowBody = panels.slice(flowStart, flowStart + 6000);
 
-test("页脚同时给出已访问数、分母与百分比", () => {
+test("页脚同时给出主线口径与全剧本口径（v3.5.437 双口径）", () => {
   assert.ok(flowStart > 0, "找不到 renderFlowchart");
   assert.match(flowBody, /class="flow-footer"/, "页脚要有 .flow-footer 类（可样式化、可探针定位）");
-  assert.match(flowBody, /已访问节点：\$\{visitedCount\} \/ \$\{totalNodes\}（\$\{visitedPct\}%）/, "页脚文本必须是「已访问节点：N / 总数（P%）」");
-  /* 防回退：旧版直接内联 style 的 div，且只输出 Object.keys(...).length 一个数 */
-  assert.doesNotMatch(flowBody, /已访问节点：\$\{Object\.keys/, "页脚不能再退回到只有绝对数的写法");
+  assert.match(flowBody, /class="flow-footer-main"[\s\S]{0,80}主线节点 <b>\$\{mainVisited\}<\/b> \/ \$\{mainTotal\}（\$\{mainPct\}%）/,
+    "第一行必须是「主线节点 m / M（p%）」——主线骨架口径");
+  assert.match(flowBody, /全剧本 <b>\$\{visitedCount\}<\/b> \/ \$\{totalNodes\}（\$\{visitedPct\}%）/,
+    "同一行要有「全剧本 N / T（q%）」——与统计面板同分母的口径");
+  assert.match(flowBody, /class="flow-footer-note"/, "要有第二行对账说明（.flow-footer-note）");
+  /* 防回退：旧版只有「已访问节点：N / 637」一个口径，玩家对不上图上的 66 个框 */
+  assert.doesNotMatch(flowBody, /已访问节点：\$\{visitedCount\}/, "不能再退回单口径写法");
+});
+
+test("对账恒等式 m + X = N：图上没有的已访问节点必须被报出来", () => {
+  /* 主线骨架 = 白名单里**真实存在**的节点（不存在的不进图也不进分母，保证页脚分母 = 图上框数） */
+  assert.match(flowBody, /const mainIds = groups\.flatMap\(\(g\) => g\.nodes\)\.filter\(\(nid\) => !!script\[nid\]\)/,
+    "主线分母要按白名单 ∩ 真实存在 计算");
+  assert.match(flowBody, /const mainVisited = mainIds\.filter\(\(nid\) => isVisited\(nid\)\)\.length/,
+    "主线已探要与节点渲染同用 isVisited");
+  /* X 必须限定「节点仍存在」，否则老档里已被删掉的 id 会让 X 虚高、m + X 就对不上 N */
+  assert.match(flowBody, /const othersVisited = Object\.keys\(visitedMap\)\.filter\(\(nid\) => script\[nid\] && !mainSet\.has\(nid\)\)\.length/,
+    "X 要同时排除「不在主线」和「已不存在的残留 id」");
+  assert.match(flowBody, /另 \$\{othersVisited\} 个已访问的逐日 \/ 支线细节节点不在图上/, "X > 0 时说明行要报出具体个数");
+  assert.match(flowBody, /逐日 \/ 支线细节节点不画在图上，完整节点数见统计面板。/, "X = 0 时要有静态说明文案");
 });
 
 test("分母与统计面板同源（脚本节点总数）", () => {
@@ -53,6 +72,12 @@ test("样式：计数右端对齐且用等宽数字，页脚沿用原来的浅�
   assert.match(countRule[0], /font-variant-numeric: tabular-nums/, "计数要用等宽数字，避免 1/5 → 2/5 时抖动");
   assert.match(countRule[0], /flex: 0 0 auto/, "计数不能被组名挤压缩窄");
   assert.match(css, /\.flow-footer \{[^}]*text-align: center;/, "页脚保持居中");
+  /* v3.5.437：两行结构 —— 主行数字加粗高亮、说明行小一号且允许换行（320 档不许横向溢出） */
+  const mainRule = css.match(/\.flow-footer-main \{[^}]*\}/);
+  assert.ok(mainRule, "缺 .flow-footer-main 规则");
+  const noteRule = css.match(/\.flow-footer-note \{[^}]*\}/);
+  assert.ok(noteRule, "缺 .flow-footer-note 规则");
+  assert.match(noteRule[0], /word-break: break-word/, "说明行在 320 档要能换行，不能把面板撑宽");
 });
 
 test("端到端探针已接入 npm script", () => {

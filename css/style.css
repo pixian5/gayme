@@ -1374,6 +1374,23 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   color: rgba(255, 255, 255, 0.62);
   font-variant-numeric: tabular-nums;
 }
+/* v3.5.437：页脚拆两行 —— 第一行「主线 m / 66 · 全剧本 N / 637」两个口径并列，
+   第二行一句对账说明（另有 X 个已访问节点不在图上）。窄屏 320 档允许换行，不横向溢出。 */
+.flow-footer-main {
+  color: rgba(255, 255, 255, 0.78);
+}
+.flow-footer-main b {
+  font-weight: 600;
+  color: rgba(255, 200, 220, 0.92);
+}
+.flow-footer-note {
+  margin-top: 6px;
+  font-size: calc(11px * var(--ui-scale, 1));
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.46);
+  letter-spacing: 0;
+  word-break: break-word;
+}
 .flow-nodes {
   display: flex;
   flex-wrap: wrap;

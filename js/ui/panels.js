@@ -1334,7 +1334,17 @@ window.SakuraPanels = function (C) {
     /* v3.5.435：页脚原来只有「已访问节点：N」这个绝对数，没有分母、没有百分比 ——
        玩家看不出自己走了多少、还差多少；同一批数据在统计面板里写的是「剧情进度 N / 637」，
        两处口径不一致。现在页脚改成与统计面板同一分母（脚本节点总数），并补百分比；
-       另给每个分组标题补「本组已探 / 本组总数」，玩家能一眼看出哪条线还没走过。 */
+       另给每个分组标题补「本组已探 / 本组总数」，玩家能一眼看出哪条线还没走过。
+
+       v3.5.437：上一版把「/ 637」摆到页脚之后，暴露出一个更扎眼的问题 —— 图上其实只有 66 个框。
+       流程图是「主线骨架图」，白名单里只有 8 组共 66 个关键节点，而全剧本 637 个（逐日剧情、
+       支线细节、玩法结果态都在里面）。玩家访问了 100 个节点、页脚写着 100 / 637，可桌面上数一遍
+       只有 66 个框、其中亮着 20 个，两个数无论如何都对不上，只会以为自己漏了一整个面板。
+       现在页脚改成**两个口径并列 + 一句对账说明**：
+         主线节点 m / 66（p%）· 全剧本 N / 637（q%）
+         另有 X 个已访问的逐日 / 支线细节节点不在图上，完整节点数见统计面板。
+       其中 X = 已访问且不在主线白名单里的节点数（限定 node 存在，老档残留 id 不计数），
+       恒有 m + X = N —— 玩家第一次能把「我走过多少」和「图上看到多少」对上账。 */
     const script = getScript();
     const totalNodes = Object.keys(script).length;
     const visitedMap = state.exploredNodes || state.visitedNodes || {};
@@ -1342,6 +1352,16 @@ window.SakuraPanels = function (C) {
     const visitedPct = totalNodes ? Math.round((visitedCount / totalNodes) * 100) : 0;
     /* 跨局累计判据（v3.5.370 起）：刷新页面后仍记得走过，所以先读 exploredNodes 再回退 visitedNodes。 */
     const isVisited = (nid) => (state.exploredNodes?.[nid] || state.visitedNodes?.[nid] || 0) > 0;
+    /* 主线骨架 = 8 组白名单里**真实存在**的节点（不存在的不进图、也不进分母，保证与 DOM 框数一致） */
+    const mainIds = groups.flatMap((g) => g.nodes).filter((nid) => !!script[nid]);
+    const mainTotal = mainIds.length;
+    const mainSet = new Set(mainIds);
+    const mainVisited = mainIds.filter((nid) => isVisited(nid)).length;
+    const mainPct = mainTotal ? Math.round((mainVisited / mainTotal) * 100) : 0;
+    const othersVisited = Object.keys(visitedMap).filter((nid) => script[nid] && !mainSet.has(nid)).length;
+    const othersNote = othersVisited > 0
+      ? `另 ${othersVisited} 个已访问的逐日 / 支线细节节点不在图上，完整节点数见统计面板。`
+      : "逐日 / 支线细节节点不画在图上，完整节点数见统计面板。";
     el.overlayBody.innerHTML = groups.map(g => {
       const groupTotal = g.nodes.length;
       const groupVisited = g.nodes.filter((nid) => isVisited(nid)).length;
@@ -1361,7 +1381,10 @@ window.SakuraPanels = function (C) {
           </div>`;
         }).join("")}</div>
       </div>`;
-    }).join("") + `<div class="flow-footer">已访问节点：${visitedCount} / ${totalNodes}（${visitedPct}%）</div>`;
+    }).join("") + `<div class="flow-footer">
+      <div class="flow-footer-main">主线节点 <b>${mainVisited}</b> / ${mainTotal}（${mainPct}%）· 全剧本 <b>${visitedCount}</b> / ${totalNodes}（${visitedPct}%）</div>
+      <div class="flow-footer-note">流程图只画主线骨架（${mainTotal} 个关键节点）；${othersNote}</div>
+    </div>`;
 
     /* v3.5.318：点节点展开该节点完整正文（触屏没有 title 悬停）。
        规则：①同一时间只展开一个节点，点已展开的节点收起；②详情插在该节点之后、独占整行；

@@ -64,10 +64,16 @@ test("清空所有数据要把内存里的累计探索度一并重置（否则�
 
 test("流程图是认路用的：节点锁标与底部计数都读跨局累计", () => {
   const at = panels.indexOf("function renderFlowchart()");
-  const block = panels.slice(at, at + 4000);
+  /* v3.5.437：renderFlowchart 加了双口径注释后变长，固定 4000 字符的窗口切片会截到页脚之前 ——
+     改为按下一个函数边界切片（判据看整个函数体，不靠魔法长度）。 */
+  const end = panels.indexOf("function renderPersonalityCard", at);
+  assert.ok(at > 0 && end > at, "应能划出 renderFlowchart 的边界");
+  const block = panels.slice(at, end);
   /* v3.5.435：判据抽成 isVisited(nid)，分组计数与节点锁标共用它（原来各写一遍，容易分叉） */
   assert.match(block, /const isVisited = \(nid\) => \(state\.exploredNodes\?\.\[nid\] \|\| state\.visitedNodes\?\.\[nid\] \|\| 0\) > 0/, "节点 visited 判据要用累计（刷新后仍记得走过）");
   assert.match(block, /const visitedMap = state\.exploredNodes \|\| state\.visitedNodes \|\| \{\}/, "底部计数同口径");
   assert.match(block, /const visitedCount = Object\.keys\(visitedMap\)\.length/, "底部计数的分子仍取累计探索度");
-  assert.match(block, /已访问节点：\$\{visitedCount\} \/ \$\{totalNodes\}（\$\{visitedPct\}%）/, "底部计数在 v3.5.435 起带分母与百分比");
+  /* v3.5.437：页脚改成两个口径并列「主线节点 m / M（p%）· 全剧本 N / T（q%）」，
+     分子 visitedCount 仍是累计探索度（与统计面板同源），分母仍是脚本节点总数。 */
+  assert.match(block, /全剧本 <b>\$\{visitedCount\}<\/b> \/ \$\{totalNodes\}（\$\{visitedPct\}%）/, "底部计数仍要带分母与百分比（v3.5.437 双口径里的全剧本那一档）");
 });
