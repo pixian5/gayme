@@ -827,7 +827,11 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
         <div style="height:100%;width:${Math.round((s.length+m.length)/(k+E)*100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>
       </div>
     </div>`,T=Ye(d.size,"keywords");let n=M;if(s.length===0&&m.length===0&&(n+=`<div class="kw-empty-hint" style="margin-bottom:18px;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,200,220,0.22);border-radius:10px;color:rgba(255,200,220,0.72);font-size:calc(12.5px * var(--ui-scale, 1));line-height:1.7;letter-spacing:1px;">
-        关键词来自剧情：点场景里的线索、做出选择时会拿到。集齐两个，在下面的合成台融合成新概念。
+        <!-- v3.5.422：130% 下这句占 4 行（137px），把「✦ 关键词合成台」标题压到视口底边 391。
+             收成一句 26 字后稳定 3 行（109px），标题上到 363，玩家首屏能完整看见「合成台」四个字，
+             不用先滚一下才知道面板下半段是什么。信息未丢：来源（剧情线索与选择）、门槛（集齐两个）、
+             去处（下方合成台）都在。 -->
+        关键词来自剧情线索与选择；集齐两个可在下方合成台合成新概念。
       </div>`),A.length>0){if(n+=`<div style="margin-bottom:24px;padding:18px;background:linear-gradient(135deg, rgba(80,40,100,0.25), rgba(40,30,60,0.4));border:1px solid rgba(255,200,220,0.3);border-radius:14px;">
         <div style="font-size:calc(16px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:4px;margin-bottom:14px;">✦ 关键词合成台</div>
         <div style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.6);margin-bottom:16px;letter-spacing:1px;">将两个关键词融合，得到新的概念。合成产物可作为隐藏对话选项。</div>

@@ -878,7 +878,11 @@ window.SakuraPanels = function (C) {
        有词之后自动消失，不长期占空间。 */
     if (unlocked.length === 0 && composed.length === 0) {
       html += `<div class="kw-empty-hint" style="margin-bottom:18px;padding:12px 14px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,200,220,0.22);border-radius:10px;color:rgba(255,200,220,0.72);font-size:calc(12.5px * var(--ui-scale, 1));line-height:1.7;letter-spacing:1px;">
-        关键词来自剧情：点场景里的线索、做出选择时会拿到。集齐两个，在下面的合成台融合成新概念。
+        <!-- v3.5.422：130% 下这句占 4 行（137px），把「✦ 关键词合成台」标题压到视口底边 391。
+             收成一句 26 字后稳定 3 行（109px），标题上到 363，玩家首屏能完整看见「合成台」四个字，
+             不用先滚一下才知道面板下半段是什么。信息未丢：来源（剧情线索与选择）、门槛（集齐两个）、
+             去处（下方合成台）都在。 -->
+        关键词来自剧情线索与选择；集齐两个可在下方合成台合成新概念。
       </div>`;
     }
 

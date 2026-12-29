@@ -38,3 +38,16 @@ test("v3.5.421：收集进度计数拆成三个 nowrap 片段，换行只能发�
   assert.match(ctx, /<span style="white-space:nowrap;"> · 合成 \$\{composed\.length\}\/\$\{recipeTotal\}<\/span>/, "「合成 N/M」必须整段不换行");
   assert.match(ctx, /<span style="white-space:nowrap;"> · 记忆 \$\{memoryList\.length\} 段<\/span>/, "「记忆 N 段」必须整段不换行");
 });
+
+
+test("v3.5.422：来源说明必须压在 30 字以内（130% 下超过 3 行会把合成台标题挤出首屏）", () => {
+  /* 320×480@130% 实测：39 字 → 4 行 137px，合成台标题被压到 391（视口底 412，只剩 21px）；
+     26 字 → 3 行 109px，标题上到 363。文案再长回去，首屏就又看不到「合成台」。 */
+  const at = panels.indexOf('class="kw-empty-hint"');
+  assert.ok(at > 0, "找不到来源说明块");
+  const block = panels.slice(at, at + 700);
+  const m = block.match(/>\s*([^<>]*关键词来自剧情[^<>]*)\s*</);
+  assert.ok(m, "找不到来源说明文案");
+  const text = m[1].trim();
+  assert.ok([...text].length <= 30, `来源说明 ${[...text].length} 字，超过 30 字上限：${text}`);
+});

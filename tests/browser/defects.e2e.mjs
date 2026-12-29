@@ -4576,6 +4576,45 @@ test("缺陷回归（串行）", async () => {
       { beforeCount: before.length, duringCount: during.length, afterCount: after.length, leaked, restored, hiddenWhileOpen, err });
   }
 
+  /* v3.5.422：面板打开位置普查进全量门。
+     v3.5.420 的坑：419 给面板顶部加的折叠按钮成了「第一个可聚焦元素」，
+     打开面板时 ensureOverlayFocus 送焦点，浏览器默认把目标滚进视野 —— 面板一打开就停在中部，
+     顶部信息被顶出视口（320×480@130% 实测 scrollTop 330、提示行 top -87）。
+     这条门盯两件事：九类面板打开后 scrollTop 必须为 0；焦点必须留在面板内
+     （首次打开可能先弹玩法说明层盖在面板上，焦点在该层也算通过）。 */
+  {
+    const { ctx, page: p } = await openPage({ viewport: { width: 320, height: 480 } });
+    const err = [];
+    p.on("pageerror", (e) => err.push(String(e).split("\n")[0]));
+    await p.evaluate(() => window.__game.newGame());
+    await p.waitForTimeout(1100);
+    await p.click('#tutorial-layer .tutorial-ok').catch(() => {});
+    await p.waitForTimeout(220);
+    await p.click('.gh-modal button').catch(() => {});
+    const PANELS = ["keywords", "gallery", "cg", "flowchart", "stats", "inbox", "moments", "config", "save"];
+    const bad = [];
+    for (const t of PANELS) {
+      await p.evaluate((x) => window.__game.openOverlay(x), t);
+      await p.waitForTimeout(420);
+      const r = await p.evaluate(() => {
+        const overlay = document.getElementById("overlay");
+        const body = overlay?.querySelector(".overlay-body");
+        const act = document.activeElement;
+        const help = document.querySelector(".tutorial-layer, .gh-modal");
+        return {
+          st: Math.round(body?.scrollTop ?? -1),
+          inOverlay: !!(act && overlay?.contains(act)),
+          inHelp: !!(act && help?.contains(act)),
+        };
+      });
+      if (!(r.st === 0 && (r.inOverlay || r.inHelp))) bad.push({ panel: t, ...r });
+      await p.evaluate(() => window.__game.closeOverlay());
+      await p.waitForTimeout(220);
+    }
+    await ctx.close();
+    record('九类面板打开后不被自动滚动、焦点留在面板内', err.length === 0 && bad.length === 0, { bad, err });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
