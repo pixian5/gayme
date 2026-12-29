@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.5.437",
+  "version": "3.5.438",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -60,6 +60,7 @@
     "qa:looptext": "node tools/qa-looptext.mjs",
     "qa:flow-progress": "node tools/qa-flowchart-progress.mjs",
     "qa:panel-rebind": "node tools/qa-panel-rebind.mjs",
+    "qa:flow-detail": "node tools/qa-flow-detail-visibility.mjs",
     "qa:corrupt": "node tools/qa-corrupt-saves.mjs",
     "qa:play:matrix": "node tools/qa-play-matrix.mjs",
     "qa:storage": "node tools/qa-storage.mjs",

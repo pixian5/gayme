@@ -1416,6 +1416,19 @@ window.SakuraPanels = function (C) {
       box.innerHTML = parts.join("");
       nodeEl.insertAdjacentElement("afterend", box);
       nodeEl.setAttribute("aria-expanded", "true");
+      /* v3.5.438：详情插在节点**后面**，而玩家常常正把某组最后几个节点摆在面板底边点开 ——
+         实测三档（320×480 / 390×844 / 844×390）节点底沿距视口底只剩 2px 时，详情整块 100~125px
+         落在滚动区之外，屏幕上唯一变化是几乎看不出的节点态切换，玩家只会认为「点了没反应」。
+         这里按详情矩形把面板滚到能看见它为止（底部露全、顶部补 8px 余量）。 */
+      const bodyEl = el.overlayBody;
+      const bodyRect = bodyEl.getBoundingClientRect();
+      const detailRect = box.getBoundingClientRect();
+      const margin = 8;
+      if (detailRect.bottom > bodyRect.bottom - margin) {
+        bodyEl.scrollTop += detailRect.bottom - bodyRect.bottom + margin;
+      } else if (detailRect.top < bodyRect.top + margin) {
+        bodyEl.scrollTop -= bodyRect.top + margin - detailRect.top;
+      }
     };
     onOverlayDelegated("click", "flow-node", (e) => {
       const nodeEl = e.target.closest(".flow-node");
