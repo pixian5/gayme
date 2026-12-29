@@ -4782,6 +4782,22 @@ test("缺陷回归（串行）", async () => {
     record("浮字提示条不压浮层面板（3 档 × 3 场景）", run.code === 0, { tail: run.out.trim().split("\n").slice(-4) });
   }
 
+  /* 1cj CG 图鉴大视口下永远少 3 张（v3.5.434）
+     改前分页只靠 IntersectionObserver 的「相交状态翻转」补批（每批 4 张）。390×844 下内容不足两屏，
+     哨兵长期落在 rootMargin 240px 内、插入第二批后不再翻转 —— 11 张全解锁也只渲染 8 张，滚到底
+     仍是 8 张，底部那行「向下滚动加载更多」是纯文本（点不动、Tab 停不到）。本项走
+     tools/qa-cg-more.mjs 三档（390×844 / 320×480 / 1280×900）：390 打开即全量、滚到底全量、
+     底部必须是可点 button、320 点按钮能补批、三档 pageerror 0。 */
+  {
+    const { execFile } = await import("node:child_process");
+    const run = await new Promise((resolve) => {
+      execFile(process.execPath, ["tools/qa-cg-more.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
+        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
+      });
+    });
+    record("CG 图鉴分批加载覆盖全部画（3 档视口）", run.code === 0, { tail: run.out.trim().split("\n").slice(-4) });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

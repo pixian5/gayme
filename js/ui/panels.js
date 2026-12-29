@@ -1169,7 +1169,9 @@ window.SakuraPanels = function (C) {
     el.overlayBody.innerHTML = progressBar
       + `<div class="cg-grid" data-cg-grid></div>`
       + `<div data-cg-sentinel style="height:1px"></div>`
-      + `<div data-cg-more style="text-align:center;color:rgba(255,255,255,0.55);padding:14px;font-size:calc(12px * var(--ui-scale, 1));">向下滚动加载更多</div>`;
+      // v3.5.434：这行从「纯提示」改成真按钮。大视口下 observer 不会再翻转，
+      // 玩家滚到底看到这行字却点不动、也滚不出来 —— 第 9 张以后的 CG 直接看不到。
+      + `<button type="button" data-cg-more style="display:block;width:100%;margin:0;border:0;background:transparent;cursor:pointer;text-align:center;color:rgba(255,255,255,0.55);padding:14px;font-size:calc(12px * var(--ui-scale, 1));text-decoration:underline;text-underline-offset:3px;">▼ 加载更多</button>`;
 
     const grid = el.overlayBody.querySelector("[data-cg-grid]");
     const sentinel = el.overlayBody.querySelector("[data-cg-sentinel]");
@@ -1228,12 +1230,42 @@ window.SakuraPanels = function (C) {
       bindCards();
       if (rendered >= CGS.length) {
         moreHint.textContent = `已显示全部 ${CGS.length} 张`;
+        moreHint.disabled = true;
+        moreHint.style.cursor = "default";
+        moreHint.style.textDecoration = "none";
         if (observer) {
           observer.disconnect();
           if (activeCgObserver === observer) activeCgObserver = null;
         }
+      } else {
+        // v3.5.434：仍有余量就把按钮文案带上剩余张数，玩家知道还能点几次
+        moreHint.textContent = `▼ 加载更多（还剩 ${CGS.length - rendered} 张）`;
+        window.setTimeout(fillViewport, 0);
       }
     }
+
+    /* v3.5.434：IntersectionObserver 只在「相交状态翻转」时回调一次。
+       大视口（390×844）下 sentinel 长期落在 rootMargin 240px 里，插入第二批之后不再翻转，
+       结果全解锁时也只渲染 8 张、第 9~11 张永远出不来（底部那行旧文案还点不动）。
+       补两步：①每批插入后自查 sentinel 仍在可视范围就继续补，直到填满视口/全部显示；
+       ②底部提示改成真按钮（上方 innerHTML 已改），点击或回车直接补一批，作为 observer 失效时的兜底。 */
+    function sentinelInView() {
+      if (!sentinel.isConnected) return false;
+      const rootRect = el.overlayBody.getBoundingClientRect();
+      return sentinel.getBoundingClientRect().top <= rootRect.bottom + 240;
+    }
+    let fillRounds = 0;
+    function fillViewport() {
+      if (!grid.isConnected || rendered >= CGS.length) return;
+      if (fillRounds++ > 40) return; // 防御：CGS 总数有限（当前 11 张），正常 2~3 轮就停
+      if (!sentinelInView()) return;
+      appendBatch();
+    }
+    // 按钮兜底：残留批次永远能通过「明确的一次点击」拿到，不依赖滚动事件
+    moreHint?.addEventListener("click", () => {
+      if (rendered >= CGS.length) return;
+      appendBatch();
+    });
 
     // v3.4.98：首批卡片等首帧绘制后再插入。CG 缩略图解码+布局会落在点击任务里，
     // 4× CPU 首次打开可到 200ms；先让浮层 shell 出一帧，再插卡片，INP 只算 shell。

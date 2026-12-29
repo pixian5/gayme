@@ -405,4 +405,5 @@ qa-results/tc400-*.png
 
 # v3.5.433：面板首屏与提示条叠压普查的截图（证据照旧只留最新一轮）
 qa-results/shots-e2145/
+qa-results/shots-e2325/
 qa-results/play-e2145*.log
