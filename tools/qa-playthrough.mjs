@@ -195,6 +195,13 @@ const snap = () => page.evaluate(() => ({
 const LOOPS = Math.max(1, Number(process.argv.find((a) => a.startsWith("--loops="))?.slice(8) || 1));
 const loopTrace = [];
 const loopEndings = [];
+/* v3.5.435：多周目「差异文本」取证 —— 进入节点时按当时的 loopCount 算出「应显示的 loopText 段」，
+   等正文打字结束（!typing）后与屏上文字比对。此前只有「计数对不对」，没人验证过 loopText 真的换了：
+   实测 prologue_5 的 loopText[2] 才是三周目文本，一/二周目共用原文 —— 用「两圈文本必须不同」判会整片假红，
+   必须按段比对。 */
+const loopChecks = [];
+const loopExpect = {};
+let lastTextNode = "";
 for (let loop = 0; loop < LOOPS; loop++) {
   if (loop > 0) {
     const backClicked = await page.evaluate(() => {
@@ -225,12 +232,43 @@ for (let loop = 0; loop < LOOPS; loop++) {
   }
   // 每圈重置换行/卡死/隐藏计数，避免上一圈的抖动算到这一圈头上
   lastSig = "";
+  lastTextNode = "";
   stuckStreak = 0;
   emptyText = 0;
   dhStreak = 0;
   for (let i = 0; i < MAX_STEPS; i++) {
     const s = await snap();
     steps += 1;
+    /* 节点一换就问一次「此刻该显示哪一段 loopText」，并记在本圈名下 */
+    if (s.node && s.node !== lastTextNode && !s.ending) {
+      lastTextNode = s.node;
+      const expect = await page.evaluate((id) => {
+        const n = window.SCRIPT?.[id];
+        if (!n || !Array.isArray(n.loopText)) return null;
+        const idx = Math.min(window.__game?.state?.loopCount ?? 0, n.loopText.length - 1);
+        return String(n.loopText[idx] || "");
+      }, s.node).catch(() => null);
+      if (expect) loopExpect[`${loop}:${s.node}`] = { expect, done: false };
+    }
+    /* 正文打字结束、屏上有字、且没被玩法层盖住时才比对。
+       玩法层节点（minigame / collage / puzzle / scent…）会隐藏 #dialog-box 自己作画，
+       正文压根没写进 #dialog-text —— 不排除这些节点会把上一屏的残留文本当成「不符」，实测假红 92 条。 */
+    if (s.node && !s.typing && s.text && !s.blocker) {
+      const key = `${loop}:${s.node}`;
+      const rec = loopExpect[key];
+      if (rec && !rec.done) {
+        const nz = (x) => String(x || "").replace(/[\s\u2060\u200b-\u200d\ufeff]/g, "").slice(0, 12);
+        const showHead = nz(s.text);
+        const expHead = nz(rec.expect);
+        const ok = showHead.length >= 4 && (expHead.startsWith(showHead) || showHead.startsWith(expHead));
+        rec.tries = (rec.tries || 0) + 1;
+        /* 命中就定案；连续 4 次对不上才判红（有的节点正文在转场后一拍才写入） */
+        if (ok || rec.tries >= 4) {
+          rec.done = true;
+          loopChecks.push({ loop, node: s.node, ok, expect: expHead, shown: showHead });
+        }
+      }
+    }
   if (i % 60 === 0) console.log(`  …step${i} node=${s.node} seq=${s.seq} 结局=${s.ending}`);
   if (s.ending) break;
 
@@ -358,6 +396,10 @@ console.log(`\n=== ${label} ${W}×${H} picks=${picks.join("")} loops=${LOOPS} ==
 console.log(`步数 ${steps} | 结局 ${fin.ending ? (fin.endingId || "已显示") : "未到达"} | 节点 ${fin.node}`);
 console.log(`正文空白 ${emptyText} 次 | 卡死 ${stuckStreak} | pageerror/console ${errors.length}`);
 if (stat.visited >= 0) console.log(`历史条数 ${stat.visited} | affection ${JSON.stringify(stat.affection)}`);
+/* 差异文本：逐节点按「当时的 loopCount」比对 loopText 段 —— 单圈（loopCount=0）同样能抓「原文段写错」 */
+const badLoopText = loopChecks.filter((c) => !c.ok);
+console.log(`loopText 抽验：${loopChecks.length} 个节点，对得上 ${loopChecks.length - badLoopText.length} 个、对不上 ${badLoopText.length} 个`);
+badLoopText.slice(0, 6).forEach((c) => issues.push(`第 ${c.loop + 1} 圈 节点 ${c.node} 屏上正文与 loopText 段不符（期望「${c.expect}」实际「${c.shown}」）`));
 if (LOOPS > 1) {
   /* 多周目断言：普通结局每打一圈 loopCount +1；真结局清零，所以只在「上一圈不是真结局」时要求累加 */
   loopEndings.forEach((e, idx) => console.log(`  第 ${e.loop + 1} 圈结束：${e.ending ? (e.endingId || "已显示") : "未到结局"}`));
