@@ -766,6 +766,17 @@ window.SakuraPanels = function (C) {
     const tag = root.querySelector(".gal-new");
     const card = tag && tag.closest(".gallery-card, .cg-card");
     if (!card) return false;
+    /* v3.5.427：目标卡可能落在默认折叠的段里（关键词面板的「已合成概念」）。
+       hidden 容器内元素的 rect 全是 0，scrollIntoView 既不报错也不生效 ——
+       定位条写着「本页 N 项新解锁」，点下去屏幕上什么都不动，玩家只会当成按钮坏了。
+       先找最近的 [hidden] 祖先，按它的 id 反查折叠按钮并触发（复用同一套 sync，aria/箭头一起更新）。 */
+    const hiddenBox = card.closest("[hidden]");
+    if (hiddenBox && hiddenBox.id) {
+      const toggle = root.querySelector(`button[aria-controls="${hiddenBox.id}"]`);
+      /* 同步点开（toggle.onclick 里只改 hidden 与 aria，不重建 DOM），
+         随后 range 一帧再滚动 —— smooth 滚动对「刚 display 出来的元素」在部分引擎里会算错起点。 */
+      if (toggle) toggle.click();
+    }
     card.scrollIntoView({ block: "center", behavior: "smooth" });
     card.classList.add("gal-flash");
     setTimeout(() => card.classList.remove("gal-flash"), 1600);

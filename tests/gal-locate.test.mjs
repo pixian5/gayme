@@ -28,7 +28,9 @@ test("三类图鉴都渲染「本页 N 项新解锁」定位条，且 N 取真�
 test("定位到第一条「新」：滚动 + 短暂描边高亮", () => {
   const at = panels.indexOf("function locateFirstNew(root)");
   assert.ok(at > 0, "要有 locateFirstNew");
-  const block = panels.slice(at, at + 600);
+  /* v3.5.427：locateFirstNew 前面多了「先展开 [hidden] 祖先」的一段（注释 + 反查 toggle），
+     切片从 600 扩到 1600，否则看不到 scrollIntoView 那行、把正确实现判红。 */
+  const block = panels.slice(at, at + 1600);
   assert.match(block, /closest\("\.gallery-card, \.cg-card"\)/, "结局/关键词卡与 CG 卡都要能命中");
   assert.match(block, /scrollIntoView\(\{ block: "center"/, "滚到视口中间");
   assert.match(block, /classList\.add\("gal-flash"\)/, "高亮");

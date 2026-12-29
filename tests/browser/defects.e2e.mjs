@@ -4693,6 +4693,20 @@ test("缺陷回归（串行）", async () => {
     record("关键词「已合成概念」折叠（默认收起/头部信息/合成后自动展开）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
   }
 
+  /* 1cd 「本页 N 项新解锁」定位条落在折叠段里（v3.5.427）
+     v3.5.426 把「已合成概念」默认折叠后，v3.5.365 的 locateFirstNew() 对 hidden 容器内的卡
+     做 scrollIntoView 既不报错也不生效：banner 说有 3 项新，点下去屏幕不动（实测 cardTop=0、inView=false）。
+     本项两档（320×480@130%、390×844）断言「先展开 → 高亮 → 落在面板视野内」。 */
+  {
+    const { execFile } = await import("node:child_process");
+    const run = await new Promise((resolve) => {
+      execFile(process.execPath, ["tools/qa-gal-locate-fold.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
+        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
+      });
+    });
+    record("图鉴定位条先展开折叠段再定位", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
