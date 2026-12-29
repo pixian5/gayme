@@ -1271,10 +1271,21 @@ window.SakuraPanels = function (C) {
     </div>`;
   }
 
+  // v3.5.423：收件箱 / 朋友圈空态原本只有一行居中字（「收件箱是空的」「还没有动态」），
+  // 与 CG 图鉴的空态说明卡（图标 + 主标题 + 指引）不一致 —— 新玩家点开空面板不知道该等什么。
+  // 统一成同一套空态卡：图标 + 主标题 + 一句「什么时候会有内容」的指引，字号随 --ui-scale 缩放。
+  function emptyStateCard(icon, title, hint) {
+    return `<div class="empty-card" role="status">
+      <div class="empty-card-icon" aria-hidden="true">${icon}</div>
+      <div class="empty-card-title">${title}</div>
+      <div class="empty-card-hint">${hint}</div>
+    </div>`;
+  }
+
   function renderInbox() {
     const list = Saves.getInbox().slice().reverse();
     if (!list.length) {
-      el.overlayBody.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.62);padding:60px 10px;letter-spacing:3px;">收件箱是空的</div>';
+      el.overlayBody.innerHTML = emptyStateCard("✉", "收件箱是空的", "推进剧情，诗雨、夏织、苏念会写信给你。");
       return;
     }
     const html = '<div class="inbox-list">' + list.map(m => {
@@ -1707,7 +1718,7 @@ window.SakuraPanels = function (C) {
     const moments = (window.MOMENTS || []);
     const published = Saves.getMoments().slice().reverse();
     if (!published.length) {
-      el.overlayBody.innerHTML = '<div style="text-align:center;color:rgba(255,255,255,0.62);padding:60px 10px;letter-spacing:3px;">还没有动态</div>';
+      el.overlayBody.innerHTML = emptyStateCard("✦", "还没有动态", "走完新的一天，她们的朋友圈会出现在这里。");
       return;
     }
     const liked = Saves.getLikedMoments();

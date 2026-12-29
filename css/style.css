@@ -1568,6 +1568,21 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 
 /* —— 收件箱 —— */
 .inbox-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* v3.5.423：收件箱 / 朋友圈的空态说明卡（与 CG 图鉴空态同一套语言：图标 + 主标题 + 指引）。
+   用 --ui-scale 缩放，max-width 兜住宽屏不拉成一条长句，窄屏由面板内边距接管。 */
+.empty-card {
+  margin: 10px auto 0;
+  max-width: 420px;
+  padding: 26px 18px 24px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed rgba(255, 200, 220, 0.22);
+  border-radius: 14px;
+}
+.empty-card-icon { font-size: calc(26px * var(--ui-scale, 1)); line-height: 1; color: #ffb8c8; opacity: .85; margin-bottom: 10px; }
+.empty-card-title { font-size: calc(15px * var(--ui-scale, 1)); color: #fff; letter-spacing: 2px; margin-bottom: 8px; }
+.empty-card-hint { font-size: calc(12.5px * var(--ui-scale, 1)); color: rgba(255, 255, 255, 0.62); line-height: 1.75; letter-spacing: .5px; }
 .inbox-msg {
   display: flex;
   gap: 14px;
@@ -2896,6 +2911,7 @@ button.confirm-locked::after {
      矮屏压头像 28、正文行高 1.9→1.5、间距各 -4，实测 283 → 约 170，首屏 1 条。
      注意：预览/正文都不做 line-clamp，避免丢信息（正文本身最多 3 行）。 */
   .inbox-list { gap: 8px; }
+  .empty-card { padding: 18px 14px 16px; margin-top: 6px; }
   .inbox-msg { padding: 6px 10px; gap: 10px; }
   .inbox-avatar { flex: 0 0 28px; height: 28px; font-size: 15px; }
   .inbox-body { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
@@ -2933,6 +2949,8 @@ button.confirm-locked::after {
      关键词 / 记忆 / 合成概念卡片的 .g-type 不动——缺陷回归 1bx 明确要求它们
      130% 下保持 15.6px（跟随界面字号），所以不能按 .gallery-card .g-type 一刀切。 */
   .gallery-card .g-type-ending { letter-spacing: 1px; font-size: calc(11px * var(--ui-scale, 1)); }
+  /* v3.5.423：空态说明卡在窄屏收紧内边距（320×480@130% 下卡片不吃掉大半屏） */
+  .empty-card { padding: 18px 14px 16px; margin-top: 6px; }
   /* v3.5.364：两列 153 宽的卡上，角标再小一档，避免压住缩略图主体 */
   .gal-new {
     top: calc(3px * var(--ui-scale, 1));
