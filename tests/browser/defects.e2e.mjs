@@ -4737,6 +4737,20 @@ test("缺陷回归（串行）", async () => {
     record("未解锁关键词压成一行锁位（新玩家面板 1821→994）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
   }
 
+  /* 1cg 合成台只列未合成配方（v3.5.430）
+     改前满收集（11 条合了 10 条）时 10 条「已合成」死行在 320@130% 合计 1485px（5.2 屏），
+     同一批信息下面「已合成概念」段已有一份。本项三场景 × 两档：无死行、列表条数 = 未合成数、
+     每条都有合成按钮、全合完给「N 条配方已全部合成」、已合成段卡数不减。 */
+  {
+    const { execFile } = await import("node:child_process");
+    const run = await new Promise((resolve) => {
+      execFile(process.execPath, ["tools/qa-compose-list.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
+        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
+      });
+    });
+    record("合成台只列未合成配方（满收集面板 3190→1953）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

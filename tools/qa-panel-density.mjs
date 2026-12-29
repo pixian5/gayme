@@ -21,6 +21,7 @@ const PORT = server.address().port;
 const SCENES = [
   { name: '新玩家（0 词 / 0 合成 / 0 记忆）', kw: 0, compose: 0, mem: 0 },
   { name: '中期（5 词 / 3 合成 / 4 记忆）', kw: 5, compose: 3, mem: 4 },
+  { name: '中后期（8 词 / 6 合成 / 5 记忆）', kw: 8, compose: 6, mem: 5 },
   { name: '满收集（11 词 / 10 合成 / 8 记忆）', kw: 11, compose: 10, mem: 8 },
 ];
 
@@ -49,9 +50,13 @@ for (const sc of SCENES) {
       await wait(420);
       const body = document.getElementById('overlay-body');
       const top = () => body.getBoundingClientRect().top + body.scrollTop;
+      /* v3.5.430：段标题现在可能挂在 button（折叠头）里，也可能在 div；统一用「最内层含该文本、
+         且自身高度 < 220px」的元素当锚点，避免把整段容器算进去。 */
       const find = (label) => {
-        const all = Array.from(body.querySelectorAll('div'));
-        const hit = all.find((d) => d.children.length === 0 && (d.textContent || '').trim().startsWith(label));
+        const all = Array.from(body.querySelectorAll('div, button, span'));
+        const hits = all.filter((d) => (d.textContent || '').trim().includes(label));
+        const inner = hits.filter((d) => !Array.from(d.children).some((c) => (c.textContent || '').trim().includes(label)));
+        const hit = inner.find((d) => d.getBoundingClientRect().height > 0 && d.getBoundingClientRect().height < 220) || inner[0];
         return hit ? Math.round(hit.getBoundingClientRect().top - top()) : null;
       };
       const out = {
@@ -61,16 +66,23 @@ for (const sc of SCENES) {
       };
       out.progress = find('✦ 收集进度');
       out.composeTitle = find('✦ 关键词合成台');
-      out.doneToggle = find('✦ 已合成概念');
-      out.memTitle = find('✦ 记忆片段');
+      out.doneToggle = find('已合成概念');
+      out.memTitle = find('记忆片段（循环保留）');
       out.kwTitle = find('✦ 已发现关键词');
-      out.lackToggle = find('🔒 尚缺材料');
+      out.lackToggle = find('尚缺材料');
       // 未解锁关键词卡数量（对信息密度判断很关键：新玩家会看到一堆「？？？？」）
       out.lockedKwCards = Array.from(body.querySelectorAll('.gallery-card.locked')).length;
       out.unlockedKwCards = Array.from(body.querySelectorAll('.gallery-card.unlocked')).length;
       // 记忆段高度：从标题到下个标题（关键词段）之间
       const memH = (out.kwTitle != null && out.memTitle != null) ? out.kwTitle - out.memTitle : null;
       out.memSegHeight = memH;
+      out.segHeights = {
+        composeToDone: (out.doneToggle != null && out.composeTitle != null) ? out.doneToggle - out.composeTitle : null,
+        doneToMem: (out.memTitle != null && out.doneToggle != null) ? out.memTitle - out.doneToggle : null,
+        memToKw: (out.kwTitle != null && out.memTitle != null) ? out.kwTitle - out.memTitle : null,
+        kwToEnd: (out.kwTitle != null) ? out.scrollHeight - out.kwTitle : null,
+        titleToKw: (out.kwTitle != null) ? out.kwTitle : null,
+      };
       return out;
     });
     r.scene = sc.name;

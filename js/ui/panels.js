@@ -913,17 +913,27 @@ window.SakuraPanels = function (C) {
         <div style="font-size:calc(16px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:4px;margin-bottom:14px;">✦ 关键词合成台</div>
         <div style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.6);margin-bottom:16px;letter-spacing:1px;">将两个关键词融合，得到新的概念。合成产物可作为隐藏对话选项。</div>
         <div class="compose-list" style="display:flex;flex-direction:column;gap:10px;">`;
-      recipes.forEach(r => {
-        const isComposed = composed.includes(r.result);
+      /* v3.5.430：合成台只列「还没合成」的配方。
+         原来 recipes（原料已齐）里连已合成的也照列，只是把结果名换成真名 + 标「已合成」——
+         满收集时 11 条里有 10 条是这种死行（320×480@130% 每条约 135px，合计 1485px = 5.2 屏），
+         而同一批信息在下面「✦ 已合成概念」折叠段里已经有一份（含名字与说明）。
+         同一件事讲两遍，还把「可合成的配方」挤出首屏。已合成的一律交给「已合成概念」段。 */
+      const pendingRecipes = recipes.filter((r) => !composed.includes(r.result));
+      pendingRecipes.forEach(r => {
         html += `<div class="compose-item" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,200,220,0.15);border-radius:10px;">
           <span style="padding:4px 12px;background:rgba(168,197,232,0.2);border-radius:6px;color:#a8c5e8;font-size:calc(13px * var(--ui-scale, 1));">${r.a}</span>
           <span style="color:rgba(255,200,220,0.66);">＋</span>
           <span style="padding:4px 12px;background:rgba(240,184,120,0.2);border-radius:6px;color:#f0b878;font-size:calc(13px * var(--ui-scale, 1));">${r.b}</span>
           <span style="color:rgba(255,200,220,0.66);">→</span>
-          <span style="padding:4px 12px;background:${isComposed ? 'rgba(255,216,138,0.25)' : 'rgba(255,255,255,0.06)'};border-radius:6px;color:${isComposed ? '#ffd88a' : 'rgba(255,255,255,0.5)'};font-size:calc(13px * var(--ui-scale, 1));font-weight:600;">${isComposed ? r.resultName : '？？？？'}</span>
-          ${isComposed ? '<span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;">已合成</span>' : `<button class="compose-btn" data-a="${r.a}" data-b="${r.b}" data-result="${r.result}" data-result-name="${r.resultName}" style="padding:6px 14px;background:rgba(180,80,120,0.4);border:1px solid rgba(255,200,220,0.5);border-radius:6px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(12px * var(--ui-scale, 1));letter-spacing:2px;">合成</button>`}
+          <span style="padding:4px 12px;background:rgba(255,255,255,0.06);border-radius:6px;color:rgba(255,255,255,0.5);font-size:calc(13px * var(--ui-scale, 1));font-weight:600;">？？？？</span>
+          <button class="compose-btn" data-a="${r.a}" data-b="${r.b}" data-result="${r.result}" data-result-name="${r.resultName}" style="padding:6px 14px;background:rgba(180,80,120,0.4);border:1px solid rgba(255,200,220,0.5);border-radius:6px;color:#ffd8e4;cursor:pointer;font-family:inherit;font-size:calc(12px * var(--ui-scale, 1));letter-spacing:2px;">合成</button>
         </div>`;
       });
+      if (pendingRecipes.length === 0 && lockedRecipes.length === 0) {
+        /* 全部合成完：列表空了不能说「没什么可合成」就完 —— 明确告诉玩家配方都合过了，
+           下面「已合成概念」能回看。 */
+        html += `<div style="padding:10px 14px;background:rgba(255,255,255,0.03);border:1px dashed rgba(255,200,220,0.2);border-radius:10px;color:rgba(255,200,220,0.7);font-size:calc(12px * var(--ui-scale, 1));letter-spacing:1px;">✦ ${allRecipes.length} 条配方已全部合成 —— 点下面「已合成概念」回看</div>`;
+      }
       /* v3.5.415：尚缺材料的配方 —— 不隐藏，标出缺口数量，让玩家知道下一步该去集哪个词 */
       if (lockedRecipes.length > 0) {
         const lackHasSakura = lockedRecipes.some((r) => r.result === "樱花信");
