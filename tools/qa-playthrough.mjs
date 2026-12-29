@@ -187,9 +187,50 @@ const snap = () => page.evaluate(() => ({
   })(),
 }));
 
-for (let i = 0; i < MAX_STEPS; i++) {
-  const s = await snap();
-  steps = i + 1;
+/* v3.5.435：多周目整局回归（--loops=N）。
+   此前探针只跑一周目，而「打完结局 → 返回标题 → 开始新游戏」是玩家必走的第二周目入口：
+   loopCount 是否累加、顶栏循环标记是否挂上、序章是否切到二周目文本，从来没有机器验证过。
+   一圈到结局屏后点「返回标题」再点「开始新游戏」，把每圈起点读到的 loopCount/循环标记记进 loopTrace，
+   最后由收尾断言把关（普通结局每圈应 +1，真结局清零）。 */
+const LOOPS = Math.max(1, Number(process.argv.find((a) => a.startsWith("--loops="))?.slice(8) || 1));
+const loopTrace = [];
+const loopEndings = [];
+for (let loop = 0; loop < LOOPS; loop++) {
+  if (loop > 0) {
+    const backClicked = await page.evaluate(() => {
+      const b = document.querySelector('#ending-screen [data-action="title"]');
+      if (!b) return false;
+      b.click();
+      return true;
+    });
+    await page.waitForTimeout(900);
+    const newClicked = await page.evaluate(() => {
+      const b = document.querySelector('#title-screen [data-action="new"]');
+      if (!b) return false;
+      b.click();
+      return true;
+    });
+    await page.waitForTimeout(1400);
+    const lt = await page.evaluate(() => ({
+      loop: window.__game?.state?.loopCount ?? -1,
+      flag: window.Saves?.getFlag?.("loopCount", -1) ?? -2,
+      dayLoop: document.querySelector("#day-bar")?.dataset?.loop || "",
+      node: window.__game?.state?.currentNode || "",
+      text: (document.querySelector("#dialog-text")?.textContent || "").replace(/\s+/g, "").slice(0, 24),
+    }));
+    loopTrace.push({ loop, backClicked, newClicked, ...lt });
+    if (!backClicked) issues.push(`第 ${loop + 1} 圈：结局屏找不到「返回标题」`);
+    if (!newClicked) issues.push(`第 ${loop + 1} 圈：标题屏找不到「开始新游戏」`);
+    console.log(`  ⇒ 第 ${loop + 1} 圈起点 loop=${lt.loop} flag=${lt.flag} dayLoop=${lt.dayLoop || "无"} node=${lt.node}`);
+  }
+  // 每圈重置换行/卡死/隐藏计数，避免上一圈的抖动算到这一圈头上
+  lastSig = "";
+  stuckStreak = 0;
+  emptyText = 0;
+  dhStreak = 0;
+  for (let i = 0; i < MAX_STEPS; i++) {
+    const s = await snap();
+    steps += 1;
   if (i % 60 === 0) console.log(`  …step${i} node=${s.node} seq=${s.seq} 结局=${s.ending}`);
   if (s.ending) break;
 
@@ -302,6 +343,9 @@ for (let i = 0; i < MAX_STEPS; i++) {
     } else stuckStreak = 0;
   } else stuckStreak = 0;
   lastSig = after;
+  }
+  const endNow = await snap();
+  loopEndings.push({ loop, ending: endNow.ending, endingId: endNow.endingId || "" });
 }
 
 const fin = await snap();
@@ -310,10 +354,20 @@ const stat = await page.evaluate(() => ({
   visited: window.__game?.state?.history?.length ?? -1,
 }));
 
-console.log(`\n=== ${label} ${W}×${H} picks=${picks.join("")} ===`);
+console.log(`\n=== ${label} ${W}×${H} picks=${picks.join("")} loops=${LOOPS} ===`);
 console.log(`步数 ${steps} | 结局 ${fin.ending ? (fin.endingId || "已显示") : "未到达"} | 节点 ${fin.node}`);
 console.log(`正文空白 ${emptyText} 次 | 卡死 ${stuckStreak} | pageerror/console ${errors.length}`);
 if (stat.visited >= 0) console.log(`历史条数 ${stat.visited} | affection ${JSON.stringify(stat.affection)}`);
+if (LOOPS > 1) {
+  /* 多周目断言：普通结局每打一圈 loopCount +1；真结局清零，所以只在「上一圈不是真结局」时要求累加 */
+  loopEndings.forEach((e, idx) => console.log(`  第 ${e.loop + 1} 圈结束：${e.ending ? (e.endingId || "已显示") : "未到结局"}`));
+  loopTrace.forEach((t, idx) => {
+    // 之前任何一圈打过真结局都会把 loopCount 清零，清零后不再作累加断言
+    if (loopEndings.slice(0, idx + 1).some((e) => /true_end/i.test(e.endingId || ""))) return;
+    if (t.loop < idx + 1) issues.push(`第 ${idx + 2} 圈起点 loopCount=${t.loop}，应 ≥ ${idx + 1}（普通结局每圈 +1）`);
+    if (!t.dayLoop) issues.push(`第 ${idx + 2} 圈起点顶栏缺少循环标记（day-bar[data-loop]）`);
+  });
+}
 if (issues.length) { console.log("问题："); issues.slice(0, 12).forEach((x) => console.log("  ✗ " + x)); } else console.log("问题：0");
 if (GEO) {
   /* 重叠采样汇总：overlap>8 且对话框未隐藏 = 正文与选项按钮在屏上叠住 */
