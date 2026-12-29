@@ -861,7 +861,10 @@ window.SakuraPanels = function (C) {
            右侧计数允许整体换到下一行并右对齐。 -->
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:8px;">
         <span style="flex:0 0 auto;white-space:nowrap;font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">✦ 收集进度</span>
-        <span style="flex:1 1 auto;min-width:0;text-align:right;word-break:keep-all;font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;">关键词 ${unlocked.length}/${kwTotal} · 合成 ${composed.length}/${recipeTotal} · 记忆 ${memoryList.length} 段</span>
+        <!-- v3.5.421：320×480@130% 实测这串计数折成「关键词 0/11 · 合成 0/11 · 记忆」+「0 段」，
+             「记忆」和它的数值被拆到两行、第二行还右对齐顶到卡片边，读起来像错位的两个字段。
+             拆成三个 nowrap 片段，换行只发生在「·」处；整串仍可换行、仍右对齐。 -->
+        <span style="flex:1 1 auto;min-width:0;text-align:right;font-size:calc(13px * var(--ui-scale, 1));color:#ffb8c8;"><span style="white-space:nowrap;">关键词 ${unlocked.length}/${kwTotal}</span><span style="white-space:nowrap;"> · 合成 ${composed.length}/${recipeTotal}</span><span style="white-space:nowrap;"> · 记忆 ${memoryList.length} 段</span></span>
       </div>
       <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
         <div style="height:100%;width:${Math.round(((unlocked.length + composed.length) / (kwTotal + recipeTotal)) * 100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>

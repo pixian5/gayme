@@ -2,6 +2,7 @@
 // 用法：node tools/shots.mjs [--w=390] [--h=844] [--tag=run1]
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
+import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
 
 const argv = process.argv.slice(2);
 const arg = (k, d) => {
@@ -12,6 +13,7 @@ const W = Number(arg("w", 390));
 const H = Number(arg("h", 844));
 const TAG = arg("tag", "run1");
 const SCENE = arg("scene", "ui");   // ui | ending | afterword | gamekit | all
+const SCALE = Number(arg("scale", "1"));   // 界面字号档（1 / 1.15 / 1.3 / 1.5），v3.5.421 起支持
 const URL = arg("url", "http://127.0.0.1:41799/index.html");
 const OUT = `qa-results/shots/${TAG}`;
 mkdirSync(OUT, { recursive: true });
@@ -41,10 +43,10 @@ const shot = async (page, name, note) => {
   return p;
 };
 
-const browser = await chromium.launch({
-  executablePath: process.env.GAYME_CHROMIUM || undefined,
-  args: ["--no-sandbox"],
-});
+/* v3.5.421：本机 Playwright 的默认 headless shell 不在预装路径（安装的 chromium 版本与包内置期望不一致），
+   截图巡检一跑就 "Executable doesn't exist"。统一走 tests/browser/browser-paths.mjs 的解析结果，
+   与所有 e2e 用同一个浏览器；GAYME_CHROMIUM 仍可覆盖。 */
+const browser = await chromium.launch({ ...chromiumLaunchOptions(), args: ["--no-sandbox"] });
 const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
 const pageErrors = [];
@@ -56,6 +58,13 @@ page.on("console", (m) => {
 await page.goto(URL, { waitUntil: "networkidle" });
 await page.waitForFunction(() => !!window.__game, { timeout: 20000 });
 await page.evaluate(() => localStorage.clear());
+if (SCALE !== 1) {
+  /* v3.5.421：截图巡检此前只跑 100% 字号，130% 这一档（玩家真实最常用）的裁切问题从来没进过截图。
+     注入字号档后 reload，让后续所有截图都按该档渲染。 */
+  await page.evaluate((s) => localStorage.setItem("sakura_letters_settings_v2", JSON.stringify({ fontScale: s })), SCALE);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForFunction(() => typeof SCRIPT !== "undefined" && window.__game?.isStoryReady?.());
+}
 await page.reload({ waitUntil: "networkidle" });
 await page.waitForFunction(() => !!window.__game, { timeout: 20000 });
 

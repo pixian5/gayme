@@ -27,3 +27,14 @@ test("v3.5.420：合成成功后把新产物卡片滚进视野（data-composed �
   const cb = panels.slice(at, at + 400);
   assert.match(cb, /scrollIntoView\(\{ block: "center"/, "找到新卡却没滚过去 —— 玩家看不到产物");
 });
+
+test("v3.5.421：收集进度计数拆成三个 nowrap 片段，换行只能发生在「·」处", () => {
+  /* 320×480@130% 实测旧写法把这串折成「… · 记忆」+「0 段」，「记忆」与数值分处两行且第二行右对齐顶边，
+     看起来像错位的两个字段。三段各自 nowrap 后，换行只可能发生在段与段之间。 */
+  const at = panels.indexOf("关键词 ${unlocked.length}/${kwTotal}");
+  assert.ok(at > 0, "找不到收集进度计数串");
+  const ctx = panels.slice(at - 400, at + 500);
+  assert.match(ctx, /<span style="white-space:nowrap;">关键词 \$\{unlocked\.length\}\/\$\{kwTotal\}<\/span>/, "「关键词 N/M」必须整段不换行");
+  assert.match(ctx, /<span style="white-space:nowrap;"> · 合成 \$\{composed\.length\}\/\$\{recipeTotal\}<\/span>/, "「合成 N/M」必须整段不换行");
+  assert.match(ctx, /<span style="white-space:nowrap;"> · 记忆 \$\{memoryList\.length\} 段<\/span>/, "「记忆 N 段」必须整段不换行");
+});
