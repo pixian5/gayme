@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.432：431 的「上一句」引用让自由写信界面高了 36px，软键盘弹出后「✉ 寄出」被顶出可见区
+             （320×480 键盘吃掉 192px 后可用高度 288，按钮 bottom 从 263 推到 299，defects 1l inView=false）。
+             键盘期收起引用行（#choices.kb-open .letter-lastline{display:none}）—— 输入时玩家在看输入框。
+             复测 320×480 / 390×844 / 844×390 三档 inView 全 true（bottom 251 / 370 / 216）。
+
    v3.5.431：整局连贯试玩探针在信件节点报「对话框点不到」—— 查下去是真的：
              showLetter 打开 #choices（inset:0 全屏层，rgba(10,8,18,0.66) + blur(4px)）时没有收起 #dialog-box，
              本节点刚打完的对白整块留在暗层底下；320×480@130% 实测对话框 316~466 与三个选项按钮完全重叠，
@@ -2675,10 +2680,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.431";
+  const GAME_VERSION = "3.5.432";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.432", note: "修 3.5.431 自己引入的回归：信件层新加的「上一句」引用（.letter-lastline）让自由写信界面高了 36px，软键盘弹出后「✉ 寄出」被顶出可见区 —— 320×480 下键盘吃掉 192px、可用高度只剩 288，按钮 bottom 从 263 推到 299（defects 1l 实测 inView=false，844×390 同样 253 > 234）。修法：#choices.kb-open .letter-lastline { display: none } —— 键盘期与 .letter-sub 一样让位，玩家此刻在看输入框。复测 320×480 / 390×844 / 844×390 三档：paddingBottom 192/338/156 与键盘高度一致，寄出键 bottom 251 / 370 / 216 全部落在键盘上方（inView true），键盘处理器正常解除、寄出后进入 senior_13_stay。契约 tests/letter-layer.test.mjs 补一条（kb-open 必须收起引用行）。" },
     { ver: "3.5.431", note: "信件节点（node.letter）弹出信纸层时没有收起对话框：#choices 是 inset:0 的全屏层（rgba(10,8,18,0.66) 暗底 + blur(4px)），而 showLetter 只往里追加内容，于是本节点刚打完的对白整块留在暗层底下。320×480@130% 实测对话框矩形 316~466 与三个选项按钮完全重叠，正文中心的 elementFromPoint 直接是 BUTTON#.choice-btn —— 玩家看到的是「按钮压着半透明灰字」，既读不全又显脏（qa-results/click-fail-431diag2-155.png 是改前截图）；240×480 等更矮的档更糟。同时信纸标题「你的回信——」被日期条（top 14 + 约 44px）与横排心条（top 58 + 约 30px）夹在中间，三者叠在一起。本版三处修改：①showLetter 里把 #dialog-box 收起（el.dialogBox.classList.add hidden）；②对白不丢——在 prompt 下补一行『上一句：…』引用（.letter-lastline，两行 -webkit-line-clamp 截断、pointer-events:none 不挡点击、12px 跟随界面字号）；③选项/信件层打开期间（#game:has(#choices:not(.hidden))）把日期条与好感心条淡出，这一屏只留信纸。实测 letter_1 / letter_2 × 320×480@130% / 390×844@130% / 1280×800 三档共 6 例：对话框与选项重叠 150 → 0、.letter-lastline 36px 在屏内且不与选项/输入框重叠、pageerror 0。顺带修整局试玩探针（tools/qa-playthrough.mjs）三处误报：信件层收起对话框后被当成「对话框连续隐藏」空转、snap 与点击之间界面切走算「点不到」（现在 display:none 直接放行并留现场截图）、点不到时补一份几何诊断（rect / 遮挡链 / pointer-events）。新增契约 tests/letter-layer.test.mjs 4 条与探针 npm run qa:letter-layer（三档 × 信件节点），defects 全量门加第 168 项。" },
     { ver: "3.5.430", note: "关键词面板最肥的一段不是折叠区，是合成台：recipes（原料已齐）把已合成的配方也照列——结果名换成真名、后面标「已合成」，于是满收集（11 条合了 10 条）时 10 条是死行，320×480@130% 每条约 135px、合计 1485px（5.2 屏），把真正的「还没合的 1 条」和下面的「已合成概念 / 记忆片段 / 已发现关键词」全挤到后面；而这批死行提供的信息（合成了什么、叫什么）在「✦ 已合成概念」折叠段里已经完整有一份（含名字与一段说明）。本版合成台只列「还没合成」的配方（pendingRecipes = recipes 去掉 composed），已合成的交给下面那段；若一条不剩（pendingRecipes 与 lockedRecipes 都空）就给一句『✦ N 条配方已全部合成 —— 点下面「已合成概念」回看』，不留一个空列表让玩家以为坏了。实测（tools/qa-compose-list.mjs 三场景 × 两档；tools/qa-panel-density.mjs 前后对比）：10/11 场景合成台段 320 档 1563 → 239px、列表 1 条 1 个合成按钮；11/11 场景列表空 + 提示 + 段 88px；满收集面板 scrollHeight 3190 → 1953、「已发现关键词」1910 → 673（390×844 2271 → 1322 / 1483 → 534）；中后期 2512 → 2129；「已合成概念」段卡数不减（10/11/3 场景分别 10/11/3 张）。3/11 场景（集齐 11 词只合了 3 条）仍有 8 条真实待合配方、段 1384px，属内容不属冗余，已在待实现里记下列表折叠的取舍。新增契约 tests/compose-list.test.mjs 4 条与探针 npm run qa:compose-list，defects 全量门加第 167 项。" },
     { ver: "3.5.429", note: "新玩家第一次打开 🔑 看到的几乎全是「你还没有」：11 张未解锁关键词卡是三行卡（关键词 / ？？？？ / 尚未发现），而 .gallery-grid 的 minmax(180px,1fr) 在 320×480@130% 的 251px 内宽下只能排一列 —— 11 张 × 116px = 1280px，占新玩家面板（1821）的 70%。锁位本身有价值（看得见还差几个、稀有度分布，也是收集感），所以不删，压成一行：🔒 + ？？？？ + 稀有度 tag，放进独立的 .kw-locked-grid（minmax 104px，320 档两列），稀有度 tag 在锁位里收到 9px、名字可收缩省略。解锁卡完全不动，仍是三行卡（描述要读）。实测 320×480@130%：锁位区 1280 → 383px（每个 57px 高），面板 scrollHeight 1821 → 994；390×844：304 / 639；11 个锁位零自身溢出、面板零横向溢出、两档 pageerror 0；解锁 3 词后锁位剩 8、解锁卡描述可见 3/3。连带修复 1aj 字号用例：它取第一张 .gallery-card 的 .g-desc，而新玩家第一张现在是锁位（无 desc）→ 改为从 .gallery-card.unlocked 取，并先解锁 1 词。新增契约 tests/locked-kw.test.mjs 4 条与探针 npm run qa:locked-kw，defects 全量门加第 166 项。" },

@@ -420,6 +420,10 @@ body.title-mode #heart-bar { display: none; }
    否则 320×480 与 844×390 上输入框和「✉ 寄出」会被键盘盖住 */
 #choices.kb-open { gap: 8px; padding-top: 8px; }
 #choices.kb-open .letter-sub { display: none; }
+/* v3.5.432：软键盘弹出时「上一句」引用也让位 —— 320×480 键盘吃掉 192px 后可用高度只剩 288，
+   寄出按钮 bottom 从 263 推到 299（超出 11px，defects 1l 实测 inView=false）。
+   引用行 36px 正好是它要的空间；键盘期玩家在看输入框，不差这一句上下文。 */
+#choices.kb-open .letter-lastline { display: none; }
 #choices.kb-open .letter-prompt { font-size: calc(17px * var(--ui-scale, 1)); letter-spacing: 2px; }
 
 #choices {

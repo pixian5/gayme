@@ -43,3 +43,8 @@ test("选项/信件层打开时淡出日期条与好感心条", () => {
 test("探针已挂进命令表", () => {
   assert.match(pkg, /"qa:letter-layer"/, "package.json 要有 qa:letter-layer");
 });
+
+test("软键盘弹出时「上一句」让位（v3.5.432 回归防线）", () => {
+  // 431 的引用行让自由写信界面高 36px，键盘弹出后「✉ 寄出」被顶出可见区（defects 1l inView=false）
+  assert.match(css, /#choices\.kb-open \.letter-lastline \{ display: none; \}/, "kb-open 必须收起引用行");
+});
