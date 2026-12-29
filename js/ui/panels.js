@@ -846,6 +846,11 @@ window.SakuraPanels = function (C) {
      而面板的主要用途是「我现在有什么词、下一步合什么」，已合成是回看性质的内容。
      折叠头保留条数与最新一件的名字（成就感不被折掉），点开是完整卡；状态与缺料清单一样存会话级。 */
   let composeDoneOpen = false;
+  /* v3.5.428：「记忆片段（循环保留）」同理默认折叠。满收集（11 词 / 10 合成 / 8 段记忆）时，
+     320×480@130% 这段是 1300px（≈4.3 屏），「已发现关键词」被推到第 10 屏（3094）；
+     390×844 段高 714、关键词在 2117。记忆是收藏回看性质，玩家打开 🔑 的主要目的仍是「我有什么词 / 下一步合什么」。
+     折叠头保留条数与最新一段的标题；记忆解锁（含合成回忆）时先展开再重渲染，玩家看得到刚拿到的那段。 */
+  let composeMemOpen = false;
 
   function renderKeywords() {
     const unlocked = Saves.getKeywords();
@@ -979,8 +984,15 @@ window.SakuraPanels = function (C) {
     // 记忆片段
     const memories = Saves.getMemories();
     if (memories.length > 0) {
+      /* v3.5.428：与「尚缺材料」「已合成概念」同一套折叠语言；头部写条数 + 最新一段标题。 */
+      const latestMem = memories[0]?.title || memories[0]?.id || "";
       html += `<div style="margin-bottom:24px;">
-        <div style="font-size:calc(14px * var(--ui-scale, 1));color:#c8a8e0;letter-spacing:4px;margin-bottom:12px;">✦ 记忆片段（循环保留）</div>
+        <button class="compose-mem-toggle" type="button" aria-expanded="${composeMemOpen ? "true" : "false"}" aria-controls="compose-mem-body" style="display:block;width:100%;min-height:40px;padding:8px 12px;text-align:left;background:rgba(255,255,255,0.03);border:1px solid rgba(200,168,224,0.24);border-radius:10px;color:#c8a8e0;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;flex-wrap:wrap;box-sizing:border-box;">
+          <span class="compose-mem-arrow" aria-hidden="true">${composeMemOpen ? "▾" : "▸"}</span>
+          <span>✦ 记忆片段（循环保留）${memories.length} 段 · 最新「${escapeHtml(latestMem)}」</span>
+          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(200,168,224,0.55);">${composeMemOpen ? " · 收起" : " · 点开"}</span>
+        </button>
+        <div class="compose-mem-body" id="compose-mem-body"${composeMemOpen ? "" : " hidden"} style="margin-top:10px;">
         <div class="gallery-grid">`;
       memories.forEach(m => {
         html += `<div class="gallery-card unlocked" style="background:linear-gradient(135deg, rgba(200,168,224,0.18), rgba(140,100,180,0.18));border-color:rgba(200,168,224,0.5);">
@@ -989,7 +1001,7 @@ window.SakuraPanels = function (C) {
           <div class="g-desc">${escapeHtml(m.text.slice(0, 50))}${m.text.length > 50 ? '…' : ''}</div>
         </div>`;
       });
-      html += `</div></div>`;
+      html += `</div></div></div>`;
     }
 
     // 关键词列表
@@ -1024,6 +1036,20 @@ window.SakuraPanels = function (C) {
       };
       sync();
       lackToggle.onclick = () => { composeLackOpen = !composeLackOpen; sync(); };
+    }
+
+    /* v3.5.428：「记忆片段」折叠/展开（同上） */
+    const memToggle = el.overlayBody.querySelector(".compose-mem-toggle");
+    const memBody = el.overlayBody.querySelector(".compose-mem-body");
+    if (memToggle && memBody) {
+      const syncMem = () => {
+        memBody.hidden = !composeMemOpen;
+        memToggle.setAttribute("aria-expanded", composeMemOpen ? "true" : "false");
+        const arrow = memToggle.querySelector(".compose-mem-arrow");
+        if (arrow) arrow.textContent = composeMemOpen ? "▾" : "▸";
+      };
+      syncMem();
+      memToggle.onclick = () => { composeMemOpen = !composeMemOpen; syncMem(); };
     }
 
     /* v3.5.426：「已合成概念」折叠/展开（与上段同一套写法，状态存模块级 composeDoneOpen） */
@@ -1061,6 +1087,9 @@ window.SakuraPanels = function (C) {
           const memory = window.COMPOSED_MEMORIES?.[result];
           if (memory && !Saves.isMemoryUnlocked(memory.id)) {
             Saves.saveMemory(memory.id, memory.text, memory.title);
+            /* v3.5.428：刚写下的一段记忆必须看得见 —— 折叠态下它会藏在 hidden 容器里，
+               而玩家此刻正被告知「✦ 合成回忆：X」，打开面板却找不到那段，等于没给。 */
+            composeMemOpen = true;
             flashHint(`✦ 合成回忆：${memory.title}`);
             playSfx("memory");
           }

@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.428：关键词面板最容易忽略的一段是「记忆片段（循环保留）」—— 满收集 8 段在 320×480@130% 是 1300px
+             （≈4.3 屏），把「已发现关键词」压到第 10 屏（3094）。与缺料 / 已合同型折叠，
+             头部写「N 段 · 最新『标题』」；合成回忆写入时先展开再重渲染，刚拿到的那段必须看得见。
+
    v3.5.427：上一版给「已合成概念」加的折叠，把 v3.5.365 的定位条弄哑了：目标卡在 hidden 容器里，
              rect 全 0，scrollIntoView 不报错也不生效 —— banner 写着「本页 3 项新解锁」，点下去屏幕不动。
              locateFirstNew 先按 aria-controls 反查折叠按钮点开（复用同一套 sync），再滚动、再描边。
@@ -2652,10 +2656,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.427";
+  const GAME_VERSION = "3.5.428";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.428", note: "关键词面板的「记忆片段（循环保留）」此前是整段展开：满收集 8 段在 320×480@130% 铺 1300px（≈4.3 屏），「✦ 已发现关键词」被压到 3094（第 10 屏）；390×844 段高 714、关键词 2117。记忆是收藏回看性质，而玩家打开 🔑 主要想知道「我有哪些词、下一步合什么」——本版与「尚缺材料」「已合成概念」用同一套折叠语言：头部写「✦ 记忆片段（循环保留）N 段 · 最新「标题」· 点开」，默认收起，aria-expanded / hidden / 箭头同源，状态存模块级 composeMemOpen。一条关键联动：合成回忆写入后先置 composeMemOpen=true 再重渲染——否则玩家被告知「✦ 合成回忆：X」，打开面板却找不到那段（折叠态下它在 hidden 容器里）。折叠不删内容：点开后 8 张记忆卡全在。实测（tools/qa-mem-fold.mjs，注入 8 段记忆）：320×480@130% 面板 scrollHeight 3185 → 1937、「已发现关键词」1905 → 657；390×844 1926 → 1258 / 1194 → 526；横向溢出 0、两档 pageerror 0。新增契约 tests/mem-fold.test.mjs 4 条与探针（npm run qa:mem-fold），量化探针 tools/qa-panel-density.mjs（npm run qa:panel-density）留作下次改折叠前先量收益，defects 全量门加第 165 项。" },
     { ver: "3.5.427", note: "上一版（426）给关键词面板「已合成概念」加的折叠，把 365 的定位条弄哑了：定位条写「本页 N 项新解锁，点此定位」，点击后 locateFirstNew 对第一条 .gal-new 直接 scrollIntoView —— 而新合成的产物卡就在 default 收起的 hidden 容器里，元素 rect 全 0，scrollIntoView 既不报错也不生效：玩家点了按钮，屏幕上什么都没动，只会当成坏了。实测（修复前，刷新后打开面板、3 条合成产物未查看）：320×480@130% 与 390×844 都是 afterClickFolded=true、目标卡 top 0、inView=false；修复后 afterClickFolded=false（先展开）、aria-expanded=true、目标卡 top 200 落在面板 113~412（390 档 377 / 137~758），pageerror 0。修法：locateFirstNew 先取 card.closest('[hidden]')，按容器 id 反查 aria-controls 指向它的折叠按钮并 click（复用同一套 sync，aria 与箭头一起更新，不重建 DOM），再 scrollIntoView。这类缺陷的共性是「折叠改动了别人的前提」——今后任何折叠改动都要 grep 一遍 scrollIntoView / focus 的调用点。新增契约 tests/gal-locate-fold.test.mjs 3 条与探针 tools/qa-gal-locate-fold.mjs（npm run qa:gal-locate-fold），defects 全量门加第 164 项。" },
     { ver: "3.5.426", note: "关键词面板『已合成概念』默认整段展开，合得越多把自己真正的『已发现关键词』压得越深：11 条合成产物在 320×480@130% 铺约 2.4 屏（每张卡三行），而『已发现关键词』正好排在它后面——玩家打开 🔑 想确认自己有哪些词，得先滚过一屏多自己早已知道的东西。本版与 v3.5.419 的『尚缺材料』用同一套折叠语言：头部一行按钮写『✦ 已合成概念 N 条 · 最新「X」· 点开』（不点开也知道合成了几件、最近一件是什么），默认收起，aria-expanded 与箭头同步，状态存模块级 composeDoneOpen（同一会话内重渲染保持）。关键联动：合成成功时先把 composeDoneOpen 置 true 再 renderKeywords()——折叠态下新卡在 hidden 容器里，v3.5.420 加的 scrollIntoView 会滚到一片空白，浮字说『合成成功』而屏幕上什么都不变。折叠不删内容：卡片与说明仍在 DOM，展开后张数与改前一致。实测（注满 10 条合成产物、留最后一条配方待合成）：320×480@130% 面板 scrollHeight 3210 → 1891，「✦ 已发现关键词」距面板顶 1930 → 611；390×844 1967 → 1251 与 1235 → 519；点「合成」后新卡自动展开且落在面板视野内（320 档 top 200 / 面板 113~412），两档 pageerror 0。新增契约 tests/compose-done-fold.test.mjs 5 条（默认收起 / 头部信息完整 / aria 与 hidden 同步 / 合成后先展开再渲染 / 折叠不删内容）与探针 tools/qa-compose-done.mjs（两档断言：默认收起、点开见全部卡、合成后自动展开且新卡在面板视野内）。" },
     { ver: "3.5.425", note: "CG 图鉴在一张 CG 都没解锁时走的是 v3.5.276 手写的一块（.cg-viewer-empty：17px 标题、13px 正文、独立虚框），而同款游戏里收件箱 / 朋友圈的空态是 v3.5.423 的统一卡（图标 + 主标题 + 指引、字号乘 --ui-scale）——玩家在一次会话里会见到两套空态语言，手写那块还没有图标，读起来更像「出错了」而不是「还没解锁」。本版把手写卡并入统一构造器：panels.js 把 emptyStateCard 挂到 window.SakuraEmptyCard，engine.js 新增 cgEmptyCardHtml() 优先取用、取不到时输出同构 HTML 兜底（post.bundle 若尚未加载，空态不许退化成一行字）；保留「还没有解锁的画」与画面总张数，标题栏「结局图鉴 · 0 / N」不动；顺手删掉 .cg-viewer-empty* 三条死样式。实测 320×480@130% 卡片 294×202（top 121 / 底 323，层内元素越界 0、横向溢出 0、✕ 47×44 命中自身、Esc 可关），390×844 卡片 342×145；两档 pageerror 0。另加探针 tools/qa-cg-empty.mjs 把「三要素 / role=status / 图标 aria-hidden / 无横向溢出 / 层内不越界 / ✕ 可点 / Esc 可关」做成两档断言；tests/empty-state-card.test.mjs 由 3 条扩到 4 条（必须优先取统一构造器 / 兜底同构 / engine 与 css 两侧都不许再留手写结构）。" },

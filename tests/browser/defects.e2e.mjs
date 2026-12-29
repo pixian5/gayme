@@ -4707,6 +4707,19 @@ test("缺陷回归（串行）", async () => {
     record("图鉴定位条先展开折叠段再定位", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
   }
 
+  /* 1ce 关键词面板「记忆片段」默认折叠（v3.5.428）
+     实测依据（tools/qa-panel-density.mjs）：满收集时 320×480@130% 记忆段 1300px，「已发现关键词」在第 10 屏（3094）。
+     本项两档断言「默认收起 / 头部写条数与最新一段 / 点开见全部记忆卡 / 收起把关键词段提前 200px 以上」。 */
+  {
+    const { execFile } = await import("node:child_process");
+    const run = await new Promise((resolve) => {
+      execFile(process.execPath, ["tools/qa-mem-fold.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
+        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
+      });
+    });
+    record("关键词「记忆片段」折叠（默认收起/头部信息/点开点收）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.5.427",
+  "version": "3.5.428",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -18,6 +18,8 @@
     "test:overflow": "node tests/browser/overflow.e2e.mjs",
     "test:defects": "node tests/browser/defects.e2e.mjs",
     "qa:gal-locate-fold": "node tools/qa-gal-locate-fold.mjs",
+    "qa:mem-fold": "node tools/qa-mem-fold.mjs",
+    "qa:panel-density": "node tools/qa-panel-density.mjs",
     "test:persistence": "node tests/browser/persistence.e2e.mjs",
     "test:offline": "node tests/browser/offline.e2e.mjs",
     "test:settings": "node tests/browser/settings.e2e.mjs",
