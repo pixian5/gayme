@@ -65,6 +65,9 @@ test("清空所有数据要把内存里的累计探索度一并重置（否则�
 test("流程图是认路用的：节点锁标与底部计数都读跨局累计", () => {
   const at = panels.indexOf("function renderFlowchart()");
   const block = panels.slice(at, at + 4000);
-  assert.match(block, /state\.exploredNodes\?\.\[nid\] \|\| state\.visitedNodes\[nid\]/, "节点 visited 判据要用累计（刷新后仍记得走过）");
-  assert.match(block, /已访问节点：\$\{Object\.keys\(state\.exploredNodes \|\| state\.visitedNodes \|\| \{\}\)\.length\}/, "底部计数同口径");
+  /* v3.5.435：判据抽成 isVisited(nid)，分组计数与节点锁标共用它（原来各写一遍，容易分叉） */
+  assert.match(block, /const isVisited = \(nid\) => \(state\.exploredNodes\?\.\[nid\] \|\| state\.visitedNodes\?\.\[nid\] \|\| 0\) > 0/, "节点 visited 判据要用累计（刷新后仍记得走过）");
+  assert.match(block, /const visitedMap = state\.exploredNodes \|\| state\.visitedNodes \|\| \{\}/, "底部计数同口径");
+  assert.match(block, /const visitedCount = Object\.keys\(visitedMap\)\.length/, "底部计数的分子仍取累计探索度");
+  assert.match(block, /已访问节点：\$\{visitedCount\} \/ \$\{totalNodes\}（\$\{visitedPct\}%）/, "底部计数在 v3.5.435 起带分母与百分比");
 });

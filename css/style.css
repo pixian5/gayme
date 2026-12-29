@@ -1346,12 +1346,33 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 /* ============ 流程图 ============ */
 .flow-group { margin-bottom: 22px; }
 .flow-group-title {
+  /* v3.5.435：标题行改成「组名 + 本组已探/总数」两端对齐；flex 只为把计数推到右端，
+     底部的虚线边框与原来一致（边框挂在标题行上，不受 flex 影响）。 */
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
   font-size: calc(15px * var(--ui-scale, 1));
   letter-spacing: 4px;
   color: #ffb8c8;
   margin-bottom: 10px;
   padding-bottom: 6px;
   border-bottom: 1px dashed rgba(255,200,220,0.25);
+}
+.flow-group-count {
+  flex: 0 0 auto;
+  font-size: calc(11px * var(--ui-scale, 1));
+  letter-spacing: 1px;
+  color: rgba(255, 200, 220, 0.66);
+  font-variant-numeric: tabular-nums;
+}
+.flow-footer {
+  text-align: center;
+  padding: 20px;
+  font-size: calc(12px * var(--ui-scale, 1));
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.62);
+  font-variant-numeric: tabular-nums;
 }
 .flow-nodes {
   display: flex;

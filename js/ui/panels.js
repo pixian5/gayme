@@ -1311,15 +1311,26 @@ window.SakuraPanels = function (C) {
       { title: "真结局", nodes: ["true_end_entry", "true_choice", "true_ending"] },
       { title: "后日谈", nodes: ["afterword_entry", "afterword_postcard", "afterword_reply", "afterword_timeline", "afterword_autumn", "afterword_mailbox_reply", "afterword_mailbox_rules", "afterword_mailbox_triage", "afterword_wall", "afterword_wall_reflection", "afterword_proofread", "afterword_proofread_clean", "afterword_proofread_recheck", "afterword_ending"] },
     ];
+    /* v3.5.435：页脚原来只有「已访问节点：N」这个绝对数，没有分母、没有百分比 ——
+       玩家看不出自己走了多少、还差多少；同一批数据在统计面板里写的是「剧情进度 N / 637」，
+       两处口径不一致。现在页脚改成与统计面板同一分母（脚本节点总数），并补百分比；
+       另给每个分组标题补「本组已探 / 本组总数」，玩家能一眼看出哪条线还没走过。 */
+    const script = getScript();
+    const totalNodes = Object.keys(script).length;
+    const visitedMap = state.exploredNodes || state.visitedNodes || {};
+    const visitedCount = Object.keys(visitedMap).length;
+    const visitedPct = totalNodes ? Math.round((visitedCount / totalNodes) * 100) : 0;
+    /* 跨局累计判据（v3.5.370 起）：刷新页面后仍记得走过，所以先读 exploredNodes 再回退 visitedNodes。 */
+    const isVisited = (nid) => (state.exploredNodes?.[nid] || state.visitedNodes?.[nid] || 0) > 0;
     el.overlayBody.innerHTML = groups.map(g => {
+      const groupTotal = g.nodes.length;
+      const groupVisited = g.nodes.filter((nid) => isVisited(nid)).length;
       return `<div class="flow-group">
-        <div class="flow-group-title">${g.title}</div>
+        <div class="flow-group-title"><span>${g.title}</span><span class="flow-group-count">${groupVisited} / ${groupTotal}</span></div>
         <div class="flow-nodes">${g.nodes.map(nid => {
-          const node = getScript()[nid];
+          const node = script[nid];
           if (!node) return "";
-          /* v3.5.370：流程图是给玩家认路用的，判据必须是跨局累计（刷新页面后仍记得走过）。
-             原来只读内存里的 state.visitedNodes，页面一刷新所有走过的节点又全变回 🔒。 */
-          const visited = (state.exploredNodes?.[nid] || state.visitedNodes[nid]) > 0;
+          const visited = isVisited(nid);
           const isEnding = node.ending;
           const text = node.ending ? node.ending.title : (node.choice ? "选择" : (node.text || "").slice(0, 16) + "…");
           /* v3.5.318：节点只显示前 16 字，完整正文原来只放在 title 属性里 —— 触屏设备没有 hover，
@@ -1330,7 +1341,7 @@ window.SakuraPanels = function (C) {
           </div>`;
         }).join("")}</div>
       </div>`;
-    }).join("") + `<div style="text-align:center;color:rgba(255,255,255,0.62);padding:20px;font-size:calc(12px * var(--ui-scale, 1));">已访问节点：${Object.keys(state.exploredNodes || state.visitedNodes || {}).length}</div>`;
+    }).join("") + `<div class="flow-footer">已访问节点：${visitedCount} / ${totalNodes}（${visitedPct}%）</div>`;
 
     /* v3.5.318：点节点展开该节点完整正文（触屏没有 title 悬停）。
        规则：①同一时间只展开一个节点，点已展开的节点收起；②详情插在该节点之后、独占整行；
