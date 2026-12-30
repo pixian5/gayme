@@ -217,7 +217,7 @@ test("缺陷回归（串行）", async () => {
     })`);
     const ok = c.expectScroll
       ? r.top.over > 4 && /fade-end/.test(r.top.cls) && !/fade-start/.test(r.top.cls)
-        && /fade-start/.test(r.bottom.cls) && r.bottom.lastHit === true && r.bottom.lastBottom <= r.vh + 1
+        && /fade-start/.test(r.bottom.cls) && r.lastHit === true && r.bottom.lastBottom <= r.vh + 1
       : r.top.over <= 4 && r.top.cls.trim() === '' && r.top.mask === 'none';
     record(`多周目选项层滚动提示 ${c.vp.width}x${c.vp.height}@${c.fs}`, ok, r);
     await ctx.close();
