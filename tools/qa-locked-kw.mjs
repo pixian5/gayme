@@ -20,7 +20,8 @@ const PORT = server.address().port;
 
 const browser = await chromium.launch(chromiumLaunchOptions());
 const out = [];
-for (const [w, h, scale] of [[320, 480, 1.3], [390, 844, 1.0]]) {
+/* v3.5.443：补 1280×800@130%（同样是缺陷档：130% 字号 + 「稀有」tag 把「？？？？」挤到 41px） */
+for (const [w, h, scale] of [[320, 480, 1.3], [390, 844, 1.0], [1280, 800, 1.3]]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
   const page = await ctx.newPage();
   const errs = [];
@@ -48,6 +49,13 @@ for (const [w, h, scale] of [[320, 480, 1.3], [390, 844, 1.0]]) {
     res.overX = Math.max(0, Math.round(body.scrollWidth - body.clientWidth));
     // chip 不得溢出自身（名字换行/裁切）
     res.chipInnerOverflow = chips.filter((c) => c.scrollWidth > c.clientWidth + 1).length;
+    /* v3.5.443：「？？？？」自己是否被裁（130% 下曾只剩 41~52px，需 66px） */
+    const names = chips.map((c) => c.querySelector('.kw-locked-name')).filter(Boolean);
+    res.nameClipped = names.filter((n) => n.scrollWidth > n.clientWidth + 1).length;
+    res.nameFirst = names[0] ? { client: names[0].clientWidth, scroll: names[0].scrollWidth } : null;
+    /* 稀有度 tag 必须是角标（absolute），不许再参与宽度竞争 */
+    const tagEl = chips.map((c) => [...c.children].find((k) => k !== c.querySelector('.kw-locked-mark') && k !== c.querySelector('.kw-locked-name'))).find(Boolean);
+    res.tagPosition = tagEl ? getComputedStyle(tagEl).position : null;
     // B. 解锁 3 词后：解锁卡仍是三行卡，锁位只剩 N-3
     window.__game.closeOverlay?.();
     Object.keys(window.KEYWORDS || {}).slice(0, 3).forEach((k) => window.Saves.unlockKeyword(k));
@@ -80,10 +88,12 @@ out.forEach((r) => {
   if (!/？？？？/.test(r.chipText || '')) fails.push(`${t}: 锁位正文异常（${r.chipText}）`);
   if (r.overX > 0) fails.push(`${t}: 横向溢出 ${r.overX}px`);
   if (r.chipInnerOverflow > 0) fails.push(`${t}: ${r.chipInnerOverflow} 个锁位自身溢出`);
+  if (r.nameClipped > 0) fails.push(`${t}: ${r.nameClipped} 个锁位「？？？？」被裁（${r.nameFirst ? r.nameFirst.scroll + 'px 需 > ' + r.nameFirst.client + 'px 容' : ''}）`);
+  if (r.tagPosition !== 'absolute') fails.push(`${t}: 稀有度 tag 应是角标 absolute，实测 ${r.tagPosition}`);
   if (r.unlockedCards !== 3) fails.push(`${t}: 解锁 3 词后应有 3 张解锁卡，实测 ${r.unlockedCards}`);
   if (r.unlockedDescVisible !== 3) fails.push(`${t}: 解锁卡描述不可见（${r.unlockedDescVisible}/3）`);
   if (r.chipsAfter !== r.totalKeywords - 3) fails.push(`${t}: 解锁后锁位应为 ${r.totalKeywords - 3}，实测 ${r.chipsAfter}`);
   if (r.pageErrors && r.pageErrors.length) fails.push(`${t}: pageErrors ${r.pageErrors.join(' | ')}`);
 });
 if (fails.length) { console.log('FAIL ' + fails.length + ' 项'); fails.forEach((f) => console.log('  ↳ ' + f)); process.exitCode = 1; }
-else console.log('锁位 chip：两档全过（新玩家 11 个锁位一行、总高 <420、解锁卡仍三行、无溢出）');
+else console.log('锁位 chip：三档全过（新玩家 11 个锁位一行、总高 <420、解锁卡仍三行、「？？？？」不裁、无溢出）');

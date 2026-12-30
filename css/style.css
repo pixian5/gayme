@@ -1051,6 +1051,9 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   margin-top: 12px;
 }
 .kw-locked-chip {
+  /* v3.5.443：130% 字号下「？？？？」被「稀有」tag 挤到只剩 41~52px（需 66px）→ 省略号，
+     11 条锁位里 7 条显示残缺。tag 改成右上角角标（absolute），不再参与宽度竞争。 */
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1070,7 +1073,15 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 .kw-locked-chip .kw-locked-mark { font-size: calc(11px * var(--ui-scale, 1)); line-height: 1; }
 .kw-locked-chip .kw-locked-name { white-space: nowrap; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* 稀有度 tag 在锁位里只作「有几个稀有位」的提示，不需要跟主字号一样大 */
-.kw-locked-chip span[style*="border"] { font-size: calc(9px * var(--ui-scale, 1)) !important; padding: 0 3px !important; margin-left: 0 !important; }
+.kw-locked-chip span[style*="border"] {
+  /* v3.5.443：从行内参与布局改成右上角角标，名字（？？？？）因此拿回完整 66px。 */
+  position: absolute !important;
+  top: 2px;
+  right: 3px;
+  font-size: calc(9px * var(--ui-scale, 1)) !important;
+  padding: 0 3px !important;
+  margin-left: 0 !important;
+}
 
 /* ============ 标题画面 ============ */
 #title-screen {

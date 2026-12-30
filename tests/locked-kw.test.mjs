@@ -36,3 +36,25 @@ test("锁位容器是两列起排的独立网格，不占 .gallery-grid 的单�
 test("探针已挂进命令表", () => {
   assert.match(pkg, /"qa:locked-kw"/, "package.json 要有 qa:locked-kw");
 });
+
+// v3.5.443：130% 字号下「稀有」tag 与「？？？？」抢同一行宽度，11 条锁位里 7 条
+// （320×480@130% 名字只剩 52px、1280×800@130% 只剩 41px，需要 66px）被省略号裁掉。
+// 修法：tag 改成 chip 右上角角标（absolute），不再参与宽度竞争。
+test("稀有度 tag 是角标，不再与「？？？？」抢宽度", () => {
+  const css = fs.readFileSync(new URL("../css/style.css", import.meta.url), "utf8");
+  assert.match(css, /\.kw-locked-chip \{[^}]*position: relative/, "chip 要作为角标的定位容器");
+  const at = css.indexOf('.kw-locked-chip span[style*="border"]');
+  assert.ok(at > 0, "稀有度 tag 规则要存在");
+  const block = css.slice(at, css.indexOf("}", at) + 1);
+  assert.match(block, /position: absolute/, "tag 必须是绝对定位角标");
+  assert.match(block, /top: 2px/, "角标贴上沿");
+  assert.match(block, /right: 3px/, "角标贴右沿");
+});
+
+test("探针把「？？？？」自身被裁也算红（含 1280@130% 缺陷档）", () => {
+  const tool = fs.readFileSync(new URL("../tools/qa-locked-kw.mjs", import.meta.url), "utf8");
+  assert.match(tool, /res\.nameClipped = names\.filter\(\(n\) => n\.scrollWidth > n\.clientWidth \+ 1\)\.length/, "要单独量名字自身是否被裁");
+  assert.match(tool, /r\.nameClipped > 0/, "名字被裁要判红");
+  assert.match(tool, /tagPosition !== 'absolute'/, "tag 不是角标要判红");
+  assert.match(tool, /\[1280, 800, 1\.3\]/, "1280×800@130% 是缺陷档，必须覆盖");
+});
