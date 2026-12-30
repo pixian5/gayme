@@ -55,6 +55,30 @@ test.before(async () => {
   ] });
 });
 
+/* v3.5.453：给每个页面的 page.evaluate 套一层超时，防「静默挂死」。
+   背景：v3.5.452 那一轮全量 defects（约 47 分钟）在云电脑上被连续回收两次，而且**两轮卡点不同**
+   （一次在第 30 项「正文滚动提示同步」之后、一次在第 90 项「选项与名牌字号」之后）——
+   说明不是某个用例固定挂死，而是随机有某个 `page.evaluate(new Promise(...))` 里的 Promise 在某些
+   时序下永远不 resolve（历史上最多的一项要 114s，所以超时给 150s 才不误伤）。
+   挂住时整个串行 test 无声无息地等下去，日志停在「最后跑完的那项」，等于永远不知道下一项是什么。
+   这里统一包一层：任何 evaluate 超过 150s 直接抛错，test runner 会打印出错位置（用例行号），
+   从「等 40 分钟无信息」变成「3 分钟拿到卡点」。 */
+const EVAL_TIMEOUT_MS = Number(process.env.GAYME_EVAL_TIMEOUT_MS || 150000);
+function guardPage(page) {
+  page.setDefaultTimeout(90000);
+  const orig = page.evaluate.bind(page);
+  page.evaluate = (...args) => {
+    let timer = null;
+    return Promise.race([
+      orig(...args),
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`[defects] page.evaluate 超过 ${EVAL_TIMEOUT_MS}ms 未返回（用例静默挂死）`)), EVAL_TIMEOUT_MS);
+      }),
+    ]).finally(() => { if (timer) clearTimeout(timer); });
+  };
+  return page;
+}
+
 async function openPage({ blockSW = true, initScript = null, ...extra } = {}) {
   const ctx = await browser.newContext({
     viewport: { width: 1280, height: 800 },
@@ -66,7 +90,7 @@ async function openPage({ blockSW = true, initScript = null, ...extra } = {}) {
   await page.goto(URL, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => typeof SCRIPT !== 'undefined' && typeof Saves !== 'undefined' && !!window.__game && window.__game.isStoryReady());
   await page.waitForTimeout(250);
-  return { ctx, page };
+  return { ctx, page: guardPage(page) };
 }
 
 test("缺陷回归（串行）", async () => {
