@@ -3527,8 +3527,11 @@ test("缺陷回归（串行）", async () => {
     const wide = await measure({ width: 844, height: 390 });
     const ws = wide.stats, wc = wide.config.rows;
     const sameCol = (k) => new Set(wc.map((r) => r[k])).size === 1;
-    record('宽屏面板用上宽度：统计两列 + 滑杆四行对齐（844×390@130%）',
-      !ws.noGrid && ws.cols === 2 && ws.fully >= 4 && ws.overX === 0 && ws.hOver === 0
+    /* v3.5.440：844×390 这类横屏矮屏（正文可视高只有 207px）从 2 列 4 行改成 3 列 3 行 ——
+       原来首屏只看得到 4 张、要滚 1.57 屏；3 列紧凑后卡高 46、八张一屏看完（首屏 8 张）。
+       判据同步：cols 2 → 3、首屏 4 → ≥6。滑杆部分不变。 */
+    record('宽屏面板用上宽度：统计三列紧凑 + 滑杆四行对齐（844×390@130%）',
+      !ws.noGrid && ws.cols === 3 && ws.fully >= 6 && ws.overX === 0 && ws.hOver === 0
       && wc.length === 4 && sameCol('rangeLeft') && sameCol('rangeW') && sameCol('valRight')
       && wc.every((r) => r.gap <= 20) && wide.config.overX === 0, wide);
 

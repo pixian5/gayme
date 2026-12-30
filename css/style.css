@@ -702,6 +702,32 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   }
 }
 
+/* v3.5.440：横屏矮屏（844×390 这类手机横屏，正文可视高只有 207px）同样是 1 ~ 1.5 屏才看得完：
+   2 列 4 行、卡高 66、正文 324px > 可视 207px，首屏只看得到 4 张，要滚 1.57 屏。
+   改成 3 列紧凑后 3 行 × 46 + 2 × 8 = 154px，八张一屏看完。
+   条件用「宽 ≥700 且 高 ≤480」，与 320 档（≤360 宽）互斥，互不干扰。 */
+@media (min-width: 700px) and (max-height: 480px) {
+  .stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat-card {
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+  .stat-label {
+    font-size: calc(12px * var(--ui-scale, 1));
+    letter-spacing: 0;
+  }
+  .stat-value {
+    font-size: calc(12px * var(--ui-scale, 1));
+  }
+  .stat-bar {
+    height: 5px;
+    margin-top: 6px;
+  }
+}
+
 /* 存档槽 */
 /* v3.5.306：九个槽单列长条 → 自动网格。铺满 670px 的一行里内容只占两端（槽号/标题靠左、
    按钮靠右），中间是空白；1280×800 首屏 6 条、844×390 只 2 条。宽屏 2 列后 9 条一屏排完。 */

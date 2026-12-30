@@ -5,6 +5,10 @@
    根因是卡片样式写在 panels.js 的内联 style 里，媒体查询改不动（内联样式优先级高于普通选择器），
    所以「窄屏多列」这个 v3.5.305 就写在注释里的意图，在 320 档从来没生效过。
 
+   第二处（v3.5.440）：横屏矮屏 844×390 是 2 列 4 行、卡高 66、正文 324px 而可视只有 207px ——
+   首屏 4 张、要滚 1.57 屏。改 3 列紧凑后 3 行 × 46 + 2 × 8 = 154px，八张一屏看完。
+   （媒体查询 `min-width:700px and max-height:480px`，与 320 档的 `max-width:360px` 互斥。）
+
    本探针覆盖：
      ① 横向溢出：正文区不许出现横向滚动（卡片换行/挤压导致 scrollWidth > clientWidth）
      ② 文字完整性：每张卡的标签/数值不许出框、不许被截断（scrollWidth > clientWidth）
@@ -21,7 +25,8 @@ const CASES = [
   { w: 320, h: 480, scale: 1, expectFull: 8, expectNoScroll: true },
   { w: 320, h: 480, scale: 1.3, expectFull: 6 },
   { w: 390, h: 844, scale: 1, expectFull: 8 },
-  { w: 844, h: 390, scale: 1, expectFull: 4 },
+  { w: 844, h: 390, scale: 1, expectFull: 8, expectNoScroll: true },
+  { w: 844, h: 390, scale: 1.3, expectFull: 8 },
   { w: 1280, h: 800, scale: 1, expectFull: 8 },
 ];
 let pass = 0, fail = 0;

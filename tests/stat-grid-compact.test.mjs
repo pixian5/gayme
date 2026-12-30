@@ -62,6 +62,16 @@ test("配色不回归：标签/数值/进度条的颜色与原内联样式一致
   assert.match(css, /\.stat-bar-fill\s*\{[^}]*linear-gradient\(90deg,\s*#ffb8c8,\s*#c8a8e0\)/, "进度条渐变保持原配色");
 });
 
+test("横屏矮屏（≥700 宽且 ≤480 高）统计网格必须 3 列紧凑，与 320 档媒体查询互斥", () => {
+  const at = css.indexOf("@media (min-width: 700px) and (max-height: 480px)");
+  assert.ok(at > 0, "缺少横屏矮屏媒体查询");
+  const chunk = css.slice(at, css.indexOf("\n}", at) + 2);
+  assert.match(chunk, /\.stat-grid\s*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)\)/, "横屏矮屏必须显式 3 列");
+  assert.match(chunk, /\.stat-card\s*\{[^}]*padding:\s*8px 10px/, "横屏矮屏也要收紧内边距");
+  /* 与窄档媒体查询的开区间必须不重叠，否则两个块会互相打架 */
+  assert.match(css, /@media \(max-width: 360px\)/, "320 档 2 列媒体查询必须仍在");
+});
+
 test("探针接入 npm script，且探针文件存在", () => {
   const pkg = JSON.parse(read("package.json"));
   assert.equal(pkg.scripts["qa:stat-grid"], "node tools/qa-stat-grid.mjs", "package.json 必须有 qa:stat-grid");
@@ -69,4 +79,6 @@ test("探针接入 npm script，且探针文件存在", () => {
   const probe = read("tools/qa-stat-grid.mjs");
   /* 探针必须自检 320 档「一屏看完」，否则这个缺陷会安静地回来 */
   assert.match(probe, /w:\s*320,\s*h:\s*480,\s*scale:\s*1,\s*expectFull:\s*8,\s*expectNoScroll:\s*true/, "探针必须锁 320×480@100% 首屏 8 张且无滚动");
+  /* v3.5.440：横屏矮屏同判据 */
+  assert.match(probe, /w:\s*844,\s*h:\s*390,\s*scale:\s*1,\s*expectFull:\s*8,\s*expectNoScroll:\s*true/, "探针必须锁 844×390@100% 首屏 8 张且无滚动");
 });
