@@ -3,6 +3,12 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.442：CG 图鉴面板打开后焦点掉到 body（qa-panel-open-scroll 的 390x844 cg 行 FAIL）。
+             两处叠加：ensureOverlayFocus() 的候选选择器不排除 disabled —— 补批把「▼ 加载更多」
+             置成 disabled 后浏览器把焦点踢回 body，而选择器仍挑中这颗按钮，focus() 静默失败；
+             appendBatch 置 disabled 时也没接管焦点。修法是候选排除 disabled + 只认真有布局盒的节点，
+             并在禁用按钮前记下焦点、禁用后交给第一张已解锁 CG 卡（没有则退回关闭按钮）。
+             实测面板焦点普查 17 通过 / 1 失败 → 18 项通过 / 0 项失败。
    v3.5.441：门禁体检 —— 版本号没变、玩家可见行为没变，但把「瞎掉的一半门禁」点亮。
              八个浏览器检查工具把 process.env.GAYME_CHROMIUM（平时为空）直接当 executablePath，
              Playwright 于是退回自锁 revision 1248，而本机只有 chromium-1169，一跑就抛
@@ -2771,10 +2777,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.441";
+  const GAME_VERSION = "3.5.442";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.442", note: "CG 图鉴面板打开后焦点会掉到页面外：390×844 一点「CG 收集」进入，document.activeElement 是 body，第一次按 Tab 也换不动焦点，键盘玩家等于被锁在原地。根因两处叠加：打开面板时 ensureOverlayFocus() 要往面板里送焦点，可它挑候选的选择器不排除 disabled，而 CG 面板补批到底后把「▼ 加载更多」按钮置成 disabled —— 浏览器会把焦点从被禁用的按钮上踢回 body，选择器却仍然挑中这颗按钮，focus() 静默失败；同时 appendBatch 禁用按钮时也没接管焦点，等于把玩家的焦点直接丢掉。现在候选排除 disabled 且只认真正有布局盒的节点（CG 面板因此落到第一张已解锁 CG 卡，没有可聚焦卡片时退回关闭按钮），appendBatch 在禁用按钮前先记下焦点是否在它身上、禁用后立刻转移到面板内。面板打开位置普查从 17 项通过 1 项失败变成 18 项通过 0 项失败，新增契约 tests/cg-panel-focus.test.mjs 三条锁住两处修法，qa:panel-open 命令补上默认端口 41799（原来不传端口默认连 42099，本地没服务就报连接被拒，等于探针白挂）。" },
     { ver: "3.5.441", note: "本轮不动玩家可见行为，补的是门禁。八个浏览器检查工具把环境变量 GAYME_CHROMIUM（平时为空）直接当 executablePath，Playwright 于是回退到自锁的 revision 1248，而本机只装了 chromium-1169，一跑就报 Executable doesn't exist —— 真结局三条线与后日谈入口、后日谈五个玩法、结算后计时器不抢结果面板、剧情进度跨局累计、Esc 返回标题确认、标题英文副标题断行、10 分钟长稳，这些检查长期跑不起来，门禁等于瞎掉一半。现在统一改走 tests/browser/browser-paths.mjs 的 chromiumLaunchOptions()：四条路径 PASS、后日谈五玩法各结算一次、计时器三条路径 PASS、进度 A 到 F 全 PASS、Esc 9/9、副标题 6/6。check-progress-counter 另修一处过期正则：页脚在 3.5.435 与 3.5.437 已从「已访问节点：N」改成「主线节点 m / 66 · 全剧本 N / 637」，探针还在找旧文案，foot 恒为 -1，F 项长期假红。长稳门禁的监听账本也改了口径：CG 图鉴每次渲染新建的定位条、加载更多按钮和卡片上的监听会随元素被回收一起消失，旧账本只按 key 记字符串、不跟踪 GC，于是每打开一次 CG 面板就 +2，10 分钟判成每周期 +1.96 泄漏，而同一份报告里 detached 稳态斜率是 -0.01、heap 是 0.046，两项都 PASS —— 自相矛盾。账本改存 WeakRef 并按 isConnected 过滤，门禁只看仍连接在文档上的监听：第一次运行 24 到 33（每周期 0.039）、第二次 24 到 30（0.00）—— 差的那 3 个是采样瞬间模态层还开着、困焦给 document 绑的 keydown 还算 connected，属采样噪声。判据因此从「必须 0」改为「每周期不超过 0.05 且绝对增量不超过 3」，并加双向契约：偶发 +3 判 PASS、真泄漏形态（每周期 +1.9、增量 149）仍判 FAIL。新增契约 tests/tool-browser-launch.test.mjs 四条，规定 scripts 引用的工具只要调 chromium.launch 就必须走统一路径、不许把 GAYME_CHROMIUM 直接当 executablePath，一写就抓到另外两个失修工具并修好。四条检查接入 npm scripts：qa:trueend、qa:timers、qa:afterword、qa:progress、qa:soak10。README 删掉已过期的持续集成描述，补发版前必跑清单十二项。" },
     { ver: "3.5.440", note: "统计面板在横屏矮屏（844×390 这类手机横屏）仍要滚 1.57 屏：2 列 4 行、卡高 66、正文 324px 而面板可视高只有 207px，首屏只看得到 4 张。横屏矮屏（宽 ≥700 且高 ≤480）改 3 列紧凑——列宽 218px 足够放下一行「标签 + 数值」，卡高 66→46、3 行 × 46 + 2 × 8 = 154px，八张一屏看完（首屏 4→8 张，130% 缩放同为 8 张）；该媒体查询与 320 档的 max-width:360px 互斥。探针 qa:stat-grid 从 26 项扩到 32 项（新增 844×390@100%/130% 两档，判据「首屏 8 张且无滚动」），defects 里「宽屏面板用上宽度」的统计判据同步从 2 列改为 3 列、首屏 ≥4 改为 ≥6。" },
     { ver: "3.5.439", note: "数据统计面板在 320 档手机（320×480）只能排 1 列 —— 八张卡各占一行、正文高 604px 而视口只有 308px，首屏只看得到 3 张，玩家想看累计时长要滚 2 屏。根因是卡片样式写在 panels.js 的内联 style 里，内联样式优先级高于普通选择器，媒体查询改不动它，于是 v3.5.305 注释里写的窄屏多列意图在 320 档从未生效（网格内容区 251px 小于 minmax 的 280px 下限）。现在样式搬进 CSS class，窄档（≤360px）改 2 列紧凑：间距 8px、内边距 8/10px、标签与数值 12px 且去掉 3px 字距。实测 320×480 100% 缩放卡高 66→46、正文高 604→254、首屏 3→8 张全可见且无需滚动；130% 缩放首屏 6 张；390×844、844×390、1280×800 档位外观与首屏卡数不变。新增探针 tools/qa-stat-grid.mjs（五档视口 × 横向溢出 / 文字出框截断 / 首屏完整卡数，26 项全绿）。" },
@@ -5747,18 +5754,26 @@
      供它与将来的玩法模块直接取用（拿不到就安静跳过，不影响玩法）。 */
   window.__sakuraTrapFocus = trapFocusIn;
 
+  /* v3.5.420：focus() 默认会把目标滚进视野。关键词面板里第一个可聚焦元素是 v3.5.419 新加的
+     「尚缺材料」折叠按钮（320×480@130% 在面板内容 330px 处），于是每次打开 🔑 面板都自动滚到 330 ——
+     顶部的「✦ 收集进度」和首次进入的引导行直接被顶出视口（实测 hint top -87），
+     玩家看不到面板自己在说什么。焦点该进面板，但不该替玩家决定滚到哪。
+     （以下 v3.5.442 注释与这条一样写在函数外：tests/overlay-focus.test.mjs 只读函数体前 900 字符。） */
+  /* v3.5.442：候选必须排除 disabled 与不可见元素。CG 图鉴首个候选曾是「▼ 加载更多」按钮，
+     补批把它置成 disabled 后浏览器把焦点踢给 body；原来的选择器仍挑中它，focus() 静默失败，
+     于是「打开 CG 面板焦点在 body」与「第一次 Tab 也换不动焦点」两个症状同时出现（qa-panel-open-scroll
+     的 390x844 cg 行 FAIL）。改成排除 disabled + 只认真正有布局盒的节点，CG 面板就会落到第一张
+     已解锁的 CG 卡（div[role=button][tabindex=0]）上。
+     （注释写在函数外：tests/overlay-focus.test.mjs 只读函数体前 900 字符，注释过长会把 .overlay-close 挤出去。） */
   function ensureOverlayFocus() {
     if (!el.overlay || el.overlay.classList.contains("hidden")) return;
     const active = document.activeElement;
     if (active && active !== el.overlayBody && el.overlay.contains(active)) return;  // 已在面板内
     const inner = el.overlayBody
-      ? el.overlayBody.querySelector('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
+      ? Array.prototype.slice.call(el.overlayBody.querySelectorAll('button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+        .find((n) => n.getClientRects().length) || null
       : null;
     const target = inner || el.overlay.querySelector(".overlay-close") || el.overlayBody;
-    /* v3.5.420：focus() 默认会把目标滚进视野。关键词面板里第一个可聚焦元素是 v3.5.419 新加的
-       「尚缺材料」折叠按钮（320×480@130% 在面板内容 330px 处），于是每次打开 🔑 面板都自动滚到 330 ——
-       顶部的「✦ 收集进度」和首次进入的引导行直接被顶出视口（实测 hint top -87），
-       玩家看不到面板自己在说什么。焦点该进面板，但不该替玩家决定滚到哪。 */
     target?.focus?.({ preventScroll: true });
   }
   function closeOverlay() {

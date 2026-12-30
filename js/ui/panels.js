@@ -1252,10 +1252,20 @@ window.SakuraPanels = function (C) {
       rendered += slice.length;
       bindCards();
       if (rendered >= CGS.length) {
+        /* v3.5.442：置 disabled 之前先记下焦点是不是正停在这颗按钮上。禁用后浏览器会把焦点踢回 body，
+           键盘玩家焦点凭空消失、第一次 Tab 也因为 ensureOverlayFocus 挑中 disabled 按钮而失效
+           （qa-panel-open-scroll 的 390x844 cg 行 FAIL 的根因之一）。这里把焦点交给面板内第一个
+           已解锁 CG 卡（没有就退回关闭按钮），保证焦点始终留在面板里。 */
+        const hadFocus = document.activeElement === moreHint;
         moreHint.textContent = `已显示全部 ${CGS.length} 张`;
         moreHint.disabled = true;
         moreHint.style.cursor = "default";
         moreHint.style.textDecoration = "none";
+        if (hadFocus) {
+          const firstCard = grid.querySelector('[data-cg][tabindex="0"]');
+          const fallback = el.overlay ? el.overlay.querySelector(".overlay-close") : null;
+          (firstCard || fallback)?.focus?.({ preventScroll: true });
+        }
         if (observer) {
           observer.disconnect();
           if (activeCgObserver === observer) activeCgObserver = null;
