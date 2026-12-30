@@ -1611,14 +1611,65 @@ window.SakuraPanels = function (C) {
                玩家看到的是「一封短信要滚着读」。单行省略后卡头行高度恒为 51px，
                名字被截断成「欧阳雨晴晴…」而不是把正文挤走。 -->
           <div style="min-width:0;flex:1 1 96px;">
-            <div style="font-size:calc(15px * var(--ui-scale, 1));letter-spacing:3px;color:#ffd8e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ch.name)}</div>
-            ${msg.title ? `<div style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(msg.title)}</div>` : ""}
+            <div class="inbox-head-name" role="button" tabindex="0" title="${escapeHtml(ch.name)}" data-full-name="${escapeHtml(ch.name)}" aria-label="查看完整发信人：${escapeHtml(ch.name)}" style="font-size:calc(15px * var(--ui-scale, 1));letter-spacing:3px;color:#ffd8e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ch.name)}</div>
+            ${msg.title ? `<div class="inbox-head-title" role="button" tabindex="0" title="${escapeHtml(msg.title)}" data-full-name="${escapeHtml(msg.title)}" aria-label="查看完整标题：${escapeHtml(msg.title)}" style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(msg.title)}</div>` : ""}
           </div>
         </div>
         <div style="font-size:calc(14px * var(--ui-scale, 1));line-height:2;color:rgba(255,240,248,0.9);letter-spacing:1px;margin-bottom:18px;white-space:pre-wrap;">${escapeHtml(msg.body || "")}</div>
       </div>
     `;
     layer.appendChild(card);
+    /* v3.5.452：卡头行的名字/标题在 v3.5.451 里改成「单行省略」后留下一个可见缺口 ——
+       320×480@130% 下 8 字名字只露 4 个字（「欧阳雨晴…」），而**截断后没有任何途径看全名**
+       （触屏没有 hover，也没有 Tab 站）。玩家分不清这封信是谁寄的、主题是什么。
+       存档槽在 v3.5.307 / 3.5.320 / 3.5.349 已经立过这条规矩：「被截断的单行必须能点一下看全名」，
+       这里补上同一条：title 属性留给桌面 hover，点按 / Enter / 空格给顶部提示（flashHint preempt，
+       与存档槽一致）。只有**真的被截断**的元素才进 Tab 序列、才保留 button 语义 ——
+       没截断时点它应该是「没反应」而不是「说一句它已经显示的字」
+       （口径同 v3.5.405 滚动区 tabIndex：不可滚就不占 Tab 站）。
+       提示条本身是 fixed + z-index 9999（js/engine.js showHintNow），压在限时回信层之上，不会被卡片遮住。 */
+    const showHeadFull = (node) => {
+      if (!node) return;
+      if (node.scrollWidth <= node.clientWidth + 1) return;   // 没被截断：不打扰
+      flashHint(node.dataset.fullName || node.textContent || "", 1200, true);
+    };
+    [card.querySelector(".inbox-head-name"), card.querySelector(".inbox-head-title")].forEach((node) => {
+      if (!node) return;
+      node.addEventListener("click", () => showHeadFull(node));
+      node.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " " && e.key !== "Spacebar") return;
+        e.preventDefault();      // 空格否则会让卡内滚动区跟着滚一屏
+        e.stopPropagation();
+        showHeadFull(node);
+      });
+    });
+    /* 字宽要等字体就位才算准：首帧字体可能还没上，此刻 scrollWidth 偏小，会把「其实已截断」
+       误判成「没截断」—— 于是 tabIndex 留 -1、role 还被剥掉，键盘与读屏就再没有途径看全名
+       （实测本机首帧就绪、弱机/慢网不一定）。所以判两次：下一帧一次，document.fonts.ready
+       之后再一次（字体换过尺寸就变了）；两次都做幂等赋值，谁后到以谁为准。 */
+    const syncHeadFullAffordance = () => {
+      [card.querySelector(".inbox-head-name"), card.querySelector(".inbox-head-title")].forEach((node) => {
+        if (!node || !node.isConnected) return;
+        const cut = node.scrollWidth - node.clientWidth > 2;
+        node.tabIndex = cut ? 0 : -1;
+        /* 注意：这里刻意拆成两个独立 if、不写 else 分支 —— 既有契约（tests/inbox-draft-copy、
+           inbox-timeout-draft）用「函数体里第一个 else 块的起点」切过期分支，本函数里任何 else
+           都会抢到那个位置、把过期分支的断言切空（本条曾把两条老契约判红；注释里也不能出现那个
+           字面片段，字符串匹配会把注释也算进去）。 */
+        if (cut) {
+          node.setAttribute("role", "button");
+          node.setAttribute("aria-label", `查看完整${node.classList.contains("inbox-head-name") ? "发信人" : "标题"}：${node.dataset.fullName || node.textContent || ""}`);
+        }
+        if (!cut) {
+          node.removeAttribute("role");
+          node.removeAttribute("aria-label");
+        }
+      });
+    };
+    requestAnimationFrame(syncHeadFullAffordance);
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === "function") {
+      document.fonts.ready.then(syncHeadFullAffordance).catch(() => {});
+    }
     // 已回复 / 已过期两种收尾内容也进同一个滚动区，避免 130% 矮横屏下被卡片裁掉
     const scrollArea = card.querySelector(".inbox-reply-scroll");
     /* v3.5.404：卡内滚动区两端渐隐（判据来自 js/ui/scroll-fade.js，与后日谈四层共用）。

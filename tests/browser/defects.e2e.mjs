@@ -4692,6 +4692,93 @@ test("缺陷回归（串行）", async () => {
         && r.filter((x) => x.vp === '320x480').every((x) => x.nameCut), r);
   }
 
+  // 1by 回信卡卡头行名字/标题被省略后能看全名，且未截断时不打扰（v3.5.452）
+  //   v3.5.451 把两行改成单行省略后，截断即等于「永远读不到全文」：触屏没有 hover、两行也不在
+  //   Tab 序列里。存档槽早立过「被截断的单行必须能点一下看全名」的规矩，本条把同一条锁在卡头行。
+  //   断言（渲染时就已截断的真路径：先把剧本标题改 16 字再打开卡片）：
+  //   ①320×480@130% 标题被截（scrollWidth>clientWidth）→ tabIndex=0 且 role=button，并出现在卡内可聚焦列表里；
+  //   ②点它 → #flash-hint 文本等于完整标题、z-index 9999、完全在视口内；
+  //   ③844×390@130% 名字列 343px 放得下 16 字 → 不截断、tabIndex=-1 且无 role（不进 Tab、不打扰）；
+  //   ④卡头行仍 ≤55px、滚动区内容高不变（不允许为了看全名把读信区挤走）。
+  {
+    const r = [];
+    for (const [w, h, sc] of [[320, 480, '1.3'], [844, 390, '1.3']]) {
+      const { ctx, page } = await openPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((s) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: s })), sc);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      const out = await page.evaluate(`(async () => {
+        const w = (ms) => new Promise((r) => setTimeout(r, ms));
+        try { window.Saves.clearAll(); } catch (e) {}
+        // 先在剧本层把 d2 那条私信的标题改长：这是玩家真实会遇到的长标题，不是注入 DOM 造假
+        let msgId = null;
+        for (const k of Object.keys(window.SCRIPT || {})) {
+          const v = window.SCRIPT[k];
+          if (v && v.inbox && !Array.isArray(v.inbox) && v.inbox.title !== undefined) {
+            v.inbox.title = '关于你昨天说的那篇小说投稿和后续修改';
+            msgId = v.inbox.id;
+            break;
+          }
+        }
+        window.__game.newGame(); await w(600);
+        document.querySelector('#tutorial-layer .tutorial-ok')?.click(); await w(250);
+        window.__game.gotoNode('d2_noon'); await w(600);
+        document.getElementById('dialog-box')?.click(); await w(600);
+        window.__game.openOverlay('inbox'); await w(500);
+        document.querySelector('#overlay .inbox-msg:not(.read), #overlay .inbox-msg')?.click(); await w(900);
+        const card = document.querySelector('.inbox-reply-card');
+        if (!card) return { err: 'no reply card' };
+        const head = card.querySelector('.inbox-reply-head');
+        const nameEl = card.querySelector('.inbox-head-name');
+        const titleEl = card.querySelector('.inbox-head-title');
+        const scrollEl = card.querySelector('.inbox-reply-scroll');
+        if (!head || !nameEl || !titleEl) return { err: 'missing head name/title' };
+        const base = {
+          msgId,
+          headH: Math.round(head.getBoundingClientRect().height),
+          sh: scrollEl.scrollHeight,
+          titleText: titleEl.textContent,
+          titleCut: titleEl.scrollWidth > titleEl.clientWidth + 1,
+          nameCut: nameEl.scrollWidth > nameEl.clientWidth + 1,
+          titleTab: titleEl.tabIndex,
+          titleRole: titleEl.getAttribute('role'),
+          nameTab: nameEl.tabIndex,
+          nameRole: nameEl.getAttribute('role'),
+          focusables: [...card.querySelectorAll('*')].filter((e) => e.tabIndex >= 0 && e.offsetParent !== null)
+            .map((e) => e.className || e.tagName),
+        };
+        // 点被截断的那一行：应弹出完整文本
+        titleEl.click(); await w(260);
+        const hint = document.getElementById('flash-hint');
+        const hr = hint ? hint.getBoundingClientRect() : null;
+        const cs = hint ? getComputedStyle(hint) : null;
+        return {
+          ...base,
+          hintText: hint ? hint.textContent : null,
+          hintZ: cs ? cs.zIndex : null,
+          hintInView: hr ? (hr.top >= 0 && hr.bottom <= innerHeight + 1 && hr.left >= 0 && hr.right <= innerWidth + 1) : null,
+        };
+      })()`);
+      await ctx.close();
+      r.push({ vp: w + 'x' + h, sc, ...out });
+    }
+    /* 判据：
+       ①两档都必须能打开卡片（msgId 命中、无 err）；
+       ②卡头行 ≤55px、滚动区内容高与 v3.5.451 基线一致量级（51px / 233 与 84~160，不因本条变大）；
+       ③320×480 档：标题被截 → tabIndex=0、role=button、进入卡内可聚焦列表，点它弹完整标题且在视口内；
+       ④844×390 档：标题不被截 → tabIndex=-1、无 role（不占 Tab 站、点它不打扰）；
+       ⑤名字行同理按是否截断给。 */
+    record('卡头行被省略的名字/标题能点一下看全名（两档，未截断不打扰）',
+      r.every((x) => !x.err && x.msgId && x.headH <= 55 && x.hintZ === '9999' && x.hintInView)
+        && r.filter((x) => x.vp === '320x480').every((x) => x.titleCut && x.titleTab === 0
+          && x.titleRole === 'button' && x.focusables.includes('inbox-head-title') && x.hintText === x.titleText)
+        && r.filter((x) => x.vp === '844x390').every((x) => !x.titleCut && x.titleTab === -1 && !x.titleRole
+          && x.hintText !== x.titleText)
+        && r.every((x) => (x.nameCut ? (x.nameTab === 0 && x.nameRole === 'button') : (x.nameTab === -1 && !x.nameRole))), r);
+  }
+
   // 1bq 设置面板「清空」与「数据备份」两行窄屏右对齐（v3.5.314）
   //   窄屏 flex 档里这两行的控件放不下会换到第二行，而 space-between 在「一行只剩一个 item」时
   //   退化成左对齐：320×480@130% 实测「清空」按钮右端 110（右侧空 170px）、数据备份按钮组右端 275，
