@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.448：矮屏选项层在「界面字号放大」下又放不下了。v3.5.207 当年只按 100% 算过收紧
+             （gap 18→10、按钮内边距 18/32→14/26），844×390 的 day2_choice 4 项落到 371px 刚好在屏内；
+             130% 下按钮高 66px、4 项内容 415px > 视口 390，第 4 项「天台透气」bottom=405 又被切掉 15px。
+             矮屏档按钮垂直内边距改按 --ui-scale 反向补偿 + 40px 触控底线；#choices 接公共 SakuraScrollFade
+             （fade-start / fade-end，转屏重算），多周目 7 项溢出时终于有「还能往下」的提示。
    v3.5.447：新手引导卡教程列表只做了上沿渐隐（v3.5.262），静态停在顶部时下沿永远留一截半行 ——
              320×480 @130% 列表可视区 153–363px、第 3 条 li 占 348–465px，露出的半个 <kbd> 胶囊
              看着像列表底下多出来一个按钮。补 is-end 同步 + .is-scrollable:not(.is-scrolled) 底部 30px
@@ -2796,10 +2801,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.447";
+  const GAME_VERSION = "3.5.448";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.448", note: "矮屏 + 大字号下选项层又溢出：v3.5.207 只按 100% 算过矮屏收紧（gap 18→10、按钮内边距 18/32→14/26），844×390 的 day2_choice 4 项落到 371px 刚好进屏；130% 下按钮 66px 高、4 项内容 415px > 视口 390，第 4 项「天台透气」bottom=405 下半 15px 落在屏外，而 #choices 虽能滚却没有任何「还能往下」的提示，玩家看到的是半截按钮。矮屏档按钮垂直内边距改为按 --ui-scale 反向补偿（100% 仍 14px、130% 收成约 10px）+ 40px 触控底线，4 项 bottom=377、5 项也放得下；#choices 接公共 SakuraScrollFade 双向渐隐（12px，与其它可滚区一致，转屏/改窗口重算），多周目 7 项（sh 461 / ch 390）溢出时挂 fade-end、滚到底只剩 fade-start、最后一项可点中，390×844 放得下时一律不挂类。实测 844×390、320×480、390×844 × 100%/130% 与 637 节点全量复扫（两档各 0 命中）。契约 tests/choice-fit.test.mjs 3 条 + defects e2e 1c 补 130% 档、新增「多周目选项层滚动提示」两档。" },
     { ver: "3.5.447", note: "新手引导卡教程列表补下沿渐隐：v3.5.262 只在上沿做了渐隐（is-scrolled 时淡化列表顶），静态停在顶部时列表底永远留一截半行 —— 320×480 @130% 实测列表可视区 153–363px、第 3 条 li 占 348–465px，露出的半个 <kbd> 淡色胶囊看着像列表底下多出来一个按钮。现在 engine 的 syncScrolled 同时维护 is-end（scrollTop + clientHeight ≥ scrollHeight - 4），CSS 按项目既有口径给 .tutorial-list.is-scrollable:not(.is-scrolled) 底部 30px 渐隐、滚动中上下都渐隐、滚到底立刻撤掉下沿（避免最后一条被渐隐吃掉），并沿用 body.reduce-motion 撤 mask。320×480 / 390×844 / 844×390 / 1280×800 × 100%/130% 八档实测：只有 320×480 与 844×390 的 130% 需要渐隐，滚到底后 mask 只剩上沿。契约 tests/tutorial-scroll-fade.test.mjs 3 条。" },
     { ver: "3.5.446", note: "章节切换要懒加载玩法包（js/games/perception.js 这类），包没回来时屏幕先挂一条「玩法准备中…」提示条让玩家知道是在等、不是卡死。这条提示的字号和字距是运行时 cssText 写死的 15px / 2px，玩家把界面字号调到 130% 后（正文 20.8px）它仍是 15px —— 与 v3.5.444 修的 11 处是同一类漏网。本版改 calc(15px * var(--ui-scale, 1)) 与 calc(2px * var(--ui-scale, 1))，130% 实测 19.5px / 字距 2.6px，宽度 152 → 183px，320×480 / 390×844 / 844×390 三档均 0 出界、0 自裁（100% 档数值不变）。更要紧的是门禁本身漏了口径：tests/inline-fontscale.test.mjs 那条测试标题写着「js/ui 与 games 下的内联字号也已跟随缩放」，实际只列了 panels.js 与 about-route.js 两个文件，js/games/*.js 从来没被扫过 —— 所以这一处从 v3.5.444 起就一直是绿的假象。现在改成读 js/ui 与 js/games 两个目录全量（共 10+ 个文件，自动纳入以后新增的模块），并补一条专门锁住这条提示条写法的契约；反向验证：改回 15px，契约立刻点名 lazy-loader.js L159。" },
     { ver: "3.5.445", note: "玩家把界面字号调到 130% 是为了看清文字，可迷你玩法浮层完全不理会这个设置：写作/跑步/涂色三个玩法进入后，标题仍是 19px（矮屏）/26px（竖屏）、说明仍是 11px/13px，与已放大到 20.8px 的剧情正文并排看就是断层，而玩法文案恰恰是玩家最需要读清楚的（要打什么字、按哪边）。本版把 6 个说明性选择器（跳过键、标题、说明、计时、得分、涂色提示）在 3 档媒体查询里全部改成 calc(Npx * var(--ui-scale, 1))：130% 实测矮屏标题 24.7px、说明 14.3px、计时 18.2px，竖屏标题 33.8px、说明 15.6px，100% 档数值一个不变。放大的连带问题是版面：844×390@130% 涂色层整块 349px，顶部要让 HUD 56px，底部溢出视口 15px —— 矮屏涂色色块改为按缩放反向补偿 calc(62px - (var(--ui-scale,1) - 1) * 40px)（100% 仍是 62px，130% 50px，仍高于 40px 触控底线），整块压回 322px。18 档采样（3 玩法 × 3 视口 × 100%/130%）全部 0 出界、0 自裁、跳过键恒 40px。新增契约 tests/minigame-fontscale.test.mjs 3 条（说明性选择器必须 calc、白名单外不许写死 px、锁住色块补偿公式）；反向验证：把矮屏标题改回 19px，契约立刻红并点名。装饰性大字（箭头 120px、待打字句 34px、combo 单行）与固定方块内文字保持字面量，放大就会撑破布局。" },
@@ -4582,6 +4588,12 @@
       const first = Array.from(el.choices.querySelectorAll("button"))
         .find((b) => !b.disabled && b.offsetParent !== null);
       if (first) first.focus();
+      /* v3.5.448：选项层在矮屏 + 大字号下会溢出（844×390@130% 实测 4 个选项总高 415px > 视口 390，
+         第 4 项「天台透气」bottom=405）。#choices 本来就是 inset:0 的 overflow-y:auto，能滚，
+         但此前**没有任何「还能往下」的提示** —— 玩家看到的是一个半截按钮，以为没排好。
+         这里按项目统一口径接公共工具（fade-start / fade-end 双向），内容一屏放得下时一律不挂类。
+         重建（每次 showChoices 都清空重排）后重新 bind，refresh 交给 resize 处理器统一重算。 */
+      el.choices.__sakuraFadeRefresh = window.SakuraScrollFade?.bind(el.choices) || null;
     });
   }
 
@@ -6780,6 +6792,11 @@
   }
   window.addEventListener("resize", recalcDialogScrollHintSoon);
   window.addEventListener("orientationchange", recalcDialogScrollHintSoon);
+  /* v3.5.448：转屏/改窗口后 #choices 的可视高度变了，选项层渐隐要重算（SakuraScrollFade 的
+     refresh 是 rAF 节流的一次性重算）。内容不足一屏时会自动撤类，不会留假承诺。 */
+  const refreshChoicesFade = () => { el.choices?.__sakuraFadeRefresh?.(); };
+  window.addEventListener("resize", refreshChoicesFade, { passive: true });
+  window.addEventListener("orientationchange", refreshChoicesFade, { passive: true });
 
   function getParticleType(scene) {
     if (!Saves.settings.particles || Saves.settings.reduceMotion) return "none";

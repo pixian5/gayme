@@ -2183,8 +2183,34 @@ button.moment-action {
   #heart-bar .heart-hearts { font-size: calc(9px * var(--ui-scale, 1)); letter-spacing: 0; }
   /* 横屏（844×390）立绘 88% 时头顶 y≈46，被压扁心条（58–83）压住一截发顶；降到 76% 头顶落到 ≈94 */
   .char-sprite { height: 76%; }
-  #choices .choice-btn { padding: 14px 26px; }
+  /* v3.5.448：130% 字号下 v3.5.207 的收紧又不够了。844×390@130% 实测 4 个选项各 66px 高、
+     gap 10，内容 415px > 视口 390 —— 第 4 项「天台透气」bottom=405，下半 15px 落在屏外，
+     而 #choices 虽然 overflow-y:auto 却没有任何「还能往下」的提示，玩家看到的是一个半截按钮。
+     这里按字号缩放做**反向补偿**（与 v3.5.445 矮屏涂色色块同一手法）：100% 档仍是 14px 内边距，
+     130% 收到约 10px，4 项整屏放下；按钮高度 66 → 58，仍高于 40px 触控底线。 */
+  #choices .choice-btn { padding: calc(14px - (var(--ui-scale, 1) - 1) * 13px) 26px; }
+  #choices .choice-btn { min-height: 40px; }
 }
+
+/* v3.5.448：选项层的「还能往下」渐隐（与 .overlay-body / 后日谈四层 / 教程列表同一口径）。
+   844×390@130% 实测 4 个选项总高 415px > 视口 390：第 4 项下半 15px 落在屏外，而 #choices
+   虽然能滚、却没有一条提示，玩家看到的是半截按钮。12px 与其它可滚区保持一致；只在真能滚、
+   且那个方向确实还有内容时由 SakuraScrollFade 挂类，一屏放得下时一律不淡。 */
+#choices.fade-end {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
+#choices.fade-start {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0, #000 12px);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0, #000 12px);
+}
+#choices.fade-start.fade-end {
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0, #000 12px, #000 calc(100% - 12px), rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,0) 0, #000 12px, #000 calc(100% - 12px), rgba(0,0,0,0) 100%);
+}
+body.reduce-motion #choices.fade-start,
+body.reduce-motion #choices.fade-end { -webkit-mask-image: none; mask-image: none; }
+
 
 /* ============ 响应式 ============ */
 @media (max-width: 768px) {

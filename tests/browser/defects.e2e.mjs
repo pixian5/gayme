@@ -140,8 +140,17 @@ test("缺陷回归（串行）", async () => {
   }
 
   // 1c 矮屏选项不裁（v3.5.207：844×390 的 day2_choice 第 4 项「天台透气」原 bottom=425 被切）
+  // v3.5.448：补 130% 字号档 —— v3.5.207 的收紧只按 100% 算过，130% 下按钮 66px 高、
+  // 4 项内容 415px > 视口 390，第 4 项下半 15px 又落到屏外（而且当时 #choices 没有任何滚动提示）。
   for (const vp of [{ width: 844, height: 390 }, { width: 320, height: 480 }]) {
+    for (const fs of [1, 1.3]) {
     const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
+    if (fs > 1) {
+      await page.evaluate((v) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: v })), fs);
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => typeof SCRIPT !== 'undefined' && typeof Saves !== 'undefined' && !!window.__game && window.__game.isStoryReady());
+      await page.waitForTimeout(250);
+    }
     const r = await page.evaluate(`new Promise((resolve) => {
       window.__game.newGame();
       const tb = document.querySelector('#tutorial-layer .tutorial-ok'); if (tb) tb.click();
@@ -164,7 +173,53 @@ test("缺陷回归（串行）", async () => {
         }, 700);
       }, 900);
     })`);
-    record(`矮屏选项不裁 ${vp.width}x${vp.height}`, r.ok === true, r);
+    record(`矮屏选项不裁 ${vp.width}x${vp.height}@${fs}`, r.ok === true, r);
+    await ctx.close();
+    }
+  }
+
+  /* v3.5.448：多周目 day2_choice 最多 7 项（5 基础 + 2 loopChoice），844×390@130% 必然溢出。
+     这类节点靠 #choices 自己滚，但溢出时没有任何「还能往下」的提示、玩家看到半截按钮。
+     断言：①溢出时必须挂 fade-end（底部渐隐）；②滚到底只剩 fade-start（顶部渐隐）且
+     最后一项能点中；③一屏放得下（390×844@130%）时一律不挂类、mask 为 none（不做假承诺）。 */
+  for (const c of [
+    { vp: { width: 844, height: 390 }, fs: 1.3, expectScroll: true },
+    { vp: { width: 390, height: 844 }, fs: 1.3, expectScroll: false },
+  ]) {
+    const { ctx, page } = await openPage({ viewport: c.vp, hasTouch: true, isMobile: true });
+    await page.evaluate((v) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: v })), c.fs);
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => typeof SCRIPT !== 'undefined' && typeof Saves !== 'undefined' && !!window.__game && window.__game.isStoryReady());
+    await page.waitForTimeout(250);
+    const r = await page.evaluate(`new Promise((resolve) => {
+      window.__game.newGame();
+      window.__game.state.playCount = 1;
+      window.__game.state.loopCount = 5;
+      try { window.Saves.saveMemory('序章·诗雨', 'x', '序章'); window.Saves.saveMemory('诗雨·走廊', 'y', '走廊'); } catch (e) {}
+      const tb = document.querySelector('#tutorial-layer .tutorial-ok'); if (tb) tb.click();
+      setTimeout(() => {
+        window.__game.gotoNode('day2_choice');
+        setTimeout(() => {
+          const box = document.getElementById('choices');
+          const mask = () => (getComputedStyle(box).maskImage || 'none');
+          const top = { n: box.querySelectorAll('button').length, over: box.scrollHeight - box.clientHeight,
+                        cls: box.className, mask: mask() };
+          box.scrollTop = box.scrollHeight;
+          setTimeout(() => {
+            const last = [...box.querySelectorAll('button')].pop();
+            const q = last.getBoundingClientRect();
+            const hit = document.elementFromPoint(q.left + q.width / 2, Math.min(q.top + q.height / 2, innerHeight - 1));
+            resolve({ top, bottom: { cls: box.className, mask: mask(), lastBottom: Math.round(q.bottom) },
+                      lastHit: hit === last || last.contains(hit), vh: innerHeight });
+          }, 220);
+        }, 900);
+      }, 900);
+    })`);
+    const ok = c.expectScroll
+      ? r.top.over > 4 && /fade-end/.test(r.top.cls) && !/fade-start/.test(r.top.cls)
+        && /fade-start/.test(r.bottom.cls) && r.bottom.lastHit === true && r.bottom.lastBottom <= r.vh + 1
+      : r.top.over <= 4 && r.top.cls.trim() === '' && r.top.mask === 'none';
+    record(`多周目选项层滚动提示 ${c.vp.width}x${c.vp.height}@${c.fs}`, ok, r);
     await ctx.close();
   }
 
