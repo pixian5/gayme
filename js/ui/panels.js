@@ -724,16 +724,20 @@ window.SakuraPanels = function (C) {
     /* v3.5.305：八张统计卡原来是八条单列大卡（内联 margin-bottom 各自撑开），
        844×390 @130% 面板正文区宽 718px 却只排一列、首屏只容得下 2 张（第 3 张被面板底切掉），
        玩家想看「累计时长」要滚 6 屏；同一面板里流程图/图鉴早就是多列网格。
-       改为外层 .stat-grid 自动网格（窄屏 1 列、宽屏 2 列），卡间距交给 gap。 */
+       改为外层 .stat-grid 自动网格（窄屏 1 列、宽屏 2 列），卡间距交给 gap。
+
+       v3.5.439：卡片样式从内联搬到 CSS class（.stat-card / .stat-row / .stat-label / .stat-value /
+       .stat-bar / .stat-bar-fill）。内联样式带 !important 级别的优先级，媒体查询根本改不动它 ——
+       320×480 下 .stat-grid 只能排 1 列（内容区 251px < minmax 的 280px），八张卡各占一行、
+       正文高 604px、视口只有 308px：首屏 3 张、看「累计时长」要滚 2 屏。搬到 class 后
+       窄档（≤360px）走 2 列紧凑排版，八张一屏看完（见 css/style.css 同名注释）。 */
     el.overlayBody.innerHTML = `<div class="stat-grid">${rows.map(([label, val, pct]) => `
-      <div style="padding:14px 18px;background:linear-gradient(135deg, rgba(80,40,100,0.22), rgba(40,30,60,0.35));border:1px solid rgba(255,200,220,0.25);border-radius:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:baseline;">
-          <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffd8e4;letter-spacing:3px;">${label}</span>
-          <span style="font-size:calc(14px * var(--ui-scale, 1));color:#ffb8c8;">${val}</span>
+      <div class="stat-card">
+        <div class="stat-row">
+          <span class="stat-label">${label}</span>
+          <span class="stat-value">${val}</span>
         </div>
-        ${pct === null ? "" : `<div style="height:8px;margin-top:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden;">
-          <div style="height:100%;width:${Math.round(pct * 100)}%;background:linear-gradient(90deg,#ffb8c8,#c8a8e0);border-radius:4px;"></div>
-        </div>`}
+        ${pct === null ? "" : `<div class="stat-bar"><div class="stat-bar-fill" style="width:${Math.round(pct * 100)}%;"></div></div>`}
       </div>`).join("")}</div>`;
   }
 

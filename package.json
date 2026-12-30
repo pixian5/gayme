@@ -1,7 +1,7 @@
 {
   "name": "sakura-letters",
   "private": true,
-  "version": "3.5.438",
+  "version": "3.5.439",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
@@ -69,7 +69,8 @@
     "qa:shots": "node tools/shots.mjs",
     "qa:panel-open": "node tools/qa-panel-open-scroll.mjs",
     "qa:copy-fit": "node tools/qa-copy-fit.mjs",
-    "qa:inner-overflow": "node tools/qa-inner-overflow.mjs --self-test"
+    "qa:inner-overflow": "node tools/qa-inner-overflow.mjs --self-test",
+    "qa:stat-grid": "node tools/qa-stat-grid.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
