@@ -4660,24 +4660,36 @@ test("缺陷回归（串行）", async () => {
         const mid = head.children[1];
         const nameEl = mid.children[0];
         const titleEl = mid.children[1];
+        const sc = card.querySelector('.inbox-reply-scroll');
+        const baseSh = sc.scrollHeight;   // 注入前的滚动区内容高（基线）
+        const baseHeadH = Math.round(head.getBoundingClientRect().height);
         nameEl.textContent = '欧阳雨晴晴晴晴晴晴';
         if (titleEl) titleEl.textContent = '关于你昨天说的那篇小说投稿和后续修改';
         await w(200);
-        const sc = card.querySelector('.inbox-reply-scroll');
         return {
+          baseHeadH, baseSh,
           headH: Math.round(head.getBoundingClientRect().height),
           headOverflowX: head.scrollWidth - head.clientWidth,
           nameCut: nameEl.scrollWidth > nameEl.clientWidth + 1,
           midW: Math.round(mid.getBoundingClientRect().width),
-          ch: sc.clientHeight, sh: sc.scrollHeight,
+          sh: sc.scrollHeight,      // 注入后内容高：卡头行若换行，这里会显著变大
           cdVisible: !!card.querySelector('.inbox-countdown'),
         };
       })()`);
       await ctx.close();
       r.push({ vp: w + 'x' + h, sc, ...out });
     }
+    /* 判据口径（v3.5.451 第二版）：
+       ①两档卡头行高度都必须 ≤55px 且与注入前一致（不换行）；
+       ②无横向溢出；
+       ③滚动区内容高不得比注入前显著变大（卡头行换行会把内容撑高——原来 ch>=sh-2 的要求是错的：
+         844×390@130% 的正文区本来就只有 84~99px（v3.5.404 已确认的可滚下限），天然 sh>ch）；
+       ④320×480 档名字必须被省略（证明是「截断」而不是「撑破」，844 档宽 362px 放得下 8 字名，不要求）；
+       ⑤倒计时仍在卡内。 */
     record('回信卡卡头行长名字不换行、不挤读信区（两档）',
-      r.every((x) => !x.err && x.headH <= 55 && x.headOverflowX <= 0 && x.ch >= x.sh - 2 && x.cdVisible), r);
+      r.every((x) => !x.err && x.headH <= 55 && x.headH <= x.baseHeadH + 2 && x.headOverflowX <= 0
+        && x.sh <= x.baseSh + 4 && x.cdVisible)
+        && r.filter((x) => x.vp === '320x480').every((x) => x.nameCut), r);
   }
 
   // 1bq 设置面板「清空」与「数据备份」两行窄屏右对齐（v3.5.314）
