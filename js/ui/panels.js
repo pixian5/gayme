@@ -1605,9 +1605,14 @@ window.SakuraPanels = function (C) {
       <div class="inbox-reply-scroll" tabindex="0" role="region" aria-label="来信正文">
         <div class="inbox-reply-head" style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
           <div class="inbox-avatar" style="background:${ch.color};color:#1a1020;width:42px;height:42px;">${escapeHtml(ch.name.slice(0,1))}</div>
-          <div>
-            <div style="font-size:calc(15px * var(--ui-scale, 1));letter-spacing:3px;color:#ffd8e4;">${escapeHtml(ch.name)}</div>
-            ${msg.title ? `<div style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;">${escapeHtml(msg.title)}</div>` : ""}
+          <!-- v3.5.451：中间这列必须能收缩（min-width:0 + flex:1 1 auto），名字与标题单行省略。
+               此前中间列是不可收缩的自动宽度：130% 档遇到长名字（实测 8 字）或长标题（16 字）时，
+               整列只能换行——320×480@130% 卡头行从 51px 涨到 162px，把读信区挤成可滚，
+               玩家看到的是「一封短信要滚着读」。单行省略后卡头行高度恒为 51px，
+               名字被截断成「欧阳雨晴晴…」而不是把正文挤走。 -->
+          <div style="min-width:0;flex:1 1 96px;">
+            <div style="font-size:calc(15px * var(--ui-scale, 1));letter-spacing:3px;color:#ffd8e4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(ch.name)}</div>
+            ${msg.title ? `<div style="font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.66);letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(msg.title)}</div>` : ""}
           </div>
         </div>
         <div style="font-size:calc(14px * var(--ui-scale, 1));line-height:2;color:rgba(255,240,248,0.9);letter-spacing:1px;margin-bottom:18px;white-space:pre-wrap;">${escapeHtml(msg.body || "")}</div>
@@ -1726,7 +1731,7 @@ window.SakuraPanels = function (C) {
           // v3.5.334：最后 5 秒告诉玩家还有「稍后回复」这条路 —— 草稿会留住，不必硬赶
         /* v3.5.450：文案收短（原来最后 5 秒会追加「写不完可先点下方『稍后回复』」，
            而卡片底部的按钮本就写着「稍后回复（保留倒计时）」，重复且撑爆卡头行宽度）。 */
-        countdown.textContent = `⏳ 倒计时 ${s}s`;
+        countdown.textContent = `⏳ 限时 ${s}s`;
           countdown.classList.toggle("warn", s <= 10);
           refreshInboxFade();
         }

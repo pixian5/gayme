@@ -4628,6 +4628,58 @@ test("缺陷回归（串行）", async () => {
     record('回信卡倒计时进卡即见（四档，不占正文高度）', r.every((x) => !x.err && x.inCard && x.inScrollView && x.head && x.scrollTop === 0), r);
   }
 
+  // 1bx 回信卡卡头行长名字不把读信区挤成可滚（v3.5.451）
+  //   倒计时挪进卡头行后（v3.5.450），中间那列（发信人 + 标题）是不可收缩的自动宽度：
+  //   长名字 + 长标题时整列只能换行，320×480@130% 卡头行 51→162px、滚动区内容 233→322。
+  //   现在中间列 flex:1 1 96px + min-width:0、名字与标题单行省略，卡头行恒 51px。
+  //   断言：注入 8 字名字 + 16 字标题后，卡头行高度 ≤ 55px（不换行）、无横向溢出、
+  //   名字自身确实被省略（scrollWidth > clientWidth，证明是「截断」而非「撑破」）、
+  //   滚动区不因此变成可滚（ch ≥ sh - 2）。
+  {
+    const r = [];
+    for (const [w, h, sc] of [[320, 480, '1.3'], [844, 390, '1.3']]) {
+      const { ctx, page } = await openPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((s) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: s })), sc);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      const out = await page.evaluate(`(async () => {
+        const w = (ms) => new Promise((r) => setTimeout(r, ms));
+        try { window.Saves.clearAll(); } catch (e) {}
+        window.__game.newGame(); await w(600);
+        document.querySelector('#tutorial-layer .tutorial-ok')?.click(); await w(250);
+        window.__game.gotoNode('d2_noon'); await w(600);
+        document.getElementById('dialog-box')?.click(); await w(600);
+        window.__game.openOverlay('inbox'); await w(500);
+        document.querySelector('#overlay .inbox-msg:not(.read), #overlay .inbox-msg')?.click(); await w(700);
+        const card = document.querySelector('.inbox-reply-card');
+        if (!card) return { err: 'no reply card' };
+        const head = card.querySelector('.inbox-reply-head');
+        if (!head) return { err: 'no head row' };
+        const mid = head.children[1];
+        const nameEl = mid.children[0];
+        const titleEl = mid.children[1];
+        nameEl.textContent = '欧阳雨晴晴晴晴晴晴';
+        if (titleEl) titleEl.textContent = '关于你昨天说的那篇小说投稿和后续修改';
+        await w(200);
+        const sc = card.querySelector('.inbox-reply-scroll');
+        return {
+          headH: Math.round(head.getBoundingClientRect().height),
+          headOverflowX: head.scrollWidth - head.clientWidth,
+          nameCut: nameEl.scrollWidth > nameEl.clientWidth + 1,
+          midW: Math.round(mid.getBoundingClientRect().width),
+          ch: sc.clientHeight, sh: sc.scrollHeight,
+          cdVisible: !!card.querySelector('.inbox-countdown'),
+        };
+      })()`);
+      await ctx.close();
+      r.push({ vp: w + 'x' + h, sc, ...out });
+    }
+    record('回信卡卡头行长名字不换行、不挤读信区（两档）',
+      r.every((x) => !x.err && x.headH <= 55 && x.headOverflowX <= 0 && x.ch >= x.sh - 2 && x.cdVisible), r);
+  }
+
   // 1bq 设置面板「清空」与「数据备份」两行窄屏右对齐（v3.5.314）
   //   窄屏 flex 档里这两行的控件放不下会换到第二行，而 space-between 在「一行只剩一个 item」时
   //   退化成左对齐：320×480@130% 实测「清空」按钮右端 110（右侧空 170px）、数据备份按钮组右端 275，

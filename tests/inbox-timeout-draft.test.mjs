@@ -35,7 +35,7 @@ test("过期卡片只读展示玩家当时写的内容", () => {
    ③最后 10 秒仍然变色警示（原来 5 秒的紧迫感靠文案，现在靠颜色）。 */
 test("最后 5 秒的出路提示由常显按钮承担（v3.5.450）", () => {
   assert.doesNotMatch(body, /s <= 5 && s > 0/, "最后 5 秒不再单独分叉长文案（会撑爆卡头行）");
-  assert.match(body, /countdown\.textContent = `⏳ 倒计时 \$\{s\}s`;/, "倒计时文案必须是单一句式");
+  assert.match(body, /countdown\.textContent = `⏳ 限时 \$\{s\}s`;/, "倒计时文案必须是单一句式（v3.5.451 收短成「限时」，给名字列腾宽度）");
   assert.match(body, /countdown\.classList\.toggle\("warn", s <= 10\)/, "最后 10 秒仍要有变色警示");
   assert.match(body, /稍后回复（保留倒计时）/, "出路说明必须在「稍后回复」按钮上常显，否则玩家不知道可以先退出");
 });
