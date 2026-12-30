@@ -246,6 +246,7 @@ bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试�
 | `npm run qa:panel-open` | 12 类面板 × 两档视口的打开位置与焦点终态（v3.5.442 起，默认连 41799） | 18/18 |
 | `npm run qa:panel-open-late` | 同上 + 打开 1.5 秒后二次采样（异步面板落定后焦点是否仍在面板内） | 36/36 |
 | `npm run qa:locked-kw` | 未解锁关键词锁位三档（含 1280×800@130%）：一行、不裁、角标、总高 <420 | 三档全过 |
+| `npm run qa:clip` | 12 面板 × 3 档视口 × 2 档字号（100%/130%）扫「文字被裁」 | 0 处（258s） |
 | `bash tools/verify_release.sh` | 线上 `/VERSION`、首页、主 JS、CSS、`/api/health` 与产物指纹 | 25 通过 / 0 失败 |
 
 ## 远程仓库与云端测试

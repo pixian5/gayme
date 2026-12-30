@@ -20,6 +20,7 @@
     "qa:gal-locate-fold": "node tools/qa-gal-locate-fold.mjs",
     "qa:mem-fold": "node tools/qa-mem-fold.mjs",
     "qa:locked-kw": "node tools/qa-locked-kw.mjs",
+    "qa:clip": "node tools/qa-clip.mjs",
     "qa:compose-list": "node tools/qa-compose-list.mjs",
     "qa:letter-layer": "node tools/qa-letter-layer.mjs",
     "qa:flash-hint": "node tools/qa-flash-hint.mjs",
