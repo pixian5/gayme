@@ -4735,23 +4735,30 @@ test("缺陷回归（串行）", async () => {
       await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
       const out = await page.evaluate(`(async () => {
         const w = (ms) => new Promise((r) => setTimeout(r, ms));
-        try { window.Saves.clearAll(); } catch (e) {}
-        // 先在剧本层把 d2 那条私信的标题改长：这是玩家真实会遇到的长标题，不是注入 DOM 造假
-        let msgId = null;
-        for (const k of Object.keys(window.SCRIPT || {})) {
-          const v = window.SCRIPT[k];
-          if (v && v.inbox && !Array.isArray(v.inbox) && v.inbox.title !== undefined) {
-            v.inbox.title = '关于你昨天说的那篇小说投稿和后续修改';
-            msgId = v.inbox.id;
-            break;
-          }
-        }
+        /* 造一条「标题很长」的限时私信：走 Saves.saveInbox，消息形状与剧本里投递的完全一致
+           （玩家真实会遇到的长标题），不像改 DOM 那样造假。
+           注意**不能**改 window.SCRIPT 里那条：本页面 reload 过，剧情包是异步加载的，
+           遍历 SCRIPT 时它可能还是空壳 —— 第一版就这么写，注入静默失败、msgId 为 null，
+           用例判红（产品行为其实是对的）。 */
+        const LONG_TITLE = '关于你昨天说的那篇小说投稿和后续修改';
+        const msgId = 'qa_long_title_452';
+        window.Saves.clearAll();
         window.__game.newGame(); await w(600);
         document.querySelector('#tutorial-layer .tutorial-ok')?.click(); await w(250);
         window.__game.gotoNode('d2_noon'); await w(600);
+        /* 投递放在 newGame/gotoNode **之后**：newGame 会重建存档对象，先塞进去可能被覆盖掉 */
+        window.Saves.saveInbox({
+          id: msgId, char: 'shiyu', from: '林诗雨', title: LONG_TITLE,
+          body: '你说「角色 A 推开门」——如果她推开门后什么都没有呢？我卡在这里了。给我一点建议，30秒内回我。',
+          deadline: 30000, type: 'free', hint: '写下你的建议…', matchings: [],
+        });
         document.getElementById('dialog-box')?.click(); await w(600);
         window.__game.openOverlay('inbox'); await w(500);
-        document.querySelector('#overlay .inbox-msg:not(.read), #overlay .inbox-msg')?.click(); await w(900);
+        // 点「标题是我造的那条」—— 收件箱里第一条不一定是它
+        const target = [...document.querySelectorAll('#overlay .inbox-msg')]
+          .find((e) => (e.textContent || '').includes(LONG_TITLE));
+        if (!target) return { err: 'long-title message not listed', msgId };
+        target.click(); await w(900);
         const card = document.querySelector('.inbox-reply-card');
         if (!card) return { err: 'no reply card' };
         const head = card.querySelector('.inbox-reply-head');
