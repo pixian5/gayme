@@ -17,7 +17,7 @@
      ② 用亮度直方图「占比 ≥2% 的桶」当前景：粉色标题的像素分散在多个桶、每桶都 <2%，
         前景退化成底色，54px 标题被判成 1.77。
 
-   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|minigame|panels|gamekit|all] [--all 打印全部元素数值] [--dump 存不达标元素裁图]
+   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|minigame|afterword|panels|gamekit|all] [--all 打印全部元素数值] [--dump 存不达标元素裁图]
    退出码：0 = 无失败项；1 = 有 < AA 的文字
    ------------------------------------------------------------------ */
 import sharp from "sharp";
@@ -139,7 +139,10 @@ async function scan(label) {
         return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 40 && r.height > 40;
       };
       // .game-layer 是 gamekit 玩法（89 个包统一由 createShell 生成 ${kind}-layer）
-      const actives = [...document.querySelectorAll(".mg-overlay, .game-layer, #overlay")].filter(vis);
+      /* v3.5.452：后日谈五层各有自己的层容器（.postcard-layer / .timeline-layer / .triage-layer /
+         .wall-layer / .proofread-layer），此前没纳入 → root 退化成 body，量到的是被层盖住的
+         对话页元素（隔着层截图，读数无意义）。 */
+      const actives = [...document.querySelectorAll(".mg-overlay, .game-layer, .postcard-layer, .timeline-layer, .triage-layer, .wall-layer, .proofread-layer, #overlay")].filter(vis);
       return actives.length ? actives[actives.length - 1] : document.body;
     };
     const root = pickRoot();
@@ -371,6 +374,37 @@ if (needScene("gamekit")) {
   console.log(`\n[玩法面] 以上读数默认不计门禁（见 scan 内注释）；加 --strict-gamekit 才计入`);
   console.log(`[玩法面] 其中经剧本节点触发 ${viaNode} 个`);
   console.log(`[玩法面] 起层成功 ${started} / ${gkTypes.length}，起不来 ${skipped.length}${skipped.length ? "（" + skipped.slice(0, 8).join(",") + "）" : ""}`);
+}
+
+if (needScene("afterword")) {
+  /* v3.5.452：后日谈五层（明信片 / 时间线 / 收件箱分拣 / 留言墙 / 校对）是全站「层套层 + 半透明卡 +
+     立绘余影」最密的地方，此前一次都没量过对比度。五层各有独立层容器，必须逐层 gotoNode 真实进入
+     （与 tmp-aw448.mjs 的进入方式一致：gotoNode → 点一次 dialog 跳过打字机 → 等 2600ms 让卡片入场）。 */
+  await page.evaluate(async () => { window.Saves.clearAll(); await window.__game.newGame(); });
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
+  await page.waitForTimeout(300);
+  const AW = [["afterword_postcard", "明信片"], ["afterword_timeline", "时间线"],
+              ["afterword_mailbox_triage", "收件箱分拣"], ["afterword_wall", "留言墙"],
+              ["afterword_proofread", "校对"]];
+  for (const [node, name] of AW) {
+    await page.evaluate((n) => window.__game.gotoNode(n), node);
+    await page.waitForTimeout(450);
+    await page.evaluate(() => document.getElementById("dialog-box")?.click());
+    await page.waitForTimeout(2600);
+    const live = await page.evaluate(() => {
+      const sel = ".postcard-layer, .timeline-layer, .triage-layer, .wall-layer, .proofread-layer";
+      return [...document.querySelectorAll(sel)].some((e) => { const r = e.getBoundingClientRect(); return r.width > 40 && r.height > 40; });
+    });
+    if (!live) { console.log(`  ! 后日谈层「${name}」没建出来（节点 ${node}），跳过`); continue; }
+    results.push(...await scan(`后日谈·${name}`));
+    await page.evaluate(() => {
+      document.querySelectorAll(".postcard-layer, .timeline-layer, .triage-layer, .wall-layer, .proofread-layer").forEach((e) => e.remove());
+    });
+    await page.waitForTimeout(250);
+    await page.evaluate(async () => { window.__game.backToTitle?.(); await window.__game.newGame(); });
+    await page.waitForTimeout(900);
+  }
 }
 
 if (needScene("panels")) {
