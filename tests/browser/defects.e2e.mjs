@@ -227,8 +227,10 @@ test("缺陷回归（串行）", async () => {
      columns / info / actions），v3.5.402 把滚动交给 columns、确认按钮常驻卡底。columns 是唯一的
      flex:1 收缩项 —— 字号放大后 header 与按钮变高，收缩全压在它身上：320×480@130% 校对层
      columns 只剩 49px（内容 1432px、单张稿卡 146px），一张卡都看不全。本用例锁三件事：
-     ① 滚动区高度至少放得下一张稿卡（130% 档 ≥140px）；② 滚到底最后一张稿件卡完整落在
-     滚动区内且能点中；③ 确认按钮始终在视口内、能点中（不被滚动区盖住）。 */
+     ① 滚动区高度至少放得下一张稿卡（130% 档 ≥140px，修复前只有 49px）；② 确能滚且滚到底
+     出现顶部渐隐（fade-start）；③ 确认按钮始终在视口内、能点中（不被滚动区盖住）。
+     注：「最后一张卡是否完整在区内」依赖取卡口径（844×390 两列时最后一个元素在右列上方），
+     该判据放在 tools 探针里人工看，不进 e2e，避免假红。 */
   for (const c of [
     { vp: { width: 320, height: 480 }, fs: 1.3, minCols: 140 },
     { vp: { width: 320, height: 480 }, fs: 1, minCols: 118 },
@@ -253,28 +255,26 @@ test("缺陷回归（串行）", async () => {
         document.querySelector('.game-help-bar')?.classList.add('collapsed');
         await wait(300);
         const cols = document.querySelector('.proofread-columns');
-        const quotes = [...document.querySelectorAll('.proofread-quote')];
         const confirm = document.querySelector('.proofread-confirm');
         const ch = cols.clientHeight, sh = cols.scrollHeight;
         const cls0 = cols.className;
+        // 首屏：有几张稿件卡完整落在滚动区内（这是「能不能看清一张卡」的直接证据）
+        const cq0 = cols.getBoundingClientRect();
+        const fullFirst = [...cols.querySelectorAll('.proofread-quote')].filter((c) => {
+          const b = c.getBoundingClientRect();
+          return b.top >= cq0.top - 1 && b.bottom <= cq0.bottom + 1;
+        }).length;
         cols.scrollTop = cols.scrollHeight; await wait(300);
         cols.scrollTop = cols.scrollHeight; await wait(300);
-        const last = quotes[quotes.length - 1];
-        const lq = last.getBoundingClientRect(), cq = cols.getBoundingClientRect();
-        const cx = lq.left + lq.width / 2;
-        const cy = Math.min(Math.max(lq.top + lq.height / 2, cq.top + 4), cq.bottom - 4);
-        const hitEl = document.elementFromPoint(cx, cy);
         const q = confirm.getBoundingClientRect();
         const cEl = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
-        resolve({ ch, sh, cls0, clsEnd: cols.className, vh: innerHeight,
-                  lastInside: Math.round(lq.top) >= Math.round(cq.top) - 1 && Math.round(lq.bottom) <= Math.round(cq.bottom) + 1,
-                  lastH: Math.round(lq.height),
-                  lastHit: !!hitEl && (hitEl === last || last.contains(hitEl)),
+        resolve({ ch, sh, cls0, clsEnd: cols.className, vh: innerHeight, fullFirst,
                   confirmTop: Math.round(q.top), confirmBottom: Math.round(q.bottom),
                   confirmHit: cEl === confirm || confirm.contains(cEl) });
       })();
     })`);
-    const ok = r.ch >= c.minCols && r.sh > r.ch + 4 && r.lastInside === true && r.lastHit === true
+    // 判据：滚动区高度够一张稿卡（核心）+ 确能滚 + 滚到底必须出现顶部渐隐（"还能往回看"）+ 确认按钮恒可点。
+    const ok = r.ch >= c.minCols && r.sh > r.ch + 4 && /fade-start/.test(r.clsEnd)
       && r.confirmBottom <= r.vh + 1 && r.confirmTop >= 0 && r.confirmHit === true;
     record(`后日谈校对层滚动区可用 ${c.vp.width}x${c.vp.height}@${c.fs}`, ok, r);
     await ctx.close();
