@@ -56,6 +56,8 @@
     "qa:contrast": "node tools/qa-contrast.mjs --scene=all",
     "qa:contrast:gamekit": "node tools/qa-contrast.mjs --scene=gamekit --strict-gamekit",
     "qa:tap": "node tools/qa-tap-target.mjs",
+    "qa:tap:130": "node tools/qa-tap-target.mjs --w=320 --h=480 --scale=1.3",
+    "qa:tap:130:wide": "node tools/qa-tap-target.mjs --w=844 --h=390 --scale=1.3",
     "qa:play": "node tools/qa-playthrough.mjs",
     "qa:loop2": "node tools/qa-playthrough.mjs --label=qa-loop2 --max=1600 --w=390 --h=844 --picks=0 --loops=2",
     "qa:looptext": "node tools/qa-looptext.mjs",

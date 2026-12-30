@@ -8,7 +8,9 @@
      - 3 个收件箱回复层：卡片不超出视口（层不可滚时）；按钮**命中区** ≥40px
        命中区 = 可见高 + ::after 的 top/bottom 扩展（.inbox-later 就是 29 + 6 + 5 = 40）
 
-   用法：node tools/qa-tap-target.mjs [--w=320] [--h=480]
+   用法：node tools/qa-tap-target.mjs [--w=320] [--h=480] [--scale=1.3]
+     --scale：界面字号倍数（v3.5.450 起支持）。130% 是玩家真实会开的档，此前所有触控普查
+              都只在 100% 下跑过 —— 而字号放大会同时改变布局高度与按钮尺寸，必须单独普查。
    退出码：0 = 无问题；1 = 有问题
    ------------------------------------------------------------------ */
 import { chromium } from "playwright";
@@ -21,12 +23,22 @@ const arg = (name, dflt) => {
 const URL_BASE = arg("url", "http://127.0.0.1:41799").replace(/\/$/, "");
 const W = Number(arg("w", 320));
 const H = Number(arg("h", 480));
+const SCALE = Number(arg("scale", 1));
 const browser = await chromium.launch({ ...chromiumLaunchOptions(), executablePath: findChromiumPath() });
-const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
+/* v3.5.450：必须开 hasTouch —— 40px 触控底线那条规则挂在 `@media (pointer: coarse)`，
+   桌面 Chromium 默认 pointer:fine，用「无触摸」上下文跑手机档会让整块规则不生效，
+   于是 .inbox-later（29px + ::after 扩到 40px）在 844×390 被误报「按钮高 < 36」。
+   真实手机横屏是 coarse，必须按触摸设备建上下文，探针结论才可信。 */
+const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
 const errs = [];
 page.on("pageerror", (e) => errs.push(String(e)));
 await page.goto(URL_BASE + "/index.html", { waitUntil: "load" });
+if (SCALE !== 1) {
+  // 界面字号存在 localStorage，reload 后由 Saves 初始化时读入并写 --ui-scale
+  await page.evaluate((v) => localStorage.setItem("sakura_letters_settings_v2", JSON.stringify({ fontScale: v })), SCALE);
+  await page.reload({ waitUntil: "load" });
+}
 await page.waitForTimeout(2500);
 const bad = [];
 

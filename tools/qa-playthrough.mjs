@@ -17,7 +17,7 @@
        seq 变小说明是探针自己作了，不是游戏状态错乱；
      - 选项节点会隐藏 #dialog-box，所以「对话框被隐藏」不能一律当层挡住（否则永远点不到选项）。
 
-   用法：node tools/qa-playthrough.mjs --label=路线A --picks=0 [--max=2500] [--w=390 --h=844]
+   用法：node tools/qa-playthrough.mjs --label=路线A --picks=0 [--max=2500] [--w=390 --h=844] [--scale=1.3]
    退出码：0 = 无 issue 且到达结局；1 = 有问题或没走到结局。
    ==================================================================
    目的：不跳节点、不直调 gotoNode，从标题点「开始新游戏」一路点到底，
@@ -34,6 +34,9 @@ import { chromiumLaunchOptions, findChromiumPath } from "../tests/browser/browse
 const URL_BASE = (process.argv.find((a) => a.startsWith("--url="))?.slice(6) || "http://127.0.0.1:41799").replace(/\/$/, "");
 const W = Number(process.argv.find((a) => a.startsWith("--w="))?.slice(4) || 390);
 const H = Number(process.argv.find((a) => a.startsWith("--h="))?.slice(4) || 844);
+/* v3.5.450：支持 --scale —— 界面字号放大是玩家真实会开的档，而放大同时改变布局高度、
+   按钮尺寸与可滚区，整局连贯试玩此前只在 100% 下跑过。 */
+const SCALE = Number(process.argv.find((a) => a.startsWith("--scale="))?.slice(8) || 1);
 /* 路线：每次遇到选项时按 picks 里的序列循环取 */
 const picks = (process.argv.find((a) => a.startsWith("--picks="))?.slice(8) || "0").split("").map(Number);
 const label = process.argv.find((a) => a.startsWith("--label="))?.slice(8) || "route";
@@ -55,6 +58,10 @@ page.on("pageerror", (e) => errors.push(`[pageerror] ${e.message}`.slice(0, 160)
 page.on("console", (m) => { if (m.type() === "error") errors.push(`[console] ${m.text()}`.slice(0, 160)); });
 
 await page.goto(`${URL_BASE}/index.html`, { waitUntil: "domcontentloaded" });
+if (SCALE !== 1) {
+  await page.evaluate((v) => localStorage.setItem("sakura_letters_settings_v2", JSON.stringify({ fontScale: v })), SCALE);
+  await page.reload({ waitUntil: "domcontentloaded" });
+}
 await page.evaluate(() => window.Saves?.clearAll?.());
 await page.reload({ waitUntil: "domcontentloaded" });
 await page.waitForFunction(() => !!window.__game, null, { timeout: 15000 });
