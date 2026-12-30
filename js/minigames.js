@@ -50,7 +50,9 @@
      同时补 min-height:40px —— 原来只有 26px 高，手指点不准。 */
   display: inline-flex; align-items: center; justify-content: center;
   min-height: 40px; margin: 0 0 10px auto;
-  padding: 7px 18px; font-size: 13px; letter-spacing: 2px;
+  /* v3.5.445：迷你玩法是剧情必经界面，字号必须跟 --ui-scale 一起放大，
+     否则玩家把正文调到 130%（20.8px）后，玩法标题/说明仍是 19px/11px，视觉断层。 */
+  padding: 7px 18px; font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: calc(2px * var(--ui-scale, 1));
   color: ${THEME.accent}; background: rgba(255,184,200,0.12);
   border: 1px solid ${THEME.primary}; border-radius: 18px;
   cursor: pointer; font-family: inherit;
@@ -58,12 +60,12 @@
 }
 .mg-skip:hover { background: rgba(255,184,200,0.3); transform: translateY(-1px); }
 .mg-title {
-  font-size: 26px; letter-spacing: 6px;
+  font-size: calc(26px * var(--ui-scale, 1)); letter-spacing: calc(6px * var(--ui-scale, 1));
   color: ${THEME.primary}; margin-bottom: 8px;
   text-shadow: 0 0 12px rgba(255,184,200,0.4);
 }
 .mg-hint {
-  font-size: 13px; letter-spacing: 1px;
+  font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: calc(1px * var(--ui-scale, 1));
   color: ${THEME.dim}; margin-bottom: 22px;
   /* v3.5.266：说明句原来铺满 stage（844×390 下实测一行 740px），一句 80 余字排成一行，
      末尾「快更重要」孤零零折到第二行只剩 4 个字，读起来像半句。收窄到 42em（≈546px）
@@ -72,13 +74,13 @@
 }
 .mg-timer {
   display: inline-block; min-width: 70px;
-  font-size: 16px; color: ${THEME.accent};
+  font-size: calc(16px * var(--ui-scale, 1)); color: ${THEME.accent};
   padding: 4px 14px; margin-bottom: 18px;
   border: 1px solid rgba(255,184,200,0.35);
   border-radius: 14px; background: rgba(255,184,200,0.06);
 }
 .mg-score {
-  font-size: 14px; color: ${THEME.dim}; margin-top: 14px; letter-spacing: 1px;
+  font-size: calc(14px * var(--ui-scale, 1)); color: ${THEME.dim}; margin-top: 14px; letter-spacing: 1px;
 }
 
 /* —— 写作 —— */
@@ -152,8 +154,8 @@
 @media (max-width: 480px) {
   .mg-combo { font-size: 15px; letter-spacing: 1px; }
   .mg-combo b { font-size: 20px; margin: 0 2px; }
-  .mg-hint { font-size: 12px; line-height: 1.6; }
-  .mg-skip { padding: 5px 12px; font-size: 12px; letter-spacing: 1px; }
+  .mg-hint { font-size: calc(12px * var(--ui-scale, 1)); line-height: 1.6; }
+  .mg-skip { padding: 5px 12px; font-size: calc(12px * var(--ui-scale, 1)); letter-spacing: calc(1px * var(--ui-scale, 1)); }
   .mg-run-btn { min-height: 88px; font-size: 40px; }
 }
 .mg-combo b { color: ${THEME.primary}; font-size: 24px; margin: 0 4px; }
@@ -166,15 +168,15 @@
   /* v3.5.263：矮屏把跳过键压到 36px 高换一屏放得下，但触控目标低于 40 手指点不准
      （defects 602 断言 small<39.5 直接判红）。回到 40px——实测三视口底部余量
      running 378/480、writing 435/480、painting 375/390，各还有 4px 以上空间，不会顶出视口。 */
-  .mg-skip { margin-bottom: 4px; padding: 3px 10px; font-size: 11px; min-height: 40px; }
-  .mg-title { font-size: 19px; letter-spacing: 4px; margin-bottom: 2px; }
-  .mg-hint { font-size: 11px; line-height: 1.4; margin-bottom: 4px; }
-  .mg-timer { font-size: 14px; padding: 1px 10px; margin-bottom: 4px; }
+  .mg-skip { margin-bottom: 4px; padding: 3px 10px; font-size: calc(11px * var(--ui-scale, 1)); min-height: 40px; }
+  .mg-title { font-size: calc(19px * var(--ui-scale, 1)); letter-spacing: calc(4px * var(--ui-scale, 1)); margin-bottom: 2px; }
+  .mg-hint { font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.4; margin-bottom: 4px; }
+  .mg-timer { font-size: calc(14px * var(--ui-scale, 1)); padding: 1px 10px; margin-bottom: 4px; }
   .mg-run-pad { margin: 2px 0; gap: 14px; }
   .mg-run-btn { min-height: 76px; font-size: 38px; }
   .mg-combo { font-size: 14px; margin-top: 6px; }
   .mg-combo b { font-size: 18px; }
-  .mg-score { margin-top: 6px; font-size: 12px; }}
+  .mg-score { margin-top: 6px; font-size: calc(12px * var(--ui-scale, 1)); }}
 
 /* —— 涂色 —— */
 .mg-paint-board {
@@ -211,15 +213,18 @@
 .mg-block:hover { transform: translateY(-3px); }
 .mg-block.sel { transform: translateY(-6px); box-shadow: 0 6px 20px rgba(255,184,200,0.5); }
 .mg-block.used { opacity: 0.25; pointer-events: none; }
-.mg-paint-tip { font-size: 13px; color: ${THEME.dim}; letter-spacing: 1px; }
+.mg-paint-tip { font-size: calc(13px * var(--ui-scale, 1)); color: ${THEME.dim}; letter-spacing: 1px; }
 /* v3.5.214：矮屏涂色整块高 419px > 390（底部溢出 29px）——行距与色块一起收。
    必须放在涂色基础规则之后，否则同优先级被 gap:28px / 78px 覆盖。 */
 @media (max-height: 600px) {
   .mg-paint-board { gap: 12px; }
   .mg-paint-row { gap: 14px; }
-  .mg-target, .mg-block { width: 62px; height: 62px; border-radius: 12px; }
+  /* v3.5.445：文字字号开始跟 --ui-scale 放大后，844×390@130% 涂色整块 349px 高、
+     顶部要让 HUD 56px、底部溢出 15px。这里按缩放反向补偿色块尺寸（100% 档仍是 62px，
+     130% 档 62-12=50px，仍高于 40px 触控底线），把整块压回一屏。 */
+  .mg-target, .mg-block { width: calc(62px - (var(--ui-scale, 1) - 1) * 40px); height: calc(62px - (var(--ui-scale, 1) - 1) * 40px); border-radius: 12px; }
   .mg-target { font-size: 10px; }
-  .mg-paint-tip { font-size: 11px; }
+  .mg-paint-tip { font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.25; }
 }
 `;
     const style = document.createElement("style");
