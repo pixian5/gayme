@@ -1603,7 +1603,7 @@ window.SakuraPanels = function (C) {
        role="region" + aria-label 让读屏念出这是「来信正文」区域（否则只念内容、听不出可滚）。 */
     card.innerHTML = `
       <div class="inbox-reply-scroll" tabindex="0" role="region" aria-label="来信正文">
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+        <div class="inbox-reply-head" style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
           <div class="inbox-avatar" style="background:${ch.color};color:#1a1020;width:42px;height:42px;">${escapeHtml(ch.name.slice(0,1))}</div>
           <div>
             <div style="font-size:calc(15px * var(--ui-scale, 1));letter-spacing:3px;color:#ffd8e4;">${escapeHtml(ch.name)}</div>
@@ -1715,15 +1715,18 @@ window.SakuraPanels = function (C) {
         let remaining = Math.max(0, msg.deadline - (Date.now() - (msg.openedAt || Date.now())));
         const countdown = document.createElement("div");
         countdown.className = "inbox-countdown";
-        /* v3.5.403：倒计时挨着来信正文放在滚动区末尾（常驻区只留输入框与按钮），
-           130% 矮横屏下才挤得出「寄出」的位置。 */
-        scrollArea.appendChild(countdown);
+        /* v3.5.450：倒计时从滚动区末尾挪到卡头那一行右侧（与头像/发信人同一行）。
+           v3.5.403 当初放滚动区末尾是为了给「寄出」腾位置，但 130% 字号下滚动区只剩 84~233px，
+           倒计时在 320×480@1.3 落在下沿外（初始完全看不到）、在 844×390@1.3 横在正文上，
+           限时的时效信息反而成了最看不见的东西。挂进卡头行后高度零增长、进卡即见。 */
+        const headRow = card.querySelector(".inbox-reply-head");
+        (headRow || scrollArea).appendChild(countdown);
         function updateCountdown() {
           const s = Math.max(0, Math.floor(remaining / 1000));
           // v3.5.334：最后 5 秒告诉玩家还有「稍后回复」这条路 —— 草稿会留住，不必硬赶
-        countdown.textContent = s <= 5 && s > 0
-          ? `⏳ 倒计时 ${s}s · 写不完可先点下方「稍后回复」`
-          : `⏳ 倒计时 ${s}s`;
+        /* v3.5.450：文案收短（原来最后 5 秒会追加「写不完可先点下方『稍后回复』」，
+           而卡片底部的按钮本就写着「稍后回复（保留倒计时）」，重复且撑爆卡头行宽度）。 */
+        countdown.textContent = `⏳ 倒计时 ${s}s`;
           countdown.classList.toggle("warn", s <= 10);
           refreshInboxFade();
         }

@@ -203,7 +203,18 @@ test("收件箱回信卡：结构上「稍后回复」必须挂在回复区、�
   // 已回复 / 已过期的说明块也要进滚动区，否则 130% 矮横屏下会被卡片裁掉
   assert.ok(/scrollArea\.appendChild\(replyShow\)/.test(panels), "「你的回复」块必须进滚动区");
   assert.ok(/scrollArea\.appendChild\(note\)/.test(panels), "「已过期」说明块必须进滚动区");
-  assert.ok(/scrollArea\.appendChild\(countdown\)/.test(panels), "倒计时必须进滚动区（常驻区只留输入框与按钮）");
+  /* v3.5.450：倒计时从滚动区末尾改成挂进卡头行（与头像/发信人同行右侧）。
+     原契约要求它进滚动区是 v3.5.403 的决定（为挤出「寄出」的位置），但代价是 130% 字号下
+     它落在滚动区外（320×480@1.3 初始完全不可见）或压住正文（844×390@1.3）。
+     挂卡头行后高度零增长、进卡即见，滚动区也少 35px 内容。判据同步改锁「挂卡头行」。 */
+  assert.ok(
+    /headRow \|\| scrollArea\)\.appendChild\(countdown\)/.test(panels),
+    "倒计时必须挂进卡头行（.inbox-reply-head），否则 130% 字号下进卡看不到它",
+  );
+  assert.ok(
+    !/^\s*scrollArea\.appendChild\(countdown\);$/m.test(panels),
+    "倒计时不能再挂回滚动区末尾（会在滚动区外/压住正文）",
+  );
 });
 
 test("收件箱回信卡滚动区两端渐隐：公共实现 + 三组合规则（v3.5.404）", () => {

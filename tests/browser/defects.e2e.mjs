@@ -4583,6 +4583,51 @@ test("缺陷回归（串行）", async () => {
       { r390, r320, rDesk });
   }
 
+  // 1bs 回信卡倒计时「进卡即见」（v3.5.450）
+  //   限时消息的倒计时此前挂在卡内滚动区末尾（v3.5.403 为挤空间）：320×480@130% 滚动区可视 233px、
+  //   内容 268px，倒计时落在 229–264 的下沿 —— 初始完全看不到；844×390@130% 正文区只有 84px，
+  //   它整条压在正文上。限时玩法唯一的时效信息成了最看不见的东西。
+  //   现在它被挂进卡头那一行（与头像/发信人同行右侧），高度零增长、进卡即见。
+  //   断言：四档下倒计时 rect 完整落在卡内、且落在滚动区的可视范围内（初始 scrollTop=0）。
+  {
+    const r = [];
+    for (const [w, h, sc] of [[320, 480, '1.3'], [320, 480, '1'], [844, 390, '1.3'], [390, 844, '1.3']]) {
+      const { ctx, page } = await openPage({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      await page.evaluate((s) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: s })), sc);
+      await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      const out = await page.evaluate(`(async () => {
+        const w = (ms) => new Promise((r) => setTimeout(r, ms));
+        try { window.Saves.clearAll(); } catch (e) {}
+        window.__game.newGame(); await w(600);
+        document.querySelector('#tutorial-layer .tutorial-ok')?.click(); await w(250);
+        window.__game.gotoNode('d2_noon'); await w(600);
+        document.getElementById('dialog-box')?.click(); await w(600);
+        window.__game.openOverlay('inbox'); await w(500);
+        document.querySelector('#overlay .inbox-msg:not(.read), #overlay .inbox-msg')?.click(); await w(700);
+        const card = document.querySelector('.inbox-reply-card');
+        if (!card) return { err: 'no reply card' };
+        const sc = card.querySelector('.inbox-reply-scroll');
+        const cd = card.querySelector('.inbox-countdown');
+        if (!cd) return { err: 'no countdown' };
+        const R = (e) => { const q = e.getBoundingClientRect(); return { t: Math.round(q.top), b: Math.round(q.bottom) }; };
+        const c = R(card), s = R(sc), d = R(cd);
+        return {
+          inCard: d.t >= c.t - 1 && d.b <= c.b + 1,
+          inScrollView: d.t >= s.t - 1 && d.b <= s.b + 1,
+          card: c, scroll: s, cd: d,
+          head: !!card.querySelector('.inbox-reply-head'),
+          scrollTop: sc.scrollTop,
+        };
+      })()`);
+      await ctx.close();
+      r.push({ vp: w + 'x' + h, sc, ...out });
+    }
+    record('回信卡倒计时进卡即见（四档，不占正文高度）', r.every((x) => !x.err && x.inCard && x.inScrollView && x.head && x.scrollTop === 0), r);
+  }
+
   // 1bq 设置面板「清空」与「数据备份」两行窄屏右对齐（v3.5.314）
   //   窄屏 flex 档里这两行的控件放不下会换到第二行，而 space-between 在「一行只剩一个 item」时
   //   退化成左对齐：320×480@130% 实测「清空」按钮右端 110（右侧空 170px）、数据备份按钮组右端 275，
