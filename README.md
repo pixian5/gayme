@@ -186,7 +186,7 @@ bash server/ctl.sh stop
 ## 测试
 
 ```bash
-npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（125 项；无 Chromium 时 4 条旧档用例显式跳过）
+npm test                    # Node 原生测试：剧情图可达性 / 时间线一致性 / 存档边界 / 静态契约 / 生命周期 / 服务端单元测试（v3.5.441 时 **441 项**；无 Chromium 时 4 条旧档用例显式跳过）
 npm run test:syntax         # 全部 JS 语法检查
 npm run test:e2e            # 真实浏览器运行时回归（chromium；首次需 npx playwright install chromium）
 npm run test:mobile         # 移动端触控回归（390×844 / hasTouch / isMobile，~5s）
@@ -217,12 +217,33 @@ bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试�
 `test:title-prefetch`（首帧/剧情预取 5 条）、`test:title-prefetch:firefox`（同套 Firefox 版）、`test:play`。19 组一键：`bash tools/run_regression_19.sh`。
 **完整回归前按清单全跑**（见 [技术测试计划](docs/20261129-1459-技术测试计划-Doubao.md)）。
 
-**持续集成（v3.4.56 起）**：推到 GitHub 后流水线自动跑同一份清单（Node 22 与 24 各跑一遍账号相关套件，另加
-Firefox 内核的引擎回归、17 路由 SRI/CSP 懒加载与标题预取），约 8 分钟。`package.json` 里每新增一个测试脚本都必须同时加进
-`.github/workflows/test.yml`，否则静态契约会拦。部署不依赖流水线结果（盒子从 GitCode 拉取）。
+**持续集成：已停用（v3.5.441 更正）**。仓库里不再有 `.github/workflows`、`.gitcode/workflows`、`.gitlab-ci.yml` 等
+任何托管 CI 配置（口径由用户 2026-12 明确：测试只在豆包云电脑本地跑，不恢复工作流）。此前那段「推到 GitHub 后流水线
+自动跑同一份清单」的描述已经过期，看到勿照着做。部署也不依赖任何流水线：盒子从 GitCode 拉 `main` 自行部署。
 
 改动完成门槛：`npm test` 全过 + `npm run test:syntax` + `npm run test:e2e` + 涉及账号时 `test:account`、
 `test:account:e2e`、`test:cloud` + `git diff --check`。测试只在 InstaBox 盒子的测试目录跑（本机只改代码）。
+
+### 发版前必跑清单（v3.5.441 补全）
+
+发版（`npm run` 门禁 → 推 main → 等盒子部署 → `bash tools/verify_release.sh`）之前，下面这些必须在本地全绿。
+浏览器类工具默认连 `http://127.0.0.1:41799`（`check-*` 用 `SAKURA_URL`/`GAYME_BASE` 覆盖），空跑会直接报
+`net::ERR_CONNECTION_REFUSED`，先起静态服务再跑。
+
+| 命令 | 覆盖什么 | 期望 |
+| --- | --- | --- |
+| `npm test` | 纯 node 契约：剧情图、时间线、存档边界、静态契约、生命周期、服务端单元 | 全绿（v3.5.441 起含 `tests/tool-browser-launch.test.mjs`） |
+| `npm run test:defects` | 浏览器缺陷回归全量（单文件串行，约 46 分钟） | 170/170 |
+| `npm run qa:stat-grid` | 统计面板 5 档视口 × 100%/130% 的列数与首屏卡数 | 32/32 |
+| `npm run qa:flow-detail` | 流程图节点展开全文在视口内 | 全绿 |
+| `npm run qa:panel-rebind` | 浮层委托监听不叠层（连开 4 次仍可点） | 全绿 |
+| `npm run qa:flow-progress` | 流程图页脚双口径（主线 m/66 · 全剧本 N/637） | 全绿 |
+| `npm run qa:trueend` | 真结局三条线 + 后日谈入口可达性（v3.5.441 修好浏览器路径） | 4 条路径 PASS |
+| `npm run qa:timers` | 结算后计时器不抢结果面板 | 3 条路径 PASS |
+| `npm run qa:afterword` | 后日谈五个玩法（postcard/timeline/triage/wall/proofread）真实结算 | PASS |
+| `npm run qa:progress` | 剧情进度跨局累计、刷新后页脚不归零 | 全绿 |
+| `npm run qa:soak10` | 10 分钟长稳（heap/detached/observer/持久监听四条斜率） | 四项 PASS |
+| `bash tools/verify_release.sh` | 线上 `/VERSION`、首页、主 JS、CSS、`/api/health` 与产物指纹 | 25 通过 / 0 失败 |
 
 ## 远程仓库与云端测试
 
@@ -309,6 +330,8 @@ npm run test:play                   # 十画像真人试玩 ~863s（本机 2026-
 > 🔭 **v3.5.401（2026-12-28 07:00）：层溢出这条线改成「全量普查」——88 个 gamekit 玩法（89 个节点）× 3 档视口共 267 次逐层量越界，外加 CG 大图查看器 11 张 × 3 档，只捞出一处真缺陷，但它是最容易被玩家一眼看穿的那种。** ① **触觉关怀层在竖屏手机上把人物立绘的头切掉了**：390×844 实测 `.touch-portrait` 顶 **-75**，画面里额头以上整块不见。两条根因叠加 —— `@media (max-width:768px)` 给 `.touch-stage` 写死 `height:50vh`（=422px），而立绘按 60% 宽撑到 664px，`align-items:flex-end` 让图从框顶向上溢出 75px；更根本的是 `.touch-layer` 用 `flex column + justify-content:center`，内容 941px > 视口 844px 时 center 把溢出量**均分到滚动区之外**（`scrollTop` 不能为负），滚也滚不回来。修法三件：层改 `justify-content:safe center`（装得下仍居中、装不下退化成顶对齐）、`.touch-stage` / `.touch-portrait` 加 `flex:0 0 auto`（禁止被压扁，热区百分比才对得上图）、窄屏幕档 `height` 从 50vh 交还 `auto`。修后 390 立绘 94–758 完整、三处热区 240–359 / 426–532 / 592–685 全在屏内；1280×800 由 -175–860 变成 68–1103 完整。② **点完部位的对白读不全**：桌面 1280×800 立绘 1035px，浏览器默认滚动只把对话区「顶部」送进视口，正文底部 899 越底 99px、又被吸底按钮（725–768）压住 —— 现在点完做一次底部对齐的补齐滚动，可读底线取「吸底按钮实际顶沿 −12px」（第一版只减按钮高度，实测仍重叠 8~14px）。修后 320 375–423 / 390 690–747 / 1280 641–709，与按钮零相交。③ **同批结论都进了非缺陷清单**：CG 大图查看器 11 张 × 3 档零越界、翻页与关闭按钮全在视口内；后日谈 postcard / timeline / triage / wall / proofread 五层全部可达（普查时 4 层报 noLayer 是探针只等 2.5s，后日谈文本长、打字机没跑完）；triage / wall / proofread 非矮屏档是**卡片自身可滚**，滚到底按钮完整可见（390 竖屏分别滚 200 / 401 / 559px）；perfume 的原料与 timeline 的事件池越界元素位于 `.pf-ingredients` / `.timeline-stage` 这类可滚容器内部，滚到底最后一块完整可见且点击生效。新增契约 2 条（触觉层不得被 flex 压扁切头、点后必须按吸底按钮顶沿补齐滚动），`tests/layer-overflow.test.mjs` 5/5 全绿。详见 [docs/20261228-0700-玩法层与CG查看器普查-触觉层立绘切头-豆包.md](docs/20261228-0700-玩法层与CG查看器普查-触觉层立绘切头-豆包.md)。
 
 ## 【当前开发进度】
+
+> ✅ **v3.5.441（2026-12-30 12:0x）：门禁的一半没通电 —— 八个检查工具一跑就崩、长稳门禁长期假红。** 本轮不改玩家可见行为，只修检查。①**浏览器路径**：8 个工具把 `process.env.GAYME_CHROMIUM`（平时为空）直接当 `executablePath`，Playwright 于是回退到自锁 revision `1248`，而本机只装了 `chromium-1169` —— `check-trueend-paths`（真结局三线 + 后日谈入口）、`check-afterword-run`（后日谈五玩法）、`check-game-timers`（结算后计时器不抢面板）、`check-progress-counter`（跨局进度）、`soak_10m/30m`（长稳）、`qa-esc-title`、`qa-title-en` 全部 `Executable doesn't exist` 直接崩，长期「有工具没门禁」。全部改走 `tests/browser/browser-paths.mjs` 的 `chromiumLaunchOptions()`，实测 **4 条路径 PASS / 五玩法全结算 / 3 条计时器 PASS / Esc 9-9 / 副标题 6-6**。②**过期正则**：`check-progress-counter` 的 F 项一直 `foot:-1` FAIL，因为它还在找 v3.5.434 的「已访问节点：N」，而页脚在 435/437 已改成「主线节点 m/66 · 全剧本 N/637」；改读「全剧本 N」后 **A–F 全 PASS** —— 是探针过期，不是产品缺陷。③**长稳口径**：soak 监听账本把「挂在随 `innerHTML` 重建而被回收的元素上」的监听也算泄漏（CG 图鉴的定位条 / 加载更多按钮 / 卡片），每开一次 CG 面板 +2，10 分钟判成「每周期 +1.96」；而同报告 `detached` 稳态 **-0.01**、`heap` **0.046** 都 PASS，自相矛盾。账本改存 `WeakRef` 并按 `isConnected` 过滤、门禁只看仍连接的监听：同一次运行 **24→30、每周期 0.00，PASS**，证实无真实泄漏。④**接进脚本**：`qa:trueend` / `qa:timers` / `qa:afterword` / `qa:progress` / `qa:soak10`。⑤**防再失修**：新增契约 `tests/tool-browser-launch.test.mjs` 4 条（scripts 引用的工具只要调 `chromium.launch(` 就必须走统一路径、不许把 `GAYME_CHROMIUM` 直接当 `executablePath`）——**一写就抓到另外两个失修工具**（`qa-esc-title`、`qa-title-en`），修好通过。⑥README 删掉「推到 GitHub 后流水线自动跑」的过期表述（仓库早已无 `.github/`），补「发版前必跑清单」12 项。门禁：`npm test` **441/441**（437 + 新契约 4）、`test:defects` **170/170**、`verify_release.sh` **25/0**，线上 `/VERSION` = **3.5.441**。详见 [docs/20261230-1200-检查工具全线复活-豆包.md](docs/20261230-1200-检查工具全线复活-豆包.md)。
 
 > ✅ **v3.5.440（2026-12-30 10:2x）：同一个统计面板，在手机横屏（844×390）里要滚 1.57 屏。** v3.5.439 修好 320 竖屏后，横屏这一半没动：`844×390` 下 `.stat-grid` 是 2 列 4 行、卡高 66、正文 **324px**，而面板正文可视高只有 **207px** —— 首屏只看得到 **4 张**（剧情进度/结局/CG/关键词），「记忆片段 / 游玩周目 / 累计时长」必须往下滚。根因是 `auto-fill + minmax(min(100%, 280px), 1fr)` **只按宽度**决定列数（670px 内容区最多 2 列），完全不知道可视高只有 207px。修法：新增 `@media (min-width: 700px) and (max-height: 480px)` 横屏矮屏分支改 **3 列紧凑**（列宽 218px，扣内边距 198px 足够一行放下「标签 + 数值」；卡高 66→46），该区间与 320 档的 `max-width: 360px` 互斥。实测 844×390 @100% 与 @130% 均 **3 列、卡高 46、正文 183px、首屏 8/8 张全可见、无滚动**（原 4 张 / 1.57 屏）；320 与 390/1280 档结果不变。探针 `qa:stat-grid` 从 26 项扩到 **32 项**（新增横屏两档「8 张 + 无滚动」）；契约 `tests/stat-grid-compact.test.mjs` 5 → 6 条；**动手前就把 defects 里「宽屏面板用上宽度」的统计判据从 2 列同步为 3 列、首屏 ≥4 → ≥6**（这是 v3.5.439 踩过的坑）；`npm test` **437/437**、`test:defects` **170/170（2764s，首次即全绿）**、线上 `verify_release.sh` **25/0**，线上 `/VERSION` = **3.5.440**。详见 [docs/20261230-1020-横屏矮屏统计三列紧凑-豆包.md](docs/20261230-1020-横屏矮屏统计三列紧凑-豆包.md)。
 
@@ -1219,7 +1242,19 @@ loopText 完结 → [docs/20261025-1240-loopText终批完结-GLM.md](docs/202610
 
 ## 【下一步待实现】
 
-**当前状态（v3.5.413，2026-12-29 02:16）**：本地 v3.5.413，`npm test` **358/358**、`consistency` **69/69**。本版把超时文案与上一版的「跨周目可重试」机制对齐：过期说明改「这条这一轮错过了；下一轮循环里，它还会再来」，超时提示条改「写过的字还在这条里，下一轮循环还会再来」（24→26 字）——否则玩家看到「已过期」就认定这封信永久失效，v3.5.412 修的五段视角独白可达性在体感上等于没发生。实测 320×480@130% 与 844×390@130% 均无横向溢出、关闭按钮首屏可见。详见 [超时文案与跨周目重试对齐](docs/20261229-0216-超时文案与跨周目重试对齐-豆包.md)。本版门全绿：`test:defects` **160/160（EXIT=0）**、`verify_release.sh` **25 通过 / 0 失败（EXIT=0）**、线上 `VERSION=3.5.413` 与指纹 `3.5.413-f04fa206` 一致。进度见 [当前开发进度](docs/20261229-0216-当前开发进度-Doubao.md)，下一步见 [下一步待实现](docs/20261229-0216-下一步待实现-Doubao.md)。
+**当前状态（v3.5.441，2026-12-30 12:00）**：本地 v3.5.441，`npm test` **441/441**、`test:defects` **170/170**。本轮不改玩家可见行为，做的是门禁体检：八个浏览器检查工具改走统一的 `chromiumLaunchOptions()`（原来把空的 `GAYME_CHROMIUM` 当 `executablePath`，一跑就崩）、进度探针修过期正则、长稳监听账本改为「仍连接」口径（消除长期假红），并新增契约 `tests/tool-browser-launch.test.mjs` 防再失修。
+
+1. **P0 继续复活 tools**：`grep -l "chromium.launch(" tools/*.mjs` 仍有 **216 个历史脚本**裸调（多为 `tmp-*` / `measure_*` 一次性量测）。按「还有没有复现价值」分批：有价值的改走统一路径并补 npm script，无价值的删除。
+2. **P0 内联样式普查**：`panels.js` 现有 85 处内联 `style=`（33 font-size / 25 padding / 20 letter-spacing），按「是否需要随视口变」逐项判断，每搬一处都要能写出某档位前后的可测数字差。
+3. **P1 320 档存档面板首屏**：320×480 实测 1 列 / 9 槽 / 首屏 2 个完整槽 / 3.87 屏（@130% 4.36 屏）；390×844 首屏 4 个 / 1.92 屏；844×390 已 2 列。改动前先 grep defects 里 v3.5.410 的「`#overlay-body` 底边完整槽数」判据。
+4. **P1 关键词图鉴锁位分组**：「已解锁 N / 未解锁 M」分组标题，牵动 `qa:locked-kw`、`qa:panel-density` 段高基线与 defects 用例。
+5. **P1 检查工具月度体检**：本轮证明检查脚本会随时间腐烂（挑浏览器 revision / 挑界面文案 / 挑元素身份），建议每月跑一遍 scripts 里所有 `qa:*` / `check-*`，把非 0 退出的列成待修清单。
+6. **P2 长期**：统计面板两张无进度条卡（记忆片段 / 游玩周目）合并可行性；soak 短窗口（<6 样本）的 heap/detached 判据标注为「仅供参考」。
+7. **保持现状（勿改）**：`affection` 进结局、支线好感封顶 `AFFECTION_MAX=10`；入口 `000` 为外部已知项；快存槽 0 覆盖不弹确认；flowchart 的 9.57 屏（844×390@130%）属产品取舍，未获表态不改。
+
+详见 [docs/20261230-1200-当前开发进度-豆包.md](docs/20261230-1200-当前开发进度-豆包.md) 与 [docs/20261230-1200-下一步待实现-豆包.md](docs/20261230-1200-下一步待实现-豆包.md)。
+
+**上一状态（v3.5.413，2026-12-29 02:16）**：本地 v3.5.413，`npm test` **358/358**、`consistency` **69/69**。本版把超时文案与上一版的「跨周目可重试」机制对齐：过期说明改「这条这一轮错过了；下一轮循环里，它还会再来」，超时提示条改「写过的字还在这条里，下一轮循环还会再来」（24→26 字）——否则玩家看到「已过期」就认定这封信永久失效，v3.5.412 修的五段视角独白可达性在体感上等于没发生。实测 320×480@130% 与 844×390@130% 均无横向溢出、关闭按钮首屏可见。详见 [超时文案与跨周目重试对齐](docs/20261229-0216-超时文案与跨周目重试对齐-豆包.md)。本版门全绿：`test:defects` **160/160（EXIT=0）**、`verify_release.sh` **25 通过 / 0 失败（EXIT=0）**、线上 `VERSION=3.5.413` 与指纹 `3.5.413-f04fa206` 一致。进度见 [当前开发进度](docs/20261229-0216-当前开发进度-Doubao.md)，下一步见 [下一步待实现](docs/20261229-0216-下一步待实现-Doubao.md)。
 
 1. **P0 发版**：`npm run test:defects`（160/160）通过后推双远端，盒内 cron 约 3–5 分钟自动追平，再跑 `tools/verify_release.sh`（期望 25 通过 / 0 失败）。
 2. **P1 下一步（按性价比）**：`.tc-deliver-msg` / `.tc-deliver-title` 字号接 `var(--ui-scale)`（130% 下投递层文字不变大，实测 320×480 的 130% 与 100% 数值完全相同）；再做**一次 `--ui-scale` 全量普查**把其余写死 `font-size` 的层清单化收口；130% 档「卡片边缘溢出」换 `getBoundingClientRect` + `zoom` 换算复测，确认是否 CSS `zoom` 的 vh 口径假象（别当缺陷改）。

@@ -16,6 +16,7 @@
    ------------------------------------------------------------------ */
 import fs from "node:fs";
 import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
 
 const BASE = (process.env.SAKURA_URL || "http://127.0.0.1:41799").replace(/\/$/, "") + "/index.html";
 const NODE = "afterword_timeline";
@@ -48,7 +49,7 @@ const ORDER = timelineLabels();
   console.log("默认值核对：nudge 60000ms / autoSkip 180000ms ✓");
 }
 
-const browser = await chromium.launch({ executablePath: process.env.GAYME_CHROMIUM, args: ["--no-sandbox"] });
+const browser = await chromium.launch({ ...chromiumLaunchOptions(), args: ["--no-sandbox"] });   /* v3.5.441 */
 
 async function openGame(kitTimeouts) {
   const page = await browser.newPage();

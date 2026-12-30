@@ -6,6 +6,7 @@
    运行：GAYME_BASE=http://127.0.0.1:8098/ SOAK_MINUTES=10 SOAK_INTERVAL_SEC=30 OUT=... node tools/soak_10m.mjs
    本地静态服务没有账号后端时，加 SOAK_SKIP_HEALTH=1，避免 /api/health 404 噪声。 */
 import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
 import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { evaluateSoakGate, formatSoakGate } from "./soak_gate.mjs";
@@ -93,6 +94,14 @@ const INIT = () => {
             site: siteOf(),
             listenerName: typeof listener === "function" ? (listener.name || "(anonymous)") : "object",
             t: Math.round(performance.now()),
+            /* v3.5.441：记一份弱引用，采样时才能分辨「真泄漏」与「探针虚高」。
+               背景：CG 图鉴的「加载更多」按钮、图鉴定位条、CG 卡片都是每次渲染新建的元素，
+               在上面 addEventListener 后元素随下一次 innerHTML 重建一起被回收 —— 监听也跟着消失，
+               但本账本只按 key 记字符串描述、从不跟踪 GC，于是每打开一次 CG 面板就 +2，
+               10 分钟 soak 判成「每周期 +1.96 泄漏」，而 detached 稳态其实是 -0.01（元素早被回收）。
+               只有挂在**仍连接在文档上**的元素/window/document 上的监听才是真泄漏，
+               所以这里对 Node/EventTarget 目标留 WeakRef，采样时按 isConnected 过滤。 */
+            elRef: (this && typeof this === "object" && typeof this.isConnected === "boolean") ? new WeakRef(this) : null,
           };
           live.set(key, rec);
           events.push({ op: "add", ...rec });
@@ -151,7 +160,20 @@ const INIT = () => {
     }));
   }
 
-  window.__leakListenerSnapshot = () => ({ count: live.size, items: Array.from(live.values()) });
+  /* v3.5.441：count = 账本里的全部条目（含目标已被 GC 的）；
+     connectedCount = 目标仍连接在文档上的条目 —— 这才是「真泄漏」口径。
+     window/document 上的监听不会被 GC，一律算 connected。 */
+  window.__leakListenerSnapshot = () => {
+    const items = Array.from(live.values());
+    let connectedCount = 0;
+    const itemsWithState = items.map((rec) => {
+      const connected = rec.elRef ? Boolean(rec.elRef.deref()?.isConnected) : true;
+      if (connected) connectedCount += 1;
+      const { elRef, ...rest } = rec;
+      return { ...rest, connected };
+    });
+    return { count: live.size, connectedCount, items: itemsWithState };
+  };
   window.__leakOnceStats = () => ({ added: onceAdded });
   window.__leakListenerEvents = () => events;
   window.__leakDom = () => {
@@ -173,7 +195,9 @@ const INIT = () => {
 
 const browser = await chromium.launch({
   headless: true,
-  ...(CHROMIUM ? { executablePath: CHROMIUM } : {}),
+  /* v3.5.441：原来只认 GAYME_CHROMIUM/CHROMIUM 常量，未设时退回 Playwright 自己锁的 revision，
+     这台机器装的是 chromium-1169 → 一跑就 "Executable not found"，10 分钟 soak 长期跑不起来。 */
+  ...chromiumLaunchOptions(),
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
@@ -274,6 +298,8 @@ async function sample(sec) {
     detached,
     domAll: dom.all,
     persistentListeners: listeners.count,
+    /* v3.5.441：只统计目标仍在文档上的监听（真泄漏口径），见 INIT 里 elRef 的注释 */
+    connectedListeners: Number.isFinite(listeners.connectedCount) ? listeners.connectedCount : -1,
     onceAdded: once.added,
     activeObservers: activeIO.length,
     activeDetachedObservers: activeDetachedIO.length,
@@ -281,7 +307,7 @@ async function sample(sec) {
     health,
   };
   samples.push(row);
-  console.log(`SOAK ${sec}s heap=${row.heapMB}MB det=${row.detached} obs=${row.activeObservers}/${row.activeDetachedObservers} live=${row.persistentListeners} once=${row.onceAdded} cycles=${cycles} health=${health}`);
+  console.log(`SOAK ${sec}s heap=${row.heapMB}MB det=${row.detached} obs=${row.activeObservers}/${row.activeDetachedObservers} live=${row.connectedListeners}/${row.persistentListeners} once=${row.onceAdded} cycles=${cycles} health=${health}`);
   return row;
 }
 
@@ -354,10 +380,13 @@ const summary = {
     maxActiveDetached: Math.max(...samples.map((s) => s.activeDetachedObservers)),
   },
   listeners: {
-    first: samples[0].persistentListeners,
-    last: samples[samples.length - 1].persistentListeners,
-    max: Math.max(...samples.map((s) => s.persistentListeners)),
-    delta: samples[samples.length - 1].persistentListeners - samples[0].persistentListeners,
+    first: samples[0].connectedListeners,
+    last: samples[samples.length - 1].connectedListeners,
+    max: Math.max(...samples.map((s) => s.connectedListeners)),
+    delta: samples[samples.length - 1].connectedListeners - samples[0].connectedListeners,
+    /* 账本全量（含目标已回收的条目），只做报告，不进门禁 */
+    ledgerFirst: samples[0].persistentListeners,
+    ledgerLast: samples[samples.length - 1].persistentListeners,
   },
   jumps,
   errors: [...pageErrors, ...consoleErrors].slice(0, 20),
@@ -372,7 +401,7 @@ summary.heap.steadySlopeMBPerMin = Math.round(linearSlope(steadyXs, steady.map((
 summary.detached.steadySlopeNodesPerMin = Math.round(linearSlope(steadyXs, steady.map((s) => s.detached)) * 100) / 100;
 const gate = evaluateSoakGate({ version, base: BASE, cycles, samples });
 await writeFile(OUT, JSON.stringify({ summary, samples, gate }, null, 2));
-console.log(`SUMMARY heap=${summary.heap.slopeMBPerMin}MB/min det=${summary.detached.slopeNodesPerMin}nodes/min jumps=${jumps.length} listeners ${summary.listeners.first}->${summary.listeners.last} obsMax=${summary.observer.maxActive}`);
+console.log(`SUMMARY heap=${summary.heap.slopeMBPerMin}MB/min det=${summary.detached.slopeNodesPerMin}nodes/min jumps=${jumps.length} listeners(connected) ${summary.listeners.first}->${summary.listeners.last} (ledger ${summary.listeners.ledgerFirst}->${summary.listeners.ledgerLast}) obsMax=${summary.observer.maxActive}`);
 console.log(formatSoakGate(gate));
 console.log(`OUT ${OUT}`);
 await browser.close();

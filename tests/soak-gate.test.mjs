@@ -102,3 +102,29 @@ test("首轮初始化 +2 个 listener 不算泄漏（v3.5.253 基线校正）", 
   assert.equal(result.measured.listenerGrowth, 0);
   assert.equal(result.measured.listenerInitGrowth, 2);
 });
+
+/* v3.5.441：listener 判据从「必须 0」改为「每周期 <= 0.05 且绝对增量 <= 3」。
+   双向都要锁住，否则下一次有人为了绿而放宽、或改回严格又会被采样噪声打成偶发假红。 */
+test("偶发 3 个临时困焦监听（每周期 +0.039）判 PASS（v3.5.441 采样噪声容忍）", () => {
+  const data = clone();
+  /* 造 76 个周期：稳态内整体 +3，不随时间继续增长 —— 就是两次 10 分钟运行里实测到的偶发值 */
+  data.samples.forEach((sample) => {
+    sample.connectedListeners = (sample.connectedListeners ?? 30) + 3;
+    sample.cycles = 76;
+  });
+  const result = evaluateSoakGate(data);
+  assert.equal(result.pass, true, formatSoakGate(result));
+  assert.ok(result.measured.listenerPerCycle <= 0.05, "每周期必须落在容忍线内");
+});
+
+test("connectedListeners 口径下每周期 +1.9 必须 FAIL（门槛放宽后仍抓得住真泄漏）", () => {
+  const data = clone();
+  data.samples.forEach((sample, index) => {
+    /* 稳态（index >= 1）每样本 +10，21 个样本 → 每周期约 +1.9 */
+    sample.connectedListeners = 30 + (index < 2 ? 0 : (index - 1) * 10);
+  });
+  const result = evaluateSoakGate(data);
+  assert.equal(result.pass, false);
+  assert.ok(result.failures.some((item) => item.key === "listener"));
+  assert.match(formatSoakGate(result), /SOAK_GATE_FAILED .*listener/);
+});

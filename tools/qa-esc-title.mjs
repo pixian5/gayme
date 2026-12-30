@@ -1,6 +1,7 @@
 // v3.5.385 缺陷回归：Esc 键此前无确认直回标题（丢整局进度），与工具栏 🏠 按钮口径不一致。
 // 本探针验证四条：Esc 弹确认 / 取消后进度不动 / 确认后才真回标题 / 🏠 按钮同样弹确认。
 import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
 
 const URL = process.env.GAYME_URL || "http://127.0.0.1:41799/index.html";
 const fails = [];
@@ -10,7 +11,7 @@ const ok = (cond, label, extra = "") => {
 };
 
 const browser = await chromium.launch({
-  executablePath: process.env.GAYME_CHROMIUM || undefined,
+  ...chromiumLaunchOptions(),   /* v3.5.441：统一解析浏览器路径，GAYME_CHROMIUM 未设时也能找到 chromium-1169 */
   args: ["--no-sandbox"],
 });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });

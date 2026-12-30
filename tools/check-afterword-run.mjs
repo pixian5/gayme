@@ -22,6 +22,7 @@
    ------------------------------------------------------------------ */
 import fs from "node:fs";
 import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
 
 const BASE = (process.env.SAKURA_URL || "http://127.0.0.1:41799").replace(/\/$/, "") + "/index.html";
 
@@ -85,7 +86,7 @@ for (const kind of ["triage", "wall", "proofread"]) {
   console.log(`  ${kind.padEnd(10)}`, pairs.length ? pairs.map(([l, r]) => `${l}→${r}`).join(" / ") : "(空)");
 }
 
-const browser = await chromium.launch({ executablePath: process.env.GAYME_CHROMIUM, args: ["--no-sandbox"] });
+const browser = await chromium.launch({ ...chromiumLaunchOptions(), args: ["--no-sandbox"] });   /* v3.5.441 */
 const page = await browser.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));

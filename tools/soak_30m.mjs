@@ -7,6 +7,7 @@
    用法：SOAK_MINUTES=30 node tools/soak_30m.mjs
 */
 import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -72,7 +73,7 @@ const INIT = () => {
 
 const browser = await chromium.launch({
   headless: true,
-  ...(CHROMIUM ? { executablePath: CHROMIUM } : {}),
+  ...chromiumLaunchOptions(),   /* v3.5.441：走统一浏览器路径解析，不再依赖 GAYME_CHROMIUM */
   args: ["--no-sandbox", "--disable-dev-shm-usage"],
 });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });

@@ -15,10 +15,16 @@
    前置：本地静态服务（默认 http://127.0.0.1:41799，可用 SAKURA_URL 覆盖）
    退出码：0 = 三条全过；1 = 有路径没到预期结局 / 图鉴没写入 / 有 pageerror
    ------------------------------------------------------------------ */
+/* v3.5.441：原来直连 `chromium.launch({executablePath: process.env.GAYME_CHROMIUM})` ——
+   该变量没设时就退回 Playwright 自己锁的 revision，这台机器上装的是 chromium-1169，
+   于是一跑就 "Executable doesn't exist at .../chromium_headless_shell-1248/..."，
+   三条真结局路径检查实际上已经很久跑不起来了（门禁里没人发现，因为它不在 npm test / defects 里）。
+   改为复用 tests/browser/browser-paths.mjs 的解析逻辑（扫 PLAYWRIGHT_BROWSERS_PATH 下的 chromium-*）。 */
 import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
 
 const BASE = (process.env.SAKURA_URL || "http://127.0.0.1:41799").replace(/\/$/, "") + "/index.html";
-const browser = await chromium.launch({ executablePath: process.env.GAYME_CHROMIUM, args: ["--no-sandbox"] });
+const browser = await chromium.launch(chromiumLaunchOptions());
 
 async function run(label, setup, startNode, opts = {}) {
   const page = await browser.newPage();

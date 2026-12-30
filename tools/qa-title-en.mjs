@@ -12,6 +12,7 @@
  * 用法：node tools/qa-title-en.mjs
  */
 import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
 
 const URL = process.env.GAYME_URL || "http://127.0.0.1:41799/index.html";
 const CASES = [
@@ -26,7 +27,7 @@ const MIN_LINE_W = 100;
 const fails = [];
 
 const browser = await chromium.launch({
-  executablePath: process.env.GAYME_CHROMIUM || undefined,
+  ...chromiumLaunchOptions(),   /* v3.5.441：统一解析浏览器路径，GAYME_CHROMIUM 未设时也能找到 chromium-1169 */
   args: ["--no-sandbox"],
 });
 

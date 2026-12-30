@@ -19,7 +19,16 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const DEFAULT_THRESHOLDS = Object.freeze({
-  maxListenerPerCycle: 0,
+  /* v3.5.441：listener 判据从「必须 0」改为「每周期 <= 0.05 且绝对增量 <= 3」。
+     起因：同一天两次 10 分钟运行，一次 growth=3（24→33，每周期 +0.039）判红、一次 growth=0（24→30）判绿，
+     而两次的 ledger 全量都涨到 185 左右、heap（0.046 / 0.049）与 detached（0.102 / -0.029）都稳。
+     差 3 个的来路：采样那一刻恰好有模态层开着（困焦 trapFocusIn 给 document 绑的 keydown 在层 isConnected
+     期间算 connected），下一个样本层已关、监听随元素自摘 —— 属采样噪声，不是泄漏。
+     真泄漏长什么样：v3.5.441 之前账本口径把「随 innerHTML 回收的 CG 卡片监听」算成泄漏，76 个周期涨 149
+     （每周期 +1.96），这种量级用新判据照样判红（0.05 × 76 ≈ 3.8 << 149）。绝对增量上限 3 保证「涨了 4 个
+     以上就红」，不会被单次噪声放过。 */
+  maxListenerPerCycle: 0.05,
+  maxListenerAbsoluteGrowth: 3,
   maxActiveObservers: 0,
   maxHeapSteadySlopeMBPerMin: 0.1,
   maxDetachedSteadySlopeNodesPerMin: 1,
@@ -74,12 +83,15 @@ export function evaluateSoakGate(payload, thresholds = {}) {
   const steady = samples.slice(1); // 去掉 0s 首轮预热
   const first = samples[0];
   const last = samples[samples.length - 1];
-  const firstListener = finiteNumber(first.persistentListeners, -1);
-  const lastListener = finiteNumber(last.persistentListeners, -1);
+  /* v3.5.441：优先用 connectedListeners（目标仍在文档上的监听）；老报告没有该字段时回退 ledger 口径 */
+  const listenerField = (s) => finiteNumber(s.connectedListeners ?? s.persistentListeners, -1);
+  const firstListener = listenerField(first);
+  const lastListener = listenerField(last);
   // v3.5.253：稳态基线取 30s 样本，0s 只用于报告初始化增量（一次性绑定不算泄漏）
-  const steadyFirstListener = finiteNumber(steady[0].persistentListeners, firstListener);
+  const steadyFirstRaw = listenerField(steady[0]);
+  const steadyFirstListener = steadyFirstRaw >= 0 ? steadyFirstRaw : firstListener;
   const listenerInitGrowth = steadyFirstListener - firstListener;
-  const maxListener = Math.max(...steady.map((s) => finiteNumber(s.persistentListeners, -1)));
+  const maxListener = Math.max(...steady.map(listenerField));
   const listenerGrowth = maxListener - steadyFirstListener;
   const listenerDelta = lastListener - steadyFirstListener;
   const listenerPerCycle = listenerGrowth / cycles;
@@ -97,7 +109,9 @@ export function evaluateSoakGate(payload, thresholds = {}) {
       unit: "/周期",
       comparator: "<=",
       limit: limits.maxListenerPerCycle,
-      pass: listenerGrowth <= limits.maxListenerPerCycle && listenerDelta <= limits.maxListenerPerCycle,
+      pass: listenerPerCycle <= limits.maxListenerPerCycle
+        && listenerGrowth <= limits.maxListenerAbsoluteGrowth
+        && listenerDelta <= limits.maxListenerAbsoluteGrowth,
       detail: `max=${maxListener}, 稳态首样本=${steadyFirstListener}(@${steady[0]?.sec ?? "?"}s), 0s=${firstListener}, last=${lastListener}, growth=${listenerGrowth}, init=${listenerInitGrowth}`,
     },
     {

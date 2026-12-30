@@ -12,6 +12,7 @@
    前置：项目根有静态服务（默认 127.0.0.1:41799，可用 GAYME_BASE 覆盖）。
    ======================================== */
 import { chromium } from "playwright";
+import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
 
 const BASE = process.env.GAYME_BASE || "http://127.0.0.1:41799";
 const EXPECT_TOTAL = 637; // 剧本节点总数（分母）
@@ -28,7 +29,7 @@ function check(label, cond, detail) {
 }
 
 const browser = await chromium.launch({
-  executablePath: process.env.GAYME_CHROMIUM || undefined,
+  ...chromiumLaunchOptions(),   /* v3.5.441：统一解析，GAYME_CHROMIUM 未设时也能找到 chromium-1169 */
   args: ["--no-sandbox"],
 });
 const ctx = await browser.newContext({ viewport: { width: 844, height: 390 } });
@@ -154,7 +155,11 @@ const flowBefore = await page.evaluate(async () => {
   await new Promise((r) => setTimeout(r, 250));
   const total = [...document.querySelectorAll(".flow-node")].length;
   const locked = [...document.querySelectorAll(".flow-node")].filter((n) => n.textContent.includes("🔒")).length;
-  const foot = (document.querySelector(".overlay-body, #overlay-body")?.textContent || "").match(/已访问节点：(\d+)/);
+  /* v3.5.441：页脚文案在 v3.5.435/437 改过两次 —— 现在是「主线节点 X / Y（Z%）· 全剧本 A / B（C%）」，
+   本探针还在找旧的「已访问节点：N」，永远匹配不到（foot 恒 -1），F 项于是长期假红。
+   口径取「全剧本 A」（累计已访问的剧本节点数），与统计面板「剧情进度」同源。 */
+  const footText = document.querySelector(".overlay-body, #overlay-body")?.textContent || "";
+  const foot = footText.match(/全剧本\s*(\d+)\s*\/\s*(\d+)/);
   window.__game.closeOverlay();
   return { total, locked, foot: foot ? Number(foot[1]) : -1 };
 });
@@ -165,7 +170,11 @@ const flowAfter = await page.evaluate(async () => {
   await new Promise((r) => setTimeout(r, 250));
   const total = [...document.querySelectorAll(".flow-node")].length;
   const locked = [...document.querySelectorAll(".flow-node")].filter((n) => n.textContent.includes("🔒")).length;
-  const foot = (document.querySelector(".overlay-body, #overlay-body")?.textContent || "").match(/已访问节点：(\d+)/);
+  /* v3.5.441：页脚文案在 v3.5.435/437 改过两次 —— 现在是「主线节点 X / Y（Z%）· 全剧本 A / B（C%）」，
+   本探针还在找旧的「已访问节点：N」，永远匹配不到（foot 恒 -1），F 项于是长期假红。
+   口径取「全剧本 A」（累计已访问的剧本节点数），与统计面板「剧情进度」同源。 */
+  const footText = document.querySelector(".overlay-body, #overlay-body")?.textContent || "";
+  const foot = footText.match(/全剧本\s*(\d+)\s*\/\s*(\d+)/);
   window.__game.closeOverlay();
   return { total, locked, foot: foot ? Number(foot[1]) : -1 };
 });
