@@ -56,3 +56,11 @@ test("面板打开焦点普查探针挂在命令表里", () => {
   assert.match(pkg, /"qa:panel-open": "node tools\/qa-panel-open-scroll\.mjs 41799"/, "package.json 要有 qa:panel-open");
   assert.ok(fs.existsSync(new URL("../tools/qa-panel-open-scroll.mjs", import.meta.url)), "探针文件要存在");
 });
+
+test("探针支持 1.5 秒二次采样（异步落定后再量焦点）", () => {
+  const tool = fs.readFileSync(new URL("../tools/qa-panel-open-scroll.mjs", import.meta.url), "utf8");
+  assert.match(tool, /process\.argv\.includes\("--late"\)/, "要有 --late 开关");
+  assert.match(tool, /await p\.waitForTimeout\(1500\)/, "二次采样要等 1.5 秒让异步渲染落定");
+  assert.match(tool, /FAIL-late/, "落定后焦点跑出面板必须单独报红，不能混进打开瞬间的判定");
+  assert.match(pkg, /"qa:panel-open-late": "node tools\/qa-panel-open-scroll\.mjs 41799 --late"/, "package.json 要有 qa:panel-open-late");
+});

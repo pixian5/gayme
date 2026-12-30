@@ -244,6 +244,7 @@ bash tools/test_nginx_patch.sh        # nginx 配置补丁工具的离线测试�
 | `npm run qa:progress` | 剧情进度跨局累计、刷新后页脚不归零 | 全绿 |
 | `npm run qa:soak10` | 10 分钟长稳（heap/detached/observer/持久监听四条斜率） | 四项 PASS |
 | `npm run qa:panel-open` | 12 类面板 × 两档视口的打开位置与焦点终态（v3.5.442 起，默认连 41799） | 18/18 |
+| `npm run qa:panel-open-late` | 同上 + 打开 1.5 秒后二次采样（异步面板落定后焦点是否仍在面板内） | 36/36 |
 | `bash tools/verify_release.sh` | 线上 `/VERSION`、首页、主 JS、CSS、`/api/health` 与产物指纹 | 25 通过 / 0 失败 |
 
 ## 远程仓库与云端测试
