@@ -3,7 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
-   v3.5.443：130% 字号下未解锁关键词的「？？？？」被「稀有」tag 挤成省略号（11 条里 7 条：
+   v3.5.444：界面字号 130% 下「运行时内联样式」还没跟随 —— 浮字提示条 16px、梦境场景卡 15px 实测不动。
+             11 处文字类 cssText 字号改 calc(Npx * var(--ui-scale, 1))，layoutFlashHint 默认档的
+             写死 16px 一并改掉（它每帧覆盖，是提示条不跟随的直接原因）。新增契约 3 条。
+  v3.5.443：130% 字号下未解锁关键词的「？？？？」被「稀有」tag 挤成省略号（11 条里 7 条：
              chip 121px 放不下 mark 19 + name 66 + tag 28 + padding/gap，名字被压到 52px；
              1280×800@130% 更只剩 41px）。tag 改成 chip 右上角角标（absolute），名字拿回完整 66px；
              qa:locked-kw 补 1280@130% 档 + 「名字自身被裁」判据（回退验证：旧样式立刻报 7+7 处红）。
@@ -2781,10 +2784,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.443";
+  const GAME_VERSION = "3.5.444";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.444", note: "130% 字号下还有一批文字没跟着放大：它们不是 CSS 类，而是运行时创建元素时写死的 style.cssText。实测 --ui-scale=1.3 时浮字提示条 #flash-hint 仍是 16px（应 20.8px）、梦境场景卡正文仍是 15px（应 19.5px）。共 11 处漏网：梦境卡 15/13、「合上」13、「✕ 醒来」13、选项提示 20、输入层标题 22、副提示 14、输入框提示 12、回信「✉ 寄出」15；另有 layoutFlashHint() 的默认档写死 \"16px\" —— 它每帧都会重新赋值，把创建时 cssText 里的 calc 覆盖掉，于是三档紧凑档跟着缩放、普通档不跟。本版 11 处全改 calc(Npx * var(--ui-scale, 1))，默认档同步改 calc。100% 档数值一个不变（16→16、15→15、13→13、20→20、22→22、14→14、12→12）。实测 130%：提示条 20.8px、梦境卡 19.5px；新增契约 tests/inline-fontscale.test.mjs 3 条（扫内联样式里写死的 px 字号、白名单只放 👁 的 18px emoji、锁住 layoutFlashHint 默认档不许再写字面量 16px）。反向验证：把梦境卡改回 15px，契约立刻红并点名 L6280。" },
     { ver: "3.5.443", note: "把界面字号调到 130% 的新玩家打开关键词面板，未解锁的 11 个锁位里有 7 个显示「？？？？被截断」——那一行其实是「🔒 ？？？？」加一枚「稀有」稀有度小标，130% 字号下问号需要 66px，而 chip 只有 121px 宽（扣掉锁图标 19px 与小标 28px），名字被压到 52px，浏览器按省略号裁掉半个问号；1280×800 桌面档 chip 更窄（105px），名字只剩 41px，看起来更像没排好。根因是小标与问号抢同一行的宽度，而小标只是「这一条有几个稀有位」的提示，不该占正文的宽度。现在「稀有」改成 chip 右上角的角标（绝对定位），不再参与横向布局，320×480@130% 与 1280×800@130% 的 11 条锁位全部完整显示四个问号，chip 高度仍是 57px、锁位区总高 383px 与改前一致。验收探针 qa:locked-kw 从两档扩到三档（补 1280×800@130% 这个缺陷档），并新增两条判据：名字自身被裁（scrollWidth 超过 clientWidth）判红、稀有度小标不是角标判红；回退到旧样式跑一次立刻报出 320 档 7 处与 1280 档 7 处，证明判据不是空的。契约 tests/locked-kw.test.mjs 加两条锁住角标与探针判据。" },
     { ver: "3.5.442", note: "CG 图鉴面板打开后焦点会掉到页面外：390×844 一点「CG 收集」进入，document.activeElement 是 body，第一次按 Tab 也换不动焦点，键盘玩家等于被锁在原地。根因两处叠加：打开面板时 ensureOverlayFocus() 要往面板里送焦点，可它挑候选的选择器不排除 disabled，而 CG 面板补批到底后把「▼ 加载更多」按钮置成 disabled —— 浏览器会把焦点从被禁用的按钮上踢回 body，选择器却仍然挑中这颗按钮，focus() 静默失败；同时 appendBatch 禁用按钮时也没接管焦点，等于把玩家的焦点直接丢掉。现在候选排除 disabled 且只认真正有布局盒的节点（CG 面板因此落到第一张已解锁 CG 卡，没有可聚焦卡片时退回关闭按钮），appendBatch 在禁用按钮前先记下焦点是否在它身上、禁用后立刻转移到面板内。面板打开位置普查从 17 项通过 1 项失败变成 18 项通过 0 项失败，新增契约 tests/cg-panel-focus.test.mjs 三条锁住两处修法，qa:panel-open 命令补上默认端口 41799（原来不传端口默认连 42099，本地没服务就报连接被拒，等于探针白挂）。" },
     { ver: "3.5.441", note: "本轮不动玩家可见行为，补的是门禁。八个浏览器检查工具把环境变量 GAYME_CHROMIUM（平时为空）直接当 executablePath，Playwright 于是回退到自锁的 revision 1248，而本机只装了 chromium-1169，一跑就报 Executable doesn't exist —— 真结局三条线与后日谈入口、后日谈五个玩法、结算后计时器不抢结果面板、剧情进度跨局累计、Esc 返回标题确认、标题英文副标题断行、10 分钟长稳，这些检查长期跑不起来，门禁等于瞎掉一半。现在统一改走 tests/browser/browser-paths.mjs 的 chromiumLaunchOptions()：四条路径 PASS、后日谈五玩法各结算一次、计时器三条路径 PASS、进度 A 到 F 全 PASS、Esc 9/9、副标题 6/6。check-progress-counter 另修一处过期正则：页脚在 3.5.435 与 3.5.437 已从「已访问节点：N」改成「主线节点 m / 66 · 全剧本 N / 637」，探针还在找旧文案，foot 恒为 -1，F 项长期假红。长稳门禁的监听账本也改了口径：CG 图鉴每次渲染新建的定位条、加载更多按钮和卡片上的监听会随元素被回收一起消失，旧账本只按 key 记字符串、不跟踪 GC，于是每打开一次 CG 面板就 +2，10 分钟判成每周期 +1.96 泄漏，而同一份报告里 detached 稳态斜率是 -0.01、heap 是 0.046，两项都 PASS —— 自相矛盾。账本改存 WeakRef 并按 isConnected 过滤，门禁只看仍连接在文档上的监听：第一次运行 24 到 33（每周期 0.039）、第二次 24 到 30（0.00）—— 差的那 3 个是采样瞬间模态层还开着、困焦给 document 绑的 keydown 还算 connected，属采样噪声。判据因此从「必须 0」改为「每周期不超过 0.05 且绝对增量不超过 3」，并加双向契约：偶发 +3 判 PASS、真泄漏形态（每周期 +1.9、增量 149）仍判 FAIL。新增契约 tests/tool-browser-launch.test.mjs 四条，规定 scripts 引用的工具只要调 chromium.launch 就必须走统一路径、不许把 GAYME_CHROMIUM 直接当 executablePath，一写就抓到另外两个失修工具并修好。四条检查接入 npm scripts：qa:trueend、qa:timers、qa:afterword、qa:progress、qa:soak10。README 删掉已过期的持续集成描述，补发版前必跑清单十二项。" },
@@ -4500,7 +4504,7 @@
     // v3.5.199：提示语原先绝对定位在 #choices 的 18% 处——320×480 下三个选项从 y=140 起排，
     // 提示语正好压在最上面那个选项上，把「文艺社 · 帮林诗雨排剧本」整个盖住，点不动（实测元素
     // 命中 DIV 而非按钮）。改为正常流里的第一条内容：无论几个选项都不会互相遮挡。
-    prompt.style.cssText = "pointer-events:none;flex:0 0 auto;max-width:90vw;text-align:center;font-size:20px;letter-spacing:3px;color:#ffd8e4;text-shadow:0 2px 8px rgba(0,0,0,0.8);";
+    prompt.style.cssText = "pointer-events:none;flex:0 0 auto;max-width:90vw;text-align:center;font-size:calc(20px * var(--ui-scale, 1));letter-spacing:3px;color:#ffd8e4;text-shadow:0 2px 8px rgba(0,0,0,0.8);";
     prompt.textContent = choice.prompt || "请选择";
     el.choices.appendChild(prompt);
 
@@ -4640,7 +4644,7 @@
     // 主标题 14% 的落款上（844×390 实测重叠 8px），输入框又固定 26% 起步，屏高再小就没法滚。
     // 改成正常流：标题、副标题、输入块/选项依次排，由 #choices 的 safe center + overflow-y 兜住。
     const prompt = document.createElement("div");
-    prompt.style.cssText = "pointer-events:none;flex:0 0 auto;max-width:90vw;text-align:center;font-size:22px;letter-spacing:4px;color:#ffd8e4;text-shadow:0 2px 8px rgba(0,0,0,0.8);";
+    prompt.style.cssText = "pointer-events:none;flex:0 0 auto;max-width:90vw;text-align:center;font-size:calc(22px * var(--ui-scale, 1));letter-spacing:4px;color:#ffd8e4;text-shadow:0 2px 8px rgba(0,0,0,0.8);";
     prompt.className = "letter-prompt";   // v3.5.218：键盘弹出时要能压字号
     prompt.textContent = letter.prompt || "请选择";
     el.choices.appendChild(prompt);
@@ -4661,7 +4665,7 @@
     el.dialogBox.classList.add("hidden");
 
     const subPrompt = document.createElement("div");
-    subPrompt.style.cssText = "pointer-events:none;flex:0 0 auto;font-size:14px;color:rgba(255,200,220,0.6);letter-spacing:2px;";
+    subPrompt.style.cssText = "pointer-events:none;flex:0 0 auto;font-size:calc(14px * var(--ui-scale, 1));color:rgba(255,200,220,0.6);letter-spacing:2px;";
     subPrompt.className = "letter-sub";   // v3.5.218：键盘弹出时直接收起
     subPrompt.textContent = "—— 回信 ——";
     el.choices.appendChild(subPrompt);
@@ -4680,7 +4684,7 @@
 
       const hint = document.createElement("div");
       // v3.5.383：同类低 alpha 提示（12px 比 13px 更吃力），一并提到 0.62
-      hint.style.cssText = "font-size:12px;color:rgba(255,200,220,0.62);text-align:right;letter-spacing:1px;";
+      hint.style.cssText = "font-size:calc(12px * var(--ui-scale, 1));color:rgba(255,200,220,0.62);text-align:right;letter-spacing:1px;";
       // v3.5.340：把「回车能寄出」写出来，否则玩家不会去试
       hint.textContent = "0 / 200";
       hint.title = "Enter 寄出 · Shift+Enter 换行";
@@ -4734,7 +4738,7 @@
       const sendBtn = document.createElement("button");
       sendBtn.textContent = "✉ 寄出";
       sendBtn.className = "choice-btn";
-      sendBtn.style.cssText = "padding:12px 28px;background:linear-gradient(135deg, rgba(180,80,120,0.6), rgba(140,60,160,0.6));border:1px solid rgba(255,200,220,0.5);border-radius:10px;color:#ffd8e4;font-family:inherit;font-size:15px;letter-spacing:4px;cursor:pointer;";
+      sendBtn.style.cssText = "padding:12px 28px;background:linear-gradient(135deg, rgba(180,80,120,0.6), rgba(140,60,160,0.6));border:1px solid rgba(255,200,220,0.5);border-radius:10px;color:#ffd8e4;font-family:inherit;font-size:calc(15px * var(--ui-scale, 1));letter-spacing:4px;cursor:pointer;";
       sendBtn.onclick = () => {
         const content = ta.value.trim();
         if (!content) { flashAction("信件不能为空"); return; }
@@ -5442,7 +5446,10 @@
     /* 高度也要压下来：320×480 面板占到 446，底部只剩 34px；6px 内边距的两行块会顶到面板内
        的「↓ 往下还有」滚动提示上。4px + 12px 字号 + 1.4 行高 ≈ 25px，才刚好塞进这条空白。 */
     hint.style.padding = tightSlim ? "1px 8px" : (slim ? "2px 10px" : (compact ? "4px 12px" : "14px 28px"));
-    hint.style.fontSize = tightSlim ? "calc(10px * var(--ui-scale, 1))" : (slim ? "calc(11px * var(--ui-scale, 1))" : (compact ? "calc(12px * var(--ui-scale, 1))" : "16px"));
+    /* v3.5.444：默认档原来是写死 "16px" —— 每帧布局都重新赋值，把创建时 cssText 里的
+       calc(16px * var(--ui-scale)) 覆盖掉，于是 130% 字号下提示条仍是 16px（三档紧凑档反而
+       跟着缩放，普通档不跟）。实测 --ui-scale=1.3 时提示条 16px（应 20.8px）。 */
+    hint.style.fontSize = tightSlim ? "calc(10px * var(--ui-scale, 1))" : (slim ? "calc(11px * var(--ui-scale, 1))" : (compact ? "calc(12px * var(--ui-scale, 1))" : "calc(16px * var(--ui-scale, 1))"));
     hint.style.lineHeight = tightSlim ? "1.25" : (slim ? "1.3" : (compact ? "1.4" : "1.7"));
     hint.style.letterSpacing = tightSlim ? "0.3px" : (slim ? "0.5px" : (compact ? "1px" : "2px"));
     hint.style.borderRadius = tightSlim ? "5px" : (slim ? "6px" : (compact ? "8px" : "12px"));
@@ -5462,12 +5469,37 @@
       const db = document.getElementById("dialog-box");
       const hbR = hb && hb.getBoundingClientRect();
       if (hbR && hbR.height > 0 && hbR.bottom > top - 4) top = Math.round(hbR.bottom + 10);
-      hint.style.top = `${top}px`;
       const dbR = db && !db.classList.contains("hidden") ? db.getBoundingClientRect() : null;
-      if (dbR && dbR.height > 0) {
-        const limit = Math.round(dbR.top - 8 - hint.offsetHeight);
-        if (top > limit && limit >= 60) hint.style.top = `${limit}px`;
+      /* v3.5.444：长提示在 320×480 下装不下 —— 心条下沿到对话框上沿只有约 109px，而 40 字提示按
+         16px/1.7 行高排出来是 207px（130% 字号下更明显）。原来的夹取在 limit < 60 时直接放弃，
+         结果提示条整条压在对话框正文上（实测重叠 24476px²，玩家读提示时看不见正文、读正文时提示还在）。
+         现在按「心条下沿 → 对话框上沿」的可用高度逐级降档（只收紧内边距与字号，不改文案、不截断），
+         取第一个装得下的档位；全都装不下时把提示条顶到能放的最高处（最小重叠），保证提示完整可读。 */
+      const FITS = [
+        { fs: "16", pad: "14px 28px", lh: "1.7", ls: "2px", mw: "min(760px, calc(100vw - 48px))" },
+        { fs: "13", pad: "8px 16px", lh: "1.5", ls: "1px", mw: "min(760px, calc(100vw - 24px))" },
+        { fs: "12", pad: "4px 12px", lh: "1.4", ls: "1px", mw: "min(760px, calc(100vw - 16px))" },
+        { fs: "11", pad: "2px 10px", lh: "1.3", ls: "0.5px", mw: "min(760px, calc(100vw - 16px))" },
+        { fs: "10", pad: "1px 8px", lh: "1.25", ls: "0.3px", mw: "min(760px, calc(100vw - 16px))" },
+      ];
+      const avail = dbR && dbR.height > 0 ? Math.round(dbR.top - 8 - top) : Infinity;
+      let step = FITS[0];
+      if (hint.offsetHeight > avail) {
+        for (const cand of FITS.slice(1)) {
+          step = cand;
+          hint.style.fontSize = `calc(${cand.fs}px * var(--ui-scale, 1))`;
+          hint.style.padding = cand.pad;
+          hint.style.lineHeight = cand.lh;
+          hint.style.letterSpacing = cand.ls;
+          hint.style.maxWidth = cand.mw;
+          hint.style.top = `${top}px`;
+          if (hint.offsetHeight <= avail) break;
+        }
       }
+      /* 最终位置：装得下就紧贴心条下沿；装不下顶到能放的最高处（不低于 8px，避免贴出视口） */
+      const finalTop = Math.max(8, Math.min(top, Math.round(dbR && dbR.height > 0 ? dbR.top - 8 - hint.offsetHeight : top)));
+      hint.style.top = `${finalTop}px`;
+      void step;
     }
   }
 
@@ -5483,7 +5515,7 @@
          「视口宽 - left」，于是提示条最多只有半屏宽：320 宽屏上就锁死在 160px，
          v3.5.341/342 那两句三十来字的提示被压成 160×166 的竖柱（6 行）。加 width:max-content
          让宽度按内容伸到 max-width 才换行。 */
-      hint.style.cssText = "position:fixed;top:88px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100vw - 48px));padding:14px 28px;background:rgba(20,18,32,0.9);border:1px solid rgba(255,200,220,0.4);border-radius:12px;color:#ffd8e4;font-size:16px;line-height:1.7;letter-spacing:2px;text-align:center;z-index:9999;pointer-events:none;transition:opacity 0.3s;";
+      hint.style.cssText = "position:fixed;top:88px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(760px,calc(100vw - 48px));padding:14px 28px;background:rgba(20,18,32,0.9);border:1px solid rgba(255,200,220,0.4);border-radius:12px;color:#ffd8e4;font-size:calc(16px * var(--ui-scale, 1));line-height:1.7;letter-spacing:2px;text-align:center;z-index:9999;pointer-events:none;transition:opacity 0.3s;";
       document.body.appendChild(hint);
     }
     hint.textContent = text;
@@ -6277,11 +6309,11 @@
         activeSceneCard = txt;
         // v3.5.203：场景卡原来没有高度上限，320×480 下长文案会把「合上」按钮顶出屏外；
         // 改成最多 86vh 并在内部滚动，按钮永远留在卡里。
-        txt.style.cssText = "position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,88vw);max-height:86vh;overflow-y:auto;padding:clamp(16px,4vw,24px) clamp(16px,4vw,32px);background:rgba(20,16,28,0.92);border:1px solid rgba(200,168,224,0.5);border-radius:14px;color:#ffd8e4;font-size:15px;line-height:2;letter-spacing:1px;box-shadow:0 8px 30px rgba(0,0,0,0.7);z-index:37;";
-        txt.innerHTML = `<div style="color:#c8a8e0;font-size:13px;letter-spacing:3px;margin-bottom:10px;">${escapeHtml(sc.label || "场景")}</div>${escapeHtml(sc.text || "")}`;
+        txt.style.cssText = "position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(520px,88vw);max-height:86vh;overflow-y:auto;padding:clamp(16px,4vw,24px) clamp(16px,4vw,32px);background:rgba(20,16,28,0.92);border:1px solid rgba(200,168,224,0.5);border-radius:14px;color:#ffd8e4;font-size:calc(15px * var(--ui-scale, 1));line-height:2;letter-spacing:1px;box-shadow:0 8px 30px rgba(0,0,0,0.7);z-index:37;";
+        txt.innerHTML = `<div style="color:#c8a8e0;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:3px;margin-bottom:10px;">${escapeHtml(sc.label || "场景")}</div>${escapeHtml(sc.text || "")}`;
         const closeBtn = document.createElement("button");
         closeBtn.textContent = "合上";
-        closeBtn.style.cssText = "margin-top:18px;display:block;margin-left:auto;padding:8px 20px;background:rgba(180,80,120,0.4);border:1px solid rgba(255,200,220,0.5);border-radius:8px;color:#ffd8e4;font-family:inherit;font-size:13px;letter-spacing:3px;cursor:pointer;";
+        closeBtn.style.cssText = "margin-top:18px;display:block;margin-left:auto;padding:8px 20px;background:rgba(180,80,120,0.4);border:1px solid rgba(255,200,220,0.5);border-radius:8px;color:#ffd8e4;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:3px;cursor:pointer;";
         closeBtn.onclick = (e) => { e.stopPropagation(); txt.remove(); if (activeSceneCard === txt) activeSceneCard = null; };
         txt.appendChild(closeBtn);
         layer.appendChild(txt);
@@ -6303,7 +6335,7 @@
     // 退出按钮
     const exit = document.createElement("button");
     exit.textContent = "✕ 醒来";
-    exit.style.cssText = "position:absolute;top:20px;right:20px;padding:8px 18px;background:rgba(60,30,75,0.8);border:1px solid rgba(255,200,220,0.4);border-radius:8px;color:#ffd8e4;font-family:inherit;font-size:13px;letter-spacing:3px;cursor:pointer;z-index:37;";
+    exit.style.cssText = "position:absolute;top:20px;right:20px;padding:8px 18px;background:rgba(60,30,75,0.8);border:1px solid rgba(255,200,220,0.4);border-radius:8px;color:#ffd8e4;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:3px;cursor:pointer;z-index:37;";
     exit.onclick = () => {
       layer.remove();
       const node = SCRIPT[currentNodeId];

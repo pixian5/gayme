@@ -387,15 +387,34 @@ for (let loop = 0; loop < LOOPS; loop++) {
 }
 
 const fin = await snap();
-const stat = await page.evaluate(() => ({
-  affection: window.__game?.state?.affection,
-  visited: window.__game?.state?.history?.length ?? -1,
-}));
+/* v3.5.444：affection 实际挂在 state.variables.affection（原来读 state.affection 恒为 undefined，
+   整局试玩跑完看不到三条线的好感数值）。同时把结局屏「心动小结」抓下来，和状态对一次。 */
+const stat = await page.evaluate(() => {
+  const aff = window.__game?.state?.variables?.affection || null;
+  const line = document.getElementById("ending-affection");
+  const shown = !!(line && line.getClientRects().length);
+  return {
+    affection: aff,
+    visited: window.__game?.state?.history?.length ?? -1,
+    affLine: shown ? (line.textContent || "").replace(/\s+/g, " ").trim() : "",
+  };
+});
 
 console.log(`\n=== ${label} ${W}×${H} picks=${picks.join("")} loops=${LOOPS} ===`);
 console.log(`步数 ${steps} | 结局 ${fin.ending ? (fin.endingId || "已显示") : "未到达"} | 节点 ${fin.node}`);
 console.log(`正文空白 ${emptyText} 次 | 卡死 ${stuckStreak} | pageerror/console ${errors.length}`);
 if (stat.visited >= 0) console.log(`历史条数 ${stat.visited} | affection ${JSON.stringify(stat.affection)}`);
+/* v3.5.444：结局屏心动小结要和状态对得上（三线普通结局才显示；真结局/后日谈/学姐线不显示） */
+const affNow = stat.affection || {};
+const maxAff = Math.max(0, ...Object.values(affNow).filter((n) => typeof n === "number"));
+console.log(`结局屏心动小结：${stat.affLine ? "「" + stat.affLine + "」" : "未显示"}（状态最高好感 ${maxAff}）`);
+if (maxAff > 0 && !stat.affLine) issues.push("结局屏未显示心动小结，但状态里最高好感 > 0");
+if (stat.affLine) {
+  const m = /心动\s*(\d+)\s*\/\s*(\d+)/.exec(stat.affLine);
+  if (!m) issues.push(`心动小结格式异常：${stat.affLine}`);
+  else if (Number(m[1]) > Number(m[2])) issues.push(`心动小结数值超过上限：${stat.affLine}`);
+  else if (Number(m[1]) !== maxAff && Number(m[1]) > maxAff) issues.push(`心动小结 ${m[1]} 高于状态最高好感 ${maxAff}`);
+}
 /* 差异文本：逐节点按「当时的 loopCount」比对 loopText 段 —— 单圈（loopCount=0）同样能抓「原文段写错」 */
 const badLoopText = loopChecks.filter((c) => !c.ok);
 console.log(`loopText 抽验：${loopChecks.length} 个节点，对得上 ${loopChecks.length - badLoopText.length} 个、对不上 ${badLoopText.length} 个`);
