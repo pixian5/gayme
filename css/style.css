@@ -1918,8 +1918,20 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   color: #ffb060;
   white-space: nowrap;
 }
-.inbox-countdown.warn { color: #ff5050; animation: countdownPulse 0.5s ease-in-out infinite; }
-@keyframes countdownPulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+/* v3.5.451：倒计时最后 10 秒的警示态原来有两个可读性问题。
+   ① 颜色 #ff5050 压在回信卡渐变浅端（rgba(60,30,75)）算下来只有 **4.40:1**，
+      低于正文 4.5:1 的门限（13px×1.3=16.9px 仍属 normal text）；提亮到 #ff7272 后 6.34:1 / 5.34:1。
+   ② 更要紧的是脉冲：`@keyframes countdownPulse` 用的是 `opacity: 0.5`，
+      半透明那一半时间里文字实测对比度只有 **2.1~2.25:1** —— 恰恰是「最后 10 秒最该看清还剩几秒」的时刻，
+      文字反而周期性变暗，闪烁还让人更读不进去。
+   现在脉冲改成**只动光晕、不动透明度**（text-shadow 强弱起伏），文字本身任何时刻都保持满对比度；
+   周期也从 0.5s 放慢到 0.9s（每周期 2 次→1 次明暗变化，离光敏阈值更远，观感也更稳）。
+   系统「减弱动态效果」时由全局 @media (prefers-reduced-motion: reduce) 直接关掉动画（文件头已有）。 */
+.inbox-countdown.warn { color: #ff7272; animation: countdownPulse 0.9s ease-in-out infinite; }
+@keyframes countdownPulse {
+  0%, 100% { text-shadow: 0 0 0 rgba(255, 120, 120, 0); }
+  50% { text-shadow: 0 0 10px rgba(255, 120, 120, 0.9), 0 0 22px rgba(255, 90, 90, 0.55); }
+}
 
 /* v3.5.366：朋友圈「没看过」徽标，紧跟在作者名后面（右上角是时间，压上去会叠字） */
 .moment-new {
