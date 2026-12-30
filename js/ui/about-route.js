@@ -10,7 +10,7 @@
     const { GAME_VERSION, state, escapeHtml, renderPersonalityCard } = ctx;
     return `
       <div style="text-align:center;padding:30px 10px;line-height:2;">
-        <h2 style="font-size:36px;letter-spacing:8px;background:linear-gradient(180deg,#ffe8f0,#ffb8c8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;">樱时信笺</h2>
+        <h2 style="font-size:calc(36px * var(--ui-scale, 1));letter-spacing:calc(8px * var(--ui-scale, 1));background:linear-gradient(180deg,#ffe8f0,#ffb8c8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;">樱时信笺</h2>
         <p style="color:rgba(255,200,220,0.6);letter-spacing:4px;margin-bottom:20px;">Sakura · Letters</p>
         <p style="color:#e8e0d0;">v${GAME_VERSION} · Demo</p>
         <details id="about-changelog" style="margin-top:10px;text-align:left;max-width:420px;margin-left:auto;margin-right:auto;">
@@ -48,7 +48,7 @@
 
   function shell(ctx) {
     return `<div data-about-shell style="text-align:center;padding:30px 10px;line-height:2;">
-      <h2 style="font-size:36px;letter-spacing:8px;background:linear-gradient(180deg,#ffe8f0,#ffb8c8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;">樱时信笺</h2>
+      <h2 style="font-size:calc(36px * var(--ui-scale, 1));letter-spacing:calc(8px * var(--ui-scale, 1));background:linear-gradient(180deg,#ffe8f0,#ffb8c8);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;">樱时信笺</h2>
       <p style="color:rgba(255,200,220,0.6);letter-spacing:4px;margin-bottom:20px;">Sakura · Letters</p>
       <p style="color:#e8e0d0;">v${ctx.GAME_VERSION} · Demo</p>
       <p style="color:rgba(255,200,220,0.6);margin-top:18px;font-size:calc(12px * var(--ui-scale, 1));">正在展开制作与素材说明…</p>

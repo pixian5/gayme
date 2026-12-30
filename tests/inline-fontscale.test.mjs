@@ -60,3 +60,14 @@ test("提示条按「心条下沿 → 对话框上沿」的可用高度逐级降
   assert.match(body, /calc\(\$\{cand\.fs\}px \* var\(--ui-scale, 1\)\)/, "降档后字号仍必须跟随界面字号");
   assert.match(body, /finalTop/, "必须有最终位置兜底（装不下时顶到能放的最高处）");
 });
+
+test("js/ui 与 games 下的内联字号也已跟随缩放（含「关于」页标题 36px）", () => {
+  const files = ["js/ui/panels.js", "js/ui/about-route.js"];
+  for (const f of files) {
+    const src = readFileSync(new URL("../" + f, import.meta.url), "utf8");
+    const bad = fixedFontSizes(src);
+    assert.equal(bad.length, 0, `${f} 仍写死字号：` + bad.map((b) => `L${b.line} ${b.px}px`).join(", "));
+  }
+  const about = readFileSync(new URL("../js/ui/about-route.js", import.meta.url), "utf8");
+  assert.match(about, /font-size:calc\(36px \* var\(--ui-scale, 1\)\)/, "关于页标题 36px 必须跟随缩放");
+});
