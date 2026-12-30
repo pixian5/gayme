@@ -7560,6 +7560,33 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
 }
+/* v3.5.449：窄矮屏（320×480 这类）+ 界面字号放大时，后日谈三层的「中间滚动区」被挤到不可用。
+   这三层是同构的（`{kind}-card` 里竖排 prompt / hint / progress / columns / info / actions，
+   v3.5.402 把滚动交给 columns、`确认`按钮常驻卡底）。问题在于：字号放大后 header / info / 按钮
+   全变高，而 columns 是唯一的 flex:1 收缩项 —— 320×480@130% 实测校对层 columns 只剩 **49px**
+   （内容 1462px），一张 146px 的稿件卡连顶边都看不全，玩家要滚 30 次；分拣与纸条墙同样只剩 70px。
+   「把字号调大」的玩家反而看得更少，这不算设计。
+   修法：按 `--ui-scale` 做**反向补偿**（项目既定手法，v3.5.445 涂色色块 / v3.5.448 选项层同款）——
+   100% 档所有数值一分不动，放大后按比例收回卡片内边距、header 与 info 的上下间距、hint 行高，
+   把高度还给真正的滚动区。只在「矮屏 + 窄屏」联动时生效，390×844 与桌面的宽敞布局不受影响。 */
+@media (max-height: 600px) {
+  .triage-card, .wall-card, .proofread-card {
+    padding: calc(28px - (var(--ui-scale, 1) - 1) * 76px);
+  }
+  .triage-hint, .wall-hint, .proofread-hint {
+    margin-top: calc(10px - (var(--ui-scale, 1) - 1) * 26px);
+    margin-bottom: calc(12px - (var(--ui-scale, 1) - 1) * 33px);
+    line-height: calc(1.6 - (var(--ui-scale, 1) - 1) * 1);
+  }
+  .triage-progress, .wall-progress, .proofread-progress {
+    margin-bottom: calc(14px - (var(--ui-scale, 1) - 1) * 26px);
+  }
+  .triage-info, .wall-info, .proofread-info {
+    margin-top: calc(14px - (var(--ui-scale, 1) - 1) * 26px);
+    margin-bottom: calc(10px - (var(--ui-scale, 1) - 1) * 13px);
+  }
+}
+
 .proofread-prompt {
   color: #dce4ff;
   font-size: calc(21px * var(--ui-scale, 1));

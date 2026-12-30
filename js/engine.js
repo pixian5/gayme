@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.449：后日谈三层（回信分拣 / 纸条墙 / 校刊校对）在「矮屏 + 界面字号放大」下，中间滚动区
+             被挤到不可用 —— 三者同构（prompt / hint / progress / columns / info / actions），
+             columns 是唯一的 flex:1 收缩项，字号放大后 header 与按钮变高全压在它身上：
+             320×480@130% 校对层 columns 只剩 49px（内容 1432px、单张稿卡 146px），一张卡都看不全，
+             要滑 30 次才做完 6 条；分拣与纸条墙同样只剩 70px。修法：矮屏档按 --ui-scale 反向补偿
+             卡片内边距与 hint / progress / info 间距（100% 一分不动），columns 回到 149px（分拣 205、墙 182），
+             滚到底最后一张完整可见且可点中，确认按钮始终在视口内。契约 tests/afterword-compact.test.mjs 3 条。
    v3.5.448：矮屏选项层在「界面字号放大」下又放不下了。v3.5.207 当年只按 100% 算过收紧
              （gap 18→10、按钮内边距 18/32→14/26），844×390 的 day2_choice 4 项落到 371px 刚好在屏内；
              130% 下按钮高 66px、4 项内容 415px > 视口 390，第 4 项「天台透气」bottom=405 又被切掉 15px。
@@ -2801,10 +2808,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.448";
+  const GAME_VERSION = "3.5.449";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.449", note: "后日谈三层在矮屏 + 大字号下滚动区被挤到不可用：回信分拣 / 纸条墙 / 校刊校对是同一个双列匹配工厂产出的同构卡（prompt / hint / progress / columns / info / actions），v3.5.402 刻意把滚动交给 columns、确认按钮常驻卡底；但 columns 是唯一的 flex:1 可收缩项，字号放大后 header 与按钮全变高、收缩全落到它身上 —— 320×480@130% 实测校对层 columns 只剩 49px 高（内容 1432px、单张稿卡 146px），一张卡连顶边都看不全，要滑 30 次才能做完 6 条校对；分拣与纸条墙同样只剩 70px。矮屏档新增按 --ui-scale 的反向补偿（卡片内边距 28px、hint 上下间距与行高、progress 与 info 间距），100% 档一分不动，130% 把高度还给滚动区：校对 149px、分拣 205px、墙 182px，首屏能完整看到一张稿卡，滚到底最后一张在滚动区内且可点中，确认按钮始终在视口内可点（844×390 两档 / 390×844 两档 / 320×480 两档全部实测，宽敞布局 0 变化）。契约 tests/afterword-compact.test.mjs 3 条。" },
     { ver: "3.5.448", note: "矮屏 + 大字号下选项层又溢出：v3.5.207 只按 100% 算过矮屏收紧（gap 18→10、按钮内边距 18/32→14/26），844×390 的 day2_choice 4 项落到 371px 刚好进屏；130% 下按钮 66px 高、4 项内容 415px > 视口 390，第 4 项「天台透气」bottom=405 下半 15px 落在屏外，而 #choices 虽能滚却没有任何「还能往下」的提示，玩家看到的是半截按钮。矮屏档按钮垂直内边距改为按 --ui-scale 反向补偿（100% 仍 14px、130% 收成约 10px）+ 40px 触控底线，4 项 bottom=377、5 项也放得下；#choices 接公共 SakuraScrollFade 双向渐隐（12px，与其它可滚区一致，转屏/改窗口重算），多周目 7 项（sh 461 / ch 390）溢出时挂 fade-end、滚到底只剩 fade-start、最后一项可点中，390×844 放得下时一律不挂类。实测 844×390、320×480、390×844 × 100%/130% 与 637 节点全量复扫（两档各 0 命中）。契约 tests/choice-fit.test.mjs 3 条 + defects e2e 1c 补 130% 档、新增「多周目选项层滚动提示」两档。" },
     { ver: "3.5.447", note: "新手引导卡教程列表补下沿渐隐：v3.5.262 只在上沿做了渐隐（is-scrolled 时淡化列表顶），静态停在顶部时列表底永远留一截半行 —— 320×480 @130% 实测列表可视区 153–363px、第 3 条 li 占 348–465px，露出的半个 <kbd> 淡色胶囊看着像列表底下多出来一个按钮。现在 engine 的 syncScrolled 同时维护 is-end（scrollTop + clientHeight ≥ scrollHeight - 4），CSS 按项目既有口径给 .tutorial-list.is-scrollable:not(.is-scrolled) 底部 30px 渐隐、滚动中上下都渐隐、滚到底立刻撤掉下沿（避免最后一条被渐隐吃掉），并沿用 body.reduce-motion 撤 mask。320×480 / 390×844 / 844×390 / 1280×800 × 100%/130% 八档实测：只有 320×480 与 844×390 的 130% 需要渐隐，滚到底后 mask 只剩上沿。契约 tests/tutorial-scroll-fade.test.mjs 3 条。" },
     { ver: "3.5.446", note: "章节切换要懒加载玩法包（js/games/perception.js 这类），包没回来时屏幕先挂一条「玩法准备中…」提示条让玩家知道是在等、不是卡死。这条提示的字号和字距是运行时 cssText 写死的 15px / 2px，玩家把界面字号调到 130% 后（正文 20.8px）它仍是 15px —— 与 v3.5.444 修的 11 处是同一类漏网。本版改 calc(15px * var(--ui-scale, 1)) 与 calc(2px * var(--ui-scale, 1))，130% 实测 19.5px / 字距 2.6px，宽度 152 → 183px，320×480 / 390×844 / 844×390 三档均 0 出界、0 自裁（100% 档数值不变）。更要紧的是门禁本身漏了口径：tests/inline-fontscale.test.mjs 那条测试标题写着「js/ui 与 games 下的内联字号也已跟随缩放」，实际只列了 panels.js 与 about-route.js 两个文件，js/games/*.js 从来没被扫过 —— 所以这一处从 v3.5.444 起就一直是绿的假象。现在改成读 js/ui 与 js/games 两个目录全量（共 10+ 个文件，自动纳入以后新增的模块），并补一条专门锁住这条提示条写法的契约；反向验证：改回 15px，契约立刻点名 lazy-loader.js L159。" },

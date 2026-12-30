@@ -223,6 +223,63 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
+  /* v3.5.449：后日谈三层（回信分拣 / 纸条墙 / 校刊校对）是同构卡（prompt / hint / progress /
+     columns / info / actions），v3.5.402 把滚动交给 columns、确认按钮常驻卡底。columns 是唯一的
+     flex:1 收缩项 —— 字号放大后 header 与按钮变高，收缩全压在它身上：320×480@130% 校对层
+     columns 只剩 49px（内容 1432px、单张稿卡 146px），一张卡都看不全。本用例锁三件事：
+     ① 滚动区高度至少放得下一张稿卡（130% 档 ≥140px）；② 滚到底最后一张稿件卡完整落在
+     滚动区内且能点中；③ 确认按钮始终在视口内、能点中（不被滚动区盖住）。 */
+  for (const c of [
+    { vp: { width: 320, height: 480 }, fs: 1.3, minCols: 140 },
+    { vp: { width: 320, height: 480 }, fs: 1, minCols: 118 },
+    { vp: { width: 844, height: 390 }, fs: 1.3, minCols: 140 },
+    { vp: { width: 390, height: 844 }, fs: 1.3, minCols: 300 },
+  ]) {
+    const { ctx, page } = await openPage({ viewport: c.vp, hasTouch: true, isMobile: true });
+    await page.evaluate((v) => localStorage.setItem('sakura_letters_settings_v2', JSON.stringify({ fontScale: v })), c.fs);
+    await page.reload({ waitUntil: 'load' });
+    await page.waitForFunction(() => typeof SCRIPT !== 'undefined' && typeof Saves !== 'undefined' && !!window.__game && window.__game.isStoryReady());
+    await page.waitForTimeout(250);
+    const r = await page.evaluate(`new Promise((resolve) => {
+      const wait = (ms) => new Promise((x) => setTimeout(x, ms));
+      (async () => {
+        window.__game.newGame(); await wait(400);
+        document.querySelector('#tutorial-layer .tutorial-ok')?.click(); await wait(250);
+        window.__game.gotoNode('afterword_proofread'); await wait(400);
+        document.getElementById('dialog-box')?.click(); await wait(2800);
+        // 首次进入矮屏/窄屏是显式模态说明，点遮罩等同「知道了」
+        document.querySelector('.gh-scrim')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        await wait(400);
+        document.querySelector('.game-help-bar')?.classList.add('collapsed');
+        await wait(300);
+        const cols = document.querySelector('.proofread-columns');
+        const quotes = [...document.querySelectorAll('.proofread-quote')];
+        const confirm = document.querySelector('.proofread-confirm');
+        const ch = cols.clientHeight, sh = cols.scrollHeight;
+        const cls0 = cols.className;
+        cols.scrollTop = cols.scrollHeight; await wait(300);
+        cols.scrollTop = cols.scrollHeight; await wait(300);
+        const last = quotes[quotes.length - 1];
+        const lq = last.getBoundingClientRect(), cq = cols.getBoundingClientRect();
+        const cx = lq.left + lq.width / 2;
+        const cy = Math.min(Math.max(lq.top + lq.height / 2, cq.top + 4), cq.bottom - 4);
+        const hitEl = document.elementFromPoint(cx, cy);
+        const q = confirm.getBoundingClientRect();
+        const cEl = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+        resolve({ ch, sh, cls0, clsEnd: cols.className, vh: innerHeight,
+                  lastInside: Math.round(lq.top) >= Math.round(cq.top) - 1 && Math.round(lq.bottom) <= Math.round(cq.bottom) + 1,
+                  lastH: Math.round(lq.height),
+                  lastHit: !!hitEl && (hitEl === last || last.contains(hitEl)),
+                  confirmTop: Math.round(q.top), confirmBottom: Math.round(q.bottom),
+                  confirmHit: cEl === confirm || confirm.contains(cEl) });
+      })();
+    })`);
+    const ok = r.ch >= c.minCols && r.sh > r.ch + 4 && r.lastInside === true && r.lastHit === true
+      && r.confirmBottom <= r.vh + 1 && r.confirmTop >= 0 && r.confirmHit === true;
+    record(`后日谈校对层滚动区可用 ${c.vp.width}x${c.vp.height}@${c.fs}`, ok, r);
+    await ctx.close();
+  }
+
   // 1f 长对白先翻页再推进（v3.5.210：320×480 长节点正文溢出 767px，原来点一下就跳到下一句）
   for (const vp of [{ width: 320, height: 480 }, { width: 390, height: 844 }]) {
     const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
