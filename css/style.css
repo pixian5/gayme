@@ -2346,14 +2346,29 @@ button:focus-visible,
   list-style: none; padding: 0; margin: 0 0 12px; line-height: 2; font-size: calc(15px * var(--ui-scale, 1));
 }
 .tutorial-list li::before { content: "✦ "; color: #ffb8c8; }
-/* v3.5.262：列表可滚时给上下边缘渐隐——320×480 @130% 滚动到底后，第 1 条会在列表顶被切成半行残字，
-   看起来像排版被裁。只在该列表真的可滚时由 engine 加 .is-scrollable，静态（内容一屏放得下）不加。 */
-.tutorial-list.is-scrollable.is-scrolled {
+/* v3.5.262：列表可滚时给边缘渐隐——320×480 @130% 滚动到底后，第 1 条会在列表顶被切成半行残字。
+   只在该列表真的可滚时由 engine 加 .is-scrollable，静态（内容一屏放得下）不加。
+   v3.5.447：补下沿。原来只有「已经滚离顶部」的上沿渐隐，静态停在顶部时列表底永远留一截半行
+   （320×480 @130% 实测第 3 条 348–465px，可视区到 363px 为止，露出的半个 <kbd> 胶囊像多出来的按钮）。
+   现在按项目既有口径 .is-scrollable:not(.is-end) 给底部 30px 渐隐，滚到底（engine 挂 .is-end）立刻撤掉，
+   避免最后一条被渐隐吃掉；上沿仍只在 .is-scrolled 时淡化，静态时第一条必须完整清晰。
+   三条规则互斥（同一时刻只匹配一条），特异性都是 0,2,0，避免互相覆盖。 */
+.tutorial-list.is-scrollable:not(.is-scrolled) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 30px), rgba(0,0,0,0) 100%);
+}
+.tutorial-list.is-scrollable.is-scrolled:not(.is-end) {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,0.2) 10px, #000 30px, #000 calc(100% - 30px), rgba(0,0,0,0) 100%);
+  mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,0.2) 10px, #000 30px, #000 calc(100% - 30px), rgba(0,0,0,0) 100%);
+}
+.tutorial-list.is-scrollable.is-scrolled.is-end {
   /* 只在「已经滚离顶部」时淡化上沿：静态停在顶部时第一条必须完整清晰，
      滚到底时上沿露出的前一条残行才不会显得像被裁。 */
   -webkit-mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,0.2) 10px, #000 30px);
   mask-image: linear-gradient(180deg, transparent 0, rgba(0,0,0,0.2) 10px, #000 30px);
 }
+/* 与 .overlay-body 同口径：减少动态效果时不加 mask（mask 强制成层，省一次合成）。 */
+body.reduce-motion .tutorial-list.is-scrollable { -webkit-mask-image: none; mask-image: none; }
 .tutorial-list kbd {
   background: rgba(255,255,255,0.12); border: 1px solid rgba(255,200,220,0.35);
   border-radius: 5px; padding: 1px 7px; font-family: inherit; font-size: calc(13px * var(--ui-scale, 1)); color: #ffd8e4;

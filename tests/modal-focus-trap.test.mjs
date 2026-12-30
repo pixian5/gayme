@@ -68,7 +68,12 @@ test("困焦工具同时挂到 window，供独立脚本（minigames.js）取用"
 test("教程层与梦境层接困焦", () => {
   const tutAt = engine.indexOf("function showTutorial()");
   assert.ok(tutAt > 0);
-  const tut = engine.slice(tutAt, tutAt + 3400);
+  // v3.5.447：取样窗口从「固定 3400 字符」改成函数边界 —— 上一版固定窗口下，
+  // showTutorial() 里新增不到 10 行注释（教训卡下沿渐隐）就把既有断言挤出窗口，
+  // 门禁误报成「困焦丢了」。按下一个顶层 function 收尾，长度变化不会误判。
+  const tutEnd = engine.indexOf("\n  function ", tutAt + 1);
+  assert.ok(tutEnd > tutAt, "找不到 showTutorial 的函数边界");
+  const tut = engine.slice(tutAt, tutEnd);
   assert.match(tut, /trapFocusIn\(layer, \{ initialFocus: layer\.querySelector\("\.tutorial-ok"\) \}\)/,
     "新玩家第一屏：焦点必须落在「开始故事」上，实测此前 Tab 5/5 跑到背后顶栏");
   const dreamAt = engine.indexOf("function enterDream(");
