@@ -3500,7 +3500,9 @@ test("缺陷回归（串行）", async () => {
         // 正文区「内容宽」= 内边距内可用宽（padding 20px 24px），卡宽应等于它才是满列
         const cs = getComputedStyle(body);
         const contentW = Math.round(br.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight));
-        return { cols, fully, n: cards.length, cardW: Math.round(cards[0].width), contentW, overX, hOver: Math.max(0, body.scrollWidth - body.clientWidth) };
+        /* v3.5.439：窄档改 2 列后要能算「两列 + 列间距 = 内容宽」，否则两列半就等于溢出 */
+        const colGap = Math.round(parseFloat(getComputedStyle(grid).columnGap) || 0);
+        return { cols, fully, n: cards.length, cardW: Math.round(cards[0].width), contentW, colGap, overX, hOver: Math.max(0, body.scrollWidth - body.clientWidth) };
       })()`);
       await page.click('.overlay-close').catch(() => {});
       await page.waitForTimeout(250);
@@ -3532,8 +3534,15 @@ test("缺陷回归（串行）", async () => {
 
     const narrow = await measure({ width: 320, height: 480 });
     const ns = narrow.stats;
-    record('窄屏统计仍单列且不溢出（320×480@130%）',
-      !ns.noGrid && ns.cols === 1 && Math.abs(ns.cardW - ns.contentW) <= 2 && ns.overX === 0 && ns.hOver === 0, narrow);
+    /* v3.5.439：320 档从「1 列满宽」改为「2 列紧凑」——八张卡原来各占一整行，
+       正文高 604px 而可视区只有 308px，首屏只看得到 3 张，「累计时长」要滚 2 屏。
+       改成 2 列后（100% 档正文 604→254、一屏看完；130% 档首屏 6 张）本条用例同步改判据：
+       锁「恰好 2 列 + 两列加列间距正好等于内容宽（不出现两列半/溢出）+ 无横向溢出 + 首屏 ≥6 张」。
+       原来那句「单列」是本条要防的「挤成两列半」的偷懒近似，现在直接量宽度等式更准。 */
+    record('窄屏统计两列紧凑且不溢出（320×480@130%）',
+      !ns.noGrid && ns.cols === 2 && ns.n === 8
+      && Math.abs((ns.cardW * 2 + ns.colGap) - ns.contentW) <= 3
+      && ns.fully >= 6 && ns.overX === 0 && ns.hOver === 0, narrow);
   }
 
   // 1bi 存档 / 读档面板宽屏改两列网格（v3.5.306，v3.5.305 统计卡同族）
