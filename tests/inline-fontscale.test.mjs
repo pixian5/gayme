@@ -5,7 +5,7 @@
 // 寄出按钮 15），外加 layoutFlashHint() 默认档写死 "16px" 每帧覆盖。130% 下这些文字仍按 100% 显示。
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 const engine = readFileSync(new URL("../js/engine.js", import.meta.url), "utf8");
 
@@ -61,8 +61,15 @@ test("提示条按「心条下沿 → 对话框上沿」的可用高度逐级降
   assert.match(body, /finalTop/, "必须有最终位置兜底（装不下时顶到能放的最高处）");
 });
 
-test("js/ui 与 games 下的内联字号也已跟随缩放（含「关于」页标题 36px）", () => {
-  const files = ["js/ui/panels.js", "js/ui/about-route.js"];
+test("js/ui 与 js/games 下的内联字号全量跟随缩放（含「关于」页标题 36px）", () => {
+  // v3.5.446：原来这里只列了 panels.js 与 about-route.js 两个文件，标题却写着「ui 与 games」——
+  // js/games/*.js 从来没被扫过，于是 lazy-loader.js 的「玩法准备中…」提示条 15px 一直漏着。
+  // 改成扫目录全量：以后新加的游戏模块不用再改这张清单。
+  const files = [
+    ...readdirSync(new URL("../js/ui", import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => "js/ui/" + f),
+    ...readdirSync(new URL("../js/games", import.meta.url)).filter((f) => f.endsWith(".js")).map((f) => "js/games/" + f),
+  ];
+  assert.ok(files.length >= 8, `扫描文件太少（${files.length}），目录口径可能不对`);
   for (const f of files) {
     const src = readFileSync(new URL("../" + f, import.meta.url), "utf8");
     const bad = fixedFontSizes(src);
@@ -70,4 +77,12 @@ test("js/ui 与 games 下的内联字号也已跟随缩放（含「关于」页�
   }
   const about = readFileSync(new URL("../js/ui/about-route.js", import.meta.url), "utf8");
   assert.match(about, /font-size:calc\(36px \* var\(--ui-scale, 1\)\)/, "关于页标题 36px 必须跟随缩放");
+});
+
+test("章节加载等待提示条（玩法准备中…）字号跟随缩放", () => {
+  const lazy = readFileSync(new URL("../js/games/lazy-loader.js", import.meta.url), "utf8");
+  assert.match(lazy, /font-size:calc\(15px \* var\(--ui-scale, 1\)\)/,
+    "lazy-loader 的等待提示条必须用 calc(15px * var(--ui-scale, 1))");
+  assert.match(lazy, /letter-spacing:calc\(2px \* var\(--ui-scale, 1\)\)/,
+    "字距也要跟随，否则大字号下会挤成一团");
 });

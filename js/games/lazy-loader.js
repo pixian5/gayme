@@ -156,7 +156,9 @@
     tip.id = WAIT_TIP.id;
     tip.setAttribute("role", "status");
     tip.setAttribute("aria-live", "polite");
-    tip.style.cssText = "position:absolute;left:50%;bottom:24%;transform:translateX(-50%);padding:10px 24px;background:rgba(20,18,32,0.9);border:1px solid rgba(255,200,220,0.4);border-radius:20px;color:#ffd8e4;font-size:15px;line-height:1.7;letter-spacing:2px;z-index:12;pointer-events:none;white-space:nowrap;";
+    // v3.5.446：等待提示条原来写死 15px / 字距 2px，玩家把界面字号调到 130% 时仍按 100% 显示，
+    // 与已经放大到 20.8px 的正文并排看就是断层。改 calc 跟随（100% 档数值不变）。
+    tip.style.cssText = "position:absolute;left:50%;bottom:24%;transform:translateX(-50%);padding:10px 24px;background:rgba(20,18,32,0.9);border:1px solid rgba(255,200,220,0.4);border-radius:20px;color:#ffd8e4;font-size:calc(15px * var(--ui-scale, 1));line-height:1.7;letter-spacing:calc(2px * var(--ui-scale, 1));z-index:12;pointer-events:none;white-space:nowrap;";
     tip.textContent = WAIT_TIP.text;
     (document.getElementById("game") || document.body).appendChild(tip);
     activeTip = { el: tip, owner, watch: 0 };
