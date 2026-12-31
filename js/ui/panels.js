@@ -319,6 +319,12 @@ window.SakuraPanels = function (C) {
       <div class="config-row"><label>背景音乐</label>
         <select id="cfg-bgm" aria-label="背景音乐"><option value="true" ${s.bgm ? "selected" : ""}>开启</option><option value="false" ${!s.bgm ? "selected" : ""}>关闭</option></select>
       </div>
+      <!-- v3.5.456：v3.5.455 的提示只停留 1.8 秒 —— 玩家事后回到设置，仍然只看到「开启」这两个字，
+           而音乐可能正被系统拦着。这里把真实状态补成一行常驻说明：默认 hidden（正常情况布局零变化），
+           只有「被拦」「退化为合成音」这两种非正常态才出现。 -->
+      <div class="config-row config-row--bgm-state" id="cfg-bgm-state" role="status" aria-live="polite" hidden>
+        <span class="config-state-text"></span>
+      </div>
       <!-- v3.5.293：试听按钮原来和滑杆同排，320@130% 下滑杆只剩 88px。改成两段结构：
            「标签 … 试听」一行、「滑杆 数值」一行——用 flex-basis:100% 的包裹层强制换行，
            这样不论界面字号是 100% 还是 130% 都不会再把滑杆挤窄（靠 order 的写法在 100% 档会四条挤一行）。 -->
@@ -385,10 +391,31 @@ window.SakuraPanels = function (C) {
       }
       applyUiSettings();
     };
+    /* v3.5.456：把「玩家以为开了、其实没播起来」这件事常驻到设置里。
+       数据来自 __game.bgmState()（v3.5.453 的只读诊断口，v3.5.455 补了 blocked）。
+       hidden 默认 → 正常态不新增任何布局；只有异常态才多一行。 */
+    const bgmStateRow = document.getElementById("cfg-bgm-state");
+    const syncBgmState = () => {
+      if (!bgmStateRow) return;
+      const st = (typeof window.__game?.bgmState === "function") ? window.__game.bgmState() : null;
+      const text = bgmStateRow.querySelector(".config-state-text");
+      let msg = "";
+      if (st && st.enabled) {
+        if (st.blocked) msg = "⚠ 音乐被系统拦下，点一下屏幕即可播放";
+        else if (st.program) msg = "当前为合成音（音频文件不可用）";
+      }
+      bgmStateRow.hidden = !msg;
+      if (text) text.textContent = msg;
+    };
+    syncBgmState();
+    /* 引擎在状态变化时会派发 game:bgmstate（被拦 / 恢复 / 停播），面板开着就即时刷新 */
+    const onBgmState = () => { if (!bgmStateRow.isConnected) { document.removeEventListener("game:bgmstate", onBgmState); return; } syncBgmState(); };
+    document.addEventListener("game:bgmstate", onBgmState);
     document.getElementById("cfg-bgm").onchange = (e) => {
       Saves.updateSetting("bgm", e.target.value === "true");
       if (Saves.settings.bgm && state.currentBg) playBgmForScene(state.currentBg);
       else stopBgm();
+      syncBgmState();
     };
     const sfxSlider = document.getElementById("cfg-sfxvolume");
     const sfxVal = document.getElementById("cfg-sfxvolume-val");

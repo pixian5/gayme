@@ -953,6 +953,22 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   .config-row--sfx .config-val { justify-self: end; }
 }
 /* 窄屏：音效行多一个试听按钮，允许换行并收窄滑杆，避免横向溢出 */
+/* v3.5.456：设置面板里「音乐真实状态」那一行。
+   默认 hidden —— 正常播放/正常关闭时一个像素都不占，所以四档设置面板的对齐断言不受影响；
+   只有「被自动播放策略拦下」「退化为合成音」这两种玩家看不懂的非正常态才出现。
+   12px 小字，必须过 4.5:1（普通字号门槛），颜色取 #ffe0a8（深紫底实测 > 7）。 */
+/* 坑：.config-row 是 display:flex，会盖掉 UA 的 [hidden]{display:none} —— 探针实测 hidden 时
+   这一行仍占 48px（正常态平白多出一块空白，四档对齐断言都会跟着漂）。必须显式还回去。 */
+.config-row[hidden] { display: none; }
+.config-row--bgm-state { justify-content: flex-start; }
+.config-row--bgm-state .config-state-text {
+  font-size: calc(12px * var(--ui-scale, 1));
+  line-height: 1.55;
+  letter-spacing: 1px;
+  color: #ffe0a8;
+  word-break: break-word;
+}
+
 @media (max-width: 480px) {
   .config-row { flex-wrap: wrap; gap: 6px; }
   .config-row label { flex: 0 1 auto; min-width: 0; }
@@ -970,6 +986,8 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   .config-row--wide-select { flex-wrap: wrap; }
   .config-row--wide-select > label { flex: 1 1 100%; }
   .config-row--wide-select > select { flex: 1 1 100%; width: 100%; }
+  /* v3.5.456：状态说明整行铺开，320@130% 下最多两行，不许横向溢出 */
+  .config-row--bgm-state .config-state-text { flex: 1 1 100%; min-width: 0; }
   /* v3.5.314：窄屏（flex 档）下「清空所有存档与图鉴」与「数据备份」这两行的控件放不下时换到第二行，
      而 .config-row 的 justify-content:space-between 在「一行只剩一个 item」时退化成左对齐——
      实测 320×480@130% 里「清空」按钮左沿 43（右侧空出 170px）、数据备份按钮组右端 275，

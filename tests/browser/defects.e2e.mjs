@@ -5278,6 +5278,67 @@ test("缺陷回归（串行）", async () => {
     record('配乐被自动播放策略拦下时给出可见提示、点屏恢复后闭环（390×844）', ok, { r, errs });
   }
 
+  /* 1cb 设置面板看不到音乐的真实状态（v3.5.456）
+     v3.5.455 的 toast 只停 1.8 秒，玩家事后打开设置仍然只看到「背景音乐 开启」。本项两档
+     （390×844@100% / 320×480@130%）四断言：
+     ①被拦时 #cfg-bgm-state 出现、文案是「⚠ 音乐被系统拦下，点一下屏幕即可播放」、无横向溢出；
+     ②解除拦截点屏后该行 hidden 复原、高度 0（正常态零占位 —— .config-row 的 flex 会盖掉 [hidden]，
+       漏了 .config-row[hidden]{display:none} 这里就会剩 48px 空白）；
+     ③面板开着时状态变化能即时刷新（靠 game:bgmstate 事件，不重开面板）；
+     ④pageerror 0。 */
+  {
+    const rows = [];
+    for (const vp of [{ w: 390, h: 844, scale: 1 }, { w: 320, h: 480, scale: 1.3 }]) {
+      const { ctx, page } = await openPage({ viewport: { width: vp.w, height: vp.h }, hasTouch: true, isMobile: true,
+        initScript: () => {
+          window.__blockPlay = true;
+          const raw = HTMLMediaElement.prototype.play;
+          HTMLMediaElement.prototype.play = function () {
+            if (window.__blockPlay) { const e = new Error("blocked"); e.name = "NotAllowedError"; return Promise.reject(e); }
+            return raw.apply(this, arguments);
+          };
+        } });
+      const errs = [];
+      page.on('pageerror', (e) => errs.push(String(e && e.message || e).slice(0, 160)));
+      let r = null;
+      try {
+        await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+        r = await page.evaluate(async (scale) => {
+          const w = (ms) => new Promise((x) => setTimeout(x, ms));
+          window.Saves.clearAll();
+          window.Saves.updateSetting("bgm", true);
+          if (scale !== 1) window.Saves.updateSetting("fontScale", scale);
+          window.__game.newGame();
+          await w(1500);
+          document.querySelector("#tutorial-layer .tutorial-ok")?.click();
+          await w(1500);
+          document.querySelector('#top-bar button[data-menu="config"]')?.click();
+          await w(900);
+          const read = () => {
+            const row = document.getElementById("cfg-bgm-state");
+            if (!row) return { missing: true };
+            const rect = row.getBoundingClientRect();
+            const t = row.querySelector(".config-state-text");
+            return { hidden: row.hidden, text: t ? t.textContent : "", h: Math.round(rect.height),
+              overflowX: row.scrollWidth > row.clientWidth + 1 };
+          };
+          const blocked = read();
+          window.__blockPlay = false;
+          document.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+          await w(1600);
+          const after = read();     // 不重开面板：验证 game:bgmstate 即时刷新
+          return { blocked, after };
+        }, vp.scale);
+      } finally { await ctx.close(); }
+      rows.push({ vp: `${vp.w}x${vp.h}@${Math.round(vp.scale * 100)}%`, r, errs });
+    }
+    const ok = rows.every((x) => x.r && !x.r.blocked.missing
+      && x.r.blocked.hidden === false && x.r.blocked.text === "⚠ 音乐被系统拦下，点一下屏幕即可播放"
+      && x.r.blocked.overflowX === false
+      && x.r.after.hidden === true && x.r.after.h === 0 && x.errs.length === 0);
+    record('设置面板常驻说明音乐真实状态、恢复后零占位（两档）', ok, rows);
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
