@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.453：切后台 / 锁屏时配乐不暂停。v3.4.79 只补了「回前台恢复音频」这一侧
+         （AudioContext.resume + BGM 元素 play），hidden 分支却一直只有 autoSave(true)，
+         手机锁屏、切到别的 App、切标签，配乐照旧在响：真实 ogg 与程序化 WebAudio 两条路径都没停，
+         既扰人又耗电 —— 而「回前台专门 resume」恰好说明设计意图是「前台才播」，hidden 侧是漏掉的。
+         本版在 hidden 分支补 suspendAudioForHidden()：真实曲目 pause()（回前台由已有逻辑 play 找回，
+         从暂停点续播）、程序化配乐 audioCtx.suspend()（音效一并停，回前台 resume 即恢复）；
+         顺序放在 autoSave(true) 之后，音频任何异常都不得影响落盘。另补 window.__game.bgmState
+         只读诊断口（真实曲目是 new Audio() 且不插入 DOM，页面里查不到，e2e 只能从闭包读）。
    v3.5.452：回信卡卡头行的名字/标题被省略后**没有任何途径看全名**。v3.5.451 为防挤压把两行改成
          单行省略，代价是 320×480@130% 下 8 字名字只露 4 个字（「欧阳雨晴…」）、16 字标题被截 210px，
          触屏没有 hover、又不在 Tab 序列里，玩家分不清这封信是谁寄的、主题是什么。
@@ -2828,10 +2836,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.452";
+  const GAME_VERSION = "3.5.453";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.453", note: "切后台/锁屏时配乐不暂停：v3.4.79 只补了「回前台恢复音频」（AudioContext.resume + BGM 元素 play），hidden 分支却一直只有 autoSave(true)——手机锁屏、切到别的 App、切标签，配乐照旧在响（真实 ogg 与程序化 WebAudio 两条路径都没停），既扰人又耗电；而「回前台专门 resume」恰好说明设计意图是「前台才播」，hidden 侧是漏掉的。本版在 hidden 分支补 suspendAudioForHidden()：真实曲目 pause()（回前台由已有逻辑 play 找回、从暂停点续播）、程序化配乐 audioCtx.suspend()（音效一并停，回前台 resume 即恢复），顺序放在 autoSave(true) 之后，音频任何异常都不得影响落盘；程序化调度器本来就有「后台节流不补排全部过期音符」保护（bgmNextTime < now-1 时重置），resume 后不会爆音。另补 window.__game.bgmState 只读诊断口（真实曲目是 new Audio() 且不插入 DOM，页面里查不到，e2e 只能从闭包读）。契约 tests/bgm-hidden-pause.test.mjs 4 条；探针 tools/tmp-bgmpause.mjs 实测 hidden 后 el.paused=true / ctx=suspended、visible 后恢复。" },
     { ver: "3.5.452", note: "回信卡卡头行的名字/标题被省略后没有途径看全名。v3.5.451 为防「长名字把读信区挤成可滚」把两行改成单行省略，代价是截断后彻底看不到全文：320×480@130% 下 8 字名字只露 4 个字（「欧阳雨晴…」）、16 字标题被截 210px；触屏没有 hover、这两行又不在 Tab 序列里，玩家分不清这封信是谁寄的、主题是什么。存档槽在 v3.5.307/3.5.320/3.5.349 早已立过规矩「被截断的单行必须能点一下看全名」，本版把同一条补到卡头行：名字/标题带 title（桌面 hover）+ data-full-name（触屏点按），点按与 Enter/空格都给顶部提示（flashHint preempt，点按立刻回显不排队）；并且只有**真被截断**（scrollWidth 超过 clientWidth）的元素才进 Tab 序列、才保留 button 语义，没截断时点它应当没反应而不是复述已经显示的字（口径同 v3.5.405 滚动区 tabIndex）。另加一层字体兜底：首帧字体未就位时 scrollWidth 偏小，会把「其实已截断」误判成「没截断」，所以下一帧判一次、document.fonts.ready 之后再判一次（幂等）。实测 tools/tmp-headfull452.mjs + tools/tmp-headtab452.mjs：真实数据（林诗雨 / 关于小说）四档均 tabIndex=-1、无 role、点按不打扰；把剧本标题改成 16 字后 320×480@130% 标题被截 210px → tabIndex=0 + role=button 并进入 Tab 序列（focusables 含 inbox-head-title），点按与 Enter 都弹出完整标题；卡头行仍 51px、滚动区 233=233 零回归；844×390@130% 名字列 343px 放得下 16 字标题时不进 Tab 也不打扰。契约 tests/inbox-head-fullname.test.mjs 4 条。" },
     { ver: "3.5.451", note: "回信卡卡头行防挤压。v3.5.450 把倒计时挪进卡头行后，中间那一列（发信人名字 + 标题）是不可收缩的自动宽度：130% 档遇到长名字（压力测试用 8 字名 + 16 字标题）时整列只能换行，320×480@130% 卡头行 51→162px、滚动区内容 233→322，一封短信变成要滚着读；极端 11 字名字会更糟。本版把中间列改成 flex:1 1 96px + min-width:0（换行判断按 96px 基准，而不是按名字的自然宽度），名字行与标题行加 white-space:nowrap + overflow:hidden + text-overflow:ellipsis，长名字截断成「欧阳雨晴晴…」而不是把正文挤走。同时把倒计时文案收成「⏳ 限时 Ns」：原「⏳ 倒计时 Ns」在 320×480@130% 占 117px，收短后 99px，腾出的 18px 直接给名字列，真实数据下的短名字与标题都不会被省略。实测（tools/tmp-headwide450.mjs 压力档 + tools/tmp-reply450.mjs 真实档）：320×480@130% 长名字场景卡头行恒 51px、滚动区 233=233（正文不再变可滚），真实场景四档卡头行 51/42/51/51 不变、名字与标题完整；844×390@130% 名字列 343px 更宽。契约 tests/inbox-head-ellipsis.test.mjs 3 条 + defects e2e 新增「回信卡卡头行长名字不换行」两档。" },
     { ver: "3.5.450", note: "限时回信卡的倒计时挪到卡头行。v3.5.403 为在 130% 矮横屏挤出「寄出」的位置，把它塞进了卡内滚动区末尾，代价是玩家一进来根本看不到还剩几秒：320×480@130% 滚动区可视 233px、内容 268px，倒计时落在 229–264 的下沿（初始完全不可见）；844×390@130% 正文区只有 84px，倒计时 35px 整条压在正文上。限时玩法唯一的时效信息，成了整张卡上最看不见的东西。本版把它挂进卡头那一行（与头像、发信人同行右侧，flex:0 0 auto + margin-left:auto），高度零增长、进卡即见，且不占正文区任何高度——sticky 贴底虽然也能「初始可见」，但在 844×390@130% 会整条盖住正文，等于用正文换倒计时，已否决。滚动区内容随之从 268 降到 233，320×480@130% 一手不用滚就能看全整封信（320×480@100% 191→162、390×844@130% 231→196、1280×800@130% 195→160）。倒计时文案收短成「⏳ 倒计时 Ns」：原来最后 5 秒会追加「写不完可先点下方『稍后回复』」，而卡片底部按钮本就写着「稍后回复（保留倒计时）」，重复且撑爆卡头行宽度。契约 tests/inbox-countdown-head.test.mjs 3 条 + defects e2e 1bs 四档（320×480@100%/130%、844×390@130%、390×844@130%：倒计时 rect 必须完整落在卡内与滚动区可视范围内、卡头行存在、初始 scrollTop=0）。" },
@@ -7105,6 +7114,19 @@
     return bgmTracks;
   }
 
+  /* v3.5.453：切后台 / 锁屏时暂停音频。
+     v3.4.79 只补了「回前台恢复音频」这一侧，hidden 分支却一直只有 autoSave(true)——
+     手机锁屏、切到别的 App、切标签，配乐（真实 ogg 与程序化 WebAudio 两条路径）照旧在响，
+     既扰人又耗电；而「回前台专门 resume」恰好说明设计意图就是「前台才播」，hidden 侧是漏的。
+     两条路径都要照顾：真实曲目是 HTMLAudioElement（pause 后回前台由 visible 分支 play 找回），
+     程序化配乐跑在 AudioContext 上（suspend 会连音效一起停，回前台 resume 即恢复）。 */
+  function suspendAudioForHidden() {
+    try {
+      if (bgmAudioEl && !bgmAudioEl.paused) bgmAudioEl.pause();   // 真实曲目：静音停播，下次 play 从当前位置续
+    } catch (e) { /* 媒体元素被回收/不支持时忽略，不能影响存档 */ }
+    if (audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {});
+  }
+
   function playBgmForScene(scene) {
     if (!Saves.settings.bgm) { stopBgm(); return; }
     let mood = "default";
@@ -7623,6 +7645,8 @@
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       autoSave(true);
+      /* v3.5.453：切后台/锁屏时把音频停掉（此前只有落盘，配乐在后台一直响） */
+      suspendAudioForHidden();
       return;
     }
     // v3.4.79：从后台回前台恢复音频。移动端 WebKit/Chromium 会在后台挂起
@@ -7986,6 +8010,15 @@
     updateMomentsBadge,
     /* v3.5.331：回响页「改回这一版」——跳回那封信并把旧版正文填进输入框 */
     restoreLetterDraft,
+    /* v3.5.453：音频状态只读诊断口（e2e 断言「切后台是否真的停播」，正式环境无害）。
+       真实曲目是 new Audio(url) 且不插入 DOM，页面里查不到，只能从闭包读。 */
+    bgmState: () => ({
+      mood: bgmMood,
+      enabled: Boolean(Saves.settings.bgm),
+      el: bgmAudioEl ? { paused: bgmAudioEl.paused, src: String(bgmAudioEl.src || "").split("/").pop() } : null,
+      program: Boolean(currentBgm),
+      ctx: audioCtx ? audioCtx.state : null,
+    }),
     // v3.5.206：线索气泡暴露给 e2e 量触点（之前只能靠真实剧本热点触发，测不到收起按钮尺寸）
     showClueTip: (clue, anchor) => panels.showClueTip(clue, anchor),
     // v3.5.208：自动播放停留时长（纯函数）暴露给 e2e 直接核对公式

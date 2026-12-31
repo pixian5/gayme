@@ -4810,6 +4810,67 @@ test("缺陷回归（串行）", async () => {
         && r.every((x) => (x.nameCut ? (x.nameTab === 0 && x.nameRole === 'button') : (x.nameTab === -1 && !x.nameRole))), r);
   }
 
+  // 1bz 切后台 / 锁屏时必须暂停音频，回前台再恢复（v3.5.453）
+  //   v3.4.79 只补了「回前台恢复音频」（AudioContext.resume + BGM 元素 play），hidden 分支
+  //   一直只有 autoSave(true)：手机锁屏、切到别的 App、切标签，配乐照旧在响。修完必须两路都实测：
+  //   ①真实曲目路径（audio/bgm/*.ogg 可用）：hidden 后 el.paused=true，visible 后恢复 false；
+  //   ②程序化兜底路径（把 ogg 全拦成 404 逼出 WebAudio 合成）：ctx running → suspended → running。
+  //   两档都要求 mood 不变（不许因为切后台把曲子换掉）、settings.bgm 仍为 true、无 pageerror。
+  {
+    const probe = async (forceProgram) => {
+      const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+      const errs = [];
+      page.on('pageerror', (e) => errs.push(String(e && e.message || e).slice(0, 160)));
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      if (forceProgram) {
+        /* 逼引擎走程序化兜底：拦掉全部 bgm 采样后 reload，startRealBgm 失败即回落 WebAudio */
+        await page.route('**/audio/bgm/*.ogg*', (r) => r.fulfill({ status: 404, body: '' }));
+        await page.evaluate(() => localStorage.setItem('sakura_help_seen_v1', '[]'));
+        await page.reload({ waitUntil: 'load' });
+        await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      }
+      const out = await page.evaluate(`(async () => {
+        const w = (ms) => new Promise((r) => setTimeout(r, ms));
+        window.Saves.clearAll();
+        window.Saves.updateSetting('bgm', true);
+        window.__game.newGame(); await w(1200);
+        document.querySelector('#tutorial-layer .tutorial-ok')?.click(); await w(1200);
+        if (typeof window.__game.bgmState !== 'function') return { err: 'no bgmState diag' };
+        const before = window.__game.bgmState();
+        /* 模拟切后台：改写 visibilityState 再派发 visibilitychange（与真实事件同一入口） */
+        const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+        document.dispatchEvent(new Event('visibilitychange'));
+        await w(900);
+        const hidden = window.__game.bgmState();
+        Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+        document.dispatchEvent(new Event('visibilitychange'));
+        await w(900);
+        const back = window.__game.bgmState();
+        if (desc) Object.defineProperty(document, 'visibilityState', desc);
+        return { before, hidden, back };
+      })()`);
+      await ctx.close();
+      return { ...out, errs };
+    };
+    const real = await probe(false);
+    const prog = await probe(true);
+    /* 判据：
+       ①真实曲目档：hidden 前在播（el.paused=false）→ hidden 后暂停（true）→ visible 后恢复（false）；
+       ②程序化档：hidden 前 ctx=running → hidden 后 suspended → visible 后 running；
+       ③两档 mood 全程不变、enabled 仍 true、pageerror 0。 */
+    const realOk = !real.err && real.before?.el && real.before.el.paused === false
+      && real.hidden?.el && real.hidden.el.paused === true
+      && real.back?.el && real.back.el.paused === false
+      && real.before.mood === real.hidden.mood && real.hidden.mood === real.back.mood
+      && real.hidden.enabled === true;
+    const progOk = !prog.err && prog.before?.ctx === 'running' && prog.hidden?.ctx === 'suspended'
+      && prog.back?.ctx === 'running' && prog.before.program === true
+      && prog.before.mood === prog.hidden.mood && prog.hidden.mood === prog.back.mood;
+    record('切后台/锁屏暂停音频、回前台恢复（真实曲目 + 程序化兜底两路）',
+      realOk && progOk && real.errs.length === 0 && prog.errs.length === 0, { real, prog });
+  }
+
   // 1bq 设置面板「清空」与「数据备份」两行窄屏右对齐（v3.5.314）
   //   窄屏 flex 档里这两行的控件放不下会换到第二行，而 space-between 在「一行只剩一个 item」时
   //   退化成左对齐：320×480@130% 实测「清空」按钮右端 110（右侧空 170px）、数据备份按钮组右端 275，
