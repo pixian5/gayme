@@ -7401,7 +7401,10 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .triage-reply.triage-used { border-color: rgba(255, 216, 138, 0.54); background: rgba(255, 216, 138, 0.12); }
 .triage-note strong, .triage-reply strong { display: block; color: #ffd88a; font-size: calc(14px * var(--ui-scale, 1)); letter-spacing: 1px; }
 .triage-note span, .triage-reply span { display: block; margin-top: 8px; color: rgba(239, 250, 240, 0.88); font-size: calc(13px * var(--ui-scale, 1)); line-height: 1.65; overflow-wrap: anywhere; }
-.triage-note small, .triage-reply small { display: block; margin-top: 7px; color: rgba(216, 241, 220, 0.6); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
+/* v3.5.460：提示行 alpha 0.6 → 0.78。320×480 实测 11px「点击后选择回应」对比度 4.35（<4.5 不达标）；
+   按 CSS 复算选中态 3.79、已匹配态（背景 rgba(118,176,128,.26) 更亮）3.67 更低；
+   0.78 下 默认 6.14 / 已匹配 4.99 / 选中 5.18，三态都 ≥4.5。 */
+.triage-note small, .triage-reply small { display: block; margin-top: 7px; color: rgba(216, 241, 220, 0.78); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
 .triage-info { min-height: 24px; margin: 14px 0 10px; color: rgba(216, 241, 220, 0.74); font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 1px; text-align: center; }
 .triage-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .triage-reset, .triage-confirm, .triage-reading-close {

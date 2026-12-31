@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.460：后日谈「收件箱分拣」11px 提示行对比度不达标 —— 320×480 跑 qa-contrast --scene=afterword
+         实测 .triage-note small（「点击后选择回应」，rgba(216,241,220,0.6)）对比度 4.35 < 4.5；
+         按 CSS 复算选中态 3.79、已匹配态（背景 rgba(118,176,128,.26) 更亮）3.67 更低。
+         css/games.css 把该 alpha 提到 0.78：默认 6.14 / 已匹配 4.99 / 选中 5.18，三态都 ≥4.5；
+         修后重跑 afterword 五层 0 不达标、0 pageerror（qa-results/contrast-460-afterword-320.log）。
    v3.5.459：导出文件名日期写成「昨天」—— 设置面板「导出存档」与账号「导出账号数据」的文件名
          用 toISOString 取日期（UTC），东八区 00:00–08:00 导出时本地已是今天、UTC 还是昨天
          （实测 2027-01-01 05:09 CST 导出得到 sakura-letters-backup-2026-12-31.json）。
@@ -2873,10 +2878,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.459";
+  const GAME_VERSION = "3.5.460";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.460", note: "后日谈收件箱分拣的 11px 提示行对比度 4.35 不达标（已匹配态 3.67）—— alpha 0.6→0.78" },
     { ver: "3.5.459", note: "导出文件名日期写成 UTC（东八区凌晨导出会写成昨天）—— 改按本地日期" },
     { ver: "3.5.458", note: "设置里补上背景音乐试听（音效行有、音乐行没有）" },
     { ver: "3.5.457", note: "被拦态给「立即重试」按钮" },
