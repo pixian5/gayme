@@ -119,6 +119,32 @@ test("缺陷回归（串行）", async () => {
     console.log(`[defects] ${String(results.length).padStart(3, " ")} skip ${name}`);
   };
 
+  /* v3.5.459：外部脚本类用例（execFile 跑 tools/qa-*.mjs）的公共执行器。
+     全量跑到第 181/182 项时这两条曾 1.1 秒就失败，detail 只剩 `name: 'Error'` + Node 版本号——
+     因为原来只截了输出末 4 行，错误头被截掉了，看日志根本判断不出是产品红还是浏览器没起来。
+     单跑两条脚本都是全绿（9/9、16/16），确认是长跑末尾的资源性偶发。
+     这里做两件事：①失败后重试一次（仅这种黑盒脚本；页面内断言不重试，避免掩盖真缺陷）；
+     ②detail 变成 `codes + head + tail`，下次一眼能看出是不是启动失败。 */
+  const runTool = async (script, args = [], timeoutMs = 600000) => {
+    const { execFile } = await import("node:child_process");
+    const attempt = () => new Promise((resolve) => {
+      execFile(process.execPath, [script, ...args], { cwd: ROOT, encoding: "utf8", timeout: timeoutMs }, (err, stdout, stderr) => {
+        const out = String(stdout || "") + String(stderr || "");
+        resolve({ code: err ? (err.code ?? 1) : 0, out });
+      });
+    });
+    const codes = [];
+    let last = null;
+    for (let i = 1; i <= 2; i += 1) {
+      last = await attempt();
+      codes.push(last.code);
+      if (last.code === 0) break;
+    }
+    const lines = last.out.trim().split("\n");
+    return { code: last.code, attempts: codes.length, codes,
+      head: lines.slice(0, 3), tail: lines.slice(-6) };
+  };
+
   // 1 线索挂载
   {
     const { ctx, page } = await openPage();
@@ -5112,32 +5138,6 @@ test("缺陷回归（串行）", async () => {
     }
     await ctx.close();
     record('九类面板打开后不被自动滚动、焦点留在面板内', err.length === 0 && bad.length === 0, { bad, err });
-
-  /* v3.5.459：外部脚本类用例（execFile 跑 tools/qa-*.mjs）的公共执行器。
-     全量跑到第 181/182 项时这两条曾 1.1 秒就失败，detail 只剩 `name: 'Error'` + Node 版本号——
-     因为原来只截了输出末 4 行，错误头被截掉了，看日志根本判断不出是产品红还是浏览器没起来。
-     单跑两条脚本都是全绿（9/9、16/16），确认是长跑末尾的资源性偶发。
-     这里做两件事：①失败后重试一次（仅这种黑盒脚本；页面内断言不重试，避免掩盖真缺陷）；
-     ②detail 变成 `codes + head + tail`，下次一眼能看出是不是启动失败。 */
-  const runTool = async (script, args = [], timeoutMs = 600000) => {
-    const { execFile } = await import("node:child_process");
-    const attempt = () => new Promise((resolve) => {
-      execFile(process.execPath, [script, ...args], { cwd: ROOT, encoding: "utf8", timeout: timeoutMs }, (err, stdout, stderr) => {
-        const out = String(stdout || "") + String(stderr || "");
-        resolve({ code: err ? (err.code ?? 1) : 0, out });
-      });
-    });
-    const codes = [];
-    let last = null;
-    for (let i = 1; i <= 2; i += 1) {
-      last = await attempt();
-      codes.push(last.code);
-      if (last.code === 0) break;
-    }
-    const lines = last.out.trim().split("\n");
-    return { code: last.code, attempts: codes.length, codes,
-      head: lines.slice(0, 3), tail: lines.slice(-6) };
-  };
 
   /* 1cb 面板内「单行文本被裁」普查（v3.5.425）
      v3.5.424 证明文档级 docOverflowX 看不见卡片内溢出（溢出被父级裁剪吸收），
