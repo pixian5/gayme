@@ -3643,13 +3643,20 @@ test("缺陷回归（串行）", async () => {
       await page.click('.overlay-close').catch(() => {});
       await page.waitForTimeout(250);
       await openMenu('config');
+      /* v3.5.458：音乐音量行也改成了两段式（滑杆进 .config-slider-line，与音效行同款），
+         原来的选择器 `:has(> input[type=range])` 只认「直接子元素是滑杆」的行，于是音乐行掉出去、
+         行数从 4 变 3 —— 是本条选择器过期，不是产品回归。改为按 id 显式取五条滑杆，
+         并把判据拆成「三条纯滑杆行同列同宽」+「两条带试听按钮的行同列同宽」+「五条数值右沿同列」。 */
       const config = await page.evaluate(`(() => {
-        const rows = [...document.querySelectorAll('#overlay .config-row:has(> input[type=range])')];
-        const info = rows.map((r) => {
-          const rg = r.querySelector('input[type=range]').getBoundingClientRect();
+        const IDS = ["cfg-textspeed", "cfg-autodelay", "cfg-fontscale", "cfg-sfxvolume", "cfg-bgmvolume"];
+        const info = IDS.map((id) => {
+          const el = document.getElementById(id);
+          const r = el && el.closest('.config-row');
+          if (!r) return null;
+          const rg = el.getBoundingClientRect();
           const v = r.querySelector('.config-val').getBoundingClientRect();
           const l = r.querySelector('label').getBoundingClientRect();
-          return { rangeLeft: Math.round(rg.left), rangeW: Math.round(rg.width), valRight: Math.round(v.right), gap: Math.round(rg.left - l.right) };
+          return { id, rangeLeft: Math.round(rg.left), rangeW: Math.round(rg.width), valRight: Math.round(v.right), gap: Math.round(rg.left - l.right) };
         });
         const pr = document.querySelector('#overlay .overlay-panel').getBoundingClientRect();
         const overX = [...document.querySelectorAll('#overlay .config-row *')].filter((e) => e.getBoundingClientRect().width > 0)
@@ -3662,14 +3669,23 @@ test("缺陷回归（串行）", async () => {
 
     const wide = await measure({ width: 844, height: 390 });
     const ws = wide.stats, wc = wide.config.rows;
-    const sameCol = (k) => new Set(wc.map((r) => r[k])).size === 1;
+    const flat = wc.filter(Boolean);
+    const sameCol = (k, list = flat) => new Set(list.map((r) => r[k])).size === 1;
+    const plain = flat.slice(0, 3);        // 文字速度 / 自动延迟 / 界面字号：滑杆是行的直接子元素
+    const withBtn = flat.slice(3);         // 音效音量 / 背景音乐音量：滑杆在 .config-slider-line 里（带「▶ 试听」）
     /* v3.5.440：844×390 这类横屏矮屏（正文可视高只有 207px）从 2 列 4 行改成 3 列 3 行 ——
        原来首屏只看得到 4 张、要滚 1.57 屏；3 列紧凑后卡高 46、八张一屏看完（首屏 8 张）。
        判据同步：cols 2 → 3、首屏 4 → ≥6。滑杆部分不变。 */
-    record('宽屏面板用上宽度：统计三列紧凑 + 滑杆四行对齐（844×390@130%）',
+    record('宽屏面板用上宽度：统计三列紧凑 + 滑杆五条对齐（844×390@130%）',
       !ws.noGrid && ws.cols === 3 && ws.fully >= 6 && ws.overX === 0 && ws.hOver === 0
-      && wc.length === 4 && sameCol('rangeLeft') && sameCol('rangeW') && sameCol('valRight')
-      && wc.every((r) => r.gap <= 20) && wide.config.overX === 0, wide);
+      // 五条滑杆都在、数值右沿同列（这是「整块像随手摆的」的那条病根）
+      && flat.length === 5 && sameCol('valRight')
+      // 三条纯滑杆行：左端同列、宽度相同、标签到滑杆间距 ≤20
+      && sameCol('rangeLeft', plain) && sameCol('rangeW', plain) && plain.every((r) => r.gap <= 20)
+      // 两条带试听按钮的行：彼此同列同宽（按钮占位相同），且滑杆比纯滑杆行更靠右、更窄
+      && sameCol('rangeLeft', withBtn) && sameCol('rangeW', withBtn)
+      && withBtn.every((r) => r.rangeLeft > plain[0].rangeLeft && r.rangeW < plain[0].rangeW)
+      && wide.config.overX === 0, wide);
 
     const narrow = await measure({ width: 320, height: 480 });
     const ns = narrow.stats;
