@@ -4480,17 +4480,20 @@ test("缺陷回归（串行）", async () => {
       return r;
     };
     const uniq = (arr) => new Set(arr).size;
-    /* 音效行滑杆天然更短：同一行还放着「▶ 试听」（v3.5.293 的设计），宽屏 844/1280 下
-       它比其它四条短 93/80px 是刻意的。所以**长度一致性只对另外四条**断言，音效只要求
-       右端对齐 + ≥160px；右端与数值左沿对五条都要求一致。 */
+    /* 带「▶ 试听」的行滑杆天然更短（按钮与滑杆同行，v3.5.293 起就是两段式）：
+       宽屏 844/1280 下比不带按钮的三行短 80px 是刻意的。所以长度一致性分两组判：
+       ①「文字速度 / 自动延迟 / 界面字号」三行同宽；②「音效音量 / 背景音乐音量」两行同宽
+       （v3.5.458 起音乐行也加了试听按钮，与音效行同结构，因此从「四条同宽」变成「三 + 二」）；
+       ③右端与数值左沿对五条都要求一致。 */
     const check = (r) => {
-      const nonSfx = r.rows.filter((x) => !/音效/.test(x.label));
-      const sfx = r.rows.find((x) => /音效/.test(x.label));
+      const withBtn = r.rows.filter((x) => /音效|背景音乐/.test(x.label));
+      const plain = r.rows.filter((x) => !/音效|背景音乐/.test(x.label));
       return r.rows.length === 5 && r.hOver === 0
-        && nonSfx.length === 4 && uniq(nonSfx.map((x) => x.w)) === 1
+        && plain.length === 3 && withBtn.length === 2
+        && uniq(plain.map((x) => x.w)) === 1 && uniq(withBtn.map((x) => x.w)) === 1
         && uniq(r.rows.map((x) => x.right)) === 1
         && uniq(r.rows.map((x) => x.valLeft)) === 1
-        && nonSfx.every((x) => x.w >= 160) && !!sfx && sfx.w >= 160
+        && plain.every((x) => x.w >= 160) && withBtn.every((x) => x.w >= 160)
         && /s$/.test(r.rows.find((x) => /自动/.test(x.label))?.valText || '');
     };
 
