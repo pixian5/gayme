@@ -5113,6 +5113,32 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
     record('九类面板打开后不被自动滚动、焦点留在面板内', err.length === 0 && bad.length === 0, { bad, err });
 
+  /* v3.5.459：外部脚本类用例（execFile 跑 tools/qa-*.mjs）的公共执行器。
+     全量跑到第 181/182 项时这两条曾 1.1 秒就失败，detail 只剩 `name: 'Error'` + Node 版本号——
+     因为原来只截了输出末 4 行，错误头被截掉了，看日志根本判断不出是产品红还是浏览器没起来。
+     单跑两条脚本都是全绿（9/9、16/16），确认是长跑末尾的资源性偶发。
+     这里做两件事：①失败后重试一次（仅这种黑盒脚本；页面内断言不重试，避免掩盖真缺陷）；
+     ②detail 变成 `codes + head + tail`，下次一眼能看出是不是启动失败。 */
+  const runTool = async (script, args = [], timeoutMs = 600000) => {
+    const { execFile } = await import("node:child_process");
+    const attempt = () => new Promise((resolve) => {
+      execFile(process.execPath, [script, ...args], { cwd: ROOT, encoding: "utf8", timeout: timeoutMs }, (err, stdout, stderr) => {
+        const out = String(stdout || "") + String(stderr || "");
+        resolve({ code: err ? (err.code ?? 1) : 0, out });
+      });
+    });
+    const codes = [];
+    let last = null;
+    for (let i = 1; i <= 2; i += 1) {
+      last = await attempt();
+      codes.push(last.code);
+      if (last.code === 0) break;
+    }
+    const lines = last.out.trim().split("\n");
+    return { code: last.code, attempts: codes.length, codes,
+      head: lines.slice(0, 3), tail: lines.slice(-6) };
+  };
+
   /* 1cb 面板内「单行文本被裁」普查（v3.5.425）
      v3.5.424 证明文档级 docOverflowX 看不见卡片内溢出（溢出被父级裁剪吸收），
      所以把「只量元素自身」的普查也接进门：九面板 × 四档（320/390@130%、320@90、1280@130%），
@@ -5120,15 +5146,8 @@ test("缺陷回归（串行）", async () => {
   {
     /* 必须用**异步** execFile：defects 自带的 HTTP server 就跑在这个进程里，
        同步调用会把事件循环堵死 → 子进程的浏览器连 127.0.0.1:41791 导航超时（第一次接入踩的就是这个坑）。 */
-    const { execFile } = await import("node:child_process");
-    const run = await new Promise((resolve) => {
-      execFile(process.execPath, ["tools/qa-inner-overflow.mjs", "--self-test", String(PORT)], {
-        cwd: ROOT, encoding: "utf8", timeout: 900000,
-      }, (err, stdout, stderr) => {
-        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
-      });
-    });
-    record("面板内单行文本溢出普查（九面板×四档 + 量具自检）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+    const run = await runTool("tools/qa-inner-overflow.mjs", ["--self-test", String(PORT)], 900000);
+    record("面板内单行文本溢出普查（九面板×四档 + 量具自检）", run.code === 0, { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
   }
 
@@ -5137,13 +5156,8 @@ test("缺陷回归（串行）", async () => {
      「默认收起 / 头部自带条数与最新一件 / 点开点收双向 / 合成成功后自动展开且新卡在视野内」
      做成两档（320×480@130%、390×844）断言，避免下轮又退回全展开。 */
   {
-    const { execFile } = await import("node:child_process");
-    const run = await new Promise((resolve) => {
-      execFile(process.execPath, ["tools/qa-compose-done.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
-        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
-      });
-    });
-    record("关键词「已合成概念」折叠（默认收起/头部信息/合成后自动展开）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+    const run = await runTool("tools/qa-compose-done.mjs");
+    record("关键词「已合成概念」折叠（默认收起/头部信息/合成后自动展开）", run.code === 0, { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
 
   /* 1cd 「本页 N 项新解锁」定位条落在折叠段里（v3.5.427）
@@ -5151,26 +5165,16 @@ test("缺陷回归（串行）", async () => {
      做 scrollIntoView 既不报错也不生效：banner 说有 3 项新，点下去屏幕不动（实测 cardTop=0、inView=false）。
      本项两档（320×480@130%、390×844）断言「先展开 → 高亮 → 落在面板视野内」。 */
   {
-    const { execFile } = await import("node:child_process");
-    const run = await new Promise((resolve) => {
-      execFile(process.execPath, ["tools/qa-gal-locate-fold.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
-        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
-      });
-    });
-    record("图鉴定位条先展开折叠段再定位", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+    const run = await runTool("tools/qa-gal-locate-fold.mjs");
+    record("图鉴定位条先展开折叠段再定位", run.code === 0, { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
 
   /* 1ce 关键词面板「记忆片段」默认折叠（v3.5.428）
      实测依据（tools/qa-panel-density.mjs）：满收集时 320×480@130% 记忆段 1300px，「已发现关键词」在第 10 屏（3094）。
      本项两档断言「默认收起 / 头部写条数与最新一段 / 点开见全部记忆卡 / 收起把关键词段提前 200px 以上」。 */
   {
-    const { execFile } = await import("node:child_process");
-    const run = await new Promise((resolve) => {
-      execFile(process.execPath, ["tools/qa-mem-fold.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
-        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
-      });
-    });
-    record("关键词「记忆片段」折叠（默认收起/头部信息/点开点收）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+    const run = await runTool("tools/qa-mem-fold.mjs");
+    record("关键词「记忆片段」折叠（默认收起/头部信息/点开点收）", run.code === 0, { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
 
   /* 1cf 未解锁关键词改为一行锁位（v3.5.429）
@@ -5178,13 +5182,8 @@ test("缺陷回归（串行）", async () => {
      本项两档断言：11 个锁位、每个一行（≤78/60px）、锁位区 <420、面板 <1200、
      解锁 3 词后锁位剩 8 且解锁卡仍是三行卡（描述可见）、chip 自身零溢出。 */
   {
-    const { execFile } = await import("node:child_process");
-    const run = await new Promise((resolve) => {
-      execFile(process.execPath, ["tools/qa-locked-kw.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
-        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
-      });
-    });
-    record("未解锁关键词压成一行锁位（新玩家面板 1821→994）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+    const run = await runTool("tools/qa-locked-kw.mjs");
+    record("未解锁关键词压成一行锁位（新玩家面板 1821→994）", run.code === 0, { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
 
   /* 1cg 合成台只列未合成配方（v3.5.430）
@@ -5192,13 +5191,8 @@ test("缺陷回归（串行）", async () => {
      同一批信息下面「已合成概念」段已有一份。本项三场景 × 两档：无死行、列表条数 = 未合成数、
      每条都有合成按钮、全合完给「N 条配方已全部合成」、已合成段卡数不减。 */
   {
-    const { execFile } = await import("node:child_process");
-    const run = await new Promise((resolve) => {
-      execFile(process.execPath, ["tools/qa-compose-list.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
-        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
-      });
-    });
-    record("合成台只列未合成配方（满收集面板 3190→1953）", run.code === 0, { tail: run.out.trim().split("\n").slice(-6) });
+    const run = await runTool("tools/qa-compose-list.mjs");
+    record("合成台只列未合成配方（满收集面板 3190→1953）", run.code === 0, { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
 
   /* 1ch 信件层收起对话框 + 「上一句」引用（v3.5.431）
@@ -5207,13 +5201,8 @@ test("缺陷回归（串行）", async () => {
      正文中心 elementFromPoint = BUTTON#.choice-btn）。本项走真实信件节点 letter_1 / letter_2 × 三档：
      ①#dialog-box 必须 hidden ②.letter-lastline 存在、非空、在屏内 ③不与选项/输入框重叠 ④pageerror 0。 */
   {
-    const { execFile } = await import("node:child_process");
-    const run = await new Promise((resolve) => {
-      execFile(process.execPath, ["tools/qa-letter-layer.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
-        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
-      });
-    });
-    record("信件层收起对话框 + 「上一句」引用（6/6 档）", run.code === 0, { tail: run.out.trim().split("\n").slice(-4) });
+    const run = await runTool("tools/qa-letter-layer.mjs");
+    record("信件层收起对话框 + 「上一句」引用（6/6 档）", run.code === 0, { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
 
   /* 1ci 浮字提示条压面板（v3.5.433）
@@ -5223,13 +5212,9 @@ test("缺陷回归（串行）", async () => {
      844×390 压 8539px²。本项走 tools/qa-flash-hint.mjs 的三档三场景：
      ①提示先弹→面板后开 重叠必须 0 ②面板先开→提示后弹 同 ③关面板后提示归位、不压对话框。 */
   {
-    const { execFile } = await import("node:child_process");
-    const run = await new Promise((resolve) => {
-      execFile(process.execPath, ["tools/qa-flash-hint.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
-        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
-      });
-    });
-    record("浮字提示条不压浮层面板（3 档 × 3 场景）", run.code === 0, { tail: run.out.trim().split("\n").slice(-4) });
+    const run = await runTool("tools/qa-flash-hint.mjs");
+    record("浮字提示条不压浮层面板（3 档 × 3 场景）", run.code === 0,
+      { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
 
   /* 1cj CG 图鉴大视口下永远少 3 张（v3.5.434）
@@ -5239,13 +5224,9 @@ test("缺陷回归（串行）", async () => {
      tools/qa-cg-more.mjs 三档（390×844 / 320×480 / 1280×900）：390 打开即全量、滚到底全量、
      底部必须是可点 button、320 点按钮能补批、三档 pageerror 0。 */
   {
-    const { execFile } = await import("node:child_process");
-    const run = await new Promise((resolve) => {
-      execFile(process.execPath, ["tools/qa-cg-more.mjs"], { cwd: ROOT, encoding: "utf8", timeout: 600000 }, (err, stdout, stderr) => {
-        resolve({ code: err ? (err.code ?? 1) : 0, out: String(stdout || "") + String(stderr || "") });
-      });
-    });
-    record("CG 图鉴分批加载覆盖全部画（3 档视口）", run.code === 0, { tail: run.out.trim().split("\n").slice(-4) });
+    const run = await runTool("tools/qa-cg-more.mjs");
+    record("CG 图鉴分批加载覆盖全部画（3 档视口）", run.code === 0,
+      { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
 
   /* 1ca 配乐被浏览器拦下时玩家侧完全无感知（v3.5.455）
@@ -5519,6 +5500,13 @@ test("缺陷回归（串行）", async () => {
   }
 
   console.log(JSON.stringify(results, null, 1));
-  console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
+  /* v3.5.459：统计口径修正 —— 原来「通过」算的是 `results.length - skipped.length`，
+     完全不看每项的 ok，于是 184/186（真有 2 项红）会被打成「通过 186 / 186」，
+     读日志的人只会看到一片绿。真正会不会挂靠下一行 assert，但日志本身在骗人。
+     现在按 ok 实计，并把失败项名字一并打出来。 */
+  const passedCount = results.filter((r) => r.ok && !r.skipped).length;
+  const failedNames = results.filter((r) => !r.ok).map((r) => r.name);
+  console.log(`缺陷回归：通过 ${passedCount} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`
+    + (failedNames.length ? `，失败 ${failedNames.length}（${failedNames.join("；")}）` : ""));
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
 });
