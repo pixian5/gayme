@@ -5413,6 +5413,92 @@ test("缺陷回归（串行）", async () => {
     record('被拦态有「立即重试」按钮且能救回音乐、关音乐时不给按钮（两档）', ok, rows);
   }
 
+  // 1cd. 音乐音量行必须有「▶ 试听」，并且真的能试出来（v3.5.458）
+  //   原缺陷：音效行一直有试听按钮、滑杆松手还自动试听，音乐行什么都没有。
+  //   玩家拖 BGM 音量滑杆时，音乐若没在播/被拦/关着就完全没声，只能凭猜。
+  //   本用例同时锁住「加了按钮不能把五条滑杆挤歪」（320@130% 最容易出事）。
+  {
+    const rows = [];
+    for (const vp of [{ w: 390, h: 844, scale: 1 }, { w: 320, h: 480, scale: 1.3 }]) {
+      const { ctx, page } = await openPage({ viewport: { width: vp.w, height: vp.h }, hasTouch: true, isMobile: true,
+        initScript: () => {
+          window.__blockPlay = true;
+          const raw = HTMLMediaElement.prototype.play;
+          HTMLMediaElement.prototype.play = function () {
+            if (window.__blockPlay) { const e = new Error("blocked"); e.name = "NotAllowedError"; return Promise.reject(e); }
+            return raw.apply(this, arguments);
+          };
+        } });
+      let r = null; const errs = [];
+      page.on("pageerror", (e) => errs.push(String(e.message || e).slice(0, 120)));
+      try {
+        await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+        r = await page.evaluate(async (scale) => {
+          const w = (ms) => new Promise((x) => setTimeout(x, ms));
+          window.Saves.clearAll();
+          window.Saves.updateSetting("bgm", true);
+          if (scale !== 1) window.Saves.updateSetting("fontScale", scale);
+          window.__game.newGame();
+          await w(1500);
+          document.querySelector("#tutorial-layer .tutorial-ok")?.click();
+          await w(1400);
+          document.querySelector(".gh-modal button")?.click();
+          await w(400);
+          document.querySelector('#top-bar button[data-menu="config"]')?.click();
+          await w(900);
+          const btn = document.getElementById("cfg-bgm-test");
+          const geo = () => {
+            if (!btn) return { missing: true };
+            const b = btn.getBoundingClientRect();
+            const sl = document.getElementById("cfg-bgmvolume");
+            const sr = sl ? sl.getBoundingClientRect() : null;
+            const sfx = document.getElementById("cfg-sfxvolume")?.getBoundingClientRect();
+            const rowEl = btn.closest(".config-row");
+            return { h: Math.round(b.height), w: Math.round(b.width),
+              bgmRight: sr ? Math.round(sr.right) : null, bgmW: sr ? Math.round(sr.width) : null,
+              sfxRight: sfx ? Math.round(sfx.right) : null, sfxW: sfx ? Math.round(sfx.width) : null,
+              rowOverflowX: rowEl ? rowEl.scrollWidth > rowEl.clientWidth + 1 : null,
+              label: btn.getAttribute("aria-label") };
+          };
+          // 被拦：点试听必须如实说被拦，且不许把状态说成已在播放
+          const blocked = { ...geo(), hint: null };
+          btn?.click(); await w(1600);
+          blocked.hint = document.getElementById("flash-hint")?.textContent || null;
+          blocked.blocked = window.__game.bgmState().blocked;
+          // 解除拦截：再点一次必须真的起来
+          window.__blockPlay = false;
+          btn?.click(); await w(1700);
+          const bst = window.__game.bgmState();
+          const fixed = { ...geo(), hint: document.getElementById("flash-hint")?.textContent || null,
+            blocked: bst.blocked, elPaused: bst.el ? bst.el.paused : null };
+          // 关掉音乐：不许瞎播，要给「先打开再试听」
+          window.Saves.updateSetting("bgm", false);
+          btn?.click(); await w(1100);
+          const off = { hint: document.getElementById("flash-hint")?.textContent || null,
+            enabled: window.__game.bgmState().enabled };
+          window.Saves.updateSetting("bgm", true);
+          // 320 档按钮要能滚进视口点到
+          btn?.scrollIntoView({ block: "center" }); await w(250);
+          const br = btn ? btn.getBoundingClientRect() : null;
+          const reachable = br ? br.top >= 0 && br.bottom <= innerHeight + 1 : false;
+          return { before: geo(), blocked, fixed, off, reachable };
+        }, vp.scale);
+      } finally { await ctx.close(); }
+      rows.push({ vp: `${vp.w}x${vp.h}@${Math.round(vp.scale * 100)}%`, r, errs });
+    }
+    const ok = rows.every((x) => x.r && !x.r.before.missing
+      && x.r.before.h >= 32 && x.r.before.label === "试听背景音乐"
+      && x.r.before.rowOverflowX === false && x.r.reachable === true
+      && x.r.blocked.hint && /音乐被系统拦下/.test(x.r.blocked.hint) && x.r.blocked.blocked === true
+      && /背景音乐已在播放（音量/.test(x.r.fixed.hint || "") && x.r.fixed.blocked === false
+      && x.r.fixed.elPaused === false
+      && /先打开再试听/.test(x.r.off.hint || "") && x.r.off.enabled === false
+      // 加了按钮之后滑杆仍与音效行同形（右端与宽度一致），否则五条滑杆会歪
+      && x.r.before.bgmRight === x.r.before.sfxRight && x.r.before.bgmW === x.r.before.sfxW
+      && x.errs.length === 0);
+    record('音乐音量行有「▶ 试听」且能救回音乐、关音乐时提示先打开（两档）', ok, rows);
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

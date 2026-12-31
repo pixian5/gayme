@@ -338,11 +338,19 @@ window.SakuraPanels = function (C) {
           <span id="cfg-sfxvolume-val" class="config-val">${Math.round((s.sfxVolume ?? 0.6) * 100)}%</span>
         </div>
       </div>
-      <div class="config-row">
+      <!-- v3.5.458：音效行一直有「▶ 试听」，音乐行没有 —— 玩家拖 BGM 音量滑杆时听不到任何反馈
+           （音乐没在播/被系统拦着/已关掉时尤其完全没有声），只能凭猜。这里补齐对称性：
+           按钮点一下重起播并回报结果，滑杆松手也静默试一次（与音效行 onchange 的口径一致）。
+           结构沿用 v3.5.293 为音效行定的两段式（标签+试听一行、滑杆+数值一行），
+           否则 320@130% 下按钮会把滑杆挤到只剩 80px。 -->
+      <div class="config-row config-row--sfx">
         <label>背景音乐音量</label>
-        <input type="range" id="cfg-bgmvolume" min="0" max="1" step="0.1" value="${escapeHtml(String(s.bgmVolume ?? 0.4))}"
-               aria-label="背景音乐音量" aria-valuetext="${escapeHtml(String(Math.round((s.bgmVolume ?? 0.4) * 100)))}%">
-        <span id="cfg-bgmvolume-val" class="config-val">${Math.round((s.bgmVolume ?? 0.4) * 100)}%</span>
+        <button id="cfg-bgm-test" type="button" class="config-sfx-test" aria-label="试听背景音乐">▶ 试听</button>
+        <div class="config-slider-line">
+          <input type="range" id="cfg-bgmvolume" min="0" max="1" step="0.1" value="${escapeHtml(String(s.bgmVolume ?? 0.4))}"
+                 aria-label="背景音乐音量" aria-valuetext="${escapeHtml(String(Math.round((s.bgmVolume ?? 0.4) * 100)))}%">
+          <span id="cfg-bgmvolume-val" class="config-val">${Math.round((s.bgmVolume ?? 0.4) * 100)}%</span>
+        </div>
       </div>
       <div class="config-row">
         <label style="color:#ff8888;">清空所有存档与图鉴</label>
@@ -452,6 +460,24 @@ window.SakuraPanels = function (C) {
       if ((Saves.settings.sfxVolume ?? 0.6) > 0) playSfx("letter");
     };
     // v3.3.5：背景音乐音量滑杆（此前设置面板只有音效音量，BGM 音量无 UI）
+    /* v3.5.458：音乐试听 —— 复用 457 的 retryBgm（重起播 + 650ms 真判定），
+       这样「试听」与状态行「立即重试」走同一条路（同一件事只留一份实现）。
+       按钮给了结果提示；滑杆松手静默试一次，不打扰玩家。 */
+    const bgmTestBtn = document.getElementById("cfg-bgm-test");
+    const previewBgm = async (quiet) => {
+      if (!Saves.settings.bgm) {
+        if (!quiet) flashAction("背景音乐已关闭，先打开再试听", 1800);
+        return { ok: false };
+      }
+      let r = { ok: false };
+      try { r = (await window.__game?.retryBgm?.()) || { ok: false }; } catch (e) { r = { ok: false }; }
+      if (!quiet) {
+        const vol = Math.round((Saves.settings.bgmVolume ?? 0.4) * 100);
+        flashAction(r.ok ? "背景音乐已在播放（音量 " + vol + "%）" : "音乐被系统拦下：点一下屏幕，或检查设备静音", 2200);
+      }
+      return r;
+    };
+    if (bgmTestBtn) bgmTestBtn.onclick = () => { previewBgm(false); };
     const bgmSlider = document.getElementById("cfg-bgmvolume");
     const bgmVal = document.getElementById("cfg-bgmvolume-val");
     bgmSlider.oninput = () => {
@@ -465,6 +491,11 @@ window.SakuraPanels = function (C) {
         // 真实 BGM 直接改音量（淡入过程中目标值也由 fadeBgm 每帧重读）
         if (bgmAudioEl) bgmAudioEl.volume = v;
       }
+    };
+    /* v3.5.458：松手时静默试听一次 —— 与音效行 「滑杆松手也试听一次」同一口径。
+       音乐没在播（标题页回来 / 被拦过 / 刚打开过）时，这样一拖就能听出音量是否合适。 */
+    bgmSlider.onchange = () => {
+      if ((Saves.settings.bgmVolume ?? 0.4) > 0) previewBgm(true);
     };
     // v3.3.12：界面字号缩放滑杆
     const fontSlider = document.getElementById("cfg-fontscale");
