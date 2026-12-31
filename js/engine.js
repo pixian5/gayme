@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.455：配乐被浏览器拦下时，玩家侧此前完全没有感知——设置里音乐显示「开启」，
+         实际一点声都没有，也没有任何提示（实测覆盖 HTMLMediaElement.play 成 reject
+         NotAllowedError 后：el.paused=true、#flash-hint 根本不存在）。本版把这件事说出声：
+         ①新增 noteBgmBlocked() 单点实现（真实曲目 play 被拒、回前台恢复失败两个入口共用）；
+         ②被拦时 flashAction 提示一次「音乐被系统拦下，点一下屏幕就能播放」，同一次会话不重复打扰；
+         ③用户手势重试后 700ms 判结果：成起播 → 「音乐已恢复播放」闭环，仍失败 → 
+         「可在设置里关掉音乐」并停止无限重绑（bgmRetryFailed）；
+         ④__game.bgmState() 增 blocked 位，供契约与 e2e 断言。
    v3.5.454：只发 pagehide 的内核下配乐照旧在响（v3.5.453 的漏网）。v3.5.453 把暂停挂在
          visibilitychange 的 hidden 分支，但 Safari 进 bfcache、以及 pagehide 先于 visibilitychange
          的情形可能只发 pagehide：实测只派发 pagehide(persisted=true) 后真实曲目 el.paused 仍 false、
@@ -2844,10 +2852,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.454";
+  const GAME_VERSION = "3.5.455";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.455", note: "配乐被浏览器自动播放策略拦下时玩家侧完全无感知：设置里音乐显示「开启」，实际一点声音都没有，也没有任何提示——实测把 HTMLMediaElement.play 覆盖为 reject(NotAllowedError) 后 el.paused=true、#flash-hint 根本不存在，玩家只会以为音乐坏了或以为自己关过。本版把静音状态说出来：①新增 noteBgmBlocked() 作为唯一实现（真实曲目 play 被拒、回前台恢复失败两个入口共用，口径同 v3.5.454「同一件事只留一份实现」）；②被拦时 flashAction 提示一次「音乐被系统拦下，点一下屏幕就能播放」（同一次会话只提示一次，不反复打扰）；③已有的手势解锁重试现在也给闭环：700ms 后判定，起播成功提示「音乐已恢复播放」，仍失败提示「可在设置里关掉音乐」并置 bgmRetryFailed 停止无限重绑（原来每次点击都会重试转圈）；④window.__game.bgmState() 增 blocked 只读位，契约与 e2e 可断言。探针 tools/tmp-bgmblock455.mjs 实测：拦截时 el.paused=true 且提示出现，点屏后 paused=false、blocked 回 false、提示切到已恢复。契约 tests/bgm-blocked-feedback.test.mjs 新增，defects 新增 1ca。门禁 npm test 见发版回填。" },
     { ver: "3.5.454", note: "只发 pagehide 的内核下配乐照旧在响（v3.5.453 的漏网）：v3.5.453 把暂停挂在 visibilitychange 的 hidden 分支，但 Safari 进 bfcache、以及 pagehide 先于 visibilitychange 的情形可能只发 pagehide —— 实测只派发 pagehide(persisted=true) 后真实曲目 el.paused 仍 false、程序化 ctx 仍 running，等于「页面已冻结、配乐还在响」。本版三处收口：①pagehide 分支也调 suspendAudioForHidden()（pause/suspend 幂等，与 hidden 重复触发无害）；②新增 pageshow(persisted) 恢复 —— bfcache 回来不重跑 init、也不一定发 visibilitychange，不接就是「静音且无提示」；③把恢复逻辑抽成 resumeAudioForShown()，visible 与 pageshow 共用一份（v3.5.453 的缺陷本质就是同一件事写两处、只改一处）。探针 tools/tmp-pagehide454.mjs 两路实测：pagehide 后 el.paused false→true、ctx running→suspended，pageshow 后各自恢复；pageshow 非 persisted（正常加载）不重复起播。契约 tests/bgm-hidden-pause.test.mjs 4→7 条（新增 pagehide 暂停、pageshow 恢复、恢复逻辑只有一份实现），defects 1bz 扩为「hidden / pagehide 两个入口」。门禁 npm test 496/496。" },
     { ver: "3.5.453", note: "切后台/锁屏时配乐不暂停：v3.4.79 只补了「回前台恢复音频」（AudioContext.resume + BGM 元素 play），hidden 分支却一直只有 autoSave(true)——手机锁屏、切到别的 App、切标签，配乐照旧在响（真实 ogg 与程序化 WebAudio 两条路径都没停），既扰人又耗电；而「回前台专门 resume」恰好说明设计意图是「前台才播」，hidden 侧是漏掉的。本版在 hidden 分支补 suspendAudioForHidden()：真实曲目 pause()（回前台由已有逻辑 play 找回、从暂停点续播）、程序化配乐 audioCtx.suspend()（音效一并停，回前台 resume 即恢复），顺序放在 autoSave(true) 之后，音频任何异常都不得影响落盘；程序化调度器本来就有「后台节流不补排全部过期音符」保护（bgmNextTime < now-1 时重置），resume 后不会爆音。另补 window.__game.bgmState 只读诊断口（真实曲目是 new Audio() 且不插入 DOM，页面里查不到，e2e 只能从闭包读）。契约 tests/bgm-hidden-pause.test.mjs 4 条；探针 tools/tmp-bgmpause.mjs 实测 hidden 后 el.paused=true / ctx=suspended、visible 后恢复。" },
     { ver: "3.5.452", note: "回信卡卡头行的名字/标题被省略后没有途径看全名。v3.5.451 为防「长名字把读信区挤成可滚」把两行改成单行省略，代价是截断后彻底看不到全文：320×480@130% 下 8 字名字只露 4 个字（「欧阳雨晴…」）、16 字标题被截 210px；触屏没有 hover、这两行又不在 Tab 序列里，玩家分不清这封信是谁寄的、主题是什么。存档槽在 v3.5.307/3.5.320/3.5.349 早已立过规矩「被截断的单行必须能点一下看全名」，本版把同一条补到卡头行：名字/标题带 title（桌面 hover）+ data-full-name（触屏点按），点按与 Enter/空格都给顶部提示（flashHint preempt，点按立刻回显不排队）；并且只有**真被截断**（scrollWidth 超过 clientWidth）的元素才进 Tab 序列、才保留 button 语义，没截断时点它应当没反应而不是复述已经显示的字（口径同 v3.5.405 滚动区 tabIndex）。另加一层字体兜底：首帧字体未就位时 scrollWidth 偏小，会把「其实已截断」误判成「没截断」，所以下一帧判一次、document.fonts.ready 之后再判一次（幂等）。实测 tools/tmp-headfull452.mjs + tools/tmp-headtab452.mjs：真实数据（林诗雨 / 关于小说）四档均 tabIndex=-1、无 role、点按不打扰；把剧本标题改成 16 字后 320×480@130% 标题被截 210px → tabIndex=0 + role=button 并进入 Tab 序列（focusables 含 inbox-head-title），点按与 Enter 都弹出完整标题；卡头行仍 51px、滚动区 233=233 零回归；844×390@130% 名字列 343px 放得下 16 字标题时不进 Tab 也不打扰。契约 tests/inbox-head-fullname.test.mjs 4 条。" },
@@ -6983,6 +6992,11 @@
   function setBgmVolume(v) { const n = Number(v); if (!Number.isFinite(n)) return; if (bgmGain) bgmGain.gain.value = n; if (bgmAudioEl) bgmAudioEl.volume = n; }
   let bgmRealUnavailable = false; // 真实音频整体不可用 → 全部走程序化
   let bgmUnlockBound = false;     // 是否已挂起「等用户手势重试」
+  // v3.5.455：配乐被浏览器自动播放策略拦下时，此前玩家侧完全没有感知——
+  // 设置里音乐显示「开启」，实际一点声音都没有，也没有任何提示。下面两个位用来把这件事说出声。
+  let bgmBlocked = false;         // 真实曲目当前处于「被拦、还没播起来」状态
+  let bgmBlockedHinted = false;   // 「被拦」提示只打扰一次
+  let bgmRetryFailed = false;     // 用户手势重试也失败过：别再让他反复点
   // 程序化兜底
   let currentBgm = null;
   let bgmSchedulerTimer = null;
@@ -7140,9 +7154,20 @@
      拆出来的原因：v3.5.453 的恢复逻辑内联在 visible 分支里，现在 bfcache 恢复也要用同一套；
      两处各写一份必然漂移（本轮就是「只补一侧」造成的缺陷，不能再重复同一个错误）。
      条件保持原样：玩家关掉 BGM 时不许自动放。 */
+  /* v3.5.455：配乐「起不来」这件事只在这里说出来。
+     两个入口都会走到：真实曲目 play() 被自动播放策略拒（NotAllowedError）、
+     以及回前台恢复播放失败（iOS 内存回收后 play 同样可能失败）。
+     口径与 v3.5.454 一致：同一件事只留一份实现，别在每个 catch 里各写一遍。 */
+  function noteBgmBlocked() {
+    bgmBlocked = true;
+    bindBgmUnlock();
+    if (!bgmBlockedHinted) { bgmBlockedHinted = true; flashAction("音乐被系统拦下，点一下屏幕就能播放", 1800); }
+  }
+
   function resumeAudioForShown() {
     if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    if (Saves.settings.bgm && bgmAudioEl && bgmAudioEl.paused) bgmAudioEl.play().catch(() => {});
+    // v3.5.455：回前台起不来同样要出声提示，不能继续静默
+    if (Saves.settings.bgm && bgmAudioEl && bgmAudioEl.paused) bgmAudioEl.play().catch(() => noteBgmBlocked());
   }
 
   function playBgmForScene(scene) {
@@ -7198,7 +7223,7 @@
     if (played && played.catch) {
       played.catch((err) => {
         // 自动播放策略拦截：等下一次用户手势再重试
-        if (err && err.name === "NotAllowedError") bindBgmUnlock();
+        if (err && err.name === "NotAllowedError") noteBgmBlocked();   // v3.5.455：静音状态必须让玩家看见
         else if (track.onerror) track.onerror();
       });
     }
@@ -7241,6 +7266,13 @@
       document.removeEventListener("pointerdown", retry);
       document.removeEventListener("keydown", retry);
       if (Saves.settings.bgm && state.currentBg) playBgmForScene(state.currentBg);
+      // v3.5.455：重试结果也要说一声——成功即「已恢复」闭环，仍失败就别让玩家继续点下去
+      if (!bgmBlocked) return;
+      setTimeout(() => {
+        const recovered = Boolean(bgmAudioEl && !bgmAudioEl.paused);
+        if (recovered) { bgmBlocked = false; flashAction("音乐已恢复播放", 1400); }
+        else if (!bgmRetryFailed) { bgmRetryFailed = true; flashAction("音乐仍被系统拦下，可在设置里关掉音乐", 2200); }
+      }, 700);
     };
     document.addEventListener("pointerdown", retry);
     document.addEventListener("keydown", retry);
@@ -8043,6 +8075,8 @@
       el: bgmAudioEl ? { paused: bgmAudioEl.paused, src: String(bgmAudioEl.src || "").split("/").pop() } : null,
       program: Boolean(currentBgm),
       ctx: audioCtx ? audioCtx.state : null,
+      // v3.5.455：被自动播放策略拦下时为 true，给契约与 e2e 一个可断言的位
+      blocked: bgmBlocked,
     }),
     // v3.5.206：线索气泡暴露给 e2e 量触点（之前只能靠真实剧本热点触发，测不到收起按钮尺寸）
     showClueTip: (clue, anchor) => panels.showClueTip(clue, anchor),

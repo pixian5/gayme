@@ -5229,6 +5229,55 @@ test("缺陷回归（串行）", async () => {
     record("CG 图鉴分批加载覆盖全部画（3 档视口）", run.code === 0, { tail: run.out.trim().split("\n").slice(-4) });
   }
 
+  /* 1ca 配乐被浏览器拦下时玩家侧完全无感知（v3.5.455）
+     改前：startRealBgm 的 play() 被自动播放策略拒 → 只 bindBgmUnlock 等手势，一句提示都没有。
+     实测（覆盖 HTMLMediaElement.play 成 reject(NotAllowedError)）el.paused=true、#flash-hint 不存在，
+     设置里音乐显示「开启」但一点声都没有 —— 玩家只会以为音乐坏了或以为自己关过。
+     本项三断言：①被拦时提示条出现且文案是「被拦」那句、bgmState.blocked=true、el.paused=true；
+     ②解除拦截并派发真实 pointerdown 后 700ms：提示切到「音乐已恢复播放」、blocked 回 false、el 起播；
+     ③全程 pageerror 0。 */
+  {
+    const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true,
+      initScript: () => {
+        window.__blockPlay = true;
+        const raw = HTMLMediaElement.prototype.play;
+        HTMLMediaElement.prototype.play = function () {
+          if (window.__blockPlay) {
+            const e = new Error("blocked by autoplay policy"); e.name = "NotAllowedError";
+            return Promise.reject(e);
+          }
+          return raw.apply(this, arguments);
+        };
+      } });
+    const errs = [];
+    page.on('pageerror', (e) => errs.push(String(e && e.message || e).slice(0, 160)));
+    let r = null;
+    try {
+      await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+      r = await page.evaluate(async () => {
+        const w = (ms) => new Promise((x) => setTimeout(x, ms));
+        const hint = () => { const el = document.getElementById('flash-hint'); return el ? el.textContent : ''; };
+        window.Saves.clearAll();
+        window.Saves.updateSetting('bgm', true);
+        window.__game.newGame();
+        await w(1500);
+        document.querySelector('#tutorial-layer .tutorial-ok')?.click();
+        await w(1500);
+        const blocked = { text: hint(), state: window.__game.bgmState() };
+        window.__blockPlay = false;                       // 解除拦截 = 真实浏览器在用户手势后放行
+        document.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true }));
+        await w(1400);
+        const after = { text: hint(), state: window.__game.bgmState() };
+        return { blocked, after };
+      });
+    } finally { await ctx.close(); }
+    const ok = r && r.blocked.state.blocked === true && r.blocked.state.el && r.blocked.state.el.paused === true
+      && r.blocked.text === '音乐被系统拦下，点一下屏幕就能播放'
+      && r.after.state.blocked === false && r.after.state.el && r.after.state.el.paused === false
+      && r.after.text === '音乐已恢复播放' && errs.length === 0;
+    record('配乐被自动播放策略拦下时给出可见提示、点屏恢复后闭环（390×844）', ok, { r, errs });
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);
