@@ -52,6 +52,8 @@ test("状态行样式：小字可读、不横向溢出（320@130% 允许两行�
   assert.match(block, /font-size: calc\(12px \* var\(--ui-scale, 1\)\)/, "字号必须跟界面字号");
   assert.match(block, /color: #ffe0a8/, "颜色必须足够亮（深紫底 12px 小字要过 4.5:1）");
   assert.match(block, /word-break: break-word/, "长文案必须能断行，不许撑出横向溢出");
-  assert.match(css, /\.config-row--bgm-state \.config-state-text \{ flex: 1 1 100%; min-width: 0; \}/,
-    "窄屏必须整行铺开且 min-width:0");
+  /* v3.5.457：窄屏下状态文本要与「立即重试」按钮同排（按钮 flex:0 0 auto + margin-left:auto），
+     所以文本从「整行 100%」改成「可伸缩 flex:1 1 auto」；不许取消 min-width:0，否则长文案撑破行。 */
+  assert.match(css, /\.config-row--bgm-state \.config-state-text \{ flex: 1 1 auto; min-width: 0; \}/,
+    "窄屏文本必须可伸缩且 min-width:0（与重试按钮同排，不许撑破行）");
 });

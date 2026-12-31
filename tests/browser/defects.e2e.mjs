@@ -5339,6 +5339,77 @@ test("缺陷回归（串行）", async () => {
     record('设置面板常驻说明音乐真实状态、恢复后零占位（两档）', ok, rows);
   }
 
+  // 1cc. 被拦态必须有显式「立即重试」入口，且它真的能把音乐救回来（v3.5.457）
+  //   原缺陷：455/456 只给了隐式自救（「点一下屏幕」是指针手势重试）。玩家在设置里想主动救一次，
+  //   只能去点别处，而点位常常正好落在对话框上，顺手推进了一句对白 —— 状态行看得见了，却没人能按。
+  {
+    const rows = [];
+    for (const vp of [{ w: 390, h: 844, scale: 1 }, { w: 320, h: 480, scale: 1.3 }]) {
+      const { ctx, page } = await openPage({ viewport: { width: vp.w, height: vp.h }, hasTouch: true, isMobile: true,
+        initScript: () => {
+          window.__blockPlay = true;
+          const raw = HTMLMediaElement.prototype.play;
+          HTMLMediaElement.prototype.play = function () {
+            if (window.__blockPlay) { const e = new Error("blocked"); e.name = "NotAllowedError"; return Promise.reject(e); }
+            return raw.apply(this, arguments);
+          };
+        } });
+      let r = null; const errs = [];
+      page.on("pageerror", (e) => errs.push(String(e.message || e).slice(0, 120)));
+      try {
+        await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
+        r = await page.evaluate(async (scale) => {
+          const w = (ms) => new Promise((x) => setTimeout(x, ms));
+          window.Saves.clearAll();
+          window.Saves.updateSetting("bgm", true);
+          if (scale !== 1) window.Saves.updateSetting("fontScale", scale);
+          window.__game.newGame();
+          await w(1500);
+          document.querySelector("#tutorial-layer .tutorial-ok")?.click();
+          await w(1500);
+          document.querySelector('#top-bar button[data-menu="config"]')?.click();
+          await w(900);
+          const row = document.getElementById("cfg-bgm-state");
+          const btn = row?.querySelector(".config-state-retry");
+          const read = () => {
+            if (!row) return { missing: true };
+            const br = btn ? btn.getBoundingClientRect() : null;
+            return {
+              rowHidden: row.hidden, btnHidden: btn ? btn.hidden : null,
+              btnH: br ? Math.round(br.height) : 0, btnW: br ? Math.round(br.width) : 0,
+              overflowX: row.scrollWidth > row.clientWidth + 1,
+            };
+          };
+          const before = read();
+          btn?.click(); await w(1400);                       // 仍被拦：必须给失败反馈，按钮留着
+          const stillBlocked = { ...read(), hint: document.getElementById("flash-hint")?.textContent || null };
+          window.__blockPlay = false;
+          btn?.click(); await w(1500);                       // 解除后再点：必须恢复
+          const recovered = { ...read(), hint: document.getElementById("flash-hint")?.textContent || null,
+            paused: window.__game.bgmState().paused, blocked: window.__game.bgmState().blocked };
+          // 关掉音乐这种「玩家自己关的」态，不许出现重试按钮
+          window.Saves.updateSetting("bgm", false);
+          window.__game.closeOverlay(); await w(300);
+          document.querySelector('#top-bar button[data-menu="config"]')?.click(); await w(700);
+          const off = (() => { const rr = document.getElementById("cfg-bgm-state");
+            return rr ? { hidden: rr.hidden, btnHidden: rr.querySelector(".config-state-retry")?.hidden } : { missing: true }; })();
+          window.Saves.updateSetting("bgm", true);
+          return { before, stillBlocked, recovered, off, retryFn: typeof window.__game.retryBgm };
+        }, vp.scale);
+      } finally { await ctx.close(); }
+      rows.push({ vp: `${vp.w}x${vp.h}@${Math.round(vp.scale * 100)}%`, r, errs });
+    }
+    const ok = rows.every((x) => x.r && x.r.retryFn === "function"
+      && x.r.before.btnHidden === false && x.r.before.btnH >= 32 && x.r.before.overflowX === false
+      && x.r.stillBlocked.btnHidden === false && /仍无法播放/.test(x.r.stillBlocked.hint || "")
+      && x.r.recovered.rowHidden === true && x.r.recovered.btnHidden === true
+      && x.r.recovered.paused === false && x.r.recovered.blocked === false
+      && /音乐已恢复播放/.test(x.r.recovered.hint || "")
+      && x.r.off.hidden === true && x.r.off.btnHidden === true
+      && x.errs.length === 0);
+    record('被拦态有「立即重试」按钮且能救回音乐、关音乐时不给按钮（两档）', ok, rows);
+  }
+
   console.log(JSON.stringify(results, null, 1));
   console.log(`缺陷回归：通过 ${results.length - skipped.length} / ${results.length}，跳过 ${skipped.length}${skipped.length ? "（" + skipped.join("；") + "）" : ""}`);
   assert.equal(failures.length, 0, `失败 ${failures.length} 项：${JSON.stringify(failures)}`);

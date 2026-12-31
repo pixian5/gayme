@@ -3,6 +3,11 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.457：被拦态给出「立即重试」按钮 —— 455/456 的「点一下屏幕就能播放」是隐式重试（指针手势），
+         玩家想主动救一次时只能点别处，可能正好推进一句对白。设置状态行新增按钮，仅在 blocked 态出现，
+         点击调 __game.retryBgm()（引擎新增、可 await：重起播后 650ms 读 bgmAudioEl.paused 判定，
+         起来则清 blocked/retryFailed 并 emitBgmState），面板按结果 flashAction「音乐已恢复播放」/
+         「仍无法播放，请检查设备静音或音量」，随后重刷状态行。
    v3.5.456：v3.5.455 的提示只停留 1.8 秒 —— 玩家事后打开设置，仍然只看到「背景音乐 开启」，
          而音乐可能正被系统拦着（同一缺陷的另一半）。本版把真实状态常驻到设置面板：
          新增一行 #cfg-bgm-state（默认 hidden，正常态零占位）—— 被拦时「⚠ 音乐被系统拦下，
@@ -2859,10 +2864,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.456";
+  const GAME_VERSION = "3.5.457";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.457", note: "被拦态给「立即重试」按钮" },
     { ver: "3.5.456", note: "设置里看不到音乐的真实状态（v3.5.455 的另一半）：455 给被自动播放策略拦下的情形补了一次 flashAction，但那只停 1.8 秒——玩家事后回到设置，仍然只看到「背景音乐 开启」这两个字，而音乐可能正被系统拦着或已退化为合成音，于是只能以为「音乐坏了/我关过」。本版把状态常驻到设置面板：音乐开关下面新增一行 #cfg-bgm-state（role=status、aria-live），默认 hidden（正常播放/正常关闭时零占位，四档设置面板的对齐断言不受影响），只在两种玩家看不懂的非正常态出现——「⚠ 音乐被系统拦下，点一下屏幕即可播放」「当前为合成音（音频文件不可用）」；数据来自 __game.bgmState()（453 的只读口 + 455 的 blocked 位），引擎侧新增 emitBgmState() 在 play 被拒/恢复/起播/停播/退化时派发 game:bgmstate，面板开着就即时刷新（面板未挂载时自动解绑监听）。踩到一个真坑：.config-row 是 display:flex，会盖掉 UA 的 [hidden]{display:none}——探针实测 hidden 时这一行仍占 48px，正常态平白多出一块空白，必须显式 .config-row[hidden]{display:none}；修后 hidden h=0、异常态 48px（320×480@130% 66px 两行，无横向溢出）。实测 tools/tmp-bgmstatus456.mjs 两档：被拦时行出现且文案正确、解除并点屏后 hidden 复原。契约 tests/bgm-status-hint.test.mjs 4 条，defects 新增 1cb。" },
     { ver: "3.5.455", note: "配乐被浏览器自动播放策略拦下时玩家侧完全无感知：设置里音乐显示「开启」，实际一点声音都没有，也没有任何提示——实测把 HTMLMediaElement.play 覆盖为 reject(NotAllowedError) 后 el.paused=true、#flash-hint 根本不存在，玩家只会以为音乐坏了或以为自己关过。本版把静音状态说出来：①新增 noteBgmBlocked() 作为唯一实现（真实曲目 play 被拒、回前台恢复失败两个入口共用，口径同 v3.5.454「同一件事只留一份实现」）；②被拦时 flashAction 提示一次「音乐被系统拦下，点一下屏幕就能播放」（同一次会话只提示一次，不反复打扰）；③已有的手势解锁重试现在也给闭环：700ms 后判定，起播成功提示「音乐已恢复播放」，仍失败提示「可在设置里关掉音乐」并置 bgmRetryFailed 停止无限重绑（原来每次点击都会重试转圈）；④window.__game.bgmState() 增 blocked 只读位，契约与 e2e 可断言。探针 tools/tmp-bgmblock455.mjs 实测：拦截时 el.paused=true 且提示出现，点屏后 paused=false、blocked 回 false、提示切到已恢复。契约 tests/bgm-blocked-feedback.test.mjs 新增，defects 新增 1ca。门禁 npm test 见发版回填。" },
     { ver: "3.5.454", note: "只发 pagehide 的内核下配乐照旧在响（v3.5.453 的漏网）：v3.5.453 把暂停挂在 visibilitychange 的 hidden 分支，但 Safari 进 bfcache、以及 pagehide 先于 visibilitychange 的情形可能只发 pagehide —— 实测只派发 pagehide(persisted=true) 后真实曲目 el.paused 仍 false、程序化 ctx 仍 running，等于「页面已冻结、配乐还在响」。本版三处收口：①pagehide 分支也调 suspendAudioForHidden()（pause/suspend 幂等，与 hidden 重复触发无害）；②新增 pageshow(persisted) 恢复 —— bfcache 回来不重跑 init、也不一定发 visibilitychange，不接就是「静音且无提示」；③把恢复逻辑抽成 resumeAudioForShown()，visible 与 pageshow 共用一份（v3.5.453 的缺陷本质就是同一件事写两处、只改一处）。探针 tools/tmp-pagehide454.mjs 两路实测：pagehide 后 el.paused false→true、ctx running→suspended，pageshow 后各自恢复；pageshow 非 persisted（正常加载）不重复起播。契约 tests/bgm-hidden-pause.test.mjs 4→7 条（新增 pagehide 暂停、pageshow 恢复、恢复逻辑只有一份实现），defects 1bz 扩为「hidden / pagehide 两个入口」。门禁 npm test 496/496。" },
@@ -7295,6 +7301,20 @@
     document.addEventListener("keydown", retry);
   }
 
+  /* v3.5.457：给玩家一个明确的自救入口。
+     v3.5.455/456 的说法是「点一下屏幕就能播放」，但那是指针/键盘的隐式重试 —— 玩家在设置里
+     想主动重试时反而只能去点别处（可能正好推进了一句对白）。这里提供可 await 的显式重试，
+     返回是否真的起来了，面板据此给结果。 */
+  async function retryBgmPlay() {
+    if (!Saves.settings.bgm) return { ok: false, reason: "disabled" };
+    if (!state.currentBg) return { ok: false, reason: "no-scene" };
+    playBgmForScene(state.currentBg);
+    await new Promise((r) => setTimeout(r, 650));
+    const ok = Boolean(bgmAudioEl && !bgmAudioEl.paused);
+    if (ok) { bgmBlocked = false; bgmRetryFailed = false; emitBgmState(); }
+    return { ok, reason: ok ? "" : "still-blocked" };
+  }
+
   function stopBgm() {
     if (bgmFadeRaf) { cancelAnimationFrame(bgmFadeRaf); bgmFadeRaf = null; }
     if (bgmFadePrev) {
@@ -8087,6 +8107,7 @@
     restoreLetterDraft,
     /* v3.5.453：音频状态只读诊断口（e2e 断言「切后台是否真的停播」，正式环境无害）。
        真实曲目是 new Audio(url) 且不插入 DOM，页面里查不到，只能从闭包读。 */
+    retryBgm: () => retryBgmPlay(),
     bgmState: () => ({
       mood: bgmMood,
       enabled: Boolean(Saves.settings.bgm),

@@ -324,6 +324,7 @@ window.SakuraPanels = function (C) {
            只有「被拦」「退化为合成音」这两种非正常态才出现。 -->
       <div class="config-row config-row--bgm-state" id="cfg-bgm-state" role="status" aria-live="polite" hidden>
         <span class="config-state-text"></span>
+        <button type="button" class="config-state-retry" hidden>立即重试</button>
       </div>
       <!-- v3.5.293：试听按钮原来和滑杆同排，320@130% 下滑杆只剩 88px。改成两段结构：
            「标签 … 试听」一行、「滑杆 数值」一行——用 flex-basis:100% 的包裹层强制换行，
@@ -406,7 +407,24 @@ window.SakuraPanels = function (C) {
       }
       bgmStateRow.hidden = !msg;
       if (text) text.textContent = msg;
+      // v3.5.457：只有「被拦」这种玩家能自救的状态才给按钮；合成音是资源问题，重试没意义
+      const retryBtn = bgmStateRow.querySelector(".config-state-retry");
+      if (retryBtn) retryBtn.hidden = !(st && st.enabled && st.blocked);
     };
+    const bgmRetryBtn = bgmStateRow?.querySelector(".config-state-retry");
+    if (bgmRetryBtn) {
+      bgmRetryBtn.onclick = async () => {
+        if (typeof window.__game?.retryBgm !== "function") return;
+        bgmRetryBtn.disabled = true;
+        bgmRetryBtn.textContent = "重试中…";
+        let r = { ok: false };
+        try { r = await window.__game.retryBgm(); } catch (e) { r = { ok: false }; }
+        bgmRetryBtn.disabled = false;
+        bgmRetryBtn.textContent = "立即重试";
+        flashAction(r.ok ? "音乐已恢复播放" : "仍无法播放，请检查设备静音或音量", 2000);
+        syncBgmState();
+      };
+    }
     syncBgmState();
     /* 引擎在状态变化时会派发 game:bgmstate（被拦 / 恢复 / 停播），面板开着就即时刷新 */
     const onBgmState = () => { if (!bgmStateRow.isConnected) { document.removeEventListener("game:bgmstate", onBgmState); return; } syncBgmState(); };
