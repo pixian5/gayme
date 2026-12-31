@@ -5385,8 +5385,11 @@ test("缺陷回归（串行）", async () => {
           const stillBlocked = { ...read(), hint: document.getElementById("flash-hint")?.textContent || null };
           window.__blockPlay = false;
           btn?.click(); await w(1500);                       // 解除后再点：必须恢复
+          const bst = window.__game.bgmState();
           const recovered = { ...read(), hint: document.getElementById("flash-hint")?.textContent || null,
-            paused: window.__game.bgmState().paused, blocked: window.__game.bgmState().blocked };
+            // 坑：bgmState() 没有顶层 paused —— 真实曲目是 new Audio(url) 且不入 DOM，暂停位挂在 el 上，
+            // 写成 bgmState().paused 会恒为 undefined，断言永远失败（本轮实测踩到）。
+            elPaused: bst.el ? bst.el.paused : null, blocked: bst.blocked };
           // 关掉音乐这种「玩家自己关的」态，不许出现重试按钮
           window.Saves.updateSetting("bgm", false);
           window.__game.closeOverlay(); await w(300);
@@ -5403,7 +5406,7 @@ test("缺陷回归（串行）", async () => {
       && x.r.before.btnHidden === false && x.r.before.btnH >= 32 && x.r.before.overflowX === false
       && x.r.stillBlocked.btnHidden === false && /仍无法播放/.test(x.r.stillBlocked.hint || "")
       && x.r.recovered.rowHidden === true && x.r.recovered.btnHidden === true
-      && x.r.recovered.paused === false && x.r.recovered.blocked === false
+      && x.r.recovered.elPaused === false && x.r.recovered.blocked === false
       && /音乐已恢复播放/.test(x.r.recovered.hint || "")
       && x.r.off.hidden === true && x.r.off.btnHidden === true
       && x.errs.length === 0);
