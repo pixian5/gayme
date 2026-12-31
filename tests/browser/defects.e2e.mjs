@@ -5212,7 +5212,11 @@ test("缺陷回归（串行）", async () => {
      844×390 压 8539px²。本项走 tools/qa-flash-hint.mjs 的三档三场景：
      ①提示先弹→面板后开 重叠必须 0 ②面板先开→提示后弹 同 ③关面板后提示归位、不压对话框。 */
   {
-    const run = await runTool("tools/qa-flash-hint.mjs");
+    /* v3.5.459：这两条外部脚本默认打 http://127.0.0.1:41799/index.html —— 那是**手动起**的静态服务，
+       环境一重置（/tmp 被清、进程被杀）就拒绝连接，脚本 1.1 秒就抛 ERR_CONNECTION_REFUSED。
+       第三轮「181/182 资源性偶发」的真根因就是它：defects 自己明明有 41791 端口的 server（URL），
+       却没有传给它。现在显式传 --url，两条脚本不再依赖任何外部服务。 */
+    const run = await runTool("tools/qa-flash-hint.mjs", [`--url=${URL}/index.html`]);
     record("浮字提示条不压浮层面板（3 档 × 3 场景）", run.code === 0,
       { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
@@ -5224,7 +5228,7 @@ test("缺陷回归（串行）", async () => {
      tools/qa-cg-more.mjs 三档（390×844 / 320×480 / 1280×900）：390 打开即全量、滚到底全量、
      底部必须是可点 button、320 点按钮能补批、三档 pageerror 0。 */
   {
-    const run = await runTool("tools/qa-cg-more.mjs");
+    const run = await runTool("tools/qa-cg-more.mjs", [`--url=${URL}/index.html`]);
     record("CG 图鉴分批加载覆盖全部画（3 档视口）", run.code === 0,
       { attempts: run.attempts, codes: run.codes, head: run.head, tail: run.tail });
   }
