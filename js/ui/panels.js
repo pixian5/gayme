@@ -514,7 +514,8 @@ window.SakuraPanels = function (C) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `sakura-letters-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      // v3.5.459：文件名日期按本地时区（此前 toISOString() 是 UTC，东八区凌晨会写成昨天）
+      link.download = `sakura-letters-backup-${Saves.localDateStamp()}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 0);
       flashAction(backup.incompleteKeys && backup.incompleteKeys.length

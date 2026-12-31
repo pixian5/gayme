@@ -3,6 +3,10 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.459：导出文件名日期写成「昨天」—— 设置面板「导出存档」与账号「导出账号数据」的文件名
+         用 toISOString 取日期（UTC），东八区 00:00–08:00 导出时本地已是今天、UTC 还是昨天
+         （实测 2027-01-01 05:09 CST 导出得到 sakura-letters-backup-2026-12-31.json）。
+         Saves 新增 localDateStamp()（本地年月日补零拼 YYYY-MM-DD），两处导出文件名改走它。
    v3.5.458：设置里补上「背景音乐试听」—— 音效行一直有「▶ 试听」且滑杆松手自动试听，音乐行什么都没有：
          玩家拖 BGM 音量滑杆时，音乐没在播/被拦/已关就完全没声，只能凭猜拖到哪一档。
          音乐音量行改成与音效行同款两段式（标签+试听 / 滑杆+数值），按钮点一下复用 457 的
@@ -2869,10 +2873,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.458";
+  const GAME_VERSION = "3.5.459";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.459", note: "导出文件名日期写成 UTC（东八区凌晨导出会写成昨天）—— 改按本地日期" },
     { ver: "3.5.458", note: "设置里补上背景音乐试听（音效行有、音乐行没有）" },
     { ver: "3.5.457", note: "被拦态给「立即重试」按钮" },
     { ver: "3.5.456", note: "设置里看不到音乐的真实状态（v3.5.455 的另一半）：455 给被自动播放策略拦下的情形补了一次 flashAction，但那只停 1.8 秒——玩家事后回到设置，仍然只看到「背景音乐 开启」这两个字，而音乐可能正被系统拦着或已退化为合成音，于是只能以为「音乐坏了/我关过」。本版把状态常驻到设置面板：音乐开关下面新增一行 #cfg-bgm-state（role=status、aria-live），默认 hidden（正常播放/正常关闭时零占位，四档设置面板的对齐断言不受影响），只在两种玩家看不懂的非正常态出现——「⚠ 音乐被系统拦下，点一下屏幕即可播放」「当前为合成音（音频文件不可用）」；数据来自 __game.bgmState()（453 的只读口 + 455 的 blocked 位），引擎侧新增 emitBgmState() 在 play 被拒/恢复/起播/停播/退化时派发 game:bgmstate，面板开着就即时刷新（面板未挂载时自动解绑监听）。踩到一个真坑：.config-row 是 display:flex，会盖掉 UA 的 [hidden]{display:none}——探针实测 hidden 时这一行仍占 48px，正常态平白多出一块空白，必须显式 .config-row[hidden]{display:none}；修后 hidden h=0、异常态 48px（320×480@130% 66px 两行，无横向溢出）。实测 tools/tmp-bgmstatus456.mjs 两档：被拦时行出现且文案正确、解除并点屏后 hidden 复原。契约 tests/bgm-status-hint.test.mjs 4 条，defects 新增 1cb。" },

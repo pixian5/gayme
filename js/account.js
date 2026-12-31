@@ -1829,7 +1829,8 @@
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `sakura-account-${state.me.username}-${new Date().toISOString().slice(0, 10)}.json`;
+      // v3.5.459：文件名日期按本地时区（此前 toISOString() 是 UTC，东八区凌晨会写成昨天）
+      link.download = `sakura-account-${state.me.username}-${Saves.localDateStamp()}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("账号数据已导出", "ok");

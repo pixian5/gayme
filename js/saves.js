@@ -1655,6 +1655,14 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   },
 
+  /* v3.5.459：本地日期戳「YYYY-MM-DD」（导出文件名用）。
+     ⚠ 不要用 toISOString 取日期 —— 那是 UTC 日期，东八区 00:00–08:00
+     （以及西半球相应时段）导出时文件名会写成「昨天/今天」。 */
+  localDateStamp(d = new Date()) {
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  },
+
   clearAll() {
     // 复用 GAME_STORAGE_KEYS，避免与上方清单重复维护（此前两处各列 100 多项，易漏键）
     const keys = [META_KEY, ...GAME_STORAGE_KEYS];
