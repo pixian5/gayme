@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.454：只发 pagehide 的内核下配乐照旧在响（v3.5.453 的漏网）。v3.5.453 把暂停挂在
+         visibilitychange 的 hidden 分支，但 Safari 进 bfcache、以及 pagehide 先于 visibilitychange
+         的情形可能只发 pagehide：实测只派发 pagehide(persisted=true) 后真实曲目 el.paused 仍 false、
+         程序化 ctx 仍 running —— 页面已冻结、配乐还在响。本版三处收口：pagehide 分支也调
+         suspendAudioForHidden()（pause 与 suspend 幂等，与 hidden 重复触发无害）；
+         新增 pageshow(persisted) 恢复 —— bfcache 回来不重跑 init、也不一定发 visibilitychange，
+         不接就是「静音且无提示」；同时把恢复逻辑抽成 resumeAudioForShown()，visible 与 pageshow
+         共用一份（v3.5.453 的缺陷本质就是同一件事写两处、只改一处，不能再犯）。
    v3.5.453：切后台 / 锁屏时配乐不暂停。v3.4.79 只补了「回前台恢复音频」这一侧
          （AudioContext.resume + BGM 元素 play），hidden 分支却一直只有 autoSave(true)，
          手机锁屏、切到别的 App、切标签，配乐照旧在响：真实 ogg 与程序化 WebAudio 两条路径都没停，
@@ -2836,10 +2844,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.453";
+  const GAME_VERSION = "3.5.454";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.454", note: "只发 pagehide 的内核下配乐照旧在响（v3.5.453 的漏网）：v3.5.453 把暂停挂在 visibilitychange 的 hidden 分支，但 Safari 进 bfcache、以及 pagehide 先于 visibilitychange 的情形可能只发 pagehide —— 实测只派发 pagehide(persisted=true) 后真实曲目 el.paused 仍 false、程序化 ctx 仍 running，等于「页面已冻结、配乐还在响」。本版三处收口：①pagehide 分支也调 suspendAudioForHidden()（pause/suspend 幂等，与 hidden 重复触发无害）；②新增 pageshow(persisted) 恢复 —— bfcache 回来不重跑 init、也不一定发 visibilitychange，不接就是「静音且无提示」；③把恢复逻辑抽成 resumeAudioForShown()，visible 与 pageshow 共用一份（v3.5.453 的缺陷本质就是同一件事写两处、只改一处）。探针 tools/tmp-pagehide454.mjs 两路实测：pagehide 后 el.paused false→true、ctx running→suspended，pageshow 后各自恢复；pageshow 非 persisted（正常加载）不重复起播。契约 tests/bgm-hidden-pause.test.mjs 4→7 条（新增 pagehide 暂停、pageshow 恢复、恢复逻辑只有一份实现），defects 1bz 扩为「hidden / pagehide 两个入口」。门禁 npm test 496/496。" },
     { ver: "3.5.453", note: "切后台/锁屏时配乐不暂停：v3.4.79 只补了「回前台恢复音频」（AudioContext.resume + BGM 元素 play），hidden 分支却一直只有 autoSave(true)——手机锁屏、切到别的 App、切标签，配乐照旧在响（真实 ogg 与程序化 WebAudio 两条路径都没停），既扰人又耗电；而「回前台专门 resume」恰好说明设计意图是「前台才播」，hidden 侧是漏掉的。本版在 hidden 分支补 suspendAudioForHidden()：真实曲目 pause()（回前台由已有逻辑 play 找回、从暂停点续播）、程序化配乐 audioCtx.suspend()（音效一并停，回前台 resume 即恢复），顺序放在 autoSave(true) 之后，音频任何异常都不得影响落盘；程序化调度器本来就有「后台节流不补排全部过期音符」保护（bgmNextTime < now-1 时重置），resume 后不会爆音。另补 window.__game.bgmState 只读诊断口（真实曲目是 new Audio() 且不插入 DOM，页面里查不到，e2e 只能从闭包读）。契约 tests/bgm-hidden-pause.test.mjs 4 条；探针 tools/tmp-bgmpause.mjs 实测 hidden 后 el.paused=true / ctx=suspended、visible 后恢复。" },
     { ver: "3.5.452", note: "回信卡卡头行的名字/标题被省略后没有途径看全名。v3.5.451 为防「长名字把读信区挤成可滚」把两行改成单行省略，代价是截断后彻底看不到全文：320×480@130% 下 8 字名字只露 4 个字（「欧阳雨晴…」）、16 字标题被截 210px；触屏没有 hover、这两行又不在 Tab 序列里，玩家分不清这封信是谁寄的、主题是什么。存档槽在 v3.5.307/3.5.320/3.5.349 早已立过规矩「被截断的单行必须能点一下看全名」，本版把同一条补到卡头行：名字/标题带 title（桌面 hover）+ data-full-name（触屏点按），点按与 Enter/空格都给顶部提示（flashHint preempt，点按立刻回显不排队）；并且只有**真被截断**（scrollWidth 超过 clientWidth）的元素才进 Tab 序列、才保留 button 语义，没截断时点它应当没反应而不是复述已经显示的字（口径同 v3.5.405 滚动区 tabIndex）。另加一层字体兜底：首帧字体未就位时 scrollWidth 偏小，会把「其实已截断」误判成「没截断」，所以下一帧判一次、document.fonts.ready 之后再判一次（幂等）。实测 tools/tmp-headfull452.mjs + tools/tmp-headtab452.mjs：真实数据（林诗雨 / 关于小说）四档均 tabIndex=-1、无 role、点按不打扰；把剧本标题改成 16 字后 320×480@130% 标题被截 210px → tabIndex=0 + role=button 并进入 Tab 序列（focusables 含 inbox-head-title），点按与 Enter 都弹出完整标题；卡头行仍 51px、滚动区 233=233 零回归；844×390@130% 名字列 343px 放得下 16 字标题时不进 Tab 也不打扰。契约 tests/inbox-head-fullname.test.mjs 4 条。" },
     { ver: "3.5.451", note: "回信卡卡头行防挤压。v3.5.450 把倒计时挪进卡头行后，中间那一列（发信人名字 + 标题）是不可收缩的自动宽度：130% 档遇到长名字（压力测试用 8 字名 + 16 字标题）时整列只能换行，320×480@130% 卡头行 51→162px、滚动区内容 233→322，一封短信变成要滚着读；极端 11 字名字会更糟。本版把中间列改成 flex:1 1 96px + min-width:0（换行判断按 96px 基准，而不是按名字的自然宽度），名字行与标题行加 white-space:nowrap + overflow:hidden + text-overflow:ellipsis，长名字截断成「欧阳雨晴晴…」而不是把正文挤走。同时把倒计时文案收成「⏳ 限时 Ns」：原「⏳ 倒计时 Ns」在 320×480@130% 占 117px，收短后 99px，腾出的 18px 直接给名字列，真实数据下的短名字与标题都不会被省略。实测（tools/tmp-headwide450.mjs 压力档 + tools/tmp-reply450.mjs 真实档）：320×480@130% 长名字场景卡头行恒 51px、滚动区 233=233（正文不再变可滚），真实场景四档卡头行 51/42/51/51 不变、名字与标题完整；844×390@130% 名字列 343px 更宽。契约 tests/inbox-head-ellipsis.test.mjs 3 条 + defects e2e 新增「回信卡卡头行长名字不换行」两档。" },
@@ -7127,6 +7136,15 @@
     if (audioCtx && audioCtx.state === "running") audioCtx.suspend().catch(() => {});
   }
 
+  /* v3.5.454：恢复音频（visibilitychange 的 visible 与 pageshow 共用一份实现）。
+     拆出来的原因：v3.5.453 的恢复逻辑内联在 visible 分支里，现在 bfcache 恢复也要用同一套；
+     两处各写一份必然漂移（本轮就是「只补一侧」造成的缺陷，不能再重复同一个错误）。
+     条件保持原样：玩家关掉 BGM 时不许自动放。 */
+  function resumeAudioForShown() {
+    if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    if (Saves.settings.bgm && bgmAudioEl && bgmAudioEl.paused) bgmAudioEl.play().catch(() => {});
+  }
+
   function playBgmForScene(scene) {
     if (!Saves.settings.bgm) { stopBgm(); return; }
     let mood = "default";
@@ -7641,7 +7659,19 @@
   });
 
   // 自动存档兜底：关页 / 切后台时把未落盘的进度强制写入（绕过节流）
-  window.addEventListener("pagehide", () => autoSave(true));
+  /* v3.5.454：pagehide 也要停音频。v3.5.453 只挂在 visibilitychange 的 hidden 分支上，
+     但部分内核（Safari 进 bfcache、以及 pagehide 先于 visibilitychange 的情形）只发 pagehide ——
+     实测只派发 pagehide(persisted) 后真实曲目 el.paused 仍 false、程序化 ctx 仍 running，
+     等于「页面已冻结、配乐还在响」。两处都停是幂等的（pause 与 suspend 重复调用无害）。 */
+  window.addEventListener("pagehide", () => {
+    autoSave(true);
+    suspendAudioForHidden();
+  });
+  /* v3.5.454：bfcache 恢复（pageshow persisted）不会重跑 init，也不会一定发 visibilitychange，
+     必须自己把音频找回来，否则玩家从 bfcache 回来会是「静音且无提示」。 */
+  window.addEventListener("pageshow", (e) => {
+    if (e.persisted) resumeAudioForShown();
+  });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
       autoSave(true);
@@ -7651,12 +7681,7 @@
     }
     // v3.4.79：从后台回前台恢复音频。移动端 WebKit/Chromium 会在后台挂起
     // AudioContext 或暂停媒体元素，仅靠下一次用户手势恢复会让 BGM 静音到点击为止。
-    if (document.visibilityState === "visible") {
-      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-      if (Saves.settings.bgm && bgmAudioEl && bgmAudioEl.paused) {
-        bgmAudioEl.play().catch(() => {});
-      }
-    }
+    if (document.visibilityState === "visible") resumeAudioForShown();
   });
 
   /* v3.4.7：浮层渲染器迁至 js/ui/panels.js（工厂 + ctx 注入）

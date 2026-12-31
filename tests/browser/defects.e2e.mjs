@@ -4810,14 +4810,17 @@ test("缺陷回归（串行）", async () => {
         && r.every((x) => (x.nameCut ? (x.nameTab === 0 && x.nameRole === 'button') : (x.nameTab === -1 && !x.nameRole))), r);
   }
 
-  // 1bz 切后台 / 锁屏时必须暂停音频，回前台再恢复（v3.5.453）
+  // 1bz 切后台 / 锁屏 / 进 bfcache 必须暂停音频，回来再恢复（v3.5.453 → v3.5.454 扩两入口）
   //   v3.4.79 只补了「回前台恢复音频」（AudioContext.resume + BGM 元素 play），hidden 分支
-  //   一直只有 autoSave(true)：手机锁屏、切到别的 App、切标签，配乐照旧在响。修完必须两路都实测：
-  //   ①真实曲目路径（audio/bgm/*.ogg 可用）：hidden 后 el.paused=true，visible 后恢复 false；
-  //   ②程序化兜底路径（把 ogg 全拦成 404 逼出 WebAudio 合成）：ctx running → suspended → running。
-  //   两档都要求 mood 不变（不许因为切后台把曲子换掉）、settings.bgm 仍为 true、无 pageerror。
+  //   一直只有 autoSave(true)：手机锁屏、切到别的 App、切标签，配乐照旧在响。
+  //   修完必须两路都实测：①真实曲目（audio/bgm/*.ogg 可用）hidden 后 el.paused=true；
+  //   ②程序化兜底（把 ogg 全拦成 404 逼出 WebAudio 合成）ctx running → suspended → running。
+  //   v3.5.454 又发现暂停只挂在 visibilitychange 上是漏的：只发 pagehide（Safari 进 bfcache、
+  //   pagehide 先于 visibilitychange）时实测 after 仍是 paused:false / ctx:running，配乐照旧在响。
+  //   所以本条从「两路」扩成「两个入口 × 两条路径」4 组，每组三态（before/hidden/back）都要对上，
+  //   另要求 mood 三态一致（不许因为切后台换曲）、settings.bgm 仍为 true、pageerror 0。
   {
-    const probe = async (forceProgram) => {
+    const probe = async (forceProgram, entry) => {
       const { ctx, page } = await openPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
       const errs = [];
       page.on('pageerror', (e) => errs.push(String(e && e.message || e).slice(0, 160)));
@@ -4829,7 +4832,7 @@ test("缺陷回归（串行）", async () => {
         await page.reload({ waitUntil: 'load' });
         await page.waitForFunction(() => window.__game && window.__game.newGame, null, { timeout: 30000 });
       }
-      const out = await page.evaluate(`(async () => {
+      const out = await page.evaluate(`(async (entry) => {
         const w = (ms) => new Promise((r) => setTimeout(r, ms));
         window.Saves.clearAll();
         window.Saves.updateSetting('bgm', true);
@@ -4837,6 +4840,17 @@ test("缺陷回归（串行）", async () => {
         document.querySelector('#tutorial-layer .tutorial-ok')?.click(); await w(1200);
         if (typeof window.__game.bgmState !== 'function') return { err: 'no bgmState diag' };
         const before = window.__game.bgmState();
+        /* 两个入口都要停：①visibilitychange hidden（主流内核）；②只有 pagehide（Safari 进 bfcache、
+           pagehide 先于 visibilitychange 的情形）。v3.5.454 之前第二个入口是漏的。 */
+        if (entry === 'pagehide') {
+          window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+          await w(900);
+          const hidden = window.__game.bgmState();
+          window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+          await w(900);
+          const back = window.__game.bgmState();
+          return { before, hidden, back };
+        }
         /* 模拟切后台：改写 visibilityState 再派发 visibilitychange（与真实事件同一入口） */
         const desc = Object.getOwnPropertyDescriptor(Document.prototype, 'visibilityState');
         Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
@@ -4849,26 +4863,31 @@ test("缺陷回归（串行）", async () => {
         const back = window.__game.bgmState();
         if (desc) Object.defineProperty(document, 'visibilityState', desc);
         return { before, hidden, back };
-      })()`);
+      })(${JSON.stringify(entry)})`);
       await ctx.close();
       return { ...out, errs };
     };
-    const real = await probe(false);
-    const prog = await probe(true);
-    /* 判据：
-       ①真实曲目档：hidden 前在播（el.paused=false）→ hidden 后暂停（true）→ visible 后恢复（false）；
-       ②程序化档：hidden 前 ctx=running → hidden 后 suspended → visible 后 running；
-       ③两档 mood 全程不变、enabled 仍 true、pageerror 0。 */
-    const realOk = !real.err && real.before?.el && real.before.el.paused === false
-      && real.hidden?.el && real.hidden.el.paused === true
-      && real.back?.el && real.back.el.paused === false
-      && real.before.mood === real.hidden.mood && real.hidden.mood === real.back.mood
-      && real.hidden.enabled === true;
-    const progOk = !prog.err && prog.before?.ctx === 'running' && prog.hidden?.ctx === 'suspended'
-      && prog.back?.ctx === 'running' && prog.before.program === true
-      && prog.before.mood === prog.hidden.mood && prog.hidden.mood === prog.back.mood;
-    record('切后台/锁屏暂停音频、回前台恢复（真实曲目 + 程序化兜底两路）',
-      realOk && progOk && real.errs.length === 0 && prog.errs.length === 0, { real, prog });
+    /* 两个入口 × 两条音频路径 = 4 组；每组三态（before/hidden/back）都要对上 */
+    const cases = [];
+    for (const entry of ['visibility', 'pagehide']) {
+      cases.push({ entry, kind: 'real', r: await probe(false, entry) });
+      cases.push({ entry, kind: 'prog', r: await probe(true, entry) });
+    }
+    /* 判据（4 组 × 三态）：
+       ①真实曲目：hidden 前在播（el.paused=false）→ 入口后暂停（true）→ 回来后恢复（false）；
+       ②程序化兜底：hidden 前 ctx=running → 入口后 suspended → 回来后 running；
+       ③每组的 mood 三态一致、enabled 仍 true、pageerror 0。
+       两个入口都过才算绿 —— v3.5.454 之前 pagehide 入口是漏的（实测 after 仍是 paused:false / running）。 */
+    const okReal = (x) => !x.err && x.before?.el && x.before.el.paused === false
+      && x.hidden?.el && x.hidden.el.paused === true
+      && x.back?.el && x.back.el.paused === false
+      && x.before.mood === x.hidden.mood && x.hidden.mood === x.back.mood && x.hidden.enabled === true;
+    const okProg = (x) => !x.err && x.before?.ctx === 'running' && x.hidden?.ctx === 'suspended'
+      && x.back?.ctx === 'running' && x.before.program === true
+      && x.before.mood === x.hidden.mood && x.hidden.mood === x.back.mood;
+    const passed = cases.every((c) => (c.kind === 'real' ? okReal(c.r) : okProg(c.r)) && c.r.errs.length === 0);
+    record('切后台/锁屏/进 bfcache 暂停音频、回来恢复（hidden 与 pagehide 两个入口 × 两条音频路径）',
+      passed, { cases: cases.map((c) => ({ entry: c.entry, kind: c.kind, r: c.r })) });
   }
 
   // 1bq 设置面板「清空」与「数据备份」两行窄屏右对齐（v3.5.314）
