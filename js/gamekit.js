@@ -653,8 +653,13 @@
       <button class="${prefix}-reading-close" type="button" aria-describedby="${titleId} ${textId}">继续</button>`;
     reading.querySelector(`.${prefix}-reading-close`).addEventListener("click", () => {
       reading.remove();
+      layer.classList.remove("gk-has-reading");
       onClose();
     });
+    /* v3.5.463：后日谈五层（postcard / timeline / triage / wall / proofread）的层是 flex 横排居中，
+       结果面板作为第二个子项会被排到卡片右边、把卡片挤窄（320×480 卡片仅 110px 宽、390×844 卡片
+       144×949 按钮掉出视口）。给层挂 gk-has-reading，CSS 里把这五层在结果态改成竖排整层可滚。 */
+    layer.classList.add("gk-has-reading");
     layer.appendChild(reading);
   }
 

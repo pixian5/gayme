@@ -8383,3 +8383,48 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
     --ui-scale: 1 !important;
   }
 }
+
+/* ============ v3.5.463 后日谈五层「结算结果面板」竖排修复 ============
+   起因：这五层的层容器都是 display:flex 横排居中（本文件 7119 / 7189 / 7337 / 7432 / 7526），
+   而 GameKit.showReading 把结算面板（.postcard-reading 等）append 成层的第二个子项 —— 结果面板被
+   排到卡片右边、把卡片挤窄：实测 320×480 卡片只剩 110px 宽（印章文字竖排截断），390×844 卡片 144×949
+   （重选/寄出按钮落到 y=813~940，超出 844 视口）；844×390 与 1280×800 也各被挤掉三分之一宽。
+   修法：showReading 给层挂 .gk-has-reading（见 js/gamekit.js），这里对这五层改成竖排：
+     · 层：flex-direction: column + 整层纵向可滚（卡片和结果都在正常文档流里、不再各自内滚）；
+     · 卡片：去掉窄屏的 max-height 限高与内滚，按自然高度展开；
+     · 结果面板：与卡片同宽（min(680px, 100%)）。
+   justify-content:flex-start + 卡片 margin-top:auto / 结果 margin-bottom:auto：装得下时垂直居中，
+   装不下时从顶部开始可滚（避免 flex 居中在溢出时把上半截裁掉、滚不回来）。
+   选择器带 #game > .xxx-layer.gk-has-reading（1-2-0），压过窄屏媒体块里 #game > .game-layer（1-1-0）
+   的 align-items:flex-start / overflow 设置，且写在文件末尾，同权后赢。 */
+#game > .postcard-layer.gk-has-reading,
+#game > .timeline-layer.gk-has-reading,
+#game > .triage-layer.gk-has-reading,
+#game > .wall-layer.gk-has-reading,
+#game > .proofread-layer.gk-has-reading {
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+#game > .postcard-layer.gk-has-reading > .postcard-card,
+#game > .timeline-layer.gk-has-reading > .timeline-card,
+#game > .triage-layer.gk-has-reading > .triage-card,
+#game > .wall-layer.gk-has-reading > .wall-card,
+#game > .proofread-layer.gk-has-reading > .proofread-card {
+  flex: 0 0 auto;
+  margin-top: auto;
+  max-height: none;
+  overflow-y: visible;
+}
+#game > .postcard-layer.gk-has-reading > .postcard-reading,
+#game > .timeline-layer.gk-has-reading > .timeline-reading,
+#game > .triage-layer.gk-has-reading > .triage-reading,
+#game > .wall-layer.gk-has-reading > .wall-reading,
+#game > .proofread-layer.gk-has-reading > .proofread-reading {
+  flex: 0 0 auto;
+  width: min(680px, 100%);
+  margin: 16px 0 auto;
+  box-sizing: border-box;
+}

@@ -476,6 +476,10 @@ if (needScene("panels")) {
   /* v3.5.379：原来只测设置面板。存档 / CG 图鉴 / 关键词 / 流程图 / 数据统计 / 记忆 / 朋友圈 /
      收件箱这 8 个面板才是「字最多、底最花」的地方（卡片半透明底 + 缩略图 + 徽标），
      只测设置等于没测。每个面板单独 scan，开完用 #overlay 的关闭键收回。 */
+  /* v3.5.463：单独跑 panels（如 --scene=panels --only=inbox）时页面还停在标题页 —— 先像 gamekit/minigame
+     那样 clearAll + newGame 进对话页，再关掉新手引导，否则面板挂上去却被标题页盖住。 */
+  await page.evaluate(async () => { window.Saves.clearAll(); await window.__game.newGame(); });
+  await page.waitForTimeout(1200);
   // 先关掉新手引导，否则它盖在对话页上、面板底下的字全被它压
   await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
   await page.waitForTimeout(400);
@@ -491,7 +495,26 @@ if (needScene("panels")) {
     for (const k of kwIds) { try { window.Saves.unlockKeyword(k); } catch {} }
   }, { cgIds, kwIds });
   await page.waitForTimeout(200);
-  const PANELS = ["settings", "load", "cg", "keywords", "flowchart", "stats", "memory", "moments", "inbox"];
+  /* v3.5.463：收件箱面板在空档里只有空态文案；把剧本里所有 node.inbox 直接 saveInbox 一遍，
+     让列表呈现「有来信」的真实态（与玩家沿节点收信落到的存档结构一致）。 */
+  const inboxFound = await page.evaluate(() => {
+    let n = 0;
+    for (const nid of Object.keys(window.SCRIPT || {})) {
+      const node = window.SCRIPT[nid];
+      if (node && node.inbox) {
+        (Array.isArray(node.inbox) ? node.inbox : [node.inbox]).forEach((m) => {
+          if (m && m.id) { try { window.Saves.saveInbox(m); n++; } catch {} }
+        });
+      }
+    }
+    return n;
+  });
+  console.log(`[面板] 收件箱投递 ${inboxFound} 条来信用于扫描`);
+  /* v3.5.463：panels 场景支持 --only=<面板key>（settings/load/cg/keywords/flowchart/stats/memory/moments/inbox）。
+     起因：320×480 全量跑 panels 280s 只到「朋友圈」，最后一页「收件箱」一直没被扫到；
+     有了过滤就能单独补扫没到过的面板。 */
+  const PANELS = ["settings", "load", "cg", "keywords", "flowchart", "stats", "memory", "moments", "inbox"]
+    .filter((k) => !ONLY.length || ONLY.includes(k));
   const NAMES = { settings: "设置", load: "读档", cg: "CG 图鉴", keywords: "关键词", flowchart: "流程图",
                   stats: "数据统计", memory: "记忆", moments: "朋友圈", inbox: "收件箱" };
   for (const key of PANELS) {
