@@ -2703,7 +2703,11 @@ body.no-blur #dialog-box {
 .acct-block { margin-top: 14px; padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,200,220,0.12); }
 .acct-block-title { font-size: calc(12px * var(--ui-scale, 1)); letter-spacing: 2px; color: #ffb8c8; margin-bottom: 8px; }
 .acct-kv { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; color: rgba(255,235,245,0.72); }
-.acct-kv b { color: #ffe8f0; font-weight: 500; text-align: right; }
+/* v3.5.477：320×480@130% 下右侧值一长，flex 会把左侧标签压窄几像素：
+   「云端更新时间」宽 93.2 但整行字需 93.6（被拆成两行）、「本机存档」58.7/62.4、「待同步」42.6/46.8。
+   标签固定不缩不折，右侧值独立收缩并允许任意断词，避免把标签拆字。 */
+.acct-kv > span { flex: 0 0 auto; white-space: nowrap; }
+.acct-kv b { color: #ffe8f0; font-weight: 500; text-align: right; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
 .acct-form { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
 .acct-form label { display: flex; flex-direction: column; gap: 4px; font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,220,235,0.7); }
 .acct-form input:not([type="checkbox"]) { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px;
