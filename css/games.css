@@ -1944,7 +1944,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .ld-target-label {
   position: absolute;
   bottom: -22px;
-  font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,220,140,0.5);
+  /* v3.5.462：320×480 实测未点亮态对比度 4.29（bg=6,9,17）< 4.5；alpha 0.5 → 0.62 → 约 6.07 */
+  font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,220,140,0.62);
   white-space: nowrap;
   letter-spacing: 2px;
   transition: color 0.3s ease;
@@ -3956,9 +3957,11 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .kt-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .kt-actions button, .kt-reading-close {
   padding: 10px 24px;
-  background: linear-gradient(135deg, rgba(255,140,170,0.7), rgba(200,100,140,0.6));
+  /* v3.5.462：v3.5.381 把白字改深玫棕时按「浅粉底 233,159,187」估算，但 320×480 真实底色是
+     155,94,116（半透明渐变叠在深色背景上）→ 深字只有 2.88。改法：底改成近乎不透明的浅粉
+     （0.92），底色不再随背景图浮动，深玫棕字对比度约 6.7~8.1。 */
+  background: linear-gradient(135deg, rgba(255,190,215,0.92), rgba(240,150,185,0.92));
   border: 1px solid rgba(255,200,220,0.6);
-  /* v3.5.381 对比度：白字压浅粉底(约233,159,187)只有 2.07，改深玫棕 → 约 6.6 */
   border-radius: 20px; color: #4a1a2a;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
@@ -4147,7 +4150,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   padding: 10px 24px;
   background: linear-gradient(135deg, rgba(180,140,90,0.5), rgba(140,100,60,0.4));
   border: 1px solid rgba(180,140,120,0.5);
-  border-radius: 20px; color: #5a4030;
+  /* v3.5.462：320×480 实测 4.19（fg #5a4030 on bg=197,167,136）< 4.5；文字加深到 #2a1608 → 约 7.6 */
+  border-radius: 20px; color: #2a1608;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
 }
@@ -4350,9 +4354,10 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .wc-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .wc-actions button, .wc-reading-close {
   padding: 10px 24px;
-  background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
+  /* v3.5.462：同 kt —— 真实底色 108,84,62（不是 381 估的米黄），深棕字只有 1.95。
+     底改近乎不透明浅米黄（0.92），深棕字对比度约 5.6~6.8。 */
+  background: linear-gradient(135deg, rgba(225,190,140,0.92), rgba(195,155,105,0.92));
   border: 1px solid rgba(180,140,120,0.5);
-  /* v3.5.381 对比度：白字压米黄底只有 2.26，改深棕 → 约 6.4 */
   border-radius: 20px; color: #3a2a1a;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
@@ -4425,9 +4430,9 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .bt-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .bt-actions button, .bt-reading-close {
   padding: 10px 24px;
-  background: linear-gradient(135deg, rgba(216,168,120,0.7), rgba(180,140,90,0.6));
+  /* v3.5.462：同 kt/wc —— 真实底色 140,112,84 下深棕字 2.99。底改近乎不透明浅米黄（0.92）→ 约 5.9~7.2。 */
+  background: linear-gradient(135deg, rgba(230,195,145,0.92), rgba(200,160,110,0.92));
   border: 1px solid rgba(180,140,120,0.5);
-  /* v3.5.381 对比度：白字压米黄底只有 2.22，改深棕 → 约 6.1 */
   border-radius: 20px; color: #3a2a1a;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;
@@ -4856,9 +4861,10 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .bl-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .bl-actions button, .bl-reading-close {
   padding: 10px 24px;
-  background: linear-gradient(135deg, rgba(180,140,90,0.6), rgba(140,100,60,0.5));
+  /* v3.5.462：同 wc —— 真实底色 100,78,57 / 114,89,65 下深棕字只有 1.76 / 2.11。
+     底改近乎不透明浅米黄（0.92）→ 约 5.6~6.8。 */
+  background: linear-gradient(135deg, rgba(225,190,140,0.92), rgba(195,155,105,0.92));
   border: 1px solid rgba(180,140,120,0.5);
-  /* v3.5.381 对比度：白字压在合成后的米黄底(约195,167,134)只有 2.28，改深棕 → 约 6.3 */
   border-radius: 20px; color: #3a2a1a;
   font-family: inherit; font-size: calc(14px * var(--ui-scale, 1));
   letter-spacing: 3px; cursor: pointer;

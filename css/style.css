@@ -1146,10 +1146,13 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   text-shadow: 0 8px 30px rgba(216,112,144,0.4);
   margin-bottom: 10px;
 }
+/* v3.5.462：标题页英文副标题 11px 在 320×480 实测对比度不达标 ——「in · Cherry · Time」4.10、
+   「Sakura · Letters」4.33（< 4.5，fg=rgba(255,225,238,.75) 压在偏亮的紫红底 bg=108,78,107 / 103,74,104 上）。
+   color alpha 0.75 → 0.9：按实测底色复算 5.11 / 5.45。 */
 .title-en {
   font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 6px;
-  color: rgba(255,225,238,0.75);
+  color: rgba(255,225,238,0.9);
   margin-bottom: 16px;
 }
 /* v3.5.386：整串 443px，320~430 的手机宽度放不下，浏览器会在任意空格处断，第二行只剩「Time」。

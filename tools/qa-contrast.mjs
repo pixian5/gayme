@@ -301,10 +301,24 @@ if (needScene("dialog")) {
 if (needScene("minigame")) {
   /* v3.5.378：原来只测跑步，现在三个限时玩法各测一遍 —— 三种浮层的说明/计时/提示行不同，
      只测一个漏得掉。跑完用 .mg-skip 关掉，再 gotoNode 下一个。 */
+  /* v3.5.462：先真正进入对话页再起玩法层。此前单跑 --scene=minigame（没先跑 dialog）时页面还停在标题页，
+     玩法层挂在 #game 里被标题页盖住 → 三次 scan 量到的都是标题页那 10 个文字元素（320×480 补跑时才暴露，
+     和 v3.5.381 修 gamekit 的那个坑同源）。层没建出来时直接跳过并打日志，不再拿标题页凑数。 */
+  await page.evaluate(async () => { window.Saves.clearAll(); await window.__game.newGame(); });
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => document.querySelector(".tutorial-ok")?.click());
+  await page.waitForTimeout(400);
   const MGS = [["d3_xiazhi_minigame", "跑步"], ["d4_shiyu_minigame", "写作"], ["d4_sunian_minigame", "涂色"]];
   for (const [node, name] of MGS) {
     await page.evaluate((n) => window.__game.gotoNode(n), node);
     await page.waitForTimeout(1200);
+    const live = await page.evaluate(() => {
+      const el = document.querySelector(".mg-overlay");
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 40 && r.height > 40;
+    });
+    if (!live) { console.log(`  ! 限时玩法「${name}」层没建出来（节点 ${node}），跳过`); continue; }
     results.push(...await scan(`限时玩法·${name}（压立绘）`));
     await page.evaluate(() => document.querySelector(".mg-skip")?.click());
     await page.waitForTimeout(400);

@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.462：320×480 补跑 qa-contrast 的 title / minigame / gamekit 三个 scene 揪出 7 处对比度不达标：
+         标题页英文副标题 .title-en（rgba(255,225,238,.75) → .9，4.10/4.33 → 5.11/5.45，同步 index.html 内联关键样式）；
+         lightdraw .ld-target-label 4.29 → 6.07（alpha 0.5→0.62）；origami .og-reset 4.19 → 加深文字 #2a1608；
+         kite/windchime/bottle/balance 的按钮是 v3.5.381 按错误底色估的深字（实测 1.76~2.99），
+         改成近乎不透明的浅色渐变底（alpha 0.92）+ 深字 → 5.6~8.1。另修 qa-contrast 的 minigame 场景：
+         单跑时没先进对话页，三次扫到的都是标题页（同 v3.5.381 gamekit 的坑），并加 .mg-overlay 存在校验。
+
    v3.5.461：后日谈「留言墙」「校刊校对」的 11px 提示行在点选后的态里对比度不达标 —— qa-contrast 新增
          --aw-states 真实点选后实测：留言墙选中态 4.26、已匹配态 4.38；校对选中态 4.24、已匹配态 4.17
          （静态态 5.1 / 5.06 都是过的，所以此前只量静态态没发现）。css/games.css 把
@@ -2884,10 +2891,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.461";
+  const GAME_VERSION = "3.5.462";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.462", note: "320×480 的 title/minigame/gamekit 补测：标题页英文副标题 4.10/4.33→5.11/5.45；6 个玩法按钮/标签 1.76~4.29→5.6~8.1（半透明底改不透明浅色）" },
     { ver: "3.5.461", note: "后日谈留言墙/校对 11px 提示行在选中/已匹配态对比度 4.26/4.38/4.24/4.17 不达标 —— alpha 0.62→0.78" },
     { ver: "3.5.460", note: "后日谈收件箱分拣的 11px 提示行对比度 4.35 不达标（已匹配态 3.67）—— alpha 0.6→0.78" },
     { ver: "3.5.459", note: "导出文件名日期写成 UTC（东八区凌晨导出会写成昨天）—— 改按本地日期" },
