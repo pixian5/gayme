@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.469：回信卡里的长无空格串撑破横向滚动区 —— 收件箱打开已回复/超时消息时，
+         玩家输入的「你的回复」与「你写了一半」草稿（以及来信正文）都可能含长 URL / 连续英文；
+         320×480@130% 实测文本块 scrollWidth 1350 > clientWidth 255、.inbox-reply-scroll 1353/258，
+         内容横向被裁/可横滑。修：.inbox-reply-card 设 overflow-wrap:anywhere + word-break:break-word
+         （继承覆盖卡内正文/回复/草稿三处）；复测同一长串折行回 255 宽、scrollWidth 回到 258。
+         同时把 qa-clip 原文探针固化：有内容态造数、844×390 视口、面板子态、整体横向溢出判据、排除有意省略号，
+         新契约 tests/inbox-reply-wrap-469.test.mjs。
+
    v3.5.468：关于页「版本更新」展开后，长英文串把面板撑出横向滚动 ——
          320×480@130% 实测 #overlay-body scrollWidth 419 > clientWidth 299：更新日志里
          `GAYME_RETRY_SLEEP/GAYME_VERIFY_SLEEP`、多档视口串、`zlibSync/unzlibSync/...` 等无空格长串
@@ -2954,10 +2962,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.468";
+  const GAME_VERSION = "3.5.469";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.469", note: "回信卡横向溢出：收件箱「你的回复」与超时后「你写了一半」草稿里的长 URL/连续英文不折行，320×480@130% 文本宽 1350px 撑破 258px 滚动区——.inbox-reply-card 加 overflow-wrap:anywhere + word-break:break-word；qa-clip 固化有内容态造数、844×390 档、面板子态与整体横溢判据。" },
     { ver: "3.5.468", note: "关于页版本更新横滑：展开后长英文串（GAYME_RETRY_SLEEP/GAYME_VERIFY_SLEEP、多档视口串等）不折行，320×480@130% 面板内容被撑到 419/299、右侧文字被切——#about-changelog-body 加 overflow-wrap:anywhere 后复测 299/299 正常折行" },
     { ver: "3.5.467", note: "对比度盲区补齐：qa-contrast 面板清单改成 12 个真实 key（原 settings/memory 无效，设置/存档/历史/图鉴/关于从未扫过），新增视角浮层场景与历史回响/关于滚到底等子态、130% 字号缩放扫描；修视角标签 3.83、历史旧版本标记 4.05、关于鸣谢 3.16、图鉴解锁说明 4.35 四处低对比；扫描器按滚动祖先裁剪并跳过残条，消除朋友圈头像 1.05 假红" },
     { ver: "3.5.466", note: "悬停态对比度：qa-contrast 新增 --states（真实鼠标悬停逐元素量 :hover）；揪出并修标题页/结局按钮悬停白字 4.45、关键词面板 11px「· 点开」3.43、气味闪回按钮悬停浅绿底 3.25、折纸选项悬停说明 4.38/4.46；另修扫描器内联样式恢复与 emoji 假红，新增对话选项/关键词展开/气味闪回场景" },

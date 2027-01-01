@@ -1909,6 +1909,11 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   display: flex; flex-direction: column;
   max-height: calc(100vh - 2 * clamp(12px, 3vw, 40px));
   overflow: hidden;
+  /* v3.5.469：回信卡里的来信正文、「你的回复」与「你写了一半」草稿都可能来自剧本或玩家自由输入；
+     长 URL / 连续英文没有空格，320×480@130% 下实测单行 1350px 撑破 258px 滚动区横向溢出。
+     anywhere 允许在任意字符处折行（继承给卡内所有文本块），保住卡片宽度。 */
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 /* v3.5.403：卡片里除正文滚动区以外的东西（回复区、关闭/复制这类收尾按钮）都不许收缩 ——
    否则矮档下 flex 会先压它们，正好把要点的按钮压没。 */

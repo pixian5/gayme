@@ -1,3 +1,10 @@
+// v3.5.469：把 v3.5.467/468 临时探针验证出的盲区固化进本工具 ——
+//   ① 面板造「有内容态」（CG/关键词/结局/朋友圈/历史/回响/收件箱），空面板测不到展开后的长文本；
+//   ② 视口补 844×390 横屏（矮屏 + 130% 字号最容易横向溢出）；
+//   ③ 覆盖面板子态：关于·版本更新展开/滚到底、关键词·三段展开、历史·回响/旧版本展开、朋友圈·滚到底；
+//   ④ 新增「面板整体横向溢出」判据（#overlay-body scrollWidth > clientWidth），
+//      v3.5.468 的关于页长英文串正是整体被撑宽，单看最深层文字元素不一定命中；
+//   ⑤ 单行省略号（text-overflow:ellipsis + nowrap）是收件箱预览等有意设计，排除。
 // v3.5.444 验收探针：面板内「文字被容器裁切」普查（从 3.5.443 的临时脚本固化而来）。
 //
 // 背景：v3.5.443 修的是 130% 字号下关键词锁位「？？？？」被「稀有」tag 挤成省略号 —— 11 条里 7 条。
@@ -7,7 +14,7 @@
 //   2) 只有被 `overflow: hidden` 祖先真正裁掉才算缺陷，而**可滚容器里的溢出不算**（玩家能滚到）。
 //
 // 用法：
-//   node tools/qa-clip.mjs                       # 默认 2 档字号（100% / 130%）× 3 档视口 × 12 面板
+//   node tools/qa-clip.mjs                       # 默认 2 档字号（100% / 130%）× 4 档视口 × 12 面板（含有内容态与子态）
 //   node tools/qa-clip.mjs --scale=1.3           # 只跑 130%
 //   node tools/qa-clip.mjs --w=320 --h=480       # 只跑一档视口
 //   node tools/qa-clip.mjs --type=keywords,cg    # 只跑指定面板
@@ -17,6 +24,7 @@
 import { chromium } from "playwright";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import { extname, join } from "node:path";
 import { chromiumLaunchOptions } from "../tests/browser/browser-paths.mjs";
 
@@ -53,7 +61,7 @@ const VERBOSE = args.includes("--verbose");
 const ALL_TYPES = ["save", "load", "config", "history", "gallery", "about", "keywords", "cg", "flowchart", "inbox", "moments", "stats"];
 const TYPES = argOf("type", ALL_TYPES.join(",")).split(",").map((s) => s.trim()).filter((s) => ALL_TYPES.includes(s));
 const SCALES = argOf("scale", "1,1.3").split(",").map(Number).filter((n) => n > 0);
-const VP_ALL = [[320, 480], [390, 844], [1280, 800]];
+const VP_ALL = [[320, 480], [390, 844], [844, 390], [1280, 800]];
 const VP = argOf("w", "") && argOf("h", "") ? [[Number(argOf("w")), Number(argOf("h"))]] : VP_ALL;
 
 if (!TYPES.length) { console.error("--type 里没有合法面板名（可选：" + ALL_TYPES.join("/") + "）"); process.exit(2); }
@@ -85,6 +93,8 @@ const SCAN = () => {
     const overH = el.scrollHeight > el.clientHeight + 1;
     if (!overW && !overH) continue;
     const cs = getComputedStyle(el);
+    // v3.5.469：单行省略号（收件箱预览等）是有意设计，不算裁切缺陷
+    if (cs.textOverflow === "ellipsis" && cs.whiteSpace === "nowrap") continue;
     const hiddenSelf = cs.overflow === "hidden" || cs.overflowX === "hidden" || cs.overflowY === "hidden";
     if (!hiddenSelf) continue;                                        // 自己没裁，交给祖先判定
     if (!clipAncestor(el)) continue;
@@ -96,10 +106,23 @@ const SCAN = () => {
       h: [el.scrollHeight, el.clientHeight],
     });
   }
+  // v3.5.469：面板整体横向溢出独立判据（子元素未裁切也可能把 overlay-body 撑宽）
+  if (body.scrollWidth > body.clientWidth + 1) {
+    out.push({
+      sel: "#overlay-body",
+      text: "面板整体横向溢出",
+      w: [body.scrollWidth, body.clientWidth],
+      h: [body.scrollHeight, body.clientHeight],
+    });
+  }
   return out;
 };
 
 /* ---------- 主循环 ---------- */
+/* v3.5.469：从剧本源码提取 CG / 关键词 id，供每个视口造有内容态 */
+const SCRIPT_SRC = readFileSync(join(ROOT, "js/script.js"), "utf8");
+const CG_IDS = [...new Set([...SCRIPT_SRC.matchAll(/cg_unlock: *"([^"]+)"/g)].map((m) => m[1]))];
+const KW_IDS = [...new Set([...SCRIPT_SRC.matchAll(/keyword: *"([^"]+)"/g)].map((m) => m[1]))];
 const browser = await chromium.launch({ ...chromiumLaunchOptions(), args: ["--no-sandbox", "--disable-dev-shm-usage"] });
 const allHits = [];
 const pageErrors = [];
@@ -132,17 +155,99 @@ for (const [w, h] of VP) {
     await page.click("#tutorial-layer .tutorial-ok").catch(() => {});
     await page.waitForTimeout(150);
     await page.click(".gh-modal button").catch(() => {});
+    await page.waitForTimeout(200);
+
+    /* v3.5.469：空面板只有「？？？」/空态提示，造有内容态后再扫（与 qa-contrast panels 同口径） */
+    await page.evaluate(({ cgIds, kwIds }) => {
+      for (const id of cgIds) { try { window.Saves.unlockCG(id); } catch {} }
+      for (const k of kwIds) { try { window.Saves.unlockKeyword(k); } catch {} }
+      const endingList = (typeof ENDINGS !== "undefined" ? ENDINGS : (window.ENDINGS || []));
+      endingList.slice(0, 4).forEach((e) => { try { window.Saves.unlockEnding(e.id); } catch {} });
+      (window.MOMENTS || []).forEach((m) => { try { window.Saves.addMoment(m.id); } catch {} });
+      try { window.__game.gotoNode("letter_1_after"); } catch {}
+      try { window.__game.gotoNode("letter_2_after"); } catch {}
+      try { window.__game.gotoNode("d5_loop_letter"); } catch {}
+      try {
+        window.Saves.saveLetter("letter_1", { value: "go", text: "让她继续。停下会更疼。" });
+        window.Saves.saveLetter("letter_1", { value: "stop", text: "让她停一停。喘口气再跑。" });
+        window.Saves.saveLetter("letter_1", { value: "ask", text: "问她自己想跑多远。" });
+        window.Saves.saveLetter("echo:day2_choice", { value: "a", text: "我会记得这一天。" });
+      } catch {}
+      for (const nid of Object.keys(window.SCRIPT || {})) {
+        const node = window.SCRIPT[nid];
+        if (node && node.inbox) {
+          (Array.isArray(node.inbox) ? node.inbox : [node.inbox]).forEach((m) => {
+            if (m && m.id) { try { window.Saves.saveInbox(m); } catch {} }
+          });
+        }
+      }
+    }, { cgIds: CG_IDS, kwIds: KW_IDS });
+    await page.waitForTimeout(400);
 
     for (const t of TYPES) {
       await page.evaluate((ty) => window.__game.openOverlay(ty), t);
       await page.waitForTimeout(700);
-      const hits = await page.evaluate(SCAN);
-      combos += 1;
-      if (hits.length) {
-        console.log(`[clip] ${w}x${h}@${scale} ${t}: ${hits.length} 处`);
-        (VERBOSE ? hits : hits.slice(0, 4)).forEach((x) =>
-          console.log(`   ${x.sel} 「${x.text}」 w=${x.w[0]}/${x.w[1]} h=${x.h[0]}/${x.h[1]}`));
-        hits.forEach((x) => allHits.push({ viewport: `${w}x${h}@${scale}`, panel: t, ...x }));
+      if (t === "about") {
+        await page.waitForFunction(() => !document.querySelector("[data-about-loading]"), null, { timeout: 6000 }).catch(() => {});
+        await page.waitForTimeout(250);
+      }
+      const collect = async (label, suffix = "") => {
+        const hits = await page.evaluate(SCAN);
+        combos += 1;
+        if (hits.length) {
+          console.log(`[clip] ${w}x${h}@${scale} ${label}${suffix}: ${hits.length} 处`);
+          (VERBOSE ? hits : hits.slice(0, 4)).forEach((x) =>
+            console.log(`   ${x.sel} 「${x.text}」 w=${x.w[0]}/${x.w[1]} h=${x.h[0]}/${x.h[1]}`));
+          hits.forEach((x) => allHits.push({ viewport: `${w}x${h}@${scale}`, panel: label + suffix, ...x }));
+        }
+      };
+      await collect(t);
+      if (t === "about") {
+        const opened = await page.evaluate(() => {
+          const s = document.querySelector("#about-changelog summary");
+          if (!s) return false;
+          s.click();
+          return true;
+        });
+        if (opened) { await page.waitForTimeout(450); await collect(t, "·版本更新展开"); }
+      }
+      if (t === "keywords") {
+        const expanded = await page.evaluate(() => {
+          let n = 0;
+          for (const sel of [".compose-lack-toggle", ".compose-done-toggle", ".compose-mem-toggle"]) {
+            const b = document.querySelector(sel);
+            if (b && b.getAttribute("aria-expanded") === "false") { b.click(); n++; }
+          }
+          return n;
+        });
+        if (expanded > 0) { await page.waitForTimeout(350); await collect(t, "·三段展开"); }
+      }
+      if (t === "history") {
+        const toEcho = await page.evaluate(() => {
+          const b = document.querySelector('#overlay-body button[data-tab="echo"]');
+          if (!b) return false;
+          b.click();
+          return true;
+        });
+        if (toEcho) {
+          await page.waitForTimeout(400);
+          await collect(t, "·回响");
+          const opened = await page.evaluate(() => {
+            const b = document.querySelector("#overlay-body button[data-more]");
+            if (!b) return false;
+            b.click();
+            return true;
+          });
+          if (opened) { await page.waitForTimeout(400); await collect(t, "·回响·旧版本展开"); }
+        }
+      }
+      if (t === "about" || t === "moments") {
+        await page.evaluate(() => {
+          const b = document.querySelector("#overlay-body");
+          if (b) b.scrollTop = b.scrollHeight;
+        });
+        await page.waitForTimeout(350);
+        await collect(t, "·滚到底");
       }
       await page.evaluate(() => window.__game.closeOverlay());
       await page.waitForTimeout(120);
@@ -155,7 +260,7 @@ await browser.close();
 server.close();
 
 const secs = ((Date.now() - t0) / 1000).toFixed(0);
-console.log(`\n=== 面板文字裁切普查：${combos} 次采样（${VP.length} 档视口 × ${SCALES.length} 档字号 × ${TYPES.length} 面板，${secs}s）===`);
+console.log(`\n=== 面板文字裁切普查：${combos} 次采样（${VP.length} 档视口 × ${SCALES.length} 档字号 × ${TYPES.length} 面板及子态，${secs}s）===`);
 if (pageErrors.length) {
   console.log(`[clip] pageerror ${pageErrors.length} 条：`);
   pageErrors.slice(0, 6).forEach((e) => console.log("   " + e));

@@ -25,9 +25,9 @@ test("自带静态服务，不依赖外部 41799", () => {
   assert.match(src, /server\.listen\(0/, "必须自己起 server");
 });
 
-test("默认覆盖 100% 与 130% 两档字号、三档视口、12 面板", () => {
+test("默认覆盖 100% 与 130% 两档字号、四档视口、12 面板", () => {
   assert.match(src, /"1,1\.3"/, "默认字号档要含 130%");
-  assert.match(src, /\[320, 480\], \[390, 844\], \[1280, 800\]/);
+  assert.match(src, /\[320, 480\], \[390, 844\], \[844, 390\], \[1280, 800\]/);
   assert.equal((src.match(/"save", "load", "config", "history", "gallery", "about", "keywords", "cg", "flowchart", "inbox", "moments", "stats"/g) || []).length, 1);
 });
 
