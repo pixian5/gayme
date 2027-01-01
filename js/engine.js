@@ -3,6 +3,12 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.476：玩法说明条收起胶囊「展开」压字 —— 窄屏媒体查询给 .gh-toggle 加 margin:-12px -10px 扩热区，
+         在 320×480 收起态把按钮左沿拉到「怎么玩」末尾上：100% 实测 title.right 61 / toggle.left 57（重叠 4px），
+         130% 同样 4px，键盘焦点描边（offset 3 + width 3）直接盖住「玩」字。取消收起态左负 margin、
+         标题列间距加到 10px，并把胶囊 max-width 放宽到 100vw-20px 防 130% 折行；按钮热区仍 44×40 且握距不变。
+         新契约 tests/helpbar-toggle-overlap-476.test.mjs。
+
    v3.5.475：账号头像把 emoji 昵称截成半个代理对 —— 服务端按码点允许 1–24 字符昵称，
          renderAccount 却用 (nickname || username).slice(0, 1) 按 UTF-16 截取，🌸 等 emoji 只剩高代理项，
          头像显示乱码/替换符。改 avatarChar(user) 用 Array.from(name)[0] 按码点取首字（空回退 ?）；
@@ -3003,10 +3009,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.475";
+  const GAME_VERSION = "3.5.476";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.476", note: "玩法说明条收起胶囊「展开」压住「怎么玩」：窄屏给 .gh-toggle 的 margin:-12px -10px 左负边距把按钮拉进标题 4px，焦点描边盖住「玩」字（320 宽 100%/130% 实测 title.right 61 / toggle.left 57）——收起态 margin-left:0、标题列间距 10px、胶囊 max-width 放宽到 100vw-20px 防 130% 折行，按钮仍保 44×40 热区" },
     { ver: "3.5.475", note: "账号头像 emoji 昵称变乱码：服务端按码点允许 1–24 字符昵称，旧头像却用 (nickname || username).slice(0,1) 按 UTF-16 截取，🌸 等 emoji 只剩孤立的半个代理对——新增 avatarChar(user) 用 Array.from(name)[0] 按码点取首字，空值回退 ?" },
     { ver: "3.5.474", note: "账号登录设备列表横向溢出：未识别 UA 兜底截前 32 字，无空格串在 320×480@130% 把 .acct-session-main 撑到 592/203、#overlay-body 640/299——.acct-session-main 加 overflow-wrap:anywhere + word-break:break-word" },
     { ver: "3.5.473", note: "账号冲突区与浮字提示条横向溢出：20 位用户名在归属冲突块里把 320×480@130% 账号面板撑到 435/299；保存名（≤20 字）点按查看全名的 #flash-hint 实测 360/286——.acct-conflict 与 #flash-hint 均加 overflow-wrap:anywhere + word-break:break-word" },
