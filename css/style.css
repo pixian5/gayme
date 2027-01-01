@@ -2633,6 +2633,11 @@ body.reduce-motion #title-screen::after { animation: none; }
   #overlay p.about-credits { line-height: 2.6; }
 }
 
+/* v3.5.468：关于页「版本更新」展开后，单条日志里的长英文串（GAYME_RETRY_SLEEP/GAYME_VERIFY_SLEEP、
+   多档视口串等）没有断点，320×480@130% 实测把 overlay-body 撑到 scrollWidth 419 > 299，
+   右侧文字直接越出面板被切、面板还能横滑。允许任意长串在必要时折断。 */
+#about-changelog-body { overflow-wrap: anywhere; word-break: break-word; }
+
 /* ⋯ 展开抽屉时收起心条与日期条（此时按钮多行铺开，必然与它们重叠；
    v3.5.225：原来只收了心条，日期条「第 N 日 · 上午」会从半透明面板底下透出来，
    看着像一块糊掉的脏东西） */

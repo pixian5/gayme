@@ -411,3 +411,6 @@ qa-results/shots-e0435/
 
 # defects 每次跑都覆写的视觉证据目录（内容随时间抖动，不入库；本地保留供查看）
 /qa-results/letter-layer/
+
+# v3.5.468：关于面板横向溢出复测截图（本地证据，不入库）
+/qa-results/about-4*.png

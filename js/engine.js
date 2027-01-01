@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.468：关于页「版本更新」展开后，长英文串把面板撑出横向滚动 ——
+         320×480@130% 实测 #overlay-body scrollWidth 419 > clientWidth 299：更新日志里
+         `GAYME_RETRY_SLEEP/GAYME_VERIFY_SLEEP`、多档视口串、`zlibSync/unzlibSync/...` 等无空格长串
+         没有断点，整行文字越过面板右沿被切、面板还能左右横滑。修：给 #about-changelog-body 顶层规则加
+         overflow-wrap:anywhere + word-break:break-word；复测四档 130% 面板有内容态裁切/越界 0，
+         关于展开后 body scrollWidth 回到 299。新契约 tests/about-changelog-wrap-468.test.mjs。
+
    v3.5.467：补上对比度普查的三处盲区并修扫描器假红 ——
          ① qa-contrast 的 panels 清单原写着两个不存在的 overlay key（settings/memory），设置面板只量到
             2 个字，真正必看的 config/save/history/gallery/about 五个面板从未扫过；改为 12 个真实 key，
@@ -2947,10 +2954,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.467";
+  const GAME_VERSION = "3.5.468";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.468", note: "关于页版本更新横滑：展开后长英文串（GAYME_RETRY_SLEEP/GAYME_VERIFY_SLEEP、多档视口串等）不折行，320×480@130% 面板内容被撑到 419/299、右侧文字被切——#about-changelog-body 加 overflow-wrap:anywhere 后复测 299/299 正常折行" },
     { ver: "3.5.467", note: "对比度盲区补齐：qa-contrast 面板清单改成 12 个真实 key（原 settings/memory 无效，设置/存档/历史/图鉴/关于从未扫过），新增视角浮层场景与历史回响/关于滚到底等子态、130% 字号缩放扫描；修视角标签 3.83、历史旧版本标记 4.05、关于鸣谢 3.16、图鉴解锁说明 4.35 四处低对比；扫描器按滚动祖先裁剪并跳过残条，消除朋友圈头像 1.05 假红" },
     { ver: "3.5.466", note: "悬停态对比度：qa-contrast 新增 --states（真实鼠标悬停逐元素量 :hover）；揪出并修标题页/结局按钮悬停白字 4.45、关键词面板 11px「· 点开」3.43、气味闪回按钮悬停浅绿底 3.25、折纸选项悬停说明 4.38/4.46；另修扫描器内联样式恢复与 emoji 假红，新增对话选项/关键词展开/气味闪回场景" },
     { ver: "3.5.465", note: "窄屏布局：breath / constellation 玩法层横向溢出 20px / 16px——stage 宽度 cap 到 100% 并保持正方形；qa-contrast --gk-reading 跳过 10 个不共用 showReading 的直绘玩法" },
