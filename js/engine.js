@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.472：时光胶囊投递层回显玩家留言时的横向溢出与实体被解码 —— 玩家在时光胶囊最多写 60 字，
+         第 5 天投递层用 innerHTML 回显且只替换 `<`；320×480@130% 实测 60 字长 URL
+         .tc-deliver-msg scrollWidth 600 > clientWidth 231、.tc-deliver-scroll 613/254 可横滑；
+         写入含 `&copy;` 的文本还会被解码成 ©、长度 60→55。修：.tc-deliver-msg 加
+         overflow-wrap:anywhere + word-break:break-word，引擎渲染改用 escapeHtml 全量转义
+         （& < > " '）；复测 msg 231/231、scroll 254/254、文本原样 60 字。新契约 tests/timecapsule-msg-wrap-472.test.mjs。
+
    v3.5.471：账号面板头部副信息被长用户名撑出、压住「已登录」胶囊 —— ≤480 宽时 .acct-sub 取消单行
          省略号改折行，但 @用户名 是一整段无空格串；320×480@130% 实测 16 位普通用户名
          scrollWidth 142 > clientWidth 123，压到右侧胶囊；20 位（用户名上限）更把 #overlay-body
@@ -2976,10 +2983,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.471";
+  const GAME_VERSION = "3.5.472";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.472", note: "时光胶囊投递层横向溢出与文本变样：玩家 60 字留言在 320×480@130% 投递卡片里不折行（.tc-deliver-msg 600/231、滚动区 613/254 横滑），含 &copy; 等实体还会被 innerHTML 解码——.tc-deliver-msg 加 overflow-wrap:anywhere + word-break:break-word，渲染改用 escapeHtml 全量转义" },
     { ver: "3.5.471", note: "账号面板横向溢出：≤480 宽时副信息「@用户名 · 注册于…」改折行但 @用户名 无空格断点，320×480@130% 下 16 位用户名就压到「已登录」胶囊、20 位把面板撑到 345/299——.acct-sub 加 overflow-wrap:anywhere + word-break:break-word（宽屏仍单行省略号）" },
     { ver: "3.5.470", note: "关键词面板横向溢出：玩家回复存成的记忆片段含长 URL/连续英文时，卡片描述不折行，320×480@130% 描述宽 419px、面板 456/299——.gallery-card .g-desc 加 overflow-wrap:anywhere + word-break:break-word；qa-clip 造数补长串记忆防漏。" },
     { ver: "3.5.469", note: "回信卡横向溢出：收件箱「你的回复」与超时后「你写了一半」草稿里的长 URL/连续英文不折行，320×480@130% 文本宽 1350px 撑破 258px 滚动区——.inbox-reply-card 加 overflow-wrap:anywhere + word-break:break-word；qa-clip 固化有内容态造数、844×390 档、面板子态与整体横溢判据。" },
@@ -6725,7 +6733,7 @@
     layer.id = "timecapsule-deliver-layer";
     const capsHtml = caps.map((c, i) => `<div class="tc-deliver-item" data-idx="${i}">
       <div class="tc-deliver-label">来自过去的胶囊 #${i + 1}</div>
-      <div class="tc-deliver-msg">${(c.message || "").replace(/</g, "&lt;")}</div>
+      <div class="tc-deliver-msg">${escapeHtml(c.message || "")}</div>
     </div>`).join("");
     /* v3.5.406：卡片内分区。原来标题 + 全部胶囊 + 「读完」都在一张会整卡溢出的卡里，
        非矮屏档（高度 > 560）这一层是 flex + center + overflow:visible：390×844 收 3 颗

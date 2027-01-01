@@ -3025,6 +3025,10 @@ button.confirm-locked::after {
   /* v3.5.407：正文跟随界面字号（17px 写死在 130% 下仍 17px，与对白 22.1px / 说明栏 16.9px 脱节） */
   font-size: calc(17px * var(--ui-scale, 1)); color: #fff8ee;
   line-height: 1.8; letter-spacing: 1px;
+  /* v3.5.472：这里回显玩家自己写的时光胶囊（最多 60 字）；320×480@130% 实测 60 字长 URL
+     .tc-deliver-msg scrollWidth 600 > clientWidth 231、.tc-deliver-scroll 613/254 出现横向滚动。
+     允许长无空格串折断。 */
+  overflow-wrap: anywhere; word-break: break-word;
 }
 /* v3.5.406：卡内滚动区（标题 + 胶囊）与常驻「读完」—— 结构分区规则见 .tc-deliver-wrap 本体。 */
 .tc-deliver-scroll {
