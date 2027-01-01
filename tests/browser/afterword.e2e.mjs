@@ -94,6 +94,35 @@ async function bootReady(page) {
   await page.evaluate(() => window.Saves.updateSetting("textSpeed", 5)); // 5ms/字
 }
 
+
+/* v3.5.463：结算结果面板必须是「卡片在上、结果在下」的竖排（层挂 gk-has-reading），不能并排 ——
+   此前五层的层容器是横排 flex，showReading 把 .xxx-reading append 成第二子项把卡片挤窄
+   （320×480 卡片 110px、390×844 按钮掉出视口）。这里在真实跑到的五层各锁一次。
+   postcard 的结果面板与卡片同宽（min(680px,100%)）；其余四张卡更宽（760~940），结果面板 680 居中即可。 */
+async function assertReadingStacked(page, prefix) {
+  const r = await page.evaluate((p) => {
+    const layer = document.querySelector(`.${p}-layer`);
+    const card = layer.querySelector(`.${p}-card`).getBoundingClientRect();
+    const reading = layer.querySelector(`.${p}-reading`).getBoundingClientRect();
+    const cs = getComputedStyle(layer);
+    return {
+      hasClass: layer.classList.contains("gk-has-reading"),
+      dir: cs.flexDirection, overflowY: cs.overflowY,
+      cardLeft: card.left, cardW: card.width, cardBottom: card.bottom,
+      readLeft: reading.left, readW: reading.width, readTop: reading.top,
+    };
+  }, prefix);
+  assert.equal(r.hasClass, true, `${prefix} 结果态层应挂 gk-has-reading`);
+  assert.equal(r.dir, "column", `${prefix} 结果态层应为竖排（结果面板在卡片下方，不是并排）`);
+  assert.ok(r.overflowY === "auto" || r.overflowY === "scroll", `${prefix} 结果态层应可纵向滚动（overflow-y=${r.overflowY}）`);
+  assert.ok(r.readTop >= r.cardBottom - 1, `${prefix} 结果面板应在卡片下方（readTop=${Math.round(r.readTop)} cardBottom=${Math.round(r.cardBottom)}）`);
+  if (prefix === "postcard") {
+    assert.ok(Math.abs(r.readLeft - r.cardLeft) <= 2 && Math.abs(r.readW - r.cardW) <= 2,
+      `${prefix} 结果面板应与卡片同宽左对齐（card ${Math.round(r.cardLeft)}/${Math.round(r.cardW)} vs reading ${Math.round(r.readLeft)}/${Math.round(r.readW)}）`);
+  }
+  return r;
+}
+
 /* 双列匹配：点左条目 → 点右归类。locator 每次重新解析，render() 重建 DOM 也不影响下一步。 */
 async function assignPair(page, kind, leftText, rightText) {
   await page.locator(`.${kind}-note`, { hasText: leftText }).first().click();
@@ -156,6 +185,7 @@ test(`后日谈全链路：入口门槛 → 5 个玩法 → 2 封自由信 → a
     assert.equal(await page.locator(".postcard-confirm").isDisabled(), false, "选满 2 枚后应可寄出");
     await page.click(".postcard-confirm");
     await page.waitForSelector(".postcard-reading-close", { timeout: 10000 });
+    await assertReadingStacked(page, "postcard");
     assert.match(await page.textContent(".postcard-reading-title"), /把门写成一条路/,
       "写下 + 开门 应落到「把门写成一条路」解释");
     await page.click(".postcard-reading-close");
@@ -190,6 +220,7 @@ test(`后日谈全链路：入口门槛 → 5 个玩法 → 2 封自由信 → a
     assert.equal(await page.locator(".timeline-confirm").isDisabled(), false, "排满 4 件后可确认");
     await page.click(".timeline-confirm");
     await page.waitForSelector(".timeline-reading-close", { timeout: 10000 });
+    await assertReadingStacked(page, "timeline");
     assert.match(await page.textContent(".timeline-reading-title"), /日子往前了/, "正确顺序应成功");
     await page.click(".timeline-reading-close");
     await waitNode(page, "afterword_autumn");
@@ -216,6 +247,7 @@ test(`后日谈全链路：入口门槛 → 5 个玩法 → 2 封自由信 → a
     assert.equal(await page.locator(".triage-confirm").isDisabled(), false, "三张纸条都匹配后可确认");
     await page.click(".triage-confirm");
     await page.waitForSelector(".triage-reading-close", { timeout: 10000 });
+    await assertReadingStacked(page, "triage");
     assert.match(await page.textContent(".triage-reading-title"), /先听见，再回应/, "正确映射应成功");
     await page.click(".triage-reading-close");
     await waitNode(page, "afterword_wall");
@@ -235,6 +267,7 @@ test(`后日谈全链路：入口门槛 → 5 个玩法 → 2 封自由信 → a
     assert.equal(await page.locator(".wall-confirm").isDisabled(), false, "四张留言都归类后可确认");
     await page.click(".wall-confirm");
     await page.waitForSelector(".wall-reading-close", { timeout: 10000 });
+    await assertReadingStacked(page, "wall");
     assert.match(await page.textContent(".wall-reading-title"), /先确认谁有决定权/, "正确归类应成功");
     await page.click(".wall-reading-close");
     await waitNode(page, "afterword_wall_reflection");
@@ -257,6 +290,7 @@ test(`后日谈全链路：入口门槛 → 5 个玩法 → 2 封自由信 → a
     assert.equal(await page.locator(".proofread-confirm").isDisabled(), false, "六句都校对后可确认");
     await page.click(".proofread-confirm");
     await page.waitForSelector(".proofread-reading-close", { timeout: 10000 });
+    await assertReadingStacked(page, "proofread");
     assert.match(await page.textContent(".proofread-reading-title"), /把知道的和不知道的分开/, "正确校对应成功");
 
     // 4 份玩法记录必须真的落进 Saves（record 回调）
