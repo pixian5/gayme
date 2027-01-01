@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.474：账号「登录设备」列表被长未知 UA 撑出 —— shortUa() 对未识别 UA 兜底截前 32 字，
+         .acct-session-main 把这段无空格串放进 <b> 却不折行；320×480@130% 实测 32 位 UA
+         .acct-session-main 592/203、.acct-session 602/223、.acct-card 616/251、#overlay-body 640/299，
+         整个账号面板可横滑。修：.acct-session-main 加 overflow-wrap:anywhere + word-break:break-word
+         （<b> 继承）；复测 body 299/299、acct 251/251、设备行 223/223，0 溢出元素、pageerror 0。
+         新契约 tests/account-session-ua-wrap-474.test.mjs。
+
    v3.5.473：账号归属冲突区与浮字提示条被长用户名／存档名撑出 —— 两处动态文本都无长串断点：
          ① 账号冲突块正文含另一账号或目标账号用户名（上限 20 位），320×480@130% 实测
          .acct-conflict 397/223、#overlay-body 435/299，整个设置面板可横滑；
@@ -2991,10 +2998,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.473";
+  const GAME_VERSION = "3.5.474";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.474", note: "账号登录设备列表横向溢出：未识别 UA 兜底截前 32 字，无空格串在 320×480@130% 把 .acct-session-main 撑到 592/203、#overlay-body 640/299——.acct-session-main 加 overflow-wrap:anywhere + word-break:break-word" },
     { ver: "3.5.473", note: "账号冲突区与浮字提示条横向溢出：20 位用户名在归属冲突块里把 320×480@130% 账号面板撑到 435/299；保存名（≤20 字）点按查看全名的 #flash-hint 实测 360/286——.acct-conflict 与 #flash-hint 均加 overflow-wrap:anywhere + word-break:break-word" },
     { ver: "3.5.472", note: "时光胶囊投递层横向溢出与文本变样：玩家 60 字留言在 320×480@130% 投递卡片里不折行（.tc-deliver-msg 600/231、滚动区 613/254 横滑），含 &copy; 等实体还会被 innerHTML 解码——.tc-deliver-msg 加 overflow-wrap:anywhere + word-break:break-word，渲染改用 escapeHtml 全量转义" },
     { ver: "3.5.471", note: "账号面板横向溢出：≤480 宽时副信息「@用户名 · 注册于…」改折行但 @用户名 无空格断点，320×480@130% 下 16 位用户名就压到「已登录」胶囊、20 位把面板撑到 345/299——.acct-sub 加 overflow-wrap:anywhere + word-break:break-word（宽屏仍单行省略号）" },

@@ -2737,7 +2737,10 @@ body.no-blur #dialog-box {
 .acct-check input { accent-color: #c86088; }
 .acct-sessions { display: flex; flex-direction: column; gap: 8px; }
 .acct-session { padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,0.18); border: 1px solid rgba(255,200,220,0.1); }
-.acct-session-main { color: #ffe8f0; }
+/* v3.5.474：登录设备主行把 shortUa() 兜底截取的未知 UA（最多 32 字无空格串）放进 <b>；
+   320×480@130% 实测 32 位 UA 让 .acct-session-main 592/203、.acct-session 602/223、
+   #overlay-body 640/299，整个账号面板可横滑。允许任意断点，且由 <b> 继承。 */
+.acct-session-main { color: #ffe8f0; overflow-wrap: anywhere; word-break: break-word; }
 .acct-session-sub { margin-top: 2px; font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,220,235,0.5); }
 .acct-session .acct-btn { margin-top: 6px; }
 .danger-block { border-color: rgba(255,110,130,0.22); }
