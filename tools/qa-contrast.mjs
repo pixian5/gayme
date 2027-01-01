@@ -46,7 +46,10 @@ const AW_STATES = process.argv.includes("--aw-states");
 const AW_ONLY = (arg("aw-only", "") || "").split(",").map((x) => x.trim()).filter(Boolean);
 /* v3.5.464：--gk-reading —— gamekit 玩法只量初始态，结算后 GameKit.showReading 弹的结果面板
    （.xxx-reading / -title / -text / -close）底色换成卡片半透明层、且说明栏被收走，从没量过对比度。
-   加这个开关就在每个玩法层里用各自 prefix 注入一份真实结构的结果面板再扫一遍。 */
+   加这个开关就在每个玩法层里用各自 prefix 注入一份真实结构的结果面板再扫一遍。
+   v3.5.465：direct.js 的 10 个玩法（doodle/collage/photo/rhythm/scent/silenceChoice/touch/
+   temperature/handwriting/spectrum）自己画结算/直接跳节点，从不调用共用的 shell.finish/showReading，
+   给它们注入 -reading 面板只会量到假 DOM；按「所在文件是否出现 shell.finish」筛掉。 */
 const GK_READING = process.argv.includes("--gk-reading");
 const ONLY = (arg("only", "") || "").split(",").map((x) => x.trim()).filter(Boolean); // --only=kite,windchime：只跑指定玩法，便于单点复核 // --dump：把每个不达标元素的裁图存下来，便于判断是不是误判
 
@@ -70,6 +73,20 @@ function gkPrefixMap() {
   return map;
 }
 const GK_PREFIX = GK_READING ? gkPrefixMap() : {};
+/* v3.5.465：只保留真正走共用 shell.finish/showReading 的 kind（direct.js 整文件无 shell.finish） */
+function gkReadingKinds() {
+  const set = new Set();
+  let files = [];
+  try { files = readdirSync(join(ROOT, "js/games")).filter((x) => x.endsWith(".js")); } catch { return set; }
+  for (const f of files) {
+    let s = "";
+    try { s = readFileSync(join(ROOT, "js/games", f), "utf8"); } catch { continue; }
+    if (!s.includes("shell.finish")) continue;
+    for (const m of s.matchAll(/register\(\s*["']([^"']+)["']/g)) set.add(m[1]);
+  }
+  return set;
+}
+const GK_READING_KINDS = GK_READING ? gkReadingKinds() : new Set();
 
 const toLin = (c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
 const relLum = (r, g, b) => 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
@@ -354,6 +371,7 @@ if (needScene("minigame")) {
    扫对比度后再点「继续」关掉。层内已有 .xxx-reading 就跳过注入。 */
 async function scanGkReading(type) {
   if (!GK_READING) return;
+  if (!GK_READING_KINDS.has(type)) return; // v3.5.465：不共用 showReading 的玩法没有真实结果面板，跳过
   const pfx = GK_PREFIX[type] || type;
   const injected = await page.evaluate(([k, p]) => {
     const layer = document.querySelector(`#${k}-layer.game-layer, .${k}-layer.game-layer, .game-layer`);

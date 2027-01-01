@@ -1548,7 +1548,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 3px; text-align: center;
 }
 .br-stage {
-  position: relative; width: 280px; height: 280px;
+  /* v3.5.465：320×480 时 .breath-layer 左右 padding 30 → 内容宽仅 260，固定 280px 会横向溢出 20px；cap 到 100% */
+  position: relative; width: min(280px, 100%); aspect-ratio: 1 / 1; height: auto;
   display: flex; align-items: center; justify-content: center;
 }
 .br-circle {
@@ -4527,7 +4528,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   .temp-value { font-size: 40px; }
   .temp-slider-wrap { width: 90%; }
   /* v0.9.0 适配 */
-  .cs-stage { width: 90vmin; height: 90vmin; }
+  /* v3.5.465：320×480 时 90vmin=288 超过 .constellation-layer 内容宽 272（320-24×2），横向溢出 16px；cap 到 100% */
+  .cs-stage { width: min(90vmin, 100%); aspect-ratio: 1 / 1; height: auto; }
   .cs-star { width: 24px; height: 24px; }
   .cs-star-dot { width: 8px; height: 8px; }
   .st-stage { height: 140px; }
