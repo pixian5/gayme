@@ -22,6 +22,15 @@ window.SakuraPanels = function (C) {
      这里每次渲染都重新取，优先 window.SCRIPT（注入后最新），再退回 C.SCRIPT。 */
   const getScript = () => (typeof window !== "undefined" && window.SCRIPT) || C.SCRIPT || {};
 
+  /* v3.5.478：按 UTF-16 码元 slice 会切开 emoji 代理对。记忆片段保存的是玩家整段回复/自由信，
+     卡片描述原用 m.text.slice(0,50)：前 49 字后接 emoji 时第 50 个码元正好是高代理项，
+     渲染成「a×49 + \ud83c + …」的残缺字（isWellFormed=false）。这里按码点截断并返回是否超长。 */
+  function sliceByCodePoint(text, max) {
+    const chars = Array.from(String(text == null ? "" : text));
+    if (chars.length <= max) return { text: chars.join(""), truncated: false };
+    return { text: chars.slice(0, max).join(""), truncated: true };
+  }
+
   /* v3.5.436：overlay-body 元素在整个游戏生命周期里是同一个（每个面板渲染只是 innerHTML 覆盖），
      而各面板的委托监听原来是「每次渲染都 addEventListener」—— 打开几次就叠几层、永不回收。
      实测流程图：第 1 次打开点节点正常展开；第 2 次打开「点了没反应」（两层 handler 各跑一次，
@@ -1105,10 +1114,11 @@ window.SakuraPanels = function (C) {
         <div class="compose-mem-body" id="compose-mem-body"${composeMemOpen ? "" : " hidden"} style="margin-top:10px;">
         <div class="gallery-grid">`;
       memories.forEach(m => {
+        const desc = sliceByCodePoint(m.text, 50);
         html += `<div class="gallery-card unlocked" style="background:linear-gradient(135deg, rgba(200,168,224,0.18), rgba(140,100,180,0.18));border-color:rgba(200,168,224,0.5);">
           <div class="g-type" style="color:#c8a8e0;">记忆</div>
           <div class="g-title" style="color:#e8d8f0;">${escapeHtml(m.title || m.id)}</div>
-          <div class="g-desc">${escapeHtml(m.text.slice(0, 50))}${m.text.length > 50 ? '…' : ''}</div>
+          <div class="g-desc">${escapeHtml(desc.text)}${desc.truncated ? '…' : ''}</div>
         </div>`;
       });
       html += `</div></div></div>`;

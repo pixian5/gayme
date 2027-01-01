@@ -3,6 +3,12 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.478：记忆卡片描述截断切开 emoji —— 记忆片段保存玩家整段回复/自由信，卡片描述原按 UTF-16
+         码元 m.text.slice(0,50)：前 49 字后接 emoji 时第 50 个码元正好是高代理项，末尾渲染出孤立
+         代理项（「a×49 + \ud83c + …」）。新增 sliceByCodePoint() 按码点截前 50 字并返回截断标记，
+         卡片描述改用该结果；真实浏览器探针复测描述末尾为完整「🌸…」、isWellFormed=true、0 残缺。
+         新契约 tests/memory-emoji-slice-478.test.mjs。
+
    v3.5.477：账号面板键值行标签被压成折行 —— 320×480@130% 下 .acct-kv 的左侧标签未禁止收缩：
          「云端更新时间」被压到 93.2（整行字需 93.6）、「本机存档」58.7/62.4、「待同步」42.6/46.8，
          标签被拆成「云端更新时／间」「待同／步」。修：.acct-kv > span 固定不缩不折（flex:0 0 auto +
@@ -3016,10 +3022,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.477";
+  const GAME_VERSION = "3.5.478";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.478", note: "记忆卡片描述截断切开 emoji：原 m.text.slice(0,50) 会切在 emoji 代理对中间，改为按码点截取前 50 字（sliceByCodePoint），末尾保留完整字符再补省略号" },
     { ver: "3.5.477", note: "账号面板键值行标签被压折行：320×480@130% 下「云端更新时间」「本机存档」「待同步」被 flex 压窄 0.4~4px 拆成两行——标签固定不缩不折（flex:0 0 auto + nowrap），右侧值独立收缩并允许任意断词" },
     { ver: "3.5.476", note: "玩法说明条收起胶囊「展开」压住「怎么玩」：窄屏给 .gh-toggle 的 margin:-12px -10px 左负边距把按钮拉进标题 4px，焦点描边盖住「玩」字（320 宽 100%/130% 实测 title.right 61 / toggle.left 57）——收起态 margin-left:0、标题列间距 10px、胶囊 max-width 放宽到 100vw-20px 防 130% 折行，按钮仍保 44×40 热区" },
     { ver: "3.5.475", note: "账号头像 emoji 昵称变乱码：服务端按码点允许 1–24 字符昵称，旧头像却用 (nickname || username).slice(0,1) 按 UTF-16 截取，🌸 等 emoji 只剩孤立的半个代理对——新增 avatarChar(user) 用 Array.from(name)[0] 按码点取首字，空值回退 ?" },

@@ -32,7 +32,8 @@ test("① .gallery-card .g-desc 必须允许长串折断（源样式 + 压缩样
 
 test("② 记忆片段确实来自玩家整段输入并渲染进 .gallery-card .g-desc", () => {
   assert.match(panels, /Saves\.saveMemory\(memId, v, matched\[0\]\.memoryTitle\)/, "收件箱回复命中后应把整段 v 存为记忆");
-  assert.match(panels, /class="g-desc">\$\{escapeHtml\(m\.text\.slice\(0, 50\)\)\}/, "记忆卡片描述应取玩家文本前 50 字");
+  assert.match(panels, /const desc = sliceByCodePoint\(m\.text, 50\);/, "记忆卡片描述应取玩家文本前 50 个码点");
+  assert.match(panels, /class="g-desc">\$\{escapeHtml\(desc\.text\)\}\$\{desc\.truncated \? '…' : ''\}/, "记忆卡片描述按码点渲染并补省略号");
 });
 
 test("③ qa-clip 有内容态造数包含长串记忆，防止再漏扫", () => {
