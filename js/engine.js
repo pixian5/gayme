@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.473：账号归属冲突区与浮字提示条被长用户名／存档名撑出 —— 两处动态文本都无长串断点：
+         ① 账号冲突块正文含另一账号或目标账号用户名（上限 20 位），320×480@130% 实测
+         .acct-conflict 397/223、#overlay-body 435/299，整个设置面板可横滑；
+         ② 存档重命名（上限 20 位）后点按标题查看全名的 #flash-hint，实测「20 个 W · 快存」
+         scrollWidth 360 > clientWidth 286。修：.acct-conflict 与 #flash-hint 均加
+         overflow-wrap:anywhere + word-break:break-word；复测冲突区 223/223、面板 299/299，
+         提示条 286/286（折成两行）、登录/注册/找回三态无横溢。新契约 tests/conflict-flash-wrap-473.test.mjs。
+
    v3.5.472：时光胶囊投递层回显玩家留言时的横向溢出与实体被解码 —— 玩家在时光胶囊最多写 60 字，
          第 5 天投递层用 innerHTML 回显且只替换 `<`；320×480@130% 实测 60 字长 URL
          .tc-deliver-msg scrollWidth 600 > clientWidth 231、.tc-deliver-scroll 613/254 可横滑；
@@ -2983,10 +2991,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.472";
+  const GAME_VERSION = "3.5.473";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.473", note: "账号冲突区与浮字提示条横向溢出：20 位用户名在归属冲突块里把 320×480@130% 账号面板撑到 435/299；保存名（≤20 字）点按查看全名的 #flash-hint 实测 360/286——.acct-conflict 与 #flash-hint 均加 overflow-wrap:anywhere + word-break:break-word" },
     { ver: "3.5.472", note: "时光胶囊投递层横向溢出与文本变样：玩家 60 字留言在 320×480@130% 投递卡片里不折行（.tc-deliver-msg 600/231、滚动区 613/254 横滑），含 &copy; 等实体还会被 innerHTML 解码——.tc-deliver-msg 加 overflow-wrap:anywhere + word-break:break-word，渲染改用 escapeHtml 全量转义" },
     { ver: "3.5.471", note: "账号面板横向溢出：≤480 宽时副信息「@用户名 · 注册于…」改折行但 @用户名 无空格断点，320×480@130% 下 16 位用户名就压到「已登录」胶囊、20 位把面板撑到 345/299——.acct-sub 加 overflow-wrap:anywhere + word-break:break-word（宽屏仍单行省略号）" },
     { ver: "3.5.470", note: "关键词面板横向溢出：玩家回复存成的记忆片段含长 URL/连续英文时，卡片描述不折行，320×480@130% 描述宽 419px、面板 456/299——.gallery-card .g-desc 加 overflow-wrap:anywhere + word-break:break-word；qa-clip 造数补长串记忆防漏。" },
