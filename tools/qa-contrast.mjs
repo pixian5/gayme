@@ -17,7 +17,7 @@
      ② 用亮度直方图「占比 ≥2% 的桶」当前景：粉色标题的像素分散在多个桶、每桶都 <2%，
         前景退化成底色，54px 标题被判成 1.77。
 
-   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|scent|minigame|afterword|panels|gamekit|reply|ending|all] [--states 悬停态] [--all 打印全部元素数值] [--dump 存不达标元素裁图] [--aw-states 留言墙/校对点选后的选中/已匹配态也量] [--aw-only=wall,proofread] [--gk-reading 玩法层内注入结果面板再量]
+   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|scent|minigame|afterword|panels|gamekit|reply|ending|all] [--ui-scale=1.3 界面字号缩放（--font-scale= 同义）] [--states 悬停态] [--all 打印全部元素数值] [--dump 存不达标元素裁图] [--aw-states 留言墙/校对点选后的选中/已匹配态也量] [--aw-only=wall,proofread] [--gk-reading 玩法层内注入结果面板再量]
    退出码：0 = 无失败项；1 = 有 < AA 的文字
    ------------------------------------------------------------------ */
 import sharp from "sharp";
@@ -56,6 +56,24 @@ const GK_READING = process.argv.includes("--gk-reading");
    只扫主界面场景（title/dialog/minigame/panels/afterword/reply/ending）；89 个玩法层太多默认跳过，加 --states-gamekit 才扫。 */
 const STATES = process.argv.includes("--states");
 const STATES_GK = process.argv.includes("--states-gamekit");
+/* v3.5.467：--ui-scale=1.3（同义 --font-scale=1.3）—— 以界面字号 130%（--ui-scale: 1.3）真实渲染整页再扫描。
+   此前所有普查都在默认 100% 下做的：字号放大后字号阈值会从正文升为「大字 3.0」的边界反转、
+   排版换行/按钮变宽也会换底色；玩家可在设置里把字号拉到 130%，必须按真实缩放复核。
+   这里同时改 Saves 设置（100–130 合法区间）与根元素 CSS 变量，并在 clearAll 后自动补回
+   （clearAll 会重置设置，若不补就会在后续场景悄悄退回 100%）。 */
+const FONT_SCALE = (() => {
+  const n = Number(arg("ui-scale", arg("font-scale", "1")));
+  if (!Number.isFinite(n)) return 1;
+  return Math.min(1.3, Math.max(0.9, Math.round(n * 100) / 100));
+})();
+async function applyFontScale() {
+  if (FONT_SCALE === 1) return;
+  await page.evaluate((s) => {
+    try { window.Saves?.updateSetting?.("fontScale", s); } catch {}
+    document.documentElement.style.setProperty("--ui-scale", String(s));
+  }, FONT_SCALE);
+}
+if (FONT_SCALE !== 1) console.log(`[界面缩放] fontScale=${FONT_SCALE}（--ui-scale=${FONT_SCALE}）`);
 /* 静态抽 css/style.css 与 css/games.css 里所有 :hover 规则且会改文字色/底色的选择器，去掉 :hover 得到可 querySelectorAll 的基础选择器 */
 function hoverBaseSelectors() {
   const out = [];
@@ -178,8 +196,33 @@ await page.waitForFunction(() => {
   return !h || Number(getComputedStyle(h).opacity) > 0.95;
 }, { timeout: 8000 }).catch(() => {});
 await page.waitForTimeout(1200);
+/* v3.5.467：把目标字号真实写进 Saves 并套用，之后监测 clearAll 自动重建存储时补回缩放。 */
+if (FONT_SCALE !== 1) {
+  await page.evaluate((s) => {
+    const apply = () => {
+      try { window.Saves?.updateSetting?.("fontScale", s); } catch {}
+      document.documentElement.style.setProperty("--ui-scale", String(s));
+    };
+    apply();
+    if (window.Saves && !window.Saves.__qaFontScalePatched) {
+      const origClearAll = window.Saves.clearAll?.bind(window.Saves);
+      if (origClearAll) {
+        window.Saves.clearAll = function (...args) {
+          const r = origClearAll(...args);
+          apply();
+          return r;
+        };
+      }
+      window.Saves.__qaFontScalePatched = true;
+    }
+  }, FONT_SCALE);
+}
 
 async function scan(label) {
+  if (FONT_SCALE !== 1) {
+    await applyFontScale();
+    await page.waitForTimeout(80);
+  }
   /* v3.5.380：先等所有 CSS 动画/过渡跑完。玩法层入场用 animation（transform/opacity），
      600ms 时天平砝码按钮还在位移，取到的 rect 与真实像素错位 → 浅金底按钮被判 1.19。 */
   await page.waitForFunction(
@@ -283,11 +326,33 @@ async function scan(label) {
   const rects = await page.evaluate(() => {
     const out = {};
     document.querySelectorAll("[data-qa-text]").forEach((e) => {
+      /* v3.5.467：裁剪不只按视口，还要与所有可滚动/裁剪祖先的可见矩形求交。
+         此前只夹到 innerWidth/innerHeight：朋友圈面板（overlay-body 高 543）里第三张卡的头像
+         只露出顶部 7px、中心点已被裁到滚动区外，却仍按整块 36×36 截到面板底色 → 深色字压深底
+         1.05 假红。与真实可见区域求交后，只量玩家真看得到的那一小条（或整块不可见就跳过）。 */
       const r = e.getBoundingClientRect();
+      let clipL = 0, clipT = 0, clipR = innerWidth, clipB = innerHeight;
+      for (let p = e.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+        const cs = getComputedStyle(p);
+        const ox = cs.overflowX, oy = cs.overflowY;
+        const hidden = (v) => v === "auto" || v === "scroll" || v === "hidden" || v === "clip";
+        if (!hidden(ox) && !hidden(oy)) continue;
+        const pr = p.getBoundingClientRect();
+        if (hidden(ox)) { clipL = Math.max(clipL, pr.left); clipR = Math.min(clipR, pr.right); }
+        if (hidden(oy)) { clipT = Math.max(clipT, pr.top); clipB = Math.min(clipB, pr.bottom); }
+      }
+      const x1 = Math.max(0, clipL, r.x), y1 = Math.max(0, clipT, r.y);
+      const x2 = Math.min(innerWidth, clipR, r.right), y2 = Math.min(innerHeight, clipB, r.bottom);
+      const w = x2 - x1, h = y2 - y1;
+      if (w < 4 || h < 4) return;
+      /* 元素只露出滚动区一小条时（例：朋友圈第三张卡头像只露顶部 7/36px，字心已被裁掉），
+         截到的中位底色是圆角外父底 + 圆角本身，量化出来的对比度不是用户看到的字。
+         低于原面积 60% 直接跳过（完整滚进视口时会在「滚到底」那一遍量到）。 */
+      if (w * h < Math.max(1, r.width * r.height) * 0.6) return;
       out[e.dataset.qaText] = {
-        x: Math.max(0, r.x - 1), y: Math.max(0, r.y - 1),
-        width: Math.min(innerWidth - Math.max(0, r.x - 1), r.width + 2),
-        height: Math.min(innerHeight - Math.max(0, r.y - 1), r.height + 2),
+        x: Math.max(0, x1 - 1), y: Math.max(0, y1 - 1),
+        width: Math.min(innerWidth - Math.max(0, x1 - 1), w + 2),
+        height: Math.min(innerHeight - Math.max(0, y1 - 1), h + 2),
       };
     });
     return out;
@@ -556,6 +621,30 @@ if (needScene("scent")) {
   else console.log("  ! 气味闪回层没建出来（d4_scent_recall），跳过");
 }
 
+if (needScene("perspective")) {
+  /* v3.5.467：视角浮层（#perspective-layer）也是对比度盲区 —— .perspective-tag 12px
+     rgba(255,200,220,0.5) 压在紫渐变卡片上，从没被扫描器量过。进入带 perspective 的序章节点 prologue_8，
+     点 #perspective-btn 真实打开后扫描。 */
+  await page.evaluate(async () => { window.Saves.clearAll(); await window.__game.newGame(); });
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => document.querySelector("#tutorial-layer .tutorial-ok, .tutorial-ok")?.click());
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { try { window.__game.gotoNode("prologue_8"); } catch {} });
+  await page.waitForTimeout(1000);
+  const pOpened = await page.evaluate(() => {
+    const btn = document.querySelector("#perspective-btn");
+    if (!btn) return false;
+    btn.click();
+    return true;
+  });
+  if (pOpened) {
+    await page.waitForTimeout(500);
+    if (await page.evaluate(() => !!document.querySelector("#perspective-layer .perspective-tag"))) {
+      results.push(...await scan("视角浮层"));
+    } else console.log("  ! 视角浮层没出现，跳过");
+  } else console.log("  ! prologue_8 没渲染出 #perspective-btn，跳过");
+}
+
 if (needScene("minigame")) {
   /* v3.5.378：原来只测跑步，现在三个限时玩法各测一遍 —— 三种浮层的说明/计时/提示行不同，
      只测一个漏得掉。跑完用 .mg-skip 关掉，再 gotoNode 下一个。 */
@@ -776,6 +865,21 @@ if (needScene("panels")) {
   await page.evaluate(({ cgIds, kwIds }) => {
     for (const id of cgIds) { try { window.Saves.unlockCG(id); } catch {} }
     for (const k of kwIds) { try { window.Saves.unlockKeyword(k); } catch {} }
+    /* v3.5.467：结局图鉴 / 朋友圈 / 历史面板在有内容态才测得到真实卡片字色。 */
+    /* ENDINGS 是 script.js 顶层 const（不在 window 上），必须用 typeof 读词法绑定。 */
+    const endingList = (typeof ENDINGS !== "undefined" ? ENDINGS : (window.ENDINGS || []));
+    endingList.slice(0, 4).forEach((e) => { try { window.Saves.unlockEnding(e.id); } catch {} });
+    (window.MOMENTS || []).forEach((m) => { try { window.Saves.addMoment(m.id); } catch {} });
+    /* 历史面板对话页要有真实条目；回响页要有一条写了多版、展开后能看到 .h-old-tag 的信。 */
+    try { window.__game.gotoNode("letter_1_after"); } catch {}
+    try { window.__game.gotoNode("letter_2_after"); } catch {}
+    try { window.__game.gotoNode("d5_loop_letter"); } catch {}
+    try {
+      window.Saves.saveLetter("letter_1", { value: "go", text: "让她继续。停下会更疼。" });
+      window.Saves.saveLetter("letter_1", { value: "stop", text: "让她停一停。喘口气再跑。" });
+      window.Saves.saveLetter("letter_1", { value: "ask", text: "问她自己想跑多远。" });
+      window.Saves.saveLetter("echo:day2_choice", { value: "a", text: "我会记得这一天。" });
+    } catch {}
   }, { cgIds, kwIds });
   await page.waitForTimeout(200);
   /* v3.5.463：收件箱面板在空档里只有空态文案；把剧本里所有 node.inbox 直接 saveInbox 一遍，
@@ -793,18 +897,39 @@ if (needScene("panels")) {
     return n;
   });
   console.log(`[面板] 收件箱投递 ${inboxFound} 条来信用于扫描`);
-  /* v3.5.463：panels 场景支持 --only=<面板key>（settings/load/cg/keywords/flowchart/stats/memory/moments/inbox）。
+  /* v3.5.463：panels 场景支持 --only=<面板key>（config/save/load/history/gallery/about/keywords/cg/flowchart/stats/moments/inbox）。
      起因：320×480 全量跑 panels 280s 只到「朋友圈」，最后一页「收件箱」一直没被扫到；
      有了过滤就能单独补扫没到过的面板。 */
-  const PANELS = ["settings", "load", "cg", "keywords", "flowchart", "stats", "memory", "moments", "inbox"]
+  const PANELS = ["config", "save", "load", "history", "gallery", "about", "keywords", "cg", "flowchart", "stats", "moments", "inbox"]
     .filter((k) => !ONLY.length || ONLY.includes(k));
-  const NAMES = { settings: "设置", load: "读档", cg: "CG 图鉴", keywords: "关键词", flowchart: "流程图",
-                  stats: "数据统计", memory: "记忆", moments: "朋友圈", inbox: "收件箱" };
+  /* v3.5.467：此前这里写的是 settings / memory 两个不存在的 overlay key（openOverlay 没有这两个分支，
+     只留下标题和关闭键 → 日志里「设置面板 2 个文字元素」），而真正的 config / save / history / gallery / about
+     五个玩家必看面板从来没有被扫过（历史面板的 .history-limit-note 11px 白字 0.45、.h-old-tag 10px 白字 0.42
+     就在其中）。改成 openOverlay 真实支持的 12 个 key，与 qa-overlap / defects 的面板清单对齐。 */
+  const NAMES = { config: "设置", save: "存档", load: "读档", history: "历史", gallery: "结局图鉴", about: "关于",
+                  keywords: "关键词", cg: "CG 图鉴", flowchart: "流程图", stats: "数据统计", moments: "朋友圈", inbox: "收件箱" };
   for (const key of PANELS) {
     const ok = await page.evaluate((k) => { try { window.__game.openOverlay(k); return true; } catch { return false; } }, key);
     if (!ok) { console.log(`  ! 面板 ${key} 打不开，跳过`); continue; }
     await page.waitForTimeout(700);
+    if (key === "about") {
+      /* 关于页是路由懒加载：异步挂载完才是真正的素材/鸣谢文案，别只量到加载占位。 */
+      await page.waitForFunction(() => !document.querySelector("[data-about-loading]"), null, { timeout: 6000 }).catch(() => {});
+      await page.waitForTimeout(250);
+    }
     results.push(...await scan(`${NAMES[key]}面板`));
+    if (key === "about") {
+      const opened = await page.evaluate(() => {
+        const s = document.querySelector("#about-changelog summary");
+        if (!s) return false;
+        s.click();
+        return true;
+      });
+      if (opened) {
+        await page.waitForTimeout(450);
+        results.push(...await scan("关于面板·版本更新展开"));
+      }
+    }
     if (key === "keywords") {
       /* v3.5.466：关键词面板默认折叠的三段（尚缺材料/已合成概念/记忆片段）展开后才是完整内容，
          此前只扫默认折叠态，展开内容里的低透明提示从没进过对比度扫描。 */
@@ -820,6 +945,40 @@ if (needScene("panels")) {
         await page.waitForTimeout(350);
         results.push(...await scan("关键词面板·展开"));
       }
+    }
+    if (key === "history") {
+      /* v3.5.467：历史面板还有「回响」页和默认折叠的旧版本区（.history-limit-note / .h-old-tag 两处
+         低 alpha 字都在这里），真实点过去展开后再量。 */
+      const toEcho = await page.evaluate(() => {
+        const b = document.querySelector('#overlay-body button[data-tab="echo"]');
+        if (!b) return false;
+        b.click();
+        return true;
+      });
+      if (toEcho) {
+        await page.waitForTimeout(400);
+        results.push(...await scan("历史面板·回响"));
+        const opened = await page.evaluate(() => {
+          const b = document.querySelector("#overlay-body button[data-more]");
+          if (!b) return false;
+          b.click();
+          return true;
+        });
+        if (opened) {
+          await page.waitForTimeout(400);
+          results.push(...await scan("历史面板·回响·旧版本展开"));
+        }
+      }
+    }
+    if (key === "about" || key === "moments") {
+      /* v3.5.467：这两个面板内容长于 overlay-body 一屏；不滚到底，末尾的鸣谢（关于）
+         与后几张动态卡片（朋友圈）永远量不到。 */
+      await page.evaluate(() => {
+        const b = document.querySelector("#overlay-body");
+        if (b) b.scrollTop = b.scrollHeight;
+      });
+      await page.waitForTimeout(350);
+      results.push(...await scan(key === "about" ? "关于面板·滚到底" : "朋友圈面板·滚到底"));
     }
     await page.evaluate(() => document.querySelector("#overlay .overlay-close")?.click());
     await page.waitForTimeout(400);

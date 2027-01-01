@@ -1041,7 +1041,8 @@ body.reduce-motion .overlay-footer::before { animation: none; }
    pre-wrap 保留换行与行首缩进，长英文/URL 用 anywhere 兜住不撑破面板。 */
 .history-entry .h-text { font-size: calc(15px * var(--ui-scale, 1)); color: #e8e0d0; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* v3.5.328：历史（对话）页的保留上限说明——只保留最近 N 条是既有行为，界面上要说明白 */
-.history-limit-note { font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,255,255,0.45); letter-spacing: 1px; margin: -2px 0 10px; }
+/* v3.5.467：11px 白字 0.45 在深紫面板复算 4.50 边界，提到 0.66（≥8.3）。 */
+.history-limit-note { font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,255,255,0.66); letter-spacing: 1px; margin: -2px 0 10px; }
 
 /* 图鉴 */
 .gallery-grid {
@@ -3060,7 +3061,8 @@ button.confirm-locked::after {
 }
 .perspective-tag {
   font-size: calc(12px * var(--ui-scale, 1)); letter-spacing: 6px;
-  color: rgba(255,200,220,0.5); margin-bottom: 14px; text-align: center;
+  /* v3.5.467：0.5 压在紫渐变卡片 (40,20,55)/(60,30,75) 上实测 3.60~3.83 < 4.5，提亮到 0.92（最暗端 ≥9.5）。 */
+  color: rgba(255,220,236,0.92); margin-bottom: 14px; text-align: center;
 }
 .perspective-who {
   font-size: calc(16px * var(--ui-scale, 1)); color: #ffd8e4;
@@ -3300,7 +3302,8 @@ button.confirm-locked::after {
 .h-old-tag {
   font-size: calc(10px * var(--ui-scale, 1));
   letter-spacing: 1px;
-  color: rgba(255, 255, 255, 0.42);
+  /* v3.5.467：0.42 在历史面板实测 4.05/4.08 < 4.5，提到 0.66（深底 ≥8.6）。 */
+  color: rgba(255, 255, 255, 0.66);
   margin-bottom: 2px;
 }
 .history-older .h-text { color: rgba(232, 224, 208, 0.78); }

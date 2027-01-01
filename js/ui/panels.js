@@ -904,7 +904,7 @@ window.SakuraPanels = function (C) {
         <div class="g-type g-type-ending">${e.type} · ${e.heroine}${unlocked && newEndings.has(e.id) ? galNewTag : ""}</div>
         <div class="g-title">${unlocked ? e.title : "？？？？"}</div>
         <div class="g-desc">${unlocked ? e.desc : "尚未解锁"}</div>
-        ${unlocked && e.note ? `<div style="margin-top:6px;font-size:calc(11px * var(--ui-scale, 1));line-height:1.6;color:rgba(255,216,228,0.55);">${escapeHtml(e.note)}</div>` : ""}
+        ${unlocked && e.note ? `<div style="margin-top:6px;font-size:calc(11px * var(--ui-scale, 1));line-height:1.6;color:rgba(255,224,236,0.78);">${escapeHtml(e.note)}</div>` : ""}
       </div>`;
     }).join("") + "</div>";
     galBtn?.addEventListener("click", () => locateFirstNew(el.overlayBody));

@@ -28,7 +28,7 @@
         </p>
         ${state.loopCount > 0 ? `<p style="color:#c8a8e0;margin-top:20px;">⟲ 当前处于第 ${state.loopCount} 次循环</p>` : ""}
         ${state.playCount >= 1 ? `<p style="color:#ffd88a;margin-top:6px;">已打破循环 ${state.playCount} 次。彩蛋已开启 ♪</p>` : ""}
-        <p style="color:rgba(255,200,220,0.55);margin-top:16px;font-size:calc(12px * var(--ui-scale, 1));">反馈与问题：请使用上方邮件入口（附标题页右下角的版本号）</p><p class="about-credits" style="color:rgba(255,255,255,0.35);margin-top:22px;font-size:calc(12px * var(--ui-scale, 1));line-height:1.9;">
+        <p style="color:rgba(255,200,220,0.55);margin-top:16px;font-size:calc(12px * var(--ui-scale, 1));">反馈与问题：请使用上方邮件入口（附标题页右下角的版本号）</p><p class="about-credits" style="color:rgba(255,255,255,0.62);margin-top:22px;font-size:calc(12px * var(--ui-scale, 1));line-height:1.9;">
           BGM：Patrick de Arteaga ·
           <a class="about-credit" href="https://patrickdearteaga.com" target="_blank" rel="noopener" style="color:#ffb8c8;">patrickdearteaga.com</a>
           （CC BY 4.0）<br>

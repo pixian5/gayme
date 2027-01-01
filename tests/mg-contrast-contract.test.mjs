@@ -99,8 +99,9 @@ test("对比度普查工具在位且覆盖六个场景", () => {
   // v3.5.379：必须限定「活动层」——扫全页会把被遮罩盖住的标题页/对话页元素也收进来，
   // 而 clip 截到的是上层内容，凭空算出 2.42 这种假失败（实测「关于」按钮的裁图是一张 CG 缩略图）
   assert.ok(/pickRoot/.test(tool), "工具应当按活动层（.mg-overlay / #overlay）限定扫描范围");
-  // 9 个面板都要扫（只扫设置等于没测：存档/图鉴/关键词/流程图/统计/记忆/朋友圈/收件箱字更多）
-  for (const panel of ["load", "cg", "keywords", "flowchart", "stats", "memory", "moments", "inbox"]) {
+  // 12 个真实面板都要扫（v3.5.467：原清单里的 settings/memory 是无效 overlay key，设置面板只量到 2 个字，
+  // 真正的 config/save/history/gallery/about 从未扫过；只扫设置等于没测：存档/图鉴/关键词/流程图/统计/朋友圈/收件箱字更多）
+  for (const panel of ["config", "save", "load", "history", "gallery", "about", "keywords", "cg", "flowchart", "stats", "moments", "inbox"]) {
     assert.ok(tool.includes(`"${panel}"`), `面板场景应包含 ${panel}`);
   }
   // 必须有「有内容态」夹具：空面板只测到「？？？」，测不到真实卡片上的名称 + 描述

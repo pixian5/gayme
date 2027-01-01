@@ -3,6 +3,20 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.467：补上对比度普查的三处盲区并修扫描器假红 ——
+         ① qa-contrast 的 panels 清单原写着两个不存在的 overlay key（settings/memory），设置面板只量到
+            2 个字，真正必看的 config/save/history/gallery/about 五个面板从未扫过；改为 12 个真实 key，
+            并补历史「回响」「旧版本展开」、关于「版本更新展开」「滚到底」、朋友圈「滚到底」子态，
+            结局图鉴造数改从顶层 const ENDINGS 取（不在 window 上）真实解锁 4 张、保留锁定卡；
+         ② 新增 --scene=perspective 在 prologue_8 打开视角浮层量 .perspective-tag（旧 0.5 实测 3.83 → 0.92）；
+         ③ 真缺陷：.h-old-tag 旧 0.42 实测 4.05/4.08 → 0.66；.history-limit-note 0.45 → 0.66；
+            关于页 .about-credits 旧 0.35 实测 3.16 → 0.62；结局图鉴解锁卡 note 旧 0.55 复算 4.35 → 0.78；
+         ④ scan() 的 rect 裁剪补上滚动/裁剪祖先交集，并跳过可见面积不足原块 60% 的残条（朋友圈第三张卡
+            头像仅露 7/36px 被量成 1.05/1.04 假红）；
+         ⑤ 新增 --ui-scale=1.3（--font-scale 同义）经 Saves fontScale + --ui-scale + clearAll 补丁实际缩放，
+            390×844 标题页 14 条在 130% 下 0 不达标（字号 16→20.8px）。新契约 tests/panel-contrast-467.test.mjs。
+         回归：新 5 面板默认态与 --states 悬停态均 0 不达标，perspective 0。
+
    v3.5.465：89 个 gamekit 玩法窄屏（320×480）布局体检（临时探针量 89 层初始态与结果态）揪出两处
          「初始玩法态」横向溢出：breath 的 .breath-layer scrollWidth 340/320（.br-stage 固定 280px，
          层 padding 30 → 内容宽仅 260，溢出 20px）；constellation 的 .constellation-layer 336/320
@@ -2933,10 +2947,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.466";
+  const GAME_VERSION = "3.5.467";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.467", note: "对比度盲区补齐：qa-contrast 面板清单改成 12 个真实 key（原 settings/memory 无效，设置/存档/历史/图鉴/关于从未扫过），新增视角浮层场景与历史回响/关于滚到底等子态、130% 字号缩放扫描；修视角标签 3.83、历史旧版本标记 4.05、关于鸣谢 3.16、图鉴解锁说明 4.35 四处低对比；扫描器按滚动祖先裁剪并跳过残条，消除朋友圈头像 1.05 假红" },
     { ver: "3.5.466", note: "悬停态对比度：qa-contrast 新增 --states（真实鼠标悬停逐元素量 :hover）；揪出并修标题页/结局按钮悬停白字 4.45、关键词面板 11px「· 点开」3.43、气味闪回按钮悬停浅绿底 3.25、折纸选项悬停说明 4.38/4.46；另修扫描器内联样式恢复与 emoji 假红，新增对话选项/关键词展开/气味闪回场景" },
     { ver: "3.5.465", note: "窄屏布局：breath / constellation 玩法层横向溢出 20px / 16px——stage 宽度 cap 到 100% 并保持正方形；qa-contrast --gk-reading 跳过 10 个不共用 showReading 的直绘玩法" },
     { ver: "3.5.464", note: "结果面板标题对比度：kite 4.08 / origami 4.22 / windchime 4.08 / bottle 4.11 / balance 4.08 不达标——标题色加深（kt #9a4d72、其余 #9a4d40）；qa-contrast 新增 --gk-reading 扫 89 个玩法的结算结果面板" },
