@@ -7496,7 +7496,9 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .wall-bin.wall-bin-used { border-color: rgba(255, 216, 138, 0.54); background: rgba(255, 216, 138, 0.12); }
 .wall-note strong, .wall-bin strong { display: block; color: #ffd88a; font-size: calc(14px * var(--ui-scale, 1)); letter-spacing: 1px; }
 .wall-note span, .wall-bin span { display: block; margin-top: 8px; color: rgba(255, 244, 232, 0.88); font-size: calc(13px * var(--ui-scale, 1)); line-height: 1.65; overflow-wrap: anywhere; }
-.wall-note small, .wall-bin small { display: block; margin-top: 7px; color: rgba(255, 224, 176, 0.62); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
+/* v3.5.461：留言墙 11px 提示行在「选中态 .wall-selected / 已匹配态 .wall-assigned」底色变深后对比度掉到
+   4.26 / 4.38（< 4.5）；alpha 0.62 → 0.78 后实测 5.72 / 5.92（默认态 7.1、位置占用态也过）。同 v3.5.460 口径。 */
+.wall-note small, .wall-bin small { display: block; margin-top: 7px; color: rgba(255, 224, 176, 0.78); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
 .wall-info { min-height: 24px; margin: 14px 0 10px; color: rgba(255, 224, 176, 0.78); font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 1px; text-align: center; }
 .wall-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .wall-reset, .wall-confirm, .wall-reading-close {
@@ -7644,7 +7646,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .proofread-bin-used { border-color: rgba(255, 216, 138, 0.54); background: rgba(255, 216, 138, 0.12); }
 .proofread-quote strong, .proofread-bin strong { display: block; color: #ffd88a; font-size: calc(14px * var(--ui-scale, 1)); letter-spacing: 1px; }
 .proofread-quote span, .proofread-bin span { display: block; margin-top: 8px; color: rgba(243, 245, 255, 0.88); font-size: calc(13px * var(--ui-scale, 1)); line-height: 1.65; overflow-wrap: anywhere; }
-.proofread-quote small, .proofread-bin small { display: block; margin-top: 7px; color: rgba(220, 228, 255, 0.62); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
+/* v3.5.461：校对层 11px 提示行同病：选中态 4.24、已匹配态 4.17（< 4.5）；alpha 0.62 → 0.78 后实测 5.68 / 5.58。 */
+.proofread-quote small, .proofread-bin small { display: block; margin-top: 7px; color: rgba(220, 228, 255, 0.78); font-size: calc(11px * var(--ui-scale, 1)); line-height: 1.45; }
 .proofread-info { min-height: 24px; margin: 14px 0 10px; color: rgba(220, 228, 255, 0.78); font-size: calc(13px * var(--ui-scale, 1)); letter-spacing: 1px; text-align: center; }
 .proofread-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .proofread-reset, .proofread-confirm, .proofread-reading-close {
