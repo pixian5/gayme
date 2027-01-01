@@ -3,6 +3,12 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.479：账号归属提示被 20 位用户名撑出气泡 —— 本机存档属于其它账号时手动上传，.acct-message
+         会拼入 ownerMismatch（服务端用户名上限 20 位字母/数字/下划线）。320×480@130% 真实账号服务实测
+         20 个 w 的无空格串把消息撑到 scrollWidth 290 / clientWidth 223、#overlay-body 328/299，
+         文字溢出红框并被面板裁掉。给 .acct-message 加 overflow-wrap:anywhere + word-break:break-word，
+         与其他账号文本面一致；新契约 tests/acct-message-wrap-479.test.mjs。
+
    v3.5.478：记忆卡片描述截断切开 emoji —— 记忆片段保存玩家整段回复/自由信，卡片描述原按 UTF-16
          码元 m.text.slice(0,50)：前 49 字后接 emoji 时第 50 个码元正好是高代理项，末尾渲染出孤立
          代理项（「a×49 + \ud83c + …」）。新增 sliceByCodePoint() 按码点截前 50 字并返回截断标记，
@@ -3022,10 +3028,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.478";
+  const GAME_VERSION = "3.5.479";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.479", note: "账号归属冲突提示条被 20 位用户名撑出气泡：.acct-message 加 overflow-wrap:anywhere + word-break:break-word，320×480@130% 下长无空格用户名在气泡内折行、面板不再横向溢出" },
     { ver: "3.5.478", note: "记忆卡片描述截断切开 emoji：原 m.text.slice(0,50) 会切在 emoji 代理对中间，改为按码点截取前 50 字（sliceByCodePoint），末尾保留完整字符再补省略号" },
     { ver: "3.5.477", note: "账号面板键值行标签被压折行：320×480@130% 下「云端更新时间」「本机存档」「待同步」被 flex 压窄 0.4~4px 拆成两行——标签固定不缩不折（flex:0 0 auto + nowrap），右侧值独立收缩并允许任意断词" },
     { ver: "3.5.476", note: "玩法说明条收起胶囊「展开」压住「怎么玩」：窄屏给 .gh-toggle 的 margin:-12px -10px 左负边距把按钮拉进标题 4px，焦点描边盖住「玩」字（320 宽 100%/130% 实测 title.right 61 / toggle.left 57）——收起态 margin-left:0、标题列间距 10px、胶囊 max-width 放宽到 100vw-20px 防 130% 折行，按钮仍保 44×40 热区" },

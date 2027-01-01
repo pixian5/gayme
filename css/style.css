@@ -2725,8 +2725,11 @@ body.no-blur #dialog-box {
 .acct-btn:disabled { opacity: 0.5; cursor: default; }
 .acct-link { display: inline-block; margin-top: 10px; padding: 0; border: 0; background: none; color: #ffb8c8;
   font-family: inherit; font-size: calc(12px * var(--ui-scale, 1)); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+/* v3.5.479：归属冲突手动上传提示会把账号名（20 位字母/数字/下划线）拼进 .acct-message；
+   320×480@130% 实测 20 个 w 的无空格串把消息撑到 290/223、#overlay-body 328/299，文字溢出气泡。
+   与其他账号文本面一致，允许任意断点。 */
 .acct-message { margin-top: 10px; padding: 7px 10px; border-radius: 8px; font-size: calc(12px * var(--ui-scale, 1));
-  background: rgba(130,30,55,0.45); border: 1px solid rgba(255,110,130,0.35); color: #ffd0d6; }
+  background: rgba(130,30,55,0.45); border: 1px solid rgba(255,110,130,0.35); color: #ffd0d6; overflow-wrap: anywhere; word-break: break-word; }
 .acct-message.ok { background: rgba(50,110,80,0.35); border-color: rgba(120,220,170,0.35); color: #c8f0d8; }
 .acct-note { margin-top: 8px; font-size: calc(11.5px * var(--ui-scale, 1)); color: rgba(255,220,235,0.52); line-height: 1.7; }
 .acct-note.warn { color: #ffd88a; }
