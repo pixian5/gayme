@@ -17,7 +17,7 @@
      ② 用亮度直方图「占比 ≥2% 的桶」当前景：粉色标题的像素分散在多个桶、每桶都 <2%，
         前景退化成底色，54px 标题被判成 1.77。
 
-   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|minigame|afterword|panels|gamekit|all] [--all 打印全部元素数值] [--dump 存不达标元素裁图]
+   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|minigame|afterword|panels|gamekit|all] [--all 打印全部元素数值] [--dump 存不达标元素裁图] [--aw-states 留言墙/校对点选后的选中/已匹配态也量] [--aw-only=wall,proofread]
    退出码：0 = 无失败项；1 = 有 < AA 的文字
    ------------------------------------------------------------------ */
 import sharp from "sharp";
@@ -38,6 +38,12 @@ const H = Number(arg("h", 844));
 const SCENE = arg("scene", "all");
 const VERBOSE = process.argv.includes("--all"); // --all：把每个元素的对比度都打出来，便于留证
 const DUMP = process.argv.includes("--dump");
+/* v3.5.461：afterword 场景此前只量初始静态态。留言墙 / 校对的卡片点选后会切到
+   .wall-selected（浅金底）/ .wall-assigned（更深的棕底）/ .wall-bin-used（浅金底），底色变了，
+   11px 提示行的对比度跟着掉（CSS 复算 4.25 / 4.38 / 4.16，均 < 4.5）。加 --aw-states 就真实点一遍再量。
+   --aw-only=wall,proofread 只跑指定层，省时间。 */
+const AW_STATES = process.argv.includes("--aw-states");
+const AW_ONLY = (arg("aw-only", "") || "").split(",").map((x) => x.trim()).filter(Boolean);
 const ONLY = (arg("only", "") || "").split(",").map((x) => x.trim()).filter(Boolean); // --only=kite,windchime：只跑指定玩法，便于单点复核 // --dump：把每个不达标元素的裁图存下来，便于判断是不是误判
 
 const toLin = (c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
@@ -386,7 +392,8 @@ if (needScene("afterword")) {
   await page.waitForTimeout(300);
   const AW = [["afterword_postcard", "明信片"], ["afterword_timeline", "时间线"],
               ["afterword_mailbox_triage", "收件箱分拣"], ["afterword_wall", "留言墙"],
-              ["afterword_proofread", "校对"]];
+              ["afterword_proofread", "校对"]]
+    .filter(([node]) => !AW_ONLY.length || AW_ONLY.includes(node.replace(/^afterword_(mailbox_)?/, "")));
   for (const [node, name] of AW) {
     await page.evaluate((n) => window.__game.gotoNode(n), node);
     await page.waitForTimeout(450);
@@ -398,6 +405,35 @@ if (needScene("afterword")) {
     });
     if (!live) { console.log(`  ! 后日谈层「${name}」没建出来（节点 ${node}），跳过`); continue; }
     results.push(...await scan(`后日谈·${name}`));
+    /* v3.5.461：真实点一遍 → 选中态（.wall-selected / .proofread-selected）
+       → 再点右侧位置 → 已匹配态（.wall-assigned / .proofread-assigned + .wall-bin-used）。 */
+    if (AW_STATES && (node === "afterword_wall" || node === "afterword_proofread")) {
+      const kind = node === "afterword_wall" ? "wall" : "proofread";
+      const clicked = await page.evaluate((k) => {
+        const el = document.querySelector(`.${k}-note, .${k}-quote`);
+        if (!el) return false;
+        el.click();
+        return true;
+      }, kind);
+      if (!clicked) {
+        console.log(`  ! 后日谈「${name}」没找到可点的卡片（.${kind}-note/.${kind}-quote），跳过互动态`);
+      } else {
+        await page.waitForTimeout(500);
+        results.push(...await scan(`后日谈·${name}·选中态`));
+        const assigned = await page.evaluate((k) => {
+          const el = document.querySelector(`.${k}-bin`);
+          if (!el) return false;
+          el.click();
+          return true;
+        }, kind);
+        if (!assigned) {
+          console.log(`  ! 后日谈「${name}」没找到右侧位置（.${kind}-bin），跳过已匹配态`);
+        } else {
+          await page.waitForTimeout(500);
+          results.push(...await scan(`后日谈·${name}·已匹配态`));
+        }
+      }
+    }
     await page.evaluate(() => {
       document.querySelectorAll(".postcard-layer, .timeline-layer, .triage-layer, .wall-layer, .proofread-layer").forEach((e) => e.remove());
     });
