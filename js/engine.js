@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.471：账号面板头部副信息被长用户名撑出、压住「已登录」胶囊 —— ≤480 宽时 .acct-sub 取消单行
+         省略号改折行，但 @用户名 是一整段无空格串；320×480@130% 实测 16 位普通用户名
+         scrollWidth 142 > clientWidth 123，压到右侧胶囊；20 位（用户名上限）更把 #overlay-body
+         撑到 345/299 可横滑。修：.acct-sub 加 overflow-wrap:anywhere + word-break:break-word
+         （宽屏仍保持单行省略号）；复测 16/20 位用户名均 sw=cw=123、面板回到 299/299。
+         新契约 tests/account-sub-wrap-471.test.mjs。
+
    v3.5.470：关键词面板「记忆片段」卡片的长无空格串撑破横向 —— 玩家回复命中关键词后整段文本
          会 saveMemory，卡片描述取前 50 字；含长 URL / 连续英文时，320×480@130% 实测
          .g-desc scrollWidth 419 > clientWidth 225、.gallery-card 431/249、#overlay-body 456/299，
@@ -2969,10 +2976,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.470";
+  const GAME_VERSION = "3.5.471";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.471", note: "账号面板横向溢出：≤480 宽时副信息「@用户名 · 注册于…」改折行但 @用户名 无空格断点，320×480@130% 下 16 位用户名就压到「已登录」胶囊、20 位把面板撑到 345/299——.acct-sub 加 overflow-wrap:anywhere + word-break:break-word（宽屏仍单行省略号）" },
     { ver: "3.5.470", note: "关键词面板横向溢出：玩家回复存成的记忆片段含长 URL/连续英文时，卡片描述不折行，320×480@130% 描述宽 419px、面板 456/299——.gallery-card .g-desc 加 overflow-wrap:anywhere + word-break:break-word；qa-clip 造数补长串记忆防漏。" },
     { ver: "3.5.469", note: "回信卡横向溢出：收件箱「你的回复」与超时后「你写了一半」草稿里的长 URL/连续英文不折行，320×480@130% 文本宽 1350px 撑破 258px 滚动区——.inbox-reply-card 加 overflow-wrap:anywhere + word-break:break-word；qa-clip 固化有内容态造数、844×390 档、面板子态与整体横溢判据。" },
     { ver: "3.5.468", note: "关于页版本更新横滑：展开后长英文串（GAYME_RETRY_SLEEP/GAYME_VERIFY_SLEEP、多档视口串等）不折行，320×480@130% 面板内容被撑到 419/299、右侧文字被切——#about-changelog-body 加 overflow-wrap:anywhere 后复测 299/299 正常折行" },

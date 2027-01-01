@@ -2685,7 +2685,10 @@ body.no-blur #dialog-box {
   background: linear-gradient(145deg, rgba(255,184,200,0.45), rgba(150,90,140,0.35)); color: #fff; font-size: 18px; border: 1px solid rgba(255,200,220,0.35); }
 .acct-id { min-width: 0; flex: 1; }
 .acct-name { font-size: calc(17px * var(--ui-scale, 1)); color: #ffe8f0; letter-spacing: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.acct-sub { font-size: calc(11.5px * var(--ui-scale, 1)); color: rgba(255,220,235,0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* v3.5.471：账号头部副信息在 ≤480 宽会取消单行省略号改折行，但 @用户名 是一整段无空格串：
+   320×480@130% 下 16 字用户名实测 scrollWidth 142 > clientWidth 123，压到「已登录」胶囊；
+   20 字（用户名上限）更把 #overlay-body 撑到 345/299。窄屏折行时必须给长串断行点。 */
+.acct-sub { font-size: calc(11.5px * var(--ui-scale, 1)); color: rgba(255,220,235,0.55); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: anywhere; word-break: break-word; }
 /* v3.5.252：320×480 上账号区副标题「账号只在需要跨设备同步时使用，本地存档不受影响」会整行省略，
    而这句正是决定玩家敢不敢登录的说明。窄屏改为折行。 */
 @media (max-width: 480px) { .acct-sub { white-space: normal; overflow: visible; line-height: 1.5; } }
