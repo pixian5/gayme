@@ -172,6 +172,9 @@ for (const [w, h] of VP) {
         window.Saves.saveLetter("letter_1", { value: "stop", text: "让她停一停。喘口气再跑。" });
         window.Saves.saveLetter("letter_1", { value: "ask", text: "问她自己想跑多远。" });
         window.Saves.saveLetter("echo:day2_choice", { value: "a", text: "我会记得这一天。" });
+        // v3.5.470：玩家回复命中关键词后整段文本会存成记忆片段，卡片描述截前 50 字；
+        // 造一条含长 URL 的记忆，防止「长无空格串撑破关键词面板」再次漏扫。
+        window.Saves.saveMemory("__qa_long_memory__", "想你 https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "QA 长串记忆");
       } catch {}
       for (const nid of Object.keys(window.SCRIPT || {})) {
         const node = window.SCRIPT[nid];
