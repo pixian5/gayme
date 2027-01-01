@@ -3976,7 +3976,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   max-width: 80%;
 }
 .kt-reading-title {
-  font-size: calc(17px * var(--ui-scale, 1)); color: #b8608a;
+  font-size: calc(17px * var(--ui-scale, 1)); color: #9a4d72;
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .kt-reading-text {
@@ -4165,7 +4165,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   max-width: 80%;
 }
 .og-reading-title {
-  font-size: calc(17px * var(--ui-scale, 1)); color: #b86050;
+  font-size: calc(17px * var(--ui-scale, 1)); color: #9a4d40;
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .og-reading-text {
@@ -4372,7 +4372,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   max-width: 80%;
 }
 .wc-reading-title {
-  font-size: calc(17px * var(--ui-scale, 1)); color: #b86050;
+  font-size: calc(17px * var(--ui-scale, 1)); color: #9a4d40;
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .wc-reading-text {
@@ -4447,7 +4447,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   max-width: 80%;
 }
 .bt-reading-title {
-  font-size: calc(17px * var(--ui-scale, 1)); color: #b86050;
+  font-size: calc(17px * var(--ui-scale, 1)); color: #9a4d40;
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .bt-reading-text {
@@ -4879,7 +4879,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   max-width: 80%;
 }
 .bl-reading-title {
-  font-size: calc(17px * var(--ui-scale, 1)); color: #b86050;
+  font-size: calc(17px * var(--ui-scale, 1)); color: #9a4d40;
   letter-spacing: 4px; margin-bottom: 10px;
 }
 .bl-reading-text {

@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.464：89 个 gamekit 玩法「结算结果面板」对比度补测（qa-contrast 新增 --gk-reading：在每个玩法层里
+         用各自 prefix 调真实 GameKit.showReading 注入结果面板再扫）——89/89 起层并注入成功，揪出 5 族
+         浅纸面结果面板的标题色不达标（15~17px 非粗体需 4.5）：kite .kt-reading-title 4.08（#b8608a）、
+         origami .og-reading-title 4.22、windchime .wc-reading-title 4.08、bottle .bt-reading-title 4.11、
+         balance .bl-reading-title 4.08（后四者 #b86050）。修：kt→#9a4d72、og/wc/bt/bl→#9a4d40（同色相加深，
+         实测底色复算 5.3~6.0）；复扫 320×480 与 1280×800 这 5 族结果面板 0 不达标。新契约
+         tests/reading-title-contrast-464.test.mjs（3 条：标题色≥4.5/旧色反例、浅纸面底与正文、工具开关）。
    v3.5.463：后日谈五层（postcard / timeline / triage / wall / proofread）的结算结果面板布局缺陷：
          这五层层容器是 flex 横排居中，GameKit.showReading 把 .xxx-reading append 成第二个子项 →
          结果面板与卡片并排把卡片挤窄：320×480 卡片只剩 110px 宽（印章文字竖排截断）、
@@ -2901,10 +2908,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.463";
+  const GAME_VERSION = "3.5.464";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.464", note: "结果面板标题对比度：kite 4.08 / origami 4.22 / windchime 4.08 / bottle 4.11 / balance 4.08 不达标——标题色加深（kt #9a4d72、其余 #9a4d40）；qa-contrast 新增 --gk-reading 扫 89 个玩法的结算结果面板" },
     { ver: "3.5.463", note: "后日谈五层结算结果面板被排到卡片右边把卡片挤窄（320×480 卡片 110px、390×844 按钮掉出视口）——showReading 挂 gk-has-reading，五层结果态改竖排整层可滚" },
     { ver: "3.5.462", note: "320×480 的 title/minigame/gamekit 补测：标题页英文副标题 4.10/4.33→5.11/5.45；6 个玩法按钮/标签 1.76~4.29→5.6~8.1（半透明底改不透明浅色）" },
     { ver: "3.5.461", note: "后日谈留言墙/校对 11px 提示行在选中/已匹配态对比度 4.26/4.38/4.24/4.17 不达标 —— alpha 0.62→0.78" },

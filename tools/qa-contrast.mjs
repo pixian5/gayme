@@ -17,11 +17,11 @@
      ② 用亮度直方图「占比 ≥2% 的桶」当前景：粉色标题的像素分散在多个桶、每桶都 <2%，
         前景退化成底色，54px 标题被判成 1.77。
 
-   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|minigame|afterword|panels|gamekit|all] [--all 打印全部元素数值] [--dump 存不达标元素裁图] [--aw-states 留言墙/校对点选后的选中/已匹配态也量] [--aw-only=wall,proofread]
+   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|minigame|afterword|panels|gamekit|all] [--all 打印全部元素数值] [--dump 存不达标元素裁图] [--aw-states 留言墙/校对点选后的选中/已匹配态也量] [--aw-only=wall,proofread] [--gk-reading 玩法层内注入结果面板再量]
    退出码：0 = 无失败项；1 = 有 < AA 的文字
    ------------------------------------------------------------------ */
 import sharp from "sharp";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -44,7 +44,32 @@ const DUMP = process.argv.includes("--dump");
    --aw-only=wall,proofread 只跑指定层，省时间。 */
 const AW_STATES = process.argv.includes("--aw-states");
 const AW_ONLY = (arg("aw-only", "") || "").split(",").map((x) => x.trim()).filter(Boolean);
+/* v3.5.464：--gk-reading —— gamekit 玩法只量初始态，结算后 GameKit.showReading 弹的结果面板
+   （.xxx-reading / -title / -text / -close）底色换成卡片半透明层、且说明栏被收走，从没量过对比度。
+   加这个开关就在每个玩法层里用各自 prefix 注入一份真实结构的结果面板再扫一遍。 */
+const GK_READING = process.argv.includes("--gk-reading");
 const ONLY = (arg("only", "") || "").split(",").map((x) => x.trim()).filter(Boolean); // --only=kite,windchime：只跑指定玩法，便于单点复核 // --dump：把每个不达标元素的裁图存下来，便于判断是不是误判
+
+/* 从 js/games/*.js 的 createShell({ kind, prefix }) 静态提取 kind→prefix；
+   没写 prefix 的（direct.js 的 10 个 + 后日谈五层）在 createShell 里按 options.prefix || kind 兜底。 */
+function gkPrefixMap() {
+  const map = {};
+  let files = [];
+  try { files = readdirSync(join(ROOT, "js/games")).filter((x) => x.endsWith(".js")); } catch { return map; }
+  for (const f of files) {
+    let s = "";
+    try { s = readFileSync(join(ROOT, "js/games", f), "utf8"); } catch { continue; }
+    const re = /createShell\(/g; let m;
+    while ((m = re.exec(s))) {
+      const seg = s.slice(m.index + m[0].length, m.index + m[0].length + 400);
+      const k = /kind:\s*["']([^"']+)["']/.exec(seg);
+      const p = /prefix:\s*["']([^"']+)["']/.exec(seg);
+      if (k && p && !(k[1] in map)) map[k[1]] = p[1];
+    }
+  }
+  return map;
+}
+const GK_PREFIX = GK_READING ? gkPrefixMap() : {};
 
 const toLin = (c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
 const relLum = (r, g, b) => 0.2126 * toLin(r) + 0.7152 * toLin(g) + 0.0722 * toLin(b);
@@ -325,6 +350,28 @@ if (needScene("minigame")) {
   }
 }
 
+/* v3.5.464：在当前仍开着的玩法层里注入一份真实结果面板（GameKit.showReading 原函数 + 该玩法自己的 prefix），
+   扫对比度后再点「继续」关掉。层内已有 .xxx-reading 就跳过注入。 */
+async function scanGkReading(type) {
+  if (!GK_READING) return;
+  const pfx = GK_PREFIX[type] || type;
+  const injected = await page.evaluate(([k, p]) => {
+    const layer = document.querySelector(`#${k}-layer.game-layer, .${k}-layer.game-layer, .game-layer`);
+    if (!layer || !window.GameKit?.showReading) return false;
+    if (layer.querySelector(`.${p}-reading`)) return true;
+    window.GameKit.showReading({
+      layer, prefix: p,
+      matched: { label: "结果面板标题样例", text: "这是一段结果面板的说明文字，用来在真实玩法层底色上量对比度。" },
+      onClose: () => {},
+    });
+    return true;
+  }, [type, pfx]);
+  if (!injected) { console.log(`  ! 玩法 ${type} 结果面板注入失败，跳过`); return; }
+  await page.waitForTimeout(300);
+  const rFails = await scan(`玩法·${type}·结果面板（${pfx}）`);
+  if (process.argv.includes("--strict-gamekit")) results.push(...rFails);
+}
+
 if (needScene("gamekit")) {
   /* v3.5.380：89 个 gamekit 玩法包（js/games/*.js 的 createShell({kind})）是全站字最多、
      底最花的地方——每个玩法都有一行说明栏（.gh-*）和结果面板，而此前一次都没量过。
@@ -382,6 +429,7 @@ if (needScene("gamekit")) {
         started++; viaNode++;
         const gkFails = await scan(`玩法·${type}（节点 ${nid}）`);
         if (process.argv.includes("--strict-gamekit")) results.push(...gkFails);
+        await scanGkReading(type);
         await page.evaluate(() => window.GameLifecycle?.cancelAll());
         await page.waitForTimeout(250);
         continue;
@@ -403,6 +451,7 @@ if (needScene("gamekit")) {
     started++;
     const gkFails = await scan(`玩法·${type}`);
     if (process.argv.includes("--strict-gamekit")) results.push(...gkFails);
+    await scanGkReading(type);
     await page.evaluate(() => window.GameLifecycle?.cancelAll());
     await page.waitForTimeout(300);
   }
