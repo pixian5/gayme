@@ -361,8 +361,23 @@ if (needScene("gamekit")) {
     const nid = gkNodes[type];
     if (nid) {
       await page.evaluate((n) => { try { window.__game.gotoNode(n); } catch {} }, nid);
-      await page.waitForTimeout(900);
-      const live = await page.evaluate((k) => !!document.querySelector(`.${k}-layer.game-layer, .game-layer`), type);
+      /* v3.5.463：带打字机引导段的玩法（后日谈 postcard / timeline / triage / wall / proofread）要等
+         节点文本打完 + 400ms 才拉起浮层。原来固定只等 900ms：postcard 引导段 84 字（默认字速下
+         约 2.4s）永远来不及 → 报「起不来」；另外四个后日谈玩法也是 900ms 内起不来，落进了下面
+         的直调兜底（空 config 出来的默认壳），量到的并不是节点真实内容。
+         改成轮询等该玩法的 .game-layer 可见（最多 12s），超时才退回直调。 */
+      let live = false;
+      const waitDeadline = Date.now() + 12000;
+      while (Date.now() < waitDeadline) {
+        await page.waitForTimeout(250);
+        live = await page.evaluate((k) => {
+          const l = document.querySelector(`#${k}-layer.game-layer, .${k}-layer.game-layer, .game-layer`);
+          if (!l) return false;
+          const r = l.getBoundingClientRect();
+          return r.width > 50 && r.height > 50 && getComputedStyle(l).display !== "none";
+        }, type);
+        if (live) break;
+      }
       if (live) {
         started++; viaNode++;
         const gkFails = await scan(`玩法·${type}（节点 ${nid}）`);
