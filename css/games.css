@@ -1768,7 +1768,7 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   filter: grayscale(0.6);
 }
 .fd-action-label { font-size: calc(14px * var(--ui-scale, 1)); color: #ffd88a; letter-spacing: 2px; margin-bottom: 4px; }
-.fd-action-desc { font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,255,255,0.5); }
+.fd-action-desc { font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,255,255,0.62); } /* v3.5.466：0.5 在 .fd-action:hover 底上实测 4.38/4.46 < 4.5；0.62 提到 5.8+ */
 .fd-controls { display: flex; gap: 12px; }
 .fd-controls button {
   padding: 10px 28px;

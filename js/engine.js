@@ -14,6 +14,20 @@
          handwriting/spectrum）自绘结算、从不共用 shell.finish/showReading，此前被注入假结果面板；
          现按源文件是否含 shell.finish 筛掉（89→79 个真实结果面板）。新契约
          tests/gk-reading-layout-465.test.mjs（3 条：br-stage / cs-stage 宽度 cap、工具只扫 79 个）。
+   v3.5.466：悬停态（:hover）对比度普查落地 —— qa-contrast 新增 --states / --states-gamekit：
+         静态抽 css/style.css 与 css/games.css 里所有改 color/background/filter 的 :hover 规则，
+         在活动层内逐个真实鼠标悬停并量内部文字。顺手修两个扫描器自身 bug：
+         ① 默认态 scan() 恢复时用 removeProperty("color") 会把元素原有内联色（收件箱头像
+            style="color:#1a1020"）删掉，后续悬停变白字 1.77 假红 → 改为保存/恢复原内联值；
+         ② 顶部图标按钮 📩/⚙️/▶▶ 等直接文本是纯 emoji/符号，不受 CSS color 控制，跳过不按 4.5 判。
+         新场景：dialog 关掉新手引导后量真实选项页（day2_choice）、keywords 展开折叠段后再量、
+         scent 真实收下 old_letter 后进 d4_scent_recall 量气味闪回层。真缺陷 4 处全修：
+         ① 标题页/结局按钮 :hover 白字压粉紫 0.6 渐变 1280×800 实测 4.45 <4.5 → 深玫红/深紫 0.92
+            （压纯白底仍 ≥5.6）；② 关键词面板 11px 折叠提示「· 点开」rgba(...,.45) 实测 3.43、
+            紫色 .55 复算 3.52 → 提至 .68/.75，顺带提展开态低透明箭头/问号/说明；③ 气味闪回
+            .scent-recall-btn:hover 浅绿 0.6 配近白字层底复算 3.25 → 深绿 .95（≥6.9）；
+         ④ 折纸 .fd-action-desc 0.5 在悬停底实测 4.38/4.46 → 0.62（5.8+）。新契约
+         tests/hover-contrast-466.test.mjs（5 条）。1280×800 主界面 + 18 个高风险玩法层复扫 0 不达标。
    v3.5.464：89 个 gamekit 玩法「结算结果面板」对比度补测（qa-contrast 新增 --gk-reading：在每个玩法层里
          用各自 prefix 调真实 GameKit.showReading 注入结果面板再扫）——89/89 起层并注入成功，揪出 5 族
          浅纸面结果面板的标题色不达标（15~17px 非粗体需 4.5）：kite .kt-reading-title 4.08（#b8608a）、
@@ -2919,10 +2933,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.465";
+  const GAME_VERSION = "3.5.466";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.466", note: "悬停态对比度：qa-contrast 新增 --states（真实鼠标悬停逐元素量 :hover）；揪出并修标题页/结局按钮悬停白字 4.45、关键词面板 11px「· 点开」3.43、气味闪回按钮悬停浅绿底 3.25、折纸选项悬停说明 4.38/4.46；另修扫描器内联样式恢复与 emoji 假红，新增对话选项/关键词展开/气味闪回场景" },
     { ver: "3.5.465", note: "窄屏布局：breath / constellation 玩法层横向溢出 20px / 16px——stage 宽度 cap 到 100% 并保持正方形；qa-contrast --gk-reading 跳过 10 个不共用 showReading 的直绘玩法" },
     { ver: "3.5.464", note: "结果面板标题对比度：kite 4.08 / origami 4.22 / windchime 4.08 / bottle 4.11 / balance 4.08 不达标——标题色加深（kt #9a4d72、其余 #9a4d40）；qa-contrast 新增 --gk-reading 扫 89 个玩法的结算结果面板" },
     { ver: "3.5.463", note: "后日谈五层结算结果面板被排到卡片右边把卡片挤窄（320×480 卡片 110px、390×844 按钮掉出视口）——showReading 挂 gk-has-reading，五层结果态改竖排整层可滚" },

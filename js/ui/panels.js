@@ -1041,20 +1041,20 @@ window.SakuraPanels = function (C) {
           <button class="compose-lack-toggle" type="button" aria-expanded="${composeLackOpen ? "true" : "false"}" aria-controls="compose-lack-body" style="display:block;width:100%;min-height:40px;padding:8px 12px;text-align:left;background:rgba(255,255,255,0.03);border:1px solid rgba(255,200,220,0.16);border-radius:10px;color:rgba(255,200,220,0.78);font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;flex-wrap:wrap;box-sizing:border-box;">
             <span class="compose-lack-arrow" aria-hidden="true">${composeLackOpen ? "▾" : "▸"}</span>
             <span>🔒 尚缺材料 ${lockedRecipes.length} 条${lackHasSakura ? " · 含「樱花信」" : ""}</span>
-            <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.45);">${composeLackOpen ? " · 收起" : " · 点开"}</span>
+            <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.68);">${composeLackOpen ? " · 收起" : " · 点开"}</span>
           </button>
         </div>
         <div class="compose-lack-body" id="compose-lack-body"${composeLackOpen ? "" : " hidden"}>
-        <div class="compose-lack-rule" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.45);margin:0 2px 10px;letter-spacing:1px;">✕ 是还没集到的词；两个都集齐才会出现「合成」</div>`;
+        <div class="compose-lack-rule" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.68);margin:0 2px 10px;letter-spacing:1px;">✕ 是还没集到的词；两个都集齐才会出现「合成」</div>`;
         lockedRecipes.forEach(r => {
           const miss = (availSet.has(r.a) ? 0 : 1) + (availSet.has(r.b) ? 0 : 1);
           html += `<div class="compose-item is-locked" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;margin-bottom:10px;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,200,220,0.14);border-radius:10px;opacity:0.86;">
           <span class="kw-chip${availSet.has(r.a) ? "" : " is-missing"}" style="padding:4px 12px;background:rgba(168,197,232,0.12);border-radius:6px;color:${availSet.has(r.a) ? "#a8c5e8" : "#a8c5e8"};${availSet.has(r.a) ? "" : "border:1px dashed rgba(168,197,232,0.5);"}font-size:calc(13px * var(--ui-scale, 1));">${availSet.has(r.a) ? "" : "✕ "}${r.a}</span>
-          <span style="color:rgba(255,200,220,0.5);">＋</span>
+          <span style="color:rgba(255,200,220,0.68);">＋</span>
           <span class="kw-chip${availSet.has(r.b) ? "" : " is-missing"}" style="padding:4px 12px;background:rgba(240,184,120,0.12);border-radius:6px;color:${availSet.has(r.b) ? "#f0b878" : "#f0b878"};${availSet.has(r.b) ? "" : "border:1px dashed rgba(240,184,120,0.5);"}font-size:calc(13px * var(--ui-scale, 1));">${availSet.has(r.b) ? "" : "✕ "}${r.b}</span>
-          <span style="color:rgba(255,200,220,0.5);">→</span>
-          <span style="padding:4px 12px;background:rgba(255,255,255,0.04);border-radius:6px;color:rgba(255,255,255,0.34);font-size:calc(13px * var(--ui-scale, 1));font-weight:600;">？？？？</span>
-          <span class="compose-miss" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.5);letter-spacing:1px;">还差 ${miss} 个关键词${(availSet.has(r.a) ? [] : [r.a]).concat(availSet.has(r.b) ? [] : [r.b]).some((n) => resultSet.has(n)) ? " · 部分需先合成" : ""}</span>
+          <span style="color:rgba(255,200,220,0.68);">→</span>
+          <span style="padding:4px 12px;background:rgba(255,255,255,0.04);border-radius:6px;color:rgba(255,255,255,0.62);font-size:calc(13px * var(--ui-scale, 1));font-weight:600;">？？？？</span>
+          <span class="compose-miss" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.68);letter-spacing:1px;">还差 ${miss} 个关键词${(availSet.has(r.a) ? [] : [r.a]).concat(availSet.has(r.b) ? [] : [r.b]).some((n) => resultSet.has(n)) ? " · 部分需先合成" : ""}</span>
         </div>`;
         });
         html += `</div>`;
@@ -1073,7 +1073,7 @@ window.SakuraPanels = function (C) {
         <button class="compose-done-toggle" type="button" aria-expanded="${composeDoneOpen ? "true" : "false"}" aria-controls="compose-done-body" style="display:block;width:100%;min-height:40px;padding:8px 12px;text-align:left;background:rgba(255,255,255,0.03);border:1px solid rgba(255,216,138,0.22);border-radius:10px;color:#ffd88a;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;flex-wrap:wrap;box-sizing:border-box;">
           <span class="compose-done-arrow" aria-hidden="true">${composeDoneOpen ? "▾" : "▸"}</span>
           <span>✦ 已合成概念 ${composed.length} 条 · 最新「${escapeHtml(latestName)}」</span>
-          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,216,138,0.55);">${composeDoneOpen ? " · 收起" : " · 点开"}</span>
+          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,216,138,0.65);">${composeDoneOpen ? " · 收起" : " · 点开"}</span>
         </button>
         <div class="compose-done-body" id="compose-done-body"${composeDoneOpen ? "" : " hidden"} style="margin-top:10px;">
         <div class="gallery-grid">`;
@@ -1100,7 +1100,7 @@ window.SakuraPanels = function (C) {
         <button class="compose-mem-toggle" type="button" aria-expanded="${composeMemOpen ? "true" : "false"}" aria-controls="compose-mem-body" style="display:block;width:100%;min-height:40px;padding:8px 12px;text-align:left;background:rgba(255,255,255,0.03);border:1px solid rgba(200,168,224,0.24);border-radius:10px;color:#c8a8e0;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;flex-wrap:wrap;box-sizing:border-box;">
           <span class="compose-mem-arrow" aria-hidden="true">${composeMemOpen ? "▾" : "▸"}</span>
           <span>✦ 记忆片段（循环保留）${memories.length} 段 · 最新「${escapeHtml(latestMem)}」</span>
-          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(200,168,224,0.55);">${composeMemOpen ? " · 收起" : " · 点开"}</span>
+          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(200,168,224,0.75);">${composeMemOpen ? " · 收起" : " · 点开"}</span>
         </button>
         <div class="compose-mem-body" id="compose-mem-body"${composeMemOpen ? "" : " hidden"} style="margin-top:10px;">
         <div class="gallery-grid">`;

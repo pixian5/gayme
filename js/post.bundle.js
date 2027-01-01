@@ -864,22 +864,22 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
           <button class="compose-lack-toggle" type="button" aria-expanded="${ke?"true":"false"}" aria-controls="compose-lack-body" style="display:block;width:100%;min-height:40px;padding:8px 12px;text-align:left;background:rgba(255,255,255,0.03);border:1px solid rgba(255,200,220,0.16);border-radius:10px;color:rgba(255,200,220,0.78);font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;flex-wrap:wrap;box-sizing:border-box;">
             <span class="compose-lack-arrow" aria-hidden="true">${ke?"▾":"▸"}</span>
             <span>🔒 尚缺材料 ${m.length} 条${F?" · 含「樱花信」":""}</span>
-            <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.45);">${ke?" · 收起":" · 点开"}</span>
+            <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.68);">${ke?" · 收起":" · 点开"}</span>
           </button>
         </div>
         <div class="compose-lack-body" id="compose-lack-body"${ke?"":" hidden"}>
-        <div class="compose-lack-rule" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.45);margin:0 2px 10px;letter-spacing:1px;">✕ 是还没集到的词；两个都集齐才会出现「合成」</div>`,m.forEach(fe=>{const pe=(h.has(fe.a)?0:1)+(h.has(fe.b)?0:1);p+=`<div class="compose-item is-locked" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;margin-bottom:10px;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,200,220,0.14);border-radius:10px;opacity:0.86;">
+        <div class="compose-lack-rule" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.68);margin:0 2px 10px;letter-spacing:1px;">✕ 是还没集到的词；两个都集齐才会出现「合成」</div>`,m.forEach(fe=>{const pe=(h.has(fe.a)?0:1)+(h.has(fe.b)?0:1);p+=`<div class="compose-item is-locked" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;margin-bottom:10px;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,200,220,0.14);border-radius:10px;opacity:0.86;">
           <span class="kw-chip${h.has(fe.a)?"":" is-missing"}" style="padding:4px 12px;background:rgba(168,197,232,0.12);border-radius:6px;color:${h.has(fe.a),"#a8c5e8"};${h.has(fe.a)?"":"border:1px dashed rgba(168,197,232,0.5);"}font-size:calc(13px * var(--ui-scale, 1));">${h.has(fe.a)?"":"✕ "}${fe.a}</span>
-          <span style="color:rgba(255,200,220,0.5);">＋</span>
+          <span style="color:rgba(255,200,220,0.68);">＋</span>
           <span class="kw-chip${h.has(fe.b)?"":" is-missing"}" style="padding:4px 12px;background:rgba(240,184,120,0.12);border-radius:6px;color:${h.has(fe.b),"#f0b878"};${h.has(fe.b)?"":"border:1px dashed rgba(240,184,120,0.5);"}font-size:calc(13px * var(--ui-scale, 1));">${h.has(fe.b)?"":"✕ "}${fe.b}</span>
-          <span style="color:rgba(255,200,220,0.5);">→</span>
-          <span style="padding:4px 12px;background:rgba(255,255,255,0.04);border-radius:6px;color:rgba(255,255,255,0.34);font-size:calc(13px * var(--ui-scale, 1));font-weight:600;">？？？？</span>
-          <span class="compose-miss" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.5);letter-spacing:1px;">还差 ${pe} 个关键词${(h.has(fe.a)?[]:[fe.a]).concat(h.has(fe.b)?[]:[fe.b]).some(_e=>L.has(_e))?" · 部分需先合成":""}</span>
+          <span style="color:rgba(255,200,220,0.68);">→</span>
+          <span style="padding:4px 12px;background:rgba(255,255,255,0.04);border-radius:6px;color:rgba(255,255,255,0.62);font-size:calc(13px * var(--ui-scale, 1));font-weight:600;">？？？？</span>
+          <span class="compose-miss" style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,200,220,0.68);letter-spacing:1px;">还差 ${pe} 个关键词${(h.has(fe.a)?[]:[fe.a]).concat(h.has(fe.b)?[]:[fe.b]).some(_e=>L.has(_e))?" · 部分需先合成":""}</span>
         </div>`}),p+="</div>"}p+="</div></div>"}if(g.length>0){const j=g[g.length-1],F=(window.COMPOSE_RECIPES||[]).find(pe=>pe.result===j),fe=F?F.resultName:j;p+=`<div style="margin-bottom:24px;">
         <button class="compose-done-toggle" type="button" aria-expanded="${be?"true":"false"}" aria-controls="compose-done-body" style="display:block;width:100%;min-height:40px;padding:8px 12px;text-align:left;background:rgba(255,255,255,0.03);border:1px solid rgba(255,216,138,0.22);border-radius:10px;color:#ffd88a;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;flex-wrap:wrap;box-sizing:border-box;">
           <span class="compose-done-arrow" aria-hidden="true">${be?"▾":"▸"}</span>
           <span>✦ 已合成概念 ${g.length} 条 · 最新「${s(fe)}」</span>
-          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,216,138,0.55);">${be?" · 收起":" · 点开"}</span>
+          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(255,216,138,0.65);">${be?" · 收起":" · 点开"}</span>
         </button>
         <div class="compose-done-body" id="compose-done-body"${be?"":" hidden"} style="margin-top:10px;">
         <div class="gallery-grid">`,g.forEach(pe=>{const _e=(window.COMPOSE_RECIPES||[]).find(Ze=>Ze.result===pe),Se=_e?_e.resultName:pe,Ce=_e?_e.desc:"未知的概念。";p+=`<div class="gallery-card unlocked" data-composed="${s(pe)}" style="background:linear-gradient(135deg, rgba(255,216,138,0.18), rgba(216,144,90,0.18));border-color:rgba(255,220,150,0.5);">
@@ -890,7 +890,7 @@ const CHARACTERS={shiyu:{name:"林诗雨",color:"#a8c5e8",accent:"#6a8ec0"},xiaz
         <button class="compose-mem-toggle" type="button" aria-expanded="${we?"true":"false"}" aria-controls="compose-mem-body" style="display:block;width:100%;min-height:40px;padding:8px 12px;text-align:left;background:rgba(255,255,255,0.03);border:1px solid rgba(200,168,224,0.24);border-radius:10px;color:#c8a8e0;font-family:inherit;font-size:calc(13px * var(--ui-scale, 1));letter-spacing:2px;cursor:pointer;flex-wrap:wrap;box-sizing:border-box;">
           <span class="compose-mem-arrow" aria-hidden="true">${we?"▾":"▸"}</span>
           <span>✦ 记忆片段（循环保留）${S.length} 段 · 最新「${s(j)}」</span>
-          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(200,168,224,0.55);">${we?" · 收起":" · 点开"}</span>
+          <span style="font-size:calc(11px * var(--ui-scale, 1));color:rgba(200,168,224,0.75);">${we?" · 收起":" · 点开"}</span>
         </button>
         <div class="compose-mem-body" id="compose-mem-body"${we?"":" hidden"} style="margin-top:10px;">
         <div class="gallery-grid">`,S.forEach(F=>{p+=`<div class="gallery-card unlocked" style="background:linear-gradient(135deg, rgba(200,168,224,0.18), rgba(140,100,180,0.18));border-color:rgba(200,168,224,0.5);">

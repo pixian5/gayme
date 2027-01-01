@@ -17,7 +17,7 @@
      ② 用亮度直方图「占比 ≥2% 的桶」当前景：粉色标题的像素分散在多个桶、每桶都 <2%，
         前景退化成底色，54px 标题被判成 1.77。
 
-   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|minigame|afterword|panels|gamekit|all] [--all 打印全部元素数值] [--dump 存不达标元素裁图] [--aw-states 留言墙/校对点选后的选中/已匹配态也量] [--aw-only=wall,proofread] [--gk-reading 玩法层内注入结果面板再量]
+   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|scent|minigame|afterword|panels|gamekit|reply|ending|all] [--states 悬停态] [--all 打印全部元素数值] [--dump 存不达标元素裁图] [--aw-states 留言墙/校对点选后的选中/已匹配态也量] [--aw-only=wall,proofread] [--gk-reading 玩法层内注入结果面板再量]
    退出码：0 = 无失败项；1 = 有 < AA 的文字
    ------------------------------------------------------------------ */
 import sharp from "sharp";
@@ -51,6 +51,31 @@ const AW_ONLY = (arg("aw-only", "") || "").split(",").map((x) => x.trim()).filte
    temperature/handwriting/spectrum）自己画结算/直接跳节点，从不调用共用的 shell.finish/showReading，
    给它们注入 -reading 面板只会量到假 DOM；按「所在文件是否出现 shell.finish」筛掉。 */
 const GK_READING = process.argv.includes("--gk-reading");
+/* v3.5.466：--states —— 默认只量静止态；加这个开关后，每个场景扫完默认态，再把页面上有 :hover 改色/改底规则的
+   可交互元素逐个真实鼠标悬停（page.mouse.move 触发真实 :hover，等过渡结束），量悬停态下它（及内部文字）的对比度。
+   只扫主界面场景（title/dialog/minigame/panels/afterword/reply/ending）；89 个玩法层太多默认跳过，加 --states-gamekit 才扫。 */
+const STATES = process.argv.includes("--states");
+const STATES_GK = process.argv.includes("--states-gamekit");
+/* 静态抽 css/style.css 与 css/games.css 里所有 :hover 规则且会改文字色/底色的选择器，去掉 :hover 得到可 querySelectorAll 的基础选择器 */
+function hoverBaseSelectors() {
+  const out = [];
+  for (const f of ["css/style.css", "css/games.css"]) {
+    let src = "";
+    try { src = readFileSync(join(ROOT, f), "utf8"); } catch { continue; }
+    src = src.replace(/\/\*[\s\S]*?\*\//g, "");
+    for (const m of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      const selBlock = m[1].trim(), body = m[2];
+      if (!/:hover/.test(selBlock)) continue;
+      if (!/(?:^|[;\s])(?:color|background|background-color|filter)\s*:/.test(body)) continue;
+      for (let part of selBlock.split(",")) {
+        part = part.trim().replace(/:hover/g, "").trim();
+        if (part && !out.includes(part)) out.push(part);
+      }
+    }
+  }
+  return out;
+}
+const HOVER_SELECTORS = STATES ? hoverBaseSelectors() : [];
 const ONLY = (arg("only", "") || "").split(",").map((x) => x.trim()).filter(Boolean); // --only=kite,windchime：只跑指定玩法，便于单点复核 // --dump：把每个不达标元素的裁图存下来，便于判断是不是误判
 
 /* 从 js/games/*.js 的 createShell({ kind, prefix }) 静态提取 kind→prefix；
@@ -239,6 +264,11 @@ async function scan(label) {
   const HIDE = { fill: "transparent", shadow: "none" };
   await page.evaluate((HIDE) => {
     document.querySelectorAll("[data-qa-text]").forEach((e) => {
+      /* v3.5.466：先存原有内联样式 —— 以前恢复时直接 removeProperty("color")，会把
+         style="color:#1a1020" 这类原有内联色删掉（收件箱头像在后续悬停扫描里因此变成白字假红 1.77） */
+      e.dataset.qaPrevColor = e.style.getPropertyValue("color");
+      e.dataset.qaPrevFill = e.style.getPropertyValue("-webkit-text-fill-color");
+      e.dataset.qaPrevShadow = e.style.getPropertyValue("text-shadow");
       e.style.setProperty("-webkit-text-fill-color", HIDE.fill);
       e.style.setProperty("text-shadow", HIDE.shadow);
       e.style.setProperty("color", "transparent");
@@ -303,10 +333,15 @@ async function scan(label) {
     }
   }
   await page.evaluate(() => {
+    const restore = (e, prop, key) => {
+      const v = e.dataset[key];
+      if (v) e.style.setProperty(prop, v); else e.style.removeProperty(prop);
+      delete e.dataset[key];
+    };
     document.querySelectorAll("[data-qa-text]").forEach((e) => {
-      e.style.removeProperty("-webkit-text-fill-color");
-      e.style.removeProperty("text-shadow");
-      e.style.removeProperty("color");
+      restore(e, "-webkit-text-fill-color", "qaPrevFill");
+      restore(e, "text-shadow", "qaPrevShadow");
+      restore(e, "color", "qaPrevColor");
       e.removeAttribute("data-qa-text");
     });
   });
@@ -325,6 +360,154 @@ async function scan(label) {
     // v3.5.384：定位用 —— 只选择器猜不到是哪个元素时，把最近两层祖先的 outerHTML 缩略打出来
     if (process.env.QA_DUMP_HTML) console.log(`      ↳ ${f.html || ""}`);
   }
+  if (STATES && (STATES_GK || !label.startsWith("玩法·"))) {
+    const hf = await scanHoverStates(label);
+    fails.push(...hf);
+  }
+  return fails;
+}
+
+/* v3.5.466：悬停态对比度 —— 对当前场景里有 :hover 改色/改底规则的可见可交互元素，真实鼠标悬停后
+   量它内部直接含文字的元素（含悬停后颜色/底色）。只读测量，测完移开鼠标还原。 */
+async function scanHoverStates(label) {
+  const cands = await page.evaluate((sels) => {
+    const vis = (el) => {
+      if (!el) return false;
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 8 && r.height > 8;
+    };
+    const pickRoot = () => {
+      const actives = [...document.querySelectorAll(".mg-overlay, .game-layer, .postcard-layer, .timeline-layer, .triage-layer, .wall-layer, .proofread-layer, #overlay")].filter(vis);
+      return actives.length ? actives[actives.length - 1] : document.body;
+    };
+    const root = pickRoot();
+    const matched = new Set();
+    for (const sel of sels) {
+      let els = [];
+      try { els = [...root.querySelectorAll(sel)]; } catch { continue; }
+      for (const el of els) matched.add(el);
+    }
+    const out = [];
+    for (const el of matched) {
+      if (!vis(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+      const top = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+      if (top && top !== el && !el.contains(top) && !top.contains(el)) continue;
+      el.dataset.qaHover = String(out.length);
+      out.push({
+        idx: out.length,
+        sel: el.tagName.toLowerCase() + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).slice(0, 2).join(".") : ""),
+        x: r.x + r.width / 2, y: r.y + r.height / 2,
+      });
+    }
+    return out;
+  }, HOVER_SELECTORS);
+  if (!cands.length) { console.log(`[${label}·悬停] 可悬停目标 0 个`); return []; }
+  const fails = [];
+  let textCount = 0, hovered = 0;
+  for (const c of cands) {
+    await page.mouse.move(c.x, c.y);
+    await page.waitForTimeout(320);
+    const isHover = await page.evaluate((idx) => {
+      const el = document.querySelector(`[data-qa-hover="${idx}"]`);
+      return !!el && el.matches(":hover");
+    }, c.idx);
+    if (!isHover) continue;
+    hovered++;
+    /* 收集该目标内部直接含文字的元素（悬停后重算颜色） */
+    const texts = await page.evaluate((idx) => {
+      const el = document.querySelector(`[data-qa-hover="${idx}"]`);
+      if (!el) return [];
+      const out = [];
+      const nodes = [el, ...el.querySelectorAll("*")];
+      for (const e of nodes) {
+        if (["SCRIPT", "STYLE", "NOSCRIPT", "svg", "IMG"].includes(e.tagName)) continue;
+        const direct = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join("");
+        if (!direct) continue;
+        /* v3.5.466：纯 emoji / 符号（如顶部图标按钮 📩 ⚙️ ▶▶）的像素颜色由字形本身决定、不受 CSS color 影响，
+           不该按正文 4.5:1 判（非文本图形门是 3:1，且这些 emoji 本身不是单色字形） */
+        if (!/[\p{L}\p{N}]/u.test(direct)) continue;
+        const cs = getComputedStyle(e);
+        if (cs.visibility === "hidden" || cs.display === "none") continue;
+        if (Number(cs.opacity) < 0.35) continue;
+        if (e.disabled || e.closest("[disabled], [aria-disabled='true']")) continue;
+        const r = e.getBoundingClientRect();
+        if (r.width < 8 || r.height < 8) continue;
+        if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+        e.dataset.qaHoverText = String(out.length);
+        out.push({
+          sel: e.tagName.toLowerCase() + (e.className && typeof e.className === "string" ? "." + e.className.trim().split(/\s+/).slice(0, 2).join(".") : ""),
+          text: (e.textContent || "").trim().slice(0, 22),
+          color: cs.color, fontSize: parseFloat(cs.fontSize), bold: Number(cs.fontWeight) >= 700,
+          opacity: Number(cs.opacity),
+        });
+      }
+      return out;
+    }, c.idx);
+    if (!texts.length) continue;
+    await page.evaluate(() => {
+      document.querySelectorAll("[data-qa-hover-text]").forEach((e) => {
+        e.dataset.qaPrevColor = e.style.getPropertyValue("color");
+        e.dataset.qaPrevFill = e.style.getPropertyValue("-webkit-text-fill-color");
+        e.dataset.qaPrevShadow = e.style.getPropertyValue("text-shadow");
+        e.style.setProperty("-webkit-text-fill-color", "transparent");
+        e.style.setProperty("text-shadow", "none");
+        e.style.setProperty("color", "transparent");
+      });
+    });
+    const rects = await page.evaluate(() => {
+      const out = {};
+      document.querySelectorAll("[data-qa-hover-text]").forEach((e) => {
+        const r = e.getBoundingClientRect();
+        out[e.dataset.qaHoverText] = {
+          x: Math.max(0, r.x - 1), y: Math.max(0, r.y - 1),
+          width: Math.min(innerWidth - Math.max(0, r.x - 1), r.width + 2),
+          height: Math.min(innerHeight - Math.max(0, r.y - 1), r.height + 2),
+        };
+      });
+      return out;
+    });
+    const shotBuf = await page.screenshot();
+    const rawShot = await sharp(shotBuf).raw().toBuffer({ resolveWithObject: true });
+    const dsf = rawShot.info.width / W;
+    for (let i = 0; i < texts.length; i++) {
+      const it = texts[i];
+      const rect = rects[String(i)];
+      if (!rect || rect.width < 4 || rect.height < 4) continue;
+      const bg = regionMedian(rawShot, rect, dsf);
+      if (!bg) continue;
+      textCount++;
+      const fg0 = parseColor(it.color);
+      const fg = fg0[3] < 1 ? over(fg0, bg) : [fg0[0], fg0[1], fg0[2]];
+      const ratio = +contrast(fg, bg).toFixed(2);
+      const need = (it.fontSize >= 24 || (it.fontSize >= 18.66 && it.bold)) ? 3.0 : 4.5;
+      if (ratio < need) {
+        fails.push({ ...it, rect, ratio, need, bg: bg.join(","), fg: fg.join(","), hoverOn: c.sel, hit: "悬停态" });
+      }
+    }
+    await page.evaluate(() => {
+      const restore = (e, prop, key) => {
+        const v = e.dataset[key];
+        if (v) e.style.setProperty(prop, v); else e.style.removeProperty(prop);
+        delete e.dataset[key];
+      };
+      document.querySelectorAll("[data-qa-hover-text]").forEach((e) => {
+        restore(e, "-webkit-text-fill-color", "qaPrevFill");
+        restore(e, "text-shadow", "qaPrevShadow");
+        restore(e, "color", "qaPrevColor");
+        e.removeAttribute("data-qa-hover-text");
+      });
+    });
+  }
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(150);
+  await page.evaluate(() => document.querySelectorAll("[data-qa-hover]").forEach((e) => e.removeAttribute("data-qa-hover")));
+  console.log(`[${label}·悬停] 目标 ${cands.length} 个（成功悬停 ${hovered}）、文字 ${textCount} 条：不达标 ${fails.length}`);
+  for (const f of fails.sort((a, b) => a.ratio - b.ratio).slice(0, 12)) {
+    console.log(`  ✗ [悬停 ${f.hoverOn}] ${f.ratio} < ${f.need}  ${f.fontSize}px  ${f.sel}  「${f.text}」  fg=${f.fg} bg=${f.bg}`);
+  }
   return fails;
 }
 
@@ -338,6 +521,39 @@ if (needScene("dialog")) {
   await page.evaluate(async () => { window.Saves.clearAll(); await window.__game.newGame(); });
   await page.waitForTimeout(1500);
   results.push(...await scan("对话页"));
+  /* v3.5.466：新手引导浮层关掉后再量真正的主对话页（含选项按钮）—— 以前 dialog 场景只量到
+     新手引导卡，.choice-btn 的基础态和 :hover 悬停态从没进过对比度扫描。 */
+  await page.evaluate(() => document.querySelector("#tutorial-layer .tutorial-ok, .tutorial-ok")?.click());
+  await page.waitForTimeout(350);
+  await page.evaluate(async () => { window.__game.newGame(); });
+  await page.waitForTimeout(600);
+  await page.evaluate(() => document.querySelector("#tutorial-layer .tutorial-ok, .tutorial-ok")?.click());
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.__game.gotoNode("day2_choice"));
+  await page.waitForTimeout(800);
+  if (await page.evaluate(() => !!document.querySelector(".choice-btn"))) {
+    results.push(...await scan("对话页·选项"));
+  } else {
+    console.log("  ! 对话页·选项：day2_choice 没渲染出 .choice-btn，跳过");
+  }
+}
+
+if (needScene("scent")) {
+  /* v3.5.466：气味闪回层（#scent-recall-layer）此前不在任何场景里 —— 它的选项按钮
+     .scent-recall-btn:hover 浅绿悬停底配近白字从没被真实悬停量过。这里真实收下 old_letter
+     气味后进入 d4_scent_recall 触发闪回层。 */
+  await page.evaluate(async () => { window.Saves.clearAll(); await window.__game.newGame(); });
+  await page.waitForTimeout(1200);
+  await page.evaluate(() => document.querySelector("#tutorial-layer .tutorial-ok, .tutorial-ok")?.click());
+  await page.waitForTimeout(300);
+  await page.evaluate(() => {
+    try { window.Saves.collectScent({ id: "old_letter", icon: "✉️", name: "旧信纸", desc: "匿名信纸的味道" }); } catch {}
+    try { window.__game.gotoNode("d4_scent_recall"); } catch {}
+  });
+  await page.waitForTimeout(1100);
+  const scentLive = await page.evaluate(() => !!document.querySelector("#scent-recall-layer .scent-recall-btn"));
+  if (scentLive) results.push(...await scan("气味闪回"));
+  else console.log("  ! 气味闪回层没建出来（d4_scent_recall），跳过");
 }
 
 if (needScene("minigame")) {
@@ -589,6 +805,22 @@ if (needScene("panels")) {
     if (!ok) { console.log(`  ! 面板 ${key} 打不开，跳过`); continue; }
     await page.waitForTimeout(700);
     results.push(...await scan(`${NAMES[key]}面板`));
+    if (key === "keywords") {
+      /* v3.5.466：关键词面板默认折叠的三段（尚缺材料/已合成概念/记忆片段）展开后才是完整内容，
+         此前只扫默认折叠态，展开内容里的低透明提示从没进过对比度扫描。 */
+      const expanded = await page.evaluate(() => {
+        let n = 0;
+        for (const sel of [".compose-lack-toggle", ".compose-done-toggle", ".compose-mem-toggle"]) {
+          const b = document.querySelector(sel);
+          if (b && b.getAttribute("aria-expanded") === "false") { b.click(); n++; }
+        }
+        return n;
+      });
+      if (expanded > 0) {
+        await page.waitForTimeout(350);
+        results.push(...await scan("关键词面板·展开"));
+      }
+    }
     await page.evaluate(() => document.querySelector("#overlay .overlay-close")?.click());
     await page.waitForTimeout(400);
   }
