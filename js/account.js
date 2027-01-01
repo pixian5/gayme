@@ -406,6 +406,14 @@
     }[ch]));
   }
 
+  /* v3.5.475：按 Unicode 码点取头像首字符。
+     昵称由服务端按码点允许 1–24 个字符（可用 emoji），旧实现 name.slice(0, 1)
+     只取 UTF-16 第一个码元，会把 emoji 截成半个代理对显示成乱码/替换符。 */
+  function avatarChar(user) {
+    const name = String((user && (user.nickname || user.username)) || "");
+    return Array.from(name)[0] || "?";
+  }
+
   function fmtTime(iso) {
     if (!iso) return "—";
     const d = new Date(iso);
@@ -1263,7 +1271,7 @@
       : "云端存档将覆盖本机全部 9 个存档槽和收集进度；当前未保存的进度会丢失。确定继续？";
     return `<div class="acct-card">
       <div class="acct-head">
-        <div class="acct-avatar">${esc((u.nickname || u.username).slice(0, 1))}</div>
+        <div class="acct-avatar">${esc(avatarChar(u))}</div>
         <div class="acct-id"><div class="acct-name">${esc(u.nickname || u.username)}</div><div class="acct-sub">@${esc(u.username)} · 注册于 ${esc(fmtTime(u.createdAt))}</div></div>
         <span class="acct-pill">已登录</span>
       </div>
