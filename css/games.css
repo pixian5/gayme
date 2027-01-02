@@ -1007,7 +1007,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .dw-canvas:empty::before {
   content: "——按下方碎片，把它们放进梦境——";
-  color: rgba(220,200,255,0.3);
+  /* v3.5.503：原 rgba(220,200,255,0.3) 叠在深底实测 2.19:1（14px 门限 4.5），改实色淡紫。 */
+  color: #c8b8e0;
   font-size: 14px; letter-spacing: 2px;
   width: 100%; text-align: center;
 }
@@ -1421,7 +1422,8 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .pz-board:empty::before {
   content: "把碎片放进来——";
-  color: rgba(255,255,255,0.3); font-size: 14px;
+  /* v3.5.503：原 rgba(255,255,255,0.3) 实测 2.61:1（14px 门限 4.5），改实色暖灰粉。 */
+  color: #d8c8d0; font-size: 14px;
   letter-spacing: 2px;
 }
 .pz-slot {
@@ -4408,7 +4410,9 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .wc-target-line::after {
   content: "目标"; position: absolute; right: 8px; top: -14px;
-  font-size: 10px; color: rgba(180,100,80,0.6);
+  /* v3.5.503：风铃层是浅米色底，原半透明棕 rgba(180,100,80,0.6) 实测仅 2.03:1（10px 门限 4.5），
+     改深锈红实色，浅底各高度目标线均达 5:1 以上。 */
+  font-size: 10px; color: #7a2e1e;
 }
 .wc-chime {
   position: absolute;

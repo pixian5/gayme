@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.503：CSS 伪元素里的可见玩法提示文字对比度严重不足 —— 现有对比度工具只扫真实文本节点，漏掉
+         ::before/::after 文案。真实像素探针 390×844 关闭首次说明遮罩后实测：织梦空画布提示
+         「——按下方碎片，把它们放进梦境——」14px rgba(220,200,255,0.3) 仅 2.19:1；拼图空板提示
+         「把碎片放进来——」14px rgba(255,255,255,0.3) 仅 2.61:1；风铃「目标」标签 10px 半透明棕
+         rgba(180,100,80,0.6) 压在浅米底上仅 2.03:1，均低于 4.5:1 门限。修 css/games.css 三处
+         伪元素颜色为高对比实色：织梦 #c8b8e0、拼图 #d8c8d0、风铃 #7a2e1e；修后同探针实测
+         9.36:1 / 12.35:1 / 7.64:1 全部达标。新契约 tests/pseudo-label-contrast-503.test.mjs。
+
    v3.5.502：账号操作 429 退避作用域越界，改密码被限流后整页相关按钮全禁 —— 真实本地账号服务
          GAYME_RATE_ACCOUNT=1、390×844 实测：改密码第一次 401 耗掉服务端 password 桶 1/1，第二次
          429 后客户端把保存昵称、重新生成找回码、注销三个表单提交与云端恢复/刷新状态、退出确认
@@ -3260,10 +3268,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.502";
+  const GAME_VERSION = "3.5.503";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.503", note: "CSS 伪元素可见玩法提示文字对比度不足：对比度工具只扫真实文本节点，漏掉 ::before/::after。真实像素探针 390×844 关首次说明遮罩实测：织梦空画布「——按下方碎片，把它们放进梦境——」14px rgba(220,200,255,0.3) 仅 2.19:1、拼图空板「把碎片放进来——」14px rgba(255,255,255,0.3) 仅 2.61:1、风铃「目标」10px rgba(180,100,80,0.6) 浅米底仅 2.03:1，均低于 4.5:1。修 css/games.css 改为实色 #c8b8e0 / #d8c8d0 / #7a2e1e，修后实测 9.36:1 / 12.35:1 / 7.64:1 全达标。新契约 tests/pseudo-label-contrast-503.test.mjs。" },
     { ver: "3.5.502", note: "账号操作 429 退避作用域越界：真实本地账号服务 GAYME_RATE_ACCOUNT=1、390×844 实测改密码第一次 401 耗掉 password 桶 1/1，第二次 429 后客户端把保存昵称/重新生成找回码/注销三个表单与云端恢复/刷新状态/退出确认按钮全禁用 15 分钟；直接 POST /api/account/profile 却返回 200 且昵称已改。根因 FORM_SCOPES 四表单共用 account 作用域、ACTION_SCOPES 把云端/设备/退出全挂 account。修 js/account.js：四个表单分别映射 account:profile/password/recovery/delete（对齐服务端 rateLimit 后缀），云端操作挂 cloud、设备退出/导出挂 sessions、退出确认挂 logout，互不连带禁用。修后同场景仅改密按钮禁用，真实点击保存昵称成功，找回码/注销/云端恢复/刷新/退出确认可用。新契约 tests/account-429-scope-502.test.mjs。" },
     { ver: "3.5.501", note: "后台自动同步撞云端冲突/数据保护后界面仍显示旧云端版本与旧收集进度：真实本地账号服务 320×480@130% 实测外部设备抢在自动同步 PUT 前写 rev2，自动撞 409 save_conflict 弹出冲突块写「rev 2」但「云端版本」仍 rev 1、提示「云端 1 项」（实际 2 项）；手动上传撞 409 修订号到 rev 4 但进度仍是 rev 3 的 2 项、提示「云端 2 项」（实际 6 项）。根因 v3.5.499 只给 doUpload 的 save_conflict catch 补了 rev/时间/大小，自动同步冲突/数据保护与手动数据保护 catch 未合并 e.data，且服务端冲突 409 未带 serverProgress。修 server/api.mjs 冲突响应补 serverProgress；js/account.js 抽出 applyServerSnapshot(data) 合并 rev/时间/大小/serverProgress（缺字段保留原值），doUpload 与 handleAutoFailure 共四条 catch 统一调用。修后复测自动冲突 rev 2 且「云端版本 rev 2」「云端 2 项」，手动冲突 rev 4「云端 6 项」。新契约 tests/account-auto-snapshot-501.test.mjs。" },
     { ver: "3.5.500", note: "关掉设置再点常规「从云端恢复」会误恢复旧历史版本：真实本地账号服务 320×480@130% 实测上传 rev1(k1)/rev2(k1,k2)/rev3(k1,k2,k3)，点历史 rev1「恢复到此设备」后直接用 ✕ 关设置（不点取消），重开旧确认块仍在；点常规「从云端恢复」确认框仍写 rev1、pendingRevision=1，确认后本机真被恢复成 rev1（k2/k3 丢失、restoredVersion=1、云端 rev3 未动）。根因设置页重开只重新 mount，模块级 state 未清 confirmDownload/pendingRevision/confirmGuard/confirmLogout 及对应 revealKind，常规 download 动作也不重置 pendingRevision。修 js/account.js：mount 重开清临时确认态（只清 confirm-* 的 revealKind，保留 conflict/guard/owner 待揭示）；常规 download 清 pendingRevision 与其它确认；restore-version/guard-force/logout/dismiss-conflict 互斥清理；afterUpload 成功收掉恢复确认。修后三档 0 缺陷 0 异常：重开无残留，常规恢复确认文案正确，确认后保留 k1/k2/k3、restoredVersion=null、cloudRev=3，确认块三档入屏（320 235~411 / 390 603~750 / 844 236~323）。新契约 tests/account-stale-confirm-500.test.mjs。" },
