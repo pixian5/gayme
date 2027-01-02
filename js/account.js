@@ -1282,6 +1282,23 @@
     return null;
   }
 
+  // v3.5.501：服务端 409 响应的 data 带有最新云端修订号/时间/大小，数据保护还带 serverProgress。
+  // 手动上传与后台自动同步的冲突/保护 catch 统一调用这里合并，避免状态里留着旧修订号/旧进度：
+  // 否则冲突块写 rev 2 时「云端版本」却仍是 rev 1，收集进度提示也仍按旧云端进度显示。
+  // 字段缺失时保留原值（或空值），不凭空编造。
+  function applyServerSnapshot(data) {
+    if (!data || data.serverRevision == null) return;
+    const base = state.cloud && typeof state.cloud === "object" ? state.cloud : {};
+    const next = {
+      ...base,
+      revision: data.serverRevision,
+      updatedAt: data.serverUpdatedAt || base.updatedAt || null,
+      bytes: data.serverBytes != null ? data.serverBytes : base.bytes,
+    };
+    if (data.serverProgress && typeof data.serverProgress === "object") next.progress = data.serverProgress;
+    state.cloud = next;
+  }
+
   // 服务端拒绝时带回的数据 → 与 localBlocked 相同的结构
   function normalizeGuard(code, data) {
     return {
@@ -1817,23 +1834,15 @@
         setMessage("已上传到云端", "ok");
       } catch (e) {
         if (e.code === "save_conflict" && e.data) {
+          // v3.5.501：合并最新修订号/时间/大小/云端进度；手动与自动 catch 共用这一处逻辑。
+          applyServerSnapshot(e.data);
           state.conflict = e.data;
-          // v3.5.499：PUT 撞 409 时服务端已把当前修订号/时间/大小放在 e.data，但旧实现只写
-          // state.conflict 没同步 state.cloud，重绘后「云端版本」仍显示旧修订号。这里补齐元信息，
-          // 让冲突块与云端版本区一致；进度量未知时保留旧值，不伪造。
-          if (state.cloud && e.data.serverRevision != null) {
-            state.cloud = {
-              ...state.cloud,
-              revision: e.data.serverRevision,
-              updatedAt: e.data.serverUpdatedAt || state.cloud.updatedAt,
-              bytes: e.data.serverBytes != null ? e.data.serverBytes : state.cloud.bytes,
-            };
-          }
           state.autoPaused = true;
           state.revealKind = "conflict";
           render();
           setMessageQuiet("云端已被其它设备更新，请选择保留哪一份");
         } else if ((e.code === "empty_overwrite" || e.code === "progress_shrink") && e.data) {
+          applyServerSnapshot(e.data);
           state.guard = normalizeGuard(e.code, e.data);
           state.autoPaused = true;
           state.revealKind = state.confirmGuard ? "confirm-guard" : "guard";
@@ -2128,6 +2137,9 @@
 
   function handleAutoFailure(e) {
     if (e.code === "save_conflict" && e.data) {
+      // v3.5.501：后台自动同步撞 409 与手动上传走同一份快照合并，冲突块/保护块出现时
+      // 「云端版本」行与收集进度提示必须和块里的 rev 一致。
+      applyServerSnapshot(e.data);
       state.conflict = e.data;
       state.autoPaused = true;
       state.revealKind = "conflict";
@@ -2135,6 +2147,7 @@
       return;
     }
     if ((e.code === "empty_overwrite" || e.code === "progress_shrink") && e.data) {
+      applyServerSnapshot(e.data);
       state.guard = normalizeGuard(e.code, e.data);
       state.autoPaused = true;
       state.revealKind = "guard";

@@ -142,6 +142,9 @@ async function main() {
   assert.equal(winner.data.save.revision, 2);
   assert.equal(loser.data.error.code, "save_conflict");
   assert.equal(loser.data.error.data.serverRevision, 2);
+  // v3.5.501：冲突响应同时带回云端当前进度，客户端据此刷新冲突提示里的「云端 N 项」。
+  assert.equal(typeof loser.data.error.data.serverProgress, "object", "save_conflict 应带 serverProgress");
+  assert.equal(typeof loser.data.error.data.serverProgress.hasProgress, "boolean", "serverProgress 需有 hasProgress 字段");
 
   const final = await getCloud(baseA, cookie);
   assert.equal(final.status, 200);

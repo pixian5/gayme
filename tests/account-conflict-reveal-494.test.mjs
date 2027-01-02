@@ -30,8 +30,8 @@ test("② 超时核对冲突两条路径都登记 revealKind 并用安静提示"
 test("③ 自动同步失败与勾选自动同步的数据保护都登记揭示并安静提示", () => {
   const autoFail = /function handleAutoFailure\(e\) \{([\s\S]*?)\n  \}/.exec(noComment);
   assert.ok(autoFail, "应存在 handleAutoFailure");
-  assert.match(autoFail[1], /state\.conflict = e\.data;\s*state\.autoPaused = true;\s*state\.revealKind = "conflict";\s*setMessageQuiet\("自动同步暂停：云端已被其它设备更新，请选择保留哪一份"\);/, "自动同步 save_conflict 需登记 revealKind 且安静提示");
-  assert.match(autoFail[1], /state\.guard = normalizeGuard\(e\.code, e\.data\);\s*state\.autoPaused = true;\s*state\.revealKind = "guard";\s*setMessageQuiet\("自动同步暂停：" \+ errText\(e\.code\)\);/, "自动同步数据保护需登记 revealKind 且安静提示");
+  assert.match(autoFail[1], /applyServerSnapshot\(e\.data\);\s*state\.conflict = e\.data;\s*state\.autoPaused = true;\s*state\.revealKind = "conflict";\s*setMessageQuiet\("自动同步暂停：云端已被其它设备更新，请选择保留哪一份"\);/, "自动同步 save_conflict 需先合并服务端快照、登记 revealKind 且安静提示");
+  assert.match(autoFail[1], /applyServerSnapshot\(e\.data\);\s*state\.guard = normalizeGuard\(e\.code, e\.data\);\s*state\.autoPaused = true;\s*state\.revealKind = "guard";\s*setMessageQuiet\("自动同步暂停：" \+ errText\(e\.code\)\);/, "自动同步数据保护需先合并服务端快照、登记 revealKind 且安静提示");
   const change = /state\.guard = blocked;\s*state\.autoPaused = true;\s*state\.revealKind = "guard";\s*render\(\);\s*setMessageQuiet\(blocked\.code === "empty_overwrite"/.exec(noComment);
   assert.ok(change, "勾选自动同步触发数据保护需先登记 revealKind=guard，render 后安静提示");
 });

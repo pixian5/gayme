@@ -40,13 +40,14 @@ test("② doUpload 强制覆盖跳过 reconcileCloudAhead，把 force 交给服�
   assert.match(fn[1], /body: \{ data: payload, baseRevision, force, allowEmpty, allowShrink \}/, "PUT 请求仍必须携带 force 标记");
 });
 
-test("③ PUT 409 save_conflict 捕获时同步云端修订号/时间/大小到 state.cloud", () => {
+test("③ PUT 409 save_conflict 捕获时先合并云端修订号/时间/大小/进度到 state.cloud", () => {
   const fn = /async function doUpload\(force = false, \{ allowEmpty = false, allowShrink = false \} = \{\}\) \{([\s\S]*?)\n  \}/.exec(noComment);
   assert.ok(fn, "应存在 doUpload(force, opts)");
+  // v3.5.501：合并逻辑抽到 applyServerSnapshot，并同步 serverProgress，避免提示仍按旧云端进度显示。
   assert.match(
     fn[1],
-    /if \(e\.code === "save_conflict" && e\.data\) \{\s*state\.conflict = e\.data;\s*if \(state\.cloud && e\.data\.serverRevision != null\) \{\s*state\.cloud = \{\s*\.\.\.state\.cloud,\s*revision: e\.data\.serverRevision,\s*updatedAt: e\.data\.serverUpdatedAt \|\| state\.cloud\.updatedAt,\s*bytes: e\.data\.serverBytes != null \? e\.data\.serverBytes : state\.cloud\.bytes,\s*\};\s*\}/,
-    "409 catch 必须先补齐 state.cloud 元信息再渲染，避免云端版本区显示旧修订号"
+    /if \(e\.code === "save_conflict" && e\.data\) \{\s*applyServerSnapshot\(e\.data\);\s*state\.conflict = e\.data;\s*state\.autoPaused = true;/,
+    "409 catch 必须先调用 applyServerSnapshot 合并快照再渲染"
   );
   assert.match(fn[1], /state\.autoPaused = true;\s*state\.revealKind = "conflict";\s*render\(\);\s*setMessageQuiet\("云端已被其它设备更新，请选择保留哪一份"\);/, "冲突块揭示与安静提示保持");
 });

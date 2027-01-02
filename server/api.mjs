@@ -673,6 +673,8 @@ async function route(req, res, store, url) {
           serverRevision: currentRevision,
           serverUpdatedAt: current ? iso(current.updated_at) : null,
           serverBytes: current ? Number(current.bytes || 0) : 0,
+          // v3.5.501：冲突响应也带云端当前进度，客户端才能把「云端收集进度 N 项」提示刷新到最新。
+          serverProgress: parseProgress(current && current.progress),
         });
       }
       const blocked = outcome.blocked;
