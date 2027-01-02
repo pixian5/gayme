@@ -1021,10 +1021,15 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: rgba(220,200,255,0.1);
   transform: translateY(-2px);
 }
+/* v3.5.486：旧 opacity:0.4 把池中已放碎片标签压到 3.10（需 4.5）→ 去掉透明度，改深底内凹+删除线区分已放 */
 .dw-fragment.placed {
-  opacity: 0.4; pointer-events: none;
+  opacity: 1; pointer-events: none; transform: none;
   text-decoration: line-through;
+  background: rgba(10,8,16,0.45);
+  border-color: rgba(220,200,255,0.12);
+  box-shadow: inset 0 1px 4px rgba(0,0,0,0.35);
 }
+.dw-fragment.placed .dw-frag-label { color: #d8c8e2; }
 .dw-frag-label { font-size: calc(14px * var(--ui-scale, 1)); color: #e8d8f0; letter-spacing: 2px; }
 .dw-actions { display: flex; gap: 12px; }
 .dw-actions button {
@@ -1411,10 +1416,16 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   border-color: rgba(255,200,220,0.5);
   transform: translateY(-2px);
 }
+/* v3.5.486：旧 opacity:0.35 + grayscale(0.6) 把池中已拼碎片标题 2.78 / 说明 1.85 压暗（需 4.5）→ 暗底内凹区分已拼 */
 .pz-piece.placed {
-  opacity: 0.35; cursor: not-allowed;
-  filter: grayscale(0.6);
+  opacity: 1; cursor: not-allowed; transform: none;
+  background: rgba(8,5,10,0.55);
+  border-color: rgba(255,200,220,0.12);
+  box-shadow: inset 0 1px 5px rgba(0,0,0,0.4);
+  filter: none;
 }
+.pz-piece.placed .pz-piece-label { color: #e8cbd6; }
+.pz-piece.placed .pz-piece-desc { color: rgba(255,255,255,0.72); }
 .pz-piece-label { font-size: calc(15px * var(--ui-scale, 1)); color: #ffd8e4; margin-bottom: 4px; letter-spacing: 2px; }
 .pz-piece-desc { font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.55); line-height: 1.5; }
 .pz-actions { display: flex; gap: 12px; }

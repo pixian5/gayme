@@ -3,6 +3,14 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.486：织梦（d2_dreamweave）与信物拼图（d4_puzzle）点击后仍留在池中的「已放/已拼」卡片
+         （.dw-fragment.placed / .pz-piece.placed）被整颗 opacity 压暗 —— 320×480@130% 实测织梦已放标签
+         「走廊」3.10；拼图已拼卡片标题「碎片·樱」2.78（悬停 2.76）、说明「写着半个「樱」字。」1.85
+         （悬停 1.85，说明只在池中显示、棋盘格只重复标题），均 <4.5。改为不压透明度：织梦深底内凹
+         + 删除线、标签 #d8c8e2；拼图暗底内凹、去 grayscale、标题 #e8cbd6、说明 alpha 0.72。
+         复测织梦 11.92、拼图标题 12.91（悬停 12.94）/ 说明 10.18；320/844/1280 三档 placed 均 0 不达标。
+         新契约 tests/placed-card-contrast-486.test.mjs。
+
    v3.5.485：折纸与折痕玩法「已选步骤」按钮被整体 opacity 压暗 —— 320×480@130% 实测点击一步后：
          .og-action.used（opacity 0.4）说明「上下对折」1.37 / 标题「对折」1.71；.fd-action.used
          （opacity 0.35 + grayscale(0.6)）说明「最简单——把信一分为二」1.99 / 标题「对折」2.68
@@ -3065,10 +3073,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.485";
+  const GAME_VERSION = "3.5.486";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.486", note: "织梦/拼图已放卡片对比度：①织梦 .dw-fragment.placed opacity 0.4 压到 3.10；②拼图 .pz-piece.placed opacity 0.35+grayscale(0.6) 压到标题 2.78 / 说明 1.85——均改深色内凹底不压透明度，复测 11.92 与 12.91/10.18" },
     { ver: "3.5.485", note: "折纸/折痕「已选步骤」对比度：①折纸 .og-action.used opacity 0.4 压到 1.37/1.71；②折痕 .fd-action.used opacity 0.35+grayscale(0.6) 压到 1.99/2.68——均改内凹底不压透明度，复测 6.18/6.32 与 9.72/12.84" },
     { ver: "3.5.484", note: "标题页两处对比度：①无存档「继续游戏」整颗 opacity:0.5 把白字压到 3.00/悬停 3.19（1280×800 2.55/2.89）——改深色内凹底+虚线边+略降白字；②844×390 副标题 .title-sub 4.24——alpha 0.8→0.88（index 内联同步）" },
     { ver: "3.5.483", note: "收件箱「超时」条目整行 opacity:0.5 把文字压暗：320×480@130% 实测 5 条文字全不达标（1.95~4.29 < 4.5）——改为灰底/灰边框弱化，不再压文字，超时条目清晰可读" },
