@@ -1778,10 +1778,16 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   border-color: rgba(255,220,150,0.5);
   transform: translateY(-2px);
 }
+/* v3.5.485：旧 opacity 0.35 + grayscale(0.6) 把已选步骤文字压到 1.99/2.68（需 4.5）→ 改深色内凹底区分已选，去掉透明度与灰度滤镜 */
 .fd-action.used {
-  opacity: 0.35; cursor: not-allowed;
-  filter: grayscale(0.6);
+  opacity: 1; cursor: not-allowed; transform: none;
+  background: rgba(10,8,6,0.55);
+  border-color: rgba(255,220,150,0.16);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.45);
+  filter: none;
 }
+.fd-action.used .fd-action-label { color: #e6cfa4; }
+.fd-action.used .fd-action-desc { color: rgba(255,255,255,0.7); }
 .fd-action-label { font-size: calc(14px * var(--ui-scale, 1)); color: #ffd88a; letter-spacing: 2px; margin-bottom: 4px; }
 .fd-action-desc { font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,255,255,0.62); } /* v3.5.466：0.5 在 .fd-action:hover 底上实测 4.38/4.46 < 4.5；0.62 提到 5.8+ */
 .fd-controls { display: flex; gap: 12px; }
@@ -4157,7 +4163,14 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   transition: all 0.2s ease;
 }
 .og-action:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(180,140,120,0.3); }
-.og-action.used { opacity: 0.4; cursor: not-allowed; transform: none; }
+/* v3.5.485：旧 opacity 0.4 把已选步骤文字压到 1.37/1.71（需 4.5）→ 改灰米色内凹底区分已选，文字保持实色 */
+.og-action.used {
+  opacity: 1; cursor: not-allowed; transform: none;
+  background: linear-gradient(135deg, rgba(232,222,214,0.96), rgba(208,195,188,0.96));
+  border-color: rgba(155,135,125,0.55);
+  box-shadow: inset 0 2px 6px rgba(50,32,22,0.28);
+}
+.og-action.used:hover { transform: none; box-shadow: inset 0 2px 6px rgba(50,32,22,0.28); }
 .og-action-label { font-size: calc(14px * var(--ui-scale, 1)); letter-spacing: 2px; }
 /* v3.5.382 对比度：0.7 alpha 压在米色卡上 3.69，改实色 → 约 8.6 */
 .og-action-desc { font-size: calc(11px * var(--ui-scale, 1)); color: #5a3a28; margin-top: 4px; }
