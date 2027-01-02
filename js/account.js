@@ -7,6 +7,11 @@
    3) 冲突必须由用户选择：云端覆盖本机 / 本机覆盖云端，不做静默覆盖；
    4) 所有请求同源 Cookie（HttpOnly），非 GET 带 X-Requested-With。
 
+   v3.5.493 确认块与提示的滚动可见性 / 倒计时滚动：
+   14) render() 消费 state.revealKind，把点击后新插入的确认块（download/restore-version/
+       guard-force/guard/confirm-guard/logout/conflict）滚入最近可视位置；全局 .acct-message
+       仅在 reveal 为真时滚入；tickBackoff 每秒只刷新倒计时文案（reveal:false），不再把玩家拉起。
+
    v3.5.50 跨标签上传锁：
    12) 同账号上传前先申请账号级互斥锁（Web Locks 优先，老浏览器退化为 localStorage 租约锁）；
        等锁后重读本机同步锚点，另一个标签已传完则跳过，避免两个标签同时 PUT 撞 409。
@@ -96,6 +101,8 @@
     confirmGuard: null,         // 待玩家确认的强制覆盖（同 guard 结构，另带 force）
     ownerMismatch: null,        // 本机存档属于别的账号时的那个账号名
     confirmLogout: false,
+    revealKind: null,           // v3.5.493：本次 render 后要滚入视口的确认块（data-acct-reveal）
+    quietReveal: false,         // v3.5.493：确认块优先时，紧随其后的说明提示不抢滚动
     history: null,              // 历史版本列表（null = 未读取）
     historyKept: null,
     showHistory: false,
@@ -296,10 +303,10 @@
       const remain = backoffRemaining(msg.backoffScope);
       if (remain > 0) {
         msg.text = `${msg.backoffBase}，请 ${waitText(remain)}后再试`;
-        paintMessage();
+        paintMessage({ reveal: false });
       } else {
         state.message = null;
-        paintMessage();
+        paintMessage({ reveal: false });
       }
     }
     syncFormControls();
@@ -763,7 +770,8 @@
      .acct-message，实测提交后提示位于视口上方 277~648px 完全不可见，且 setBusy 的整块重绘
      会把刚输入的表单清空。现在带 formKind 的提示写进对应表单/区块的 .acct-form-msg 就近显示，
      输入框由 setBusy(true) 的 disable 切换保留；找不到对应槽位时回退到全局 .acct-message。 */
-  function paintMessage() {
+  // v3.5.493：只有「新提示/新确认块出现」时才滚入视口；429 倒计时每秒只刷新文案，不得反复滚动。
+  function paintMessage({ reveal = false } = {}) {
     if (!state.root) return;
     let box = state.root.querySelector(".acct-message");
     if (!box) {
@@ -784,20 +792,37 @@
       if (active) {
         formShown = true;
         // v3.5.491：提示插在提交按钮下方，极矮屏（320×480@130% / 844×390@130%）按钮贴近视口底边时
-        // 新提示会落在视口底边外 1~7px；仅 active 时滚入最近可视位置，已可见时不会跳动。
-        if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "nearest", inline: "nearest" });
+        // 新提示会落在视口底边外 1~7px；仅新提示出现时滚入最近可视位置，已可见时不会跳动。
+        if (reveal && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "nearest", inline: "nearest" });
       }
     }
     box.className = "acct-message" + (state.message && !formShown ? ` ${state.message.type}` : "");
     box.textContent = state.message && !formShown ? state.message.text : "";
     box.hidden = !state.message || formShown;
+    // v3.5.493：云端恢复/上传失败写全局 .acct-message（在云存档按钮行下方），320×480@130% 与
+    // 844×390@130% 实测落在可视区外（msg top 531 > 底 412 / 340 > 324），用户以为按钮没反应；
+    // 新错误出现时同样滚到最近可视位置。
+    if (reveal && !formShown && !box.hidden && typeof box.scrollIntoView === "function") {
+      box.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   }
 
   function setMessage(text, type = "error", formKind = null) {
     state.message = text ? { type, text, ...(formKind ? { form: formKind } : {}) } : null;
-    if (state.root && state.root.querySelector(".acct-message")) paintMessage();
-    else render();
+    const reveal = !state.quietReveal;
+    if (state.root && state.root.querySelector(".acct-message")) paintMessage({ reveal });
+    else {
+      render();
+      paintMessage({ reveal });
+    }
     if (text && type === "ok" && typeof window.flashHint === "function") window.flashHint(text);
+  }
+
+  // v3.5.493：确认块（数据保护/冲突选择）已由 revealPendingBlock 滚入视口时，随后的说明提示只写文案不抢滚动。
+  function setMessageQuiet(text, type = "error", formKind = null) {
+    state.quietReveal = true;
+    try { setMessage(text, type, formKind); }
+    finally { state.quietReveal = false; }
   }
 
   /* v3.5.52：接收标签的「待上传」文案收尾。
@@ -1303,14 +1328,14 @@
         <div class="acct-kv"><span>本机存档</span><b>${local.count ? `${local.count} / 9 · ${esc(fmtTime(local.latestTime))}` : "还没有存档"}</b></div>
         <div class="acct-kv"><span>上次同步</span><b>${esc(lastSync)}</b></div>
         ${state.dirty ? '<div class="acct-kv"><span>待同步</span><b>本机存档有变化，尚未上传</b></div>' : ""}
-        ${state.ownerMismatch ? `<div class="acct-conflict">
+        ${state.ownerMismatch ? `<div class="acct-conflict" data-acct-reveal="owner">
           <div>此浏览器上的存档属于账号 <b>${esc(state.ownerMismatch)}</b>，不是当前账号。要把它上传到 <b>${esc(u.username)}</b> 的云端吗？</div>
           <div class="acct-actions">
             <button class="acct-btn" type="button" data-acct-action="owner-adopt" ${busyAttr}>上传到当前账号</button>
             <button class="acct-btn" type="button" data-acct-action="owner-keep">留在本机，并关闭自动同步</button>
           </div>
         </div>` : ""}
-        ${conflict ? `<div class="acct-conflict">
+        ${conflict ? `<div class="acct-conflict" data-acct-reveal="conflict">
           <div>云端存档已被其它设备更新（rev ${esc(conflict.serverRevision)} · ${esc(fmtTime(conflict.serverUpdatedAt))}）。请选择保留哪一份${esc(conflictHint)}：</div>
           <div class="acct-actions">
             <button class="acct-btn danger" type="button" data-acct-action="download" ${busyAttr}>用云端覆盖本机</button>
@@ -1318,7 +1343,7 @@
             <button class="acct-btn" type="button" data-acct-action="dismiss-conflict">暂不处理</button>
           </div>
         </div>` : ""}
-        ${guard && !state.confirmGuard ? `<div class="acct-conflict">
+        ${guard && !state.confirmGuard ? `<div class="acct-conflict" data-acct-reveal="guard">
           <div>${esc(guardText(guard))}</div>
           <div class="acct-actions">
             <button class="acct-btn danger" type="button" data-acct-action="download" ${busyAttr}>从云端恢复</button>
@@ -1326,14 +1351,14 @@
             <button class="acct-btn" type="button" data-acct-action="dismiss-conflict">暂不处理</button>
           </div>
         </div>` : ""}
-        ${state.confirmGuard ? `<div class="acct-conflict">
+        ${state.confirmGuard ? `<div class="acct-conflict" data-acct-reveal="confirm-guard">
           <div>确定用本机覆盖云端？云端现在这一份会进入历史版本（可随时恢复），之后云端的内容以本机为准。</div>
           <div class="acct-actions">
             <button class="acct-btn danger" type="button" data-acct-action="guard-force-confirm" ${busyAttr}>确认覆盖</button>
             <button class="acct-btn" type="button" data-acct-action="guard-force-cancel">取消</button>
           </div>
         </div>` : ""}
-        ${state.confirmDownload ? `<div class="acct-conflict">
+        ${state.confirmDownload ? `<div class="acct-conflict" data-acct-reveal="confirm-download">
           <div>${esc(downloadText)}</div>
           <div class="acct-actions"><button class="acct-btn danger" type="button" data-acct-action="download-confirm" ${busyAttr}>确认覆盖</button><button class="acct-btn" type="button" data-acct-action="download-cancel">取消</button></div>
         </div>` : ""}
@@ -1392,7 +1417,7 @@
           <button class="acct-btn" type="button" data-acct-action="export-data">导出我的账号数据</button>
           <button class="acct-btn" type="button" data-acct-action="logout">退出登录</button>
         </div>
-        ${state.confirmLogout ? `<div class="acct-conflict">
+        ${state.confirmLogout ? `<div class="acct-conflict" data-acct-reveal="confirm-logout">
           <div>退出登录后，本机存档会保留在此浏览器里。如果是公用电脑，建议一并清除，避免下一个人看到你的进度。</div>
           <div class="acct-actions">
             <button class="acct-btn primary" type="button" data-acct-action="logout-keep" ${busyAttr}>仅退出登录</button>
@@ -1415,6 +1440,16 @@
     </div>`;
   }
 
+  // v3.5.493：确认块（下载确认/退出确认/冲突选择/数据保护）由点击就地插入，旧实现 render 后只保留
+  // 原 scrollTop，320×480@130% 与 844×390@130% 实测新块或按钮落在可视区外；在 render 末尾统一滚入视口。
+  function revealPendingBlock() {
+    const kind = state.revealKind;
+    state.revealKind = null;
+    if (!kind || !state.root) return;
+    const el = state.root.querySelector(`[data-acct-reveal="${kind}"]`);
+    if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
   function render() {
     if (!state.root) return;
     if (state.health === "down") {
@@ -1425,12 +1460,14 @@
         <div class="acct-message" hidden></div>
       </div>`;
       paintMessage();
+      revealPendingBlock();
       return;
     }
     // 注册成功或找回密码后，先强制展示一次性找回码页面，确认保存后再进入账号面板。
     state.root.innerHTML = (state.me && state.view !== "registered") ? renderAccount() : renderGuest();
     paintMessage();
     syncFormControls();
+    revealPendingBlock();
   }
 
   async function refreshAfterAuth(data) {
@@ -1634,8 +1671,9 @@
         state.guard = blocked;
         state.confirmGuard = { ...blocked, force };
         state.autoPaused = true;
+        state.revealKind = "confirm-guard";
         render();
-        setMessage(blocked.code === "empty_overwrite"
+        setMessageQuiet(blocked.code === "empty_overwrite"
           ? "本机没有存档，不能直接覆盖云端" : "本机的收集进度比云端少，不能直接覆盖云端");
         return;
       }
@@ -1693,13 +1731,15 @@
         if (e.code === "save_conflict" && e.data) {
           state.conflict = e.data;
           state.autoPaused = true;
+          state.revealKind = "conflict";
           render();
-          setMessage("云端已被其它设备更新，请选择保留哪一份");
+          setMessageQuiet("云端已被其它设备更新，请选择保留哪一份");
         } else if ((e.code === "empty_overwrite" || e.code === "progress_shrink") && e.data) {
           state.guard = normalizeGuard(e.code, e.data);
           state.autoPaused = true;
+          state.revealKind = state.confirmGuard ? "confirm-guard" : "guard";
           render();
-          setMessage(errText(e.code));
+          setMessageQuiet(errText(e.code));
         } else if (e.code === "timeout") {
           const handled = await reconcileTimedOutUpload(payload, baseRevision, gen);
           if (!handled) setMessage("上传超时，云端状态未确认；本地存档不受影响");
@@ -1793,8 +1833,10 @@
         state.autoPaused = true;
       }
       if (state.showHistory) await loadHistory();
+      if (state.conflict) state.revealKind = "conflict";
       render();
-      setMessage("云端状态已刷新", "ok");
+      if (state.conflict) setMessageQuiet("云端状态已刷新", "ok");
+      else setMessage("云端状态已刷新", "ok");
     } catch (e) {
       setError(e, "account");
     } finally { setBusy(false); }
@@ -2226,7 +2268,7 @@
       else if (action === "copy-recovery") { if (state.recoveryCode) copyText(state.recoveryCode); }
       else if (action === "upload") doUpload(false);
       else if (action === "upload-force") doUpload(true);
-      else if (action === "download") { state.confirmDownload = true; render(); }
+      else if (action === "download") { state.confirmDownload = true; state.revealKind = "confirm-download"; render(); }
       else if (action === "download-confirm") doDownload(state.pendingRevision);
       else if (action === "download-cancel") { state.confirmDownload = false; state.pendingRevision = null; render(); }
       else if (action === "dismiss-conflict") {
@@ -2237,7 +2279,7 @@
         setMessage("已暂缓处理，自动同步保持暂停");
       }
       // v3.4.55 数据保护：仍要用本机覆盖云端 → 二次确认 → 带放行标记上传
-      else if (action === "guard-force") { state.confirmGuard = { ...(state.guard || {}), force: false }; render(); }
+      else if (action === "guard-force") { state.confirmGuard = { ...(state.guard || {}), force: false }; state.revealKind = "confirm-guard"; render(); }
       else if (action === "guard-force-cancel") { state.confirmGuard = null; render(); }
       else if (action === "guard-force-confirm") {
         const force = Boolean(state.confirmGuard && state.confirmGuard.force);
@@ -2265,11 +2307,12 @@
       } else if (action === "restore-version") {
         state.pendingRevision = Number(btn.dataset.rev);
         state.confirmDownload = true;
+        state.revealKind = "confirm-download";
         render();
       }
       else if (action === "refresh-cloud") doRefreshCloud();
       // v3.4.55 退出登录：先让玩家选是否一并清除本机存档（公用电脑）
-      else if (action === "logout") { state.confirmLogout = true; render(); }
+      else if (action === "logout") { state.confirmLogout = true; state.revealKind = "confirm-logout"; render(); }
       else if (action === "logout-cancel") { state.confirmLogout = false; render(); }
       else if (action === "logout-keep") doLogout(false);
       else if (action === "logout-clear") doLogout(true);
