@@ -441,7 +441,16 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .scent-desc-popup {
   position: absolute; top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  max-width: 460px; padding: 28px 32px;
+  /* v3.5.492：绝对定位 + left:50% 时 shrink-to-fit 可用宽度只有视口一半，max-width 管不到它——
+     320×480@130% 实测弹窗仅 160px 宽（正文 94px），高 513.5px，上下各被视口裁掉约 17px。
+     与 v3.5.480 塔罗结算同修：明确宽度 + 最大高度可滚，320 档宽 300px、弹窗完整落在视口内。 */
+  width: min(460px, calc(100vw - 20px));
+  max-width: 460px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  padding: 28px 32px;
   background: linear-gradient(180deg, rgba(20,28,18,0.96), rgba(12,16,10,0.98));
   border: 1px solid rgba(220,255,200,0.4);
   border-radius: 16px;
@@ -1071,7 +1080,16 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .dw-reading {
   position: absolute; top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  max-width: 540px; padding: 28px 32px;
+  /* v3.5.492：与 .scent-desc-popup 同族的半宽缺陷——织梦「解读梦境」结果面板只有 left:50% +
+     max-width，无明确宽度；320×480@130% 实测宽 160px（正文 94px）、高 569px，上下被裁 44.5px，
+     「继续」按钮底 495.5 掉出 480 视口，点不到也看不全。明确宽度 + 最大高度可滚。 */
+  width: min(540px, calc(100vw - 20px));
+  max-width: 540px;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  box-sizing: border-box;
+  padding: 28px 32px;
   background: linear-gradient(180deg, rgba(20,12,28,0.97), rgba(12,8,18,0.99));
   border: 1px solid rgba(220,200,255,0.4);
   border-radius: 16px;

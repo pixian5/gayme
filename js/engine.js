@@ -3,6 +3,16 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.492：气味辨认/收集弹窗与织梦解读面板在窄屏被压成半宽并上下出屏 —— 两处都是
+         position:absolute + left:50% + max-width 而没写明确 width，shrink-to-fit 可用宽度只有
+         视口一半。① .scent-desc-popup 在 320×480@130% 实测仅 160px 宽（正文 94px）、高 513.5px，
+         上下各被裁约 17px；② 织梦 .dw-reading 同档 160px 宽、高 569px，上下各裁 44.5px，
+         「继续」按钮底 495.5 掉出 480 视口无法完整点击；390×844 两处也只有 195px 宽，正文被迫
+         折成 5 行。修 css/games.css：两处都补 width:min(最大宽, calc(100vw - 20px)) +
+         max-height:calc(100vh - 16px) + overflow-y:auto + box-sizing:border-box（与 v3.5.480
+         塔罗结算同款），保留原最大宽与深色居中样式；五档复测弹窗与按钮全部落在视口内。
+         新契约 tests/reading-popup-width-492.test.mjs。
+
    v3.5.491：已登录账号面板底部表单/设备操作失败时提示不可见、输入被清空 —— 提交昵称/改密码/
          重新生成找回码/注销账号出错时，错误只写到面板顶部云存档区的 .acct-message，390×844@130%
          实测在视口上方 277~648px 完全看不到；且 setBusy(true) 整块 render() 会在发请求前清空
@@ -3113,10 +3123,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.491";
+  const GAME_VERSION = "3.5.492";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.492", note: "气味描述弹窗与织梦解读面板窄屏半宽/出屏：两者都是 absolute+left:50%+max-width 无明确宽度，320×480@130% 仅 160px 宽、正文 94px，气味弹窗高 513.5 上下各裁约 17px，织梦解读高 569 上下各裁 44.5px 且「继续」按钮底 495.5 掉出 480 视口；补 width:min(最大宽,100vw-20px)+max-height:calc(100vh-16px)+overflow-y:auto+box-sizing:border-box 后五档全部完整落在视口内" },
     { ver: "3.5.491", note: "已登录账号面板底部表单错误提示不可见+输入被清空：提交昵称/改密码/重新生成找回码/注销账号出错只写面板顶部 .acct-message（390×844@130% 实测在视口上方 277~648px 不可见），且 setBusy(true) 整块重绘清空表单。改为各表单/设备区就近 .acct-form-msg 提示；setBusy 只切 disabled 不重绘（保留输入/滚动）；doDownload 成功补显式 render；ACTION_SCOPES 补 owner-keep/restore-version；无槽位回退全局提示" },
     { ver: "3.5.490", note: "钢琴玩法按下琴键激活态对比度：.pi-key.active 旧粉色渐变底部偏暗，深紫键名 #4a3a4a 实测 390×844 4.31~4.32、1280×800 4.14~4.19、320×480@130% 4.55 擦线（门限 4.5）——激活态渐变压亮为 #ffd8e4→#f4c2d6→#ecb0c8，保留按下位移与内阴影，六档全部达标" },
     { ver: "3.5.489", note: "每日塔罗抽牌后「正位」标签对比度：.tarot-card-orient 旧色 rgba(220,200,255,0.5) 实测 3.64~3.71（门限 4.5），三张正位牌全部不达标；改实色淡紫 #d8ccf0 后六档正位/逆位 12 组全部达标（正位 9.73~10.51）" },
