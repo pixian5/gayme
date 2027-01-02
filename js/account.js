@@ -2303,7 +2303,17 @@
       if (action === "tab-login") { state.view = "login"; state.message = null; render(); }
       else if (action === "tab-register") { state.view = "register"; state.message = null; render(); }
       else if (action === "tab-recover") { state.view = "recover"; state.message = null; render(); }
-      else if (action === "finish-register") { state.view = "account"; state.recoveryCode = null; render(); scheduleAutoUpload(); }
+      else if (action === "finish-register") {
+        state.view = "account";
+        state.recoveryCode = null;
+        // v3.5.496：注册成功先展示找回码页（view="registered"），doRegister 里 applyOwnerPolicy 登记的
+        // revealKind="owner" 会被那次 render 消费掉且页面上没有归属块；玩家保存找回码进入账号面板时
+        // 必须重新登记，否则乙账号注册后归属冲突块停在可视区外（320×480@130% 顶 451 > 可视底 445、
+        // 390×844@130% 顶 812 > 784、844×390@130% 顶 384 > 350）。
+        if (state.ownerMismatch) state.revealKind = "owner";
+        render();
+        scheduleAutoUpload();
+      }
       else if (action === "copy-recovery") { if (state.recoveryCode) copyText(state.recoveryCode); }
       else if (action === "upload") doUpload(false);
       else if (action === "upload-force") doUpload(true);

@@ -3,6 +3,20 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.496：注册后归属冲突块停在可视区外 —— 真实本地账号服务 + 真实点击三档：本机已有甲账号存档，
+         退出仅退出（保留本机）→ 注册乙账号 → 保存找回码点「已完成」进入账号面板，ownerMismatch
+         归属块未自动滚入视口：320×480@130% 块 451~723（可视 113~445，顶超 6px）、
+         390×844@130% 块 812~1034（可视 138~784，顶超 28px）、844×390@130% 块 384~502
+         （可视 117~350，顶超 34px），玩家看不到「上传到当前账号 / 留在本机，并关闭自动同步」。
+         根因：doRegister 成功后先展示找回码页（view="registered"），applyOwnerPolicy 登记的
+         revealKind="owner" 被那次 render 提前消费且页面上没有归属块；点「已完成」finish-register
+         切到账号面板时 revealKind 已为空，不再滚入。修 js/account.js finish-register：进入账号页
+         前若 state.ownerMismatch 重新登记 state.revealKind="owner" 再 render。修后三档归属块
+         完整入屏、两按钮可点；新契约 tests/account-register-owner-reveal-496.test.mjs。
+         同轮实测：owner-adopt「上传到当前账号」真实点击成功（乙账号云端 rev1、归属标记切到乙、
+         成功提示可见）；历史版本恢复确认块三档完整入屏、恢复内容正确（rev1 覆盖 rev2 本机），
+         恢复后仅靠排队 toast 与面板下方 note 提示暂停，暂记观测不本版改。
+
    v3.5.495：登录成功后面板仍停在登录表单不切换（真实可见回归） —— v3.5.491 为保留输入把
          setBusy() 改成只切 disabled 不重绘，登录成功路径漏了 render()；而登录/注册访客表单自带
          .acct-message，doLogin 里的 setMessage("登录成功") 只更新提示节点，不会切到账号视图。
@@ -3164,10 +3178,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.495";
+  const GAME_VERSION = "3.5.496";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.496", note: "注册后归属冲突块停在可视区外：本机已有甲账号存档，退出保留本机并注册乙账号，保存找回码进入账号面板后 ownerMismatch 归属块需玩家自己滚动才看得到——320×480@130% 块 451~723（可视底 445）、390×844@130% 812~1034（可视底 784）、844×390@130% 384~502（可视底 350）。根因 doRegister 先渲染找回码页（view=registered），applyOwnerPolicy 登记的 revealKind=owner 被那次 render 提前消费；finish-register 切账号页时重新登记 owner 再 render。三档归属块完整入屏、两按钮可点；同时真实点击验证 owner-adopt 上传到当前账号成功、历史版本恢复确认块三档完整。新契约 tests/account-register-owner-reveal-496.test.mjs。" },
     { ver: "3.5.495", note: "登录成功后面板仍停在登录表单：v3.5.491 setBusy 改不重绘后 doLogin 成功路径漏 render()，访客表单自带 .acct-message，setMessage 只改提示不切账号视图；真实点击实测 state.me=true/view=account 但 loginForm 仍在、accountCard 未显示。修 js/account.js：doLogin 在 refreshAfterAuth 后显式 render，conflict/ownerMismatch 时安静写入登录成功；applyOwnerPolicy 登记 revealKind=owner，detectConflict 不覆盖归属冲突揭示；revealPendingBlock 校正函数同步 + rAF 各跑一次，等 scroll 事件触发 .overlay-footer 出现、滚动区缩短 33px 后再按 .overlay-body rect 补齐（归属块 320 档 173~445→完整入 299px 可视区）。" },
     { ver: "3.5.494", note: "云端冲突选择块矮屏被全局提示顶出可视区+同类路径补齐揭示：本机改动后另一设备更新云端为 rev2，点上传命中 reconcileCloudAhead 冲突分支未登记 revealKind，setMessage 又滚到下方全局提示——320×480@130% 冲突块 -83~233（可视区 113~412），「用云端覆盖本机」按钮 86~126 被裁大半；844×390@130% 冲突块顶部 8px 被裁。修 js/account.js：reconcileCloudAhead、超时核对 reconcileTimedOutUpload、resolveUncertainUpload、handleAutoFailure 冲突/数据保护、勾选自动同步保护、detectConflict 统一登记 state.revealKind，紧随说明用 setMessageQuiet，doLogin 冲突时登录成功安静写入。复测 320 档冲突块与三个按钮全部在 113~412，844 档全部在 117~324。" },
     { ver: "3.5.493", note: "账号面板确认块与提示在矮屏不可见+429倒计时每秒把滚动拉回：①320×480@130%点「从云端恢复」确认块242~433超可视底412、按钮被裁，空云端错误top531完全出屏；844×390@130%错误top340也超324；②「退出登录」确认块按钮320档431~471>412、844×390档310~343>324；③429倒计时每秒paintMessage().scrollIntoView把滚到顶部的玩家拉回（四档jumped，390档0→1533）。修：render末尾revealPendingBlock按state.revealKind滚入download/restore-version/guard-force/guard/confirm-guard/logout/conflict确认块；paintMessage({reveal})仅新提示/全局.acct-message出现时滚入；tickBackoff用reveal:false只刷文案" },
