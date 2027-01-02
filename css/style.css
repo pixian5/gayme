@@ -1856,7 +1856,10 @@ body.reduce-motion .overlay-footer::before { animation: none; }
   transition: all 0.2s ease;
 }
 .inbox-msg.unread { border-left: 3px solid #ff8090; background: rgba(255,200,210,0.06); }
-.inbox-msg.expired { opacity: 0.5; }
+/* v3.5.483：超时条目原用整行 opacity:0.5 弱化，却把发信人/预览/时间/「超时」标签/头像一起压暗 ——
+   320×480@130% 实测 5 条文字对比度 2.44~4.29 全部低于 4.5（头像暗字 1.95）。改为只压底色与边框做弱化，
+   文字保持正常不透明度可读（实测回归见 tests/inbox-expired-contrast-483.test.mjs）。 */
+.inbox-msg.expired { background: rgba(140,140,165,0.07); border-color: rgba(185,185,205,0.18); }
 .inbox-msg:hover { background: rgba(255,255,255,0.08); transform: translateX(2px); }
 /* v3.5.346：列表项补了 tabindex，键盘聚焦必须有可见反馈（否则玩家不知道焦点在哪一条）。
    :hover 的位移在键盘聚焦时也给一份，让「当前这条」和鼠标悬停的观感一致。 */
