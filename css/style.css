@@ -2754,7 +2754,11 @@ body.no-blur #dialog-box {
 @media (max-width: 480px) {
   .acct-form.acct-inline { flex-direction: column; align-items: stretch; }
   .acct-kv { font-size: calc(12px * var(--ui-scale, 1)); }
-  .acct-code { font-size: calc(17px * var(--ui-scale, 1)); }
+  /* v3.5.481：320×480@130% 账号页里「重新生成找回码」的 .acct-recovery 嵌在 .acct-block
+     （左右各 12px 内边距）内，内容宽只剩 198.8px；14 位找回码按 22.1px 等宽字 + 2px 字距
+     自然宽 214.2px，被 word-break:break-all 折成「12 个字符 + 2 个字符」两行，看起来像断码。
+     窄屏字距收到 0.5px 后自然宽约 193.2px，14 位整串单行居中。 */
+  .acct-code { font-size: calc(17px * var(--ui-scale, 1)); letter-spacing: 0.5px; }
 }
 
 /* v3.5.220：没有存档时「继续游戏」弱化，避免新玩家第一眼点进「没有可继续的存档」。
