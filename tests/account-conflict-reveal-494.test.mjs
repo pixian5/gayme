@@ -39,8 +39,8 @@ test("③ 自动同步失败与勾选自动同步的数据保护都登记揭示�
 test("④ detectConflict 登记 revealKind，登录成功提示在冲突时安静写入", () => {
   const detect = /function detectConflict\(\) \{([\s\S]*?)\n  \}/.exec(noComment);
   assert.ok(detect, "应存在 detectConflict");
-  assert.match(detect[1], /state\.conflict = \{[\s\S]{0,260}state\.autoPaused = true;\s*state\.revealKind = "conflict";/, "detectConflict 需登记 revealKind=conflict");
-  assert.match(noComment, /await refreshAfterAuth\(data\);\s*if \(state\.conflict\) setMessageQuiet\("登录成功", "ok"\);\s*else setMessage\("登录成功", "ok"\);/, "doLogin 在存在冲突时不能把视口滚到全局「登录成功」");
+  assert.match(detect[1], /state\.conflict = \{[\s\S]{0,260}state\.autoPaused = true;\s*if \(!state\.ownerMismatch\) state\.revealKind = "conflict";/, "detectConflict 需登记 revealKind=conflict（归属冲突存在时不覆盖 owner）");
+  assert.match(noComment, /await refreshAfterAuth\(data\);\s*render\(\);\s*if \(state\.conflict \|\| state\.ownerMismatch\) setMessageQuiet\("登录成功", "ok"\);\s*else setMessage\("登录成功", "ok"\);/, "doLogin 成功需 render 切到账号面板，存在冲突时不能把视口滚到全局「登录成功」");
 });
 
 test("⑤ 窄屏冲突块收紧按钮间距，整块高度能落入 320×480@130% 可视区", () => {

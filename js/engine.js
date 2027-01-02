@@ -3,6 +3,20 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.495：登录成功后面板仍停在登录表单不切换（真实可见回归） —— v3.5.491 为保留输入把
+         setBusy() 改成只切 disabled 不重绘，登录成功路径漏了 render()；而登录/注册访客表单自带
+         .acct-message，doLogin 里的 setMessage("登录成功") 只更新提示节点，不会切到账号视图。
+         真实本地账号服务 + 真实点击实测：登录 201 后 AccountUI.state.me=true、view="account"，
+         但 DOM 仍显示登录表单（loginFormStill=true、accountCardShown=false、已登录=false），
+         只有一行「登录成功」，玩家必须手动刷新才能进入账号面板。修 js/account.js：doLogin
+         在 refreshAfterAuth 后显式 render()，存在 conflict/ownerMismatch 时「登录成功」安静写入
+         不抢滚动；applyOwnerPolicy 检出归属冲突登记 revealKind="owner"，detectConflict 在
+         归属冲突同时存在时不覆盖为 conflict；revealPendingBlock 在 scrollIntoView 后按 .overlay-body
+         实际 rect 再校正（同步一次 + requestAnimationFrame 下一帧一次）：滚动事件会让引擎给
+         .overlay-footer「往下还有」提示条取消 hidden，滚动区缩短 33px，正是 320×480@130% 归属块
+         173~445（可视底 412）、390×844@130% 562~784（可视底 750）底部按钮被裁 27~34px 的根因。
+         换账号登录后归属块与两按钮全部可见并可点。新契约 tests/account-login-render-495.test.mjs。
+
    v3.5.494：云端冲突选择块在矮屏被全局提示顶出可视区（同类路径补齐揭示） —— 真实本地账号服务 +
          真实点击：本机改一条关键词、另一设备把云端更新为 rev2 后点「上传到云端」，命中
          reconcileCloudAhead 冲突分支未登记 revealKind，随后 setMessage 把视口滚到下方全局提示，
@@ -3150,10 +3164,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.494";
+  const GAME_VERSION = "3.5.495";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.495", note: "登录成功后面板仍停在登录表单：v3.5.491 setBusy 改不重绘后 doLogin 成功路径漏 render()，访客表单自带 .acct-message，setMessage 只改提示不切账号视图；真实点击实测 state.me=true/view=account 但 loginForm 仍在、accountCard 未显示。修 js/account.js：doLogin 在 refreshAfterAuth 后显式 render，conflict/ownerMismatch 时安静写入登录成功；applyOwnerPolicy 登记 revealKind=owner，detectConflict 不覆盖归属冲突揭示；revealPendingBlock 校正函数同步 + rAF 各跑一次，等 scroll 事件触发 .overlay-footer 出现、滚动区缩短 33px 后再按 .overlay-body rect 补齐（归属块 320 档 173~445→完整入 299px 可视区）。" },
     { ver: "3.5.494", note: "云端冲突选择块矮屏被全局提示顶出可视区+同类路径补齐揭示：本机改动后另一设备更新云端为 rev2，点上传命中 reconcileCloudAhead 冲突分支未登记 revealKind，setMessage 又滚到下方全局提示——320×480@130% 冲突块 -83~233（可视区 113~412），「用云端覆盖本机」按钮 86~126 被裁大半；844×390@130% 冲突块顶部 8px 被裁。修 js/account.js：reconcileCloudAhead、超时核对 reconcileTimedOutUpload、resolveUncertainUpload、handleAutoFailure 冲突/数据保护、勾选自动同步保护、detectConflict 统一登记 state.revealKind，紧随说明用 setMessageQuiet，doLogin 冲突时登录成功安静写入。复测 320 档冲突块与三个按钮全部在 113~412，844 档全部在 117~324。" },
     { ver: "3.5.493", note: "账号面板确认块与提示在矮屏不可见+429倒计时每秒把滚动拉回：①320×480@130%点「从云端恢复」确认块242~433超可视底412、按钮被裁，空云端错误top531完全出屏；844×390@130%错误top340也超324；②「退出登录」确认块按钮320档431~471>412、844×390档310~343>324；③429倒计时每秒paintMessage().scrollIntoView把滚到顶部的玩家拉回（四档jumped，390档0→1533）。修：render末尾revealPendingBlock按state.revealKind滚入download/restore-version/guard-force/guard/confirm-guard/logout/conflict确认块；paintMessage({reveal})仅新提示/全局.acct-message出现时滚入；tickBackoff用reveal:false只刷文案" },
     { ver: "3.5.492", note: "气味描述弹窗与织梦解读面板窄屏半宽/出屏：两者都是 absolute+left:50%+max-width 无明确宽度，320×480@130% 仅 160px 宽、正文 94px，气味弹窗高 513.5 上下各裁约 17px，织梦解读高 569 上下各裁 44.5px 且「继续」按钮底 495.5 掉出 480 视口；补 width:min(最大宽,100vw-20px)+max-height:calc(100vh-16px)+overflow-y:auto+box-sizing:border-box 后五档全部完整落在视口内" },

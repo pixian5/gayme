@@ -766,6 +766,9 @@
     }
     // 本机存档属于另一个账号：不自动上传，等玩家决定
     state.ownerMismatch = owner;
+    // v3.5.495：归属冲突块在云端操作按钮上方，随后 render() 需显式滚入视口，
+    // 否则被登录成功提示或冲突块顶出矮屏可视区。
+    state.revealKind = "owner";
   }
 
   /* v3.5.491：账号页很长（390×844@130% 内容约 3000px），「保存昵称 / 修改密码 /
@@ -906,7 +909,8 @@
       serverBytes: cloud.bytes,
     };
     state.autoPaused = true;
-    state.revealKind = "conflict";
+    // v3.5.495：同时存在归属冲突时优先把上面的归属块滚入视口（安全选择优先）。
+    if (!state.ownerMismatch) state.revealKind = "conflict";
   }
 
   async function boot() {
@@ -1453,7 +1457,30 @@
     state.revealKind = null;
     if (!kind || !state.root) return;
     const el = state.root.querySelector(`[data-acct-reveal="${kind}"]`);
-    if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (!el || typeof el.scrollIntoView !== "function") return;
+    el.scrollIntoView({ block: "nearest", inline: "nearest" });
+    // v3.5.495：scrollIntoView({block:"nearest"}) 只在「当前」滚动视口里滚，而账号面板整体换 innerHTML 后，
+    // 引擎的 .overlay-footer「往下还有」提示条要等这次滚动触发的 scroll 事件才被 measureOverlayScroll
+    // 显示出来，滚动区随即缩短 33px：真实服务实测 320×480@130% 归属块 173~445（可视底 412）、
+    // 390×844@130% 562~784（可视底 750），底部按钮被裁 27~34px。这里抽一个按滚动容器 rect 的校正函数，
+    // 同步先校一次，并在下一帧（提示条显示、布局落定后）再校正一次，能放下就保证整块完整可见。
+    const fix = () => {
+      if (!el.isConnected) return;
+      const scroller = el.closest(".overlay-body");
+      if (!scroller) return;
+      const er = el.getBoundingClientRect();
+      const sr = scroller.getBoundingClientRect();
+      if (er.bottom > sr.bottom) scroller.scrollTop += er.bottom - sr.bottom + 1;
+      else if (er.top < sr.top) scroller.scrollTop -= sr.top - er.top + 1;
+      // 若块本身放得下但刚才贴底后顶部被推出，再回调到顶部完整可见；放不下时保持底部按钮优先。
+      const er2 = el.getBoundingClientRect();
+      const sr2 = scroller.getBoundingClientRect();
+      if (er2.height <= sr2.bottom - sr2.top && er2.top < sr2.top) {
+        scroller.scrollTop -= sr2.top - er2.top + 1;
+      }
+    };
+    fix();
+    if (typeof requestAnimationFrame === "function") requestAnimationFrame(fix);
   }
 
   function render() {
@@ -1516,7 +1543,10 @@
     try {
       const data = await request("/api/auth/login", { method: "POST", body: { username, password } });
       await refreshAfterAuth(data);
-      if (state.conflict) setMessageQuiet("登录成功", "ok");
+      // v3.5.495：v3.5.491 把 setBusy 改为不重绘后，登录成功缺少 render() —— 登录表单自带
+      // .acct-message，setMessage 只更新提示不会切到账号视图，实测玩家点登录后仍停在登录表单。
+      render();
+      if (state.conflict || state.ownerMismatch) setMessageQuiet("登录成功", "ok");
       else setMessage("登录成功", "ok");
     } catch (e) {
       // 登录锁定是「用户名 + IP」维度，按用户名单独记；IP 级限流才用全局 login。
