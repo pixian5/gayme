@@ -1463,12 +1463,24 @@
     </div>`;
   }
 
+  // v3.5.498：设置页关闭时后台自动同步也会触发 render；隐藏容器里的 scrollIntoView 不会滚动，
+  // 却会把 revealKind 清掉，玩家重新打开设置后就看不到本该提示的确认块。面板不可见时保留标记，
+  // 等设置页重新挂载、真正可见后再滚入视口。
+  function isAccountPanelVisible() {
+    if (!state.root || !state.root.isConnected) return false;
+    const overlay = state.root.closest && state.root.closest("#overlay");
+    if (overlay && overlay.classList.contains("hidden")) return false;
+    if (typeof state.root.getClientRects === "function" && state.root.getClientRects().length === 0) return false;
+    return true;
+  }
+
   // v3.5.493：确认块（下载确认/退出确认/冲突选择/数据保护）由点击就地插入，旧实现 render 后只保留
   // 原 scrollTop，320×480@130% 与 844×390@130% 实测新块或按钮落在可视区外；在 render 末尾统一滚入视口。
   function revealPendingBlock() {
     const kind = state.revealKind;
-    state.revealKind = null;
     if (!kind || !state.root) return;
+    if (!isAccountPanelVisible()) return;
+    state.revealKind = null;
     const el = state.root.querySelector(`[data-acct-reveal="${kind}"]`);
     if (!el || typeof el.scrollIntoView !== "function") return;
     el.scrollIntoView({ block: "nearest", inline: "nearest" });
@@ -2175,7 +2187,8 @@
       if (blocked) {
         state.guard = blocked;
         state.autoPaused = true;
-        setMessage("自动同步暂停：" + errText(blocked.code));
+        state.revealKind = "guard";
+        setMessageQuiet("自动同步暂停：" + errText(blocked.code));
         return;
       }
       // 先记代数再打包：打包之后发生的存档写入都不在这次上传的内容里

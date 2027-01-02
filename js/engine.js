@@ -3,6 +3,21 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.498：后台自动同步命中数据保护/云端冲突后，重新打开设置页看不到确认块 —— 真实本地账号服务三档实测：
+         设置页关闭时自动同步发现本机收集进度比云端少（autoUpload 的 localBlocked 分支）只设 guard 并走
+         setMessage，没有登记 revealKind，隐藏容器里的 render 也不会滚入；重开设置 scrollTop=0，320×480@130%
+         数据保护块在根坐标 1525~1789、按钮 563 起，即使手动滚到账号区顶部块顶 437 仍越过可视底 419，
+         「从云端恢复 / 仍用本机覆盖云端」全部在屏外。同类根因：面板关闭时 state.root.isConnected 仍为 true，
+         后台自动同步的冲突/保护 render 会调用 revealPendingBlock，但隐藏元素无法滚动却提前清掉 revealKind，
+         重开设置后也不再有待揭示提示（真实外部设备把云端更新到 rev7 后，后台冲突块同样无法自动入屏）。
+         修 js/account.js：① autoUpload 本地数据保护分支登记 state.revealKind="guard" 并改 setMessageQuiet；
+         ② 新增 isAccountPanelVisible()，检查 isConnected、#overlay.hidden 与 getClientRects；revealPendingBlock
+         在面板不可见时直接返回且保留 revealKind，等设置页重新挂载渲染后再滚入并校正。
+         修后三档复测：后台保护块 320 155~419（可视 112~419）/ 390 562~757（137~758）/ 844 212~323（109~324）
+         完整入屏，三按钮全部可见；继续点「仍用本机覆盖云端」确认块完整入屏且覆盖上传成功（云端 rev5→rev6、
+         guard/confirmGuard/autoPaused 清零）；后台自动冲突块重开设置 320 224~419 / 390 584~757 /
+         844 212~323 完整入屏，三按钮可见。新契约 tests/account-auto-guard-reveal-498.test.mjs。
+
    v3.5.497：历史版本恢复到本机后账号面板首屏看不到「自动同步已暂停」常驻提示 —— 真实本地账号服务 +
          真实点击三档实测（v3.5.496 同轮观测）：上传 rev1/rev2 后点历史版本「恢复到此设备」确认覆盖，
          Saves.importData 的引擎导入处理器会关闭设置层回标题并 flashAction「备份已导入，请点『继续游戏』恢复」，
@@ -3198,10 +3213,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.497";
+  const GAME_VERSION = "3.5.498";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.498", note: "设置页关闭时后台自动同步命中数据保护/云端冲突，重新打开设置看不到确认块：autoUpload 本机进度比云端少的分支未登记 revealKind 且 setMessage 抢滚到下方提示，重开设置 scrollTop=0，320×480@130% 数据保护块 1525~1789、按钮 563 起全部在屏外；且隐藏容器 isConnected 仍为 true，后台冲突/保护 render 会提前消费 revealKind，重开设置也不揭示。修：autoUpload 本地数据保护登记 revealKind=guard 并 setMessageQuiet；新增 isAccountPanelVisible 判 isConnected/#overlay.hidden/getClientRects，revealPendingBlock 隐藏时保留 revealKind，重开设置再滚入。三档实测后台保护块 320 155~419 / 390 562~757 / 844 212~323、后台冲突块 320 224~419 / 390 584~757 / 844 212~323 全入屏且按钮全可见，确认覆盖上传 rev5→rev6 成功。新契约 tests/account-auto-guard-reveal-498.test.mjs。" },
     { ver: "3.5.497", note: "历史版本恢复到本机后账号面板首屏看不到「自动同步已暂停」常驻提示，且恢复后点上传会被判已是最新、刷新丢状态：恢复时引擎导入处理器关闭设置层并先弹通用「备份已导入」，账号历史恢复提示走排队 flashHint，重开面板 .acct-message 为空、底部 pauseReasonText note 在 320 根坐标 2215~2316 / 390@130% 2054~2155 / 844×390 1494~1533；且恢复后 localMeta 指纹按本机写入+dirty 清空，点「上传到云端」被 localAlreadySynced 拦截提示「本机存档已是最新，无需重复上传」（云端仍是 rev2 未回传），restoredVersion 仅内存刷新/重登即丢。修：renderAccount 头部下新增 .acct-restored-banner 常驻横幅显示 pauseReasonText；历史恢复 flashHint 改 preempt 抢占 1800ms 立即替换通用导入提示；同步锚点写入 meta.restoredVersion 并在 boot/refreshAfterAuth 的 detectConflict 后由 syncRestoredVersionFromMeta 恢复标记与 autoPaused；localAlreadySynced 对 restoredVersion/meta.restoredVersion 返回 false；上传成功/云端恢复/退出写 meta 不带该字段自动清除。真实服务三档横幅入屏（320 252~404 可视 113~412）、刷新后仍显示且上传成功 rev2→rev3。新契约 tests/account-restored-banner-497.test.mjs。" },
     { ver: "3.5.496", note: "注册后归属冲突块停在可视区外：本机已有甲账号存档，退出保留本机并注册乙账号，保存找回码进入账号面板后 ownerMismatch 归属块需玩家自己滚动才看得到——320×480@130% 块 451~723（可视底 445）、390×844@130% 812~1034（可视底 784）、844×390@130% 384~502（可视底 350）。根因 doRegister 先渲染找回码页（view=registered），applyOwnerPolicy 登记的 revealKind=owner 被那次 render 提前消费；finish-register 切账号页时重新登记 owner 再 render。三档归属块完整入屏、两按钮可点；同时真实点击验证 owner-adopt 上传到当前账号成功、历史版本恢复确认块三档完整。新契约 tests/account-register-owner-reveal-496.test.mjs。" },
     { ver: "3.5.495", note: "登录成功后面板仍停在登录表单：v3.5.491 setBusy 改不重绘后 doLogin 成功路径漏 render()，访客表单自带 .acct-message，setMessage 只改提示不切账号视图；真实点击实测 state.me=true/view=account 但 loginForm 仍在、accountCard 未显示。修 js/account.js：doLogin 在 refreshAfterAuth 后显式 render，conflict/ownerMismatch 时安静写入登录成功；applyOwnerPolicy 登记 revealKind=owner，detectConflict 不覆盖归属冲突揭示；revealPendingBlock 校正函数同步 + rAF 各跑一次，等 scroll 事件触发 .overlay-footer 出现、滚动区缩短 33px 后再按 .overlay-body rect 补齐（归属块 320 档 173~445→完整入 299px 可视区）。" },
