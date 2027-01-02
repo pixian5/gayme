@@ -2736,6 +2736,11 @@ body.no-blur #dialog-box {
 .acct-message { margin-top: 10px; padding: 7px 10px; border-radius: 8px; font-size: calc(12px * var(--ui-scale, 1));
   background: rgba(130,30,55,0.45); border: 1px solid rgba(255,110,130,0.35); color: #ffd0d6; overflow-wrap: anywhere; word-break: break-word; }
 .acct-message.ok { background: rgba(50,110,80,0.35); border-color: rgba(120,220,170,0.35); color: #c8f0d8; }
+/* v3.5.497：历史版本恢复到本机后，自动同步暂停的说明原来只在面板最底部 .acct-note.warn（320 根坐标 2215~2316，
+   390×844@130% 2054~2155，844×390 1494~1533）且设置层被导入处理器关闭回标题，重开面板首屏看不到「自动同步已暂停」。
+   在账号头部下方常驻一条同配色成功/提示横幅（内容同 pauseReasonText，随上传成功/重新登录等清除 restoredVersion 消失）。 */
+.acct-restored-banner { margin: 0 0 10px; padding: 7px 10px; border-radius: 8px; font-size: calc(12px * var(--ui-scale, 1));
+  background: rgba(50,110,80,0.35); border: 1px solid rgba(120,220,170,0.35); color: #c8f0d8; overflow-wrap: anywhere; word-break: break-word; }
 /* v3.5.491：账号面板底部表单/设备区的就近提示，与 .acct-message 同配色，避免错误只在面板顶部不可见 */
 .acct-form-msg { margin-top: 8px; padding: 7px 10px; border-radius: 8px; font-size: calc(12px * var(--ui-scale, 1));
   background: rgba(130,30,55,0.45); border: 1px solid rgba(255,110,130,0.35); color: #ffd0d6;

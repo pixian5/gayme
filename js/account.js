@@ -686,8 +686,19 @@
 
   function localAlreadySynced() {
     if (state.dirty) return false;
+    // v3.5.497：历史版本恢复到本机后，localMeta 仍指向云端最新修订号且指纹按恢复后的本机内容写入，
+    // 但本机内容与云端不同；若不排除，点「上传到云端」会被判成本机已是最新而拒绝上传。
+    if (state.restoredVersion != null) return false;
     const meta = state.localMeta;
+    if (meta && meta.restoredVersion != null) return false;
     return Boolean(meta && meta.fingerprint && meta.fingerprint === localFingerprint());
+  }
+
+  // v3.5.497：从本地 meta 恢复「刚恢复到本机的历史版本」标记，刷新/重开页面后仍保持暂停横幅与可上传。
+  function syncRestoredVersionFromMeta() {
+    const rv = state.localMeta ? state.localMeta.restoredVersion : null;
+    state.restoredVersion = Number.isInteger(rv) && rv > 0 ? rv : null;
+    if (state.restoredVersion != null) state.autoPaused = true;
   }
 
   /* v3.5.56：锁后云端校验改成保守模式。
@@ -950,6 +961,7 @@
         if (state.ownerMismatch) clearUploadUncertain();
         else await resolveBootUncertain();
         detectConflict();
+        syncRestoredVersionFromMeta();
         await refreshSessions();
       }
     } catch (e) {
@@ -1329,6 +1341,7 @@
         <div class="acct-id"><div class="acct-name">${esc(u.nickname || u.username)}</div><div class="acct-sub">@${esc(u.username)} · 注册于 ${esc(fmtTime(u.createdAt))}</div></div>
         <span class="acct-pill">已登录</span>
       </div>
+      ${state.restoredVersion != null ? `<div class="acct-restored-banner" role="status" aria-live="polite" data-acct-restored-banner>${esc(pauseReasonText())}</div>` : ""}
 
       <div class="acct-block">
         <div class="acct-block-title">云存档</div>
@@ -1529,6 +1542,7 @@
     else await resolveBootUncertain();
     await refreshSessions();
     detectConflict();
+    syncRestoredVersionFromMeta();
     // 原实现在这里排定一次自动上传，但此时界面仍是「忙碌」，排定函数一进门就返回，
     // 等于从未执行。v3.4.55：改到登录流程收尾之后（见 doLogin）。
   }
@@ -1820,12 +1834,6 @@
       // 之后的上传才不会撞修订号冲突（内容差异由数据保护来提示）
       state.cloud = revision != null ? await refreshCloud() : data.save;
       state.autoError = null;
-      saveLocalMeta({
-        revision: state.cloud.revision,
-        updatedAt: state.cloud.updatedAt,
-        syncedAt: new Date().toISOString(),
-        fingerprint: localFingerprint(),
-      });
       if (revision != null) {
         // 恢复的是旧版本：自动同步暂停，等玩家确认后再决定要不要同步回云端
         state.conflict = null;
@@ -1842,12 +1850,19 @@
         state.restoredVersion = null;
         state.autoPaused = false;
       }
+      saveLocalMeta({
+        revision: state.cloud.revision,
+        updatedAt: state.cloud.updatedAt,
+        syncedAt: new Date().toISOString(),
+        fingerprint: localFingerprint(),
+        ...(revision != null ? { restoredVersion: revision } : {}),
+      });
       // v3.5.491：setBusy(false) 不再整块重绘，恢复成功后面板要显式刷新云端版本/按钮状态
       render();
       if (typeof window.flashHint === "function") {
         window.flashHint(revision != null
           ? `已把历史版本 rev ${revision} 恢复到本机，自动同步已暂停`
-          : "云端存档已恢复，请点「继续游戏」");
+          : "云端存档已恢复，请点「继续游戏」", revision != null ? 1800 : 1200, revision != null);
       }
     } catch (e) {
       state.suppressSync = false;
