@@ -2766,7 +2766,10 @@ body.no-blur #dialog-box {
    320×480@130% 实测 32 位 UA 让 .acct-session-main 592/203、.acct-session 602/223、
    #overlay-body 640/299，整个账号面板可横滑。允许任意断点，且由 <b> 继承。 */
 .acct-session-main { color: #ffe8f0; overflow-wrap: anywhere; word-break: break-word; }
-.acct-session-sub { margin-top: 2px; font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,220,235,0.5); }
+/* v3.5.504：注册后刷新出真实设备行，实测 .acct-session-sub 的 rgba(255,220,235,0.5) 在
+   .acct-session 深底上只有 4.41:1（11px 正文门限 4.5），与 v3.5.482 .acct-note 同款问题；
+   提到 0.60 后同口径复测 5.82:1 达标。 */
+.acct-session-sub { margin-top: 2px; font-size: calc(11px * var(--ui-scale, 1)); color: rgba(255,220,235,0.60); }
 .acct-session .acct-btn { margin-top: 6px; }
 .danger-block { border-color: rgba(255,110,130,0.22); }
 @media (max-width: 480px) {

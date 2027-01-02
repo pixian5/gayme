@@ -1641,6 +1641,10 @@
       resetAuthState();
       state.me = data.user;
       state.session = data.session;
+      // v3.5.504：注册后不刷新设备列表，进入账号面板时「登录设备」永远写着「暂无设备信息」，
+      // 直到玩家刷新页面才出现当前设备。登录走 refreshAfterAuth() 会 await refreshSessions()，
+      // 注册这里漏了；必须先拉回当前设备再 render，且不能等到进入账号页才补。
+      await refreshSessions();
       state.cloud = null;
       state.localMeta = null;
       state.autoSync = autoSyncEnabled();
