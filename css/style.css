@@ -1165,10 +1165,12 @@ body.reduce-motion .overlay-footer::before { animation: none; }
 /* v3.5.386：折成两行时这两行原本只隔 3px，挤在一起读着像一行被砍断；给一点行距让它站得住。
    一行显示时（≥768）line-height 不改变可见效果，行盒高度由字号决定。 */
 .title-en { line-height: 1.6; }
+/* v3.5.484：844×390 矮屏（.title-sub 13px）下实测 4.24 < 4.5（底 118,85,114、旧 alpha 0.8），
+   抬高到 0.88 后同底复算 4.75，320/390/1280 也同步更清晰。index.html 内联关键样式需同步。 */
 .title-sub {
   font-size: calc(16px * var(--ui-scale, 1));
   letter-spacing: 4px;
-  color: rgba(255,235,245,0.8);
+  color: rgba(255,235,245,0.88);
 }
 .title-menu {
   display: flex;
@@ -2768,11 +2770,21 @@ body.no-blur #dialog-box {
 }
 
 /* v3.5.220：没有存档时「继续游戏」弱化，避免新玩家第一眼点进「没有可继续的存档」。
-   刻意不用 disabled：点击仍给提示，键盘/读屏可达性保持不变。 */
+   刻意不用 disabled：点击仍给提示，键盘/读屏可达性保持不变。
+   v3.5.484：原整颗按钮 opacity:0.5 把白字一起压暗 —— 真实标题页实测对比度只有 3.00（悬停 3.19）/
+   1280×800 2.55（悬停 2.89），低于 4.5。改为不压文字：虚线边 + 深色内凹底 + 略降白字，
+   仍一眼区别于其它亮色菜单按钮，且文字保持清晰。 */
 .title-menu button.is-empty {
-  opacity: 0.5;
+  background: rgba(18,10,30,0.5);
   border-style: dashed;
-  border-color: rgba(255,200,220,0.18);
+  border-color: rgba(255,200,220,0.4);
+  color: rgba(255,244,248,0.92);
+  box-shadow: none;
+}
+.title-menu button.is-empty:hover {
+  background: rgba(18,10,30,0.66);
+  border-color: rgba(255,220,235,0.6);
+  box-shadow: 0 4px 14px rgba(16,8,28,0.35);
 }
 
 /* v3.5.319：玩法里「确认/提交」灰置时给出可见反馈。

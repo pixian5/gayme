@@ -1197,8 +1197,10 @@ test("缺陷回归（串行）", async () => {
     await ctx.close();
   }
 
-  // 1n 无存档时标题页「继续游戏」弱化（v3.5.220）
+  // 1n 无存档时标题页「继续游戏」弱化（v3.5.220；v3.5.484 改弱化语言）
   // 背景：空档时按钮与「开始新游戏」同样亮，新玩家先点它只得到「没有可继续的存档」。
+  // v3.5.484：原 opacity:0.5 把文字压到 3.00/2.55 < 4.5；改为虚线边 + 深色内凹底 + 略降白字（opacity=1），
+  // 仍可一眼区别于可用按钮，文字保持清晰可读。
   for (const [tag, vp] of [["320", { width: 320, height: 480 }], ["390", { width: 390, height: 844 }]]) {
     const { ctx, page } = await openPage({ viewport: vp, hasTouch: true, isMobile: true });
     // 清空存档后必须整页重载（在 evaluate 内 reload 会销毁并发的执行上下文，直接抛错）
@@ -1208,7 +1210,8 @@ test("缺陷回归（串行）", async () => {
     await page.waitForTimeout(300);
     const r = await page.evaluate(async () => {
       const q = () => document.querySelector('#title-screen button[data-action="continue"]');
-      const empty = q() ? { cls: q().className, title: q().title, opacity: getComputedStyle(q()).opacity } : null;
+      const snap = () => { const el = q(); if (!el) return null; const cs = getComputedStyle(el); return { cls: el.className, title: el.title, opacity: cs.opacity, borderStyle: cs.borderStyle, bg: cs.backgroundColor }; };
+      const empty = snap();
       // 造一个快存，再看按钮状态是否恢复
       window.__game.newGame();
       await new Promise((res) => setTimeout(res, 400));
@@ -1217,11 +1220,13 @@ test("缺陷回归（串行）", async () => {
       window.__game.quickSave();
       window.__game.backToTitle();
       await new Promise((res) => setTimeout(res, 500));
-      const filled = q() ? { cls: q().className, title: q().title, opacity: getComputedStyle(q()).opacity } : null;
+      const filled = snap();
       return { empty, filled };
     });
-    const ok = !!r.empty && r.empty.cls.includes("is-empty") && Number(r.empty.opacity) < 0.7 && (r.empty.title || "").includes("存档")
-      && !!r.filled && !r.filled.cls.includes("is-empty") && Number(r.filled.opacity) > 0.9;
+    const ok = !!r.empty && r.empty.cls.includes("is-empty") && Number(r.empty.opacity) >= 0.9 && r.empty.borderStyle === "dashed"
+      && (r.empty.title || "").includes("存档")
+      && !!r.filled && !r.filled.cls.includes("is-empty") && Number(r.filled.opacity) > 0.9 && r.filled.borderStyle === "solid"
+      && r.filled.bg !== r.empty.bg;
     record(`无存档时继续游戏弱化（${tag}）`, ok, r);
     await ctx.close();
   }
