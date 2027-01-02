@@ -3,6 +3,17 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.499：冲突块「用本机覆盖云端」点后毫无反应、云端修订号不动 —— 真实本地账号服务三档实测（修前 320×480@130%）：
+         本机改动后另一设备写云端 rev2，点上传弹冲突块；点「用本机覆盖云端」两次，冲突块原样 113~411、
+         cloudRev 仍 2、localMetaRev 仍 1、autoPaused 仍 true，云端仍 revision=2/bytes=2065，无成功/失败提示。
+         根因 doUpload(true) 拿锁后仍先 localAlreadySynced()（本机未改动而云端被别设备更新时会误报已是最新），
+         再走不认 force 的 reconcileCloudAhead() 发现云端领先且内容不同又判冲突返回，根本到不了带 force 的 PUT。
+         修 js/account.js：force=true 跳过这两道客户端拦截，把 force 交给服务端原子事务（服务端仍以 allowEmpty/
+         allowShrink 校验空覆盖与进度变少）；PUT 409 save_conflict catch 同步 serverRevision/updatedAt/bytes 到
+         state.cloud，避免云端版本区显示旧修订号。修后三档复测 0 缺陷 0 异常：本机改动场景点覆盖云端 rev2→rev3
+         且内容含本机关键词；本机未改动、云端同进度不同内容 rev4 场景点覆盖 rev4→rev5 且 records 与本机完全一致，
+         两场景冲突/guard/autoPaused 均清零、提示「已上传到云端」入屏。新契约 tests/account-force-overwrite-499.test.mjs。
+
    v3.5.498：后台自动同步命中数据保护/云端冲突后，重新打开设置页看不到确认块 —— 真实本地账号服务三档实测：
          设置页关闭时自动同步发现本机收集进度比云端少（autoUpload 的 localBlocked 分支）只设 guard 并走
          setMessage，没有登记 revealKind，隐藏容器里的 render 也不会滚入；重开设置 scrollTop=0，320×480@130%
@@ -3213,10 +3224,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.498";
+  const GAME_VERSION = "3.5.499";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.499", note: "冲突块「用本机覆盖云端」点后无效：真实服务 320×480@130% 实测点两次冲突块原样、cloudRev 仍 2、云端 revision=2/bytes=2065 无提示。根因 doUpload(true) 先被 localAlreadySynced() 误判已是最新（本机未改动场景），又不认 force 的 reconcileCloudAhead() 再次判冲突返回，到不了 force PUT。修 js/account.js：force=true 跳过这两道，force 交服务端事务（empty_overwrite/progress_shrink 仍由 allowEmpty/allowShrink 把守）；409 save_conflict catch 同步 state.cloud 修订号/时间/大小。三档实测本机改动场景 rev2→rev3 含本机关键词、本机未改动场景 rev4→rev5 且 records 与本机一致，冲突清零提示「已上传到云端」。新契约 tests/account-force-overwrite-499.test.mjs。" },
     { ver: "3.5.498", note: "设置页关闭时后台自动同步命中数据保护/云端冲突，重新打开设置看不到确认块：autoUpload 本机进度比云端少的分支未登记 revealKind 且 setMessage 抢滚到下方提示，重开设置 scrollTop=0，320×480@130% 数据保护块 1525~1789、按钮 563 起全部在屏外；且隐藏容器 isConnected 仍为 true，后台冲突/保护 render 会提前消费 revealKind，重开设置也不揭示。修：autoUpload 本地数据保护登记 revealKind=guard 并 setMessageQuiet；新增 isAccountPanelVisible 判 isConnected/#overlay.hidden/getClientRects，revealPendingBlock 隐藏时保留 revealKind，重开设置再滚入。三档实测后台保护块 320 155~419 / 390 562~757 / 844 212~323、后台冲突块 320 224~419 / 390 584~757 / 844 212~323 全入屏且按钮全可见，确认覆盖上传 rev5→rev6 成功。新契约 tests/account-auto-guard-reveal-498.test.mjs。" },
     { ver: "3.5.497", note: "历史版本恢复到本机后账号面板首屏看不到「自动同步已暂停」常驻提示，且恢复后点上传会被判已是最新、刷新丢状态：恢复时引擎导入处理器关闭设置层并先弹通用「备份已导入」，账号历史恢复提示走排队 flashHint，重开面板 .acct-message 为空、底部 pauseReasonText note 在 320 根坐标 2215~2316 / 390@130% 2054~2155 / 844×390 1494~1533；且恢复后 localMeta 指纹按本机写入+dirty 清空，点「上传到云端」被 localAlreadySynced 拦截提示「本机存档已是最新，无需重复上传」（云端仍是 rev2 未回传），restoredVersion 仅内存刷新/重登即丢。修：renderAccount 头部下新增 .acct-restored-banner 常驻横幅显示 pauseReasonText；历史恢复 flashHint 改 preempt 抢占 1800ms 立即替换通用导入提示；同步锚点写入 meta.restoredVersion 并在 boot/refreshAfterAuth 的 detectConflict 后由 syncRestoredVersionFromMeta 恢复标记与 autoPaused；localAlreadySynced 对 restoredVersion/meta.restoredVersion 返回 false；上传成功/云端恢复/退出写 meta 不带该字段自动清除。真实服务三档横幅入屏（320 252~404 可视 113~412）、刷新后仍显示且上传成功 rev2→rev3。新契约 tests/account-restored-banner-497.test.mjs。" },
     { ver: "3.5.496", note: "注册后归属冲突块停在可视区外：本机已有甲账号存档，退出保留本机并注册乙账号，保存找回码进入账号面板后 ownerMismatch 归属块需玩家自己滚动才看得到——320×480@130% 块 451~723（可视底 445）、390×844@130% 812~1034（可视底 784）、844×390@130% 384~502（可视底 350）。根因 doRegister 先渲染找回码页（view=registered），applyOwnerPolicy 登记的 revealKind=owner 被那次 render 提前消费；finish-register 切账号页时重新登记 owner 再 render。三档归属块完整入屏、两按钮可点；同时真实点击验证 owner-adopt 上传到当前账号成功、历史版本恢复确认块三档完整。新契约 tests/account-register-owner-reveal-496.test.mjs。" },

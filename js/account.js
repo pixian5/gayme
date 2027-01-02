@@ -1745,7 +1745,13 @@
     // 拿到锁后先重读 localStorage；同一份内容已同步就跳过，避免第二个修订号。
     const lockResult = await withUploadLock(async () => {
       refreshUploadStateFromStorage();
-      if (localAlreadySynced()) {
+      // v3.5.499：force=true 是玩家在冲突块明确点「用本机覆盖云端」/数据保护二次确认后的强制覆盖。
+      // 原实现仍先走 localAlreadySynced() 与不认 force 的 reconcileCloudAhead()：前者在本机未改动、
+      // 云端被其它设备更新时误报「本机存档已是最新，无需重复上传」；后者一发现云端修订号领先且内容
+      // 不同就再次判冲突返回，导致「用本机覆盖云端」点多少次都原地回到同一冲突块、云端修订号不动。
+      // 强制覆盖必须跳过这两道客户端拦截，把 force 交给服务端原子事务（服务端 force 只豁免修订号
+      // 冲突，empty_overwrite / progress_shrink 仍校验 allowEmpty / allowShrink）。
+      if (!force && localAlreadySynced()) {
         setBusy(false);
         // v3.5.53：另一个标签已经传完时，本标签的 state.cloud 可能还停在旧 revision。
         // 面板会显示「本机存档已是最新」却仍写旧云端版本，容易让玩家以为没同步。
@@ -1756,7 +1762,7 @@
         return;
       }
       const gen = state.dirtyGen;
-      const ahead = await reconcileCloudAhead(gen);
+      const ahead = force ? "none" : await reconcileCloudAhead(gen);
       if (ahead === "synced") {
         setBusy(false);
         render();
@@ -1793,6 +1799,17 @@
       } catch (e) {
         if (e.code === "save_conflict" && e.data) {
           state.conflict = e.data;
+          // v3.5.499：PUT 撞 409 时服务端已把当前修订号/时间/大小放在 e.data，但旧实现只写
+          // state.conflict 没同步 state.cloud，重绘后「云端版本」仍显示旧修订号。这里补齐元信息，
+          // 让冲突块与云端版本区一致；进度量未知时保留旧值，不伪造。
+          if (state.cloud && e.data.serverRevision != null) {
+            state.cloud = {
+              ...state.cloud,
+              revision: e.data.serverRevision,
+              updatedAt: e.data.serverUpdatedAt || state.cloud.updatedAt,
+              bytes: e.data.serverBytes != null ? e.data.serverBytes : state.cloud.bytes,
+            };
+          }
           state.autoPaused = true;
           state.revealKind = "conflict";
           render();
