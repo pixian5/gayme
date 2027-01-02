@@ -202,10 +202,10 @@
     profile: "account", password: "account", recovery: "account", delete: "account",
   };
   const ACTION_SCOPES = {
-    "owner-adopt": "upload", "upload": "upload", "upload-force": "upload",
+    "owner-adopt": "upload", "owner-keep": "upload", "upload": "upload", "upload-force": "upload",
     "guard-force": "upload", "guard-force-confirm": "upload",
     "download": "account", "download-confirm": "account", "refresh-cloud": "account",
-    "revoke-session": "account", "export-data": "account",
+    "restore-version": "account", "revoke-session": "account", "export-data": "account",
     "logout-keep": "account", "logout-clear": "account",
   };
 
@@ -275,9 +275,9 @@
     return capped;
   }
 
-  function showBackoff(scope, code, seconds) {
+  function showBackoff(scope, code, seconds, formKind = null) {
     const sec = Math.max(1, Math.ceil(Number(seconds) || 0));
-    setMessage(backoffText(code, sec));
+    setMessage(backoffText(code, sec), "error", formKind);
     if (state.message) {
       state.message.backoffScope = scope;
       state.message.backoffBase = baseErrText(code);
@@ -309,11 +309,11 @@
     }
   }
 
-  function setError(e, scope) {
+  function setError(e, scope, formKind = null) {
     const sec = startBackoff(scope, e);
-    if (sec > 0) showBackoff(scope, e.code || "rate_limited", sec);
+    if (sec > 0) showBackoff(scope, e.code || "rate_limited", sec, formKind);
     else {
-      setMessage(errText(e.code));
+      setMessage(errText(e.code), "error", formKind);
       syncFormControls();
     }
   }
@@ -758,6 +758,11 @@
     state.ownerMismatch = owner;
   }
 
+  /* v3.5.491：账号页很长（390×844@130% 内容约 3000px），「保存昵称 / 修改密码 /
+     重新生成找回码 / 注销账号 / 设备操作」位于面板底部。此前错误一律只写到面板顶部云存档区的
+     .acct-message，实测提交后提示位于视口上方 277~648px 完全不可见，且 setBusy 的整块重绘
+     会把刚输入的表单清空。现在带 formKind 的提示写进对应表单/区块的 .acct-form-msg 就近显示，
+     输入框由 setBusy(true) 的 disable 切换保留；找不到对应槽位时回退到全局 .acct-message。 */
   function paintMessage() {
     if (!state.root) return;
     let box = state.root.querySelector(".acct-message");
@@ -769,13 +774,27 @@
       state.root.appendChild(wrap);
       box = wrap;
     }
-    box.className = "acct-message" + (state.message ? ` ${state.message.type}` : "");
-    box.textContent = state.message ? state.message.text : "";
-    box.hidden = !state.message;
+    let formShown = false;
+    for (const el of state.root.querySelectorAll(".acct-form-msg")) {
+      const kind = el.getAttribute("data-acct-form-msg");
+      const active = !!state.message && state.message.form === kind;
+      el.className = "acct-form-msg" + (active && state.message.type ? ` ${state.message.type}` : "");
+      el.textContent = active ? state.message.text : "";
+      el.hidden = !active;
+      if (active) {
+        formShown = true;
+        // v3.5.491：提示插在提交按钮下方，极矮屏（320×480@130% / 844×390@130%）按钮贴近视口底边时
+        // 新提示会落在视口底边外 1~7px；仅 active 时滚入最近可视位置，已可见时不会跳动。
+        if (typeof el.scrollIntoView === "function") el.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
+    box.className = "acct-message" + (state.message && !formShown ? ` ${state.message.type}` : "");
+    box.textContent = state.message && !formShown ? state.message.text : "";
+    box.hidden = !state.message || formShown;
   }
 
-  function setMessage(text, type = "error") {
-    state.message = text ? { type, text } : null;
+  function setMessage(text, type = "error", formKind = null) {
+    state.message = text ? { type, text, ...(formKind ? { form: formKind } : {}) } : null;
     if (state.root && state.root.querySelector(".acct-message")) paintMessage();
     else render();
     if (text && type === "ok" && typeof window.flashHint === "function") window.flashHint(text);
@@ -798,9 +817,9 @@
   function setBusy(busy) {
     state.busy = busy;
     if (!state.root) return;
-    // 访客的登录/注册/找回表单不重绘：否则 setBusy(true) 会在发请求前把刚输入的用户名和密码清空，
-    // 也让 429 后的用户名级退避无从判断。账号面板仍重绘，保证所有操作按钮同步禁用。
-    if (state.me && state.view !== "registered") { render(); return; }
+    // v3.5.491：登录后的账号面板也不整块重绘，统一只切换按钮 disabled。
+    // 原实现 setBusy(true) 会 render() 清空所有已输入的昵称/密码，错误回来时还要重新输入；
+    // 现在表单与就近提示节点都保留，成功路径原本需要刷新面板的处理器自行调用 render()。
     syncFormControls();
   }
 
@@ -1339,6 +1358,7 @@
           <input name="nickname" maxlength="24" value="${esc(u.nickname || "")}" aria-label="昵称">
           <button class="acct-btn" type="submit">保存昵称</button>
         </form>
+        <div class="acct-form-msg" data-acct-form-msg="profile" role="alert" hidden></div>
       </div>
 
       <div class="acct-block">
@@ -1349,10 +1369,12 @@
           <label>确认新密码<input name="confirm" type="password" minlength="8" maxlength="72" required autocomplete="new-password"></label>
           <div class="acct-actions"><button class="acct-btn" type="submit">修改密码（其它设备退出）</button></div>
         </form>
+        <div class="acct-form-msg" data-acct-form-msg="password" role="alert" hidden></div>
         <form class="acct-form" data-acct-form="recovery">
           <label>输入密码以重新生成找回码<input name="password" type="password" required autocomplete="current-password"></label>
           <div class="acct-actions"><button class="acct-btn" type="submit">重新生成找回码</button></div>
         </form>
+        <div class="acct-form-msg" data-acct-form-msg="recovery" role="alert" hidden></div>
         ${state.recoveryCode ? `<div class="acct-recovery"><div class="acct-code">${esc(state.recoveryCode)}</div><div class="acct-note">新找回码只显示这一次，请立即保存。</div></div>` : ""}
       </div>
 
@@ -1365,6 +1387,7 @@
             ${s.current ? "" : `<button class="acct-btn danger small" type="button" data-acct-action="revoke-session" data-id="${esc(s.id)}">退出该设备</button>`}
           </div>`).join("") : '<div class="acct-note">暂无设备信息</div>'}
         </div>
+        <div class="acct-form-msg" data-acct-form-msg="sessions" role="alert" hidden></div>
         <div class="acct-actions">
           <button class="acct-btn" type="button" data-acct-action="export-data">导出我的账号数据</button>
           <button class="acct-btn" type="button" data-acct-action="logout">退出登录</button>
@@ -1387,6 +1410,7 @@
           <label>密码<input name="password" type="password" required autocomplete="current-password"></label>
           <div class="acct-actions"><button class="acct-btn danger" type="submit">永久注销账号</button></div>
         </form>
+        <div class="acct-form-msg" data-acct-form-msg="delete" role="alert" hidden></div>
       </div>
     </div>`;
   }
@@ -1741,6 +1765,8 @@
         state.restoredVersion = null;
         state.autoPaused = false;
       }
+      // v3.5.491：setBusy(false) 不再整块重绘，恢复成功后面板要显式刷新云端版本/按钮状态
+      render();
       if (typeof window.flashHint === "function") {
         window.flashHint(revision != null
           ? `已把历史版本 rev ${revision} 恢复到本机，自动同步已暂停`
@@ -1782,8 +1808,8 @@
       const data = await request("/api/account/profile", { method: "POST", body: { nickname } });
       state.me = { ...state.me, ...data.user };
       render();
-      setMessage("昵称已更新", "ok");
-    } catch (e) { setError(e, "account"); }
+      setMessage("昵称已更新", "ok", "profile");
+    } catch (e) { setError(e, "account", "profile"); }
     finally { setBusy(false); }
   }
 
@@ -1792,15 +1818,15 @@
     const currentPassword = String(fd.get("currentPassword") || "");
     const newPassword = String(fd.get("newPassword") || "");
     const confirm = String(fd.get("confirm") || "");
-    if (newPassword !== confirm) return setMessage("两次输入的密码不一致");
+    if (newPassword !== confirm) return setMessage("两次输入的密码不一致", "error", "password");
     setBusy(true); setMessage("");
     try {
       await request("/api/account/password", { method: "POST", body: { currentPassword, newPassword } });
       form.reset();
       await refreshSessions();
       render();
-      setMessage("密码已修改，其它设备已退出", "ok");
-    } catch (e) { setError(e, "account"); }
+      setMessage("密码已修改，其它设备已退出", "ok", "password");
+    } catch (e) { setError(e, "account", "password"); }
     finally { setBusy(false); }
   }
 
@@ -1813,8 +1839,8 @@
       state.recoveryCode = data.recoveryCode;
       form.reset();
       render();
-      setMessage("新找回码已生成，请立即保存", "ok");
-    } catch (e) { setError(e, "account"); }
+      setMessage("新找回码已生成，请立即保存", "ok", "recovery");
+    } catch (e) { setError(e, "account", "recovery"); }
     finally { setBusy(false); }
   }
 
@@ -1824,8 +1850,8 @@
       await request(`/api/account/sessions/${encodeURIComponent(id)}`, { method: "DELETE" });
       await refreshSessions();
       render();
-      setMessage("该设备已退出登录", "ok");
-    } catch (e) { setError(e, "account"); }
+      setMessage("该设备已退出登录", "ok", "sessions");
+    } catch (e) { setError(e, "account", "sessions"); }
     finally { setBusy(false); }
   }
 
@@ -1841,15 +1867,15 @@
       link.download = `sakura-account-${state.me.username}-${Saves.localDateStamp()}.json`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage("账号数据已导出", "ok");
-    } catch (e) { setError(e, "account"); }
+      setMessage("账号数据已导出", "ok", "sessions");
+    } catch (e) { setError(e, "account", "sessions"); }
     finally { setBusy(false); }
   }
 
   async function doDelete(form) {
     const fd = new FormData(form);
     const password = String(fd.get("password") || "");
-    if (!fd.get("ack")) return setMessage("请先勾选确认注销");
+    if (!fd.get("ack")) return setMessage("请先勾选确认注销", "error", "delete");
     if (!window.confirm("确定注销账号并删除云端存档？本机存档仍会保留，此操作不可撤销。")) return;
     setBusy(true); setMessage("");
     try {
@@ -1859,7 +1885,7 @@
       render();
       setMessage("账号已注销，本机存档仍保留", "ok");
     } catch (e) {
-      setError(e, "account");
+      setError(e, "account", "delete");
     } finally { setBusy(false); }
   }
 

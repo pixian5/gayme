@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.491：已登录账号面板底部表单/设备操作失败时提示不可见、输入被清空 —— 提交昵称/改密码/
+         重新生成找回码/注销账号出错时，错误只写到面板顶部云存档区的 .acct-message，390×844@130%
+         实测在视口上方 277~648px 完全看不到；且 setBusy(true) 整块 render() 会在发请求前清空
+         刚输入的昵称/密码。修 js/account.js + css/style.css：给四个表单与登录设备区新增就近
+         .acct-form-msg（错误/成功同配色），setError/setMessage 带 formKind 路由到对应槽位；
+         setBusy 登录后面板改为只 syncFormControls 切 disabled，不再重绘，保留输入/滚动/提示；
+         doDownload 成功补显式 render()；ACTION_SCOPES 补 owner-keep / restore-version 保持忙碌禁用；
+         回退无槽位时仍显示全局 .acct-message。新契约 tests/account-form-error-491.test.mjs。
+
    v3.5.490：琴键演奏（d5_piano）按下琴键时的激活态文字对比度不达标 —— .pi-key.active 的
          粉色渐变原为 #ffd8e4→#d8a0b8→#b87090，深紫键名 #4a3a4a 位于键面底部 80~90% 的较暗区域，
          实测 390×844@100%/130% 4.31~4.32、1280×800 4.14~4.19（门限 4.5），320×480@130% 也仅
@@ -3104,10 +3113,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.490";
+  const GAME_VERSION = "3.5.491";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.491", note: "已登录账号面板底部表单错误提示不可见+输入被清空：提交昵称/改密码/重新生成找回码/注销账号出错只写面板顶部 .acct-message（390×844@130% 实测在视口上方 277~648px 不可见），且 setBusy(true) 整块重绘清空表单。改为各表单/设备区就近 .acct-form-msg 提示；setBusy 只切 disabled 不重绘（保留输入/滚动）；doDownload 成功补显式 render；ACTION_SCOPES 补 owner-keep/restore-version；无槽位回退全局提示" },
     { ver: "3.5.490", note: "钢琴玩法按下琴键激活态对比度：.pi-key.active 旧粉色渐变底部偏暗，深紫键名 #4a3a4a 实测 390×844 4.31~4.32、1280×800 4.14~4.19、320×480@130% 4.55 擦线（门限 4.5）——激活态渐变压亮为 #ffd8e4→#f4c2d6→#ecb0c8，保留按下位移与内阴影，六档全部达标" },
     { ver: "3.5.489", note: "每日塔罗抽牌后「正位」标签对比度：.tarot-card-orient 旧色 rgba(220,200,255,0.5) 实测 3.64~3.71（门限 4.5），三张正位牌全部不达标；改实色淡紫 #d8ccf0 后六档正位/逆位 12 组全部达标（正位 9.73~10.51）" },
     { ver: "3.5.488", note: "拼贴拖拽态对比度：①.collage-chip.dragging opacity 0.4 把源词卡压到 3.35~3.60；②.collage-canvas.drag-over .collage-hint opacity 0.3 把「— 把词语拖到这里 —」压到 2.11~2.14（门限 4.5）——均取消 opacity，源词卡改深色内凹底+虚线边+scale(.96)，画布提示改高亮金色 #ffd88a，四档复测全部达标" },
