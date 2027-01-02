@@ -42,16 +42,16 @@ test("③ setBusy 不再整块 render() 清空输入，忙碌禁用由 syncFormC
   assert.doesNotMatch(busyCode, /\brender\s*\(/, "setBusy 不得再 render() 清空登录后表单输入");
   assert.match(busyCode, /syncFormControls\(\)/, "setBusy 需调用 syncFormControls 切换 disabled");
   assert.match(acct, /"owner-adopt": "upload", "owner-keep": "upload"/, "ACTION_SCOPES 需覆盖 owner-keep 以保持忙碌禁用");
-  assert.match(acct, /"restore-version": "account"/, "ACTION_SCOPES 需覆盖 restore-version 以保持忙碌禁用");
+  assert.match(acct, /"restore-version": "cloud"/, "ACTION_SCOPES 需覆盖 restore-version 以保持忙碌禁用");
   assert.match(acct, /function doDownload[\s\S]*?state\.autoPaused = false;\s*\n\s*restoredVersion|function doDownload[\s\S]*?render\(\);\s*\n\s*if \(typeof window\.flashHint === "function"\)/, "doDownload 成功路径需显式 render() 补回面板刷新");
 });
 
 test("④ 昵称/改密码/找回码/注销/设备操作错误与成功都路由到各自就近槽位", () => {
-  assert.match(acct, /setError\(e, "account", "profile"\)/, "保存昵称错误需挂 profile");
-  assert.match(acct, /setError\(e, "account", "password"\)/, "修改密码错误需挂 password");
-  assert.match(acct, /setError\(e, "account", "recovery"\)/, "重新生成找回码错误需挂 recovery");
-  assert.match(acct, /setError\(e, "account", "delete"\)/, "注销账号错误需挂 delete");
-  assert.match(acct, /setError\(e, "account", "sessions"\)/, "退出设备/导出错误需挂 sessions");
+  assert.match(acct, /setError\(e, FORM_SCOPES\.profile, "profile"\)/, "保存昵称错误需挂 profile");
+  assert.match(acct, /setError\(e, FORM_SCOPES\.password, "password"\)/, "修改密码错误需挂 password");
+  assert.match(acct, /setError\(e, FORM_SCOPES\.recovery, "recovery"\)/, "重新生成找回码错误需挂 recovery");
+  assert.match(acct, /setError\(e, FORM_SCOPES\.delete, "delete"\)/, "注销账号错误需挂 delete");
+  assert.match(acct, /setError\(e, "sessions", "sessions"\)/, "退出设备/导出错误需挂 sessions");
   assert.match(acct, /setMessage\("两次输入的密码不一致", "error", "password"\)/, "两次新密码不一致需就地提示");
   assert.match(acct, /setMessage\("请先勾选确认注销", "error", "delete"\)/, "未勾选注销确认需就地提示");
   assert.match(acct, /setMessage\("昵称已更新", "ok", "profile"\)/, "昵称更新成功需就近提示");

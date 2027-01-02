@@ -3,6 +3,17 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.502：账号操作 429 退避作用域越界，改密码被限流后整页相关按钮全禁 —— 真实本地账号服务
+         GAYME_RATE_ACCOUNT=1、390×844 实测：改密码第一次 401 耗掉服务端 password 桶 1/1，第二次
+         429 后客户端把保存昵称、重新生成找回码、注销三个表单提交与云端恢复/刷新状态、退出确认
+         按钮全部禁用 15 分钟；但直接 POST /api/account/profile 返回 200 且昵称已改，服务端
+         profile/recovery/delete 桶并未受限。根因 FORM_SCOPES 把四个表单都映射到 "account"，
+         ACTION_SCOPES 又把云端/设备/退出按钮全部映射到 "account"。修：四个表单分别映射到
+         account:profile/password/recovery/delete（与服务端 rateLimit 后缀一致），云端操作用
+         cloud、设备/导出用 sessions、退出确认用 logout，各自独立倒计时与解除禁用。
+         新契约 tests/account-429-scope-502.test.mjs；修后实测改密 429 仅改密按钮禁用，改名/找回码/
+         注销/云端恢复/刷新/退出确认均可用，真实点击保存昵称成功。
+
    v3.5.501：后台自动同步撞云端冲突/数据保护后，界面仍显示旧云端版本与旧收集进度 —— 真实本地账号服务
          320×480@130% 实测：外部设备抢在自动同步 PUT 前写入 rev2，后台撞 409 save_conflict 弹出冲突块，
          块内写「rev 2」但同屏「云端版本」仍为 rev 1、提示仍写「云端 1 项」（云端实际 2 项）；手动上传
@@ -3249,10 +3260,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.501";
+  const GAME_VERSION = "3.5.502";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.502", note: "账号操作 429 退避作用域越界：真实本地账号服务 GAYME_RATE_ACCOUNT=1、390×844 实测改密码第一次 401 耗掉 password 桶 1/1，第二次 429 后客户端把保存昵称/重新生成找回码/注销三个表单与云端恢复/刷新状态/退出确认按钮全禁用 15 分钟；直接 POST /api/account/profile 却返回 200 且昵称已改。根因 FORM_SCOPES 四表单共用 account 作用域、ACTION_SCOPES 把云端/设备/退出全挂 account。修 js/account.js：四个表单分别映射 account:profile/password/recovery/delete（对齐服务端 rateLimit 后缀），云端操作挂 cloud、设备退出/导出挂 sessions、退出确认挂 logout，互不连带禁用。修后同场景仅改密按钮禁用，真实点击保存昵称成功，找回码/注销/云端恢复/刷新/退出确认可用。新契约 tests/account-429-scope-502.test.mjs。" },
     { ver: "3.5.501", note: "后台自动同步撞云端冲突/数据保护后界面仍显示旧云端版本与旧收集进度：真实本地账号服务 320×480@130% 实测外部设备抢在自动同步 PUT 前写 rev2，自动撞 409 save_conflict 弹出冲突块写「rev 2」但「云端版本」仍 rev 1、提示「云端 1 项」（实际 2 项）；手动上传撞 409 修订号到 rev 4 但进度仍是 rev 3 的 2 项、提示「云端 2 项」（实际 6 项）。根因 v3.5.499 只给 doUpload 的 save_conflict catch 补了 rev/时间/大小，自动同步冲突/数据保护与手动数据保护 catch 未合并 e.data，且服务端冲突 409 未带 serverProgress。修 server/api.mjs 冲突响应补 serverProgress；js/account.js 抽出 applyServerSnapshot(data) 合并 rev/时间/大小/serverProgress（缺字段保留原值），doUpload 与 handleAutoFailure 共四条 catch 统一调用。修后复测自动冲突 rev 2 且「云端版本 rev 2」「云端 2 项」，手动冲突 rev 4「云端 6 项」。新契约 tests/account-auto-snapshot-501.test.mjs。" },
     { ver: "3.5.500", note: "关掉设置再点常规「从云端恢复」会误恢复旧历史版本：真实本地账号服务 320×480@130% 实测上传 rev1(k1)/rev2(k1,k2)/rev3(k1,k2,k3)，点历史 rev1「恢复到此设备」后直接用 ✕ 关设置（不点取消），重开旧确认块仍在；点常规「从云端恢复」确认框仍写 rev1、pendingRevision=1，确认后本机真被恢复成 rev1（k2/k3 丢失、restoredVersion=1、云端 rev3 未动）。根因设置页重开只重新 mount，模块级 state 未清 confirmDownload/pendingRevision/confirmGuard/confirmLogout 及对应 revealKind，常规 download 动作也不重置 pendingRevision。修 js/account.js：mount 重开清临时确认态（只清 confirm-* 的 revealKind，保留 conflict/guard/owner 待揭示）；常规 download 清 pendingRevision 与其它确认；restore-version/guard-force/logout/dismiss-conflict 互斥清理；afterUpload 成功收掉恢复确认。修后三档 0 缺陷 0 异常：重开无残留，常规恢复确认文案正确，确认后保留 k1/k2/k3、restoredVersion=null、cloudRev=3，确认块三档入屏（320 235~411 / 390 603~750 / 844 236~323）。新契约 tests/account-stale-confirm-500.test.mjs。" },
     { ver: "3.5.499", note: "冲突块「用本机覆盖云端」点后无效：真实服务 320×480@130% 实测点两次冲突块原样、cloudRev 仍 2、云端 revision=2/bytes=2065 无提示。根因 doUpload(true) 先被 localAlreadySynced() 误判已是最新（本机未改动场景），又不认 force 的 reconcileCloudAhead() 再次判冲突返回，到不了 force PUT。修 js/account.js：force=true 跳过这两道，force 交服务端事务（empty_overwrite/progress_shrink 仍由 allowEmpty/allowShrink 把守）；409 save_conflict catch 同步 state.cloud 修订号/时间/大小。三档实测本机改动场景 rev2→rev3 含本机关键词、本机未改动场景 rev4→rev5 且 records 与本机一致，冲突清零提示「已上传到云端」。新契约 tests/account-force-overwrite-499.test.mjs。" },

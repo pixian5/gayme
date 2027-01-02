@@ -7,6 +7,12 @@
    3) 冲突必须由用户选择：云端覆盖本机 / 本机覆盖云端，不做静默覆盖；
    4) 所有请求同源 Cookie（HttpOnly），非 GET 带 X-Requested-With。
 
+   v3.5.502 429 退避作用域按服务端真实桶拆分：
+   15) 服务端账号操作限流按 profile/password/recovery/delete 各自计数，客户端原先把四个表单与
+       云存档恢复/刷新/退出等操作都挂在同一个 "account" 作用域：改密码撞 429 后，保存昵称、
+       重新生成找回码、注销、云端恢复、刷新状态与退出确认按钮全被禁用到 15 分钟后。现在四个
+       表单分别用 account:profile/password/recovery/delete，云操作/设备操作/退出各自独立作用域。
+
    v3.5.493 确认块与提示的滚动可见性 / 倒计时滚动：
    14) render() 消费 state.revealKind，把点击后新插入的确认块（download/restore-version/
        guard-force/guard/confirm-guard/logout/conflict）滚入最近可视位置；全局 .acct-message
@@ -204,16 +210,20 @@
   }
 
   const RETRY_MAX_SECONDS = 900;
+  // v3.5.502：与服务端 rateLimit 的桶一一对应——accountLimiter 以 profile/password/recovery/delete
+  // 分别计数；原先四个表单共用 "account" 导致改密 429 连带禁掉改名/找回码/注销与云端操作/退出。
   const FORM_SCOPES = {
     login: "login", register: "register", recover: "recover",
-    profile: "account", password: "account", recovery: "account", delete: "account",
+    profile: "account:profile", password: "account:password",
+    recovery: "account:recovery", delete: "account:delete",
   };
   const ACTION_SCOPES = {
     "owner-adopt": "upload", "owner-keep": "upload", "upload": "upload", "upload-force": "upload",
     "guard-force": "upload", "guard-force-confirm": "upload",
-    "download": "account", "download-confirm": "account", "refresh-cloud": "account",
-    "restore-version": "account", "revoke-session": "account", "export-data": "account",
-    "logout-keep": "account", "logout-clear": "account",
+    "download": "cloud", "download-confirm": "cloud", "refresh-cloud": "cloud",
+    "restore-version": "cloud",
+    "revoke-session": "sessions", "export-data": "sessions",
+    "logout-keep": "logout", "logout-clear": "logout",
   };
 
   // 标准 Retry-After 允许「秒数」或 HTTP 日期；本项目服务端发秒数，这里两种都接。
@@ -1923,7 +1933,7 @@
       }
     } catch (e) {
       state.suppressSync = false;
-      setError(e, "account");
+      setError(e, "cloud");
       render();
     } finally { setBusy(false); }
   }
@@ -1947,7 +1957,7 @@
       if (state.conflict) setMessageQuiet("云端状态已刷新", "ok");
       else setMessage("云端状态已刷新", "ok");
     } catch (e) {
-      setError(e, "account");
+      setError(e, "cloud");
     } finally { setBusy(false); }
   }
 
@@ -1960,7 +1970,7 @@
       state.me = { ...state.me, ...data.user };
       render();
       setMessage("昵称已更新", "ok", "profile");
-    } catch (e) { setError(e, "account", "profile"); }
+    } catch (e) { setError(e, FORM_SCOPES.profile, "profile"); }
     finally { setBusy(false); }
   }
 
@@ -1977,7 +1987,7 @@
       await refreshSessions();
       render();
       setMessage("密码已修改，其它设备已退出", "ok", "password");
-    } catch (e) { setError(e, "account", "password"); }
+    } catch (e) { setError(e, FORM_SCOPES.password, "password"); }
     finally { setBusy(false); }
   }
 
@@ -1991,7 +2001,7 @@
       form.reset();
       render();
       setMessage("新找回码已生成，请立即保存", "ok", "recovery");
-    } catch (e) { setError(e, "account", "recovery"); }
+    } catch (e) { setError(e, FORM_SCOPES.recovery, "recovery"); }
     finally { setBusy(false); }
   }
 
@@ -2002,7 +2012,7 @@
       await refreshSessions();
       render();
       setMessage("该设备已退出登录", "ok", "sessions");
-    } catch (e) { setError(e, "account", "sessions"); }
+    } catch (e) { setError(e, "sessions", "sessions"); }
     finally { setBusy(false); }
   }
 
@@ -2019,7 +2029,7 @@
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       setMessage("账号数据已导出", "ok", "sessions");
-    } catch (e) { setError(e, "account", "sessions"); }
+    } catch (e) { setError(e, "sessions", "sessions"); }
     finally { setBusy(false); }
   }
 
@@ -2036,7 +2046,7 @@
       render();
       setMessage("账号已注销，本机存档仍保留", "ok");
     } catch (e) {
-      setError(e, "account", "delete");
+      setError(e, FORM_SCOPES.delete, "delete");
     } finally { setBusy(false); }
   }
 
