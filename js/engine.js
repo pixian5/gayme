@@ -3,6 +3,12 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.482：一次性找回码页提示文字对比度差 0.01 不达标 —— 真实账号服务 + 320×480@130% 下，
+         注册后找回码页 .acct-recovery 的粉底 rgba(180,80,120,0.16) 上，.acct-note 旧色
+         rgba(255,220,235,0.52) 叠底后为 (154,126,143) / 底 (44,25,43)，实测对比度 4.49:1，
+         低于 11.5px×1.3=14.95px 正文需要的 4.5:1。把 .acct-note 的 alpha 提到 0.60，
+         同底复算约 5.54:1；新契约 tests/account-note-contrast-482.test.mjs。
+
    v3.5.481：账号页「重新生成找回码」的 14 位找回码在窄屏被拆成 12+2 两行 —— 320×480@130% 下，
          .acct-recovery 嵌在 .acct-block（左右各 12px 内边距）内，内容宽仅 198.8px；22.1px 等宽字 +
          2px 字距的自然宽 214.2px，被 word-break:break-all 折成 12 个字符 + 2 个字符两行，像断码。
@@ -3041,10 +3047,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.481";
+  const GAME_VERSION = "3.5.482";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.482", note: "一次性找回码页提示文字对比度不达标：320×480@130% 下 .acct-recovery 粉底上 .acct-note 旧色 alpha 0.52 实测仅 4.49:1（门限 4.5:1）——alpha 提到 0.60，同底复算约 5.54:1，账号面板全部提示文字更清晰" },
     { ver: "3.5.481", note: "账号页重新生成找回码在窄屏被拆成 12+2 两行：320×480@130% 下 .acct-recovery 位于 .acct-block 内，内容宽仅 198.8px，14 位找回码按 22.1px 等宽字 + 2px 字距自然宽 214.2px，被 break-all 折成「12 字符 + 2 字符」像断码——窄屏 .acct-code 字距收到 0.5px（自然宽约 193.2px），找回码单行居中" },
     { ver: "3.5.480", note: "塔罗结算卡窄屏被裁切：.tarot-reading 只有 left:50% + width:auto，绝对定位 shrink-to-fit 宽只剩 160px，320×480@130% 抽到 46 字「真相之牌」时卡片高 495.9 > 480、上下各裁 8px——改为 width:min(520px, calc(100vw - 20px)) + border-box + max-height:calc(100vh - 16px) + overflow-y:auto，复测 300×282.6 居中、四档不裁" },
     { ver: "3.5.479", note: "账号归属冲突提示条被 20 位用户名撑出气泡：.acct-message 加 overflow-wrap:anywhere + word-break:break-word，320×480@130% 下长无空格用户名在气泡内折行、面板不再横向溢出" },

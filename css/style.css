@@ -2731,7 +2731,10 @@ body.no-blur #dialog-box {
 .acct-message { margin-top: 10px; padding: 7px 10px; border-radius: 8px; font-size: calc(12px * var(--ui-scale, 1));
   background: rgba(130,30,55,0.45); border: 1px solid rgba(255,110,130,0.35); color: #ffd0d6; overflow-wrap: anywhere; word-break: break-word; }
 .acct-message.ok { background: rgba(50,110,80,0.35); border-color: rgba(120,220,170,0.35); color: #c8f0d8; }
-.acct-note { margin-top: 8px; font-size: calc(11.5px * var(--ui-scale, 1)); color: rgba(255,220,235,0.52); line-height: 1.7; }
+/* v3.5.482：320×480@130% 真实账号服务对比度实测，注册后一次性找回码页的 .acct-recovery 粉底
+   rgba(180,80,120,0.16) 上，.acct-note 旧色 rgba(255,220,235,0.52) 叠底后为 (154,126,143)/底(44,25,43)，
+   对比度仅 4.49:1（11.5px×1.3=14.95px 正文门限 4.5:1）。alpha 提到 0.60 后约 5.54:1，所有 .acct-note 统一更清晰。 */
+.acct-note { margin-top: 8px; font-size: calc(11.5px * var(--ui-scale, 1)); color: rgba(255,220,235,0.60); line-height: 1.7; }
 .acct-note.warn { color: #ffd88a; }
 /* v3.5.473：冲突区正文会把另一账号/目标账号用户名（上限 20 位）放进 <b>；320×480@130%
    下 20 位无空格用户名不折行，实测 .acct-conflict 397/223、#overlay-body 435/299、整面板横滑。
