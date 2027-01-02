@@ -1504,27 +1504,31 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 }
 .pf-ingredients::-webkit-scrollbar { width: 6px; }
 .pf-ingredients::-webkit-scrollbar-thumb { background: rgba(255,220,150,0.3); border-radius: 3px; }
+/* v3.5.487 对比度：调香材料卡原本近乎透明（rgba(255,255,255,0.04)），选中态又只有 30%/25%
+   浅金叠在美术室背景上（实测底约 88,72,47），说明字 alpha 0.55 仅 3.75~4.16；844×390 未选中
+   压在亮处的一卡也仅 3.45。改为深暖底卡片（选中态高不透明暖棕渐变），说明字 alpha 提到 0.78，
+   保证未选中/悬停/选中三态文字不再随背景图片明暗漂移。 */
 .pf-ingredient {
   padding: 12px;
-  background: rgba(255,255,255,0.04);
+  background: rgba(26,18,14,0.72);
   border: 1px solid rgba(255,220,150,0.2);
   border-radius: 12px;
   cursor: pointer;
   transition: all 0.25s ease;
 }
 .pf-ingredient:hover {
-  background: rgba(255,220,150,0.12);
+  background: rgba(64,46,26,0.82);
   border-color: rgba(255,220,150,0.5);
   transform: translateY(-2px);
 }
 .pf-ingredient.selected {
-  background: linear-gradient(135deg, rgba(255,220,150,0.3), rgba(216,160,80,0.25));
+  background: linear-gradient(135deg, rgba(104,76,36,0.96), rgba(68,48,26,0.96));
   border-color: rgba(255,220,150,0.8);
   box-shadow: 0 0 16px rgba(255,220,150,0.4);
 }
 .pf-ing-label { font-size: calc(15px * var(--ui-scale, 1)); color: #fff8ee; margin-bottom: 4px; letter-spacing: 2px; }
 .pf-ing-note { font-size: calc(11px * var(--ui-scale, 1)); color: #ffd88a; letter-spacing: 2px; margin-bottom: 4px; }
-.pf-ing-desc { font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.55); line-height: 1.5; }
+.pf-ing-desc { font-size: calc(12px * var(--ui-scale, 1)); color: rgba(255,255,255,0.78); line-height: 1.5; }
 .pf-actions { display: flex; gap: 12px; }
 .pf-actions button {
   padding: 10px 28px;
