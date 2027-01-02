@@ -3,6 +3,20 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.500：关掉设置再点常规「从云端恢复」会误恢复旧历史版本 —— 真实本地账号服务 320×480@130% 实测：
+         上传 rev1(k1)/rev2(k1,k2)/rev3(k1,k2,k3) 后打开历史版本，点 rev1「恢复到此设备」弹确认，
+         不点取消直接用右上角 ✕ 关设置再重开：旧「将把历史版本 rev 1 恢复到本机…」确认块仍在；
+         点常规「从云端恢复」确认框仍写 rev1 且 pendingRevision=1，点确认后本机真的被恢复成 rev1
+         （k2/k3 丢失、restoredVersion=1、云端仍 rev3）。根因：设置页重开只重新 mount，模块级 state
+         未清 confirmDownload/pendingRevision/confirmGuard/confirmLogout 及对应 revealKind，常规
+         download 动作也不重置 pendingRevision。修 js/account.js：mount 重开清临时确认态（revealKind
+         仅清 confirm-download/confirm-guard/confirm-logout，保留 conflict/guard/owner 待揭示）；常规
+         download 清 pendingRevision 与其它确认；restore-version/guard-force/logout/dismiss-conflict
+         互斥清理；afterUpload 成功收掉恢复确认。修后三档复测 0 缺陷 0 异常：重开无残留确认块，
+         常规恢复确认框为「云端存档将覆盖本机全部 9 个存档槽和收集进度」，确认后保留 k1/k2/k3、
+         restoredVersion=null、cloudRev=3；确认块三档入屏（320 235~411 / 390 603~750 / 844 236~323）。
+         新契约 tests/account-stale-confirm-500.test.mjs。
+
    v3.5.499：冲突块「用本机覆盖云端」点后毫无反应、云端修订号不动 —— 真实本地账号服务三档实测（修前 320×480@130%）：
          本机改动后另一设备写云端 rev2，点上传弹冲突块；点「用本机覆盖云端」两次，冲突块原样 113~411、
          cloudRev 仍 2、localMetaRev 仍 1、autoPaused 仍 true，云端仍 revision=2/bytes=2065，无成功/失败提示。
@@ -3224,10 +3238,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.499";
+  const GAME_VERSION = "3.5.500";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.500", note: "关掉设置再点常规「从云端恢复」会误恢复旧历史版本：真实本地账号服务 320×480@130% 实测上传 rev1(k1)/rev2(k1,k2)/rev3(k1,k2,k3)，点历史 rev1「恢复到此设备」后直接用 ✕ 关设置（不点取消），重开旧确认块仍在；点常规「从云端恢复」确认框仍写 rev1、pendingRevision=1，确认后本机真被恢复成 rev1（k2/k3 丢失、restoredVersion=1、云端 rev3 未动）。根因设置页重开只重新 mount，模块级 state 未清 confirmDownload/pendingRevision/confirmGuard/confirmLogout 及对应 revealKind，常规 download 动作也不重置 pendingRevision。修 js/account.js：mount 重开清临时确认态（只清 confirm-* 的 revealKind，保留 conflict/guard/owner 待揭示）；常规 download 清 pendingRevision 与其它确认；restore-version/guard-force/logout/dismiss-conflict 互斥清理；afterUpload 成功收掉恢复确认。修后三档 0 缺陷 0 异常：重开无残留，常规恢复确认文案正确，确认后保留 k1/k2/k3、restoredVersion=null、cloudRev=3，确认块三档入屏（320 235~411 / 390 603~750 / 844 236~323）。新契约 tests/account-stale-confirm-500.test.mjs。" },
     { ver: "3.5.499", note: "冲突块「用本机覆盖云端」点后无效：真实服务 320×480@130% 实测点两次冲突块原样、cloudRev 仍 2、云端 revision=2/bytes=2065 无提示。根因 doUpload(true) 先被 localAlreadySynced() 误判已是最新（本机未改动场景），又不认 force 的 reconcileCloudAhead() 再次判冲突返回，到不了 force PUT。修 js/account.js：force=true 跳过这两道，force 交服务端事务（empty_overwrite/progress_shrink 仍由 allowEmpty/allowShrink 把守）；409 save_conflict catch 同步 state.cloud 修订号/时间/大小。三档实测本机改动场景 rev2→rev3 含本机关键词、本机未改动场景 rev4→rev5 且 records 与本机一致，冲突清零提示「已上传到云端」。新契约 tests/account-force-overwrite-499.test.mjs。" },
     { ver: "3.5.498", note: "设置页关闭时后台自动同步命中数据保护/云端冲突，重新打开设置看不到确认块：autoUpload 本机进度比云端少的分支未登记 revealKind 且 setMessage 抢滚到下方提示，重开设置 scrollTop=0，320×480@130% 数据保护块 1525~1789、按钮 563 起全部在屏外；且隐藏容器 isConnected 仍为 true，后台冲突/保护 render 会提前消费 revealKind，重开设置也不揭示。修：autoUpload 本地数据保护登记 revealKind=guard 并 setMessageQuiet；新增 isAccountPanelVisible 判 isConnected/#overlay.hidden/getClientRects，revealPendingBlock 隐藏时保留 revealKind，重开设置再滚入。三档实测后台保护块 320 155~419 / 390 562~757 / 844 212~323、后台冲突块 320 224~419 / 390 584~757 / 844 212~323 全入屏且按钮全可见，确认覆盖上传 rev5→rev6 成功。新契约 tests/account-auto-guard-reveal-498.test.mjs。" },
     { ver: "3.5.497", note: "历史版本恢复到本机后账号面板首屏看不到「自动同步已暂停」常驻提示，且恢复后点上传会被判已是最新、刷新丢状态：恢复时引擎导入处理器关闭设置层并先弹通用「备份已导入」，账号历史恢复提示走排队 flashHint，重开面板 .acct-message 为空、底部 pauseReasonText note 在 320 根坐标 2215~2316 / 390@130% 2054~2155 / 844×390 1494~1533；且恢复后 localMeta 指纹按本机写入+dirty 清空，点「上传到云端」被 localAlreadySynced 拦截提示「本机存档已是最新，无需重复上传」（云端仍是 rev2 未回传），restoredVersion 仅内存刷新/重登即丢。修：renderAccount 头部下新增 .acct-restored-banner 常驻横幅显示 pauseReasonText；历史恢复 flashHint 改 preempt 抢占 1800ms 立即替换通用导入提示；同步锚点写入 meta.restoredVersion 并在 boot/refreshAfterAuth 的 detectConflict 后由 syncRestoredVersionFromMeta 恢复标记与 autoPaused；localAlreadySynced 对 restoredVersion/meta.restoredVersion 返回 false；上传成功/云端恢复/退出写 meta 不带该字段自动清除。真实服务三档横幅入屏（320 252~404 可视 113~412）、刷新后仍显示且上传成功 rev2→rev3。新契约 tests/account-restored-banner-497.test.mjs。" },

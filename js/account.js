@@ -983,6 +983,21 @@
   function mount(container) {
     if (!container) return;
     state.root = container;
+    // v3.5.500：设置浮层可以被右上角 ✕ / Esc 直接关闭，设置页重开时只是重新 mount 到新的
+    // #cfg-account，state 仍活着。此前 confirmDownload / pendingRevision / confirmGuard /
+    // confirmLogout 与它们对应的 revealKind 没有在重开时清掉：真实账号服务 320×480@130% 实测
+    // 点历史版本「恢复到此设备」打开确认后直接关设置，重开还显示旧确认块；点常规「从云端恢复」
+    // 确认框仍写「把历史版本 rev 1 恢复到本机」，确认后真的把本机恢复成 rev1（k2/k3 丢失、云端 rev3 不动）。
+    // 新鲜打开设置时只丢弃「临时确认框」状态；conflict / guard / ownerMismatch / autoPaused /
+    // restoredVersion 这些持续状态不动，revealKind 属于持续块的也保留（重开仍应揭示）。
+    state.confirmDownload = false;
+    state.pendingRevision = null;
+    state.confirmGuard = null;
+    state.confirmLogout = false;
+    if (state.revealKind === "confirm-download" || state.revealKind === "confirm-guard" || state.revealKind === "confirm-logout") {
+      state.revealKind = null;
+      state.quietReveal = false;
+    }
     if (!ACCOUNT_ENABLED) {
       // 本部署不含账号服务：整个区块不显示，也不发任何请求
       container.hidden = true;
@@ -1661,6 +1676,10 @@
     state.conflict = null;
     state.guard = null;
     state.confirmGuard = null;
+    // v3.5.500：上传成功说明本机已是最新同步源；此前没点取消的「恢复/覆盖」确认框（尤其带
+    // 历史 pendingRevision 的）必须一并收掉，不能留在界面上等玩家误确认旧修订号。
+    state.confirmDownload = false;
+    state.pendingRevision = null;
     state.autoPaused = false;
     state.autoError = null;
     state.clearedLocally = false;
@@ -2362,18 +2381,37 @@
       else if (action === "copy-recovery") { if (state.recoveryCode) copyText(state.recoveryCode); }
       else if (action === "upload") doUpload(false);
       else if (action === "upload-force") doUpload(true);
-      else if (action === "download") { state.confirmDownload = true; state.revealKind = "confirm-download"; render(); }
+      // v3.5.500：常规「从云端恢复」/冲突块「用云端覆盖本机」永远是恢复云端最新，必须清掉
+      // 之前历史版本确认残留的 pendingRevision，否则确认框与 doDownload 都会沿用旧修订号。
+      else if (action === "download") {
+        state.pendingRevision = null;
+        state.confirmGuard = null;
+        state.confirmLogout = false;
+        state.confirmDownload = true;
+        state.revealKind = "confirm-download";
+        render();
+      }
       else if (action === "download-confirm") doDownload(state.pendingRevision);
       else if (action === "download-cancel") { state.confirmDownload = false; state.pendingRevision = null; render(); }
       else if (action === "dismiss-conflict") {
         state.conflict = null;
         state.guard = null;
+        state.confirmDownload = false;
+        state.pendingRevision = null;
+        state.confirmGuard = null;
         state.autoPaused = true;
         render();
         setMessage("已暂缓处理，自动同步保持暂停");
       }
       // v3.4.55 数据保护：仍要用本机覆盖云端 → 二次确认 → 带放行标记上传
-      else if (action === "guard-force") { state.confirmGuard = { ...(state.guard || {}), force: false }; state.revealKind = "confirm-guard"; render(); }
+      else if (action === "guard-force") {
+        state.confirmDownload = false;
+        state.pendingRevision = null;
+        state.confirmLogout = false;
+        state.confirmGuard = { ...(state.guard || {}), force: false };
+        state.revealKind = "confirm-guard";
+        render();
+      }
       else if (action === "guard-force-cancel") { state.confirmGuard = null; render(); }
       else if (action === "guard-force-confirm") {
         const force = Boolean(state.confirmGuard && state.confirmGuard.force);
@@ -2400,13 +2438,22 @@
         if (state.showHistory && state.history === null) loadHistory();
       } else if (action === "restore-version") {
         state.pendingRevision = Number(btn.dataset.rev);
+        state.confirmGuard = null;
+        state.confirmLogout = false;
         state.confirmDownload = true;
         state.revealKind = "confirm-download";
         render();
       }
       else if (action === "refresh-cloud") doRefreshCloud();
       // v3.4.55 退出登录：先让玩家选是否一并清除本机存档（公用电脑）
-      else if (action === "logout") { state.confirmLogout = true; state.revealKind = "confirm-logout"; render(); }
+      else if (action === "logout") {
+        state.confirmDownload = false;
+        state.pendingRevision = null;
+        state.confirmGuard = null;
+        state.confirmLogout = true;
+        state.revealKind = "confirm-logout";
+        render();
+      }
       else if (action === "logout-cancel") { state.confirmLogout = false; render(); }
       else if (action === "logout-keep") doLogout(false);
       else if (action === "logout-clear") doLogout(true);
