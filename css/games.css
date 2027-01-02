@@ -2723,13 +2723,15 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   background: linear-gradient(180deg, #fff5f0 0%, #f0e8e0 80%, #d8c8c0 100%);
 }
 .pi-key.active {
-  background: linear-gradient(180deg, #ffd8e4 0%, #d8a0b8 80%, #b87090 100%);
+  /* v3.5.490：按下时原粉色渐变压到 #d8a0b8→#b87090，深紫键名 #4a3a4a 落在底部偏暗区，
+     实测 390×844 仅 4.31、1280×800 4.14~4.19（门限 4.5）；整体提亮为淡粉，保留色相与按下位移/内阴影 */
+  background: linear-gradient(180deg, #ffd8e4 0%, #f4c2d6 80%, #ecb0c8 100%);
   transform: translateY(2px);
   box-shadow: inset 0 -2px 4px rgba(0,0,0,0.2);
 }
 .pi-key-label {
   /* v3.5.380 对比度：rgba(80,60,80,0.7) 压白键实测 3.4~3.5（8 个琴键全不达标），
-     去掉 alpha 用实色 → 约 7.7:1；active 粉底态仍在 5.5:1 以上 */
+     去掉 alpha 用实色 → 约 7.7:1；v3.5.490 修正 active 粉底渐变偏暗问题后，按下态仍约 5.8~6.6 */
   font-size: calc(12px * var(--ui-scale, 1)); color: #4a3a4a;
   letter-spacing: 1px;
 }
