@@ -882,7 +882,16 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
 .tarot-reading {
   position: absolute; top: 50%; left: 50%;
   transform: translate(-50%, -50%);
-  max-width: 520px; padding: 28px 32px;
+  /* v3.5.480：塔罗结算卡只给 left:50% + width:auto 时，绝对定位的 shrink-to-fit 可用宽度只有视口一半：
+     320×480@130% 实测卡片仅 160px 宽（正文区 94px），46 字「真相之牌」结果折成 10 行、卡片高 495.9 > 480，
+     上下各被视口裁掉 8px，圆角边框出屏。改为明确宽度 min(520px, 100vw - 20px)，并限制最大高度、超高可滚，
+     窄屏一行可放下约 10 个汉字，卡片完整落在视口内。 */
+  width: min(520px, calc(100vw - 20px));
+  box-sizing: border-box;
+  max-height: calc(100vh - 16px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 28px 32px;
   background: linear-gradient(180deg, rgba(20,12,28,0.97), rgba(12,8,18,0.99));
   border: 1px solid rgba(220,200,255,0.4);
   border-radius: 16px;

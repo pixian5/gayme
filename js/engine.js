@@ -3,6 +3,13 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.480：塔罗结算卡在窄屏 130% 字号下被视口裁切 —— .tarot-reading 只写 left:50% + width:auto，
+         绝对定位 shrink-to-fit 可用宽度只剩视口一半：320×480@130% 真实抽到「真相之牌」（46 字）时卡片
+         仅 160px 宽（正文区 94px）、高 495.9 > 480，上下各被裁掉 8px，圆角边框出屏。改为明确宽度
+         min(520px, 100vw - 20px) + border-box + max-height:calc(100vh - 16px) + overflow-y:auto；
+         复测 300×282.6 居中、标题一行、正文 3 行、上下留白 98.7/98.7、继续按钮可点；新契约
+         tests/tarot-reading-narrow-480.test.mjs。
+
    v3.5.479：账号归属提示被 20 位用户名撑出气泡 —— 本机存档属于其它账号时手动上传，.acct-message
          会拼入 ownerMismatch（服务端用户名上限 20 位字母/数字/下划线）。320×480@130% 真实账号服务实测
          20 个 w 的无空格串把消息撑到 scrollWidth 290 / clientWidth 223、#overlay-body 328/299，
@@ -3028,10 +3035,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.479";
+  const GAME_VERSION = "3.5.480";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.480", note: "塔罗结算卡窄屏被裁切：.tarot-reading 只有 left:50% + width:auto，绝对定位 shrink-to-fit 宽只剩 160px，320×480@130% 抽到 46 字「真相之牌」时卡片高 495.9 > 480、上下各裁 8px——改为 width:min(520px, calc(100vw - 20px)) + border-box + max-height:calc(100vh - 16px) + overflow-y:auto，复测 300×282.6 居中、四档不裁" },
     { ver: "3.5.479", note: "账号归属冲突提示条被 20 位用户名撑出气泡：.acct-message 加 overflow-wrap:anywhere + word-break:break-word，320×480@130% 下长无空格用户名在气泡内折行、面板不再横向溢出" },
     { ver: "3.5.478", note: "记忆卡片描述截断切开 emoji：原 m.text.slice(0,50) 会切在 emoji 代理对中间，改为按码点截取前 50 字（sliceByCodePoint），末尾保留完整字符再补省略号" },
     { ver: "3.5.477", note: "账号面板键值行标签被压折行：320×480@130% 下「云端更新时间」「本机存档」「待同步」被 flex 压窄 0.4~4px 拆成两行——标签固定不缩不折（flex:0 0 auto + nowrap），右侧值独立收缩并允许任意断词" },
