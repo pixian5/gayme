@@ -7,6 +7,8 @@
    ======================================== */
 
 const SAVE_SLOTS = 9;
+/* v3.5.505：存档名上限 20（与输入框 maxlength=20 对齐，按 UTF-16 码元计、字素簇边界截断）。 */
+const SAVE_NAME_MAX = 20;
 const STORAGE_KEY   = "sakura_letters_saves_v2";
 const SETTINGS_KEY  = "sakura_letters_settings_v2";
 const AUTOSAVE_KEY   = "sakura_letters_autosave_v2";   // 自动存档（防刷新丢失，v2.9.8）
@@ -230,6 +232,34 @@ const DEFAULT_SETTINGS = Object.freeze({
 
 function createDefaultSaveData() {
   return { slots: new Array(SAVE_SLOTS).fill(null), lastSlot: null };
+}
+
+/* v3.5.505：按字素簇边界截断存档名，且总长度不超过 maxUnits（与 input maxlength=20 的
+   UTF-16 码元口径一致）。原 renameSave 用 name.slice(0, 20) 按 UTF-16 码元硬切：
+   导入的外部存档名「a×19 + 🌸 + tail」在命名编辑后回车，20 个码元正好停在 🌸 高代理项，
+   存档名与槽位标题变成含孤立代理项的残缺字（isWellFormed=false）；外部导入本身也没按
+   20 上限归一化，超长名字会原样进入存档并塞进 maxlength=20 的编辑框（导致再输入被浏览器
+   静默拦截）。这里用 Intl.Segmenter 逐个字素簇累加，放不下整个字素就停止：既不切开
+   代理对，也不拆散 ZWJ 家庭 emoji；无 Intl.Segmenter 时退回按码点累加。 */
+function sliceSaveNameSafe(text, maxUnits) {
+  const s = String(text == null ? "" : text);
+  if (maxUnits <= 0) return "";
+  if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+    try {
+      let out = "";
+      for (const part of new Intl.Segmenter("zh", { granularity: "grapheme" }).segment(s)) {
+        if (out.length + part.segment.length > maxUnits) break;
+        out += part.segment;
+      }
+      return out;
+    } catch (e) { /* 极端环境无字素分割时回退到码点截断 */ }
+  }
+  let out = "";
+  for (const ch of Array.from(s)) {
+    if (out.length + ch.length > maxUnits) break;
+    out += ch;
+  }
+  return out;
 }
 
 function createDefaultEndings() {
@@ -649,7 +679,8 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     const data = this.load(slot);
     if (!data) return false;
     const previous = data.name;
-    data.name = typeof name === "string" ? name.slice(0, 20) : "";
+    // v3.5.505：按字素簇安全截断到 20 个 UTF-16 码元上限，不能切出孤立代理项（emoji 命名边界）
+    data.name = typeof name === "string" ? sliceSaveNameSafe(name, SAVE_NAME_MAX) : "";
     if (this._saveSaves()) return true;
     data.name = previous;
     return false;
@@ -663,7 +694,10 @@ const Saves = Object.assign(SavesHost.Saves || {}, {
     if (!data || typeof data !== "object" || Array.isArray(data) || typeof data.nodeId !== "string" || !data.nodeId) return false;
     const previousSlot = this.data.slots[slot];
     const previousLastSlot = this.data.lastSlot;
-    this.data.slots[slot] = Object.assign({}, data, { slot, timestamp: data.timestamp || Date.now() });
+    const imported = Object.assign({}, data, { slot, timestamp: data.timestamp || Date.now() });
+    // v3.5.505：外部导入的 name 也按同一 20 码元上限归一化，避免超长名进入存档与编辑框
+    imported.name = typeof imported.name === "string" ? sliceSaveNameSafe(imported.name, SAVE_NAME_MAX) : "";
+    this.data.slots[slot] = imported;
     this.data.lastSlot = slot;
     if (this._saveSaves()) return true;
     this.data.slots[slot] = previousSlot;

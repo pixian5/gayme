@@ -3,6 +3,16 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.505：外部导入的超长/emoji 存档名在重命名时被切成孤立代理项。真实本地服务 + 320×480@130%
+         + 真实 filechooser 导入 name="a"×19+"🌸"+"tail" 的备份：导入后槽位名原样 25 个码元
+         （maxlength=20 的编辑框也被程序化塞入 25 字，随后输入被浏览器静默拦截）；点「命名」
+         编辑后回车，renameSave 的 name.slice(0,20) 正好切在 🌸 高代理项 → 存档名/槽位标题
+         isWellFormed=false，渲染出「a×19 + 残缺字符」。修 js/saves.js 新增 SAVE_NAME_MAX=20
+         与 sliceSaveNameSafe（与 maxlength=20 的 UTF-16 码元口径一致，按 Intl.Segmenter 字素簇
+         边界累加，回退按码点）：renameSave 与 importSlot 统一按 20 码元上限安全截断，放不下
+         整个字素就停止；导入后 name 归一化为 19 个 a（well-formed），编辑框不再超长。
+         新契约 tests/save-name-emoji-505.test.mjs 3 条。
+
    v3.5.504：注册后「登录设备」显示「暂无设备信息」，刷新页面才出现当前设备；补出设备行后暴露
          次信息对比度不足。① 真实本地账号服务 + 浏览器实测：注册成功点「我已保存，进入账号」后
          面板不再发 GET /api/account/sessions（apiBefore=[]）、设备 0 台、写着「暂无设备信息」；
@@ -3280,10 +3290,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.504";
+  const GAME_VERSION = "3.5.505";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.505", note: "外部导入的超长/emoji 存档名重命名时切成孤立代理项：真实本地服务 + 320×480@130% + 真实 filechooser 导入 name=\"a\"×19+\"🌸\"+\"tail\"，槽位名原样 25 个码元进入存档（编辑框被程序化塞入超 maxlength 的值，随后输入被静默拦截），点「命名」编辑后回车，renameSave 的 name.slice(0,20) 正好切在 🌸 高代理项，存档名与槽位标题 isWellFormed=false（残缺字符）。修 js/saves.js 新增 SAVE_NAME_MAX=20 和 sliceSaveNameSafe（与 maxlength=20 的 UTF-16 码元口径一致，按 Intl.Segmenter 字素簇边界截断、放不下整个字素就停止），renameSave 与 importSlot 统一使用，导入名归一化为 19 个 a、well-formed 且编辑框不再超长，不切代理对/不拆 ZWJ 家庭 emoji。新契约 tests/save-name-emoji-505.test.mjs 3 条。" },
     { ver: "3.5.504", note: "注册后「登录设备」显示「暂无设备信息」直到刷新：真实本地账号服务 + 浏览器实测注册完成进账号面板不发 GET /api/account/sessions、设备 0 台；根因 doRegister 设 state.me/state.session 后直接 render()，漏了 refreshAfterAuth() 里的 await refreshSessions()，resetAuthState() 已把 state.sessions 清成 []。修 doRegister 在 state.me 赋值后 render() 前 await refreshSessions()（真实注册后 before 1 台设备 / 1 次请求，刷新前后一致）。设备行出现后账号面板 41 条文本实测 .acct-session-sub 的 rgba(255,220,235,0.5) 仅 4.41:1（11px 门限 4.5），按 v3.5.482 同款提到 0.60 后 5.82:1 达标。新契约 tests/account-register-sessions-504.test.mjs 4 条。" },
     { ver: "3.5.503", note: "CSS 伪元素可见玩法提示文字对比度不足：对比度工具只扫真实文本节点，漏掉 ::before/::after。真实像素探针 390×844 关首次说明遮罩实测：织梦空画布「——按下方碎片，把它们放进梦境——」14px rgba(220,200,255,0.3) 仅 2.19:1、拼图空板「把碎片放进来——」14px rgba(255,255,255,0.3) 仅 2.61:1、风铃「目标」10px rgba(180,100,80,0.6) 浅米底仅 2.03:1，均低于 4.5:1。修 css/games.css 改为实色 #c8b8e0 / #d8c8d0 / #7a2e1e，修后实测 9.36:1 / 12.35:1 / 7.64:1 全达标。新契约 tests/pseudo-label-contrast-503.test.mjs。" },
     { ver: "3.5.502", note: "账号操作 429 退避作用域越界：真实本地账号服务 GAYME_RATE_ACCOUNT=1、390×844 实测改密码第一次 401 耗掉 password 桶 1/1，第二次 429 后客户端把保存昵称/重新生成找回码/注销三个表单与云端恢复/刷新状态/退出确认按钮全禁用 15 分钟；直接 POST /api/account/profile 却返回 200 且昵称已改。根因 FORM_SCOPES 四表单共用 account 作用域、ACTION_SCOPES 把云端/设备/退出全挂 account。修 js/account.js：四个表单分别映射 account:profile/password/recovery/delete（对齐服务端 rateLimit 后缀），云端操作挂 cloud、设备退出/导出挂 sessions、退出确认挂 logout，互不连带禁用。修后同场景仅改密按钮禁用，真实点击保存昵称成功，找回码/注销/云端恢复/刷新/退出确认可用。新契约 tests/account-429-scope-502.test.mjs。" },
