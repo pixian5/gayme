@@ -853,8 +853,11 @@ button.confirm-locked { border-style: dashed !important; cursor: not-allowed; op
   letter-spacing: 3px;
 }
 .tarot-card-orient {
+  /* v3.5.489：正位牌标签原色 rgba(220,200,255,0.5) 叠在 card 渐变+白 0.05 底上，真实实测只有
+     3.64~3.71:1（320×480@130% / 390×844 / 844×390 / 1280×800，门限 4.5）——三张正位牌全部不达标。
+     改为与说明栏标题一致的实色淡紫 #d8ccf0，不再依赖底色透出；逆位仍走下方实色粉字。 */
   font-size: calc(11px * var(--ui-scale, 1)); letter-spacing: 3px;
-  color: rgba(220,200,255,0.5);
+  color: #d8ccf0;
   padding: 3px 10px; border-radius: 8px;
   background: rgba(255,255,255,0.05);
 }

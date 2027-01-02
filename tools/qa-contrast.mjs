@@ -17,7 +17,7 @@
      ② 用亮度直方图「占比 ≥2% 的桶」当前景：粉色标题的像素分散在多个桶、每桶都 <2%，
         前景退化成底色，54px 标题被判成 1.77。
 
-   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|scent|minigame|afterword|panels|gamekit|reply|ending|all] [--ui-scale=1.3 界面字号缩放（--font-scale= 同义）] [--states 悬停态] [--all 打印全部元素数值] [--dump 存不达标元素裁图] [--aw-states 留言墙/校对点选后的选中/已匹配态也量] [--aw-only=wall,proofread] [--gk-reading 玩法层内注入结果面板再量]
+   用法：node tools/qa-contrast.mjs [--url=...] [--w=390] [--h=844] [--scene=title|dialog|scent|minigame|afterword|panels|gamekit|reply|ending|all] [--ui-scale=1.3 界面字号缩放（--font-scale= 同义）] [--states 悬停态] [--all 打印全部元素数值] [--dump 存不达标元素裁图] [--aw-states 留言墙/校对/明信片点选后的选中/已匹配态也量] [--aw-only=wall,proofread,postcard] [--panels-locked 不注入解锁数据，量新玩家锁定图鉴/关键词锁位] [--gk-reading 玩法层内注入结果面板再量]
    退出码：0 = 无失败项；1 = 有 < AA 的文字
    ------------------------------------------------------------------ */
 import sharp from "sharp";
@@ -51,6 +51,9 @@ const AW_ONLY = (arg("aw-only", "") || "").split(",").map((x) => x.trim()).filte
    temperature/handwriting/spectrum）自己画结算/直接跳节点，从不调用共用的 shell.finish/showReading，
    给它们注入 -reading 面板只会量到假 DOM；按「所在文件是否出现 shell.finish」筛掉。 */
 const GK_READING = process.argv.includes("--gk-reading");
+/* v3.5.489：--panels-locked —— 新玩家首次打开图鉴时，结局/CG 卡带 `.locked` 滤镜（brightness 0.5/0.6）、
+   关键词是锁位 chip，以前工具把所有卡片都解锁后扫，锁态文字从来没量过。加这个开关跳过解锁注入。 */
+const PANELS_LOCKED = process.argv.includes("--panels-locked");
 /* v3.5.466：--states —— 默认只量静止态；加这个开关后，每个场景扫完默认态，再把页面上有 :hover 改色/改底规则的
    可交互元素逐个真实鼠标悬停（page.mouse.move 触发真实 :hover，等过渡结束），量悬停态下它（及内部文字）的对比度。
    只扫主界面场景（title/dialog/minigame/panels/afterword/reply/ending）；89 个玩法层太多默认跳过，加 --states-gamekit 才扫。 */
@@ -808,6 +811,22 @@ if (needScene("afterword")) {
     results.push(...await scan(`后日谈·${name}`));
     /* v3.5.461：真实点一遍 → 选中态（.wall-selected / .proofread-selected）
        → 再点右侧位置 → 已匹配态（.wall-assigned / .proofread-assigned + .wall-bin-used）。 */
+    /* v3.5.489：明信片印章点选后 `.postcard-stamp.selected` 会铺一层浅色底（rgba(255,216,228,0.15)），
+       说明文字 span 仍是 0.68 alpha 浅色 —— 底色变亮后可能从「初始态达标」掉到 4.5 以下。真实点一枚再量。 */
+    if (AW_STATES && node === "afterword_postcard") {
+      const clickedStamp = await page.evaluate(() => {
+        const el = document.querySelector(".postcard-stamp");
+        if (!el) return false;
+        el.click();
+        return true;
+      });
+      if (!clickedStamp) {
+        console.log(`  ! 后日谈「${name}」没找到可点的印章（.postcard-stamp），跳过选中态`);
+      } else {
+        await page.waitForTimeout(500);
+        results.push(...await scan(`后日谈·${name}·选中态`));
+      }
+    }
     if (AW_STATES && (node === "afterword_wall" || node === "afterword_proofread")) {
       const kind = node === "afterword_wall" ? "wall" : "proofread";
       const clicked = await page.evaluate((k) => {
@@ -862,7 +881,7 @@ if (needScene("panels")) {
   const scriptSrc = readFileSync(join(ROOT, "js/script.js"), "utf8");
   const cgIds = [...new Set([...scriptSrc.matchAll(/cg_unlock: *"([^"]+)"/g)].map((m) => m[1]))];
   const kwIds = [...new Set([...scriptSrc.matchAll(/keyword: *"([^"]+)"/g)].map((m) => m[1]))];
-  await page.evaluate(({ cgIds, kwIds }) => {
+  if (!PANELS_LOCKED) await page.evaluate(({ cgIds, kwIds }) => {
     for (const id of cgIds) { try { window.Saves.unlockCG(id); } catch {} }
     for (const k of kwIds) { try { window.Saves.unlockKeyword(k); } catch {} }
     /* v3.5.467：结局图鉴 / 朋友圈 / 历史面板在有内容态才测得到真实卡片字色。 */
@@ -945,6 +964,14 @@ if (needScene("panels")) {
         await page.waitForTimeout(350);
         results.push(...await scan("关键词面板·展开"));
       }
+      /* v3.5.489：关键词面板内容长于 overlay-body 一屏，锁位 chip（`.kw-locked-chip` 带 grayscale +
+         brightness 0.62 滤镜）与后半段合成台在初始视口外，从没被量过。滚到底再扫一遍。 */
+      await page.evaluate(() => {
+        const b = document.querySelector("#overlay-body");
+        if (b) b.scrollTop = b.scrollHeight;
+      });
+      await page.waitForTimeout(350);
+      results.push(...await scan("关键词面板·滚到底"));
     }
     if (key === "history") {
       /* v3.5.467：历史面板还有「回响」页和默认折叠的旧版本区（.history-limit-note / .h-old-tag 两处

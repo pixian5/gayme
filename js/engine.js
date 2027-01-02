@@ -3,6 +3,15 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.489：每日塔罗（d3_tarot）抽牌后「正位」标签对比度不达标 —— .tarot-card-orient 原色
+         rgba(220,200,255,0.5) 叠在 card 渐变 + 白 0.05 底上，实测 320×480@130% 3.64~3.70、
+         390×844@100% 3.68、390×844@130% 3.67~3.71、844×390@100%/130% 3.68~3.71、
+         1280×800@100% 3.64~3.65（门限 4.5），三张正位牌全部不达标；逆位是实色粉字 7.79~8.16
+         不受影响。修 css/games.css：正位标签改实色淡紫 #d8ccf0（不再依赖底色透出），
+         六档正位/逆位共 12 组复测全部 0 不达标（正位 9.73~10.51，逆位 7.79~8.16）。
+         新契约 tests/tarot-orient-contrast-489.test.mjs。同轮 qa-contrast 补 --panels-locked
+         新玩家锁态扫描、关键词滚到底扫描与后日谈明信片选中态扫描。
+
    v3.5.488：拼贴（d4_shiyu_collage）拖拽态文字对比度不达标 —— ① .collage-chip.dragging 的
          opacity 0.4 把拖拽中源词卡压到 320×480@130% 3.41、390×844 3.36、844×390 3.35、
          1280×800 3.60；② .collage-canvas.drag-over .collage-hint 的 opacity 0.3 把「— 把词语
@@ -3089,10 +3098,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.488";
+  const GAME_VERSION = "3.5.489";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.489", note: "每日塔罗抽牌后「正位」标签对比度：.tarot-card-orient 旧色 rgba(220,200,255,0.5) 实测 3.64~3.71（门限 4.5），三张正位牌全部不达标；改实色淡紫 #d8ccf0 后六档正位/逆位 12 组全部达标（正位 9.73~10.51）" },
     { ver: "3.5.488", note: "拼贴拖拽态对比度：①.collage-chip.dragging opacity 0.4 把源词卡压到 3.35~3.60；②.collage-canvas.drag-over .collage-hint opacity 0.3 把「— 把词语拖到这里 —」压到 2.11~2.14（门限 4.5）——均取消 opacity，源词卡改深色内凹底+虚线边+scale(.96)，画布提示改高亮金色 #ffd88a，四档复测全部达标" },
     { ver: "3.5.487", note: "调香材料卡文字对比度：材料卡近乎透明+选中态 30%/25% 浅金叠加，说明字 alpha 0.55 实测选中 3.75~4.17、844×390 未选中 3.45（门限 4.5）——改深暖底卡片、选中态高不透明暖棕渐变、说明字 alpha 0.78，多档全部达标" },
     { ver: "3.5.486", note: "织梦/拼图已放卡片对比度：①织梦 .dw-fragment.placed opacity 0.4 压到 3.10；②拼图 .pz-piece.placed opacity 0.35+grayscale(0.6) 压到标题 2.78 / 说明 1.85——均改深色内凹底不压透明度，复测 11.92 与 12.91/10.18" },
