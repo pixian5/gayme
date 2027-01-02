@@ -3,6 +3,18 @@
    新增：日程UI / 心条 / 关键词 / 信件 / CG图鉴
         / 流程图 / 回忆 / BGM / 多周目 / 迷你游戏
 
+   v3.5.494：云端冲突选择块在矮屏被全局提示顶出可视区（同类路径补齐揭示） —— 真实本地账号服务 +
+         真实点击：本机改一条关键词、另一设备把云端更新为 rev2 后点「上传到云端」，命中
+         reconcileCloudAhead 冲突分支未登记 revealKind，随后 setMessage 把视口滚到下方全局提示，
+         320×480@130% 冲突块 top -83~233（可视区 113~412），最上面的「用云端覆盖本机」按钮
+         86~126 被裁掉大半；844×390@130% 冲突块 109~227 顶部 8px 被裁。同源遗漏还有
+         reconcileTimedOutUpload / resolveUncertainUpload 超时冲突、handleAutoFailure 自动同步
+         冲突与数据保护、勾选自动同步时的数据保护块、detectConflict 登录后冲突。修 js/account.js：
+         上述分支统一登记 state.revealKind，紧随的重复说明改走 setMessageQuiet 不抢滚动；doLogin
+         在存在冲突时「登录成功」也安静写入。复测 320×480@130% 冲突块与三个按钮全部落在
+         113~412，844×390@130% 冲突块与按钮全部落在 117~324；新契约
+         tests/account-conflict-reveal-494.test.mjs。
+
    v3.5.493：账号面板确认块与云端提示在矮屏不可见 / 429 倒计时每秒把滚动位置拉回 ——
          真实本地账号服务 + 真实点击四档实测：① 点击「从云端恢复」后确认块只保留原 scrollTop，
          320×480@130% 确认块 242~433 超出 #overlay-body 可视底 412、「确认覆盖」按钮被裁，
@@ -3138,10 +3150,11 @@
   const Saves = window.Saves || {};
 
   /* 运行时版本号（renderAbout 等展示用；由 tools/bump_version.py 同步） */
-  const GAME_VERSION = "3.5.493";
+  const GAME_VERSION = "3.5.494";
   /* v3.4.10 更新日志（关于页展示）：首条必须为当前版本（tests/consistency 契约），
      bump 版本后在此追加一行 */
   const GAME_CHANGELOG = [
+    { ver: "3.5.494", note: "云端冲突选择块矮屏被全局提示顶出可视区+同类路径补齐揭示：本机改动后另一设备更新云端为 rev2，点上传命中 reconcileCloudAhead 冲突分支未登记 revealKind，setMessage 又滚到下方全局提示——320×480@130% 冲突块 -83~233（可视区 113~412），「用云端覆盖本机」按钮 86~126 被裁大半；844×390@130% 冲突块顶部 8px 被裁。修 js/account.js：reconcileCloudAhead、超时核对 reconcileTimedOutUpload、resolveUncertainUpload、handleAutoFailure 冲突/数据保护、勾选自动同步保护、detectConflict 统一登记 state.revealKind，紧随说明用 setMessageQuiet，doLogin 冲突时登录成功安静写入。复测 320 档冲突块与三个按钮全部在 113~412，844 档全部在 117~324。" },
     { ver: "3.5.493", note: "账号面板确认块与提示在矮屏不可见+429倒计时每秒把滚动拉回：①320×480@130%点「从云端恢复」确认块242~433超可视底412、按钮被裁，空云端错误top531完全出屏；844×390@130%错误top340也超324；②「退出登录」确认块按钮320档431~471>412、844×390档310~343>324；③429倒计时每秒paintMessage().scrollIntoView把滚到顶部的玩家拉回（四档jumped，390档0→1533）。修：render末尾revealPendingBlock按state.revealKind滚入download/restore-version/guard-force/guard/confirm-guard/logout/conflict确认块；paintMessage({reveal})仅新提示/全局.acct-message出现时滚入；tickBackoff用reveal:false只刷文案" },
     { ver: "3.5.492", note: "气味描述弹窗与织梦解读面板窄屏半宽/出屏：两者都是 absolute+left:50%+max-width 无明确宽度，320×480@130% 仅 160px 宽、正文 94px，气味弹窗高 513.5 上下各裁约 17px，织梦解读高 569 上下各裁 44.5px 且「继续」按钮底 495.5 掉出 480 视口；补 width:min(最大宽,100vw-20px)+max-height:calc(100vh-16px)+overflow-y:auto+box-sizing:border-box 后五档全部完整落在视口内" },
     { ver: "3.5.491", note: "已登录账号面板底部表单错误提示不可见+输入被清空：提交昵称/改密码/重新生成找回码/注销账号出错只写面板顶部 .acct-message（390×844@130% 实测在视口上方 277~648px 不可见），且 setBusy(true) 整块重绘清空表单。改为各表单/设备区就近 .acct-form-msg 提示；setBusy 只切 disabled 不重绘（保留输入/滚动）；doDownload 成功补显式 render；ACTION_SCOPES 补 owner-keep/restore-version；无槽位回退全局提示" },

@@ -734,6 +734,9 @@
       serverBytes: state.cloud.bytes,
     };
     state.autoPaused = true;
+    // v3.5.494：云端领先且内容不同 → 冲突块插入后要显式滚入视口，
+    // 否则紧随其后的全局提示会把视口滚到下方按钮区，把冲突块顶出矮屏。
+    state.revealKind = "conflict";
     return "conflict";
   }
 
@@ -903,6 +906,7 @@
       serverBytes: cloud.bytes,
     };
     state.autoPaused = true;
+    state.revealKind = "conflict";
   }
 
   async function boot() {
@@ -1132,8 +1136,9 @@
     state.cloud = save;
     state.conflict = { serverRevision: save.revision, serverUpdatedAt: save.updatedAt, serverBytes: save.bytes };
     state.autoPaused = true;
+    state.revealKind = "conflict";
     render();
-    setMessage("上传超时，云端已有更新，请选择保留哪一份");
+    setMessageQuiet("上传超时，云端已有更新，请选择保留哪一份");
     return true;
   }
 
@@ -1190,8 +1195,9 @@
     state.cloud = save;
     state.conflict = { serverRevision: save.revision, serverUpdatedAt: save.updatedAt, serverBytes: save.bytes };
     state.autoPaused = true;
+    state.revealKind = "conflict";
     render();
-    setMessage("上传超时，云端已有更新，请选择保留哪一份");
+    setMessageQuiet("上传超时，云端已有更新，请选择保留哪一份");
     return { status: "conflict", save };
   }
 
@@ -1510,7 +1516,8 @@
     try {
       const data = await request("/api/auth/login", { method: "POST", body: { username, password } });
       await refreshAfterAuth(data);
-      setMessage("登录成功", "ok");
+      if (state.conflict) setMessageQuiet("登录成功", "ok");
+      else setMessage("登录成功", "ok");
     } catch (e) {
       // 登录锁定是「用户名 + IP」维度，按用户名单独记；IP 级限流才用全局 login。
       const scope = e.code === "locked_out" ? loginScope(username) : "login";
@@ -1703,7 +1710,7 @@
       if (ahead === "conflict") {
         setBusy(false);
         render();
-        setMessage("云端已被其它设备更新，请选择保留哪一份");
+        setMessageQuiet("云端已被其它设备更新，请选择保留哪一份");
         return;
       }
       if (ahead === "unverified") {
@@ -2030,13 +2037,15 @@
     if (e.code === "save_conflict" && e.data) {
       state.conflict = e.data;
       state.autoPaused = true;
-      setMessage("自动同步暂停：云端已被其它设备更新，请选择保留哪一份");
+      state.revealKind = "conflict";
+      setMessageQuiet("自动同步暂停：云端已被其它设备更新，请选择保留哪一份");
       return;
     }
     if ((e.code === "empty_overwrite" || e.code === "progress_shrink") && e.data) {
       state.guard = normalizeGuard(e.code, e.data);
       state.autoPaused = true;
-      setMessage("自动同步暂停：" + errText(e.code));
+      state.revealKind = "guard";
+      setMessageQuiet("自动同步暂停：" + errText(e.code));
       return;
     }
     // v3.4.55：其余失败原先被直接吞掉——玩家以为在同步，其实早就停了。现在一律显示在面板上。
@@ -2346,8 +2355,9 @@
         if (blocked) {
           state.guard = blocked;
           state.autoPaused = true;
+          state.revealKind = "guard";
           render();
-          setMessage(blocked.code === "empty_overwrite"
+          setMessageQuiet(blocked.code === "empty_overwrite"
             ? "本机没有存档，已暂停自动同步——请先从云端恢复" : "本机的收集进度比云端少，已暂停自动同步");
           return;
         }

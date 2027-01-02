@@ -2772,6 +2772,12 @@ body.no-blur #dialog-box {
      自然宽 214.2px，被 word-break:break-all 折成「12 个字符 + 2 个字符」两行，看起来像断码。
      窄屏字距收到 0.5px 后自然宽约 193.2px，14 位整串单行居中。 */
   .acct-code { font-size: calc(17px * var(--ui-scale, 1)); letter-spacing: 0.5px; }
+  /* v3.5.494：320×480@130% 云端冲突选择块（一段说明 + 三个换行按钮）实测高 316px，
+     超过 #overlay-body 可视高 299px 17px，最后「暂不处理」按钮底部 417 > 412 被裁 5px。
+     #overlay button 有 40px 触控最小高度不能压，改为窄屏收紧冲突块自身内边距与按钮行间距，
+     整块降到约 298px 可完整落入可视区；只作用于 .acct-conflict 内。 */
+  .acct-conflict { padding: 5px 8px; }
+  .acct-conflict .acct-actions { gap: 6px; margin-top: 6px; }
 }
 
 /* v3.5.220：没有存档时「继续游戏」弱化，避免新玩家第一眼点进「没有可继续的存档」。
